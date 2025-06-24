@@ -58,7 +58,7 @@ const QuickGame: React.FC = () => {
             cursor: 'pointer',
             color: '#fff',
             '&:hover': {
-                color: '#00ffff',
+                color: '#e3caa8',
             },
         },
         leaveQueueContainer: {

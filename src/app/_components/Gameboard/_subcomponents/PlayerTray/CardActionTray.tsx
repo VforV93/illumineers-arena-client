@@ -104,8 +104,8 @@ const createStyles = (isPortrait: boolean) => ({
         maxWidth: '100%',
     },
     promptButton: {
-        transform: 'skew(-10deg)',
-        borderRadius: '1rem',
+        // transform: 'skew(-10deg)',
+        borderRadius: '0.5rem',
         height: { xs: '2.5rem', sm: '3rem', md: '3.8rem' },
         minWidth: { xs: '1.5rem', md: '2.5rem' },
         maxWidth: { xs: '5rem', sm: '7rem', md: '9rem' },
@@ -128,7 +128,7 @@ const createStyles = (isPortrait: boolean) => ({
         touchAction: 'manipulation',
     },
     promptButtonText: {
-        transform: 'skew(10deg)',
+        // transform: 'skew(10deg)',
         lineHeight: '1.2',
         fontSize: { xs: '0.6rem', sm: '0.9rem', md: '1.05rem' },     
         textAlign: 'center',

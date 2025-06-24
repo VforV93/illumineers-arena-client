@@ -14,26 +14,26 @@ function PreferenceButton(buttonType: IButtonType) {
     const styles = {
         buttonStyle:{
             ...(hasBackgroundColor ? {} : { background: buttonType.disabled ? '#404040' : buttonType.variant === 'concede' ? 'linear-gradient(#380707, #380707) padding-box,' +
-                'linear-gradient(#7C0707, #C40000) border-box' : 'linear-gradient(#1E2D32, #1E2D32) padding-box,' +
-                'linear-gradient(#404040, #008FC4) border-box',
+                'linear-gradient(#7C0707, #C40000) border-box' : 'linear-gradient(#ae904c, #ae904c) padding-box,' +
+                'linear-gradient(#404040,rgb(234, 247, 90)) border-box',
             }),
             color: '#FFF',
             fontSize: '16px',
             border: '1px solid transparent',
-            borderRadius: '10px',
-            pt:'10px',
-            pb:'10px',
+            // borderRadius: '10px',
+            pt:'5px',
+            pb:'5px',
             '&:hover': {
                 ...(hasHoverStyle ? {} : { background: buttonType.variant === 'concede' ? 'linear-gradient(#7C0707, #C40000) padding-box, ' +
-                    'linear-gradient(#7C0707, #C40000) border-box' : 'linear-gradient(#2C4046, #2C4046) padding-box,' +
-                    'linear-gradient(#404040, #008FC4) border-box' }),
+                    'linear-gradient(#7C0707, #C40000) border-box' : 'linear-gradient(#ae904c,rgb(210, 175, 93)) padding-box,' +
+                    'linear-gradient(#404040,rgb(234, 247, 90)) border-box' }),
                 boxShadow: 'none',
             },
             '&:disabled': {
                 backgroundColor: '#404040',
                 color:'#FFF'
             },
-            transform: 'skewX(-5deg)',
+            // transform: 'skewX(-5deg)',
             ...(buttonType.sx || {})
         },
         buttonContainer:{
