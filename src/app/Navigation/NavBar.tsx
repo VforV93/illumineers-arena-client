@@ -4,6 +4,7 @@ import { Typography, Grid2 as Grid } from '@mui/material';
 import ControlHub from '../_components/_sharedcomponents/ControlHub/ControlHub';
 import { useUser } from '../_contexts/User.context';
 import React from 'react';
+import { TITLE } from '../_utils/commonStrings';
 
 const Navbar = () => {
     const { user, logout } = useUser();
@@ -31,11 +32,11 @@ const Navbar = () => {
         },
         lobbyTextStyle:{
             ml:'60px',
-            fontSize: '3.0em',
+            fontSize: '2.5em',
             fontWeight: '600',
             color: 'white',
             alignSelf: 'flex-start',
-            mb: '0px',
+            mt: '10px',
             cursor: 'pointer',
         }
     };
@@ -52,7 +53,7 @@ const Navbar = () => {
                 </Typography>
             )}
             {(pathname === '/Unimplemented' || pathname.includes('/DeckPage')) && (
-                <Typography sx={navbarStyles.lobbyTextStyle} onClick={handleExit}>KARABAST</Typography>
+                <Typography sx={navbarStyles.lobbyTextStyle} onClick={handleExit}>{TITLE}</Typography>
             )
             }
             <ControlHub

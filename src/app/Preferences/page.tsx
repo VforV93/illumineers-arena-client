@@ -2,8 +2,9 @@
 import { Box, Typography } from '@mui/material';
 import PreferencesComponent from '@/app/_components/_sharedcomponents/Preferences/PreferencesComponent';
 import React from 'react';
-import { s3ImageURL } from '@/app/_utils/s3Utils';
+import { s3ImageURL, s3LorcanaBackgroundURL } from '@/app/_utils/s3Utils';
 import { useRouter } from 'next/navigation'
+import { DISCLAIMER, TITLE } from '../_utils/commonStrings';
 
 const Preferences: React.FC = () => {
     const router = useRouter();
@@ -14,19 +15,19 @@ const Preferences: React.FC = () => {
     // ----------------------Styles-----------------------------//
     const styles = {
         lobbyTextStyle:{
-            ml:'30px',
-            fontSize: '3.0em',
+            ml:'60px',
+            fontSize: '2.5em',
             fontWeight: '600',
             color: 'white',
             alignSelf: 'flex-start',
-            mb: '0px',
+            mt: '10px',
             cursor: 'pointer',
             zIndex: 2
         },
         mainContainer:{
             height: '100vh',
             overflow: 'hidden',
-            backgroundImage: `url(${s3ImageURL('ui/board-background-1.webp')})`,
+            backgroundImage: `url(${s3LorcanaBackgroundURL()})`,
             backgroundSize: 'cover',
             backgroundPosition: 'center',
             display:'grid',
@@ -43,7 +44,7 @@ const Preferences: React.FC = () => {
 
     return (
         <Box sx={styles.mainContainer}>
-            <Typography sx={styles.lobbyTextStyle} onClick={handleExit}>KARABAST</Typography>
+            <Typography sx={styles.lobbyTextStyle} onClick={handleExit}>{TITLE}</Typography>
             <PreferencesComponent
                 sidebarOpen={false}
                 isPreferenceOpen={true}
@@ -51,9 +52,7 @@ const Preferences: React.FC = () => {
                 variant={'homePage'}
             />
             <Typography variant="body1" sx={styles.disclaimer}>
-                Karabast is in no way affiliated with Disney or Fantasy Flight Games.
-                Star Wars characters, cards, logos, and art are property of Disney
-                and/or Fantasy Flight Games.
+                {DISCLAIMER}
             </Typography>
         </Box>
     );

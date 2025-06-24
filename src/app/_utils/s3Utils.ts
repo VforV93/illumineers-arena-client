@@ -50,3 +50,10 @@ export const s3CardImageURL = (card: ICardData | IServerCardData | ISetCode | IP
 export const s3TokenImageURL = (token_name: string) =>{
     return s3ImageURL(`game/${token_name}.webp`);
 }
+
+
+export const s3LorcanaBackgroundURL = () => {
+    // return s3ImageURL('lorcana/default-background.webp');
+    // return s3ImageURL('ui/board-background-1.webp')
+    return 'lorcana/default-background.webp';
+}

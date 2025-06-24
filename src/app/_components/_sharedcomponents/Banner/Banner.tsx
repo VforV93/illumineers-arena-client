@@ -1,11 +1,12 @@
 import React from 'react';
 import { Box, Typography } from '@mui/material';
-import { s3ImageURL } from '@/app/_utils/s3Utils';
+import { TITLE, SUBTITLE, SUBTITLE2 } from '@/app/_utils/commonStrings';
+// import { s3ImageURL } from '@/app/_utils/s3Utils';
 
 const KarabastBanner: React.FC = () => {
     const styles = {
         titleheader: { 
-            fontSize: '3.2rem', 
+            fontSize: '2.5rem', 
             fontWeight: 400, 
             marginBottom: '5px' 
         },
@@ -26,7 +27,7 @@ const KarabastBanner: React.FC = () => {
             position: 'absolute',
             top: 0,
             margin: '2rem 0 0 1rem',
-            width: '20%',
+            // width: '20%',
             zIndex: 10,
         },
         homeBanner: {
@@ -47,22 +48,26 @@ const KarabastBanner: React.FC = () => {
             flex: 1,
         },
         block1: {
-            backgroundImage: `url(${s3ImageURL('ui/han-banner.webp')})`,
+            // backgroundImage: `url(${s3ImageURL('ui/han-banner.webp')})`,
+            backgroundImage: 'url(\'/lorcana/banner/banner1.webp\')',
             marginRight: '-152px',
             '@media (max-width:800px)': { marginRight: 0 },
         },
         block2: {
-            backgroundImage: `url(${s3ImageURL('ui/boba2-banner.webp')})`,
+            // backgroundImage: `url(${s3ImageURL('ui/boba2-banner.webp')})`,
+            backgroundImage: 'url(\'/lorcana/banner/banner2.webp\')',
             '@media (max-width:1200px)': { marginLeft: '-2px' },
             '@media (max-width:800px)': { display: 'none' },
         },
         block3: {
-            backgroundImage: `url(${s3ImageURL('ui/vader-banner.webp')})`,
+            // backgroundImage: `url(${s3ImageURL('ui/vader-banner.webp')})`,
+            backgroundImage: 'url(\'/lorcana/banner/banner3.webp\')',
             marginLeft: '-152px',
             '@media (max-width:1200px)': { display: 'none' },
         },
         block4: {
-            backgroundImage: `url(${s3ImageURL('ui/wedge-banner.webp')})`,
+            // backgroundImage: `url(${s3ImageURL('ui/wedge-banner.webp')})`,
+            backgroundImage: 'url(\'/lorcana/banner/banner4.webp\')',
             marginLeft: '-152px',
             '@media (max-width:1600px)': { display: 'none' },
         },
@@ -71,9 +76,9 @@ const KarabastBanner: React.FC = () => {
     return (
         <Box sx={styles.bannerContainerStyle}>
             <Box sx={styles.textBoxStyle}>
-                <Typography variant="h1" sx={styles.titleheader}>KARABAST</Typography>
-                <Typography variant="body1" sx={styles.subheader}>The Fan-Made, Open-Source</Typography>
-                <Typography variant="body1">Star Wars Unlimited Simulator</Typography>
+                <Typography variant="h1" sx={styles.titleheader}>{TITLE}</Typography>
+                <Typography variant="body1" sx={styles.subheader}>{SUBTITLE}</Typography>
+                <Typography variant="body1">{SUBTITLE2}</Typography>
             </Box>
             <Box sx={styles.homeBanner}>
                 <Box sx={[styles.banner, styles.block1]} />

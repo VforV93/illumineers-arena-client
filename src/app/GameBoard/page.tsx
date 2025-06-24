@@ -2,7 +2,7 @@
 'use client';
 import React, { useState, useRef, useEffect, useContext } from 'react';
 import { Box, Grid2 as Grid, Typography } from '@mui/material';
-import { s3ImageURL } from '../_utils/s3Utils';
+import { s3ImageURL, s3LorcanaBackgroundURL } from '../_utils/s3Utils';
 import ChatDrawer from '../_components/Gameboard/_subcomponents/Overlays/ChatDrawer/ChatDrawer';
 import OpponentCardTray from '../_components/Gameboard/OpponentCardTray/OpponentCardTray';
 import Board from '../_components/Gameboard/Board/Board';
@@ -68,7 +68,7 @@ const GameBoard = () => {
             transition: 'padding-right 0.3s ease-in-out',
             height: '100vh',
             position: 'relative',
-            backgroundImage: `url(${s3ImageURL('ui/board-background-1.webp')})`,
+            backgroundImage: `url(${s3LorcanaBackgroundURL()})`,
             backgroundSize: 'cover',
             backgroundPosition: 'center',
             display: 'flex',

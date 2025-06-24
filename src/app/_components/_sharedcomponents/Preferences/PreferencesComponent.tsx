@@ -37,7 +37,7 @@ const PreferencesComponent: React.FC<IPreferenceProps> = ({
             maxWidth: '105em',
             maxHeight: '65em',
             zIndex: 10,
-            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+            backgroundColor: 'rgba(0, 0, 0, 0.6)',
             border: '3px solid transparent',
             backdropFilter: 'blur(30px)',
             borderRadius:'15px',
@@ -65,6 +65,7 @@ const PreferencesComponent: React.FC<IPreferenceProps> = ({
             top:'30px',
         },
         tabContainer:{
+            mt: '10px',
             height:'30rem',
             background: 'transparent',
         },

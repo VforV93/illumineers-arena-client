@@ -5,6 +5,7 @@ import KarabastBanner from './_components/_sharedcomponents/Banner/Banner';
 import PublicGames from './_components/HomePage/PublicGames/PublicGames';
 import HomePagePlayMode from './_components/HomePage/HomePagePlayMode';
 import NewsColumn from './_components/HomePage/News/News';
+import { DISCLAIMER } from './_utils/commonStrings';
 
 const Home: React.FC = () => {
     const styles = {
@@ -50,9 +51,7 @@ const Home: React.FC = () => {
 
             <Grid size={12}>
                 <Typography variant="body1" sx={styles.disclaimer}>
-                    Karabast is in no way affiliated with Disney or Fantasy Flight Games.
-                    Star Wars characters, cards, logos, and art are property of Disney
-                    and/or Fantasy Flight Games.
+                    {DISCLAIMER}
                 </Typography>
             </Grid>
         </Grid>

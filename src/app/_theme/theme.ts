@@ -111,8 +111,9 @@ export const theme: Theme = createTheme({
                 },
                 body: {
                     backgroundSize: 'cover',
+                    backgroundColor: '#1c1c1a',
                     backgroundPosition: 'center',
-                    backgroundImage: 'url(/default-background.webp)',
+                    backgroundImage: 'url(/lorcana/default-background.webp)',
                     maxWidth: '100%',
                     height: '100%',
                     margin: '0',

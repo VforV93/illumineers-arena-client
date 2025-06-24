@@ -9,6 +9,7 @@ import SetUpCard from '@/app/_components/Lobby/_subcomponents/SetUpCard/SetUpCar
 import { useGame } from '@/app/_contexts/Game.context';
 import { useRouter } from 'next/navigation'
 import { ILobbyUserProps } from '@/app/_components/Lobby/LobbyTypes';
+import { TITLE } from '@/app/_utils/commonStrings';
 
 const SetUp: React.FC = ({
 }) => {
@@ -78,7 +79,7 @@ const SetUp: React.FC = ({
 
     return (
         <Box sx={styles.boxContainer}>
-            <Typography sx={styles.lobbyTextStyle}>KARABAST</Typography>
+            <Typography sx={styles.lobbyTextStyle}>{TITLE}</Typography>
             <SetUpCard owner={lobbyState ? lobbyState.lobbyOwnerId === connectedPlayer : false} readyStatus={connectedUser ? connectedUser.ready : false}/>
             <Card sx={styles.mainCardStyle}>
                 <Chat

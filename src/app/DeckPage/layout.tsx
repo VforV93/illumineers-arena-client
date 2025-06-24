@@ -1,6 +1,7 @@
 import React from 'react';
 import { Box, Typography } from '@mui/material';
-import { s3ImageURL } from '@/app/_utils/s3Utils';
+import { s3ImageURL, s3LorcanaBackgroundURL } from '@/app/_utils/s3Utils';
+import { DISCLAIMER } from '../_utils/commonStrings';
 
 
 export default function DeckLayout({
@@ -13,7 +14,7 @@ export default function DeckLayout({
         mainContainer: {
             height: '100vh',
             overflow: 'hidden',
-            backgroundImage: `url(${s3ImageURL('ui/board-background-1.webp')})`,
+            backgroundImage: `url(${s3LorcanaBackgroundURL()})`,
             backgroundSize: 'cover',
             backgroundPosition: 'center',
             display: 'flex',
@@ -23,7 +24,7 @@ export default function DeckLayout({
         overlayStyle:{
             padding: '30px',
             zIndex: 10,
-            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+            backgroundColor: 'rgba(0, 0, 0, 0.6)',
             border: '3px solid transparent',
             backdropFilter: 'blur(30px)',
 
@@ -47,9 +48,7 @@ export default function DeckLayout({
                 {children}
             </Box>
             <Typography variant="body1" sx={styles.disclaimer}>
-                Karabast is in no way affiliated with Disney or Fantasy Flight Games.
-                Star Wars characters, cards, logos, and art are property of Disney
-                and/or Fantasy Flight Games.
+                {DISCLAIMER}
             </Typography>
         </Box>
     )
