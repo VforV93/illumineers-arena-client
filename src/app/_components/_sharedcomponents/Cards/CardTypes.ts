@@ -5,7 +5,19 @@ export interface IPreviewCard {
     id: string;
     setId: ICardSetId;
     types: string;
-    titleAndSubtitle: string;
+    nameAndSubtitle: string;
+}
+
+interface ICardServerSetId {
+    set: string;
+    number: string;
+}
+
+export interface IPreviewServerCard {
+    id: string;
+    set_id: ICardServerSetId;
+    types: string;
+    name_and_subtitle: string;
 }
 
 export interface ICardData {

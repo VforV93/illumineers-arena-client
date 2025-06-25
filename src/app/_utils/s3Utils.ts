@@ -31,18 +31,19 @@ export const s3CardImageURL = (card: ICardData | IServerCardData | ISetCode | IP
         return s3ImageURL(`cards/_tokens/${card.id}.webp`);
     }
 
-    let cardNumber = setId.number.toString().padStart(3, '0')
+    // let cardNumber = setId.number.toString().padStart(3, '0')
 
-    if ((isGameCard(card) && cardType === 'leader' && (card.zone === 'base')) ||
-        (cardStyle === CardStyle.PlainLeader)) {
-        cardNumber += '-base';
-    }
-    if (cardType === 'leader' && 'onStartingSide' in card && !card.onStartingSide) {
-        cardNumber += '2';
-    }
-    const format = cardStyle === CardStyle.InPlay ? 'truncated' : 'standard';
+    // if ((isGameCard(card) && cardType === 'leader' && (card.zone === 'base')) ||
+    //     (cardStyle === CardStyle.PlainLeader)) {
+    //     cardNumber += '-base';
+    // }
+    // if (cardType === 'leader' && 'onStartingSide' in card && !card.onStartingSide) {
+    //     cardNumber += '2';
+    // }
+    // const format = cardStyle === CardStyle.InPlay ? 'truncated' : 'standard';
 
-    return s3ImageURL(`cards/${setId.set}/${format}/large/${cardNumber}.webp?v=2`);
+    return `cards/${setId.set}/${card.id}/small.webp`;
+    // return s3ImageURL(`cards/${setId.set}/${format}/large/${cardNumber}.webp?v=2`);
 };
 
 

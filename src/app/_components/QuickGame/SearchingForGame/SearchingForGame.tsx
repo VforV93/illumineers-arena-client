@@ -65,7 +65,7 @@ const SearchingForGame: React.FC = () => {
             // height: '15rem',
             minHeight: '15rem',
             backgroundColor: '#000000',
-            border: '3px solid #2F2F2F',
+            border: '3px solid #d3ba84',
             borderRadius: '15px',
             padding: '30px',
             display: 'flex',
