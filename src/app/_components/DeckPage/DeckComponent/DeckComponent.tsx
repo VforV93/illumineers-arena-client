@@ -149,11 +149,6 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
         0
     ) ?? 0;
 
-    const sideboardCount = mainDeck?.sideboard.reduce(
-        (sum: number, item: { count: number }) => sum + (item.count || 0),
-        0
-    ) ?? 0;
-
     return (
         <Box sx={{ width:'100%', height:'100%' }}>
             <Card sx={styles.cardStyle}>
@@ -197,36 +192,11 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
                         <Box sx={{ ...styles.cardPreview, backgroundImage: previewImage }} />
                     </Popover>
                 </Box>
-                {mainDeck && mainDeck.sideboard?.length > 0 && (
+                {mainDeck && (
                     <>
-                        <Box sx={styles.headerBoxStyle}>
-                            <Typography sx={styles.titleTextStyle}>Sideboard</Typography>
-                            <Divider sx={styles.dividerStyle} />
-                            <Typography sx={styles.deckSizeTextStyle}>
-                                {sideboardCount}/10
-                            </Typography>
-                        </Box>
                         <Box
                             sx={styles.scrollableBoxStyleSideboard}
                         >
-                            <Box sx={styles.mainContainerStyle}>
-                                {mainDeck?.sideboard.map((card) => (
-                                    <Box sx={styles.cardContainer} key={card.id}>
-                                        <Box
-                                            key={card.id}
-                                            sx={{ ...styles.styleCard, backgroundImage:`url(${s3CardImageURL(card)})` }}
-                                            onMouseEnter={handlePreviewOpen}
-                                            onMouseLeave={handlePreviewClose}
-                                            data-card-url={s3CardImageURL(card)}
-                                        />
-                                        <Box sx={styles.counterIcon}>
-                                            <Typography sx={styles.numberFont}>
-                                                {card.count}
-                                            </Typography>
-                                        </Box>
-                                    </Box>
-                                ))}
-                            </Box>
                             <Popover
                                 id="mouse-over-popover"
                                 sx={{ pointerEvents: 'none' }}

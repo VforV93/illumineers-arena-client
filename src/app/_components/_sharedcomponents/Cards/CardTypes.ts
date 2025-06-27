@@ -182,11 +182,9 @@ export interface IDeckDetailedData {
     id: string;
     userId: string;
     deck: {
-        leader: { id: string };
-        base: { id: string };
         name: string;
         favourite: boolean;
-        deckLink: string;
+        deckList: string;
         deckLinkID: string;
         source?: string;
     };
@@ -195,22 +193,18 @@ export interface IDeckDetailedData {
 
 // Define interfaces for deck data
 export interface StoredDeck {
-    leader: { id: string };
-    base: { id: string };
     name: string;
     favourite: boolean;
-    deckLink: string;
     deckID:string;
     deckLinkID: string;
-    source: 'SWUSTATS' | 'SWUDB'
+    source: 'SWUSTATS' | 'SWUDB' | 'Lorcana';
+    deckList: string;
 }
 
 export interface DisplayDeck {
     deckID: string;
-    leader: { id: string, types:string[] };
-    base: { id: string, types:string[] };
     metadata: { name: string };
     favourite: boolean;
-    deckLink: string;
-    source: 'SWUSTATS' | 'SWUDB';
+    deckList: string;
+    source: 'SWUSTATS' | 'SWUDB' | 'Lorcana';
 }

@@ -4,7 +4,7 @@ import { Box, Popover, Typography, useMediaQuery } from '@mui/material';
 import Grid from '@mui/material/Grid2';
 import DeckComponent from '@/app/_components/DeckPage/DeckComponent/DeckComponent';
 import { useParams, useRouter } from 'next/navigation';
-import { fetchDeckData, IDeckData } from '@/app/_utils/fetchDeckData';
+import { fetchDeckData, fetchDeckListData, IDeckData } from '@/app/_utils/fetchDeckData';
 import { s3CardImageURL } from '@/app/_utils/s3Utils';
 import PercentageCircle from '@/app/_components/DeckPage/DeckComponent/PercentageCircle';
 import AnimatedStatsTable from '@/app/_components/DeckPage/DeckComponent/AnimatedStatsTable';
@@ -121,14 +121,14 @@ const DeckDetails: React.FC = () => {
         fetchDeckFromServer(deckId)
     }, [deckId]);
 
-    useLeaderCardFlipPreview(
-        anchorElement,
-        deckData?.leader.id,
-        setPreviewImage,
-        CardStyle.PlainLeader,
-        CardStyle.Plain,
-        setLeaderSecondSide
-    )
+    // useLeaderCardFlipPreview(
+    //     anchorElement,
+    //     deckData?.leader.id,
+    //     setPreviewImage,
+    //     CardStyle.PlainLeader,
+    //     CardStyle.Plain,
+    //     setLeaderSecondSide
+    // )
 
     const fetchDeckFromServer = async (rawDeckId: string | string[]) => {
         if (rawDeckId) {
@@ -140,14 +140,16 @@ const DeckDetails: React.FC = () => {
                 if(user) {
                     deckDataServer = await getDeckFromServer(deckId, user);
                 }else{
-                    const deckDataJSON = localStorage.getItem('swu_deck_'+deckId);
+                    const deckDataJSON = localStorage.getItem('lorcana_deck_'+deckId);
                     if (deckDataJSON) {
                         deckDataServer = convertStoredToDeckDetailedData(JSON.parse(deckDataJSON) as StoredDeck);
                     }else{
                         throw new Error('Unknown deck data');
                     }
                 }
-                const data = await fetchDeckData(deckDataServer.deck.deckLink, false);
+                console.log('deckDataServer', deckDataServer);
+                const data = await fetchDeckListData(deckDataServer.deck.deckList, deckDataServer.deck.name, false);
+                console.log('data', data);
                 setDeckData(data);
                 setDisplayDeck(deckDataServer);
                 calculateStats(deckDataServer.stats);
@@ -241,24 +243,24 @@ const DeckDetails: React.FC = () => {
             alignItems: 'center',
             pt: '8px',
         },
-        boxGeneralStylingLeader: {
-            backgroundColor: 'transparent',
-            backgroundSize: 'contain',
-            backgroundPosition: 'center',
-            backgroundImage: deckData ? `url(${s3CardImageURL(deckData.leader, CardStyle.PlainLeader)})` : 'none',
-            width: '14rem',
-            height: '10.18rem',
-            backgroundRepeat: 'no-repeat',
-        },
-        boxGeneralStylingBase: {
-            backgroundColor: 'transparent',
-            backgroundSize: 'contain',
-            backgroundPosition: 'center',
-            backgroundImage: deckData ? `url(${s3CardImageURL(deckData.base)})` : 'none',
-            width: '14rem',
-            height: '10.18rem',
-            backgroundRepeat: 'no-repeat',
-        },
+        // boxGeneralStylingLeader: {
+        //     backgroundColor: 'transparent',
+        //     backgroundSize: 'contain',
+        //     backgroundPosition: 'center',
+        //     backgroundImage: deckData ? `url(${s3CardImageURL(deckData.leader, CardStyle.PlainLeader)})` : 'none',
+        //     width: '14rem',
+        //     height: '10.18rem',
+        //     backgroundRepeat: 'no-repeat',
+        // },
+        // boxGeneralStylingBase: {
+        //     backgroundColor: 'transparent',
+        //     backgroundSize: 'contain',
+        //     backgroundPosition: 'center',
+        //     backgroundImage: deckData ? `url(${s3CardImageURL(deckData.base)})` : 'none',
+        //     width: '14rem',
+        //     height: '10.18rem',
+        //     backgroundRepeat: 'no-repeat',
+        // },
         titleContainer:{
             width:'40rem',
             display: 'flex',
@@ -383,8 +385,8 @@ const DeckDetails: React.FC = () => {
                     </Box>
 
                     {/* Leader + Base */}
-                    <Box sx={styles.leaderBaseContainer}>
-                        <Box sx={styles.boxGeneralStylingLeader}
+                    {/* <Box sx={styles.leaderBaseContainer}>
+                         <Box sx={styles.boxGeneralStylingLeader}
                             aria-owns={open ? 'mouse-over-popover' : undefined}
                             aria-haspopup="true"
                             onMouseEnter={handlePreviewOpen}
@@ -399,7 +401,7 @@ const DeckDetails: React.FC = () => {
                             onMouseLeave={handlePreviewClose}
                             data-card-url={deckData ? s3CardImageURL(deckData.base) : ''}
                         />
-                    </Box>
+                    </Box> */}
                     <Popover
                         id="mouse-over-popover"
                         sx={{ pointerEvents: 'none' }}

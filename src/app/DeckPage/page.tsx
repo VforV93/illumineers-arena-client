@@ -107,12 +107,11 @@ const DeckPage: React.FC = () => {
         const source = deckLink.includes('swustats.net') ? 'SWUSTATS' : 'SWUDB';
         const newDeck: DisplayDeck = {
             deckID: deckData.deckID,
-            leader: { id: deckData.leader.id, types:['leader'] },
-            base: { id: deckData.base.id, types:['base'] },
             metadata: { name: deckData.metadata?.name || 'Untitled Deck' },
             favourite: false,
             source: source,
             deckLink: deckLink,
+
         };
 
         // Add the new deck and re-sort to maintain favorites first
@@ -457,7 +456,7 @@ const DeckPage: React.FC = () => {
                                         <Typography sx={styles.checkmarkSymbol}>✓</Typography>
                                     </Box>
                                 )}
-                                <Box sx={styles.leaderBaseHolder}>
+                                {/* <Box sx={styles.leaderBaseHolder}>
                                     <Box sx={styles.CardSetContainerStyle}>
                                         <Box>
                                             <Box sx={{ ...styles.boxGeneralStyling, backgroundImage:`url(${s3CardImageURL({ id: deck.base.id, count:0 })})` }} />
@@ -466,7 +465,7 @@ const DeckPage: React.FC = () => {
                                             <Box sx={{ ...styles.boxGeneralStyling, backgroundImage:`url(${s3CardImageURL({ id: deck.leader.id, count:0 }, CardStyle.PlainLeader)})` }} />
                                         </Box>
                                     </Box>
-                                </Box>
+                                </Box> */}
                                 <Box sx={styles.deckMetaContainer}>
                                     <Typography sx={styles.deckTitle} variant="h3">
                                         {deck.metadata.name}

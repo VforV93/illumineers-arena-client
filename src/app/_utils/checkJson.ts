@@ -6,31 +6,16 @@ export interface DeckJSON {
         name: string;
         author?: string;
     };
-    leader: {
-        id: string;
-        count: number;
-    };
-    secondLeader?: {
-        id: string;
-        count: number;
-    };
-    base: {
-        id: string;
-        count: number;
-    };
     deck: {
-        id: string;
-        count: number;
-    }[];
-    sideboard?: {
         id: string;
         count: number;
     }[];
     deckID?: string;
     deckSource?: string;
+    deckList?: string;
 }
 
-const ALLOWED_ROOT_KEYS = ['metadata', 'leader', 'base', 'deck', 'sideboard', 'deckID', 'deckSource'];
+const ALLOWED_ROOT_KEYS = ['metadata', 'deck', 'deckID', 'deckSource', 'deckList'];
 const ALLOWED_METADATA_KEYS = ['name', 'author'];
 const ALLOWED_CARD_KEYS = ['id', 'count'];
 const CARD_ID_REGEX = /^[A-Z]{3}_\d{3}$/;
