@@ -147,9 +147,7 @@ const DeckDetails: React.FC = () => {
                         throw new Error('Unknown deck data');
                     }
                 }
-                console.log('deckDataServer', deckDataServer);
                 const data = await fetchDeckListData(deckDataServer.deck.deckList, deckDataServer.deck.name, false);
-                console.log('data', data);
                 setDeckData(data);
                 setDisplayDeck(deckDataServer);
                 calculateStats(deckDataServer.stats);

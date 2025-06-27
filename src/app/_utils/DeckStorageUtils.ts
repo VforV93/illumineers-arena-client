@@ -373,8 +373,8 @@ export const loadSavedDecks = (deleteAfter: boolean = false): StoredDeck[] => {
         for (let i = 0; i < localStorage.length; i++) {
             const key = localStorage.key(i);
             // Check if this is a deck key
-            if (key && key.startsWith('swu_deck_')) {
-                const deckID = key.replace('swu_deck_', '');
+            if (key && key.startsWith('lorcana_deck_')) {
+                const deckID = key.replace('lorcana_deck_', '');
                 const deckDataJSON = localStorage.getItem(key);
 
                 if (deckDataJSON) {

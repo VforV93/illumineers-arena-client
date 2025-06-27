@@ -155,7 +155,7 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
                 <Box sx={styles.headerBoxStyle}>
                     <Typography sx={styles.titleTextStyle}>Your Deck</Typography>
                     <Typography sx={styles.deckSizeTextStyle}>
-                        {deckCount}/50
+                        ({deckCount} cards)
                     </Typography>
                 </Box>
                 <Box

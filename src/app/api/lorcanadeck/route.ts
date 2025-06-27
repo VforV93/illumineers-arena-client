@@ -32,7 +32,6 @@ export async function GET(req: Request) {
         if (deckList.includes('dreamborn.ink')) {
             const match = deckList.match(/\/decks\/([^\/]+)\/?$/);
             const deckId = match ? match[1] : null;
-            console.log(deckId);
             if(deckId != null) deckIdentifier = deckId;
             deckSource = DeckSource.Lorcana;
             if (!deckId) {
@@ -44,7 +43,6 @@ export async function GET(req: Request) {
             }
 
             const apiUrl = `https://api-lorcana.com/deck/${deckId}`;
-            console.log(apiUrl);
 
             response = await fetch(apiUrl, { 
                 method: 'GET',

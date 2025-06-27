@@ -98,11 +98,12 @@ const parseDeckList = (deckList: string): Array<{ count: number; name: string; s
         if (!trimmedLine) continue;
         
         // Match pattern: "2 Jasmine - Disguised" -> count: 2, name: "Jasmine", subtitle: "Disguised"
-        const match = trimmedLine.match(/^(\d+)\s+(.+?)\s+-\s+(.+)$/);
+        // Also match: "2 Jasmine" -> count: 2, name: "Jasmine", subtitle: ""
+        const match = trimmedLine.match(/^(\d+)\s+(.+?)(?:\s+-\s+(.+))?$/);
         if (match) {
             const count = parseInt(match[1], 10);
             const name = match[2].trim();
-            const subtitle = match[3].trim();
+            const subtitle = match[3]?.trim() || '';
             cards.push({ count, name, subtitle });
         }
     }
@@ -137,8 +138,6 @@ export const fetchDeckListData = async (deckList: string, deckTitle: string, fet
         if (notFoundCards.length > 0) {
             console.warn('Cards not found in card map:', notFoundCards);
         }
-
-        console.log(deck);
         
         // Create deck data structure
         const deckData: IDeckData = {
@@ -152,7 +151,6 @@ export const fetchDeckListData = async (deckList: string, deckTitle: string, fet
             deckList: deckList
         };
 
-        console.log(deckData);
         
         if (!fetchAll) {
             return deckData;

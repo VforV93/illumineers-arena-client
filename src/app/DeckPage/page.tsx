@@ -110,7 +110,7 @@ const DeckPage: React.FC = () => {
             metadata: { name: deckData.metadata?.name || 'Untitled Deck' },
             favourite: false,
             source: source,
-            deckLink: deckLink,
+            deckList: deckData.deckList,
 
         };
 
@@ -476,7 +476,7 @@ const DeckPage: React.FC = () => {
                                                 ...styles.sourceTag,
                                                 ...(deck.source === 'SWUSTATS' ? styles.swuStatsTag : styles.swudbTag)
                                             }}
-                                            onClick={(e) => handleRedirect(deck.deckLink, e)}
+                                            // onClick={(e) => handleRedirect(deck.deckLink, e)}
                                         >
                                             {deck.source}
                                         </Typography>
