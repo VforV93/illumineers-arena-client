@@ -8,6 +8,7 @@ export interface IDeckMetadata {
 export interface IDeckCard {
     id: string;
     count: number;
+    ink_colors: string[];
 }
 
 export interface ICardMapEntry {
@@ -128,7 +129,8 @@ export const fetchDeckListData = async (deckList: string, deckTitle: string, fet
             if (cardEntry) {
                 deck.push({
                     id: cardEntry.id,
-                    count: parsedCard.count
+                    count: parsedCard.count,
+                    ink_colors: cardEntry.ink_colors
                 });
             } else {
                 notFoundCards.push(`${parsedCard.name} - ${parsedCard.subtitle}`);

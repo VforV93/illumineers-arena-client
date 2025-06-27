@@ -199,6 +199,7 @@ export interface StoredDeck {
     deckLinkID: string;
     source: 'SWUSTATS' | 'SWUDB' | 'Lorcana';
     deckList: string;
+    ink_colors: string[];
 }
 
 export interface DisplayDeck {
@@ -207,4 +208,5 @@ export interface DisplayDeck {
     favourite: boolean;
     deckList: string;
     source: 'SWUSTATS' | 'SWUDB' | 'Lorcana';
+    ink_colors: string[];
 }

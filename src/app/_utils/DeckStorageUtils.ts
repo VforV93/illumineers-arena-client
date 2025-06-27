@@ -414,7 +414,8 @@ export const convertToDisplayDecks = (storedDecks: StoredDeck[]): DisplayDeck[] 
         deckID: deck.deckID || '', // Ensure deckID exists
         metadata: { name: deck.name },
         favourite: deck.favourite,
-        source: deck.source
+        source: deck.source,
+        ink_colors: deck.ink_colors
     }));
 };
 
@@ -464,6 +465,7 @@ export const saveDeckListToLocalStorage = (deckData:IDeckData | DeckJSON | undef
             deckID: deckKey,
             source: deckSource,
             deckList: deckData.deckList,
+            ink_colors: [...new Set(deckData.deck.map(card => card.ink_colors).flat())]
         };
         // Save back to localStorage
         localStorage.setItem('lorcana_deck_'+deckKey, JSON.stringify(simplifiedDeckData));

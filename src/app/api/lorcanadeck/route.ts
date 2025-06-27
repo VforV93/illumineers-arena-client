@@ -75,7 +75,8 @@ export async function GET(req: Request) {
                 },
                 deck: lorcanaData.cards.map((card: ILorcanaCard) => ({
                     id: card.dreamborn,
-                    count: card.count
+                    count: card.count,
+                    ink_colors: []
                 })),
                 deckSource: deckSource,
                 deckID: deckIdentifier,

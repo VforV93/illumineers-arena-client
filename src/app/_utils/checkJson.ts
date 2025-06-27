@@ -9,6 +9,7 @@ export interface DeckJSON {
     deck: {
         id: string;
         count: number;
+        ink_colors: string[];
     }[];
     deckID?: string;
     deckSource?: string;

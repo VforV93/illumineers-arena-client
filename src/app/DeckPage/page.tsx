@@ -27,6 +27,15 @@ const sortByOptions: string[] = [
     'Name'
 ];
 
+const inkColorMap = {
+    sapphire: '#0389c3',
+    steel: '#9fa9b3',
+    amber: '#f4b300',
+    amethyst: '#80387b',
+    emerald: '#298a34',
+    ruby: '#d2092f',
+}
+
 const DeckPage: React.FC = () => {
     const [sortBy, setSortBy] = useState<string>('Favourites');
     const [decks, setDecks] = useState<DisplayDeck[]>([]);
@@ -111,7 +120,7 @@ const DeckPage: React.FC = () => {
             favourite: false,
             source: source,
             deckList: deckData.deckList,
-
+            ink_colors: [...new Set(deckData.deck.map(card => card.ink_colors).flat())]
         };
 
         // Add the new deck and re-sort to maintain favorites first
@@ -240,21 +249,45 @@ const DeckPage: React.FC = () => {
         dropdown:{
             maxWidth:'10rem',
         },
-        deckContainer: (isSelected: boolean) => ({
-            background: isSelected ? '#2F7DB680' : '#20344280',
-            width: '31rem',
-            height: '13rem',
-            borderRadius: '5px',
-            padding:'5px',
-            display:'flex',
-            flexDirection: 'row',
-            border: '2px solid transparent',
-            '&:hover': {
-                backgroundColor: '#2F7DB680',
-            },
-            cursor: 'pointer',
-            position: 'relative',
-        }),
+        deckContainer: (isSelected: boolean, inkColors: string[] = []) => {
+            // Create gradient from all ink colors in the array
+            let backgroundGradient = '#20344280'; // Default fallback
+            
+            if (inkColors.length > 0) {
+                const gradientColors = inkColors.map(color => {
+                    const hexColor = inkColorMap[color as keyof typeof inkColorMap];
+                    return hexColor ? `${hexColor}90` : '#808080' + '90';
+                });
+                
+                if (gradientColors.length === 1) {
+                    backgroundGradient = gradientColors[0];
+                } else {
+                    // Create linear gradient with all colors
+                    const gradientStops = gradientColors.map((color, index) => {
+                        const percentage = (index / (gradientColors.length - 1)) * 100;
+                        return `${color} ${percentage}%`;
+                    }).join(', ');
+                    
+                    backgroundGradient = `linear-gradient(135deg, ${gradientStops})`;
+                }
+            }
+            
+            return {
+                background: isSelected ? '#2F7DB680' : backgroundGradient,
+                width: '31rem',
+                height: '13rem',
+                borderRadius: '5px',
+                padding:'5px',
+                display:'flex',
+                flexDirection: 'row',
+                border: '4px solid white',
+                '&:hover': {
+                    backgroundColor: '#2F7DB680',
+                },
+                cursor: 'pointer',
+                position: 'relative',
+            };
+        },
         gridContainer:{
             mt: '30px',
             overflowY: 'auto',
@@ -440,7 +473,7 @@ const DeckPage: React.FC = () => {
                         return (
                             <Box
                                 key={deck.deckID}
-                                sx={styles.deckContainer(isSelected)}
+                                sx={styles.deckContainer(isSelected, deck.ink_colors)}
                                 onClick={() => toggleDeckSelection(deck.deckID)}
                             >
                                 {/* Favorite Icon */}
