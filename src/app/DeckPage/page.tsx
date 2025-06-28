@@ -10,6 +10,7 @@ import { s3CardImageURL } from '@/app/_utils/s3Utils';
 import AddDeckDialog from '@/app/_components/_sharedcomponents/DeckPage/AddDeckDialog';
 import ConfirmationDialog from '@/app/_components/_sharedcomponents/DeckPage/ConfirmationDialog';
 import { CardStyle, DisplayDeck } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
+import Image from 'next/image';
 import {
     deleteDecks,
     removeDeckFromLocalStorage,
@@ -251,12 +252,12 @@ const DeckPage: React.FC = () => {
         },
         deckContainer: (isSelected: boolean, inkColors: string[] = []) => {
             // Create gradient from all ink colors in the array
-            let backgroundGradient = '#20344280'; // Default fallback
+            let backgroundGradient = '#203442'; // Default fallback
             
             if (inkColors.length > 0) {
-                const gradientColors = inkColors.map(color => {
+                const gradientColors = inkColors.sort().map(color => {
                     const hexColor = inkColorMap[color as keyof typeof inkColorMap];
-                    return hexColor ? `${hexColor}90` : '#808080' + '90';
+                    return hexColor ? hexColor : inkColorMap.steel;
                 });
                 
                 if (gradientColors.length === 1) {
@@ -268,25 +269,35 @@ const DeckPage: React.FC = () => {
                         return `${color} ${percentage}%`;
                     }).join(', ');
                     
-                    backgroundGradient = `linear-gradient(135deg, ${gradientStops})`;
+                    backgroundGradient = `linear-gradient(90deg, ${gradientStops})`;
                 }
             }
             
             return {
-                background: isSelected ? '#2F7DB680' : backgroundGradient,
+                background: isSelected ? '#2F7DB6' : backgroundGradient,
                 width: '31rem',
-                height: '13rem',
-                borderRadius: '5px',
-                padding:'5px',
-                display:'flex',
-                flexDirection: 'row',
-                border: '4px solid white',
-                '&:hover': {
-                    backgroundColor: '#2F7DB680',
-                },
+                height: '10rem',
+                borderRadius: '8px',
+                padding: '4px',
+                display: 'flex',
+                flexDirection: 'column',
+                border: '1px solid #374151',
                 cursor: 'pointer',
                 position: 'relative',
+                '&:hover': {
+                    backgroundColor: isSelected ? '#2F7DB6' : backgroundGradient,
+                },
+                transition: 'all 0.2s ease-in-out',
             };
+        },
+        innerContainer: {
+            border: '1px solid #374151',
+            backgroundColor: 'rgba(0,0,0,0.2)',
+            borderRadius: '6px',
+            padding: '12px',
+            height: '100%',
+            display: 'flex',
+            flexDirection: 'column',
         },
         gridContainer:{
             mt: '30px',
@@ -341,13 +352,20 @@ const DeckPage: React.FC = () => {
             width:'fit-content',
         },
         favoriteIcon: {
-            position: 'absolute',
-            top: '10px',
-            right: '10px',
-            fontSize: '24px',
+            fontSize: '20px',
             color: 'gold',
             cursor: 'pointer',
             zIndex: 10,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            width: '24px',
+            height: '24px',
+            borderRadius: '50%',
+            backgroundColor: 'rgba(0,0,0,0.3)',
+            '&:hover': {
+                backgroundColor: 'rgba(0,0,0,0.5)',
+            },
         },
         deleteIcon: {
             position: 'absolute',
@@ -476,52 +494,89 @@ const DeckPage: React.FC = () => {
                                 sx={styles.deckContainer(isSelected, deck.ink_colors)}
                                 onClick={() => toggleDeckSelection(deck.deckID)}
                             >
-                                {/* Favorite Icon */}
-                                <Box
-                                    component="span"
-                                    sx={styles.favoriteIcon}
-                                    onClick={(e) => toggleFavorite(deck.deckID, e)}
-                                >
-                                    {deck.favourite ? '★' : '☆'}
+                                <Box sx={styles.innerContainer}>
+                                    {/* Header with deck name and stats */}
+                                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
+                                        <Typography 
+                                            variant="h6" 
+                                            sx={{ 
+                                                fontWeight: 'bold', 
+                                                color: 'white',
+                                                flex: 1,
+                                                mr: 1,
+                                                ml: 1,
+                                                fontSize: '1.5rem',
+                                            }}
+                                        >
+                                            {deck.metadata.name}
+                                        </Typography>
+                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                            {/* Card count icon */}
+                                            <Box sx={{ display: 'flex', alignItems: 'center', color: 'white', fontSize: '0.875rem' }}>
+                                                <Box
+                                                    sx={{
+                                                        width: '24px',
+                                                        height: '24px',
+                                                        backgroundImage: 'url(/cards.svg)',
+                                                        backgroundSize: 'contain',
+                                                        backgroundRepeat: 'no-repeat',
+                                                        backgroundPosition: 'center',
+                                                        marginRight: '4px',
+                                                    }}
+                                                />
+                                                <span style={{ marginRight: '4px' }}>60</span>
+                                            </Box>
+                                            {/* Favorite button */}
+                                            <Box
+                                                component="span"
+                                                sx={styles.favoriteIcon}
+                                                onClick={(e) => toggleFavorite(deck.deckID, e)}
+                                            >
+                                                {deck.favourite ? '★' : '☆'}
+                                            </Box>
+                                        </Box>
+                                    </Box>
+
+                                    {/* Ink colors section */}
+                                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flex: 1 }}>
+                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                                            {deck.ink_colors.map((color, index) => (
+                                                <Box
+                                                    key={color}
+                                                    sx={{
+                                                        width: '45px',
+                                                        height: '45px',
+                                                        backgroundImage: 'url(/lorcana/inks/'+color+'.svg)',
+                                                        backgroundSize: 'contain',
+                                                        backgroundRepeat: 'no-repeat',
+                                                        backgroundPosition: 'center',
+                                                        marginLeft: index > 0 ? '-8px' : 0,
+                                                        zIndex: deck.ink_colors.length - index,
+                                                        clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)',
+                                                    }}
+                                                />
+                                            ))}
+                                        </Box>
+                                        
+                                        {/* Price/Value section */}
+                                        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
+                                            <Box sx={styles.viewDeckButton} onClick={(e) => e.stopPropagation()}>
+                                                <PreferenceButton
+                                                    variant="standard"
+                                                    text="View Deck"
+                                                    buttonFnc={() => handleViewDeck(deck.deckID)}
+                                                />
+                                            </Box>
+                                        </Box>
+                                    </Box>
                                 </Box>
+
+                                {/* Selection checkmark */}
                                 {isSelected && (
                                     <Box sx={styles.selectionCheckmark}>
                                         <Typography sx={styles.checkmarkSymbol}>✓</Typography>
                                     </Box>
                                 )}
-                                {/* <Box sx={styles.leaderBaseHolder}>
-                                    <Box sx={styles.CardSetContainerStyle}>
-                                        <Box>
-                                            <Box sx={{ ...styles.boxGeneralStyling, backgroundImage:`url(${s3CardImageURL({ id: deck.base.id, count:0 })})` }} />
-                                        </Box>
-                                        <Box sx={{ ...styles.parentBoxStyling, left: '-15px', top: '26px' }}>
-                                            <Box sx={{ ...styles.boxGeneralStyling, backgroundImage:`url(${s3CardImageURL({ id: deck.leader.id, count:0 }, CardStyle.PlainLeader)})` }} />
-                                        </Box>
-                                    </Box>
-                                </Box> */}
-                                <Box sx={styles.deckMetaContainer}>
-                                    <Typography sx={styles.deckTitle} variant="h3">
-                                        {deck.metadata.name}
-                                    </Typography>
-                                    {deck.source && (
-                                        <Typography
-                                            sx={{
-                                                ...styles.sourceTag,
-                                                ...(deck.source === 'SWUSTATS' ? styles.swuStatsTag : styles.swudbTag)
-                                            }}
-                                            // onClick={(e) => handleRedirect(deck.deckLink, e)}
-                                        >
-                                            {deck.source}
-                                        </Typography>
-                                    )}
-                                    <Box sx={styles.viewDeckButton} onClick={(e) => e.stopPropagation()}>
-                                        <PreferenceButton
-                                            variant="standard"
-                                            text="View Deck"
-                                            buttonFnc={() => handleViewDeck(deck.deckID)}
-                                        />
-                                    </Box>
-                                </Box>
                             </Box>
                         );
                     })

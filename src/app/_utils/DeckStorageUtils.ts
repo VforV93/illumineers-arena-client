@@ -457,19 +457,18 @@ export const saveDeckListToLocalStorage = (deckData:IDeckData | DeckJSON | undef
     if(!deckData) return;
     try {
         // Save to localStorage
-        const deckKey = title;
         const deckSource = 'TEXT'
         const simplifiedDeckData = {
             name: title,
             favourite: false,
-            deckID: deckKey,
+            deckID: deckData.deckID,
             source: deckSource,
             deckList: deckData.deckList,
             ink_colors: [...new Set(deckData.deck.map(card => card.ink_colors).flat())]
         };
         // Save back to localStorage
-        localStorage.setItem('lorcana_deck_'+deckKey, JSON.stringify(simplifiedDeckData));
-        return deckKey;
+        localStorage.setItem('lorcana_deck_'+deckData.deckID, JSON.stringify(simplifiedDeckData));
+        return deckData.deckID;
     } catch (error) {
         throw error;
     }

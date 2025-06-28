@@ -35,6 +35,7 @@ export interface IDeckData {
     deckSource: DeckSource;
     deckID: string;
     deckList: string;
+    ink_colors: string[];
 }
 
 export const fetchDeckData = async (deckLink: string, fetchAll: boolean = true) => {
@@ -150,7 +151,8 @@ export const fetchDeckListData = async (deckList: string, deckTitle: string, fet
             deck: deck,
             deckSource: DeckSource.Lorcana,
             deckID: `lorcana-${Date.now()}`, // Generate a unique ID
-            deckList: deckList
+            deckList: deckList,
+            ink_colors: [...new Set(deck.map(card => card.ink_colors).flat())]
         };
 
         
