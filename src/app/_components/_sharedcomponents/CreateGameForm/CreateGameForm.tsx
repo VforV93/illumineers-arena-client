@@ -21,16 +21,14 @@ import {
     DeckValidationFailureReason,
     IDeckValidationFailures
 } from '@/app/_validators/DeckValidation/DeckValidationTypes';
-import { SwuGameFormat, FormatLabels } from '@/app/_constants/constants';
+import { LorcanaGameFormat, FormatLabels } from '@/app/_constants/constants';
 import { parseInputAsDeckData } from '@/app/_utils/checkJson';
 import { StoredDeck } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import {
     getUserPayload,
     retrieveDecksForUser,
-    saveDeckToLocalStorage,
-    saveDeckToServer
+    saveDeckListToLocalStorage,
 } from '@/app/_utils/DeckStorageUtils';
-import SWUDeckIcon from '@/app/_components/_sharedcomponents/customIcons/swuDeckIcon';
 import { useSession } from 'next-auth/react';
 
 const CreateGameForm = () => {
@@ -41,14 +39,14 @@ const CreateGameForm = () => {
 
     // Common State
     const [favouriteDeck, setFavouriteDeck] = useState<string>('');
-    const [deckLink, setDeckLink] = useState<string>('');
+    const [deckList, setDeckList] = useState<string>('');
     const [saveDeck, setSaveDeck] = useState<boolean>(false);
     const [savedDecks, setSavedDecks] = useState<StoredDeck[]>([]);
     const [errorModalOpen, setErrorModalOpen] = useState(false);
     const [errorTitle, setErrorTitle] = useState<string>('Deck Validation Error');
     const { data: session } = useSession(); // Get session from next-auth
-    const formatOptions = Object.values(SwuGameFormat);
-    const savedFormat = localStorage.getItem('format') || SwuGameFormat.Premier;
+    const formatOptions = Object.values(LorcanaGameFormat);
+    const savedFormat = localStorage.getItem('format') || LorcanaGameFormat.Structed;
     const [format, setFormat] = useState<string>(savedFormat);
 
 
@@ -79,7 +77,7 @@ const CreateGameForm = () => {
             alert('Server error when fetching decks');
         }
     }
-    const handleChangeFormat = (format: SwuGameFormat) => {
+    const handleChangeFormat = (format: LorcanaGameFormat) => {
         localStorage.setItem('format', format);
         setFormat(format);
     }
@@ -91,13 +89,13 @@ const CreateGameForm = () => {
         // check whether the favourite deck was selected or a decklink was used. The decklink always has precedence
         if(favouriteDeck) {
             const selectedDeck = savedDecks.find(deck => deck.deckID === favouriteDeck);
-            if (selectedDeck?.deckLink && !deckLink) {
-                userDeck = selectedDeck?.deckLink
+            if (selectedDeck?.deckList && !deckList) {
+                userDeck = selectedDeck?.deckList
             }else{
-                userDeck = deckLink;
+                userDeck = deckList;
             }
         }else{
-            userDeck = deckLink;
+            userDeck = deckList;
         }
 
         let deckData = null
@@ -105,7 +103,7 @@ const CreateGameForm = () => {
             const parsedInput = parseInputAsDeckData(userDeck);
             if(parsedInput.type === 'url') {
                 deckData = userDeck ? await fetchDeckData(userDeck, false) : null;
-                if(favouriteDeck && deckData && !deckLink) {
+                if(favouriteDeck && deckData && !deckList) {
                     deckData.deckID = favouriteDeck
                 }
             }else if(parsedInput.type === 'json') {
@@ -176,12 +174,12 @@ const CreateGameForm = () => {
             }
 
             // save deck to local storage
-            if (saveDeck && deckData && deckLink){
-                if(user) {
-                    await saveDeckToServer(deckData, deckLink, user);
-                }else{
-                    saveDeckToLocalStorage(deckData, deckLink);
-                }
+            if (saveDeck && deckData && deckList){
+                // if(user) {
+                //     await saveDeckListToServer(deckData, deckList, user);
+                // }else{
+                saveDeckListToLocalStorage(deckData, deckList);
+                //   }
             }
 
             setDeckErrorSummary(null);
@@ -283,7 +281,7 @@ const CreateGameForm = () => {
                     </Box>
                 </FormControl>
                 {/* Deck Link Input */}
-                <FormControl fullWidth sx={styles.formControlStyle}>
+                {/* <FormControl fullWidth sx={styles.formControlStyle}>
                     <Box sx={styles.labelTextStyle}>
                         <Link href="https://www.swustats.net/" target="_blank" sx={{ color: 'lightblue' }}>
                             SWU Stats
@@ -319,10 +317,10 @@ const CreateGameForm = () => {
                             </Link>
                         </Typography>
                     )}
-                </FormControl>
+                </FormControl> */}
 
                 {/* Save Deck To Favourites Checkbox */}
-                <FormControlLabel
+                {/* <FormControlLabel
                     sx={{ mb: '1rem' }}
                     control={
                         <Checkbox
@@ -339,12 +337,11 @@ const CreateGameForm = () => {
                             Save Deck List
                         </Typography>
                     }
-                />
+                /> */}
 
                 {/* Additional Fields for Non-Creategame Path */}
                 {!isCreateGamePath && (
                     <>
-                        Game Name Input
                         <FormControl fullWidth sx={styles.formControlStyle}>
                             <Typography variant="body1" sx={styles.labelTextStyle}>
                                 Game Name
@@ -367,7 +364,7 @@ const CreateGameForm = () => {
                                 value={format}
                                 required
                                 onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                                    handleChangeFormat(e.target.value as SwuGameFormat)
+                                    handleChangeFormat(e.target.value as LorcanaGameFormat)
                                 }
                             >
                                 {formatOptions.map((fmt) => (

@@ -3,7 +3,7 @@ import { Box, Typography } from '@mui/material';
 import { TITLE, SUBTITLE, SUBTITLE2 } from '@/app/_utils/commonStrings';
 // import { s3ImageURL } from '@/app/_utils/s3Utils';
 
-const KarabastBanner: React.FC = () => {
+const LorcanaBanner: React.FC = () => {
     const styles = {
         titleheader: { 
             fontSize: '2.5rem', 
@@ -90,4 +90,4 @@ const KarabastBanner: React.FC = () => {
     );
 };
 
-export default KarabastBanner;
+export default LorcanaBanner;

@@ -3,7 +3,7 @@ import { Card, CardContent, Typography, Divider } from '@mui/material';
 import JoinableGame from '../_subcomponents/JoinableGame/JoinableGame';
 import GamesInProgress from '../_subcomponents/GamesInProgress/GamesInProgress';
 import { ILobby } from '../HomePageTypes';
-import { SwuGameFormat } from '@/app/_constants/constants';
+import { LorcanaGameFormat } from '@/app/_constants/constants';
 
 const fetchLobbies = async (setLobbies: (lobbies: ILobby[]) => void) => {
     try {
@@ -68,17 +68,17 @@ const PublicGames: React.FC = () => {
                 <Typography variant="h2">Public Games</Typography>
                 <Typography variant="h3">Premier</Typography>
                 <Divider sx={styles.divider} />
-                { lobbies.filter((lobby) => lobby.format === SwuGameFormat.Premier).map((lobby) => (
+                { lobbies.filter((lobby) => lobby.format === LorcanaGameFormat.Premier).map((lobby) => (
                     <JoinableGame key={lobby.id} lobby={lobby} />
                 ))}
                 <Typography variant="h3">Next Set Preview</Typography>
                 <Divider sx={styles.divider} />
-                { lobbies.filter((lobby) => lobby.format === SwuGameFormat.NextSetPreview).map((lobby) => (
+                { lobbies.filter((lobby) => lobby.format === LorcanaGameFormat.NextSetPreview).map((lobby) => (
                     <JoinableGame key={lobby.id} lobby={lobby} />
                 ))}
                 <Typography variant="h3">Open</Typography>
                 <Divider sx={styles.divider} />
-                { lobbies.filter((lobby) => lobby.format === SwuGameFormat.Open).map((lobby) => (
+                { lobbies.filter((lobby) => lobby.format === LorcanaGameFormat.Open).map((lobby) => (
                     <JoinableGame key={lobby.id} lobby={lobby} />
                 ))}
                 <GamesInProgress />

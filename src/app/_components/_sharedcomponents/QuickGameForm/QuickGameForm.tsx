@@ -19,14 +19,13 @@ import {
     IDeckValidationFailures
 } from '@/app/_validators/DeckValidation/DeckValidationTypes';
 import { ErrorModal } from '@/app/_components/_sharedcomponents/Error/ErrorModal';
-import { FormatLabels, SwuGameFormat } from '@/app/_constants/constants';
+import { FormatLabels, LorcanaGameFormat } from '@/app/_constants/constants';
 import { parseInputAsDeckData } from '@/app/_utils/checkJson';
 import { StoredDeck } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import {
     getUserPayload,
     retrieveDecksForUser,
-    saveDeckToLocalStorage,
-    saveDeckToServer
+    saveDeckListToLocalStorage,
 } from '@/app/_utils/DeckStorageUtils';
 import SWUDeckIcon from '@/app/_components/_sharedcomponents/customIcons/swuDeckIcon';
 import { useSession } from 'next-auth/react';
@@ -42,13 +41,13 @@ const QuickGameForm: React.FC<ICreateGameFormProps> = () => {
 
     // Common State
     const [favouriteDeck, setFavouriteDeck] = useState<string>('');
-    const [deckLink, setDeckLink] = useState<string>('');
+    const [deckList, setDeckList] = useState<string>('');
     const [saveDeck, setSaveDeck] = useState<boolean>(false);
     const [queueState, setQueueState] = useState<boolean>(false)
     const [savedDecks, setSavedDecks] = useState<StoredDeck[]>([]);
 
-    const formatOptions = Object.values(SwuGameFormat);    
-    const savedFormat = localStorage.getItem('format') || SwuGameFormat.Premier;
+    const formatOptions = Object.values(LorcanaGameFormat);    
+    const savedFormat = localStorage.getItem('format') || LorcanaGameFormat.Structed;
     const [format, setFormat] = useState<string>(savedFormat);
     const { data: session } = useSession(); // Get session from next-auth
 
@@ -80,7 +79,7 @@ const QuickGameForm: React.FC<ICreateGameFormProps> = () => {
         }
     };
 
-    const handleChangeFormat = (format: SwuGameFormat) => {
+    const handleChangeFormat = (format: LorcanaGameFormat) => {
         localStorage.setItem('format', format);
         setFormat(format);
     }
@@ -93,20 +92,20 @@ const QuickGameForm: React.FC<ICreateGameFormProps> = () => {
         let userDeck = '';
         if(favouriteDeck) {
             const selectedDeck = savedDecks.find(deck => deck.deckID === favouriteDeck);
-            if (selectedDeck?.deckLink && !deckLink) {
-                userDeck = selectedDeck.deckLink;
+            if (selectedDeck?.deckList && !deckList) {
+                userDeck = selectedDeck.deckList;
             } else {
-                userDeck = deckLink;
+                userDeck = deckList;
             }
         } else {
-            userDeck = deckLink;
+            userDeck = deckList;
         }
         let deckData = null
         try {
             const parsedInput = parseInputAsDeckData(userDeck);
             if(parsedInput.type === 'url') {
                 deckData = userDeck ? await fetchDeckData(userDeck, false) : null;
-                if(favouriteDeck && deckData && !deckLink) {
+                if(favouriteDeck && deckData && !deckList) {
                     deckData.deckID = favouriteDeck
                 }
             }else if(parsedInput.type === 'json') {
@@ -179,11 +178,11 @@ const QuickGameForm: React.FC<ICreateGameFormProps> = () => {
             }
             // Save the deck if needed
             if (saveDeck && deckData && userDeck) {
-                if(user) {
-                    await saveDeckToServer(deckData, deckLink, user);
-                }else{
-                    saveDeckToLocalStorage(deckData, deckLink);
-                }
+                // if(user) {
+                //     await saveDeckToServer(deckData, deckList, user);
+                // }else{
+                saveDeckListToLocalStorage(deckData, deckList);
+                // }
             }
 
             setDeckErrorSummary(null);
@@ -287,7 +286,7 @@ const QuickGameForm: React.FC<ICreateGameFormProps> = () => {
                     </Box>
                 </FormControl>
                 {/* Deck Link Input */}
-                <FormControl fullWidth sx={styles.formControlStyle}>
+                {/* <FormControl fullWidth sx={styles.formControlStyle}>
                     <Box sx={styles.labelTextStyle}>
                         <Link href="https://www.swustats.net/" target="_blank" sx={{ color: 'lightblue' }}>
                             SWU Stats
@@ -306,9 +305,9 @@ const QuickGameForm: React.FC<ICreateGameFormProps> = () => {
                     </Box>
                     <StyledTextField
                         type="text"
-                        value={deckLink}
+                        value={deckList}
                         onChange={(e: ChangeEvent<HTMLInputElement>) => {
-                            setDeckLink(e.target.value);
+                            setDeckList(e.target.value);
                             setDeckErrorSummary(null);
                             setDeckErrorDetails(undefined);
                         }}
@@ -323,7 +322,7 @@ const QuickGameForm: React.FC<ICreateGameFormProps> = () => {
                             </Link>
                         </Typography>
                     )}
-                </FormControl>
+                </FormControl> */}
 
                 <FormControl fullWidth sx={styles.formControlStyle}>
                     <Typography variant="body1" sx={styles.labelTextStyle}>Format</Typography>
@@ -332,7 +331,7 @@ const QuickGameForm: React.FC<ICreateGameFormProps> = () => {
                         value={format}
                         required
                         onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                            handleChangeFormat(e.target.value as SwuGameFormat)
+                            handleChangeFormat(e.target.value as LorcanaGameFormat)
                         }
                     >
                         {formatOptions.map((fmt) => (
@@ -344,7 +343,7 @@ const QuickGameForm: React.FC<ICreateGameFormProps> = () => {
                 </FormControl>
 
                 {/* Save Deck To Favourites Checkbox */}
-                <FormControlLabel
+                {/* <FormControlLabel
                     sx={{ mb: '1rem' }}
                     control={
                         <Checkbox
@@ -361,7 +360,7 @@ const QuickGameForm: React.FC<ICreateGameFormProps> = () => {
                             Save Deck List
                         </Typography>
                     }
-                />
+                /> */}
 
                 {/* Submit Button */}
                 <Button type="submit" disabled={queueState} variant="contained" sx={{ ...styles.submitButtonStyle,

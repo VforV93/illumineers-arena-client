@@ -1,7 +1,7 @@
 'use client';
 import Grid from '@mui/material/Grid2';
 import { Typography } from '@mui/material';
-import KarabastBanner from './_components/_sharedcomponents/Banner/Banner';
+import LorcanaBanner from './_components/_sharedcomponents/Banner/Banner';
 import PublicGames from './_components/HomePage/PublicGames/PublicGames';
 import HomePagePlayMode from './_components/HomePage/HomePagePlayMode';
 import NewsColumn from './_components/HomePage/News/News';
@@ -35,7 +35,7 @@ const Home: React.FC = () => {
     return (
         <Grid container sx={styles.gridContainer}>
 
-            <KarabastBanner />
+            <LorcanaBanner />
 
             <Grid container size={12} sx={styles.columnContainer}>
                 <Grid size={4} sx={styles.column}>
