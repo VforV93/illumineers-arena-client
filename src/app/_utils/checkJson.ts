@@ -14,7 +14,7 @@ export interface DeckJSON {
 // const ALLOWED_METADATA_KEYS = ['name', 'author'];
 const ALLOWED_CARD_KEYS = ['id', 'count', 'internal_name', 'ink_colors'];
 const CARD_ID_REGEX = /^\d{1,3}_\d{3}_[A-Z]{3}$/;
-const MAX_JSON_SIZE = 2000;
+const MAX_JSON_SIZE = 5000;
 
 /**
  * Validates if a card ID follows the expected format (CCC_###)
