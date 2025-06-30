@@ -8,6 +8,7 @@ export interface IDeckMetadata {
 export interface IDeckCard {
     id: string;
     count: number;
+    internal_name: string;
     ink_colors: string[];
 }
 
@@ -36,6 +37,7 @@ export interface IDeckData {
     deckID: string;
     deckList: string;
     ink_colors: string[];
+    favourite?: boolean;
 }
 
 export const fetchDeckData = async (deckLink: string, fetchAll: boolean = true) => {
@@ -130,6 +132,7 @@ export const fetchDeckListData = async (deckList: string, deckTitle: string, fet
             if (cardEntry) {
                 deck.push({
                     id: cardEntry.id,
+                    internal_name: cardEntry.internal_name,
                     count: parsedCard.count,
                     ink_colors: cardEntry.ink_colors
                 });

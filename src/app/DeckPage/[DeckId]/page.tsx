@@ -136,21 +136,20 @@ const DeckDetails: React.FC = () => {
             const deckId = Array.isArray(rawDeckId) ? rawDeckId[0] : rawDeckId;
             try {
                 // we get the deck from localStorage and set the link
-                let deckDataServer: StoredDeck | IDeckDetailedData;
-                if (user) {
-                    deckDataServer = await getDeckFromServer(deckId, user);
-                } else {
-                    deckDataServer = JSON.parse(localStorage.getItem('lorcana_deck_' + deckId) as string) as StoredDeck;
-                    if (!deckDataServer) {
-                        throw new Error('Unknown deck data');
-                    }
-                    deckDataServer = convertStoredToDeckDetailedData(deckDataServer);
+                // if (user) {
+                //     deckDataServer = await getDeckFromServer(deckId, user);
+                // } else {
+                const deckDataServer = JSON.parse(localStorage.getItem('lorcana_deck_' + deckId) as string) as IDeckData;
+                if (!deckDataServer) {
+                    throw new Error('Unknown deck data');
                 }
+                const deckDataServerDetailed = convertStoredToDeckDetailedData(deckDataServer);
+
                 // const data = await fetchDeckListData(deckDataServer.deck.deckList, deckDataServer.deck.name, false);
-                setDeckData(deckDataServer);
-                setDisplayDeck(deckDataServer);
-                calculateStats(deckDataServer.stats);
-                getFormattedOpponentStats(deckDataServer.stats?.statsByMatchup);
+                setDeckData(deckDataServerDetailed);
+                setDisplayDeck(deckDataServerDetailed);
+                calculateStats(deckDataServerDetailed.stats);
+                getFormattedOpponentStats(deckDataServerDetailed.stats?.statsByMatchup);
             } catch (error) {
                 if (error instanceof Error) {
                     setErrorModalOpen(true);

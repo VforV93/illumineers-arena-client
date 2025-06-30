@@ -5,13 +5,14 @@ export interface DeckJSON {
     deck: {
         id: string;
         count: number;
+        internal_name: string;
         ink_colors: string[];
     }[]
 }
 
 // const ALLOWED_ROOT_KEYS = ['metadata', 'deck', 'deckID', 'deckSource', 'deckList'];
 // const ALLOWED_METADATA_KEYS = ['name', 'author'];
-const ALLOWED_CARD_KEYS = ['id', 'count', 'ink_colors'];
+const ALLOWED_CARD_KEYS = ['id', 'count', 'internal_name', 'ink_colors'];
 const CARD_ID_REGEX = /^\d{1,3}_\d{3}_[A-Z]{3}$/;
 const MAX_JSON_SIZE = 2000;
 

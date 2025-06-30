@@ -378,11 +378,16 @@ export const loadSavedDecks = (deleteAfter: boolean = false): StoredDeck[] => {
                 const deckDataJSON = localStorage.getItem(key);
 
                 if (deckDataJSON) {
-                    const deckData = JSON.parse(deckDataJSON) as StoredDeck;
+                    const deckData = JSON.parse(deckDataJSON) as IDeckData;
                     // Add to our list with the ID for reference
                     storedDecks.push({
-                        ...deckData,
-                        deckID: deckID
+                        deckID: deckID,
+                        name: deckData.metadata.name,
+                        favourite: deckData.favourite || false,
+                        deckLinkID: deckID,
+                        source: deckData.deckSource,
+                        deckJSON: deckData.deck,
+                        ink_colors: deckData.ink_colors
                     });
                 }
                 // remove afterwards TODO uncomment when we are ready to deploy logins
@@ -487,16 +492,16 @@ export const removeDeckFromLocalStorage = (deckID: string | string[]): void => {
     }
 };
 
-export const convertStoredToDeckDetailedData = (storedDeck: StoredDeck): IDeckDetailedData => {
+export const convertStoredToDeckDetailedData = (storedDeck: IDeckData): IDeckDetailedData => {
     return {
         id: storedDeck.deckID,
         userId: '',
         deck:{
-            name: storedDeck.name,
-            favourite: storedDeck.favourite,
-            deckJSON: storedDeck.deckJSON,
-            deckLinkID: storedDeck.deckLinkID,
-            source: storedDeck.source,
+            name: storedDeck.metadata.name,
+            favourite: storedDeck.favourite || false,
+            deckJSON: storedDeck.deck,
+            deckLinkID: storedDeck.deckID,
+            source: storedDeck.deckSource,
             ink_colors: storedDeck.ink_colors
         }
     }
@@ -527,7 +532,7 @@ export const getDeckFromServer = async (deckId: string, user:IUser): Promise<IDe
             const deckDataJSON = localStorage.getItem('lorcana_deck_'+deckId);
             console.log('deckDataJSON', deckDataJSON);
             if (deckDataJSON && errorText.includes('Authentication error')) {
-                return convertStoredToDeckDetailedData(JSON.parse(deckDataJSON) as StoredDeck);
+                return convertStoredToDeckDetailedData(JSON.parse(deckDataJSON) as IDeckData);
             }
             throw new Error(`Failed to get deck: ${errorText}`);
         }

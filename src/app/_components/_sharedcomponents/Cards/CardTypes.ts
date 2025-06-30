@@ -1,4 +1,4 @@
-import { IDeckCard } from '@/app/_utils/fetchDeckData';
+import { DeckSource, IDeckCard } from '@/app/_utils/fetchDeckData';
 
 export type GameCardData = ICardData | IServerCardData | IOpponentHiddenCardData | IPromptDisplayCardData;
 
@@ -201,7 +201,7 @@ export interface StoredDeck {
     favourite: boolean;
     deckID:string;
     deckLinkID: string;
-    source: 'SWUSTATS' | 'SWUDB' | 'Lorcana';
+    source: DeckSource;
     deckJSON: IDeckCard[];
     ink_colors: string[];
 }
@@ -211,6 +211,6 @@ export interface DisplayDeck {
     metadata: { name: string };
     favourite: boolean;
     deckJSON: IDeckCard[];
-    source: 'SWUSTATS' | 'SWUDB' | 'Lorcana';
+    source: DeckSource;
     ink_colors: string[];
 }

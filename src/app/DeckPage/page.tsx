@@ -114,13 +114,13 @@ const DeckPage: React.FC = () => {
 
     // Handle successful deck addition
     const handleAddDeckSuccess = (deckData: IDeckData, deckLink: string) => {
-        const source = deckLink.includes('swustats.net') ? 'SWUSTATS' : 'SWUDB';
         const newDeck: DisplayDeck = {
             deckID: deckData.deckID,
             metadata: { name: deckData.metadata?.name || 'Untitled Deck' },
             favourite: false,
-            source: source,
-            deckList: deckData.deckList,
+            source: deckData.deckSource,
+            deckJSON: deckData.deck,
+            // deckList: deckData.deckList,
             ink_colors: [...new Set(deckData.deck.map(card => card.ink_colors).flat())]
         };
 
@@ -524,7 +524,7 @@ const DeckPage: React.FC = () => {
                                                         marginRight: '4px',
                                                     }}
                                                 />
-                                                <span style={{ marginRight: '4px' }}>60</span>
+                                                <span style={{ marginRight: '4px' }}>{deck.deckJSON.reduce((sum: number, card: { count: number }) => sum + (card.count || 0), 0)}</span>
                                             </Box>
                                             {/* Favorite button */}
                                             <Box
@@ -552,7 +552,6 @@ const DeckPage: React.FC = () => {
                                                         backgroundPosition: 'center',
                                                         marginLeft: index > 0 ? '-8px' : 0,
                                                         zIndex: deck.ink_colors.length - index,
-                                                        clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)',
                                                     }}
                                                 />
                                             ))}

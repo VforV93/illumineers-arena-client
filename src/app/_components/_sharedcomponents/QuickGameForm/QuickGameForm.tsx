@@ -109,7 +109,6 @@ const QuickGameForm: React.FC<ICreateGameFormProps> = () => {
             //         deckData.deckID = favouriteDeck
             //     }
             // }else 
-            console.log('parsedInput', parsedInput);
 
             if(parsedInput.type === 'json') {
                 deckData = parsedInput.data
