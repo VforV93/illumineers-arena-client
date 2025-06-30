@@ -90,7 +90,7 @@ const CreateGameForm = () => {
         if(favouriteDeck) {
             const selectedDeck = savedDecks.find(deck => deck.deckID === favouriteDeck);
             if (selectedDeck?.deckJSON && !deckList) {
-                userDeck = selectedDeck.deckJSON as unknown as DeckJSON[];
+                userDeck = selectedDeck.deckJSON as unknown as DeckJSON;
             }else{
                 userDeck = deckList;
             }
@@ -101,7 +101,6 @@ const CreateGameForm = () => {
         let deckData = null
         try {
             const parsedInput = parseInputAsDeckData(userDeck);
-            console.log('parsedInput', parsedInput);
             // if(parsedInput.type === 'url') {
             //     deckData = userDeck ? await fetchDeckData(userDeck, false) : null;
             //     if(favouriteDeck && deckData && !deckList) {
@@ -110,11 +109,11 @@ const CreateGameForm = () => {
             // }else 
             if(parsedInput.type === 'json') {
                 console.log('parsedInput.data', parsedInput.data);
-                deckData = parsedInput.data?.map((card: { id: string; internal_name: string; count: number }) => ({
+                deckData = { deck: parsedInput.data?.deck.map((card: { id: string; internal_name: string; count: number }) => ({
                     id: card.id,
                     internalName: card.internal_name,
                     count: card.count,
-                }));
+                })) };
                 console.log('deckData', deckData);
             }else{
                 setErrorTitle('Deck Validation Error');

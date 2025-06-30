@@ -2,10 +2,12 @@
  * Interface for deck JSON structure
  */
 export interface DeckJSON {
-    id: string;
-    count: number;
-    internal_name: string;
-    ink_colors: string[];
+    deck: {
+        id: string;
+        count: number;
+        internal_name: string;
+        ink_colors: string[];
+    }[]
 }
 
 
@@ -55,7 +57,7 @@ const hasOnlyAllowedKeys = <T extends Record<string, unknown>>(
     return { isValid: true, normalizedObj };
 };
 
-export const validateDeckJSON = (jsonString: string): DeckJSON[] | null => {
+export const validateDeckJSON = (jsonString: string): DeckJSON | null => {
     // remove unnecessary whitespace
     jsonString = jsonString.replace(/\s+/g, ' ').trim();
 
@@ -116,7 +118,7 @@ export const validateDeckJSON = (jsonString: string): DeckJSON[] | null => {
         deckData = normalizedDeck;
 
         // If we got here, the JSON structure is valid with normalized keys
-        return deckData as DeckJSON[];
+        return { deck: deckData } as DeckJSON;
     } catch (error) {
         // JSON parsing failed
         return null;
@@ -128,9 +130,9 @@ export const validateDeckJSON = (jsonString: string): DeckJSON[] | null => {
  * @param input - String containing either a URL or JSON
  * @returns Object with the input type and the parsed deck if valid
  */
-export const parseInputAsDeckData = (input: string | DeckJSON[]): {
+export const parseInputAsDeckData = (input: string | DeckJSON): {
     type: 'url' | 'json' | 'invalid',
-    data: DeckJSON[] | null
+    data: DeckJSON | null
 } => {
     if (typeof input === 'string') {
         if (input.includes('swustats.net') || input.includes('swudb.com') || input.includes('sw-unlimited-db.com')) {
