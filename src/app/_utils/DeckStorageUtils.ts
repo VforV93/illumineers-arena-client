@@ -414,6 +414,7 @@ export const loadSavedDecks = (deleteAfter: boolean = false): StoredDeck[] => {
  * @returns Array of display decks
  */
 export const convertToDisplayDecks = (storedDecks: StoredDeck[]): DisplayDeck[] => {
+    console.log('storedDecks', storedDecks);
     return storedDecks.map(deck => ({
         deckJSON: deck.deckJSON,
         deckID: deck.deckID || '', // Ensure deckID exists
