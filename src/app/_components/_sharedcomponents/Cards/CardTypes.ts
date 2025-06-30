@@ -1,3 +1,4 @@
+import { IDeckCard } from '@/app/_utils/fetchDeckData';
 
 export type GameCardData = ICardData | IServerCardData | IOpponentHiddenCardData | IPromptDisplayCardData;
 
@@ -184,21 +185,24 @@ export interface IDeckDetailedData {
     deck: {
         name: string;
         favourite: boolean;
-        deckList: string;
+        deckJSON: IDeckCard[];
         deckLinkID: string;
         source?: string;
+        ink_colors: string[];
     };
     stats?: IDeckStats;
 }
 
 // Define interfaces for deck data
+
+
 export interface StoredDeck {
     name: string;
     favourite: boolean;
     deckID:string;
     deckLinkID: string;
     source: 'SWUSTATS' | 'SWUDB' | 'Lorcana';
-    deckList: string;
+    deckJSON: IDeckCard[];
     ink_colors: string[];
 }
 
@@ -206,7 +210,7 @@ export interface DisplayDeck {
     deckID: string;
     metadata: { name: string };
     favourite: boolean;
-    deckList: string;
+    deckJSON: IDeckCard[];
     source: 'SWUSTATS' | 'SWUDB' | 'Lorcana';
     ink_colors: string[];
 }

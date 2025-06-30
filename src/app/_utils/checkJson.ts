@@ -2,24 +2,17 @@
  * Interface for deck JSON structure
  */
 export interface DeckJSON {
-    metadata: {
-        name: string;
-        author?: string;
-    };
     deck: {
         id: string;
         count: number;
         ink_colors: string[];
-    }[];
-    deckID?: string;
-    deckSource?: string;
-    deckList?: string;
+    }[]
 }
 
-const ALLOWED_ROOT_KEYS = ['metadata', 'deck', 'deckID', 'deckSource', 'deckList'];
-const ALLOWED_METADATA_KEYS = ['name', 'author'];
-const ALLOWED_CARD_KEYS = ['id', 'count'];
-const CARD_ID_REGEX = /^[A-Z]{3}_\d{3}$/;
+// const ALLOWED_ROOT_KEYS = ['metadata', 'deck', 'deckID', 'deckSource', 'deckList'];
+// const ALLOWED_METADATA_KEYS = ['name', 'author'];
+const ALLOWED_CARD_KEYS = ['id', 'count', 'ink_colors'];
+const CARD_ID_REGEX = /^\d{1,3}_\d{3}_[A-Z]{3}$/;
 const MAX_JSON_SIZE = 2000;
 
 /**
@@ -80,64 +73,33 @@ export const validateDeckJSON = (jsonString: string): DeckJSON | null => {
         let deckData = JSON.parse(jsonString);
 
         // Verify the object only contains allowed keys at the root level and normalize it
-        const rootCheck = hasOnlyAllowedKeys(deckData, ALLOWED_ROOT_KEYS);
-        if (!rootCheck.isValid) {
-            return null;
-        }
-        deckData = rootCheck.normalizedObj;
-
-        // Validate the required fields
-        if (!deckData.metadata || !deckData.leader || !deckData.base || !deckData.deck) {
-            return null;
-        }
+        // const rootCheck = hasOnlyAllowedKeys(deckData, ALLOWED_ROOT_KEYS);
+        // if (!rootCheck.isValid) {
+        //     return null;
+        // }
+        // deckData = rootCheck.normalizedObj;
 
         // Check if metadata contains required fields and only allowed keys
-        const metadataCheck = hasOnlyAllowedKeys(deckData.metadata as Record<string, unknown>, ALLOWED_METADATA_KEYS);
-        if (!metadataCheck.isValid) {
-            return null;
-        }
-        const metadata = metadataCheck.normalizedObj;
+        // const metadataCheck = hasOnlyAllowedKeys(deckData.metadata as Record<string, unknown>, ALLOWED_METADATA_KEYS);
+        // if (!metadataCheck.isValid) {
+        //     return null;
+        // }
+        // const metadata = metadataCheck.normalizedObj;
 
-        if (!metadata.name || typeof metadata.name !== 'string') {
-            return null;
-        }
-        deckData.metadata = metadata as typeof deckData.metadata;
+        // if (!metadata.name || typeof metadata.name !== 'string') {
+        //     return null;
+        // }
+        // deckData.metadata = metadata as typeof deckData.metadata;
 
-        // Validate leader and base have valid keys and ID format
-        const leaderCheck = hasOnlyAllowedKeys(deckData.leader as Record<string, unknown>, ALLOWED_CARD_KEYS);
-        if (!leaderCheck.isValid) {
-            return null;
-        }
-        const leader = leaderCheck.normalizedObj;
-
-        if (!leader.id || typeof leader.id !== 'string' ||
-            typeof leader.count !== 'number' ||
-            !isValidCardId(leader.id as string)) {
-            return null;
-        }
-        deckData.leader = leader as typeof deckData.leader;
-
-        const baseCheck = hasOnlyAllowedKeys(deckData.base as Record<string, unknown>, ALLOWED_CARD_KEYS);
-        if (!baseCheck.isValid) {
-            return null;
-        }
-        const base = baseCheck.normalizedObj;
-
-        if (!base.id || typeof base.id !== 'string' ||
-            typeof base.count !== 'number' ||
-            !isValidCardId(base.id as string)) {
-            return null;
-        }
-        deckData.base = base as typeof deckData.base;
 
         // Validate deck array
-        if (!Array.isArray(deckData.deck) || deckData.deck.length === 0) {
+        if (!Array.isArray(deckData) || deckData.length === 0) {
             return null;
         }
 
         // Ensure all deck entries have id and count, and follow the format
         const normalizedDeck = [];
-        for (const card of deckData.deck) {
+        for (const card of deckData) {
             const cardCheck = hasOnlyAllowedKeys(card as Record<string, unknown>, ALLOWED_CARD_KEYS);
             if (!cardCheck.isValid) {
                 return null;
@@ -151,29 +113,7 @@ export const validateDeckJSON = (jsonString: string): DeckJSON | null => {
             }
             normalizedDeck.push(deckCard as typeof card);
         }
-        deckData.deck = normalizedDeck;
-
-        // Validate sideboard if present
-        if (deckData.sideboard && Array.isArray(deckData.sideboard)) {
-            const normalizedSideboard = [];
-            for (const card of deckData.sideboard) {
-                const cardCheck = hasOnlyAllowedKeys(card as Record<string, unknown>, ALLOWED_CARD_KEYS);
-                if (!cardCheck.isValid) {
-                    return null;
-                }
-                const sideboardCard = cardCheck.normalizedObj;
-
-                if (!sideboardCard.id || typeof sideboardCard.id !== 'string' ||
-                    sideboardCard.count === undefined || typeof sideboardCard.count !== 'number' ||
-                    !isValidCardId(sideboardCard.id as string)) {
-                    return null;
-                }
-                normalizedSideboard.push(sideboardCard as typeof card);
-            }
-            deckData.sideboard = normalizedSideboard;
-        } else if (deckData.sideboard !== undefined && !Array.isArray(deckData.sideboard)) {
-            return null;
-        }
+        deckData = normalizedDeck;
 
         // If we got here, the JSON structure is valid with normalized keys
         return deckData as DeckJSON;
@@ -188,17 +128,21 @@ export const validateDeckJSON = (jsonString: string): DeckJSON | null => {
  * @param input - String containing either a URL or JSON
  * @returns Object with the input type and the parsed deck if valid
  */
-export const parseInputAsDeckData = (input: string): {
+export const parseInputAsDeckData = (input: string | DeckJSON[]): {
     type: 'url' | 'json' | 'invalid',
     data: DeckJSON | null
 } => {
-    const jsonData = validateDeckJSON(input);
+    if (typeof input === 'string') {
+        if (input.includes('swustats.net') || input.includes('swudb.com') || input.includes('sw-unlimited-db.com')) {
+            return { type: 'url', data: null };
+        }
+    }
+
+    const json = JSON.stringify(input);
+    const jsonData = validateDeckJSON(json);
     if (jsonData) {
         return { type: 'json', data: jsonData };
     }
-
-    if(input.includes('swustats.net') || input.includes('swudb.com') || input.includes('sw-unlimited-db.com')){
-        return { type: 'url', data: null };
-    }
+   
     return { type: 'invalid', data:null }
 };

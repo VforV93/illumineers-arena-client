@@ -5,12 +5,12 @@ export enum MatchType {
 }
 
 export enum LorcanaGameFormat {
-    Structed = 'structed',
+    Constructed = 'constructed',
     NextSetPreview = 'nextSetPreview',
 }
 
 export const FormatLabels: Record<LorcanaGameFormat, string> = {
-    [LorcanaGameFormat.Structed]: 'Structed',
+    [LorcanaGameFormat.Constructed]: 'Constructed',
     [LorcanaGameFormat.NextSetPreview]: 'Next Set Preview',
 };
 

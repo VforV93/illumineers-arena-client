@@ -22,7 +22,7 @@ import {
     IDeckValidationFailures
 } from '@/app/_validators/DeckValidation/DeckValidationTypes';
 import { LorcanaGameFormat, FormatLabels } from '@/app/_constants/constants';
-import { parseInputAsDeckData } from '@/app/_utils/checkJson';
+import { DeckJSON, parseInputAsDeckData } from '@/app/_utils/checkJson';
 import { StoredDeck } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import {
     getUserPayload,
@@ -46,7 +46,7 @@ const CreateGameForm = () => {
     const [errorTitle, setErrorTitle] = useState<string>('Deck Validation Error');
     const { data: session } = useSession(); // Get session from next-auth
     const formatOptions = Object.values(LorcanaGameFormat);
-    const savedFormat = localStorage.getItem('format') || LorcanaGameFormat.Structed;
+    const savedFormat = localStorage.getItem('format') || LorcanaGameFormat.Constructed;
     const [format, setFormat] = useState<string>(savedFormat);
 
 
@@ -89,8 +89,8 @@ const CreateGameForm = () => {
         // check whether the favourite deck was selected or a decklink was used. The decklink always has precedence
         if(favouriteDeck) {
             const selectedDeck = savedDecks.find(deck => deck.deckID === favouriteDeck);
-            if (selectedDeck?.deckList && !deckList) {
-                userDeck = selectedDeck?.deckList
+            if (selectedDeck?.deckJSON && !deckList) {
+                userDeck = selectedDeck.deckJSON as unknown as DeckJSON[];
             }else{
                 userDeck = deckList;
             }
@@ -101,12 +101,13 @@ const CreateGameForm = () => {
         let deckData = null
         try {
             const parsedInput = parseInputAsDeckData(userDeck);
-            if(parsedInput.type === 'url') {
-                deckData = userDeck ? await fetchDeckData(userDeck, false) : null;
-                if(favouriteDeck && deckData && !deckList) {
-                    deckData.deckID = favouriteDeck
-                }
-            }else if(parsedInput.type === 'json') {
+            // if(parsedInput.type === 'url') {
+            //     deckData = userDeck ? await fetchDeckData(userDeck, false) : null;
+            //     if(favouriteDeck && deckData && !deckList) {
+            //         deckData.deckID = favouriteDeck
+            //     }
+            // }else 
+            if(parsedInput.type === 'json') {
                 deckData = parsedInput.data
             }else{
                 setErrorTitle('Deck Validation Error');
@@ -174,13 +175,13 @@ const CreateGameForm = () => {
             }
 
             // save deck to local storage
-            if (saveDeck && deckData && deckList){
-                // if(user) {
-                //     await saveDeckListToServer(deckData, deckList, user);
-                // }else{
-                saveDeckListToLocalStorage(deckData, deckList);
-                //   }
-            }
+            // if (saveDeck && deckData && deckList){
+            //     // if(user) {
+            //     //     await saveDeckListToServer(deckData, deckList, user);
+            //     // }else{
+            //     saveDeckListToLocalStorage(deckData, deckList);
+            //     //   }
+            // }
 
             setDeckErrorSummary(null);
             setDeckErrorDetails(undefined);

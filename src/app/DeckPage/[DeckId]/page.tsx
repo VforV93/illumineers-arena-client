@@ -36,7 +36,7 @@ import { useLeaderCardFlipPreview } from '@/app/_hooks/useLeaderPreviewFlip';
 const DeckDetails: React.FC = () => {
     const router = useRouter();
     const { user } = useUser();
-    const [deckData, setDeckData] = useState<IDeckData | undefined>(undefined);
+    const [deckData, setDeckData] = useState<IDeckDetailedData | undefined>(undefined);
     const [previewImage, setPreviewImage] = React.useState<string | null>(null);
     const [deckStats, setDeckStats] = React.useState<IDeckPageStats>({ wins: 0, winPercentage: 0, draws: 0, losses: 0, totalGames: 0 });
     const [opponentStats, setOpponentStats] = React.useState<IMatchTableStats[] | null>(null);
@@ -136,19 +136,18 @@ const DeckDetails: React.FC = () => {
             const deckId = Array.isArray(rawDeckId) ? rawDeckId[0] : rawDeckId;
             try {
                 // we get the deck from localStorage and set the link
-                let deckDataServer;
+                let deckDataServer: StoredDeck | IDeckDetailedData;
                 if (user) {
                     deckDataServer = await getDeckFromServer(deckId, user);
                 } else {
-                    const deckDataJSON = localStorage.getItem('lorcana_deck_' + deckId);
-                    if (deckDataJSON) {
-                        deckDataServer = convertStoredToDeckDetailedData(JSON.parse(deckDataJSON) as StoredDeck);
-                    } else {
+                    deckDataServer = JSON.parse(localStorage.getItem('lorcana_deck_' + deckId) as string) as StoredDeck;
+                    if (!deckDataServer) {
                         throw new Error('Unknown deck data');
                     }
+                    deckDataServer = convertStoredToDeckDetailedData(deckDataServer);
                 }
-                const data = await fetchDeckListData(deckDataServer.deck.deckList, deckDataServer.deck.name, false);
-                setDeckData(data);
+                // const data = await fetchDeckListData(deckDataServer.deck.deckList, deckDataServer.deck.name, false);
+                setDeckData(deckDataServer);
                 setDisplayDeck(deckDataServer);
                 calculateStats(deckDataServer.stats);
                 getFormattedOpponentStats(deckDataServer.stats?.statsByMatchup);
@@ -404,12 +403,12 @@ const DeckDetails: React.FC = () => {
                     </Popover>
                     <Box sx={styles.titleTextContainer}>
                         <Typography variant="h3" sx={styles.titleText}>
-                            {deckData?.metadata.name}
+                            {deckData?.deck.name}
                         </Typography>
                         {/* <Box sx={styles.editBox} />*/}
                     </Box>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, ml: '10px' }}>
-                        {deckData?.ink_colors.map((color, index) => (
+                        {deckData?.deck.ink_colors.map((color, index) => (
                             <Box
                                 key={color}
                                 sx={{

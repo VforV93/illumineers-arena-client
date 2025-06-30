@@ -410,7 +410,7 @@ export const loadSavedDecks = (deleteAfter: boolean = false): StoredDeck[] => {
  */
 export const convertToDisplayDecks = (storedDecks: StoredDeck[]): DisplayDeck[] => {
     return storedDecks.map(deck => ({
-        deckList: deck.deckList,
+        deckJSON: deck.deckJSON,
         deckID: deck.deckID || '', // Ensure deckID exists
         metadata: { name: deck.name },
         favourite: deck.favourite,
@@ -453,21 +453,22 @@ export const convertToDisplayDecks = (storedDecks: StoredDeck[]): DisplayDeck[] 
  * @param deckData Deck data we receive from a deckbuilder
  * @param title Title of the deck list
  */
-export const saveDeckListToLocalStorage = (deckData:IDeckData | DeckJSON | undefined, title: string) => {
+export const saveDeckListToLocalStorage = (deckData:IDeckData | undefined) => {
     if(!deckData) return;
     try {
         // Save to localStorage
-        const deckSource = 'TEXT'
-        const simplifiedDeckData = {
-            name: title,
-            favourite: false,
-            deckID: deckData.deckID,
-            source: deckSource,
-            deckList: deckData.deckList,
-            ink_colors: [...new Set(deckData.deck.map(card => card.ink_colors).flat())]
-        };
+        // const deckSource = 'TEXT'
+        // const simplifiedDeckData = {
+        //     name: title,
+        //     favourite: false,
+        //     deckID: deckData.deckID,
+        //     source: deckSource,
+        //     deckList: deckData.deckList,
+        //     deckJSON: deckData.deck,
+        //     ink_colors: [...new Set(deckData.deck.map(card => card.ink_colors).flat())]
+        // };
         // Save back to localStorage
-        localStorage.setItem('lorcana_deck_'+deckData.deckID, JSON.stringify(simplifiedDeckData));
+        localStorage.setItem('lorcana_deck_'+deckData.deckID, JSON.stringify(deckData));
         return deckData.deckID;
     } catch (error) {
         throw error;
@@ -493,9 +494,10 @@ export const convertStoredToDeckDetailedData = (storedDeck: StoredDeck): IDeckDe
         deck:{
             name: storedDeck.name,
             favourite: storedDeck.favourite,
-            deckList: storedDeck.deckList,
+            deckJSON: storedDeck.deckJSON,
             deckLinkID: storedDeck.deckLinkID,
             source: storedDeck.source,
+            ink_colors: storedDeck.ink_colors
         }
     }
 }

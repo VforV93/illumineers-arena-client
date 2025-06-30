@@ -1,10 +1,11 @@
 import React from 'react';
 import { Card, Box, Typography, Divider, Popover, PopoverOrigin } from '@mui/material';
 import { s3CardImageURL } from '@/app/_utils/s3Utils';
-import { IDeckData } from '@/app/_utils/fetchDeckData';
+// import { IDeckData } from '@/app/_utils/fetchDeckData';
+import { IDeckDetailedData } from '../../_sharedcomponents/Cards/CardTypes';
 
 interface DeckComponentProps {
-    mainDeck: IDeckData | undefined
+    mainDeck: IDeckDetailedData | undefined
 }
 
 const DeckComponent: React.FC<DeckComponentProps> = ({
@@ -154,7 +155,7 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
     }
 
     // Calculate the total counts from the decks.
-    const deckCount = mainDeck?.deck.reduce(
+    const deckCount = mainDeck?.deck.deckJSON.reduce(
         (sum: number, item: { count: number }) => sum + (item.count || 0),
         0
     ) ?? 0;
@@ -172,7 +173,7 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
                     sx={styles.scrollableBoxStyle}
                 >
                     <Box sx={styles.mainContainerStyle}>
-                        {mainDeck?.deck.map((card) => (
+                        {mainDeck?.deck.deckJSON.map((card) => (
                             <Box sx={styles.cardContainer} key={card.id}>
                                 <Box
                                     key={card.id}
