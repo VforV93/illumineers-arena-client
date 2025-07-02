@@ -10,18 +10,15 @@ import {
 import { useGame } from '@/app/_contexts/Game.context';
 import { ILobbyUserProps, ISetUpProps } from '@/app/_components/Lobby/LobbyTypes';
 import StyledTextField from '@/app/_components/_sharedcomponents/_styledcomponents/StyledTextField';
-import { fetchDeckData } from '@/app/_utils/fetchDeckData';
 import {
     IDeckValidationFailures,
     DeckValidationFailureReason,
 } from '@/app/_validators/DeckValidation/DeckValidationTypes';
 import { ErrorModal } from '@/app/_components/_sharedcomponents/Error/ErrorModal';
-import { parseInputAsDeckData } from '@/app/_utils/checkJson';
+import { DeckJSON, parseInputAsDeckData } from '@/app/_utils/checkJson';
 import { StoredDeck } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import {
     retrieveDecksForUser,
-    saveDeckToLocalStorage,
-    saveDeckToServer
 } from '@/app/_utils/DeckStorageUtils';
 import { useUser } from '@/app/_contexts/User.context';
 import { useSession } from 'next-auth/react';
@@ -33,7 +30,7 @@ const SetUpCard: React.FC<ISetUpProps> = ({
     const { lobbyState, connectedPlayer, sendLobbyMessage } = useGame();
     const { user } = useUser();
     const [favouriteDeck, setFavouriteDeck] = useState<string>('');
-    const [deckLink, setDeckLink] = useState<string>('');
+    const [deckList, setDeckLink] = useState<string>('');
     const [showTooltip, setShowTooltip] = useState(false);
     const [showLink, setshowLink] = useState(false)
     const [deckImportErrorsSeen, setDeckImportErrorsSeen] = useState(false);
@@ -76,30 +73,37 @@ const SetUpCard: React.FC<ISetUpProps> = ({
     }
 
     const handleOnChangeDeck = async () => {
-        if ((!favouriteDeck && !deckLink) || readyStatus) return;
+        if ((!favouriteDeck && !deckList) || readyStatus) return;
         let userDeck;
         // check whether the favourite deck was selected or a decklink was used. The decklink always has precedence
         setDeckImportErrorsSeen(false);
         if(favouriteDeck) {
             const selectedDeck = savedDecks.find(deck => deck.deckID === favouriteDeck);
-            if (selectedDeck?.deckLink && !deckLink) {
-                userDeck = selectedDeck?.deckLink
+            if (selectedDeck?.deckJSON && !deckList) {
+                userDeck = selectedDeck?.deckJSON as unknown as DeckJSON;
             }else{
-                userDeck = deckLink;
+                userDeck = deckList;
             }
         }else{
-            userDeck = deckLink;
+            userDeck = deckList;
         }
+        console.log('userDeck', userDeck);
         try {
             let deckData;
             const parsedInput = parseInputAsDeckData(userDeck);
-            if(parsedInput.type === 'url') {
-                deckData = userDeck ? await fetchDeckData(userDeck, false) : null;
-                if(favouriteDeck && deckData && !deckLink) {
-                    deckData.deckID = favouriteDeck
-                }
-            }else if(parsedInput.type === 'json') {
-                deckData = parsedInput.data
+            // if(parsedInput.type === 'url') {
+            //     deckData = userDeck ? await fetchDeckData(userDeck, false) : null;
+            //     if(favouriteDeck && deckData && !deckList) {
+            //         deckData.deckID = favouriteDeck
+            //     }
+            // }else 
+            if(parsedInput.type === 'json') {
+                deckData = { deck: parsedInput.data?.deck.map((card: { id: string; internal_name: string; count: number }) => ({
+                    id: card.id,
+                    internalName: card.internal_name,
+                    count: card.count,
+                })) };
+                console.log('deckData', deckData);
             }else{
                 setDeckErrorSummary('Couldn\'t import. Deck is invalid or unsupported deckbuilder');
                 setDeckErrorDetails('Incorrect deck format or unsupported deckbuilder.');
@@ -107,22 +111,22 @@ const SetUpCard: React.FC<ISetUpProps> = ({
                 return;
             }
             // save deck to local storage
-            if (saveDeck && deckData && deckLink){
-                try {
-                    if(user) {
-                        if(!await saveDeckToServer(deckData, deckLink, user)){
-                            throw new Error('Error saving the deck to server');
-                        }
-                    }else{
-                        saveDeckToLocalStorage(deckData, deckLink);
-                    }
-                }catch (err) {
-                    console.log(err);
-                    setDeckErrorSummary('Server error when saving deck to server.');
-                    setDeckErrorDetails('There was an error when saving deck to the server. Please contact the developer team on discord.');
-                    setErrorModalOpen(true);
-                }
-            }
+            // if (saveDeck && deckData && deckList){
+            //     try {
+            //         if(user) {
+            //             if(!await saveDeckToServer(deckData, deckList, user)){
+            //                 throw new Error('Error saving the deck to server');
+            //             }
+            //         }else{
+            //             saveDeckToLocalStorage(deckData, deckList);
+            //         }
+            //     }catch (err) {
+            //         console.log(err);
+            //         setDeckErrorSummary('Server error when saving deck to server.');
+            //         setDeckErrorDetails('There was an error when saving deck to the server. Please contact the developer team on discord.');
+            //         setErrorModalOpen(true);
+            //     }
+            // }
 
             sendLobbyMessage(['changeDeck', deckData])
         }catch (error){
@@ -209,9 +213,6 @@ const SetUpCard: React.FC<ISetUpProps> = ({
             .catch(err => console.error('Failed to copy link', err));
     };
 
-    const handleUseForceBase = () => {
-        sendLobbyMessage(['useForceBase'])
-    }
 
     // ------------------------STYLES------------------------//
     const styles = {
@@ -307,6 +308,7 @@ const SetUpCard: React.FC<ISetUpProps> = ({
             fontSize: '1em',
         },
     }
+
     return (
         <Card sx={styles.initiativeCardStyle}>
             <Typography variant="h3" sx={styles.setUpTextStyle}>
@@ -445,7 +447,7 @@ const SetUpCard: React.FC<ISetUpProps> = ({
                             <StyledTextField
                                 type="text"
                                 disabled={readyStatus}
-                                value={deckLink}
+                                value={deckList}
                                 onChange={(e: ChangeEvent<HTMLInputElement>) => {
                                     setDeckLink(e.target.value);
                                     if (connectedUser?.deckErrors && Object.keys(connectedUser.deckErrors).length > 0) {

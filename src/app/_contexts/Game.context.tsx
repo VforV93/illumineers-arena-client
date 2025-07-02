@@ -200,6 +200,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         });
 
         newSocket.on('lobbystate', (lobbyState: any) => {
+            console.log('lobbyState', lobbyState);
             setLobbyState(lobbyState);
             if (process.env.NODE_ENV === 'development') {
                 console.log('Lobby state received:', lobbyState);

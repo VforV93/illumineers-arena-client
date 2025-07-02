@@ -108,7 +108,6 @@ const CreateGameForm = () => {
             //     }
             // }else 
             if(parsedInput.type === 'json') {
-                console.log('parsedInput.data', parsedInput.data);
                 deckData = { deck: parsedInput.data?.deck.map((card: { id: string; internal_name: string; count: number }) => ({
                     id: card.id,
                     internalName: card.internal_name,
