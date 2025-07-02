@@ -146,10 +146,13 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
             },
         },
         numberFont: {
-            fontSize: '1.7rem',
+            fontSize: '1.5em',
             fontWeight: '700',
             textShadow: '0px 0px 3px black',
-            lineHeight: 1,
+            display: 'flex',          
+            alignItems: 'center',
+            justifyContent: 'center',
+            height: '100%', 
             color: 'white',
         },
     }

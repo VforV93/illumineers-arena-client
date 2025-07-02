@@ -239,7 +239,7 @@ const GameCard: React.FC<IGameCardProps> = ({
             alignItems: 'center',
         },
         numberFont: {
-            fontSize: '1em',
+            fontSize: '1.2em',
             fontWeight: '700',
             textShadow: '0px 0px 3px black',
             display: 'flex',          
@@ -247,21 +247,30 @@ const GameCard: React.FC<IGameCardProps> = ({
             justifyContent: 'center',
             height: '100%',   
         },
-        counterIcon:{
+        counterIcon: {
             position: 'absolute',
-            width: '2rem',
+            width: '2.2rem',
             aspectRatio: '1 / 1',
             display: 'flex',
             bottom: '-5px',
             left: '50%',
             transform: 'translateX(-50%)',
-            backgroundSize: 'cover',
-            backgroundRepeat: 'no-repeat',
-            backgroundColor: 'black',
-            borderRadius: '50%',
-            border: '2px solid white',
+            backgroundColor: 'white',
+            clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)',
             alignItems: 'center',
             justifyContent: 'center',
+            zIndex: 2,
+            '&::before': {
+                content: '""',
+                position: 'absolute',
+                top: '2px',
+                left: '2px',
+                right: '2px',
+                bottom: '2px',
+                backgroundColor: 'black',
+                clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)',
+                zIndex: -1,
+            },
         },
         powerIcon:{
             position: 'absolute',
@@ -557,10 +566,6 @@ const GameCard: React.FC<IGameCardProps> = ({
                 {...popoverConfig()}
             >
                 <Box sx={{ ...styles.cardPreview, backgroundImage: previewImage }} />
-                {(isLeader) && (
-                    <Typography variant={'body1'} sx={styles.ctrlText}
-                    >CTRL: View Flipside</Typography>
-                )}
             </Popover>
 
             {otherUpgradeCards.map((subcard) => (

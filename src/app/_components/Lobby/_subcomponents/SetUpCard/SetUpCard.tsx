@@ -87,7 +87,6 @@ const SetUpCard: React.FC<ISetUpProps> = ({
         }else{
             userDeck = deckList;
         }
-        console.log('userDeck', userDeck);
         try {
             let deckData;
             const parsedInput = parseInputAsDeckData(userDeck);

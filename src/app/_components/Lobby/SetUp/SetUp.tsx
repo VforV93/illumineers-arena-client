@@ -48,7 +48,7 @@ const SetUp: React.FC = ({
             flex: 1,
         },
         lobbyTextStyle:{
-            fontSize: '3.0em',
+            fontSize: '2.5em',
             fontWeight: '600',
             color: 'white',
             alignSelf: 'flex-start',
