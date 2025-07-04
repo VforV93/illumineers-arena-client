@@ -369,14 +369,11 @@ const GameCard: React.FC<IGameCardProps> = ({
             filter: 'drop-shadow(0 6px 6px 0 #00000040)'
         },
         freshInkIcon:{
-            // position: 'absolute',
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            width: '50%',
+            position: 'absolute',
+            width: '40%',
             aspectRatio: '1 / 1',
-            // top:'32%',
-            // left: '-4%',
+            top:'-10%',
+            left:'-10%',
             backgroundSize: 'contain',
             backgroundRepeat: 'no-repeat',
             backgroundImage: 'url(/lorcana/game/fresh_ink.svg)',
