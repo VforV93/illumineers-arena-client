@@ -18,7 +18,7 @@ export const s3ImageURL = (path: string) => {
     return s3Bucket + path;
 };
 
-export const s3CardImageURL = (card: ICardData | IServerCardData | ISetCode | IPreviewCard, cardStyle: CardStyle | LeaderBaseCardStyle = CardStyle.Plain ) => {
+export const s3CardImageURL = (card: ICardData | IServerCardData | ISetCode | IPreviewCard, cardStyle: CardStyle | LeaderBaseCardStyle = CardStyle.Plain, crop: boolean = false ) => {
     if (((isGameCard(card) || isSetCodeCard(card) || isPreviewCard(card)) && !card?.setId) && !card?.id) return s3ImageURL('game/swu-cardback.webp');
 
     // we check which type it is
@@ -42,14 +42,15 @@ export const s3CardImageURL = (card: ICardData | IServerCardData | ISetCode | IP
     // }
     // const format = cardStyle === CardStyle.InPlay ? 'truncated' : 'standard';
 
-    return `/cards/${setId.set}/${card.id}/small.webp`;
+    return `/cards/${setId.set}/${card.id}/small${crop ? '_crop' : ''}.webp`;
     // return s3ImageURL(`cards/${setId.set}/${format}/large/${cardNumber}.webp?v=2`);
 };
 
 
 
 export const s3TokenImageURL = (token_name: string) =>{
-    return s3ImageURL(`game/${token_name}.webp`);
+    return `/lorcana/game/${token_name}.png`;
+    // return s3ImageURL(`game/${token_name}.webp`);
 }
 
 
