@@ -35,15 +35,20 @@ export interface ICardData {
     handleSelect?: () => void;
     path?: string;
     deckSize?: number;
-    power?: number;
-    hp?: number;
+
+    willPower?: number;
+    strength?: number;
+    inkColor?: string;
+    keywords?: string[];
+
     cost?: number;
     exhausted?: boolean;
     damage?: number;
     setId: ICardSetId;
     type: string;
     subcards?: ICardData[];
-    capturedCards?: ICardData[];
+    // capturedCards?: ICardData[];
+
     aspects?: IAspect[];
     printedType?: string;
     sentinel?: boolean;
@@ -103,18 +108,8 @@ export interface IGameCardProps {
     disabled?: boolean;
     subcards?: ICardData[];
     cardStyle?: CardStyle;
-    capturedCards?: ICardData[];
 }
 
-export interface ILeaderBaseCardProps {
-    selected?: boolean;
-    handleSelect?: () => void;
-    title?: string;
-    card: ICardData | null;
-    disabled?: boolean;
-    cardStyle?: LeaderBaseCardStyle;
-    isLeader?: boolean;
-}
 
 // Used to handle the how the display of the card should be in the different scenarios
 // InPlay - when the card is on the gameboard
@@ -127,13 +122,6 @@ export enum CardStyle {
     Prompt = 'prompt',
     Plain = 'plain',
     PlainLeader = 'plainLeader'
-}
-
-export enum LeaderBaseCardStyle {
-    Leader = 'leader',
-    Base = 'base',
-    Plain = 'plain',
-    PlainLeader = 'plainLeader', 
 }
 
 interface ICardPlayer {
