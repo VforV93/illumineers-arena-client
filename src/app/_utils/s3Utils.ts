@@ -4,7 +4,6 @@ import {
     ISetCode,
     CardStyle,
     IPreviewCard,
-    LeaderBaseCardStyle
 } from '../_components/_sharedcomponents/Cards/CardTypes';
 import {
     isGameCard,
@@ -18,7 +17,7 @@ export const s3ImageURL = (path: string) => {
     return s3Bucket + path;
 };
 
-export const s3CardImageURL = (card: ICardData | IServerCardData | ISetCode | IPreviewCard, cardStyle: CardStyle | LeaderBaseCardStyle = CardStyle.Plain, crop: boolean = false ) => {
+export const s3CardImageURL = (card: ICardData | IServerCardData | ISetCode | IPreviewCard, cardStyle: CardStyle = CardStyle.Plain ) => {
     if (((isGameCard(card) || isSetCodeCard(card) || isPreviewCard(card)) && !card?.setId) && !card?.id) return s3ImageURL('game/swu-cardback.webp');
 
     // we check which type it is
@@ -40,9 +39,9 @@ export const s3CardImageURL = (card: ICardData | IServerCardData | ISetCode | IP
     // if (cardType === 'leader' && 'onStartingSide' in card && !card.onStartingSide) {
     //     cardNumber += '2';
     // }
-    // const format = cardStyle === CardStyle.InPlay ? 'truncated' : 'standard';
+    const format = cardStyle === CardStyle.InPlay ? '_crop' : '';
 
-    return `/cards/${setId.set}/${card.id}/small${crop ? '_crop' : ''}.webp`;
+    return `/cards/${setId.set}/${setId.number}/${'small' + format}.webp`;
     // return s3ImageURL(`cards/${setId.set}/${format}/large/${cardNumber}.webp?v=2`);
 };
 

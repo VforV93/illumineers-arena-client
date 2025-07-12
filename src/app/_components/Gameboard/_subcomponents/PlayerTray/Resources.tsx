@@ -86,10 +86,9 @@ const Resources: React.FC<IResourcesProps> = ({
         },
         
         imageStyle: {
-            width: shouldUseColumnStyle ? 'clamp(0.8em, 0.4rem + 0.7vw, 1.2em)' :
-                'clamp(1.0em, 0.55rem + 0.6vw, 1.4em)',
+            // width: shouldUseColumnStyle ? 'clamp(0.8em, 0.4rem + 0.7vw, 1.2em)' :
+            //     'clamp(1.0em, 0.55rem + 0.6vw, 1.4em)',
             height: 'auto',
-            aspectRatio: '1 / 1.4',
             margin: isPortrait || !shouldUseColumnStyle ? '0 0.5rem 0 0' : '0',
             alignSelf: isPortrait ? 'auto' : 'center',
         },
@@ -139,7 +138,6 @@ const Resources: React.FC<IResourcesProps> = ({
     };
 
 
-
     return (
         <Card
             ref={containerRef}
@@ -155,7 +153,7 @@ const Resources: React.FC<IResourcesProps> = ({
                         src={s3TokenImageURL('resource-icon')}
                         alt="Resource Icon"
                         style={styles.imageStyle}
-                        height={72}
+                        height={54}
                         width={54}
                     />
                     <Typography sx={styles.availableResourcesText}>
