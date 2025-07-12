@@ -6,13 +6,18 @@ import useScreenOrientation from '@/app/_utils/useScreenOrientation';
 
 const LoreCounter: React.FC = ({
 }) => {
-    const { gameState, connectedPlayer, isSpectator } = useGame();
+    const { gameState, connectedPlayer, getOpponent } = useGame();
     const { isPortrait } = useScreenOrientation();
 
-    const [playerCounter, setPlayerCounter] = useState(20);
-    const [opponentCounter, setOpponentCounter] = useState(11);
-    const [playerAnimationKey, setPlayerAnimationKey] = useState(0);
-    const [opponentAnimationKey, setOpponentAnimationKey] = useState(0);
+    const playerLore = gameState.players[connectedPlayer].lore;
+    const opponentPlayer = getOpponent(connectedPlayer);
+    const opponentLore = gameState.players[opponentPlayer].lore;
+
+
+    // const [playerCounter, setPlayerCounter] = useState(playerLore);
+    // const [opponentCounter, setOpponentCounter] = useState(opponentLore);
+    // const [playerAnimationKey, setPlayerAnimationKey] = useState(0);
+    // const [opponentAnimationKey, setOpponentAnimationKey] = useState(0);
 
     // ----------------Styles----------------//
     const styles = {
@@ -80,25 +85,25 @@ const LoreCounter: React.FC = ({
         },
     }
 
-    const handlePlayerChange = (increment: boolean) => {
-        setPlayerCounter(prev => increment ? prev + 1 : Math.max(0, prev - 1));
-        setPlayerAnimationKey(prev => prev + 1);
-    };
+    // const handlePlayerChange = (increment: boolean) => {
+    //     setPlayerCounter(prev => increment ? prev + 1 : Math.max(0, prev - 1));
+    //     setPlayerAnimationKey(prev => prev + 1);
+    // };
 
-    const handleOpponentChange = (increment: boolean) => {
-        setOpponentCounter(prev => increment ? prev + 1 : Math.max(0, prev - 1));
-        setOpponentAnimationKey(prev => prev + 1);
-    };
+    // const handleOpponentChange = (increment: boolean) => {
+    //     setOpponentCounter(prev => increment ? prev + 1 : Math.max(0, prev - 1));
+    //     setOpponentAnimationKey(prev => prev + 1);
+    // };
 
     return (
         <Box sx={styles.loreLayer}>
             <Box sx={styles.loreLayerContent}>
-                <Box key={playerAnimationKey} sx={styles.number}>{playerCounter}</Box>
+                <Box sx={styles.number}>{playerLore}</Box>
             </Box>
             <Box sx={styles.loreLayerContent}>
-                <Box key={opponentAnimationKey} sx={styles.number}>{opponentCounter}</Box>
+                <Box sx={styles.number}>{opponentLore}</Box>
             </Box>
-            
+
             {/* Test buttons */}
             {/* <Box sx={styles.buttonContainer}>
                 <Stack spacing={0.5}>
