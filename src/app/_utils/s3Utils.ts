@@ -41,7 +41,7 @@ export const s3CardImageURL = (card: ICardData | IServerCardData | ISetCode | IP
     // }
     const format = cardStyle === CardStyle.InPlay ? '_crop' : '';
 
-    return `/cards/${setId.set}/${setId.number}/${'small' + format}.webp`;
+    return `/cards/${setId.set}/${setId.number+'_'+setId.set}/${'small' + format}.webp`;
     // return s3ImageURL(`cards/${setId.set}/${format}/large/${cardNumber}.webp?v=2`);
 };
 

@@ -18,7 +18,7 @@ export const isPreviewCard = (card:ICardData | IServerCardData | ISetCode | IPre
 }
 
 export const parseSetId = (fullCardId: string) => {
-    const [numStr, _, setStr] = fullCardId.split('_');
+    const [numStr, setStr] = fullCardId.split('_');
     return {
         set: setStr || '',
         number: parseInt(numStr, 10) || 0,
