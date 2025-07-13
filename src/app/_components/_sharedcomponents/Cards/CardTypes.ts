@@ -38,8 +38,9 @@ export interface ICardData {
 
     willPower?: number;
     strength?: number;
-    inkColor?: string;
     keywords?: string[];
+    lore?: number;
+    freshInk?: boolean;
 
     cost?: number;
     exhausted?: boolean;
@@ -49,7 +50,7 @@ export interface ICardData {
     subcards?: ICardData[];
     // capturedCards?: ICardData[];
 
-    aspects?: IAspect[];
+    inkColors: IInkColor[];
     printedType?: string;
     sentinel?: boolean;
     types?: string[];
@@ -92,7 +93,7 @@ interface ICardSetId {
     number: number;
 }
 
-type IAspect = 'aggression' | 'command' | 'cunning' | 'heroism' | 'vigilance' | 'villainy';
+export type IInkColor = 'amber' | 'emerald' | 'amethyst' | 'ruby' | 'sapphire' | 'steel';
 
 
 export interface IPromptDisplayCardData {
