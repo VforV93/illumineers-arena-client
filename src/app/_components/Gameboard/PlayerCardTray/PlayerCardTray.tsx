@@ -2,7 +2,7 @@ import React from 'react';
 import Box from '@mui/material/Box';
 import Grid from '@mui/material/Grid2';
 import { ChatBubbleOutline } from '@mui/icons-material';
-import Resources from '../_subcomponents/PlayerTray/Resources';
+import Inkwell from '../_subcomponents/PlayerTray/Inkwell';
 import DeckDiscard from '../_subcomponents/PlayerTray/DeckDiscard';
 import CardActionTray from '../_subcomponents/PlayerTray/CardActionTray';
 import PlayerHand from '../_subcomponents/PlayerTray/PlayerHand';
@@ -96,7 +96,7 @@ const PlayerCardTray: React.FC<IPlayerCardTrayProps> = ({ trayPlayer, toggleSide
                 }}
             >
                 <DeckDiscard trayPlayer={trayPlayer} />
-                <Resources trayPlayer={trayPlayer} />
+                <Inkwell trayPlayer={trayPlayer} />
             </Grid>
 
             {/* Middle column: expands to fill space */}

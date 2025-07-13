@@ -27,7 +27,7 @@ const useResourceLayout = () => {
     return { shouldUseColumnStyle, isPortrait };
 };
 
-const Resources: React.FC<IResourcesProps> = ({
+const Inkwell: React.FC<IResourcesProps> = ({
     trayPlayer
 }) => {
     const { gameState, connectedPlayer } = useGame();
@@ -36,8 +36,8 @@ const Resources: React.FC<IResourcesProps> = ({
     const { shouldUseColumnStyle, isPortrait } = useResourceLayout();
 
     const availableResources = gameState.players[trayPlayer].availableResources;
-    const totalResources = gameState.players[trayPlayer].cardPiles.resources.length;
-    const selectableResource = gameState.players[trayPlayer].cardPiles.resources.some((item: { selectable: boolean }) => item.selectable === true);
+    const totalResources = gameState.players[trayPlayer].cardPiles.inkwell.length;
+    const selectableResource = gameState.players[trayPlayer].cardPiles.inkwell.some((item: { selectable: boolean }) => item.selectable === true);
 
     const handleResourceToggle = () => {
         const playerName = connectedPlayer != trayPlayer ? 'Your Opponent\'s' : 'Your';
@@ -166,4 +166,4 @@ const Resources: React.FC<IResourcesProps> = ({
     );
 };
 
-export default Resources;
+export default Inkwell;

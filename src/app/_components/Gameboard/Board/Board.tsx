@@ -1,7 +1,7 @@
 import React from 'react';
 import { Typography, Box, Grid2 as Grid } from '@mui/material';
 import { debugBorder } from '@/app/_utils/debug';
-import UnitsBoard from '../_subcomponents/UnitsBoard';
+import PlayBoard from '../_subcomponents/PlayBoard';
 import { IBoardProps } from '@/app/_components/Gameboard/GameboardTypes';
 import { useGame } from '@/app/_contexts/Game.context';
 import useScreenOrientation from '@/app/_utils/useScreenOrientation';
@@ -151,8 +151,8 @@ const Board: React.FC<IBoardProps> = ({
                 <Box sx={styles.opponentName}>{opponentName}</Box>
                 <Box sx={styles.playerName}>{playerName}</Box>
                 <Box sx={styles.unitsLayer}>
-                    <UnitsBoard
-                        sidebarOpen={sidebarOpen} arena="arena"
+                    <PlayBoard
+                        sidebarOpen={sidebarOpen}
                     />
                 </Box>
             </Box>

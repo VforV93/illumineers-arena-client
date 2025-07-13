@@ -39,9 +39,9 @@ export interface IResourcesProps {
     trayPlayer: string;
 }
 
-export interface IUnitsBoardProps {
+export interface IPlayBoardProps {
     sidebarOpen: boolean;
-    arena: string;
+    arena?: string;
 }
 
 export interface IPlayerHandProps {

@@ -14,7 +14,6 @@ import { useUser } from './User.context';
 import { useSearchParams } from 'next/navigation';
 import { usePopup } from './Popup.context';
 import { PopupSource } from '@/app/_components/_sharedcomponents/Popup/Popup.types';
-import { ZoneName } from '../_constants/constants';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { useDistributionPrompt, IDistributionPromptData } from '@/app/_hooks/useDistributionPrompt';
@@ -81,9 +80,6 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         const cardSelectableZones = (gamestate: any) => {
             const playerState = gamestate.players[connectedPlayerId];
             const zones = [];
-            if (playerState?.leader.selectable || playerState?.base.selectable) {
-                zones.push(ZoneName.Base);
-            }
             for (const zoneName in playerState?.cardPiles) {
                 if (playerState.cardPiles[zoneName].some((card: any) => card.selectable)) {
                     zones.push(zoneName);
@@ -96,7 +92,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
             if (!connectedPlayerId || isSpectatorMode) return;
             if (gameState.players?.[connectedPlayerId]?.promptState) {
                 const promptState = gameState.players?.[connectedPlayerId].promptState;
-                const { buttons, menuTitle,promptTitle, promptUuid, selectCardMode, promptType, dropdownListOptions, perCardButtons, displayCards } = promptState;
+                const { buttons, menuTitle, promptTitle, promptUuid, selectCardMode, promptType, dropdownListOptions, perCardButtons, displayCards } = promptState;
                 prunePromptStatePopups(promptUuid);
                 if (promptType === 'actionWindow') return;
                 else if (promptType === 'distributeAmongTargets') {

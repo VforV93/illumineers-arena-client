@@ -1,7 +1,7 @@
 import React from 'react';
 import { CloseOutlined, SettingsOutlined, AccessAlarm } from '@mui/icons-material';
 import { Box, Grid2 as Grid, Popover, PopoverOrigin } from '@mui/material';
-import Resources from '../_subcomponents/PlayerTray/Resources';
+import Inkwell from '../_subcomponents/PlayerTray/Inkwell';
 import PlayerHand from '../_subcomponents/PlayerTray/PlayerHand';
 import DeckDiscard from '../_subcomponents/PlayerTray/DeckDiscard';
 import { IOpponentCardTrayProps } from '@/app/_components/Gameboard/GameboardTypes';
@@ -197,7 +197,7 @@ const OpponentCardTray: React.FC<IOpponentCardTrayProps> = ({ trayPlayer, prefer
                 }}
             >
                 <DeckDiscard trayPlayer={trayPlayer} />
-                <Resources trayPlayer={trayPlayer}/> 
+                <Inkwell trayPlayer={trayPlayer}/> 
             </Grid>
 
             {/* Center column (flexes to fill space) */}

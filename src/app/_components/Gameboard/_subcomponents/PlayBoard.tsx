@@ -4,12 +4,12 @@ import { debugBorder, isBreakpointOverlayEnabled } from '@/app/_utils/debug';
 import useScreenOrientation from '@/app/_utils/useScreenOrientation';
 import GameCard from '../../_sharedcomponents/Cards/GameCard';
 import { ICardData, CardStyle } from '../../_sharedcomponents/Cards/CardTypes';
-import { IUnitsBoardProps } from '@/app/_components/Gameboard/GameboardTypes';
+import { IPlayBoardProps } from '@/app/_components/Gameboard/GameboardTypes';
 import { useGame } from '@/app/_contexts/Game.context';
 import BreakpointOverlay from './BreakpointOverlay';
 
-const UnitsBoard: React.FC<IUnitsBoardProps> = ({
-    arena
+const PlayBoard: React.FC<IPlayBoardProps> = ({
+    arena = 'play'
 }) => {
     const { isPortrait } = useScreenOrientation();
     // ------------------------CONTEXT------------------------//
@@ -282,4 +282,4 @@ const UnitsBoard: React.FC<IUnitsBoardProps> = ({
     );
 };
 
-export default UnitsBoard;
+export default PlayBoard;
