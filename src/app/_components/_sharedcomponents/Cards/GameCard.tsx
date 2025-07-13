@@ -7,7 +7,6 @@ import { useGame } from '@/app/_contexts/Game.context';
 import { usePopup } from '@/app/_contexts/Popup.context';
 import { s3CardImageURL, s3TokenImageURL } from '@/app/_utils/s3Utils';
 import { getBorderColor } from './cardUtils';
-import { useLeaderCardFlipPreview } from '@/app/_hooks/useLeaderPreviewFlip';
 import { DistributionEntry } from '@/app/_hooks/useDistributionPrompt';
 import { lorcanaNumberFont } from '@/app/fonts';
 import StrengthIcon from './StrengthIcon';
@@ -18,7 +17,6 @@ const GameCard: React.FC<IGameCardProps> = ({
     onClick,
     cardStyle = CardStyle.Plain,
     subcards = [],
-    capturedCards = [],
     disabled = false,
 }) => {
     const { sendGameMessage, connectedPlayer, getConnectedPlayerPrompt, distributionPromptData, gameState } = useGame();
@@ -35,16 +33,15 @@ const GameCard: React.FC<IGameCardProps> = ({
     const [anchorElement, setAnchorElement] = React.useState<HTMLElement | null>(null);
     const [previewImage, setPreviewImage] = React.useState<string | null>(null);
     const [isCtrl, setIsCtrl] = React.useState<boolean>(false);
-    const [isLeader, setIsLeader] = React.useState<boolean>(false);
     const hoverTimeout = React.useRef<number | undefined>(undefined);
     const open = Boolean(anchorElement);
 
-    const isStolen = React.useMemo(() => {
-        if (!(card.controllerId && card.ownerId)) {
-            return false
-        }
-        return card.controllerId !== card.ownerId
-    }, [card.controllerId, card.ownerId])
+    // const isStolen = React.useMemo(() => {
+    //     if (!(card.controllerId && card.ownerId)) {
+    //         return false
+    //     }
+    //     return card.controllerId !== card.ownerId
+    // }, [card.controllerId, card.ownerId])
 
     const handlePreviewOpen = (event: React.MouseEvent<HTMLElement>) => {
         const target = event.currentTarget;
@@ -69,16 +66,6 @@ const GameCard: React.FC<IGameCardProps> = ({
         setIsCtrl(false);
     };
 
-
-    useLeaderCardFlipPreview(
-        anchorElement,
-        anchorElement?.getAttribute('data-card-id') || undefined,
-        setPreviewImage,
-        CardStyle.Plain,
-        CardStyle.PlainLeader,
-        setIsCtrl,
-        setIsLeader
-    )
 
     const popoverConfig = (): { anchorOrigin: PopoverOrigin, transformOrigin: PopoverOrigin } => {
         if (cardInPlayersHand) {
@@ -167,33 +154,31 @@ const GameCard: React.FC<IGameCardProps> = ({
             sendGameMessage(['cardClicked', subCard.uuid]);
         }
     }
-
-
     
     // helper function to get the correct aspects for the upgrade cards
-    const cardUpgradebackground = (card: ICardData) => {
-        if (!card.aspects){
-            return null
-        }
-        if (card.aspects.includes('villainy') && card.aspects.length === 1) {
-            return 'upgrade-black.png';
-        }
-        if (card.aspects.includes('heroism') && card.aspects.length === 1) {
-            return 'upgrade-white.png';
-        }
-        switch (true) {
-            case card.aspects.includes('aggression'):
-                return 'upgrade-red.png';
-            case card.aspects.includes('command'):
-                return 'upgrade-green.png';
-            case card.aspects.includes('cunning'):
-                return 'upgrade-yellow.png';
-            case card.aspects.includes('vigilance'):
-                return 'upgrade-blue.png';
-            default:
-                return 'upgrade-grey.png';
-        }
-    };
+    // const cardUpgradebackground = (card: ICardData) => {
+    //     if (!card.aspects){
+    //         return null
+    //     }
+    //     if (card.aspects.includes('villainy') && card.aspects.length === 1) {
+    //         return 'upgrade-black.png';
+    //     }
+    //     if (card.aspects.includes('heroism') && card.aspects.length === 1) {
+    //         return 'upgrade-white.png';
+    //     }
+    //     switch (true) {
+    //         case card.aspects.includes('aggression'):
+    //             return 'upgrade-red.png';
+    //         case card.aspects.includes('command'):
+    //             return 'upgrade-green.png';
+    //         case card.aspects.includes('cunning'):
+    //             return 'upgrade-yellow.png';
+    //         case card.aspects.includes('vigilance'):
+    //             return 'upgrade-blue.png';
+    //         default:
+    //             return 'upgrade-grey.png';
+    //     }
+    // };
     // Filter subcards into Shields and other upgrades
     const shieldCards = subcards.filter((subcard) => subcard.name === 'Shield');
     const otherUpgradeCards = subcards.filter((subcard) => subcard.name !== 'Shield');
@@ -207,7 +192,8 @@ const GameCard: React.FC<IGameCardProps> = ({
             position: 'relative',
             backgroundColor: 'black',
             borderRadius: '0.5rem',
-            width: '100%',
+            width: cardStyle === CardStyle.InPlay ? '6.5rem' : '100%',
+            // height: cardStyle === CardStyle.InPlay ? '6.5rem' : '100%',
             maxHeight: '100%',
             display: 'flex',
             flexDirection: 'column',
@@ -221,7 +207,7 @@ const GameCard: React.FC<IGameCardProps> = ({
         card: {
             borderRadius: '0.5rem',
             position: 'relative',
-            backgroundImage: card.selected && (phase === 'setup' || phase === 'regroup') ? `linear-gradient(rgba(255, 254, 80, 0.2), rgba(255, 254, 80, 0.6)), url(${s3CardImageURL(card, cardStyle, true)})` : `url(${s3CardImageURL(card, cardStyle, false)})`,
+            backgroundImage: card.selected && (phase === 'setup' || phase === 'regroup') ? `linear-gradient(rgba(255, 254, 80, 0.2), rgba(255, 254, 80, 0.6)), url(${s3CardImageURL(card, cardStyle)})` : `url(${s3CardImageURL(card, cardStyle)})`,
             backgroundSize: 'cover',
             backgroundRepeat: 'no-repeat',
             aspectRatio: cardStyle === CardStyle.InPlay ? '1' : '1/1.4',
@@ -278,7 +264,7 @@ const GameCard: React.FC<IGameCardProps> = ({
         },
         strengthIcon:{
             position: 'absolute',
-            zIndex: 11,
+            zIndex: 10,
             width: '45%',
             height: '45%',
             display: 'flex',
@@ -288,7 +274,7 @@ const GameCard: React.FC<IGameCardProps> = ({
         },
         willpowerIcon:{
             position: 'absolute',
-            zIndex: 10,
+            zIndex: 9,
             width: '37%',
             height: '45%',
             display: 'flex',
@@ -369,14 +355,14 @@ const GameCard: React.FC<IGameCardProps> = ({
             filter: 'drop-shadow(0 6px 6px 0 #00000040)'
         },
         freshInkIcon:{
-            position: 'absolute',
-            width: '40%',
+            width: '100%',
             aspectRatio: '1 / 1',
-            top:'-10%',
-            left:'-10%',
             backgroundSize: 'contain',
             backgroundRepeat: 'no-repeat',
-            backgroundImage: 'url(/lorcana/game/fresh_ink.svg)',
+            mixBlendMode: 'luminosity',
+            opacity: '0.9',
+            backgroundImage: 'url(/lorcana/game/fresh_ink.png)',
+            backgroundColor: 'rgba(0, 0, 0, 0.6)',
         },
         isHidden:{
             position: 'absolute',
@@ -387,6 +373,37 @@ const GameCard: React.FC<IGameCardProps> = ({
             backgroundSize: 'contain',
             backgroundRepeat: 'no-repeat',
             backgroundImage: 'url(/HiddenIcon.png)',
+        },
+        loreIcon:{
+            height: '25%',
+            aspectRatio: '25 / 36',
+            boxSizing: 'content-box',
+            backgroundSize: 'contain',
+            backgroundRepeat: 'no-repeat',
+            backgroundImage: 'url(/lorcana/game/point.png)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+        },
+        loreBox: {
+            display: 'flex',
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'flex-end',
+            position: 'absolute',
+            top: '-40%',
+            width: '100%',
+            height: '100%',
+        },
+        loreFont: {
+            fontSize: '1em',
+            fontWeight: '700',
+            textShadow: '0px 0px 3px black',
+            display: 'flex',          
+            alignItems: 'center',
+            justifyContent: 'center',
+            height: '100%',
+            fontFamily: `${lorcanaNumberFont.style.fontFamily} !important`,
         },
         unimplementedAlert: {
             display: notImplemented(card) ? 'flex' : 'none',
@@ -412,9 +429,8 @@ const GameCard: React.FC<IGameCardProps> = ({
             filter: 'drop-shadow(0 4px 4px 0 #00000040)',
             textShadow: '1px 1px #00000033'
         },
-        capturedCardsDivider:{
-            fontSize: '11px',
-            fontWeight: 'bold',
+        keywordDivider:{
+            fontSize: '0.9rem',
             textAlign: 'center',
             color: 'white',
             width: '100%',
@@ -485,7 +501,6 @@ const GameCard: React.FC<IGameCardProps> = ({
         // },
     }
 
-    console.log(card);
     return (
         <Box sx={styles.cardContainer}>
             <Box 
@@ -513,8 +528,26 @@ const GameCard: React.FC<IGameCardProps> = ({
                     </Box>
                 )}
 
+                {card.freshInk && (
+                    <Box sx={styles.freshInkIcon}/>
+                )}
+
                 {card.hidden && (
                     <Box sx={styles.isHidden}/>
+                )}
+
+                {card.lore && card.lore < 4 && !card.freshInk && (
+                    Array.from({ length: card.lore }).map((_, index) => (
+                       <Box sx={styles.loreBox} key={index} style={{ right: `${index * 10}%` }}>
+                        <Box sx={styles.loreIcon}/>
+                       </Box>
+                    ))
+                )}
+                {card.lore && card.lore >= 4 && !card.freshInk && (
+                    <Box sx={styles.loreBox}>
+                        <Box sx={styles.loreIcon} />
+                        <Typography sx={styles.loreFont}>x{card.lore}</Typography>
+                    </Box>
                 )}
                 {cardStyle === CardStyle.InPlay && (
                     <>
@@ -535,17 +568,20 @@ const GameCard: React.FC<IGameCardProps> = ({
                         {/* {card.sentinel && (
                             <Box sx={styles.sentinelIcon}/>
                         )} */}
-                        <Box sx={styles.willpowerIcon}>
-                            <WillpowerIcon variant="ruby" number={7} />
+
+                        {card.willPower !== undefined && <Box sx={styles.willpowerIcon}>
+                            <WillpowerIcon variant={card.inkColors[0]} number={card.willPower || 0} />
                         </Box>
-                        <Box sx={styles.strengthIcon}>
-                            <StrengthIcon variant="ruby" number={7} />
-                        </Box>
+                        }
+                        {card.strength !== undefined &&
+                            <Box sx={styles.strengthIcon}>
+                                <StrengthIcon variant={card.inkColors[0]} number={card.strength || 0} upgrade={card.upgrade} />
+                            </Box>
+                        }
                         {Number(card.damage) > 0 && (
                             <Box sx={styles.damageIcon}>
                                 <Typography sx={styles.damageNumber}>
-                                    {card.damage}
-                                    -3
+                                    -{card.damage}
                                 </Typography>
                             </Box>
                         )}
@@ -570,7 +606,7 @@ const GameCard: React.FC<IGameCardProps> = ({
                 <Box sx={{ ...styles.cardPreview, backgroundImage: previewImage }} />
             </Popover>
 
-            {otherUpgradeCards.map((subcard) => (
+            {/* {otherUpgradeCards.map((subcard) => (
                 <Box
                     key={subcard.uuid}
                     sx={{ ...styles.upgradeIcon,
@@ -587,37 +623,15 @@ const GameCard: React.FC<IGameCardProps> = ({
                 >
                     <Typography key={subcard.uuid} sx={styles.upgradeName}>{subcard.name}</Typography>
                 </Box>
-            ))}
+            ))} */}
 
-            {capturedCards.length > 0 && (
+            {card.keywords && (
                 <>
-                    <Typography sx={styles.capturedCardsDivider}>
-                        Resist +1
-                    </Typography>
-                    <Typography sx={styles.capturedCardsDivider}>
-                        Evasive
-                    </Typography>
-                    {/* {capturedCards.map((capturedCard: ICardData) => (
-                        <Box
-                            key={`captured-${capturedCard.uuid}`}
-                            sx={{
-                                ...styles.upgradeIcon,
-                                backgroundImage: `url(${cardUpgradebackground(capturedCard)})`,
-                                border: capturedCard.selectable ? `2px solid ${getBorderColor(capturedCard, connectedPlayer)}` : 'none',
-                                cursor: capturedCard.selectable ? 'pointer' : 'normal'
-                            }}
-                            onClick={() => subcardClick(capturedCard)}
-                            onMouseEnter={handlePreviewOpen}
-                            onMouseLeave={handlePreviewClose}
-                            data-card-url={s3CardImageURL(capturedCard)}
-                            data-card-type={capturedCard.printedType}
-                            data-card-id={capturedCard.setId? capturedCard.setId.set+'_'+capturedCard.setId.number : capturedCard.id}
-                        >
-                            <Typography sx={styles.upgradeName}>
-                                {capturedCard.name}
-                            </Typography>
-                        </Box>
-                    ))} */}
+                    {card.keywords.map((keyword) => (
+                        <Typography key={keyword} sx={styles.keywordDivider}>
+                            {keyword}
+                        </Typography>
+                    ))}
                 </>
             )}
         </Box>
