@@ -14,9 +14,9 @@ const UnitsBoard: React.FC<IUnitsBoardProps> = ({
     const { isPortrait } = useScreenOrientation();
     // ------------------------CONTEXT------------------------//
     /**
-	 * Takes an array of cards which can be main units or upgrades,
-	 * and returns a new array of only upgrades,
-	 */
+     * Takes an array of cards which can be main units or upgrades,
+     * and returns a new array of only upgrades,
+     */
     const findUpgrades = (cards: ICardData[]): Record<string, ICardData[]> => {
         // Group upgrades by their parentCardId
         const upgradesByParentId: Record<string, ICardData[]> = {};
@@ -34,10 +34,10 @@ const UnitsBoard: React.FC<IUnitsBoardProps> = ({
     }
 
     /**
-	 * Takes an array of cards which can be main units or upgrades,
-	 * and returns a new array of only main cards,
-	 * each including a subcards array with any matching upgrades.
-	 */
+     * Takes an array of cards which can be main units or upgrades,
+     * and returns a new array of only main cards,
+     * each including a subcards array with any matching upgrades.
+     */
     const attachUpgrades = (cards: ICardData[], upgradesByParentId: Record<string, ICardData[]>): ICardData[] => {
         // For each "main" card (has NO parentCardId), attach the subcards
         const mainCards = cards
@@ -77,62 +77,65 @@ const UnitsBoard: React.FC<IUnitsBoardProps> = ({
         }));
     };
 
+
     const { gameState, connectedPlayer, getOpponent } = useGame();
 
-    const rawPlayerUnits = gameState?.players[connectedPlayer].cardPiles[arena];
-    const rawOpponentUnits = gameState?.players[getOpponent(connectedPlayer)].cardPiles[arena];
+    const playerCards = gameState?.players[connectedPlayer].cardPiles[arena];
+    const opponentCards = gameState?.players[getOpponent(connectedPlayer)].cardPiles[arena];
 
-    const playerCapturedCards = gameState?.players[connectedPlayer].cardPiles['capturedZone'];
-    const opponentCapturedCards = gameState?.players[getOpponent(connectedPlayer)].cardPiles['capturedZone'];
+    // const playerCapturedCards = gameState?.players[connectedPlayer].cardPiles['capturedZone'];
+    // const opponentCapturedCards = gameState?.players[getOpponent(connectedPlayer)].cardPiles['capturedZone'];
 
-    const allCardsInArena = [...rawPlayerUnits, ...rawOpponentUnits];
-    const allCapturedCards = [...playerCapturedCards, ...opponentCapturedCards];
+    // const allCardsInArena = [...rawPlayerUnits, ...rawOpponentUnits];
+    // const allCapturedCards = [...playerCapturedCards, ...opponentCapturedCards];
 
-    const upgradeMapping = findUpgrades(allCardsInArena);
+    // const upgradeMapping = findUpgrades(allCardsInArena);
 
     // attach upgrades to the unit cards
-    const playerUnitsWithUpgrades = attachUpgrades(rawPlayerUnits, upgradeMapping);
-    const opponentUnitsWithUpgrades = attachUpgrades(rawOpponentUnits, upgradeMapping);
+    // const playerUnitsWithUpgrades = attachUpgrades(rawPlayerUnits, upgradeMapping);
+    // const opponentUnitsWithUpgrades = attachUpgrades(rawOpponentUnits, upgradeMapping);
 
     // attach capturedCards to the unit cards
-    const playerUnits = attachCapturedCards(playerUnitsWithUpgrades, allCapturedCards);
-    const opponentUnits = attachCapturedCards(opponentUnitsWithUpgrades, allCapturedCards);
+    const playerCharacters = playerCards?.filter((card: ICardData) => card.type === '1') // attachCapturedCards(playerUnitsWithUpgrades, allCapturedCards);
+    const playerItems = playerCards?.filter((card: ICardData) => card.type === '2')
+    const opponentCharacters = opponentCards?.filter((card: ICardData) => card.type === '1') // attachCapturedCards(opponentUnitsWithUpgrades, allCapturedCards);
+    const opponentItems = opponentCards?.filter((card: ICardData) => card.type === '2') // fakeItems
 
     // Portrait mode grid configuration -- far less here as we are dealing with
     // one set of breakpoints (we don't have landscape ones.. yet)
     const portraitGridTemplateColumns = {
-        xs: 'repeat(2, minmax(3.5rem, 5.5rem))',
+        xs: 'repeat(8, minmax(3.5rem, 5.5rem))',
         // sm: 'repeat(3, minmax(0.5rem, 5rem))',
         // iphoneSE: 'repeat(3, minmax(0.5rem, 5rem))',
         // iphone12: 'repeat(3, minmax(3.5rem, 5rem))',
-        md: 'repeat(3, minmax(3.5rem, 5.5em))',
+        md: 'repeat(8, minmax(3.5rem, 5.5em))',
         // iphone14max: 'repeat(3, minmax(1rem, 5rem))',
         // ipadMini: 'repeat(3, minmax(3.5rem, 5.5rem))',
         // ipadAir: 'repeat(3, minmax(3.5rem, 6rem))',
-        lg: 'repeat(3, minmax(3.5rem, 6rem))',
+        lg: 'repeat(8, minmax(3.5rem, 6rem))',
         // ipadPro: 'repeat(3, minmax(3.5rem, 7rem))',
         // xl: 'repeat(5, minmax(3.5rem, 7rem))',
         // xxl: 'repeat(6, minmax(3.5rem, 7rem))',
         // xxxl: 'repeat(10, minmax(3.5rem, 7rem))'
     };
-    
+
     // Landscape mode grid configuration
     const landscapeGridTemplateColumns = {
-        xs: 'repeat(4, minmax(3.0rem, 5.5rem))',
+        xs: 'repeat(10, minmax(3.0rem, 5.5rem))',
         // sm: 'repeat(3, minmax(0.5rem, 5rem))',
         // iphoneSE: 'repeat(3, minmax(0.5rem, 5rem))',
         // iphone12: 'repeat(3, minmax(3.5rem, 5rem))',
         // md: 'repeat(3, minmax(3.5rem, 5.5em))',
         // iphone14max: 'repeat(3, minmax(1rem, 5rem))',
-        ipadMini: 'repeat(4, minmax(3.5rem, 5.5rem))',
+        ipadMini: 'repeat(10, minmax(3.5rem, 5.5rem))',
         // ipadAir: 'repeat(3, minmax(3.5rem, 6rem))',
         lg: 'repeat(4, minmax(3.5rem, 6rem))',
-        ipadPro: 'repeat(4, minmax(3.5rem, 7rem))',
+        ipadPro: 'repeat(10, minmax(3.5rem, 7rem))',
         xl: 'repeat(5, minmax(3.5rem, 7rem))',
         xxl: 'repeat(6, minmax(3.5rem, 7rem))',
         xxxl: 'repeat(10, minmax(3.5rem, 7rem))'
     };
-    
+
     // Use appropriate grid template based on orientation
     const responsiveGridTemplateColumns = isPortrait ? portraitGridTemplateColumns : landscapeGridTemplateColumns;
 
@@ -141,7 +144,7 @@ const UnitsBoard: React.FC<IUnitsBoardProps> = ({
             position: 'relative',
             height: '100%',
             width: '100%',
-            padding: '3rem 0.5rem',
+            padding: '1.5rem 1rem',
             overflow: 'hidden',
         },
         containerStyle: {
@@ -152,47 +155,125 @@ const UnitsBoard: React.FC<IUnitsBoardProps> = ({
             flexDirection: 'column',
         },
         opponentGridStyle: {
-            ...debugBorder('red'),
-            display: 'grid',
-            gap: 'clamp(2px, .5vw, 10px)',
-            direction: arena === 'groundArena' ? 'ltr' : 'rtl',
-            gridTemplateColumns: responsiveGridTemplateColumns,
-            alignContent: 'start',
-            justifyContent: 'start',
+            ...debugBorder('blue'),
+            display: 'flex',
+            height: '50%',
+            marginBottom: '1rem',
         },
+        opponentCharactersColumnStyle: {
+            flex: 1,
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignContent: 'flex-start',
+            gap: '1rem',
+            justifyContent: 'flex-start',
+        },
+        opponentItemsColumnStyle: {
+            flex: 1,
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignContent: 'flex-start',
+            gap: '1rem',
+            justifyContent: 'flex-end',
+        },
+        // opponentCharactersGridStyle: {
+        //     ...debugBorder('red'),
+        //     display: 'grid',
+        //     gap: 'clamp(2px, .5vw, 10px)',
+        //     direction: 'ltr',
+        //     gridTemplateColumns: responsiveGridTemplateColumns,
+        //     alignContent: 'start',
+        //     justifyContent: 'start',
+        // },
+        // opponentItemsGridStyle: {
+        //     ...debugBorder('red'),
+        //     display: 'grid',
+        //     gap: 'clamp(2px, .5vw, 10px)',
+        //     direction: 'rtl',
+        //     gridTemplateColumns: responsiveGridTemplateColumns,
+        //     alignContent: 'start',
+        //     justifyContent: 'start',
+        // },
         playerGridStyle: {
             ...debugBorder('blue'),
-            display: 'grid',
-            gap: 'clamp(5px, .5vw, 10px)',
-            direction: arena === 'groundArena' ? 'ltr' : 'rtl',
-            gridTemplateColumns: responsiveGridTemplateColumns,
-            alignContent: 'end',
-            justifyContent: 'start',
-            
+            display: 'flex',
+            height: '50%',
+            marginTop: '1rem',
         },
+        playerCharactersColumnStyle: {
+            flex: 1,
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignContent: 'flex-start',
+            gap: '1rem',
+            justifyContent: 'flex-start',
+        },
+        playerItemsColumnStyle: {
+            flex: 1,
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignContent: 'flex-start',
+            gap: '1rem',
+            justifyContent: 'flex-end',
+        },
+        // playerCharactersGridStyle: {
+        //     ...debugBorder('blue'),
+        //     display: 'grid',
+        //     gap: 'clamp(5px, .5vw, 10px)',
+        //     direction: 'ltr',
+        //     gridTemplateColumns: responsiveGridTemplateColumns,
+        //     alignContent: 'end',
+        //     justifyContent: 'start',
+        // },
+        // playerItemsGridStyle: {
+        //     ...debugBorder('blue'),
+        //     display: 'grid',
+        //     gap: 'clamp(5px, .5vw, 10px)',
+        //     direction: 'rtl',
+        //     gridTemplateColumns: responsiveGridTemplateColumns,
+        //     alignContent: 'end',
+        //     justifyContent: 'start',
+        // },
     };
-
 
     return (
         <Box sx={styles.mainBoxStyle}>
             <Grid direction="column" sx={styles.containerStyle}>
-                {/* Opponent's Ground Units */}
                 <Box sx={styles.opponentGridStyle}>
-                    {opponentUnits.map((card: ICardData) => (
-                        <Box key={card.uuid}>
-                            <GameCard key={card.uuid} card={card} subcards={card.subcards} capturedCards={card.capturedCards} cardStyle={CardStyle.InPlay}/>
-                        </Box>
-                    ))}
+                    {opponentCharacters.length > 0 && <Box sx={styles.opponentCharactersColumnStyle}>
+                        {opponentCharacters.map((card: ICardData) => (
+                            <Box key={card.uuid}>
+                                <GameCard key={card.uuid} card={card} subcards={card.subcards} cardStyle={CardStyle.InPlay} />
+                            </Box>
+                        ))}
+                    </Box>
+                    }
+                    {opponentItems.length > 0 && <Box sx={styles.opponentItemsColumnStyle}>
+                        {opponentItems.map((card: ICardData) => (
+                            <Box key={card.uuid}>
+                                <GameCard key={card.uuid} card={card} subcards={card.subcards} cardStyle={CardStyle.InPlay} />
+                            </Box>
+                        ))}
+                    </Box>
+                    }
                 </Box>
-                {/* Enforce some minimum spacing between the two player's grids */}
-                <Box sx={{ flex: '1 1 10px', minHeight: '10px', width: '100%' }} />
-                {/* Player's Ground Units */}
                 <Box sx={styles.playerGridStyle}>
-                    {playerUnits.map((card: ICardData) => (
-                        <Box key={card.uuid} >
-                            <GameCard key={card.uuid} card={card} subcards={card.subcards} capturedCards={card.capturedCards} cardStyle={CardStyle.InPlay}/>
-                        </Box>
-                    ))}
+                    {playerCharacters.length > 0 && <Box sx={styles.playerCharactersColumnStyle}>
+                        {playerCharacters.map((card: ICardData) => (
+                            <Box key={card.uuid} >
+                                <GameCard key={card.uuid} card={card} subcards={card.subcards} cardStyle={CardStyle.InPlay} />
+                            </Box>
+                        ))}
+                    </Box>
+                    }
+                    {playerItems.length > 0 && <Box sx={styles.playerItemsColumnStyle}>
+                        {playerItems.map((card: ICardData) => (
+                            <Box key={card.uuid} >
+                                <GameCard key={card.uuid} card={card} subcards={card.subcards} cardStyle={CardStyle.InPlay} />
+                            </Box>
+                        ))}
+                    </Box>
+                    }
                 </Box>
             </Grid>
             {/* Show BreakpointOverlay when enabled in environment variables */}
