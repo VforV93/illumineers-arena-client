@@ -13,8 +13,9 @@ import {
 } from '@/app/_components/_sharedcomponents/Cards/cardUtils';
 
 export const s3ImageURL = (path: string) => {
-    const s3Bucket = 'https://karabast-data.s3.amazonaws.com/';
-    return s3Bucket + path;
+    // const s3Bucket = 'https://karabast-data.s3.amazonaws.com/';
+    // return s3Bucket + path;
+    return path;
 };
 
 export const s3CardImageURL = (card: ICardData | IServerCardData | ISetCode | IPreviewCard, cardStyle: CardStyle = CardStyle.Plain ) => {
