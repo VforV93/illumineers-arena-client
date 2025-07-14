@@ -29,6 +29,7 @@ import {
 } from '@/app/_utils/DeckStorageUtils';
 import SWUDeckIcon from '@/app/_components/_sharedcomponents/customIcons/swuDeckIcon';
 import { useSession } from 'next-auth/react';
+import { TITLE_LOWER } from '@/app/_utils/commonStrings';
 
 interface ICreateGameFormProps {
     format?: string | null;
@@ -171,7 +172,7 @@ const QuickGameForm: React.FC<ICreateGameFormProps> = () => {
                     setErrorModalOpen(true);
                 } else {
                     setQueueState(false);
-                    setDeckErrorSummary('Server error, please try again. If the issue persists, please let us know in the Karabast discord.');
+                    setDeckErrorSummary(`Server error, please try again. If the issue persists, please let us know in the ${TITLE_LOWER} discord.`);
                     setDeckErrorDetails(errors);
                     setErrorTitle('Matchmaking Error');
                     setErrorModalOpen(true);
