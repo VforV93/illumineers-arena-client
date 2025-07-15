@@ -86,7 +86,7 @@ const PlayerHand: React.FC<IPlayerHandProps> = ({ clickDisabled = false, cards =
                     <Box
                         key={`${connectedPlayer}-hand-${i}`}
                         sx={{
-                            pt: allowHover ? '15px' : 0,
+                            mt: allowHover ? '15px' : 0,
                             width: 'auto',
                             height: '100%',
                             aspectRatio: '1 / 1.4',

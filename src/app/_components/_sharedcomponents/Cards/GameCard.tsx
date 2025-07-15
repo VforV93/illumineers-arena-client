@@ -476,14 +476,14 @@ const GameCard: React.FC<IGameCardProps> = ({
         },
         resourceIcon: {
             position: 'absolute',
-            backgroundImage: card.selected && card.zone === 'hand' && (phase === 'setup' || phase === 'regroup') ? 'url(resource-icon.png)' : '',
+            backgroundImage: card.selected && card.zone === 'hand' && (phase === 'setup' || phase === 'regroup') ? 'url(/lorcana/game/resource-icon.png)' : '',
             backgroundSize: 'contain',
             backgroundRepeat: 'no-repeat',
             top: '20%',
             left: '50%',
             transform: 'translate(-50%, 0)',
-            width: '24%',
-            height: '24%',
+            width: '40%',
+            height: '40%',
         },
         // ctrlText: {
         //     bottom: '0px',
