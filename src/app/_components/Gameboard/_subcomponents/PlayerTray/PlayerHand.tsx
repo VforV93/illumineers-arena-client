@@ -89,11 +89,12 @@ const PlayerHand: React.FC<IPlayerHandProps> = ({ clickDisabled = false, cards =
                             mt: allowHover ? '15px' : 0,
                             width: 'auto',
                             height: '100%',
+                            cursor: (!card.selectable) ? 'not-allowed' : 'default',
                             aspectRatio: '1 / 1.4',
                             transition: 'transform 0.2s',
-                            transform: card.selected && card.zone === 'hand' ? 'translateY(-11px)' : 'none',
+                            transform: (card.selected && card.zone === 'hand') ? 'translateY(-11px)' : 'none',
                             '&:hover': {
-                                transform: allowHover ? 'translateY(-11px)' : 'none',
+                                transform: (allowHover && card.selectable) ? 'translateY(-11px)' : 'none',
                             },
                         }}
                     >
