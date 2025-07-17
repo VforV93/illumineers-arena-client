@@ -51,9 +51,9 @@ const Inkwell: React.FC<IResourcesProps> = ({
             // });
         } else {
             togglePopup('pile', {
-                uuid: `${trayPlayer}-resources`,
-                title: `${playerName} Resources`,
-                cards: gameState?.players[trayPlayer]?.cardPiles['resources'],
+                uuid: `${trayPlayer}-inkwell`,
+                title: `${playerName} Inkwell`,
+                cards: gameState?.players[trayPlayer]?.cardPiles['inkwell'],
                 source: PopupSource.User,
                 buttons: null
             })
