@@ -35,9 +35,9 @@ const Inkwell: React.FC<IResourcesProps> = ({
     const containerRef = useRef<HTMLDivElement>(null);
     const { shouldUseColumnStyle, isPortrait } = useResourceLayout();
 
-    const availableResources = gameState.players[trayPlayer].availableResources;
-    const totalResources = gameState.players[trayPlayer].cardPiles.inkwell.length;
-    const selectableResource = gameState.players[trayPlayer].cardPiles.inkwell.some((item: { selectable: boolean }) => item.selectable === true);
+    const availableInk = gameState.players[trayPlayer].availableInk;
+    const totalInk = gameState.players[trayPlayer].cardPiles.inkwell.length;
+    const selectableInk = gameState.players[trayPlayer].cardPiles.inkwell.some((item: { selectable: boolean }) => item.selectable === true);
 
     const handleResourceToggle = () => {
         const playerName = connectedPlayer != trayPlayer ? 'Your Opponent\'s' : 'Your';
@@ -65,7 +65,7 @@ const Inkwell: React.FC<IResourcesProps> = ({
         cardStyle: {
             width: isPortrait ? 'auto' : '30%',
             maxHeight: '100%',
-            background: selectableResource ? 'rgba(114, 249, 121, 0.08)' : 'transparent',
+            background: selectableInk ? 'rgba(114, 249, 121, 0.08)' : 'transparent',
             display: 'flex',
             position: 'relative',
             borderRadius: '5px',
@@ -75,8 +75,8 @@ const Inkwell: React.FC<IResourcesProps> = ({
             padding: '1.5rem .8rem',
             overflow: 'visible',
             cursor: 'pointer',
-            border: selectableResource ? '2px solid var(--selection-green)' : 'none',
-            ...(!selectableResource && debugBorder('purple')),
+            border: selectableInk ? '2px solid var(--selection-green)' : 'none',
+            ...(!selectableInk && debugBorder('purple')),
             '&:hover': {
                 background:
                     trayPlayer === connectedPlayer
@@ -101,19 +101,19 @@ const Inkwell: React.FC<IResourcesProps> = ({
             position: 'relative', 
             zIndex: 1, 
         },
-        availableResourcesText: {
+        availableInkText: {
             fontWeight: '600',
             fontSize: isPortrait ? 'clamp(1.1rem, 0.65rem + 1.0vw, 1.8rem)' :
                 'clamp(1.1rem, 0.50rem + 1.0vw, 1.8rem)',
             color: 'white',
         },
-        totalResourcesText: {
+        totalInkText: {
             fontWeight: '600',
             fontSize: isPortrait ? 'clamp(1.1rem, 0.65rem + 1.0vw, 1.8rem)' :
                 'clamp(1.1rem, 0.50rem + 1.0vw, 1.8rem)',
             color: 'white',
         },
-        resourceBorderLeft: {
+        inkBorderLeft: {
             background: `
             url('border-res-lt.svg') no-repeat left top,
             url('border-res-lb.svg') no-repeat left bottom`,
@@ -124,7 +124,7 @@ const Inkwell: React.FC<IResourcesProps> = ({
             pointerEvents: 'none', 
             zIndex: 2, // above the pseudo-element
         },
-        resourceBorderRight: {
+        inkBorderRight: {
             background: `
             url('border-res-rt.svg') no-repeat right top,
             url('border-res-rb.svg') no-repeat right bottom`,
@@ -144,21 +144,21 @@ const Inkwell: React.FC<IResourcesProps> = ({
             sx={styles.cardStyle}
             onClick={handleResourceToggle}
         >
-            <Box sx={styles.resourceBorderRight} />
-            <Box sx={styles.resourceBorderLeft} />
+            <Box sx={styles.inkBorderRight} />
+            <Box sx={styles.inkBorderLeft} />
 
             <CardContent sx={{ display: 'flex' }}>
                 <Box sx={styles.boxStyle}>
                     <Image
                         src={s3TokenImageURL('resource-icon')}
-                        alt="Resource Icon"
+                        alt="Inkwell Icon"
                         style={styles.imageStyle}
                         height={54}
                         width={54}
                     />
-                    <Typography sx={styles.availableResourcesText}>
-                        {availableResources}/
-                        <Typography component={'span'} sx={styles.totalResourcesText}>{totalResources}</Typography>
+                    <Typography sx={styles.availableInkText}>
+                        {availableInk}/
+                        <Typography component={'span'} sx={styles.totalInkText}>{totalInk}</Typography>
                     </Typography>
                 </Box>
             </CardContent>
