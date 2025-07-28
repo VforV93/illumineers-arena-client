@@ -36,14 +36,14 @@ export interface ICardData {
     path?: string;
     deckSize?: number;
 
-    willPower?: number;
+    willpower?: number;
     strength?: number;
     keywords?: string[];
     lore?: number;
     freshInk?: boolean;
 
     cost?: number;
-    exhausted?: boolean;
+    exerted?: boolean;
     damage?: number;
     setId: ICardSetId;
     type: string;
@@ -202,4 +202,35 @@ export interface DisplayDeck {
     deckJSON: IDeckCard[];
     source: DeckSource;
     ink_colors: string[];
+}
+
+export interface IGameState {
+    phase: string;
+    playerUpdate: string;
+    id: string;
+    manualMode: boolean;
+    owner: string;
+    clientUIProperties: {
+        lastPlayedCard: {
+            set: string;
+            number: number;
+        }
+    };
+    players: {
+        [key: string]: {
+            id: string;
+            name: string;
+            label: string;
+            uuid: string;
+            cardPiles: {
+                play: ICardData[];
+                hand: ICardData[];
+                inkwell: ICardData[];
+                resources: ICardData[];
+                discard: ICardData[];
+                outsideTheGame: ICardData[];
+            };
+        };
+    };
+    gameOngoing: boolean;
 }

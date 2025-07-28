@@ -121,7 +121,7 @@ const GameCard: React.FC<IGameCardProps> = ({
     const getBackgroundColor = (card: ICardData) => {
         if (
             notImplemented(card) ||
-            card?.exhausted && card.zone !== 'resource'
+            card?.exerted && card.zone !== 'inkwell'
         ) {
             return 'rgba(0, 0, 0, 0.5)';
         }
@@ -200,7 +200,7 @@ const GameCard: React.FC<IGameCardProps> = ({
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
-            transform: card.exhausted && card.zone !== 'resource' ? 'rotate(4deg)' : 'none',
+            transform: card.exerted && card.zone !== 'inkwell' ? 'rotate(4deg)' : 'none',
             transition: 'transform 0.15s ease',
             '&:hover': {
                 cursor: clickDisabled() ? 'normal' : 'pointer',
@@ -571,8 +571,8 @@ const GameCard: React.FC<IGameCardProps> = ({
                             <Box sx={styles.sentinelIcon}/>
                         )} */}
 
-                        {card.willPower !== undefined && <Box sx={styles.willpowerIcon}>
-                            <WillpowerIcon variant={card.inkColors[0]} number={card.willPower || 0} />
+                        {card.willpower !== undefined && <Box sx={styles.willpowerIcon}>
+                            <WillpowerIcon variant={card.inkColors[0]} number={card.willpower || 0} />
                         </Box>
                         }
                         {card.strength !== undefined &&

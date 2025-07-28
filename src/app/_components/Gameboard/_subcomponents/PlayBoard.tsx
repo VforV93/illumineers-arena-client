@@ -96,10 +96,10 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
     // const opponentUnitsWithUpgrades = attachUpgrades(rawOpponentUnits, upgradeMapping);
 
     // attach capturedCards to the unit cards
-    const playerCharacters = playerCards?.filter((card: ICardData) => card.type === '1') // attachCapturedCards(playerUnitsWithUpgrades, allCapturedCards);
-    const playerItems = playerCards?.filter((card: ICardData) => card.type === '2')
-    const opponentCharacters = opponentCards?.filter((card: ICardData) => card.type === '1') // attachCapturedCards(opponentUnitsWithUpgrades, allCapturedCards);
-    const opponentItems = opponentCards?.filter((card: ICardData) => card.type === '2') // fakeItems
+    const playerCharacters = playerCards?.filter((card: ICardData) => card.type === 'character') // attachCapturedCards(playerUnitsWithUpgrades, allCapturedCards);
+    const playerItems = playerCards?.filter((card: ICardData) => card.type === 'item')
+    const opponentCharacters = opponentCards?.filter((card: ICardData) => card.type === 'character') // attachCapturedCards(opponentUnitsWithUpgrades, allCapturedCards);
+    const opponentItems = opponentCards?.filter((card: ICardData) => card.type === 'item') // fakeItems
 
     // Portrait mode grid configuration -- far less here as we are dealing with
     // one set of breakpoints (we don't have landscape ones.. yet)
