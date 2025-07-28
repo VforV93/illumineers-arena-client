@@ -121,7 +121,7 @@ const GameCard: React.FC<IGameCardProps> = ({
     const getBackgroundColor = (card: ICardData) => {
         if (
             notImplemented(card) ||
-            card?.exerted && card.zone !== 'inkwell'
+            (card?.exerted || card?.freshInk) && card.zone !== 'inkwell'
         ) {
             return 'rgba(0, 0, 0, 0.5)';
         }
@@ -364,7 +364,7 @@ const GameCard: React.FC<IGameCardProps> = ({
             mixBlendMode: 'luminosity',
             opacity: '0.9',
             backgroundImage: 'url(/lorcana/game/fresh_ink.png)',
-            backgroundColor: 'rgba(0, 0, 0, 0.6)',
+            // backgroundColor: 'rgba(0, 0, 0, 0.6)',
         },
         isHidden: {
             position: 'absolute',
