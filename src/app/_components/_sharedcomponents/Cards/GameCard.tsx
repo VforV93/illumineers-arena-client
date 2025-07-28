@@ -538,17 +538,17 @@ const GameCard: React.FC<IGameCardProps> = ({
                     <Box sx={styles.isHidden} />
                 )}
 
-                {card.lore && card.lore < 4 && !card.freshInk && (
-                    Array.from({ length: card.lore }).map((_, index) => (
+                {card.questValue && card.zone === 'play' && card.questValue < 4 && !card.freshInk && (
+                    Array.from({ length: card.questValue }).map((_, index) => (
                         <Box sx={styles.loreBox} key={index} style={{ right: `${index * 10}%` }}>
                             <Box sx={styles.loreIcon} />
                         </Box>
                     ))
                 )}
-                {card.lore && card.lore >= 4 && !card.freshInk && (
+                {card.questValue && card.zone === 'play' && card.questValue >= 4 && !card.freshInk && (
                     <Box sx={styles.loreBox}>
                         <Box sx={styles.loreIcon} />
-                        <Typography sx={styles.loreFont}>x{card.lore}</Typography>
+                        <Typography sx={styles.loreFont}>x{card.questValue}</Typography>
                     </Box>
                 )}
                 {cardStyle === CardStyle.InPlay && (
