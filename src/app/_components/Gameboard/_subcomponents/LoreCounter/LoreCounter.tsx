@@ -98,10 +98,10 @@ const LoreCounter: React.FC = ({
     return (
         <Box sx={styles.loreLayer}>
             <Box sx={styles.loreLayerContent}>
-                <Box sx={styles.number}>{playerLore ?? 0}</Box>
+                <Box sx={styles.number}>{opponentLore ?? 0}</Box>
             </Box>
             <Box sx={styles.loreLayerContent}>
-                <Box sx={styles.number}>{opponentLore ?? 0}</Box>
+                <Box sx={styles.number}>{playerLore ?? 0}</Box>
             </Box>
 
             {/* Test buttons */}
