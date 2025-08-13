@@ -138,6 +138,10 @@ export const theme: Theme = createTheme({
                     '70%': { transform: 'translateX(2px)' },
                     '100%': { transform: 'translateX(0)' },
                 },
+                '@keyframes fadeOut': {
+                    '0%': { opacity: 1, transform: 'scale(1)' },
+                    '100%': { opacity: 0, transform: 'scale(0.4)' },
+                },
                 body: {
                     backgroundSize: 'cover',
                     backgroundColor: '#1c1c1a',

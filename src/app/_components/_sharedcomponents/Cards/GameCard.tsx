@@ -18,6 +18,7 @@ const GameCard: React.FC<IGameCardProps> = ({
     cardStyle = CardStyle.Plain,
     subcards = [],
     disabled = false,
+    isFading = false,
 }) => {
     const { sendGameMessage, connectedPlayer, getConnectedPlayerPrompt, distributionPromptData, gameState } = useGame();
     const { clearPopups } = usePopup();
@@ -572,24 +573,28 @@ const GameCard: React.FC<IGameCardProps> = ({
         shakeEffect: {
             animation: isShaking ? 'shake 300ms cubic-bezier(.4,.2,.8,.9)' : 'none',
         },
+        fadeOutEffect: {
+            animation: isFading ? 'fadeOut 500ms ease forwards' : 'none',
+            pointerEvents: 'none',
+        },
     }
 
     // Debug styles
-    console.log('Styles debug:', { isHit, isShaking, hitEffect: styles.hitEffect, shakeEffect: styles.shakeEffect });
+    // console.log('Styles debug:', { isHit, isShaking, hitEffect: styles.hitEffect, shakeEffect: styles.shakeEffect });
     
     // Temporary function to test hit animation
-    const triggerHitTest = () => {
-        console.log('Manually triggering hit effect');
-        setIsHit(true);
-        setIsShaking(true);
+    // const triggerHitTest = () => {
+    //     console.log('Manually triggering hit effect');
+    //     setIsHit(true);
+    //     setIsShaking(true);
         
-        // Reset after animation
-        setTimeout(() => setIsHit(false), 220);
-        setTimeout(() => setIsShaking(false), 300);
-    };
+    //     // Reset after animation
+    //     setTimeout(() => setIsHit(false), 220);
+    //     setTimeout(() => setIsShaking(false), 300);
+    // };
     
     return (
-        <Box sx={styles.cardContainer}>
+        <Box sx={{ ...styles.cardContainer, ...(isFading && styles.fadeOutEffect) }}>
             <Box
                 sx={{
                     ...styles.card,
@@ -597,13 +602,13 @@ const GameCard: React.FC<IGameCardProps> = ({
                     ...(isShaking && styles.shakeEffect),
                 }}
                 onClick={handleClick}
-                className={`game-card ${isHit ? 'hit' : ''} ${isShaking ? 'shake' : ''}`}
+                className={`game-card ${isHit ? 'hit' : ''} ${isShaking ? 'shake' : ''} ${isFading ? 'fading' : ''}`}
 
                 data-card-type={card.printedType}
                 data-card-id={card.setId ? card.setId.set + '_' + card.setId.number : card.id}
             >
                 {/* Temporary test button */}
-                <button
+                {/* <button
                     onClick={(e) => {
                         e.stopPropagation();
                         triggerHitTest();
@@ -623,7 +628,7 @@ const GameCard: React.FC<IGameCardProps> = ({
                     }}
                 >
                     TEST HIT
-                </button>
+                </button> */}
                 <Box sx={styles.cardOverlay}>
                     {/* <Box sx={styles.freshInkIcon}/> */}
                     <Box sx={styles.unimplementedAlert}></Box>

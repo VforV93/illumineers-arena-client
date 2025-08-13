@@ -12,6 +12,17 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
     arena = 'play'
 }) => {
     const { isPortrait } = useScreenOrientation();
+    
+    // State to track cards that are fading out
+    const [fadingCards, setFadingCards] = React.useState<Map<string, ICardData>>(new Map());
+    
+    // Separate state variables that are only updated in useEffect
+    const [prevPlayerCharacters, setPrevPlayerCharacters] = React.useState<ICardData[]>([]);
+    const [prevPlayerItems, setPrevPlayerItems] = React.useState<ICardData[]>([]);
+    const [prevOpponentCharacters, setPrevOpponentCharacters] = React.useState<ICardData[]>([]);
+    const [prevOpponentItems, setPrevOpponentItems] = React.useState<ICardData[]>([]);
+    
+
     // ------------------------CONTEXT------------------------//
     /**
      * Takes an array of cards which can be main units or upgrades,
@@ -100,6 +111,101 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
     const playerItems = playerCards?.filter((card: ICardData) => card.type === 'item')
     const opponentCharacters = opponentCards?.filter((card: ICardData) => card.type === 'character') // attachCapturedCards(opponentUnitsWithUpgrades, allCapturedCards);
     const opponentItems = opponentCards?.filter((card: ICardData) => card.type === 'item') // fakeItems
+
+
+    // Detect card removal and trigger fade-out animation
+    React.useEffect(() => {
+        console.log('Current playerCharacters:', playerCharacters);
+        console.log('Previous playerCharacters:', prevPlayerCharacters);
+        
+        const allCurrentCardIds = new Set<string>();
+        const allCurrentCards = new Map<string, ICardData>();
+        
+        // Collect all current card IDs and data
+        playerCharacters?.forEach((card: ICardData) => {
+            allCurrentCardIds.add(card.uuid);
+            allCurrentCards.set(card.uuid, card);
+        });
+        playerItems?.forEach((card: ICardData) => {
+            allCurrentCardIds.add(card.uuid);
+            allCurrentCards.set(card.uuid, card);
+        });
+        opponentCharacters?.forEach((card: ICardData) => {
+            allCurrentCardIds.add(card.uuid);
+            allCurrentCards.set(card.uuid, card);
+        });
+        opponentItems?.forEach((card: ICardData) => {
+            allCurrentCardIds.add(card.uuid);
+            allCurrentCards.set(card.uuid, card);
+        });
+        
+        // Collect all previous card IDs and data
+        const allPrevCardIds = new Set<string>();
+        const allPrevCards = new Map<string, ICardData>();
+        
+        prevPlayerCharacters.forEach((card: ICardData) => {
+            allPrevCardIds.add(card.uuid);
+            allPrevCards.set(card.uuid, card);
+        });
+        prevPlayerItems.forEach((card: ICardData) => {
+            allPrevCardIds.add(card.uuid);
+            allPrevCards.set(card.uuid, card);
+        });
+        prevOpponentCharacters.forEach((card: ICardData) => {
+            allPrevCardIds.add(card.uuid);
+            allPrevCards.set(card.uuid, card);
+        });
+        prevOpponentItems.forEach((card: ICardData) => {
+            allPrevCardIds.add(card.uuid);
+            allPrevCards.set(card.uuid, card);
+        });
+        
+        // Find cards that were removed (in previous but not in current)
+        const removedCardIds = new Set<string>();
+        allPrevCardIds.forEach(id => {
+            if (!allCurrentCardIds.has(id)) {
+                removedCardIds.add(id);
+            }
+        });
+        
+        // If cards were removed, add them to fading state with their data
+        if (removedCardIds.size > 0) {
+            console.log('Cards removed:', removedCardIds);
+            setFadingCards(prev => {
+                const newMap = new Map(prev);
+                // Get the removed cards from the previous data
+                removedCardIds.forEach(id => {
+                    const removedCard = allPrevCards.get(id);
+                    if (removedCard) {
+                        console.log('Adding to fading:', id, removedCard.name);
+                        newMap.set(id, removedCard);
+                    }
+                });
+                return newMap;
+            });
+            
+            // Remove from fading state after animation completes
+            setTimeout(() => {
+                setFadingCards(prev => {
+                    const newMap = new Map(prev);
+                    removedCardIds.forEach(id => newMap.delete(id));
+                    return newMap;
+                });
+                
+                // Update previous state for next comparison
+                setPrevPlayerCharacters(playerCharacters || []);
+                setPrevPlayerItems(playerItems || []);
+                setPrevOpponentCharacters(opponentCharacters || []);
+                setPrevOpponentItems(opponentItems || []);
+            }, 500); // 5000ms fade-out duration
+        }
+        else {
+            setPrevPlayerCharacters(playerCharacters || []);
+            setPrevPlayerItems(playerItems || []);
+            setPrevOpponentCharacters(opponentCharacters || []);
+            setPrevOpponentItems(opponentItems || []);
+        }
+    }, [playerCharacters, playerItems, opponentCharacters, opponentItems]);
 
     // Portrait mode grid configuration -- far less here as we are dealing with
     // one set of breakpoints (we don't have landscape ones.. yet)
@@ -240,42 +346,106 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
         <Box sx={styles.mainBoxStyle}>
             <Grid direction="column" sx={styles.containerStyle}>
                 <Box sx={styles.opponentGridStyle}>
-                    {opponentCharacters.length > 0 && <Box sx={styles.opponentCharactersColumnStyle}>
-                        {opponentCharacters.map((card: ICardData) => (
+                    {prevOpponentCharacters.length > 0 && <Box sx={styles.opponentCharactersColumnStyle}>
+                        {prevOpponentCharacters.map((card: ICardData) => (
                             <Box key={card.uuid}>
-                                <GameCard key={card.uuid} card={card} subcards={card.subcards} cardStyle={CardStyle.InPlay} />
+                                <GameCard 
+                                    key={card.uuid} 
+                                    card={card} 
+                                    subcards={card.subcards} 
+                                    cardStyle={CardStyle.InPlay}
+                                    isFading={fadingCards.has(card.uuid)}
+                                />
                             </Box>
                         ))}
                     </Box>
                     }
-                    {opponentItems.length > 0 && <Box sx={styles.opponentItemsColumnStyle}>
-                        {opponentItems.map((card: ICardData) => (
+                    {prevOpponentItems.length > 0 && <Box sx={styles.opponentItemsColumnStyle}>
+                        {prevOpponentItems.map((card: ICardData) => (
                             <Box key={card.uuid}>
-                                <GameCard key={card.uuid} card={card} subcards={card.subcards} cardStyle={CardStyle.InPlay} />
+                                <GameCard 
+                                    key={card.uuid} 
+                                    card={card} 
+                                    subcards={card.subcards} 
+                                    cardStyle={CardStyle.InPlay}
+                                    isFading={fadingCards.has(card.uuid)}
+                                />
                             </Box>
                         ))}
                     </Box>
                     }
                 </Box>
                 <Box sx={styles.playerGridStyle}>
-                    {playerCharacters.length > 0 && <Box sx={styles.playerCharactersColumnStyle}>
-                        {playerCharacters.map((card: ICardData) => (
+                    {prevPlayerCharacters.length > 0 && <Box sx={styles.playerCharactersColumnStyle}>
+                        {prevPlayerCharacters.map((card: ICardData) => (
                             <Box key={card.uuid} >
-                                <GameCard key={card.uuid} card={card} subcards={card.subcards} cardStyle={CardStyle.InPlay} />
+                                <GameCard 
+                                    key={card.uuid} 
+                                    card={card} 
+                                    subcards={card.subcards} 
+                                    cardStyle={CardStyle.InPlay}
+                                    isFading={fadingCards.has(card.uuid)}
+                                />
                             </Box>
                         ))}
                     </Box>
                     }
-                    {playerItems.length > 0 && <Box sx={styles.playerItemsColumnStyle}>
-                        {playerItems.map((card: ICardData) => (
+                    {prevPlayerItems.length > 0 && <Box sx={styles.playerItemsColumnStyle}>
+                        {prevPlayerItems.map((card: ICardData) => (
                             <Box key={card.uuid} >
-                                <GameCard key={card.uuid} card={card} subcards={card.subcards} cardStyle={CardStyle.InPlay} />
+                                <GameCard 
+                                    key={card.uuid} 
+                                    card={card} 
+                                    subcards={card.subcards} 
+                                    cardStyle={CardStyle.InPlay}
+                                    isFading={fadingCards.has(card.uuid)}
+                                />
                             </Box>
                         ))}
                     </Box>
                     }
                 </Box>
             </Grid>
+            
+            {/* Temporary test button for fade-out */}
+            <button
+                onClick={() => {
+                    console.log('Testing fade-out effect');
+                    if (playerCharacters && playerCharacters.length > 0) {
+                        const testCard = playerCharacters[0];
+                        console.log('Adding test card to fading:', testCard.uuid);
+                        setFadingCards(prev => {
+                            const newMap = new Map(prev);
+                            newMap.set(testCard.uuid, testCard);
+                            return newMap;
+                        });
+                        
+                        // Remove after animation
+                        setTimeout(() => {
+                            setFadingCards(prev => {
+                                const newMap = new Map(prev);
+                                newMap.delete(testCard.uuid);
+                                return newMap;
+                            });
+                        }, 500);
+                    }
+                }}
+                style={{
+                    position: 'fixed',
+                    top: '10px',
+                    right: '10px',
+                    zIndex: 2000,
+                    padding: '8px 16px',
+                    backgroundColor: 'blue',
+                    color: 'white',
+                    border: 'none',
+                    borderRadius: '4px',
+                    cursor: 'pointer',
+                }}
+            >
+                TEST FADE
+            </button>
+            
             {/* Show BreakpointOverlay when enabled in environment variables */}
             {isBreakpointOverlayEnabled() && <BreakpointOverlay />}
         </Box>

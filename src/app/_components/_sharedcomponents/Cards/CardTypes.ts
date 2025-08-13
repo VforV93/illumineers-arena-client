@@ -109,6 +109,7 @@ export interface IGameCardProps {
     disabled?: boolean;
     subcards?: ICardData[];
     cardStyle?: CardStyle;
+    isFading?: boolean;
 }
 
 
