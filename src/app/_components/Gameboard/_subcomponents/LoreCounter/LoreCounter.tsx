@@ -95,13 +95,15 @@ const LoreCounter: React.FC = ({
     //     setOpponentAnimationKey(prev => prev + 1);
     // };
 
+
+
     return (
         <Box sx={styles.loreLayer}>
             <Box sx={styles.loreLayerContent}>
-                <Box sx={styles.number}>{opponentLore ?? 0}</Box>
+                <Box key={`opponent-${opponentLore}`} sx={styles.number}>{opponentLore ?? 0}</Box>
             </Box>
             <Box sx={styles.loreLayerContent}>
-                <Box sx={styles.number}>{playerLore ?? 0}</Box>
+                <Box key={`player-${playerLore}`} sx={styles.number}>{playerLore ?? 0}</Box>
             </Box>
 
             {/* Test buttons */}
