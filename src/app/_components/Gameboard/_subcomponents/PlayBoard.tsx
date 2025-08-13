@@ -197,7 +197,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
                 setPrevPlayerItems(playerItems || []);
                 setPrevOpponentCharacters(opponentCharacters || []);
                 setPrevOpponentItems(opponentItems || []);
-            }, 500); // 5000ms fade-out duration
+            }, 500);
         }
         else {
             setPrevPlayerCharacters(playerCharacters || []);
@@ -406,45 +406,6 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
                     }
                 </Box>
             </Grid>
-            
-            {/* Temporary test button for fade-out */}
-            <button
-                onClick={() => {
-                    console.log('Testing fade-out effect');
-                    if (playerCharacters && playerCharacters.length > 0) {
-                        const testCard = playerCharacters[0];
-                        console.log('Adding test card to fading:', testCard.uuid);
-                        setFadingCards(prev => {
-                            const newMap = new Map(prev);
-                            newMap.set(testCard.uuid, testCard);
-                            return newMap;
-                        });
-                        
-                        // Remove after animation
-                        setTimeout(() => {
-                            setFadingCards(prev => {
-                                const newMap = new Map(prev);
-                                newMap.delete(testCard.uuid);
-                                return newMap;
-                            });
-                        }, 500);
-                    }
-                }}
-                style={{
-                    position: 'fixed',
-                    top: '10px',
-                    right: '10px',
-                    zIndex: 2000,
-                    padding: '8px 16px',
-                    backgroundColor: 'blue',
-                    color: 'white',
-                    border: 'none',
-                    borderRadius: '4px',
-                    cursor: 'pointer',
-                }}
-            >
-                TEST FADE
-            </button>
             
             {/* Show BreakpointOverlay when enabled in environment variables */}
             {isBreakpointOverlayEnabled() && <BreakpointOverlay />}

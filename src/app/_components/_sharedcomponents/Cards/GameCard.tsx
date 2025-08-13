@@ -607,28 +607,6 @@ const GameCard: React.FC<IGameCardProps> = ({
                 data-card-type={card.printedType}
                 data-card-id={card.setId ? card.setId.set + '_' + card.setId.number : card.id}
             >
-                {/* Temporary test button */}
-                {/* <button
-                    onClick={(e) => {
-                        e.stopPropagation();
-                        triggerHitTest();
-                    }}
-                    style={{
-                        position: 'absolute',
-                        top: '5px',
-                        left: '5px',
-                        zIndex: 50,
-                        padding: '2px 6px',
-                        fontSize: '10px',
-                        backgroundColor: 'red',
-                        color: 'white',
-                        border: 'none',
-                        borderRadius: '3px',
-                        cursor: 'pointer',
-                    }}
-                >
-                    TEST HIT
-                </button> */}
                 <Box sx={styles.cardOverlay}>
                     {/* <Box sx={styles.freshInkIcon}/> */}
                     <Box sx={styles.unimplementedAlert}></Box>
