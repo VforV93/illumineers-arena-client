@@ -33,8 +33,37 @@ const GameCard: React.FC<IGameCardProps> = ({
     const [anchorElement, setAnchorElement] = React.useState<HTMLElement | null>(null);
     const [previewImage, setPreviewImage] = React.useState<string | null>(null);
     const [isCtrl, setIsCtrl] = React.useState<boolean>(false);
+    const [isHit, setIsHit] = React.useState<boolean>(false);
+    const [isShaking, setIsShaking] = React.useState<boolean>(false);
     const hoverTimeout = React.useRef<number | undefined>(undefined);
     const open = Boolean(anchorElement);
+
+    // Track damage changes to trigger hit effect
+    const prevDamageRef = React.useRef<number>(0);
+    React.useEffect(() => {
+        console.log('card damage', card.damage);
+        const currentDamage = card.damage || 0;
+        const prevDamage = prevDamageRef.current;
+        
+        // Trigger effect when damage increases from any value (including 0)
+        if (currentDamage > prevDamage && currentDamage > 0) {
+            console.log('Triggering hit effect!', { prevDamage, currentDamage });
+            setIsHit(true);
+            setIsShaking(true);
+            
+            // Reset hit effect after animation
+            const hitTimer = setTimeout(() => setIsHit(false), 220);
+            const shakeTimer = setTimeout(() => setIsShaking(false), 300);
+            
+            return () => {
+                clearTimeout(hitTimer);
+                clearTimeout(shakeTimer);
+            };
+        }
+        
+        // Update previous damage reference
+        prevDamageRef.current = currentDamage;
+    }, [card.damage]);
 
     // const isStolen = React.useMemo(() => {
     //     if (!(card.controllerId && card.ownerId)) {
@@ -525,17 +554,76 @@ const GameCard: React.FC<IGameCardProps> = ({
                 opacity: 1,
             },
         },
+        // Hit effect styles
+        hitEffect: {
+            animation: isHit ? 'hit-flash 220ms ease forwards' : 'none',
+            zIndex: isHit ? 40 : 'auto',
+            '&::after': {
+                content: '""',
+                position: 'absolute',
+                inset: 0,
+                borderRadius: '12px',
+                background: 'rgba(188, 4, 4, 0.97)',
+                mixBlendMode: 'screen',
+                pointerEvents: 'none',
+                animation: isHit ? 'flashFade 260ms ease' : 'none',
+            },
+        },
+        shakeEffect: {
+            animation: isShaking ? 'shake 300ms cubic-bezier(.4,.2,.8,.9)' : 'none',
+        },
     }
 
+    // Debug styles
+    console.log('Styles debug:', { isHit, isShaking, hitEffect: styles.hitEffect, shakeEffect: styles.shakeEffect });
+    
+    // Temporary function to test hit animation
+    const triggerHitTest = () => {
+        console.log('Manually triggering hit effect');
+        setIsHit(true);
+        setIsShaking(true);
+        
+        // Reset after animation
+        setTimeout(() => setIsHit(false), 220);
+        setTimeout(() => setIsShaking(false), 300);
+    };
+    
     return (
         <Box sx={styles.cardContainer}>
             <Box
-                sx={styles.card}
+                sx={{
+                    ...styles.card,
+                    ...(isHit && styles.hitEffect),
+                    ...(isShaking && styles.shakeEffect),
+                }}
                 onClick={handleClick}
+                className={`game-card ${isHit ? 'hit' : ''} ${isShaking ? 'shake' : ''}`}
 
                 data-card-type={card.printedType}
                 data-card-id={card.setId ? card.setId.set + '_' + card.setId.number : card.id}
             >
+                {/* Temporary test button */}
+                <button
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        triggerHitTest();
+                    }}
+                    style={{
+                        position: 'absolute',
+                        top: '5px',
+                        left: '5px',
+                        zIndex: 50,
+                        padding: '2px 6px',
+                        fontSize: '10px',
+                        backgroundColor: 'red',
+                        color: 'white',
+                        border: 'none',
+                        borderRadius: '3px',
+                        cursor: 'pointer',
+                    }}
+                >
+                    TEST HIT
+                </button>
                 <Box sx={styles.cardOverlay}>
                     {/* <Box sx={styles.freshInkIcon}/> */}
                     <Box sx={styles.unimplementedAlert}></Box>

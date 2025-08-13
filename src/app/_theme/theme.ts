@@ -109,6 +109,35 @@ export const theme: Theme = createTheme({
                         fontSize: 'var(--font-size-xl)',
                     },
                 },
+                // Hit effect keyframes
+                '@keyframes hit-flash': {
+                    '0%': { 
+                        transform: 'translateY(0) rotate(0)', 
+                        filter: 'none', 
+                        boxShadow: '0 8px 30px rgba(0,0,0,.6)' 
+                    },
+                    '30%': { 
+                        transform: 'translateY(-6px) rotate(2deg)', 
+                        filter: 'brightness(1.15) saturate(1.1)', 
+                        boxShadow: '0 18px 40px rgb(248, 248, 248)' 
+                    },
+                    '100%': { 
+                        transform: 'translateY(0) rotate(0)', 
+                        filter: 'none', 
+                        boxShadow: '0 8px 30px rgba(0,0,0,.6)' 
+                    },
+                },
+                '@keyframes flashFade': { 
+                    from: { opacity: 1 }, 
+                    to: { opacity: 0 } 
+                },
+                '@keyframes shake': {
+                    '10%': { transform: 'translateX(-6px)' },
+                    '30%': { transform: 'translateX(5px)' },
+                    '50%': { transform: 'translateX(-3px)' },
+                    '70%': { transform: 'translateX(2px)' },
+                    '100%': { transform: 'translateX(0)' },
+                },
                 body: {
                     backgroundSize: 'cover',
                     backgroundColor: '#1c1c1a',
