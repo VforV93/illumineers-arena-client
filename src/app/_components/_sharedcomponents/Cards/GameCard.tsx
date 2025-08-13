@@ -11,6 +11,7 @@ import { DistributionEntry } from '@/app/_hooks/useDistributionPrompt';
 import { lorcanaNumberFont } from '@/app/fonts';
 import StrengthIcon from './StrengthIcon';
 import WillpowerIcon from './WillpowerIcon';
+import LocationMoveCostIcon from './LocationMoveCostIcon';
 
 const GameCard: React.FC<IGameCardProps> = ({
     card,
@@ -316,7 +317,19 @@ const GameCard: React.FC<IGameCardProps> = ({
             display: 'flex',
             bottom: '-6%',
             right: '-10%',
-            lineHeight: '0.9',
+            lineHeight: '1',
+            alignItems: 'center',
+            justifyContent: 'center',
+        },
+        locationMoveCostIcon: {
+            position: 'absolute',
+            zIndex: 9,
+            width: '37%',
+            height: '45%',
+            display: 'flex',
+            bottom: '-6%',
+            right: '75%',
+            lineHeight: '1',
             alignItems: 'center',
             justifyContent: 'center',
         },
@@ -671,6 +684,13 @@ const GameCard: React.FC<IGameCardProps> = ({
                         {card.strength !== undefined &&
                             <Box sx={styles.strengthIcon}>
                                 <StrengthIcon variant={card.inkColors[0]} number={card.strength || 0} />
+                            </Box>
+                        }
+
+                        {/* TODO: Add location move cost icon */}
+                        {false &&
+                            <Box sx={styles.locationMoveCostIcon}>
+                                <LocationMoveCostIcon variant={card.inkColors[0]} number={2} />
                             </Box>
                         }
                         {Number(card.damage) > 0 && (
