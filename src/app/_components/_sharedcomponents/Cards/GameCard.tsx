@@ -204,6 +204,10 @@ const GameCard: React.FC<IGameCardProps> = ({
             transition: 'transform 0.15s ease',
             '&:hover': {
                 cursor: clickDisabled() ? 'normal' : 'pointer',
+                '& .zoom-icon': {
+                    opacity: 1,
+                    visibility: 'visible',
+                }
             },
         },
         card: {
@@ -501,6 +505,26 @@ const GameCard: React.FC<IGameCardProps> = ({
         //          1px  1px 0 #000
         //     `
         // },
+        zoomIcon: {
+            position: 'absolute',
+            bottom: card.zone !== 'play' ? 'auto' : '0px',
+            top: card.zone !== 'play' ? '0px' : 'auto',
+            left: card.zone !== 'play' ? 'auto' : '0px',
+            right: card.zone !== 'play' ? '0px' : 'auto',
+            width: '20%',
+            height: '20%',
+            backgroundImage: 'url(/lorcana/zoom-info.svg)',
+            backgroundSize: 'contain',
+            backgroundRepeat: 'no-repeat',
+            cursor: 'pointer',
+            zIndex: 15,
+            opacity: 0,
+            visibility: 'hidden',
+            transition: 'opacity 0.2s ease, visibility 0.2s ease',
+            '&:hover': {
+                opacity: 1,
+            },
+        },
     }
 
     return (
@@ -508,9 +532,7 @@ const GameCard: React.FC<IGameCardProps> = ({
             <Box
                 sx={styles.card}
                 onClick={handleClick}
-                onMouseEnter={handlePreviewOpen}
-                onMouseLeave={handlePreviewClose}
-                data-card-url={s3CardImageURL(card)}
+
                 data-card-type={card.printedType}
                 data-card-id={card.setId ? card.setId.set + '_' + card.setId.number : card.id}
             >
@@ -594,6 +616,25 @@ const GameCard: React.FC<IGameCardProps> = ({
 
             {card.isAttacker && <Box sx={styles.attackIcon} />}
             {card.isDefender && <Box sx={styles.defendIcon} />}
+
+            {/* Zoom icon - appears on CSS hover */}
+            {!cardInOpponentsHand && (
+                <Box
+                    className="zoom-icon"
+                    onMouseEnter={handlePreviewOpen}
+                    onMouseLeave={handlePreviewClose}
+                    sx={styles.zoomIcon}
+                    onClick={(event) => {
+                        event.stopPropagation();
+                        const imageUrl = event.currentTarget.getAttribute('data-card-url');
+                        if (imageUrl) {
+                            setAnchorElement(event.currentTarget);
+                            setPreviewImage(`url(${imageUrl})`);
+                        }
+                    }}
+                    data-card-url={s3CardImageURL(card)}
+                />
+            )}
 
             <Popover
                 id="mouse-over-popover"
