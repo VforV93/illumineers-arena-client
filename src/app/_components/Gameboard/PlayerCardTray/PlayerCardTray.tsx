@@ -57,7 +57,7 @@ const PlayerCardTray: React.FC<IPlayerCardTrayProps> = ({ trayPlayer, toggleSide
             display: 'flex',
             alignItems: 'center', 
             alignSelf: 'flex-end', 
-            // height: { xs: '2.5rem', sm: '3rem', md: '3.8rem' },
+            paddingRight: '1rem',
             height: '100%',
             width: 'auto',
         },

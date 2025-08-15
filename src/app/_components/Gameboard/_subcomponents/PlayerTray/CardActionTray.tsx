@@ -106,8 +106,8 @@ const createStyles = (isPortrait: boolean) => ({
     promptButton: {
         // transform: 'skew(-10deg)',
         borderRadius: '0.5rem',
-        height: { xs: '2.5rem', sm: '3rem', md: '3.8rem' },
-        minWidth: { xs: '1.5rem', md: '2.5rem' },
+        height: { xs: '2rem', sm: '2rem', md: '3rem' },
+        minWidth: { xs: '2rem', md: '2.5rem' },
         maxWidth: { xs: '5rem', sm: '7rem', md: '9rem' },
         flex: '1 1 auto', 
         
