@@ -3,33 +3,57 @@ import { Box, Button, Stack } from '@mui/material';
 import { IBoardProps } from '@/app/_components/Gameboard/GameboardTypes';
 import { useGame } from '@/app/_contexts/Game.context';
 import useScreenOrientation from '@/app/_utils/useScreenOrientation';
+import { debugBorder } from '@/app/_utils/debug';
+import DeckDiscard from '../PlayerTray/DeckDiscard';
 
 const LoreCounter: React.FC = ({
 }) => {
     const { gameState, connectedPlayer, getOpponent } = useGame();
-    const { isPortrait } = useScreenOrientation();
 
     const playerLore = gameState.players[connectedPlayer].lore;
     const opponentPlayer = getOpponent(connectedPlayer);
     const opponentLore = gameState.players[opponentPlayer].lore;
 
-
-    // const [playerCounter, setPlayerCounter] = useState(playerLore);
-    // const [opponentCounter, setOpponentCounter] = useState(opponentLore);
-    // const [playerAnimationKey, setPlayerAnimationKey] = useState(0);
-    // const [opponentAnimationKey, setOpponentAnimationKey] = useState(0);
-
     // ----------------Styles----------------//
     const styles = {
-        loreLayer: {
+        container: {
+            ...debugBorder('green'),
             display: 'flex',
             flexDirection: 'column',
-            position: 'relative',
             height: '100%',
             width: '5rem',
+            marginLeft: '0.5rem',
+            marginRight: '0.5rem',
+        },
+        loreLayer: {
+            ...debugBorder('red'),
+            display: 'flex',
+            flexDirection: 'row',
+            position: 'relative',
+            height: '50%',
+            width: '100%',
             alignItems: 'center',
             justifyContent: 'space-between',
-            padding: '1rem 0',
+        },
+        opponentRow: {
+            height: '50%',
+            width: '100%',
+            position: 'relative',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            backgroundSize: 'contain',
+        },
+        playerRow: {
+            height: '50%',
+            width: '100%',
+            position: 'relative',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            backgroundSize: 'contain',
         },
         number: {
             fontSize: '1.5rem',
@@ -64,9 +88,9 @@ const LoreCounter: React.FC = ({
             height: '7rem',
             minHeight: '5rem',
             width: '100%',
-            position: 'relative',
-            // alignItems: 'center',
             display: 'flex',
+            position: 'relative',
+            alignItems: 'center',
             justifyContent: 'center',
             background: 'url(\'lorcana/game/Lore.svg\') no-repeat center center',
         },
@@ -85,68 +109,20 @@ const LoreCounter: React.FC = ({
         },
     }
 
-    // const handlePlayerChange = (increment: boolean) => {
-    //     setPlayerCounter(prev => increment ? prev + 1 : Math.max(0, prev - 1));
-    //     setPlayerAnimationKey(prev => prev + 1);
-    // };
-
-    // const handleOpponentChange = (increment: boolean) => {
-    //     setOpponentCounter(prev => increment ? prev + 1 : Math.max(0, prev - 1));
-    //     setOpponentAnimationKey(prev => prev + 1);
-    // };
-
-
-
     return (
-        <Box sx={styles.loreLayer}>
-            <Box sx={styles.loreLayerContent}>
+        <Box sx={styles.container}>
+            <Box sx={styles.opponentRow}>
+            <DeckDiscard trayPlayer={opponentPlayer} isOpponent/>
+                <Box sx={styles.loreLayerContent}>
                 <Box key={`opponent-${opponentLore}`} sx={styles.number}>{opponentLore ?? 0}</Box>
+                    </Box>
             </Box>
-            <Box sx={styles.loreLayerContent}>
-                <Box key={`player-${playerLore}`} sx={styles.number}>{playerLore ?? 0}</Box>
+            <Box sx={styles.playerRow}>
+                <Box sx={styles.loreLayerContent}>
+                    <Box key={`player-${playerLore}`} sx={styles.number}>{playerLore ?? 0}</Box>
+                </Box>
+                <DeckDiscard trayPlayer={connectedPlayer}/>
             </Box>
-
-            {/* Test buttons */}
-            {/* <Box sx={styles.buttonContainer}>
-                <Stack spacing={0.5}>
-                    <Stack direction="row" spacing={0.5}>
-                        <Button 
-                            sx={styles.button} 
-                            variant="contained" 
-                            size="small"
-                            onClick={() => handlePlayerChange(true)}
-                        >
-                            +P
-                        </Button>
-                        <Button 
-                            sx={styles.button} 
-                            variant="contained" 
-                            size="small"
-                            onClick={() => handlePlayerChange(false)}
-                        >
-                            -P
-                        </Button>
-                    </Stack>
-                    <Stack direction="row" spacing={0.5}>
-                        <Button 
-                            sx={styles.button} 
-                            variant="contained" 
-                            size="small"
-                            onClick={() => handleOpponentChange(true)}
-                        >
-                            +O
-                        </Button>
-                        <Button 
-                            sx={styles.button} 
-                            variant="contained" 
-                            size="small"
-                            onClick={() => handleOpponentChange(false)}
-                        >
-                            -O
-                        </Button>
-                    </Stack>
-                </Stack>
-            </Box> */}
         </Box>
     );
 };

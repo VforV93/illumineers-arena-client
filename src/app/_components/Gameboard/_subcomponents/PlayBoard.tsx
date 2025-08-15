@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Box, Grid2 as Grid } from '@mui/material';
 import { debugBorder, isBreakpointOverlayEnabled } from '@/app/_utils/debug';
 import useScreenOrientation from '@/app/_utils/useScreenOrientation';
@@ -107,10 +107,10 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
     // const opponentUnitsWithUpgrades = attachUpgrades(rawOpponentUnits, upgradeMapping);
 
     // attach capturedCards to the unit cards
-    const playerCharacters = playerCards?.filter((card: ICardData) => card.type === 'character') // attachCapturedCards(playerUnitsWithUpgrades, allCapturedCards);
-    const playerItems = playerCards?.filter((card: ICardData) => card.type === 'item')
-    const opponentCharacters = opponentCards?.filter((card: ICardData) => card.type === 'character') // attachCapturedCards(opponentUnitsWithUpgrades, allCapturedCards);
-    const opponentItems = opponentCards?.filter((card: ICardData) => card.type === 'item') // fakeItems
+    const playerCharacters = useMemo(() => playerCards?.filter((card: ICardData) => card.type === 'character'), [playerCards]) // attachCapturedCards(playerUnitsWithUpgrades, allCapturedCards);
+    const playerItems = useMemo(() => playerCards?.filter((card: ICardData) => card.type === 'item'), [playerCards])
+    const opponentCharacters = useMemo(() => opponentCards?.filter((card: ICardData) => card.type === 'character'), [opponentCards]) // attachCapturedCards(opponentUnitsWithUpgrades, allCapturedCards);
+    const opponentItems = useMemo(() => opponentCards?.filter((card: ICardData) => card.type === 'item'), [opponentCards]) // fakeItems
 
 
     // Detect card removal and trigger fade-out animation
@@ -250,7 +250,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
             position: 'relative',
             height: '100%',
             width: '100%',
-            padding: '1.5rem 1rem',
+            padding: '1rem 0.6rem',
             overflow: 'hidden',
         },
         containerStyle: {
@@ -264,13 +264,14 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
             ...debugBorder('blue'),
             display: 'flex',
             height: '50%',
-            marginBottom: '1rem',
+            padding: '0.1rem',
+            marginBottom: '1.1rem',
         },
         opponentCharactersColumnStyle: {
             flex: 1,
             display: 'flex',
             flexWrap: 'wrap',
-            alignContent: 'flex-start',
+            alignContent: 'flex-end',
             gap: '1rem',
             justifyContent: 'flex-start',
         },
@@ -278,7 +279,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
             flex: 1,
             display: 'flex',
             flexWrap: 'wrap',
-            alignContent: 'flex-start',
+            alignContent: 'flex-end',
             gap: '1rem',
             justifyContent: 'flex-end',
         },
@@ -304,7 +305,8 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
             ...debugBorder('blue'),
             display: 'flex',
             height: '50%',
-            marginTop: '1rem',
+            marginTop: '1.1rem',
+            padding: '0.1rem',
         },
         playerCharactersColumnStyle: {
             flex: 1,

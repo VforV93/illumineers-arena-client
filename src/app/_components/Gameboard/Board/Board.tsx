@@ -31,22 +31,22 @@ const Board: React.FC<IBoardProps> = ({
     const styles = {
         boardWrapper: {
             height: '100%',
-            margin: isPortrait ? '0 0.5rem' : '0 1rem',
+            margin: '0',
             display: 'flex',
             flexDirection: 'row',
         },
         borderLayer: {
             display: 'flex',
-            paddingLeft: '5rem',
+            paddingLeft: '6rem',
             width: '100%',
             height: '100%',
             position: 'absolute',
             pointerEvents: 'none', // make it invisible to mouse
         },
-        unitsLayer: {
+        playLayer: {
             display: 'flex',
             position: 'relative',
-            margin: isPortrait ? '0 0.2em' : '0 1rem',
+            margin: '0 0.5em',
             height: '100%',
             flex: 1,
         },
@@ -150,7 +150,7 @@ const Board: React.FC<IBoardProps> = ({
                 </Box>
                 <Box sx={styles.opponentName}>{opponentName}</Box>
                 <Box sx={styles.playerName}>{playerName}</Box>
-                <Box sx={styles.unitsLayer}>
+                <Box sx={styles.playLayer}>
                     <PlayBoard
                         sidebarOpen={sidebarOpen}
                     />

@@ -24,8 +24,8 @@ const PlayerCardTray: React.FC<IPlayerCardTrayProps> = ({ trayPlayer, toggleSide
             display: 'flex',
             flexDirection: isPortrait ? 'column-reverse' : 'row',
             alignItems: 'center',
-            justifyContent: 'flex-start',
-            padding: isPortrait ? '0.5rem' : '1.0rem',
+            justifyContent: 'flex-end',
+            padding: isPortrait ? '0.5rem' : '0.1rem',
             gap: '1rem',
             height: '100%',
             boxSizing: 'border-box',
@@ -41,15 +41,13 @@ const PlayerCardTray: React.FC<IPlayerCardTrayProps> = ({ trayPlayer, toggleSide
             display: 'flex',
             alignItems: 'flex-end',
             justifyContent: 'flex-end',
-            padding: { 
-                xs: '0.5rem 0.5rem 0.5rem 0', 
-                sm: '0.75rem 1rem 0.75rem 0',
-                md: '1rem 2rem 1rem 0'
-            },
+            height: '100%',
         },
         playerHandWrapper: {
+            position: 'relative',
+            top: '0%',
             width: '100%',
-            height: '100%',
+            height: '120%',
             display: 'flex',
             alignItems: 'flex-end',
             zIndex: '1',
@@ -59,9 +57,9 @@ const PlayerCardTray: React.FC<IPlayerCardTrayProps> = ({ trayPlayer, toggleSide
             display: 'flex',
             alignItems: 'center', 
             alignSelf: 'flex-end', 
-            height: { xs: '2.5rem', sm: '3rem', md: '3.8rem' },
+            // height: { xs: '2.5rem', sm: '3rem', md: '3.8rem' },
+            height: '100%',
             width: 'auto',
-            marginBottom: { xs: '0.25rem', md: '0.5rem' }, // Match the padding of actionContainer
         },
         playerTurnAura: {
             height: '100px',
@@ -90,18 +88,18 @@ const PlayerCardTray: React.FC<IPlayerCardTrayProps> = ({ trayPlayer, toggleSide
             className="playerCardTrayWrapper"
         >
             <Grid  
-                size={{ xs: 3, md: 3 }}              
+                size={{ xs: 2, md: 2 }}              
                 sx={{
                     ...styles.leftColumnStyle,
                 }}
             >
-                <DeckDiscard trayPlayer={trayPlayer} />
+                {/* <DeckDiscard trayPlayer={trayPlayer} /> */}
                 <Inkwell trayPlayer={trayPlayer} />
             </Grid>
 
             {/* Middle column: expands to fill space */}
             <Grid
-                size={{ xs: 6, md: 6 }}
+                size={{ xs: 8, md: 8 }}
                 sx={{
                     ...styles.centerColumnStyle,
                 }}
@@ -115,7 +113,7 @@ const PlayerCardTray: React.FC<IPlayerCardTrayProps> = ({ trayPlayer, toggleSide
                 <Box sx={styles.playerTurnAura} />
             </Grid>            
             <Grid
-                size={{ xs: 3, md: 3 }}
+                size={{ xs: 2, md: 2 }}
                 sx={{
                     ...styles.rightColumnStyle,
                 }}

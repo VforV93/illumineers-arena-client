@@ -9,9 +9,7 @@ import { debugBorder } from '@/app/_utils/debug';
 import useScreenOrientation from '@/app/_utils/useScreenOrientation';
 import { CardStyle } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 
-const DeckDiscard: React.FC<IDeckDiscardProps> = (
-    trayPlayer
-) => {
+const DeckDiscard: React.FC<IDeckDiscardProps> = ({ trayPlayer, isOpponent = false }) => {
     const { gameState, connectedPlayer } = useGame();
     const { togglePopup, popups } = usePopup();
     const { isPortrait } = useScreenOrientation();
@@ -68,14 +66,14 @@ const DeckDiscard: React.FC<IDeckDiscardProps> = (
         };
     }, [isPortrait]); // Re-run when portrait mode changes
 
-    const topDiscardCard = gameState?.players[trayPlayer.trayPlayer]?.cardPiles['discard'].at(-1);
+    const topDiscardCard = gameState?.players[trayPlayer]?.cardPiles['discard'].at(-1);
     const topDiscardCardUrl = topDiscardCard && typeof topDiscardCard === 'object' ? `url(${s3CardImageURL(topDiscardCard, CardStyle.InPlay)})` : 'none';
     const topDiscardCardUrlFull = topDiscardCard && typeof topDiscardCard === 'object' ? `url(${s3CardImageURL(topDiscardCard)})` : 'none';
-    const selectableDiscardCard = gameState.players[trayPlayer.trayPlayer].cardPiles.discard.some((item: { selectable: boolean }) => item.selectable === true);
+    const selectableDiscardCard = gameState.players[trayPlayer].cardPiles.discard.some((item: { selectable: boolean }) => item.selectable === true);
 
     const handleDiscardToggle = () => {
-        const playerName = connectedPlayer != trayPlayer.trayPlayer ? 'Your Opponent\'s' : 'Your';
-        const existingPopup = popups.find(popup => popup.uuid === `${trayPlayer.trayPlayer}-discard`);
+        const playerName = connectedPlayer != trayPlayer ? 'Your Opponent\'s' : 'Your';
+        const existingPopup = popups.find(popup => popup.uuid === `${trayPlayer}-discard`);
 
         if (existingPopup && existingPopup.source === PopupSource.PromptState) {
             // TODO: allow game propt to be toggled
@@ -85,9 +83,9 @@ const DeckDiscard: React.FC<IDeckDiscardProps> = (
             // });
         } else {
             togglePopup('pile', {
-                uuid: `${trayPlayer.trayPlayer}-discard`,
+                uuid: `${trayPlayer}-discard`,
                 title: `${playerName} discard`,
-                cards: gameState?.players[trayPlayer.trayPlayer]?.cardPiles['discard'],
+                cards: gameState?.players[trayPlayer]?.cardPiles['discard'],
                 source: PopupSource.User,
                 buttons: null
             })
@@ -113,11 +111,11 @@ const DeckDiscard: React.FC<IDeckDiscardProps> = (
     const popoverConfig = (): { anchorOrigin: PopoverOrigin, transformOrigin: PopoverOrigin } => {
         return { 
             anchorOrigin:{
-                vertical: connectedPlayer != trayPlayer.trayPlayer ? 'top' : 'bottom',
+                vertical: connectedPlayer != trayPlayer ? 'top' : 'bottom',
                 horizontal: 'right',
             },
             transformOrigin: {
-                vertical: connectedPlayer != trayPlayer.trayPlayer ? 'top' : 'bottom',
+                vertical: connectedPlayer != trayPlayer ? 'top' : 'bottom',
                 horizontal: 'left',
             } 
         };
@@ -127,28 +125,31 @@ const DeckDiscard: React.FC<IDeckDiscardProps> = (
         containerStyle: {
             ...debugBorder('yellow'),
             display: 'flex',
-            flexDirection: 'row',
+            flexDirection: isOpponent ? 'column' : 'column-reverse',
             gap: isPortrait ? '0.5rem' : isDiscardWiderThanTall ? '1rem' : '0.2rem',
-            flex: isPortrait ? '0 0 auto' : 1,
-            width: isPortrait ? '100%' : '60%',
-            height: isPortrait ? '50%' : '100%',
+            flex: 1,
+            width: '100%',
+            // width: isPortrait ? '100%' : '60%',
+            // height: isPortrait ? '50%' : '100%',
             justifyContent: 'center',
             alignItems: 'center',
         },
         discard: {
             discardCardStyle: {
                 backgroundColor: 'rgba(0, 0, 0, 0.4)',
-                ...(isDiscardWiderThanTall
-                    ? {
-                        height: '100%',
-                        width: 'auto',
-                        maxWidth: '50%',
-                    }
-                    : {
-                        maxHeight: '100%',
-                        height: 'auto',
-                        width: '50%',
-                    }),
+                height: 'auto',
+                width: '100%',
+                // ...(isDiscardWiderThanTall
+                //     ? {
+                //         height: '100%',
+                //         width: 'auto',
+                //         maxWidth: '50%',
+                //     }
+                //     : {
+                //         maxHeight: '100%',
+                //         height: 'auto',
+                //         width: '50%',
+                //     }),
                 aspectRatio: '1',
                 borderRadius: '5px',
                 display: 'flex',
@@ -185,23 +186,25 @@ const DeckDiscard: React.FC<IDeckDiscardProps> = (
             deckCardStyle: {
                 backgroundColor: 'black',
                 backgroundPosition: 'center',
-                backgroundSize: '88%',
+                backgroundSize: 'contain',
                 backgroundImage: 'url(\'/lorcana/card-back_crop.webp\')',
                 backgroundRepeat: 'no-repeat',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                ...(isDeckWiderThanTall
-                    ? {
-                        height: '100%',
-                        width: 'auto',
-                        maxWidth: '50%',
-                    }
-                    : {
-                        maxHeight: '100%',
-                        height: 'auto',
-                        width: '50%',
-                    }),
+                height: 'auto',
+                width: '100%',
+                // ...(isDeckWiderThanTall
+                //     ? {
+                //         height: '100%',
+                //         width: 'auto',
+                //         maxWidth: '50%',
+                //     }
+                //     : {
+                //         maxHeight: '100%',
+                //         height: 'auto',
+                //         width: '50%',
+                //     }),
                 aspectRatio: '1',
                 borderRadius: '5px',
             },
@@ -224,10 +227,10 @@ const DeckDiscard: React.FC<IDeckDiscardProps> = (
         }
     }
 
-    const deckComponent = <Typography sx={styles.deck.deckContentStyle}>{gameState?.players[trayPlayer.trayPlayer].numCardsInDeck ?? 50}</Typography>
+    const deckComponent = <Typography sx={styles.deck.deckContentStyle}>{gameState?.players[trayPlayer].numCardsInDeck ?? 50}</Typography>
 
     return (
-        <Box sx={styles.containerStyle}>
+        <Box key={isOpponent ? 'opponent-deck-discard' : 'player-deck-discard'} sx={styles.containerStyle}>
             <Box
                 ref={discardRef}
                 sx={styles.discard.discardCardStyle}

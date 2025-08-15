@@ -76,25 +76,27 @@ const GameBoard = () => {
         },
         centralPromptContainer: {
             position: 'absolute',
-            top: '46%',
+            zIndex: '1',
+            top: '47.5%',
             left: sidebarOpen ? 'calc(50vw - min(10%, 140px))' : '50vw',
             transform: 'translate(-50%, -50%)',
             transition: 'left 0.3s ease-in-out',
             display: 'flex',
             justifyContent: 'center',
             alignItems: 'center',
-            width: '50vw',
+            width: '100%',
             pointerEvents: 'none',
-            zIndex: '1',
         },
         promptStyle: {
             textAlign: 'center',
             fontSize: '1.3em',
             padding: '0.5rem',
             position: 'relative',
-            border: !menuTitle ? 'none' : promptTitle ? '1px solid var(--initiative-blue)' : '1px solid var(--initiative-red)',
-            borderRadius: '20px',
-            boxShadow: !menuTitle ? 'none' : promptTitle ? '2px 2px 15px var(--initiative-blue), -2px -2px 15px var(--initiative-blue)' : '2px 2px 15px var(--initiative-red), -2px -2px 15px var(--initiative-red)',
+            textShadow: !menuTitle ? 'none' : promptTitle ? '1px 0 var(--initiative-blue), -1px 0 var(--initiative-blue), 0 1px var(--initiative-blue), 0 -1px var(--initiative-blue), 1px 1px var(--initiative-blue), -1px -1px var(--initiative-blue), 1px -1px var(--initiative-blue), -1px 1px var(--initiative-blue)' : '1px 0 var(--initiative-red), -1px 0 var(--initiative-red), 0 1px var(--initiative-red), 0 -1px var(--initiative-red), 1px 1px var(--initiative-red), -1px -1px var(--initiative-red), 1px -1px var(--initiative-red), -1px 1px var(--initiative-red)',
+            filter: !menuTitle ? 'none' : promptTitle ? 'drop-shadow(0.1em 0.1em 0.1em var(--initiative-blue))' : 'drop-shadow(0.1em 0.1em 0.1em var(--initiative-red))',
+            // border: !menuTitle ? 'none' : promptTitle ? '1px solid var(--initiative-blue)' : '1px solid var(--initiative-red)',
+            // borderRadius: '20px',
+            // boxShadow: !menuTitle ? 'none' : promptTitle ? '2px 2px 15px var(--initiative-blue), -2px -2px 15px var(--initiative-blue)' : '2px 2px 15px var(--initiative-red), -2px -2px 15px var(--initiative-red)',
         },
         promptShadow: {
             position: 'absolute',
@@ -112,16 +114,16 @@ const GameBoard = () => {
     return (
         <Grid container sx={{ height: '100vh', overflow: 'hidden' }}>
             <Box component='main' sx={styles.mainBoxStyle}>
-                <Box sx={{ height: '10vh' }}>
+                <Box sx={{ height: '7vh' }}>
                     <OpponentCardTray
                         trayPlayer={getOpponent(connectedPlayer)}
                         preferenceToggle={handlePreferenceToggle}
                     />
                 </Box>
-                <Box sx={{ height: '72vh' }}>
+                <Box sx={{ height: '81vh' }}>
                     <Board sidebarOpen={sidebarOpen} />
                 </Box>
-                <Box sx={{ height: '18vh' }}>
+                <Box sx={{ height: '12vh' }}>
                     <PlayerCardTray
                         trayPlayer={connectedPlayer}
                         toggleSidebar={toggleSidebar}

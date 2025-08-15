@@ -4,7 +4,7 @@ import { useGame } from '@/app/_contexts/Game.context';
 import GameCard from '@/app/_components/_sharedcomponents/Cards/GameCard';
 import { IPlayerHandProps } from '@/app/_components/Gameboard/GameboardTypes';
 
-const PlayerHand: React.FC<IPlayerHandProps> = ({ clickDisabled = false, cards = [], allowHover = false }) => {
+const PlayerHand: React.FC<IPlayerHandProps> = ({ clickDisabled = false, cards = [], allowHover = false, isOpponent = false }) => {
     const { connectedPlayer } = useGame();
 
     // 1. Track the container width via ResizeObserver
@@ -86,15 +86,18 @@ const PlayerHand: React.FC<IPlayerHandProps> = ({ clickDisabled = false, cards =
                     <Box
                         key={`${connectedPlayer}-hand-${i}`}
                         sx={{
-                            mt: allowHover ? '15px' : 0,
+                            position: 'relative',
+                            zIndex: 100,
                             width: 'auto',
-                            height: '100%',
+                            height: isOpponent ? '170%' : '130%',
                             cursor: (!card.selectable) ? 'not-allowed' : 'default',
                             aspectRatio: '1 / 1.4',
                             transition: 'transform 0.2s',
-                            transform: (card.selected && card.zone === 'hand') ? 'translateY(-11px)' : 'none',
+                            top: isOpponent ? '-80%' : '20%',
+                            transform: (card.selected && card.zone === 'hand') ? 'translateY(-15%)' : 'none',
                             '&:hover': {
-                                transform: (allowHover && card.selectable) ? 'translateY(-11px)' : 'none',
+                                transform: (allowHover && card.selectable) ? 'translateY(-15%)' : 'none',
+                                zIndex: (allowHover && card.selectable) ? 10 : 1,
                             },
                         }}
                     >

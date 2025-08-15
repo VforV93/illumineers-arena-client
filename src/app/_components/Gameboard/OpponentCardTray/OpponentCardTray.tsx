@@ -103,7 +103,7 @@ const OpponentCardTray: React.FC<IOpponentCardTrayProps> = ({ trayPlayer, prefer
             flexDirection: isPortrait ? 'column' : 'row',
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'flex-start',
+            justifyContent: 'flex-end',
             // padding: isPortrait ? '0.5rem' : '1.0rem',
             gap: '1rem',
             height: '100%',
@@ -118,6 +118,8 @@ const OpponentCardTray: React.FC<IOpponentCardTrayProps> = ({ trayPlayer, prefer
             justifyContent: 'center',
         },
         opponentHandWrapper: {
+            position: 'relative',
+            top: '0%',
             width: '100%',
             height: '100%',
             zIndex: '1',
@@ -132,7 +134,6 @@ const OpponentCardTray: React.FC<IOpponentCardTrayProps> = ({ trayPlayer, prefer
         },
         lastPlayed: {
             ...debugBorder('yellow'),
-            // width: '100%',
             height: '100%',
             aspectRatio: '1',
             borderRadius: '5px',
@@ -143,8 +144,12 @@ const OpponentCardTray: React.FC<IOpponentCardTrayProps> = ({ trayPlayer, prefer
         menuStyles: {
             ...debugBorder('yellow'),
             display: 'flex',
-            flexDirection: 'column',
+            flexDirection: 'row',
             gap: '1rem',
+            alignItems: 'center', 
+            alignSelf: 'flex-end', 
+            height: '100%',
+            width: 'auto',
         },
         opponentTurnAura: {
             height: '100px',
@@ -173,7 +178,7 @@ const OpponentCardTray: React.FC<IOpponentCardTrayProps> = ({ trayPlayer, prefer
         },
         timer: {
             display: 'block',
-            fontSize: '4rem',
+            fontSize: '3rem',
             color: warning ? 'rgba(220, 185, 0, 1)' : danger ? 'rgba(255, 0, 0, 1)' : 'transparent',
         }
     };
@@ -191,31 +196,31 @@ const OpponentCardTray: React.FC<IOpponentCardTrayProps> = ({ trayPlayer, prefer
         >
             {/* Left column (fixed 360px) */}
             <Grid 
-                size={3}
+                size={2}
                 sx={{
                     ...styles.leftColumn,
                 }}
             >
-                <DeckDiscard trayPlayer={trayPlayer} />
+                {/* <DeckDiscard trayPlayer={trayPlayer} /> */}
                 <Inkwell trayPlayer={trayPlayer}/> 
             </Grid>
 
             {/* Center column (flexes to fill space) */}
             <Grid 
-                size={6}
+                size={8}
                 sx={{
                     ...styles.centerColumn,
                 }}
             >
                 <Box sx={styles.opponentHandWrapper}>
-                    <PlayerHand clickDisabled={true} cards={gameState?.players[trayPlayer].cardPiles['hand'] || []} />
+                    <PlayerHand clickDisabled={true} cards={gameState?.players[trayPlayer].cardPiles['hand'] || []} isOpponent />
                 </Box>
                 <Box sx={ styles.opponentTurnAura} />
             </Grid>
 
             {/* Right column (fixed 360px) */}
             <Grid 
-                size={3}
+                size={2}
                 sx={{
                     ...styles.rightColumn,
                 }}
@@ -223,7 +228,7 @@ const OpponentCardTray: React.FC<IOpponentCardTrayProps> = ({ trayPlayer, prefer
                 <Box sx={styles.timerBox}>
                     <AccessAlarm sx={styles.timer}/>
                 </Box>
-                <Box
+                {/* <Box
                     onMouseEnter={handlePreviewOpen}
                     onMouseLeave={handlePreviewClose} 
                     sx={styles.lastPlayed}>
@@ -239,10 +244,10 @@ const OpponentCardTray: React.FC<IOpponentCardTrayProps> = ({ trayPlayer, prefer
                     {...popoverConfig()}
                 >
                     <Box sx={{ ...styles.lastCardPlayedPreview }} />
-                </Popover>
+                </Popover> */}
                 <Box sx={styles.menuStyles}>
-                    <CloseOutlined onClick={handleExitButton} sx={{ cursor:'pointer' }}/>
                     <SettingsOutlined onClick={preferenceToggle} sx={{ cursor:'pointer' }} />
+                    <CloseOutlined onClick={handleExitButton} sx={{ cursor:'pointer' }}/>
                 </Box>
             </Grid>
         </Grid>
