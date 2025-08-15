@@ -24,6 +24,7 @@ const LoreCounter: React.FC = ({
             width: '5rem',
             marginLeft: '0.5rem',
             marginRight: '0.5rem',
+            gap: '2rem',
         },
         loreLayer: {
             ...debugBorder('red'),
@@ -44,6 +45,7 @@ const LoreCounter: React.FC = ({
             justifyContent: 'space-between',
             alignItems: 'center',
             backgroundSize: 'contain',
+            gap: '0.5rem',
         },
         playerRow: {
             height: '50%',
@@ -54,6 +56,7 @@ const LoreCounter: React.FC = ({
             justifyContent: 'space-between',
             alignItems: 'center',
             backgroundSize: 'contain',
+            gap: '0.5rem',
         },
         number: {
             fontSize: '1.5rem',
@@ -61,9 +64,9 @@ const LoreCounter: React.FC = ({
             color: 'white',
             width: '3rem',
             height: '3rem',
-            position: 'absolute',
-            bottom: '1.2rem',
-            backgroundColor: 'rgba(0, 0, 0, 0.5)',
+            position: 'relative',
+            bottom: '-10%',
+            backgroundColor: 'rgba(0, 0, 0, 0.4)',
             borderRadius: '100%',
             textAlign: 'center',
             lineHeight: '3rem',
@@ -85,7 +88,7 @@ const LoreCounter: React.FC = ({
             },
         },
         loreLayerContent: {
-            height: '7rem',
+            height: '5rem',
             minHeight: '5rem',
             width: '100%',
             display: 'flex',
