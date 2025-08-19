@@ -10,6 +10,7 @@ interface StrengthIconProps extends Omit<BoxProps, 'component'> {
     width?: number | string;
     height?: number | string;
     className?: string;
+    holo?: boolean;
 }
 
 
@@ -53,10 +54,11 @@ const StrengthIcon: React.FC<StrengthIconProps> = ({
     width = '100%',
     height = '100%',
     className,
+    holo = false,
     ...boxProps
 }) => {
     const colors = variantColors[variant];
-    
+
     // Create the SVG with dynamic colors
     const svgContent = `
         <svg id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="60 60 280 280">
@@ -84,13 +86,14 @@ const StrengthIcon: React.FC<StrengthIconProps> = ({
 
     const numberFontStyle = {
         color: 'black',
-        fontSize:'1em',
+        fontSize: '1em',
         fontWeight: '700',
         textShadow: '0px 0px 3px white',
-        display: 'flex',          
+        display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         height: '100%',
+        zIndex: 2,
         fontFamily: `${lorcanaNumberFont.style.fontFamily} !important`,
     };
 
@@ -108,6 +111,39 @@ const StrengthIcon: React.FC<StrengthIconProps> = ({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
+                ...(holo && {
+                    '&::before': {
+                        content: '""',
+                        position: 'absolute',
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        background: 'linear-gradient(45deg, #ff0000, #ff8000, #ffff00, #80ff00, #00ff00, #00ff80, #00ffff, #0080ff, #0000ff, #8000ff, #ff00ff, #ff0080, #ff0000, #ff8000, #ffff00, #80ff00, #00ff00, #00ff80, #00ffff, #0080ff, #0000ff, #8000ff, #ff00ff, #ff0080)',
+                        backgroundSize: '200% 200%',
+                        animation: 'holographic 8s linear infinite',
+                        mixBlendMode: 'color-dodge soft-light',
+                        opacity: 0.3,
+                        borderRadius: 'inherit',
+                        zIndex: 1,
+                        maskImage: `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgContent)}")`,
+                        maskSize: 'contain',
+                        maskRepeat: 'no-repeat',
+                        maskPosition: 'center',
+                        WebkitMaskImage: `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgContent)}")`,
+                        WebkitMaskSize: 'contain',
+                        WebkitMaskRepeat: 'no-repeat',
+                        WebkitMaskPosition: 'center',
+                    },
+                    '@keyframes holographic': {
+                        '0%': {
+                            backgroundPosition: '0% -100%',
+                        },
+                        '100%': {
+                            backgroundPosition: '0% 300%',
+                        },
+                    },
+                }),
             }}
             className={className}
             {...boxProps}

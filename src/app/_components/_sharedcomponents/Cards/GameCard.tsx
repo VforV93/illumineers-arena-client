@@ -253,6 +253,30 @@ const GameCard: React.FC<IGameCardProps> = ({
             boxShadow: borderColor && card.selected && card.zone !== 'hand' ? `0 0 7px 3px ${borderColor}` : 'none',
             boxSizing: 'border-box',
         },
+        cardHolo: {
+            '&::before': {
+                content: '""',
+                position: 'absolute',
+                top: 0,
+                left: 0,
+                right: 0,
+                bottom: 0,
+                background: 'linear-gradient(45deg, #ff0000, #ff8000, #ffff00, #80ff00, #00ff00, #00ff80, #00ffff, #0080ff, #0000ff, #8000ff, #ff00ff, #ff0080, #ff0000, #ff8000, #ffff00, #80ff00, #00ff00, #00ff80, #00ffff, #0080ff, #0000ff, #8000ff, #ff00ff, #ff0080)',
+                backgroundSize: '200% 200%',
+                animation: 'holographic 10s linear infinite',
+                mixBlendMode: 'color-dodge soft-light',
+                opacity: 0.2,
+                zIndex: 1,
+            },
+            '@keyframes holographic': {
+                '0%': {
+                    backgroundPosition: '0% -100%',
+                },
+                '100%': {
+                    backgroundPosition: '0% 300%',
+                },
+            },
+        },
         cardOverlay: {
             position: 'absolute',
             width: '100%',
@@ -404,6 +428,8 @@ const GameCard: React.FC<IGameCardProps> = ({
             filter: 'drop-shadow(0 6px 6px 0 #00000040)'
         },
         freshInkIcon: {
+            zIndex: 2,
+            position: 'relative',
             width: '100%',
             aspectRatio: '1 / 1',
             backgroundSize: 'contain',
@@ -613,6 +639,7 @@ const GameCard: React.FC<IGameCardProps> = ({
                     ...styles.card,
                     ...(isHit && styles.hitEffect),
                     ...(isShaking && styles.shakeEffect),
+                    // ...(true && card.zone === 'play' && styles.cardHolo),
                 }}
                 onClick={handleClick}
                 className={`game-card ${isHit ? 'hit' : ''} ${isShaking ? 'shake' : ''} ${isFading ? 'fading' : ''}`}
@@ -621,7 +648,6 @@ const GameCard: React.FC<IGameCardProps> = ({
                 data-card-id={card.setId ? card.setId.set + '_' + card.setId.number : card.id}
             >
                 <Box sx={styles.cardOverlay}>
-                    {/* <Box sx={styles.freshInkIcon}/> */}
                     <Box sx={styles.unimplementedAlert}></Box>
                     <Box sx={styles.resourceIcon} />
                     {!!distributionAmount && (
