@@ -65,7 +65,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
      * and returns a new array of unit cards where each card has a `capturedCards`
      * property containing any captured cards that reference its uuid.
      */
-    const attachCapturedCards = (
+    const attachShiftedCards = (
         cards: ICardData[],
         shiftedCards: ICardData[]
     ): ICardData[] => {
@@ -98,6 +98,8 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
     const playerShiftedCards = gameState?.players[connectedPlayer].cardPiles['shift'];
     const opponentShiftedCards = gameState?.players[getOpponent(connectedPlayer)].cardPiles['shift'];
 
+    const allDiscardedCards = [...gameState?.players[connectedPlayer].cardPiles['discard'], ...gameState?.players[getOpponent(connectedPlayer)].cardPiles['discard']];
+
     // const allCardsInArena = [...rawPlayerUnits, ...rawOpponentUnits];
     // const allShiftedCards = [...playerShiftedCards, ...opponentShiftedCards];
 
@@ -108,9 +110,9 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
     // const opponentUnitsWithUpgrades = attachUpgrades(rawOpponentUnits, upgradeMapping);
 
     // attach capturedCards to the unit cards
-    const playerCharacters = useMemo(() => attachCapturedCards(playerCards?.filter((card: ICardData) => card.type === 'character'), playerShiftedCards), [playerCards, playerShiftedCards])
+    const playerCharacters = useMemo(() => attachShiftedCards(playerCards?.filter((card: ICardData) => card.type === 'character'), playerShiftedCards), [playerCards, playerShiftedCards])
     const playerItems = useMemo(() => playerCards?.filter((card: ICardData) => card.type === 'item'), [playerCards])
-    const opponentCharacters = useMemo(() => attachCapturedCards(opponentCards?.filter((card: ICardData) => card.type === 'character'), opponentShiftedCards), [opponentCards, opponentShiftedCards])
+    const opponentCharacters = useMemo(() => attachShiftedCards(opponentCards?.filter((card: ICardData) => card.type === 'character'), opponentShiftedCards), [opponentCards, opponentShiftedCards])
     const opponentItems = useMemo(() => opponentCards?.filter((card: ICardData) => card.type === 'item'), [opponentCards]) // fakeItems
 
 
@@ -177,7 +179,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
                 // Get the removed cards from the previous data
                 removedCardIds.forEach(id => {
                     const removedCard = allPrevCards.get(id);
-                    if (removedCard) {
+                    if (removedCard && allDiscardedCards.some(discardedCard => discardedCard.uuid === removedCard.uuid)) {
                         console.log('Adding to fading:', id, removedCard.name);
                         newMap.set(id, removedCard);
                     }
