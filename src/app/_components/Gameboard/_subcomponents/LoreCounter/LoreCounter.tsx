@@ -115,16 +115,16 @@ const LoreCounter: React.FC = ({
     return (
         <Box sx={styles.container}>
             <Box sx={styles.opponentRow}>
-            <DeckDiscard trayPlayer={opponentPlayer} isOpponent/>
+                <DeckDiscard trayPlayer={opponentPlayer} isOpponent />
                 <Box sx={styles.loreLayerContent}>
-                <Box key={`opponent-${opponentLore}`} sx={styles.number}>{opponentLore ?? 0}</Box>
-                    </Box>
+                    <Box key={`opponent-${opponentLore}`} sx={styles.number}>{opponentLore ?? 0}</Box>
+                </Box>
             </Box>
             <Box sx={styles.playerRow}>
                 <Box sx={styles.loreLayerContent}>
                     <Box key={`player-${playerLore}`} sx={styles.number}>{playerLore ?? 0}</Box>
                 </Box>
-                <DeckDiscard trayPlayer={connectedPlayer}/>
+                <DeckDiscard trayPlayer={connectedPlayer} />
             </Box>
         </Box>
     );
