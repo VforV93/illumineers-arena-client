@@ -32,6 +32,7 @@ const GameCard: React.FC<IGameCardProps> = ({
     const cardInPlayersHand = card.controllerId === connectedPlayer && card.zone === 'hand';
     const cardInOpponentsHand = card.controllerId !== connectedPlayer && card.zone === 'hand';
 
+
     const [anchorElement, setAnchorElement] = React.useState<HTMLElement | null>(null);
     const [previewImage, setPreviewImage] = React.useState<string | null>(null);
     const [isCtrl, setIsCtrl] = React.useState<boolean>(false);
@@ -46,23 +47,23 @@ const GameCard: React.FC<IGameCardProps> = ({
         console.log('card damage', card.damage);
         const currentDamage = card.damage || 0;
         const prevDamage = prevDamageRef.current;
-        
+
         // Trigger effect when damage increases from any value (including 0)
         if (currentDamage > prevDamage && currentDamage > 0) {
             console.log('Triggering hit effect!', { prevDamage, currentDamage });
             setIsHit(true);
             setIsShaking(true);
-            
+
             // Reset hit effect after animation
             const hitTimer = setTimeout(() => setIsHit(false), 220);
             const shakeTimer = setTimeout(() => setIsShaking(false), 300);
-            
+
             return () => {
                 clearTimeout(hitTimer);
                 clearTimeout(shakeTimer);
             };
         }
-        
+
         // Update previous damage reference
         prevDamageRef.current = currentDamage;
     }, [card.damage]);
@@ -514,6 +515,16 @@ const GameCard: React.FC<IGameCardProps> = ({
             mb: '0px',
             position: 'relative'
         },
+        capturedCardsDivider: {
+            fontSize: '11px',
+            fontWeight: 'bold',
+            textAlign: 'center',
+            color: 'white',
+            width: '100%',
+            backgroundColor: 'black',
+            mb: '0px',
+            position: 'relative'
+        },
         cardPreview: {
             borderRadius: '.38em',
             backgroundSize: 'cover',
@@ -576,7 +587,7 @@ const GameCard: React.FC<IGameCardProps> = ({
         // },
         zoomIcon: {
             position: 'absolute',
-            bottom: card.zone !== 'play' ? 'auto' : '0px',
+            bottom: card.zone !== 'play' ? '0px' : 'auto',
             top: card.zone !== 'play' ? '0px' : 'auto',
             left: card.zone !== 'play' ? 'auto' : '0px',
             right: card.zone !== 'play' ? '0px' : 'auto',
@@ -620,18 +631,19 @@ const GameCard: React.FC<IGameCardProps> = ({
 
     // Debug styles
     // console.log('Styles debug:', { isHit, isShaking, hitEffect: styles.hitEffect, shakeEffect: styles.shakeEffect });
-    
+
     // Temporary function to test hit animation
     // const triggerHitTest = () => {
     //     console.log('Manually triggering hit effect');
     //     setIsHit(true);
     //     setIsShaking(true);
-        
+
     //     // Reset after animation
     //     setTimeout(() => setIsHit(false), 220);
     //     setTimeout(() => setIsShaking(false), 300);
     // };
-    
+
+
     return (
         <Box sx={{ ...styles.cardContainer, ...(isFading && styles.fadeOutEffect) }}>
             <Box
@@ -766,24 +778,33 @@ const GameCard: React.FC<IGameCardProps> = ({
                 <Box sx={{ ...styles.cardPreview, backgroundImage: previewImage }} />
             </Popover>
 
-            {/* {otherUpgradeCards.map((subcard) => (
-                <Box
-                    key={subcard.uuid}
-                    sx={{ ...styles.upgradeIcon,
-                        backgroundImage: `url(${(cardUpgradebackground(subcard))})`,
-                        border: subcard.selectable ? `2px solid ${getBorderColor(subcard, connectedPlayer)}` : 'none',
-                        cursor: subcard.selectable ? 'pointer' : 'normal'
-                    }}
-                    onClick={() => subcardClick(subcard)}
-                    onMouseEnter={handlePreviewOpen}
-                    onMouseLeave={handlePreviewClose}
-                    data-card-url={s3CardImageURL(subcard)}
-                    data-card-type={subcard.printedType}
-                    data-card-id={subcard.setId? subcard.setId.set+'_'+subcard.setId.number : subcard.id}
-                >
-                    <Typography key={subcard.uuid} sx={styles.upgradeName}>{subcard.name}</Typography>
-                </Box>
-            ))} */}
+            {card.shiftedCards && card.shiftedCards.length > 0 && (
+                <>
+                    
+                    {card.shiftedCards.map((capturedCard: ICardData) => {
+                        return (
+                            <Box
+                                key={`captured-${capturedCard.uuid}`}
+                                sx={{
+                                    ...styles.upgradeIcon,
+                                    // backgroundImage: `url(${cardUpgradebackground(capturedCard)})`,
+                                    cursor: capturedCard.selectable ? 'pointer' : 'normal'
+                                }}
+                                onClick={() => subcardClick(capturedCard)}
+                                onMouseEnter={handlePreviewOpen}
+                                onMouseLeave={handlePreviewClose}
+                                data-card-url={s3CardImageURL({ ...capturedCard, setId: capturedCard.setId })}
+                                data-card-type={capturedCard.printedType}
+                                data-card-id={capturedCard.setId ? capturedCard.setId.set + '_' + capturedCard.setId.number : capturedCard.id}
+                            >
+                                <Typography sx={styles.keywordDivider}>
+                                    Shifted
+                                </Typography>
+                            </Box>
+                        );
+                    })}
+                </>
+            )}
 
             {card.keywords && (
                 <>

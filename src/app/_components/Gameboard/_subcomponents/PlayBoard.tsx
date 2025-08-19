@@ -67,24 +67,25 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
      */
     const attachCapturedCards = (
         cards: ICardData[],
-        capturedCards: ICardData[]
+        shiftedCards: ICardData[]
     ): ICardData[] => {
         // Group captured cards by their parentCardId
-        const capturedMapping: Record<string, ICardData[]> = {};
+        const shiftedMapping: Record<string, ICardData[]> = {};
+        console.log('shiftedCardss', shiftedCards);
 
-        capturedCards.forEach((card) => {
+        shiftedCards.forEach((card) => {
             if (card.parentCardId) {
-                if (!capturedMapping[card.parentCardId]) {
-                    capturedMapping[card.parentCardId] = [];
+                if (!shiftedMapping[card.parentCardId]) {
+                    shiftedMapping[card.parentCardId] = [];
                 }
-                capturedMapping[card.parentCardId].push(card);
+                shiftedMapping[card.parentCardId].push(card);
             }
         });
 
         // For each main unit card, attach any matching captured cards
         return cards.map((card) => ({
             ...card,
-            capturedCards: card.uuid ? capturedMapping[card.uuid] ?? [] : [],
+            shiftedCards: card.uuid ? shiftedMapping[card.uuid] ?? [] : [],
         }));
     };
 
@@ -94,11 +95,11 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
     const playerCards = gameState?.players[connectedPlayer].cardPiles[arena];
     const opponentCards = gameState?.players[getOpponent(connectedPlayer)].cardPiles[arena];
 
-    // const playerCapturedCards = gameState?.players[connectedPlayer].cardPiles['capturedZone'];
-    // const opponentCapturedCards = gameState?.players[getOpponent(connectedPlayer)].cardPiles['capturedZone'];
+    const playerShiftedCards = gameState?.players[connectedPlayer].cardPiles['shift'];
+    const opponentShiftedCards = gameState?.players[getOpponent(connectedPlayer)].cardPiles['shift'];
 
     // const allCardsInArena = [...rawPlayerUnits, ...rawOpponentUnits];
-    // const allCapturedCards = [...playerCapturedCards, ...opponentCapturedCards];
+    // const allShiftedCards = [...playerShiftedCards, ...opponentShiftedCards];
 
     // const upgradeMapping = findUpgrades(allCardsInArena);
 
@@ -107,9 +108,9 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
     // const opponentUnitsWithUpgrades = attachUpgrades(rawOpponentUnits, upgradeMapping);
 
     // attach capturedCards to the unit cards
-    const playerCharacters = useMemo(() => playerCards?.filter((card: ICardData) => card.type === 'character'), [playerCards]) // attachCapturedCards(playerUnitsWithUpgrades, allCapturedCards);
+    const playerCharacters = useMemo(() => attachCapturedCards(playerCards?.filter((card: ICardData) => card.type === 'character'), playerShiftedCards), [playerCards, playerShiftedCards])
     const playerItems = useMemo(() => playerCards?.filter((card: ICardData) => card.type === 'item'), [playerCards])
-    const opponentCharacters = useMemo(() => opponentCards?.filter((card: ICardData) => card.type === 'character'), [opponentCards]) // attachCapturedCards(opponentUnitsWithUpgrades, allCapturedCards);
+    const opponentCharacters = useMemo(() => attachCapturedCards(opponentCards?.filter((card: ICardData) => card.type === 'character'), opponentShiftedCards), [opponentCards, opponentShiftedCards])
     const opponentItems = useMemo(() => opponentCards?.filter((card: ICardData) => card.type === 'item'), [opponentCards]) // fakeItems
 
 

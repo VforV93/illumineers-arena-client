@@ -23,10 +23,11 @@ export interface IPreviewServerCard {
 
 export interface ICardData {
     uuid: string;
+    parentCardId?: string;
     count?: number;
-    parentCardId?: string,
     id?: string;
-    name?: string;
+    name?: string;  
+    subtitle?: string;
     unimplemented?: boolean;
     selected?: boolean;
     selectable: boolean;
@@ -50,6 +51,7 @@ export interface ICardData {
     subcards?: ICardData[];
     // capturedCards?: ICardData[];
 
+    shiftedCards?: ICardData[];
     inkColors: IInkColor[];
     printedType?: string;
     sentinel?: boolean;
