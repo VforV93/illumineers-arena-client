@@ -18,7 +18,7 @@ export const s3ImageURL = (path: string) => {
     return s3Bucket + path;
 };
 
-export const s3CardImageURL = (card: ICardData | IServerCardData | ISetCode | IPreviewCard, cardStyle: CardStyle | LeaderBaseCardStyle = CardStyle.Plain ) => {
+export const s3CardImageURL = (card: ICardData | IServerCardData | ISetCode | IPreviewCard, cardStyle: CardStyle | LeaderBaseCardStyle = CardStyle.Plain, crop: boolean = false ) => {
     if (((isGameCard(card) || isSetCodeCard(card) || isPreviewCard(card)) && !card?.setId) && !card?.id) return s3ImageURL('game/swu-cardback.webp');
 
     // we check which type it is
@@ -31,22 +31,31 @@ export const s3CardImageURL = (card: ICardData | IServerCardData | ISetCode | IP
         return s3ImageURL(`cards/_tokens/${card.id}.webp`);
     }
 
-    let cardNumber = setId.number.toString().padStart(3, '0')
+    // let cardNumber = setId.number.toString().padStart(3, '0')
 
-    if ((isGameCard(card) && cardType === 'leader' && (card.zone === 'base')) ||
-        (cardStyle === CardStyle.PlainLeader)) {
-        cardNumber += '-base';
-    }
-    if (cardType === 'leader' && 'onStartingSide' in card && !card.onStartingSide) {
-        cardNumber += '2';
-    }
-    const format = cardStyle === CardStyle.InPlay ? 'truncated' : 'standard';
+    // if ((isGameCard(card) && cardType === 'leader' && (card.zone === 'base')) ||
+    //     (cardStyle === CardStyle.PlainLeader)) {
+    //     cardNumber += '-base';
+    // }
+    // if (cardType === 'leader' && 'onStartingSide' in card && !card.onStartingSide) {
+    //     cardNumber += '2';
+    // }
+    // const format = cardStyle === CardStyle.InPlay ? 'truncated' : 'standard';
 
-    return s3ImageURL(`cards/${setId.set}/${format}/large/${cardNumber}.webp?v=2`);
+    return `/cards/${setId.set}/${card.id}/small${crop ? '_crop' : ''}.webp`;
+    // return s3ImageURL(`cards/${setId.set}/${format}/large/${cardNumber}.webp?v=2`);
 };
 
 
 
 export const s3TokenImageURL = (token_name: string) =>{
-    return s3ImageURL(`game/${token_name}.webp`);
+    return `/lorcana/game/${token_name}.png`;
+    // return s3ImageURL(`game/${token_name}.webp`);
+}
+
+
+export const s3LorcanaBackgroundURL = () => {
+    // return s3ImageURL('lorcana/default-background.webp');
+    // return s3ImageURL('ui/board-background-1.webp')
+    return 'lorcana/default-background.webp';
 }

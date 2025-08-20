@@ -9,6 +9,9 @@ import { s3CardImageURL, s3TokenImageURL } from '@/app/_utils/s3Utils';
 import { getBorderColor } from './cardUtils';
 import { useLeaderCardFlipPreview } from '@/app/_hooks/useLeaderPreviewFlip';
 import { DistributionEntry } from '@/app/_hooks/useDistributionPrompt';
+import { lorcanaNumberFont } from '@/app/fonts';
+import StrengthIcon from './StrengthIcon';
+import WillpowerIcon from './WillpowerIcon';
 
 const GameCard: React.FC<IGameCardProps> = ({
     card,
@@ -218,7 +221,7 @@ const GameCard: React.FC<IGameCardProps> = ({
         card: {
             borderRadius: '0.5rem',
             position: 'relative',
-            backgroundImage: card.selected && (phase === 'setup' || phase === 'regroup') ? `linear-gradient(rgba(255, 254, 80, 0.2), rgba(255, 254, 80, 0.6)), url(${s3CardImageURL(card, cardStyle)})` : `url(${s3CardImageURL(card, cardStyle)})`,
+            backgroundImage: card.selected && (phase === 'setup' || phase === 'regroup') ? `linear-gradient(rgba(255, 254, 80, 0.2), rgba(255, 254, 80, 0.6)), url(${s3CardImageURL(card, cardStyle, true)})` : `url(${s3CardImageURL(card, cardStyle, false)})`,
             backgroundSize: 'cover',
             backgroundRepeat: 'no-repeat',
             aspectRatio: cardStyle === CardStyle.InPlay ? '1' : '1/1.4',
@@ -239,78 +242,84 @@ const GameCard: React.FC<IGameCardProps> = ({
             alignItems: 'center',
         },
         numberFont: {
-            fontSize: '1em',
+            fontSize: '1.2em',
             fontWeight: '700',
             textShadow: '0px 0px 3px black',
             display: 'flex',          
             alignItems: 'center',
             justifyContent: 'center',
-            height: '100%',   
+            height: '100%',
+            fontFamily: `${lorcanaNumberFont.style.fontFamily} !important`,
         },
-        counterIcon:{
+        counterIcon: {
             position: 'absolute',
-            width: '2rem',
+            width: '2.2rem',
             aspectRatio: '1 / 1',
             display: 'flex',
             bottom: '-5px',
             left: '50%',
             transform: 'translateX(-50%)',
-            backgroundSize: 'cover',
-            backgroundRepeat: 'no-repeat',
-            backgroundImage: 'url(/counterIcon.svg)',
+            backgroundColor: 'white',
+            clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)',
             alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 2,
+            '&::before': {
+                content: '""',
+                position: 'absolute',
+                top: '2px',
+                left: '2px',
+                right: '2px',
+                bottom: '2px',
+                backgroundColor: 'black',
+                clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)',
+                zIndex: -1,
+            },
+        },
+        strengthIcon:{
+            position: 'absolute',
+            zIndex: 11,
+            width: '45%',
+            height: '45%',
+            display: 'flex',
+            bottom: '-4%',
+            right: '20%',
             justifyContent: 'center',
         },
-        powerIcon:{
+        willpowerIcon:{
             position: 'absolute',
-            width: '28%',
-            aspectRatio: '3 / 4',
+            zIndex: 10,
+            width: '37%',
+            height: '45%',
             display: 'flex',
             bottom: '-6%',
-            left: '-4%',
-            backgroundSize: 'contain',
-            backgroundRepeat: 'no-repeat',
-            backgroundImage: `url(${s3TokenImageURL('power-badge')})`,
+            right: '-10%',
+            lineHeight: '0.9',
             alignItems: 'center',
             justifyContent: 'center',
-            fontSize: 'clamp(0.5rem, 1.8vw, 2rem)',
-        },
-        healthIcon:{
-            position: 'absolute',
-            width: '28%',
-            aspectRatio: '3 / 4',
-            display: 'flex',
-            bottom: '-6%',
-            right: '-4%',
-            backgroundSize: 'contain',
-            backgroundRepeat: 'no-repeat',
-            backgroundImage: `url(${s3TokenImageURL('hp-badge')})`,
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontSize: 'clamp(0.5rem, 1.8vw, 2rem)',
         },
         damageIcon:{
             position: 'absolute',
-            width: '100%',
+            width: '50%',
             height: '34%',
             display: 'flex',
-            bottom: '-4%',
-            right: '4%',
-            
+            bottom: '30%',
+            right: '3px',
             background: 'linear-gradient(90deg, rgba(255, 0, 0, 0) 40.44%, rgba(255, 0, 0, 0.911111) 65%, #FF0000 102.56%)',
             alignItems: 'center',
             justifyContent: 'center',
-            fontSize: 'clamp(0.5rem, 1.8vw, 2rem)',
+            // fontSize: 'clamp(0.5rem, 1.8vw, 2rem)',
         },
         damageNumber:{
-            fontSize: '1em',
+            fontSize: '0.9em',
             fontWeight: '700',
             position: 'absolute',
-            right: '24%',
+            right: '5%',
             display: 'flex',          
             alignItems: 'center',
             justifyContent: 'center',
             height: '100%',   
+            fontFamily: `${lorcanaNumberFont.style.fontFamily} !important`,
         },
         shieldContainer: {
             position:'absolute',
@@ -359,15 +368,15 @@ const GameCard: React.FC<IGameCardProps> = ({
             backgroundImage: `url(${s3TokenImageURL('sentinel-icon')})`,
             filter: 'drop-shadow(0 6px 6px 0 #00000040)'
         },
-        stolenIcon:{
+        freshInkIcon:{
             position: 'absolute',
-            width: '28%',
+            width: '40%',
             aspectRatio: '1 / 1',
-            top:'32%',
-            left: '-4%',
+            top:'-10%',
+            left:'-10%',
             backgroundSize: 'contain',
             backgroundRepeat: 'no-repeat',
-            backgroundImage: 'url(/StolenIcon.png)',
+            backgroundImage: 'url(/lorcana/game/fresh_ink.svg)',
         },
         isHidden:{
             position: 'absolute',
@@ -410,6 +419,7 @@ const GameCard: React.FC<IGameCardProps> = ({
             color: 'white',
             width: '100%',
             backgroundColor:'black',
+            borderRadius: '0.5rem',
             mb:'0px',
             position:'relative'
         },
@@ -457,23 +467,25 @@ const GameCard: React.FC<IGameCardProps> = ({
             width: '24%',
             height: '24%',
         },
-        ctrlText: {
-            bottom: '0px',
-            display: 'flex',
-            justifySelf: 'center',
-            width: 'fit-content',
-            height: '2rem',
-            color: 'white',
-            fontSize: '1rem',
-            fontWeight: 'bold',
-            textShadow: `
-                -1px -1px 0 #000,  
-                 1px -1px 0 #000,
-                -1px  1px 0 #000,
-                 1px  1px 0 #000
-            `
-        },
+        // ctrlText: {
+        //     bottom: '0px',
+        //     display: 'flex',
+        //     justifySelf: 'center',
+        //     width: 'fit-content',
+        //     height: '2rem',
+        //     color: 'white',
+        //     fontSize: '1rem',
+        //     fontWeight: 'bold',
+        //     textShadow: `
+        //         -1px -1px 0 #000,  
+        //          1px -1px 0 #000,
+        //         -1px  1px 0 #000,
+        //          1px  1px 0 #000
+        //     `
+        // },
     }
+
+    console.log(card);
     return (
         <Box sx={styles.cardContainer}>
             <Box 
@@ -486,6 +498,7 @@ const GameCard: React.FC<IGameCardProps> = ({
                 data-card-id={card.setId? card.setId.set+'_'+card.setId.number : card.id}
             >
                 <Box sx={styles.cardOverlay}>
+                    {/* <Box sx={styles.freshInkIcon}/> */}
                     <Box sx={styles.unimplementedAlert}></Box>
                     <Box sx={styles.resourceIcon}/>
                     { !!distributionAmount && (
@@ -499,9 +512,7 @@ const GameCard: React.FC<IGameCardProps> = ({
                         <Typography sx={styles.numberFont}>{cardCounter}</Typography>
                     </Box>
                 )}
-                {isStolen && (
-                    <Box sx={styles.stolenIcon}/>
-                )}
+
                 {card.hidden && (
                     <Box sx={styles.isHidden}/>
                 )}
@@ -521,22 +532,24 @@ const GameCard: React.FC<IGameCardProps> = ({
                                 />
                             ))}
                         </Grid>
-                        {card.sentinel && (
+                        {/* {card.sentinel && (
                             <Box sx={styles.sentinelIcon}/>
-                        )}
-                        <Box sx={styles.powerIcon}>
-                            <Typography sx={styles.numberFont}>{card.power}</Typography>
+                        )} */}
+                        <Box sx={styles.willpowerIcon}>
+                            <WillpowerIcon variant="ruby" number={7} />
+                        </Box>
+                        <Box sx={styles.strengthIcon}>
+                            <StrengthIcon variant="ruby" number={7} />
                         </Box>
                         {Number(card.damage) > 0 && (
                             <Box sx={styles.damageIcon}>
                                 <Typography sx={styles.damageNumber}>
                                     {card.damage}
+                                    -3
                                 </Typography>
                             </Box>
                         )}
-                        <Box sx={styles.healthIcon}>
-                            <Typography sx={styles.numberFont}>{card.hp}</Typography>
-                        </Box>
+                        
                     </>
                 )}
             </Box>
@@ -555,10 +568,6 @@ const GameCard: React.FC<IGameCardProps> = ({
                 {...popoverConfig()}
             >
                 <Box sx={{ ...styles.cardPreview, backgroundImage: previewImage }} />
-                {(isLeader) && (
-                    <Typography variant={'body1'} sx={styles.ctrlText}
-                    >CTRL: View Flipside</Typography>
-                )}
             </Popover>
 
             {otherUpgradeCards.map((subcard) => (
@@ -583,9 +592,12 @@ const GameCard: React.FC<IGameCardProps> = ({
             {capturedCards.length > 0 && (
                 <>
                     <Typography sx={styles.capturedCardsDivider}>
-                        Captured
+                        Resist +1
                     </Typography>
-                    {capturedCards.map((capturedCard: ICardData) => (
+                    <Typography sx={styles.capturedCardsDivider}>
+                        Evasive
+                    </Typography>
+                    {/* {capturedCards.map((capturedCard: ICardData) => (
                         <Box
                             key={`captured-${capturedCard.uuid}`}
                             sx={{
@@ -605,7 +617,7 @@ const GameCard: React.FC<IGameCardProps> = ({
                                 {capturedCard.name}
                             </Typography>
                         </Box>
-                    ))}
+                    ))} */}
                 </>
             )}
         </Box>

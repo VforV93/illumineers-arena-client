@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { Box } from '@mui/material';
-import KarabastBanner from '../_components/_sharedcomponents/Banner/Banner';
+import LorcanaBanner from '../_components/_sharedcomponents/Banner/Banner';
 import CreateGameForm from '../_components/_sharedcomponents/CreateGameForm/CreateGameForm';
 
 const CreateGame: React.FC = () => {
@@ -25,7 +25,7 @@ const CreateGame: React.FC = () => {
 
     return (
         <Box sx={containerStyle}>
-            <KarabastBanner />
+            <LorcanaBanner />
             <Box sx={formContainerStyle}>
                 <CreateGameForm />
             </Box>

@@ -1,3 +1,4 @@
+import { DeckSource, IDeckCard } from '@/app/_utils/fetchDeckData';
 
 export type GameCardData = ICardData | IServerCardData | IOpponentHiddenCardData | IPromptDisplayCardData;
 
@@ -5,7 +6,19 @@ export interface IPreviewCard {
     id: string;
     setId: ICardSetId;
     types: string;
-    titleAndSubtitle: string;
+    nameAndSubtitle: string;
+}
+
+interface ICardServerSetId {
+    set: string;
+    number: string;
+}
+
+export interface IPreviewServerCard {
+    id: string;
+    set_id: ICardServerSetId;
+    types: string;
+    name_and_subtitle: string;
 }
 
 export interface ICardData {
@@ -170,35 +183,34 @@ export interface IDeckDetailedData {
     id: string;
     userId: string;
     deck: {
-        leader: { id: string };
-        base: { id: string };
         name: string;
         favourite: boolean;
-        deckLink: string;
+        deckJSON: IDeckCard[];
         deckLinkID: string;
         source?: string;
+        ink_colors: string[];
     };
     stats?: IDeckStats;
 }
 
 // Define interfaces for deck data
+
+
 export interface StoredDeck {
-    leader: { id: string };
-    base: { id: string };
     name: string;
     favourite: boolean;
-    deckLink: string;
     deckID:string;
     deckLinkID: string;
-    source: 'SWUSTATS' | 'SWUDB'
+    source: DeckSource;
+    deckJSON: IDeckCard[];
+    ink_colors: string[];
 }
 
 export interface DisplayDeck {
     deckID: string;
-    leader: { id: string, types:string[] };
-    base: { id: string, types:string[] };
     metadata: { name: string };
     favourite: boolean;
-    deckLink: string;
-    source: 'SWUSTATS' | 'SWUDB';
+    deckJSON: IDeckCard[];
+    source: DeckSource;
+    ink_colors: string[];
 }

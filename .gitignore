@@ -40,3 +40,5 @@ yarn.lock
 # repo-specific files
 images-scripts/**/*.png
 images-scripts/**/*.webp
+
+public/cards/**/*.webp

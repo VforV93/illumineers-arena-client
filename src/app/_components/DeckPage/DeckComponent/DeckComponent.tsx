@@ -1,10 +1,11 @@
 import React from 'react';
 import { Card, Box, Typography, Divider, Popover, PopoverOrigin } from '@mui/material';
 import { s3CardImageURL } from '@/app/_utils/s3Utils';
-import { IDeckData } from '@/app/_utils/fetchDeckData';
+// import { IDeckData } from '@/app/_utils/fetchDeckData';
+import { IDeckDetailedData } from '../../_sharedcomponents/Cards/CardTypes';
 
 interface DeckComponentProps {
-    mainDeck: IDeckData | undefined
+    mainDeck: IDeckDetailedData | undefined
 }
 
 const DeckComponent: React.FC<DeckComponentProps> = ({
@@ -121,35 +122,43 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
         },
         counterIcon: {
             position: 'absolute',
-            width: '2rem',
+            width: '2.2rem',
             aspectRatio: '1 / 1',
             display: 'flex',
             bottom: '-5px',
             left: '50%',
             transform: 'translateX(-50%)',
-            backgroundSize: 'cover',
-            backgroundRepeat: 'no-repeat',
-            backgroundImage: 'url(/counterIcon.svg)',
+            backgroundColor: 'white',
+            clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)',
             alignItems: 'center',
             justifyContent: 'center',
             zIndex: 2,
+            '&::before': {
+                content: '""',
+                position: 'absolute',
+                top: '2px',
+                left: '2px',
+                right: '2px',
+                bottom: '2px',
+                backgroundColor: 'black',
+                clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)',
+                zIndex: -1,
+            },
         },
         numberFont: {
-            fontSize: '1.85rem',
+            fontSize: '1.5em',
             fontWeight: '700',
             textShadow: '0px 0px 3px black',
-            lineHeight: 1,
+            display: 'flex',          
+            alignItems: 'center',
+            justifyContent: 'center',
+            height: '100%', 
             color: 'white',
         },
     }
 
     // Calculate the total counts from the decks.
-    const deckCount = mainDeck?.deck.reduce(
-        (sum: number, item: { count: number }) => sum + (item.count || 0),
-        0
-    ) ?? 0;
-
-    const sideboardCount = mainDeck?.sideboard.reduce(
+    const deckCount = mainDeck?.deck.deckJSON.reduce(
         (sum: number, item: { count: number }) => sum + (item.count || 0),
         0
     ) ?? 0;
@@ -160,14 +169,14 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
                 <Box sx={styles.headerBoxStyle}>
                     <Typography sx={styles.titleTextStyle}>Your Deck</Typography>
                     <Typography sx={styles.deckSizeTextStyle}>
-                        {deckCount}/50
+                        ({deckCount} cards)
                     </Typography>
                 </Box>
                 <Box
                     sx={styles.scrollableBoxStyle}
                 >
                     <Box sx={styles.mainContainerStyle}>
-                        {mainDeck?.deck.map((card) => (
+                        {mainDeck?.deck.deckJSON.map((card) => (
                             <Box sx={styles.cardContainer} key={card.id}>
                                 <Box
                                     key={card.id}
@@ -197,36 +206,11 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
                         <Box sx={{ ...styles.cardPreview, backgroundImage: previewImage }} />
                     </Popover>
                 </Box>
-                {mainDeck && mainDeck.sideboard?.length > 0 && (
+                {mainDeck && (
                     <>
-                        <Box sx={styles.headerBoxStyle}>
-                            <Typography sx={styles.titleTextStyle}>Sideboard</Typography>
-                            <Divider sx={styles.dividerStyle} />
-                            <Typography sx={styles.deckSizeTextStyle}>
-                                {sideboardCount}/10
-                            </Typography>
-                        </Box>
                         <Box
                             sx={styles.scrollableBoxStyleSideboard}
                         >
-                            <Box sx={styles.mainContainerStyle}>
-                                {mainDeck?.sideboard.map((card) => (
-                                    <Box sx={styles.cardContainer} key={card.id}>
-                                        <Box
-                                            key={card.id}
-                                            sx={{ ...styles.styleCard, backgroundImage:`url(${s3CardImageURL(card)})` }}
-                                            onMouseEnter={handlePreviewOpen}
-                                            onMouseLeave={handlePreviewClose}
-                                            data-card-url={s3CardImageURL(card)}
-                                        />
-                                        <Box sx={styles.counterIcon}>
-                                            <Typography sx={styles.numberFont}>
-                                                {card.count}
-                                            </Typography>
-                                        </Box>
-                                    </Box>
-                                ))}
-                            </Box>
                             <Popover
                                 id="mouse-over-popover"
                                 sx={{ pointerEvents: 'none' }}

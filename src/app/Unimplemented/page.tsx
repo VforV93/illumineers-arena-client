@@ -10,7 +10,7 @@ import {
 } from '@mui/material';
 import { s3CardImageURL } from '@/app/_utils/s3Utils';
 import StyledTextField from '@/app/_components/_sharedcomponents/_styledcomponents/StyledTextField';
-import { IPreviewCard } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
+import { IPreviewCard, IPreviewServerCard } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import PreferenceButton from '@/app/_components/_sharedcomponents/Preferences/_subComponents/PreferenceButton';
 import { useRouter } from 'next/navigation';
 
@@ -37,19 +37,31 @@ const UnimplementedPage = () => {
                 if (!response.ok) {
                     throw new Error(`Error fetching cards: ${response.statusText}`);
                 }
-                const data = await response.json();
+                const data = await response.json() as IPreviewServerCard[];
 
-                const sortedData = data.sort((a: IPreviewCard, b: IPreviewCard) => {
+                const previewCards = data.map((card: IPreviewServerCard) => {
+                    return ({
+                        id: card.id,
+                        setId: {
+                            set: card.set_id.set,
+                            number: parseInt(card.set_id.number)
+                        },
+                        types: card.types,
+                        nameAndSubtitle: card.name_and_subtitle
+                    }) as IPreviewCard;
+                });
+
+                const sortedData = previewCards.sort((a: IPreviewCard, b: IPreviewCard) => {
                     if (a.setId && b.setId) {
                         return a.setId.number - b.setId.number;
                     }
+                    return 0;
                 });
-
                 setUnimplementedCards(sortedData);
                 setFilteredCards(sortedData);
 
                 // Extract unique sets for the filter dropdown
-                const sets = data.reduce((acc: string[], card: IPreviewCard) => {
+                const sets = previewCards.reduce((acc: string[], card: IPreviewCard) => {
                     if (card.setId && card.setId.set && !acc.includes(card.setId.set)) {
                         acc.push(card.setId.set.toUpperCase());
                     }
@@ -80,8 +92,8 @@ const UnimplementedPage = () => {
         if (searchQuery.trim() !== '') {
             const query = searchQuery.toLowerCase();
             results = results.filter((card: IPreviewCard) => {
-                const titleAndSubtitle = card.titleAndSubtitle?.toLowerCase() || '';
-                return titleAndSubtitle.includes(query);
+                const nameAndSubtitle = card.nameAndSubtitle?.toLowerCase() || '';
+                return nameAndSubtitle.includes(query);
             });
         }
 
@@ -151,7 +163,7 @@ const UnimplementedPage = () => {
         backButton: {
             position: 'absolute' as const,
             left: '10px',
-            height:'100%'
+            height: '100%'
         },
         cardOuter: {
             width: '100%',
@@ -192,7 +204,7 @@ const UnimplementedPage = () => {
             boxSizing: 'border-box',
             cursor: 'pointer',
         },
-        leaderStyleCard:{
+        leaderStyleCard: {
             borderRadius: '0.5rem',
             backgroundSize: 'cover',
             width: '10rem',
@@ -212,15 +224,15 @@ const UnimplementedPage = () => {
             aspectRatio: '1 / 1.4',
             width: '16rem',
         },
-        cardBasePreview:{
+        cardBasePreview: {
             borderRadius: '.38em',
             backgroundSize: 'cover',
             backgroundRepeat: 'no-repeat',
             aspectRatio: '1.4 / 1',
             width: '21rem',
         },
-        filterBox:{
-            display:'flex',
+        filterBox: {
+            display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             ml: '4rem',
@@ -275,7 +287,7 @@ const UnimplementedPage = () => {
                 </Box>
             </Box>
 
-            <Divider sx={{ width:'100%' }} />
+            <Divider sx={{ width: '100%' }} />
 
             {/* Results count */}
             <Typography variant="body1" sx={styles.resultsCount}>

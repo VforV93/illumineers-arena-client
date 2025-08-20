@@ -60,7 +60,7 @@ const ControlHub: React.FC<IControlHubProps> = ({
             textDecoration: 'none',
             color: '#fff',
             '&:hover': {
-                color: '#00ffff',
+                color: '#e3caa8',
             },
         },
         socialIconsBox: {
@@ -74,7 +74,7 @@ const ControlHub: React.FC<IControlHubProps> = ({
         },
         iconButton: {
             color: '#fff',
-            '&:hover': { color: '#00ffff' },
+            '&:hover': { color: '#e3caa8' },
         },
 
     }
@@ -132,13 +132,13 @@ const ControlHub: React.FC<IControlHubProps> = ({
                     </NextLinkMui>
                 </Box>
             </Box>
-            <Box sx={{ mt: 1 }}>
+            {/* <Box sx={{ mt: 1 }}>
                 <Box sx={styles.socialIconsBox}>
                     <Typography>
                         Looking for <NextLinkMui sx={{ color: 'white', textDecorationColor: 'white' }} href="https://petranaki.net/Arena/MainMenu.php">original Karabast</NextLinkMui>?
                     </Typography>
                 </Box>
-            </Box>
+            </Box> */}
         </Box>
     );
 };

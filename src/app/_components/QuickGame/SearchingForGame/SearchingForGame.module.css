@@ -1,0 +1,13 @@
+.loaderContainer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 80px;
+  width: 80px;
+  position: relative;
+}
+
+.loaderImage {
+  position: absolute;
+  transform: scale(0);
+}

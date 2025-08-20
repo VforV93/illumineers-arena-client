@@ -6,7 +6,8 @@ import FoundGame from '@/app/_components/QuickGame/FoundGame/FoundGame';
 import { useGame } from '@/app/_contexts/Game.context';
 import SearchingForGame from '@/app/_components/QuickGame/SearchingForGame/SearchingForGame';
 import { useRouter } from 'next/navigation';
-import { s3ImageURL } from '@/app/_utils/s3Utils';
+import { s3ImageURL, s3LorcanaBackgroundURL } from '@/app/_utils/s3Utils';
+import { DISCLAIMER } from '../_utils/commonStrings';
 
 const QuickGame: React.FC = () => {
     const router = useRouter();
@@ -31,7 +32,7 @@ const QuickGame: React.FC = () => {
         containerStyle: {
             height: '100vh',
             overflow: 'hidden',
-            backgroundImage: `url(${s3ImageURL('ui/board-background-1.webp')})`,
+            backgroundImage: `url(${s3LorcanaBackgroundURL()})`,
             backgroundSize: 'cover',
             backgroundPosition: 'center',
         },
@@ -57,12 +58,12 @@ const QuickGame: React.FC = () => {
             cursor: 'pointer',
             color: '#fff',
             '&:hover': {
-                color: '#00ffff',
+                color: '#e3caa8',
             },
         },
         leaveQueueContainer: {
             position: 'absolute',
-            right: '20px',
+            right: '0',
             top: '16px',
             display: 'flex',
             height: '48px',
@@ -92,9 +93,7 @@ const QuickGame: React.FC = () => {
                 </Box>
             )}
             <Typography variant="body1" sx={styles.disclaimer}>
-                Karabast is in no way affiliated with Disney or Fantasy Flight Games.
-                Star Wars characters, cards, logos, and art are property of Disney
-                and/or Fantasy Flight Games.
+                {DISCLAIMER}
             </Typography>
         </Grid>
     );

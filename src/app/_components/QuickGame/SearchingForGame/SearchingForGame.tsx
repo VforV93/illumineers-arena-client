@@ -3,6 +3,8 @@ import { Box, Card, Typography } from '@mui/material';
 import { useGame } from '@/app/_contexts/Game.context';
 import { useRouter } from 'next/navigation';
 import { useUser } from '@/app/_contexts/User.context';
+import styles from './SearchingForGame.module.css';
+import Image from 'next/image';
 
 const SearchingForGame: React.FC = () => {
     const timerRef = useRef<NodeJS.Timeout | null>(null);
@@ -10,6 +12,17 @@ const SearchingForGame: React.FC = () => {
     const router = useRouter();
     const lastQueueHeartbeatState = useRef<number>(0);
     const { user, anonymousUserId } = useUser();
+
+    const loaderImages = [
+        '/lorcana/loader/COLOR_AMBER_RGB.webp',
+        '/lorcana/loader/COLOR_AMETHYST_RGB.webp',
+        '/lorcana/loader/COLOR_EMERALD_RGB.webp',
+        '/lorcana/loader/COLOR_RUBY_RGB.webp',
+        '/lorcana/loader/COLOR_SAPPHIRE_RGB.webp',
+        '/lorcana/loader/COLOR_STEEL_RGB.webp'
+    ];
+
+    const [current, setCurrent] = useState(0);
 
     const checkTimeout = () => {
         timerRef.current = setTimeout(() => {
@@ -38,14 +51,21 @@ const SearchingForGame: React.FC = () => {
     useEffect(() => {
         lastQueueHeartbeatState.current = lastQueueHeartbeat;
     }, [lastQueueHeartbeat]);
+
+    useEffect(() => {
+        const interval = setInterval(() => {
+            setCurrent((prev) => (prev + 1) % loaderImages.length);
+        }, 1000); // 1s per image
+        return () => clearInterval(interval);
+    }, []);
     
-    const styles = {
+    const inlineStyles = {
         searchBox: {
             width: '35rem',
-            height: '15rem',
+            // height: '15rem',
             minHeight: '15rem',
             backgroundColor: '#000000',
-            border: '3px solid #2F2F2F',
+            border: '3px solid #d3ba84',
             borderRadius: '15px',
             padding: '30px',
             display: 'flex',
@@ -68,24 +88,31 @@ const SearchingForGame: React.FC = () => {
     };
 
     return (
-        <Card sx={styles.searchBox}>
+        <Card sx={inlineStyles.searchBox}>
             <Box>
-                <video
-                    autoPlay
-                    loop
-                    muted
-                    style={{ width: '80px', height: '80px' }} // Adjust sizing/styling as needed
-                >
-                    <source src="/loader.mp4" type="video/mp4"/>
-                    {/* Fallback text if video is not supported */}
-                    Your browser does not support the video tag.
-                </video>
+                <div className={styles.loaderContainer}>
+                    {loaderImages.map((src, idx) => (
+                        <Image
+                            key={src}
+                            src={src}
+                            alt=""
+                            width={80}
+                            height={80}
+                            className={styles.loaderImage}
+                            style={{
+                                opacity: idx === current ? 1 : 0,
+                                transform: idx === current ? 'scale(1)' : 'scale(0)',
+                                transition: 'opacity 0.2s, transform 0.2s'
+                            }}
+                        />
+                    ))}
+                </div>
             </Box>
             <Box>
-                <Typography sx={styles.connectingText}>
+                <Typography sx={inlineStyles.connectingText}>
                     Connecting
                 </Typography>
-                <Typography sx={styles.subtext}>
+                <Typography sx={inlineStyles.subtext}>
                     Looking for an opponent
                 </Typography>
             </Box>

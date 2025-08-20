@@ -4,7 +4,7 @@ import { Box, Popover, Typography, useMediaQuery } from '@mui/material';
 import Grid from '@mui/material/Grid2';
 import DeckComponent from '@/app/_components/DeckPage/DeckComponent/DeckComponent';
 import { useParams, useRouter } from 'next/navigation';
-import { fetchDeckData, IDeckData } from '@/app/_utils/fetchDeckData';
+import { fetchDeckData, fetchDeckListData, IDeckData } from '@/app/_utils/fetchDeckData';
 import { s3CardImageURL } from '@/app/_utils/s3Utils';
 import PercentageCircle from '@/app/_components/DeckPage/DeckComponent/PercentageCircle';
 import AnimatedStatsTable from '@/app/_components/DeckPage/DeckComponent/AnimatedStatsTable';
@@ -36,7 +36,7 @@ import { useLeaderCardFlipPreview } from '@/app/_hooks/useLeaderPreviewFlip';
 const DeckDetails: React.FC = () => {
     const router = useRouter();
     const { user } = useUser();
-    const [deckData, setDeckData] = useState<IDeckData | undefined>(undefined);
+    const [deckData, setDeckData] = useState<IDeckDetailedData | undefined>(undefined);
     const [previewImage, setPreviewImage] = React.useState<string | null>(null);
     const [deckStats, setDeckStats] = React.useState<IDeckPageStats>({ wins: 0, winPercentage: 0, draws: 0, losses: 0, totalGames: 0 });
     const [opponentStats, setOpponentStats] = React.useState<IMatchTableStats[] | null>(null);
@@ -54,7 +54,7 @@ const DeckDetails: React.FC = () => {
     const [anchorElement, setAnchorElement] = React.useState<HTMLElement | null>(null);
     const hoverTimeout = React.useRef<number | undefined>(undefined);
     const open = Boolean(anchorElement);
-    const [displayDeck, setDisplayDeck ] = useState<IDeckDetailedData | null>(null);
+    const [displayDeck, setDisplayDeck] = useState<IDeckDetailedData | null>(null);
 
     // State for delete confirmation dialog
     const [deleteDialogOpen, setDeleteDialogOpen] = useState<boolean>(false);
@@ -121,14 +121,14 @@ const DeckDetails: React.FC = () => {
         fetchDeckFromServer(deckId)
     }, [deckId]);
 
-    useLeaderCardFlipPreview(
-        anchorElement,
-        deckData?.leader.id,
-        setPreviewImage,
-        CardStyle.PlainLeader,
-        CardStyle.Plain,
-        setLeaderSecondSide
-    )
+    // useLeaderCardFlipPreview(
+    //     anchorElement,
+    //     deckData?.leader.id,
+    //     setPreviewImage,
+    //     CardStyle.PlainLeader,
+    //     CardStyle.Plain,
+    //     setLeaderSecondSide
+    // )
 
     const fetchDeckFromServer = async (rawDeckId: string | string[]) => {
         if (rawDeckId) {
@@ -136,22 +136,20 @@ const DeckDetails: React.FC = () => {
             const deckId = Array.isArray(rawDeckId) ? rawDeckId[0] : rawDeckId;
             try {
                 // we get the deck from localStorage and set the link
-                let deckDataServer;
-                if(user) {
-                    deckDataServer = await getDeckFromServer(deckId, user);
-                }else{
-                    const deckDataJSON = localStorage.getItem('swu_deck_'+deckId);
-                    if (deckDataJSON) {
-                        deckDataServer = convertStoredToDeckDetailedData(JSON.parse(deckDataJSON) as StoredDeck);
-                    }else{
-                        throw new Error('Unknown deck data');
-                    }
+                // if (user) {
+                //     deckDataServer = await getDeckFromServer(deckId, user);
+                // } else {
+                const deckDataServer = JSON.parse(localStorage.getItem('lorcana_deck_' + deckId) as string) as IDeckData;
+                if (!deckDataServer) {
+                    throw new Error('Unknown deck data');
                 }
-                const data = await fetchDeckData(deckDataServer.deck.deckLink, false);
-                setDeckData(data);
-                setDisplayDeck(deckDataServer);
-                calculateStats(deckDataServer.stats);
-                getFormattedOpponentStats(deckDataServer.stats?.statsByMatchup);
+                const deckDataServerDetailed = convertStoredToDeckDetailedData(deckDataServer);
+
+                // const data = await fetchDeckListData(deckDataServer.deck.deckList, deckDataServer.deck.name, false);
+                setDeckData(deckDataServerDetailed);
+                setDisplayDeck(deckDataServerDetailed);
+                calculateStats(deckDataServerDetailed.stats);
+                getFormattedOpponentStats(deckDataServerDetailed.stats?.statsByMatchup);
             } catch (error) {
                 if (error instanceof Error) {
                     setErrorModalOpen(true);
@@ -164,9 +162,9 @@ const DeckDetails: React.FC = () => {
                     }
 
                     return;
-                }else{
+                } else {
                     setErrorModalOpen(true);
-                    setDeckErrorDetails('Server error when attempting to retrieve deck: '+error);
+                    setDeckErrorDetails('Server error when attempting to retrieve deck: ' + error);
                 }
             }
         }
@@ -186,26 +184,26 @@ const DeckDetails: React.FC = () => {
         try {
             if (deckId) {
                 if (typeof deckId === 'string') {
-                    if(user){
+                    if (user) {
                         const removedDecks = await deleteDecks([deckId], user)
                         removeDeckFromLocalStorage(removedDecks);
-                    }else{
+                    } else {
                         removeDeckFromLocalStorage([deckId])
                     }
                 } else {
-                    if(user){
+                    if (user) {
                         const removedDecks = await deleteDecks(deckId, user)
                         removeDeckFromLocalStorage(removedDecks)
-                    }else{
+                    } else {
                         removeDeckFromLocalStorage(deckId)
                     }
                 }
             }
             setDeleteDialogOpen(false);
             router.push('/DeckPage');
-        }catch(err){
+        } catch (err) {
             setErrorModalOpen(true);
-            setDeckErrorDetails('Error deleting deck/decks: '+err);
+            setDeckErrorDetails('Error deleting deck/decks: ' + err);
         }
     };
 
@@ -223,125 +221,126 @@ const DeckDetails: React.FC = () => {
 
 
     const styles = {
-        bodyRow:{
-            height:'100%',
+        bodyRow: {
+            height: '100%',
             width: '100%',
             gridTemplateColumns: isSmallScreen ? '99%' : '30rem calc(100% - 31rem)',
             display: 'grid',
             overflowY: 'auto',
         },
-        deckMeta:{
+        deckMeta: {
             width: '30rem',
-            height:'auto',
+            height: 'auto',
         },
-        leaderBaseContainer:{
+        leaderBaseContainer: {
             width: '100%',
             display: 'flex',
             flexDirection: 'row',
             alignItems: 'center',
             pt: '8px',
         },
-        boxGeneralStylingLeader: {
-            backgroundColor: 'transparent',
-            backgroundSize: 'contain',
-            backgroundPosition: 'center',
-            backgroundImage: deckData ? `url(${s3CardImageURL(deckData.leader, CardStyle.PlainLeader)})` : 'none',
-            width: '14rem',
-            height: '10.18rem',
-            backgroundRepeat: 'no-repeat',
-        },
-        boxGeneralStylingBase: {
-            backgroundColor: 'transparent',
-            backgroundSize: 'contain',
-            backgroundPosition: 'center',
-            backgroundImage: deckData ? `url(${s3CardImageURL(deckData.base)})` : 'none',
-            width: '14rem',
-            height: '10.18rem',
-            backgroundRepeat: 'no-repeat',
-        },
-        titleContainer:{
-            width:'40rem',
+        // boxGeneralStylingLeader: {
+        //     backgroundColor: 'transparent',
+        //     backgroundSize: 'contain',
+        //     backgroundPosition: 'center',
+        //     backgroundImage: deckData ? `url(${s3CardImageURL(deckData.leader, CardStyle.PlainLeader)})` : 'none',
+        //     width: '14rem',
+        //     height: '10.18rem',
+        //     backgroundRepeat: 'no-repeat',
+        // },
+        // boxGeneralStylingBase: {
+        //     backgroundColor: 'transparent',
+        //     backgroundSize: 'contain',
+        //     backgroundPosition: 'center',
+        //     backgroundImage: deckData ? `url(${s3CardImageURL(deckData.base)})` : 'none',
+        //     width: '14rem',
+        //     height: '10.18rem',
+        //     backgroundRepeat: 'no-repeat',
+        // },
+        titleContainer: {
+            width: '40rem',
             display: 'flex',
             flexDirection: 'row',
             alignItems: 'center',
             height: '7%',
-            minHeight:'3rem',
+            minHeight: '3rem',
         },
-        titleText:{
+        titleText: {
             mb: '0px',
-            fontSize: '1.4rem',
+            fontSize: '1.8rem',
         },
-        editBox:{
+        editBox: {
             width: '16px',
             height: '16px',
-            backgroundImage:'url(/edit.svg)',
-            ml:'10px',
+            backgroundImage: 'url(/edit.svg)',
+            ml: '10px',
             cursor: 'pointer',
         },
-        deckButtons:{
+        deckButtons: {
             width: '100%',
-            height:'7%',
-            minHeight:'3rem',
+            height: '7%',
+            minHeight: '3rem',
             display: 'flex',
             flexDirection: 'row',
             justifyContent: 'end',
         },
-        sortBy:{
+        sortBy: {
             display: 'flex',
             flexDirection: 'row',
             alignItems: 'center',
             justifyContent: 'space-between',
         },
-        sortText:{
-            mb:'0px',
-            minWidth:'65px'
+        sortText: {
+            mb: '0px',
+            minWidth: '65px'
         },
-        deckContainer:{
+        deckContainer: {
             width: '100%',
             minWidth: '37rem',
         },
-        deckGridStyle:{
+        deckGridStyle: {
             width: '100%',
             justifyContent: 'center',
             backgroundColor: 'transparent',
-            overflow:'auto',
+            overflow: 'auto',
         },
 
         // Example style blocks for stats
-        statsContainer:{
+        statsContainer: {
             marginTop: '1rem',
-            height:'69%',
+            height: '69%',
             overflowY: 'auto',
         },
-        overallStatsBox:{
+        overallStatsBox: {
             display: 'flex',
             alignItems: 'center',
             marginBottom: '1rem',
-            ml:'5px',
+            ml: '5px',
         },
-        gamesCircle:{
-            width:'25px',
+        gamesCircle: {
+            width: '25px',
             height: '25px',
-            mr:'15px',
+            mr: '15px',
             borderRadius: '50%',
         },
-        gamesRow:{
-            ml:'30px',
-            display:'flex',
-            flexDirection:'row',
-            alignItems:'center',
-            mb:'5px',
+        gamesRow: {
+            ml: '30px',
+            display: 'flex',
+            flexDirection: 'row',
+            alignItems: 'center',
+            mb: '5px',
         },
-        editButtons:{
-            display:'flex',
+        editButtons: {
+            display: 'flex',
             alignItems: 'center',
             justifyContent: 'end',
         },
-        titleTextContainer:{
-            ml:'10px',
-            display:'flex',
+        titleTextContainer: {
+            ml: '10px',
+            mb: '10px',
+            display: 'flex',
             flexDirection: 'row',
-            alignItems:'center',
+            alignItems: 'center',
         },
         cardPreview: {
             borderRadius: '.38em',
@@ -351,9 +350,9 @@ const DeckDetails: React.FC = () => {
             width: '21rem',
             position: 'relative',
         },
-        viewDeck:{
+        viewDeck: {
             width: !displayDeck || displayDeck.deck.source === 'SWUDB' ? '394px' : '429px',
-            ml:'40px'
+            ml: '40px'
         },
         ctrlText: {
             bottom: '0px',
@@ -379,26 +378,7 @@ const DeckDetails: React.FC = () => {
                 <Box sx={styles.deckMeta}>
                     {/* Title Row */}
                     <Box sx={styles.titleContainer}>
-                        <PreferenceButton variant={'standard'} buttonFnc={handleBackButton}/>
-                    </Box>
-
-                    {/* Leader + Base */}
-                    <Box sx={styles.leaderBaseContainer}>
-                        <Box sx={styles.boxGeneralStylingLeader}
-                            aria-owns={open ? 'mouse-over-popover' : undefined}
-                            aria-haspopup="true"
-                            onMouseEnter={handlePreviewOpen}
-                            onMouseLeave={handlePreviewClose}
-                            data-card-type="leader"
-                            data-card-url={deckData ? s3CardImageURL(deckData.leader, CardStyle.PlainLeader) : ''}
-                        />
-                        <Box sx={styles.boxGeneralStylingBase}
-                            aria-owns={open ? 'mouse-over-popover' : undefined}
-                            aria-haspopup="true"
-                            onMouseEnter={handlePreviewOpen}
-                            onMouseLeave={handlePreviewClose}
-                            data-card-url={deckData ? s3CardImageURL(deckData.base) : ''}
-                        />
+                        <PreferenceButton variant={'standard'} buttonFnc={handleBackButton} />
                     </Box>
                     <Popover
                         id="mouse-over-popover"
@@ -417,32 +397,43 @@ const DeckDetails: React.FC = () => {
                         disableRestoreFocus
                         slotProps={{ paper: { sx: { backgroundColor: 'transparent' } } }}
                     >
-                        <Box sx={{ ...styles.cardPreview, backgroundImage:`${previewImage}` }} >
+                        <Box sx={{ ...styles.cardPreview, backgroundImage: `${previewImage}` }} >
                         </Box>
-                        {anchorElement?.getAttribute('data-card-type') === 'leader' && (
-                            <Typography variant={'body1'} sx={styles.ctrlText}
-                            >CTRL: View Flipside</Typography>
-                        )}
                     </Popover>
                     <Box sx={styles.titleTextContainer}>
                         <Typography variant="h3" sx={styles.titleText}>
-                            {deckData?.metadata.name}
+                            {deckData?.deck.name}
                         </Typography>
                         {/* <Box sx={styles.editBox} />*/}
                     </Box>
-
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, ml: '10px' }}>
+                        {deckData?.deck.ink_colors.map((color, index) => (
+                            <Box
+                                key={color}
+                                sx={{
+                                    width: '45px',
+                                    height: '45px',
+                                    backgroundImage: 'url(/lorcana/inks/' + color + '.svg)',
+                                    backgroundSize: 'contain',
+                                    backgroundRepeat: 'no-repeat',
+                                    backgroundPosition: 'center',
+                                    marginLeft: index > 0 ? '-8px' : 0,
+                                }}
+                            />
+                        ))}
+                    </Box>
                     {/* Stats go here */}
                     {(user && displayDeck) ? (
                         <Box sx={styles.statsContainer}>
                             <Box sx={styles.overallStatsBox}>
-                                <PercentageCircle percentage={deckStats.winPercentage} size={70} strokeWidth={12} fillColor={'#6CF3D3'} trackColor={'#367684'} textColor="#FFF"/>
+                                <PercentageCircle percentage={deckStats.winPercentage} size={70} strokeWidth={12} fillColor={'#6CF3D3'} trackColor={'#367684'} textColor="#FFF" />
                                 <Box>
                                     <Box sx={styles.gamesRow}>
-                                        <Box sx={{ ...styles.gamesCircle, backgroundColor:'#367684' }} />
+                                        <Box sx={{ ...styles.gamesCircle, backgroundColor: '#367684' }} />
                                         <Typography variant={'h5'} sx={{ color: '#fff' }}>Games Played: {deckStats.totalGames}</Typography>
                                     </Box>
                                     <Box sx={styles.gamesRow}>
-                                        <Box sx={{ ...styles.gamesCircle, backgroundColor:'#6CF3D3' }} />
+                                        <Box sx={{ ...styles.gamesCircle, backgroundColor: '#6CF3D3' }} />
                                         <Typography variant={'h5'}>Games Won: {deckStats.wins}</Typography>
                                     </Box>
                                 </Box>
@@ -462,7 +453,6 @@ const DeckDetails: React.FC = () => {
                             </Typography>
                         </Box>
                     )}
-                    {/* A table for Opposing Leaders, Wins, Losses, etc. */}
 
                 </Box>
 
@@ -470,7 +460,7 @@ const DeckDetails: React.FC = () => {
                 <Box sx={styles.deckContainer}>
                     <Box sx={styles.deckButtons}>
                         <Box sx={styles.editButtons}>
-                            <PreferenceButton variant={'concede'} text={'Delete'} buttonFnc={handleDeleteClick}/>
+                            <PreferenceButton variant={'concede'} text={'Delete'} buttonFnc={handleDeleteClick} />
                         </Box>
                     </Box>
                     <Grid sx={styles.deckGridStyle}>

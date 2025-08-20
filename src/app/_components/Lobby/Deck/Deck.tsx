@@ -118,11 +118,21 @@ const Deck: React.FC = () => {
             <Card sx={styles.cardStyle}>
                 <Box sx={styles.headerBoxStyle}>
                     <Typography sx={styles.titleTextStyle}>Your Deck</Typography>
-                    <Box sx={{ display : 'flex', alignItems: 'center', mr: 1 }}>
-                        <Typography sx={{ ...styles.deckSizeTextStyle, mr:'0px',color: mainboardError ? 'red' : styles.deckSizeTextStyle.color }}>
-                            {deckCount}
-                        </Typography>
-                        <Typography sx={styles.deckSizeTextStyle}>/{minDeckSize}</Typography>
+                    <Box sx={{ display : 'flex', alignItems: 'center', mr: '1em' }}>
+                        <Box sx={{ display: 'flex', alignItems: 'center', color: 'white', fontSize: '0.875rem' }}>
+                            <Box
+                                sx={{
+                                    width: '45px',
+                                    height: '45px',
+                                    backgroundImage: 'url(/cards.svg)',
+                                    backgroundSize: 'contain',
+                                    backgroundRepeat: 'no-repeat',
+                                    backgroundPosition: 'center',
+                                    marginRight: '4px',
+                                }}
+                            />
+                            <span style={{ marginRight: '4px', fontSize: '1.5rem' }}>{deckCount}</span>
+                        </Box>
                     </Box>
                 </Box>
                 <Box sx={styles.mainContainerStyle}>
@@ -133,48 +143,10 @@ const Deck: React.FC = () => {
                                 card={{ ...card, unimplemented: isCardNotImplemented(card.id) }}
                                 cardStyle={CardStyle.Lobby}
                                 disabled={connectedUser.ready}
-                                onClick={() => sendLobbyMessage(['updateDeck','Deck', card.id])}
                             />
                         </Box>
                     ))}
                 </Box>
-                {usersSideboard?.length > 0 && (
-                    <>
-                        <Box sx={styles.headerBoxStyle}>
-                            <Typography sx={styles.titleTextStyle}>Sideboard</Typography>
-                            <Divider sx={styles.dividerStyle} />
-                            <Box sx={{ display : 'flex', alignItems: 'center', mr: 1 }}>
-                                <Typography sx={{ ...styles.deckSizeTextStyle, color: sideboardError ? 'red' : styles.deckSizeTextStyle.color }}>
-                                    {sideboardCount}
-                                </Typography>
-                                {maxSideBoard === -1 ? (
-                                    <Box sx={styles.sideboardUnlimitedContainer}>
-                                        <Typography sx={styles.lineTypography}>/</Typography>
-                                        <AllInclusiveIcon sx={styles.infiniteSymbol} />
-                                    </Box>
-                                ) : (
-                                    <Typography sx={styles.deckSizeTextStyle}>
-                                        /{maxSideBoard}
-                                    </Typography>
-                                )}
-                            </Box>
-                        </Box>
-                        {/* <Bo */}
-                        <Box sx={styles.mainContainerStyle}>
-                            {sortedUsersSideboard.map((card:ICardData) => (
-                                <Box key={card.id} sx={styles.cardWrapper}>
-                                    <GameCard
-                                        key={card.id}
-                                        card={{ ...card, unimplemented: isCardNotImplemented(card.id) }}
-                                        cardStyle={CardStyle.Lobby}
-                                        disabled={connectedUser.ready}
-                                        onClick={() => sendLobbyMessage(['updateDeck','Sideboard', card.id])}
-                                    />
-                                </Box>
-                            ))}
-                        </Box>
-                    </>
-                )}
             </Card>
         </Box>
     );

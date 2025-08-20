@@ -4,16 +4,14 @@ export enum MatchType {
     Quick = 'Quick',
 }
 
-export enum SwuGameFormat {
-    Premier = 'premier',
+export enum LorcanaGameFormat {
+    Constructed = 'constructed',
     NextSetPreview = 'nextSetPreview',
-    Open = 'open'
 }
 
-export const FormatLabels: Record<SwuGameFormat, string> = {
-    [SwuGameFormat.Premier]: 'Premier',
-    [SwuGameFormat.NextSetPreview]: 'Next Set Preview',
-    [SwuGameFormat.Open]: 'Open',
+export const FormatLabels: Record<LorcanaGameFormat, string> = {
+    [LorcanaGameFormat.Constructed]: 'Constructed',
+    [LorcanaGameFormat.NextSetPreview]: 'Next Set Preview',
 };
 
 export enum ZoneName {
