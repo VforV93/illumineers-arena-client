@@ -1,16 +1,17 @@
 import React from 'react';
 import { Box, BoxProps, Typography } from '@mui/material';
 import { lorcanaNumberFont } from '@/app/fonts';
+import { IInkColor } from './CardTypes';
 
-export type StrengthVariant = 'amber' | 'emerald' | 'amethyst' | 'ruby' | 'sapphire' | 'steel';
 
 interface StrengthIconProps extends Omit<BoxProps, 'component'> {
-    variant: StrengthVariant;
+    variant: IInkColor;
     number: number;
     width?: number | string;
     height?: number | string;
     className?: string;
 }
+
 
 // Color mappings for each variant
 const variantColors = {
@@ -22,12 +23,12 @@ const variantColors = {
     emerald: {
         primary: '#689f4a',
         secondary: '#114115',
-        tertiary: '#bbd8a3'
+        tertiary: '#bbd8a3',
     },
     amethyst: {
         primary: '#927a9b',
         secondary: '#30203c',
-        tertiary: '#d0c3da'
+        tertiary: '#d0c3da',
     },
     ruby: {
         primary: '#d22138',
@@ -42,7 +43,7 @@ const variantColors = {
     steel: {
         primary: '#9daaad',
         secondary: '#3a494b',
-        tertiary: '#dce0e6'
+        tertiary: '#dce0e6',
     }
 };
 
@@ -68,7 +69,7 @@ const StrengthIcon: React.FC<StrengthIconProps> = ({
                         stroke-width: 0px;
                     }
                     .cls-2 {
-                        fill: ${colors.secondary};
+                        fill: ${colors.secondary};  
                     }
                     .cls-3 {
                         fill: ${colors.tertiary};
@@ -83,7 +84,7 @@ const StrengthIcon: React.FC<StrengthIconProps> = ({
 
     const numberFontStyle = {
         color: 'black',
-        fontSize: '1em',
+        fontSize:'1em',
         fontWeight: '700',
         textShadow: '0px 0px 3px white',
         display: 'flex',          

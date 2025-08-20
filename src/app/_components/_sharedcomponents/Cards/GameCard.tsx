@@ -7,19 +7,19 @@ import { useGame } from '@/app/_contexts/Game.context';
 import { usePopup } from '@/app/_contexts/Popup.context';
 import { s3CardImageURL, s3TokenImageURL } from '@/app/_utils/s3Utils';
 import { getBorderColor } from './cardUtils';
-import { useLeaderCardFlipPreview } from '@/app/_hooks/useLeaderPreviewFlip';
 import { DistributionEntry } from '@/app/_hooks/useDistributionPrompt';
 import { lorcanaNumberFont } from '@/app/fonts';
 import StrengthIcon from './StrengthIcon';
 import WillpowerIcon from './WillpowerIcon';
+import LocationMoveCostIcon from './LocationMoveCostIcon';
 
 const GameCard: React.FC<IGameCardProps> = ({
     card,
     onClick,
     cardStyle = CardStyle.Plain,
     subcards = [],
-    capturedCards = [],
     disabled = false,
+    isFading = false,
 }) => {
     const { sendGameMessage, connectedPlayer, getConnectedPlayerPrompt, distributionPromptData, gameState } = useGame();
     const { clearPopups } = usePopup();
@@ -35,16 +35,44 @@ const GameCard: React.FC<IGameCardProps> = ({
     const [anchorElement, setAnchorElement] = React.useState<HTMLElement | null>(null);
     const [previewImage, setPreviewImage] = React.useState<string | null>(null);
     const [isCtrl, setIsCtrl] = React.useState<boolean>(false);
-    const [isLeader, setIsLeader] = React.useState<boolean>(false);
+    const [isHit, setIsHit] = React.useState<boolean>(false);
+    const [isShaking, setIsShaking] = React.useState<boolean>(false);
     const hoverTimeout = React.useRef<number | undefined>(undefined);
     const open = Boolean(anchorElement);
 
-    const isStolen = React.useMemo(() => {
-        if (!(card.controllerId && card.ownerId)) {
-            return false
+    // Track damage changes to trigger hit effect
+    const prevDamageRef = React.useRef<number>(0);
+    React.useEffect(() => {
+        console.log('card damage', card.damage);
+        const currentDamage = card.damage || 0;
+        const prevDamage = prevDamageRef.current;
+        
+        // Trigger effect when damage increases from any value (including 0)
+        if (currentDamage > prevDamage && currentDamage > 0) {
+            console.log('Triggering hit effect!', { prevDamage, currentDamage });
+            setIsHit(true);
+            setIsShaking(true);
+            
+            // Reset hit effect after animation
+            const hitTimer = setTimeout(() => setIsHit(false), 220);
+            const shakeTimer = setTimeout(() => setIsShaking(false), 300);
+            
+            return () => {
+                clearTimeout(hitTimer);
+                clearTimeout(shakeTimer);
+            };
         }
-        return card.controllerId !== card.ownerId
-    }, [card.controllerId, card.ownerId])
+        
+        // Update previous damage reference
+        prevDamageRef.current = currentDamage;
+    }, [card.damage]);
+
+    // const isStolen = React.useMemo(() => {
+    //     if (!(card.controllerId && card.ownerId)) {
+    //         return false
+    //     }
+    //     return card.controllerId !== card.ownerId
+    // }, [card.controllerId, card.ownerId])
 
     const handlePreviewOpen = (event: React.MouseEvent<HTMLElement>) => {
         const target = event.currentTarget;
@@ -61,7 +89,7 @@ const GameCard: React.FC<IGameCardProps> = ({
             setPreviewImage(`url(${imageUrl})`);
         }, 200);
     };
-    
+
     const handlePreviewClose = () => {
         clearTimeout(hoverTimeout.current);
         setAnchorElement(null);
@@ -70,56 +98,48 @@ const GameCard: React.FC<IGameCardProps> = ({
     };
 
 
-    useLeaderCardFlipPreview(
-        anchorElement,
-        anchorElement?.getAttribute('data-card-id') || undefined,
-        setPreviewImage,
-        CardStyle.Plain,
-        CardStyle.PlainLeader,
-        setIsCtrl,
-        setIsLeader
-    )
-
     const popoverConfig = (): { anchorOrigin: PopoverOrigin, transformOrigin: PopoverOrigin } => {
         if (cardInPlayersHand) {
-            return { 
-                anchorOrigin:{
+            return {
+                anchorOrigin: {
                     vertical: -5,
                     horizontal: 'center',
                 },
                 transformOrigin: {
                     vertical: 'bottom',
                     horizontal: 'center',
-                } };
+                }
+            };
         }
 
-        return { 
-            anchorOrigin:{
+        return {
+            anchorOrigin: {
                 vertical: 'center',
                 horizontal: -5,
             },
             transformOrigin: {
                 vertical: 'center',
                 horizontal: 'right',
-            } };
+            }
+        };
     }
 
     const showValueAdjuster = () => {
         const prompt = getConnectedPlayerPrompt();
-    
+
         // Ensure prompt is valid and conditions are met
         if (!prompt || prompt.promptType !== 'distributeAmongTargets' || !card.selectable || !distributionPromptData) {
             return false;
         }
-    
+
         const maxTargets = prompt.distributeAmongTargets.maxTargets;
         const isInDistributionData = distributionPromptData.valueDistribution.some((item: DistributionEntry) => item.uuid === card.uuid);
-    
+
         // If maxTargets is defined and already reached, allow only if the card is part of the selection
         if (maxTargets && distributionPromptData.valueDistribution.length >= maxTargets && !isInDistributionData) {
             return false;
         }
-    
+
         return true;
     };
 
@@ -132,7 +152,7 @@ const GameCard: React.FC<IGameCardProps> = ({
     const getBackgroundColor = (card: ICardData) => {
         if (
             notImplemented(card) ||
-            card?.exhausted && card.zone !== 'resource'
+            (card?.exerted || card?.freshInk) && card.zone !== 'inkwell'
         ) {
             return 'rgba(0, 0, 0, 0.5)';
         }
@@ -156,7 +176,7 @@ const GameCard: React.FC<IGameCardProps> = ({
         }
         if (getConnectedPlayerPrompt()?.selectCardMode !== 'multiple') {
             clearPopups();
-        }  
+        }
         (onClick || defaultClickFunction)();
     }
 
@@ -168,32 +188,30 @@ const GameCard: React.FC<IGameCardProps> = ({
         }
     }
 
-
-    
     // helper function to get the correct aspects for the upgrade cards
-    const cardUpgradebackground = (card: ICardData) => {
-        if (!card.aspects){
-            return null
-        }
-        if (card.aspects.includes('villainy') && card.aspects.length === 1) {
-            return 'upgrade-black.png';
-        }
-        if (card.aspects.includes('heroism') && card.aspects.length === 1) {
-            return 'upgrade-white.png';
-        }
-        switch (true) {
-            case card.aspects.includes('aggression'):
-                return 'upgrade-red.png';
-            case card.aspects.includes('command'):
-                return 'upgrade-green.png';
-            case card.aspects.includes('cunning'):
-                return 'upgrade-yellow.png';
-            case card.aspects.includes('vigilance'):
-                return 'upgrade-blue.png';
-            default:
-                return 'upgrade-grey.png';
-        }
-    };
+    // const cardUpgradebackground = (card: ICardData) => {
+    //     if (!card.aspects){
+    //         return null
+    //     }
+    //     if (card.aspects.includes('villainy') && card.aspects.length === 1) {
+    //         return 'upgrade-black.png';
+    //     }
+    //     if (card.aspects.includes('heroism') && card.aspects.length === 1) {
+    //         return 'upgrade-white.png';
+    //     }
+    //     switch (true) {
+    //         case card.aspects.includes('aggression'):
+    //             return 'upgrade-red.png';
+    //         case card.aspects.includes('command'):
+    //             return 'upgrade-green.png';
+    //         case card.aspects.includes('cunning'):
+    //             return 'upgrade-yellow.png';
+    //         case card.aspects.includes('vigilance'):
+    //             return 'upgrade-blue.png';
+    //         default:
+    //             return 'upgrade-grey.png';
+    //     }
+    // };
     // Filter subcards into Shields and other upgrades
     const shieldCards = subcards.filter((subcard) => subcard.name === 'Shield');
     const otherUpgradeCards = subcards.filter((subcard) => subcard.name !== 'Shield');
@@ -207,21 +225,26 @@ const GameCard: React.FC<IGameCardProps> = ({
             position: 'relative',
             backgroundColor: 'black',
             borderRadius: '0.5rem',
-            width: '100%',
+            width: cardStyle === CardStyle.InPlay ? '6.5rem' : '100%',
+            // height: cardStyle === CardStyle.InPlay ? '6.5rem' : '100%',
             maxHeight: '100%',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
-            transform: card.exhausted && card.zone !== 'resource' ? 'rotate(4deg)' : 'none',
+            transform: card.exerted && card.zone !== 'inkwell' ? 'rotate(4deg)' : 'none',
             transition: 'transform 0.15s ease',
             '&:hover': {
                 cursor: clickDisabled() ? 'normal' : 'pointer',
+                '& .zoom-icon': {
+                    opacity: 1,
+                    visibility: 'visible',
+                }
             },
         },
         card: {
             borderRadius: '0.5rem',
             position: 'relative',
-            backgroundImage: card.selected && (phase === 'setup' || phase === 'regroup') ? `linear-gradient(rgba(255, 254, 80, 0.2), rgba(255, 254, 80, 0.6)), url(${s3CardImageURL(card, cardStyle, true)})` : `url(${s3CardImageURL(card, cardStyle, false)})`,
+            backgroundImage: card.selected && (/* phase === 'setup' ||*/ phase === 'regroup') ? `linear-gradient(rgba(255, 254, 80, 0.2), rgba(255, 254, 80, 0.6)), url(${s3CardImageURL(card, cardStyle)})` : `url(${s3CardImageURL(card, cardStyle)})`,
             backgroundSize: 'cover',
             backgroundRepeat: 'no-repeat',
             aspectRatio: cardStyle === CardStyle.InPlay ? '1' : '1/1.4',
@@ -245,7 +268,7 @@ const GameCard: React.FC<IGameCardProps> = ({
             fontSize: '1.2em',
             fontWeight: '700',
             textShadow: '0px 0px 3px black',
-            display: 'flex',          
+            display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             height: '100%',
@@ -276,9 +299,9 @@ const GameCard: React.FC<IGameCardProps> = ({
                 zIndex: -1,
             },
         },
-        strengthIcon:{
+        strengthIcon: {
             position: 'absolute',
-            zIndex: 11,
+            zIndex: 10,
             width: '45%',
             height: '45%',
             display: 'flex',
@@ -286,19 +309,31 @@ const GameCard: React.FC<IGameCardProps> = ({
             right: '20%',
             justifyContent: 'center',
         },
-        willpowerIcon:{
+        willpowerIcon: {
             position: 'absolute',
-            zIndex: 10,
+            zIndex: 9,
             width: '37%',
             height: '45%',
             display: 'flex',
             bottom: '-6%',
             right: '-10%',
-            lineHeight: '0.9',
+            lineHeight: '1',
             alignItems: 'center',
             justifyContent: 'center',
         },
-        damageIcon:{
+        locationMoveCostIcon: {
+            position: 'absolute',
+            zIndex: 9,
+            width: '37%',
+            height: '45%',
+            display: 'flex',
+            bottom: '-6%',
+            right: '75%',
+            lineHeight: '1',
+            alignItems: 'center',
+            justifyContent: 'center',
+        },
+        damageIcon: {
             position: 'absolute',
             width: '50%',
             height: '34%',
@@ -310,34 +345,34 @@ const GameCard: React.FC<IGameCardProps> = ({
             justifyContent: 'center',
             // fontSize: 'clamp(0.5rem, 1.8vw, 2rem)',
         },
-        damageNumber:{
+        damageNumber: {
             fontSize: '0.9em',
             fontWeight: '700',
             position: 'absolute',
             right: '5%',
-            display: 'flex',          
+            display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            height: '100%',   
+            height: '100%',
             fontFamily: `${lorcanaNumberFont.style.fontFamily} !important`,
         },
         shieldContainer: {
-            position:'absolute',
-            top:'-5%',
+            position: 'absolute',
+            top: '-5%',
             right: '-4%',
             width: '100%',
             justifyContent: 'right',
             alignItems: 'center',
             columnGap: '4px'
         },
-        shieldIcon:{
+        shieldIcon: {
             width: '28%',
             aspectRatio: '1 / 1',
             backgroundSize: 'contain',
             backgroundRepeat: 'no-repeat',
             backgroundImage: `url(${s3TokenImageURL('shield-token')})`,
         },
-        upgradeIcon:{
+        upgradeIcon: {
             width: '100%',
             aspectRatio: '4.85',
             display: 'flex',
@@ -352,41 +387,72 @@ const GameCard: React.FC<IGameCardProps> = ({
             marginTop: '2px',
             fontWeight: '800',
             whiteSpace: 'nowrap',
-            overflow: 'hidden',           
+            overflow: 'hidden',
             color: 'black',
-            textAlign: 'center', 
+            textAlign: 'center',
             userSelect: 'none'
         },
-        sentinelIcon:{
+        sentinelIcon: {
             position: 'absolute',
             width: '28%',
             aspectRatio: '1 / 1',
-            top:'32%',
+            top: '32%',
             right: '-4%',
             backgroundSize: 'contain',
             backgroundRepeat: 'no-repeat',
             backgroundImage: `url(${s3TokenImageURL('sentinel-icon')})`,
             filter: 'drop-shadow(0 6px 6px 0 #00000040)'
         },
-        freshInkIcon:{
-            position: 'absolute',
-            width: '40%',
+        freshInkIcon: {
+            width: '100%',
             aspectRatio: '1 / 1',
-            top:'-10%',
-            left:'-10%',
             backgroundSize: 'contain',
             backgroundRepeat: 'no-repeat',
-            backgroundImage: 'url(/lorcana/game/fresh_ink.svg)',
+            mixBlendMode: 'luminosity',
+            opacity: '0.9',
+            backgroundImage: 'url(/lorcana/game/fresh_ink.png)',
+            // backgroundColor: 'rgba(0, 0, 0, 0.6)',
         },
-        isHidden:{
+        isHidden: {
             position: 'absolute',
             width: '28%',
             aspectRatio: '1 / 1',
-            top:'-5%',
+            top: '-5%',
             left: '-4%',
             backgroundSize: 'contain',
             backgroundRepeat: 'no-repeat',
             backgroundImage: 'url(/HiddenIcon.png)',
+        },
+        loreIcon: {
+            height: '25%',
+            aspectRatio: '25 / 36',
+            boxSizing: 'content-box',
+            backgroundSize: 'contain',
+            backgroundRepeat: 'no-repeat',
+            backgroundImage: 'url(/lorcana/game/point.png)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+        },
+        loreBox: {
+            display: 'flex',
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'flex-end',
+            position: 'absolute',
+            top: '-40%',
+            width: '100%',
+            height: '100%',
+        },
+        loreFont: {
+            fontSize: '1em',
+            fontWeight: '700',
+            textShadow: '0px 0px 3px black',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            height: '100%',
+            fontFamily: `${lorcanaNumberFont.style.fontFamily} !important`,
         },
         unimplementedAlert: {
             display: notImplemented(card) ? 'flex' : 'none',
@@ -412,16 +478,15 @@ const GameCard: React.FC<IGameCardProps> = ({
             filter: 'drop-shadow(0 4px 4px 0 #00000040)',
             textShadow: '1px 1px #00000033'
         },
-        capturedCardsDivider:{
-            fontSize: '11px',
-            fontWeight: 'bold',
+        keywordDivider: {
+            fontSize: '0.9rem',
             textAlign: 'center',
             color: 'white',
             width: '100%',
-            backgroundColor:'black',
+            backgroundColor: 'black',
             borderRadius: '0.5rem',
-            mb:'0px',
-            position:'relative'
+            mb: '0px',
+            position: 'relative'
         },
         cardPreview: {
             borderRadius: '.38em',
@@ -457,15 +522,15 @@ const GameCard: React.FC<IGameCardProps> = ({
             zIndex: '1',
         },
         resourceIcon: {
-            position: 'absolute', 
-            backgroundImage: card.selected && card.zone === 'hand' && (phase === 'setup' || phase === 'regroup') ? 'url(resource-icon.png)' : '',
+            position: 'absolute',
+            backgroundImage: card.selected && card.zone === 'hand' && (/* phase === 'setup' ||*/ phase === 'regroup') ? 'url(/lorcana/game/resource-icon.png)' : '',
             backgroundSize: 'contain',
             backgroundRepeat: 'no-repeat',
             top: '20%',
             left: '50%',
-            transform: 'translate(-50%, 0)',   
-            width: '24%',
-            height: '24%',
+            transform: 'translate(-50%, 0)',
+            width: '40%',
+            height: '40%',
         },
         // ctrlText: {
         //     bottom: '0px',
@@ -483,25 +548,83 @@ const GameCard: React.FC<IGameCardProps> = ({
         //          1px  1px 0 #000
         //     `
         // },
+        zoomIcon: {
+            position: 'absolute',
+            bottom: card.zone !== 'play' ? 'auto' : '0px',
+            top: card.zone !== 'play' ? '0px' : 'auto',
+            left: card.zone !== 'play' ? 'auto' : '0px',
+            right: card.zone !== 'play' ? '0px' : 'auto',
+            width: '20%',
+            height: '20%',
+            backgroundImage: 'url(/lorcana/zoom-info.svg)',
+            backgroundSize: 'contain',
+            backgroundRepeat: 'no-repeat',
+            cursor: 'pointer',
+            zIndex: 15,
+            opacity: 0,
+            visibility: 'hidden',
+            transition: 'opacity 0.2s ease, visibility 0.2s ease',
+            '&:hover': {
+                opacity: 1,
+            },
+        },
+        // Hit effect styles
+        hitEffect: {
+            animation: isHit ? 'hit-flash 220ms ease forwards' : 'none',
+            zIndex: isHit ? 40 : 'auto',
+            '&::after': {
+                content: '""',
+                position: 'absolute',
+                inset: 0,
+                borderRadius: '12px',
+                background: 'rgba(188, 4, 4, 0.97)',
+                mixBlendMode: 'screen',
+                pointerEvents: 'none',
+                animation: isHit ? 'flashFade 260ms ease' : 'none',
+            },
+        },
+        shakeEffect: {
+            animation: isShaking ? 'shake 300ms cubic-bezier(.4,.2,.8,.9)' : 'none',
+        },
+        fadeOutEffect: {
+            animation: isFading ? 'fadeOut 500ms ease forwards' : 'none',
+            pointerEvents: 'none',
+        },
     }
 
-    console.log(card);
+    // Debug styles
+    // console.log('Styles debug:', { isHit, isShaking, hitEffect: styles.hitEffect, shakeEffect: styles.shakeEffect });
+    
+    // Temporary function to test hit animation
+    // const triggerHitTest = () => {
+    //     console.log('Manually triggering hit effect');
+    //     setIsHit(true);
+    //     setIsShaking(true);
+        
+    //     // Reset after animation
+    //     setTimeout(() => setIsHit(false), 220);
+    //     setTimeout(() => setIsShaking(false), 300);
+    // };
+    
     return (
-        <Box sx={styles.cardContainer}>
-            <Box 
-                sx={styles.card} 
+        <Box sx={{ ...styles.cardContainer, ...(isFading && styles.fadeOutEffect) }}>
+            <Box
+                sx={{
+                    ...styles.card,
+                    ...(isHit && styles.hitEffect),
+                    ...(isShaking && styles.shakeEffect),
+                }}
                 onClick={handleClick}
-                onMouseEnter={handlePreviewOpen}
-                onMouseLeave={handlePreviewClose}
-                data-card-url={s3CardImageURL(card)}
+                className={`game-card ${isHit ? 'hit' : ''} ${isShaking ? 'shake' : ''} ${isFading ? 'fading' : ''}`}
+
                 data-card-type={card.printedType}
-                data-card-id={card.setId? card.setId.set+'_'+card.setId.number : card.id}
+                data-card-id={card.setId ? card.setId.set + '_' + card.setId.number : card.id}
             >
                 <Box sx={styles.cardOverlay}>
                     {/* <Box sx={styles.freshInkIcon}/> */}
                     <Box sx={styles.unimplementedAlert}></Box>
-                    <Box sx={styles.resourceIcon}/>
-                    { !!distributionAmount && (
+                    <Box sx={styles.resourceIcon} />
+                    {!!distributionAmount && (
                         <Typography variant="body1" sx={styles.damageCounter}>
                             {distributionAmount}
                         </Typography>
@@ -513,18 +636,36 @@ const GameCard: React.FC<IGameCardProps> = ({
                     </Box>
                 )}
 
+                {card.freshInk && (
+                    <Box sx={styles.freshInkIcon} />
+                )}
+
                 {card.hidden && (
-                    <Box sx={styles.isHidden}/>
+                    <Box sx={styles.isHidden} />
+                )}
+
+                {card.questValue && card.zone === 'play' && card.questValue < 4 && !card.freshInk && (
+                    Array.from({ length: card.questValue }).map((_, index) => (
+                        <Box sx={styles.loreBox} key={index} style={{ right: `${index * 10}%` }}>
+                            <Box sx={styles.loreIcon} />
+                        </Box>
+                    ))
+                )}
+                {card.questValue && card.zone === 'play' && card.questValue >= 4 && !card.freshInk && (
+                    <Box sx={styles.loreBox}>
+                        <Box sx={styles.loreIcon} />
+                        <Typography sx={styles.loreFont}>x{card.questValue}</Typography>
+                    </Box>
                 )}
                 {cardStyle === CardStyle.InPlay && (
                     <>
-                        { showValueAdjuster() && <CardValueAdjuster card={card} isIndirect={isIndirectDamage} /> }
+                        {showValueAdjuster() && <CardValueAdjuster card={card} isIndirect={isIndirectDamage} />}
                         <Grid direction="row" container sx={styles.shieldContainer}>
                             {shieldCards.map((shieldCard, index) => (
                                 <Box
                                     key={`${card.uuid}-shield-${index}`}
-                                    sx={{ 
-                                        ...styles.shieldIcon, 
+                                    sx={{
+                                        ...styles.shieldIcon,
                                         border: shieldCard.selectable ? `2px solid ${getBorderColor(shieldCard, connectedPlayer)}` : 'none',
                                         cursor: shieldCard.selectable ? 'pointer' : 'normal'
                                     }}
@@ -535,27 +676,56 @@ const GameCard: React.FC<IGameCardProps> = ({
                         {/* {card.sentinel && (
                             <Box sx={styles.sentinelIcon}/>
                         )} */}
-                        <Box sx={styles.willpowerIcon}>
-                            <WillpowerIcon variant="ruby" number={7} />
+
+                        {card.willpower !== undefined && <Box sx={styles.willpowerIcon}>
+                            <WillpowerIcon variant={card.inkColors[0]} number={card.willpower || 0} />
                         </Box>
-                        <Box sx={styles.strengthIcon}>
-                            <StrengthIcon variant="ruby" number={7} />
-                        </Box>
+                        }
+                        {card.strength !== undefined &&
+                            <Box sx={styles.strengthIcon}>
+                                <StrengthIcon variant={card.inkColors[0]} number={card.strength || 0} />
+                            </Box>
+                        }
+
+                        {/* TODO: Add location move cost icon */}
+                        {false &&
+                            <Box sx={styles.locationMoveCostIcon}>
+                                <LocationMoveCostIcon variant={card.inkColors[0]} number={2} />
+                            </Box>
+                        }
                         {Number(card.damage) > 0 && (
                             <Box sx={styles.damageIcon}>
                                 <Typography sx={styles.damageNumber}>
-                                    {card.damage}
-                                    -3
+                                    -{card.damage}
                                 </Typography>
                             </Box>
                         )}
-                        
+
                     </>
                 )}
             </Box>
 
-            {card.isAttacker && <Box sx={styles.attackIcon}/>}
-            {card.isDefender && <Box sx={styles.defendIcon}/>}
+            {card.isAttacker && <Box sx={styles.attackIcon} />}
+            {card.isDefender && <Box sx={styles.defendIcon} />}
+
+            {/* Zoom icon - appears on CSS hover */}
+            {!cardInOpponentsHand && (
+                <Box
+                    className="zoom-icon"
+                    onMouseEnter={handlePreviewOpen}
+                    onMouseLeave={handlePreviewClose}
+                    sx={styles.zoomIcon}
+                    onClick={(event) => {
+                        event.stopPropagation();
+                        const imageUrl = event.currentTarget.getAttribute('data-card-url');
+                        if (imageUrl) {
+                            setAnchorElement(event.currentTarget);
+                            setPreviewImage(`url(${imageUrl})`);
+                        }
+                    }}
+                    data-card-url={s3CardImageURL(card)}
+                />
+            )}
 
             <Popover
                 id="mouse-over-popover"
@@ -570,7 +740,7 @@ const GameCard: React.FC<IGameCardProps> = ({
                 <Box sx={{ ...styles.cardPreview, backgroundImage: previewImage }} />
             </Popover>
 
-            {otherUpgradeCards.map((subcard) => (
+            {/* {otherUpgradeCards.map((subcard) => (
                 <Box
                     key={subcard.uuid}
                     sx={{ ...styles.upgradeIcon,
@@ -587,37 +757,15 @@ const GameCard: React.FC<IGameCardProps> = ({
                 >
                     <Typography key={subcard.uuid} sx={styles.upgradeName}>{subcard.name}</Typography>
                 </Box>
-            ))}
+            ))} */}
 
-            {capturedCards.length > 0 && (
+            {card.keywords && (
                 <>
-                    <Typography sx={styles.capturedCardsDivider}>
-                        Resist +1
-                    </Typography>
-                    <Typography sx={styles.capturedCardsDivider}>
-                        Evasive
-                    </Typography>
-                    {/* {capturedCards.map((capturedCard: ICardData) => (
-                        <Box
-                            key={`captured-${capturedCard.uuid}`}
-                            sx={{
-                                ...styles.upgradeIcon,
-                                backgroundImage: `url(${cardUpgradebackground(capturedCard)})`,
-                                border: capturedCard.selectable ? `2px solid ${getBorderColor(capturedCard, connectedPlayer)}` : 'none',
-                                cursor: capturedCard.selectable ? 'pointer' : 'normal'
-                            }}
-                            onClick={() => subcardClick(capturedCard)}
-                            onMouseEnter={handlePreviewOpen}
-                            onMouseLeave={handlePreviewClose}
-                            data-card-url={s3CardImageURL(capturedCard)}
-                            data-card-type={capturedCard.printedType}
-                            data-card-id={capturedCard.setId? capturedCard.setId.set+'_'+capturedCard.setId.number : capturedCard.id}
-                        >
-                            <Typography sx={styles.upgradeName}>
-                                {capturedCard.name}
-                            </Typography>
-                        </Box>
-                    ))} */}
+                    {card.keywords.map((keyword) => (
+                        <Typography key={keyword} sx={styles.keywordDivider}>
+                            {keyword}
+                        </Typography>
+                    ))}
                 </>
             )}
         </Box>

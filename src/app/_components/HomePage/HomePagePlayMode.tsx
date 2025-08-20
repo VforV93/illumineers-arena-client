@@ -6,6 +6,7 @@ import { useUser } from '@/app/_contexts/User.context';
 import QuickGameForm from '@/app/_components/_sharedcomponents/QuickGameForm/QuickGameForm';
 import WelcomePopup from '@/app/_components/_sharedcomponents/HomescreenWelcome/WelcomePopup';
 import UpdatePopup from '@/app/_components/_sharedcomponents/HomescreenWelcome/UpdatePopup';
+import { TITLE_LOWER } from '@/app/_utils/commonStrings';
 
 const HomePagePlayMode: React.FC = () => {
     const router = useRouter();
@@ -108,7 +109,7 @@ const HomePagePlayMode: React.FC = () => {
                 { process.env.NEXT_PUBLIC_DISABLE_CREATE_GAMES === 'true' ?
                     <CardContent>
                         <Typography variant="h2">MAINTENANCE</Typography>
-                        <Typography variant="h3" sx={{ mb: 1 }}>Karabast is currently under maintenance.</Typography>
+                        <Typography variant="h3" sx={{ mb: 1 }}>{TITLE_LOWER} is currently under maintenance.</Typography>
                         <Typography variant="h3">Be back soon!</Typography>
                     </CardContent>
                     :

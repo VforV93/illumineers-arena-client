@@ -76,7 +76,7 @@ const GameBoard = () => {
         },
         centralPromptContainer: {
             position: 'absolute',
-            top: '48.6%',
+            top: '46%',
             left: sidebarOpen ? 'calc(50vw - min(10%, 140px))' : '50vw',
             transform: 'translate(-50%, -50%)',
             transition: 'left 0.3s ease-in-out',
@@ -111,14 +111,14 @@ const GameBoard = () => {
 
     return (
         <Grid container sx={{ height: '100vh', overflow: 'hidden' }}>
-            <Box component="main" sx={styles.mainBoxStyle}>
-                <Box sx={{ height: '15vh' }}>
+            <Box component='main' sx={styles.mainBoxStyle}>
+                <Box sx={{ height: '10vh' }}>
                     <OpponentCardTray
                         trayPlayer={getOpponent(connectedPlayer)}
                         preferenceToggle={handlePreferenceToggle}
                     />
                 </Box>
-                <Box sx={{ height: '67vh' }}>
+                <Box sx={{ height: '72vh' }}>
                     <Board sidebarOpen={sidebarOpen} />
                 </Box>
                 <Box sx={{ height: '18vh' }}>
@@ -129,7 +129,6 @@ const GameBoard = () => {
                 </Box>
             </Box>
 
-
             <ChatDrawer
                 sidebarOpen={sidebarOpen}
                 toggleSidebar={toggleSidebar}
@@ -137,7 +136,7 @@ const GameBoard = () => {
 
             <Box sx={styles.centralPromptContainer}>
                 <Box sx={styles.promptStyle}>
-                    {gameState.players[connectedPlayer]?.promptState.menuTitle}
+                    {menuTitle}
                     <Box sx={styles.promptShadow}/>
                 </Box>
             </Box>

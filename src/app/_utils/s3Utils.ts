@@ -4,7 +4,6 @@ import {
     ISetCode,
     CardStyle,
     IPreviewCard,
-    LeaderBaseCardStyle
 } from '../_components/_sharedcomponents/Cards/CardTypes';
 import {
     isGameCard,
@@ -14,12 +13,13 @@ import {
 } from '@/app/_components/_sharedcomponents/Cards/cardUtils';
 
 export const s3ImageURL = (path: string) => {
-    const s3Bucket = 'https://karabast-data.s3.amazonaws.com/';
-    return s3Bucket + path;
+    // const s3Bucket = 'https://karabast-data.s3.amazonaws.com/';
+    // return s3Bucket + path;
+    return path;
 };
 
-export const s3CardImageURL = (card: ICardData | IServerCardData | ISetCode | IPreviewCard, cardStyle: CardStyle | LeaderBaseCardStyle = CardStyle.Plain, crop: boolean = false ) => {
-    if (((isGameCard(card) || isSetCodeCard(card) || isPreviewCard(card)) && !card?.setId) && !card?.id) return s3ImageURL('game/swu-cardback.webp');
+export const s3CardImageURL = (card: ICardData | IServerCardData | ISetCode | IPreviewCard, cardStyle: CardStyle = CardStyle.Plain ) => {
+    if (((isGameCard(card) || isSetCodeCard(card) || isPreviewCard(card)) && !card?.setId) && !card?.id) return s3ImageURL('lorcana/card-back.webp');
 
     // we check which type it is
     const isGameOrSetCard = isGameCard(card) || isSetCodeCard(card) || isPreviewCard(card);
@@ -40,9 +40,9 @@ export const s3CardImageURL = (card: ICardData | IServerCardData | ISetCode | IP
     // if (cardType === 'leader' && 'onStartingSide' in card && !card.onStartingSide) {
     //     cardNumber += '2';
     // }
-    // const format = cardStyle === CardStyle.InPlay ? 'truncated' : 'standard';
+    const format = cardStyle === CardStyle.InPlay ? '_crop' : '';
 
-    return `/cards/${setId.set}/${card.id}/small${crop ? '_crop' : ''}.webp`;
+    return `/cards/${setId.set}/${setId.number+'_'+setId.set}/${'small' + format}.webp`;
     // return s3ImageURL(`cards/${setId.set}/${format}/large/${cardNumber}.webp?v=2`);
 };
 

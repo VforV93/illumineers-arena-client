@@ -274,31 +274,29 @@ const DeckPage: React.FC = () => {
             }
             
             return {
-                background: isSelected ? '#2F7DB6' : backgroundGradient,
+                background: backgroundGradient,
                 width: '31rem',
                 height: '10rem',
                 borderRadius: '8px',
                 padding: '4px',
                 display: 'flex',
                 flexDirection: 'column',
-                border: '1px solid #374151',
+                border: '1px solid ' + (isSelected ? ' rgba(255,255,255,0.7)' : '#374151'),
                 cursor: 'pointer',
                 position: 'relative',
-                '&:hover': {
-                    backgroundColor: isSelected ? '#2F7DB6' : backgroundGradient,
-                },
                 transition: 'all 0.2s ease-in-out',
             };
         },
-        innerContainer: {
-            border: '1px solid #374151',
-            backgroundColor: 'rgba(0,0,0,0.2)',
+        innerContainer: (isSelected: boolean) => ({
+            border: '1px solid' + (isSelected ? ' rgba(255,255,255,0.7)' : '#374151'),
+            borderBottom: 'none',
+            backgroundColor: isSelected ? 'rgba(1, 8, 46, 0.5)' : 'rgba(0,0,0,0.2)',
             borderRadius: '6px',
             padding: '12px',
             height: '100%',
             display: 'flex',
             flexDirection: 'column',
-        },
+        }),
         gridContainer:{
             mt: '30px',
             overflowY: 'auto',
@@ -393,19 +391,20 @@ const DeckPage: React.FC = () => {
         // New style for the selection checkmark
         selectionCheckmark: {
             position: 'absolute',
-            bottom: '34px',
-            right: '10px',
+            bottom: '0px',
+            right: '0px',
             width: '24px',
             height: '24px',
             borderRadius: '50%',
-            backgroundColor: '#66E5FF',
+            backgroundColor: '#0071ff',
             display: 'flex',
             justifyContent: 'center',
             alignItems: 'center',
             zIndex: 10,
+            border: '1px solid white',
         },
         checkmarkSymbol: {
-            color: '#1E2D32',
+            color: 'white',
             fontWeight: 'bold',
             fontSize: '16px',
         },
@@ -494,7 +493,7 @@ const DeckPage: React.FC = () => {
                                 sx={styles.deckContainer(isSelected, deck.ink_colors)}
                                 onClick={() => toggleDeckSelection(deck.deckID)}
                             >
-                                <Box sx={styles.innerContainer}>
+                                <Box sx={styles.innerContainer(isSelected)}>
                                     {/* Header with deck name and stats */}
                                     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
                                         <Typography 

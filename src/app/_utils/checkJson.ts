@@ -14,7 +14,7 @@ export interface DeckJSON {
 // const ALLOWED_ROOT_KEYS = ['metadata', 'deck', 'deckID', 'deckSource', 'deckList'];
 // const ALLOWED_METADATA_KEYS = ['name', 'author'];
 const ALLOWED_CARD_KEYS = ['id', 'count', 'internal_name', 'ink_colors'];
-const CARD_ID_REGEX = /^\d{1,3}_\d{3}_[A-Z]{3}$/;
+const CARD_ID_REGEX = /^\d{1,3}_[A-Z]{3}$/;
 const MAX_JSON_SIZE = 5000;
 
 /**
@@ -73,7 +73,6 @@ export const validateDeckJSON = (jsonString: string): DeckJSON | null => {
     try {
         // Try to parse as JSON with a size limit
         let deckData = JSON.parse(jsonString);
-
         // Verify the object only contains allowed keys at the root level and normalize it
         // const rootCheck = hasOnlyAllowedKeys(deckData, ALLOWED_ROOT_KEYS);
         // if (!rootCheck.isValid) {
@@ -134,11 +133,11 @@ export const parseInputAsDeckData = (input: string | DeckJSON): {
     type: 'url' | 'json' | 'invalid',
     data: DeckJSON | null
 } => {
-    if (typeof input === 'string') {
-        if (input.includes('swustats.net') || input.includes('swudb.com') || input.includes('sw-unlimited-db.com')) {
-            return { type: 'url', data: null };
-        }
-    }
+    // if (typeof input === 'string') {
+    //     if (input.includes('swustats.net') || input.includes('swudb.com') || input.includes('sw-unlimited-db.com')) {
+    //         return { type: 'url', data: null };
+    //     }
+    // }
 
     const json = JSON.stringify(input);
     const jsonData = validateDeckJSON(json);

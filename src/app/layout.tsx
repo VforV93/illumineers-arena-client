@@ -4,6 +4,7 @@ import React from 'react';
 import ClientLayout from './ClientLayout';
 import { Barlow } from 'next/font/google';
 import './_utils/s3Utils';
+import { TITLE_LOWER } from './_utils/commonStrings';
 
 const barlow = Barlow({
     subsets: ['latin'],
@@ -12,7 +13,7 @@ const barlow = Barlow({
 });
 
 export const metadata: Metadata = {
-    title: 'Karabast',
+    title: TITLE_LOWER,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

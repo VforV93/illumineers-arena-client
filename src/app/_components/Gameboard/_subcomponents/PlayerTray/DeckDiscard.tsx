@@ -7,6 +7,7 @@ import { s3CardImageURL } from '@/app/_utils/s3Utils';
 import { PopupSource } from '@/app/_components/_sharedcomponents/Popup/Popup.types';
 import { debugBorder } from '@/app/_utils/debug';
 import useScreenOrientation from '@/app/_utils/useScreenOrientation';
+import { CardStyle } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 
 const DeckDiscard: React.FC<IDeckDiscardProps> = (
     trayPlayer
@@ -68,7 +69,8 @@ const DeckDiscard: React.FC<IDeckDiscardProps> = (
     }, [isPortrait]); // Re-run when portrait mode changes
 
     const topDiscardCard = gameState?.players[trayPlayer.trayPlayer]?.cardPiles['discard'].at(-1);
-    const topDiscardCardUrl = topDiscardCard && typeof topDiscardCard === 'object' ? `url(${s3CardImageURL(topDiscardCard)})` : 'none';
+    const topDiscardCardUrl = topDiscardCard && typeof topDiscardCard === 'object' ? `url(${s3CardImageURL(topDiscardCard, CardStyle.InPlay)})` : 'none';
+    const topDiscardCardUrlFull = topDiscardCard && typeof topDiscardCard === 'object' ? `url(${s3CardImageURL(topDiscardCard)})` : 'none';
     const selectableDiscardCard = gameState.players[trayPlayer.trayPlayer].cardPiles.discard.some((item: { selectable: boolean }) => item.selectable === true);
 
     const handleDiscardToggle = () => {
@@ -147,7 +149,7 @@ const DeckDiscard: React.FC<IDeckDiscardProps> = (
                         height: 'auto',
                         width: '50%',
                     }),
-                aspectRatio: '1 / 1.4',
+                aspectRatio: '1',
                 borderRadius: '5px',
                 display: 'flex',
                 alignItems: 'center',
@@ -172,7 +174,7 @@ const DeckDiscard: React.FC<IDeckDiscardProps> = (
             },
             discardTopCardPreview: {
                 borderRadius: '.38em',
-                backgroundImage: topDiscardCardUrl,
+                backgroundImage: topDiscardCardUrlFull,
                 backgroundSize: 'cover',
                 backgroundRepeat: 'no-repeat',
                 aspectRatio: '1 / 1.4',
@@ -184,7 +186,7 @@ const DeckDiscard: React.FC<IDeckDiscardProps> = (
                 backgroundColor: 'black',
                 backgroundPosition: 'center',
                 backgroundSize: '88%',
-                backgroundImage: 'url(\'/card-back.png\')',
+                backgroundImage: 'url(\'/lorcana/card-back_crop.webp\')',
                 backgroundRepeat: 'no-repeat',
                 display: 'flex',
                 alignItems: 'center',
@@ -200,7 +202,7 @@ const DeckDiscard: React.FC<IDeckDiscardProps> = (
                         height: 'auto',
                         width: '50%',
                     }),
-                aspectRatio: '1 / 1.4',
+                aspectRatio: '1',
                 borderRadius: '5px',
             },
 
@@ -222,7 +224,7 @@ const DeckDiscard: React.FC<IDeckDiscardProps> = (
         }
     }
 
-    const deckComponent = <Typography sx={styles.deck.deckContentStyle}>{gameState?.players[trayPlayer.trayPlayer].numCardsInDeck}</Typography>
+    const deckComponent = <Typography sx={styles.deck.deckContentStyle}>{gameState?.players[trayPlayer.trayPlayer].numCardsInDeck ?? 50}</Typography>
 
     return (
         <Box sx={styles.containerStyle}>

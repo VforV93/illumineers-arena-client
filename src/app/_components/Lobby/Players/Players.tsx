@@ -3,9 +3,8 @@ import React from 'react';
 import { Card, Box, Typography } from '@mui/material';
 import Grid from '@mui/material/Grid2';
 import { ILobbyUserProps, IPlayersProps } from '../LobbyTypes';
-import LeaderBaseCard from '@/app/_components/_sharedcomponents/Cards/LeaderBaseCard';
 import { useGame } from '@/app/_contexts/Game.context';
-import { ICardData, LeaderBaseCardStyle } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
+import { ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 
 const Players: React.FC<IPlayersProps> = ({ isLobbyView }) => {
     // ------------------------STYLES------------------------//
@@ -108,14 +107,6 @@ const Players: React.FC<IPlayersProps> = ({ isLobbyView }) => {
                             >
                                 {connectedUser ? connectedUser.username : connectedPlayer}
                             </Typography>
-                            <LeaderBaseCard
-                                title={connectedUser ? connectedUser.username : connectedPlayer}
-                                card={playerLeader ? { ...playerLeader, unimplemented: isCardNotImplemented(playerLeader?.id) } : playerLeader}
-                                disabled={true}
-                                cardStyle={LeaderBaseCardStyle.PlainLeader}
-                                isLeader={true}
-                            />
-                            <LeaderBaseCard card={playerBase ? { ...playerBase, unimplemented: isCardNotImplemented(playerBase?.id) } : playerBase} disabled={true}></LeaderBaseCard>
                         </Box>
                     </Grid>
                     <Grid sx={rowStyle}>
@@ -129,14 +120,6 @@ const Players: React.FC<IPlayersProps> = ({ isLobbyView }) => {
                             >
                                 {opponentUser ? opponentUser.username : 'Opponent'}
                             </Typography>
-                            <LeaderBaseCard
-                                title={titleOpponent}
-                                card={opponentLeader ? { ...opponentLeader, unimplemented: isOpponentCardNotImplemented(opponentLeader?.id) } : opponentLeader}
-                                disabled={true}
-                                cardStyle={LeaderBaseCardStyle.PlainLeader}
-                                isLeader={true}
-                            />
-                            <LeaderBaseCard card={opponentBase ? { ...opponentBase, unimplemented: isOpponentCardNotImplemented(opponentBase?.id) } : opponentBase} disabled={true}></LeaderBaseCard>
                         </Box>
                     </Grid>
                 </Grid>

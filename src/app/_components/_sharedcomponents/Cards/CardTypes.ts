@@ -35,16 +35,22 @@ export interface ICardData {
     handleSelect?: () => void;
     path?: string;
     deckSize?: number;
-    power?: number;
-    hp?: number;
+
+    willpower?: number;
+    strength?: number;
+    keywords?: string[];
+    questValue?: number;
+    freshInk?: boolean;
+
     cost?: number;
-    exhausted?: boolean;
+    exerted?: boolean;
     damage?: number;
     setId: ICardSetId;
     type: string;
     subcards?: ICardData[];
-    capturedCards?: ICardData[];
-    aspects?: IAspect[];
+    // capturedCards?: ICardData[];
+
+    inkColors: IInkColor[];
     printedType?: string;
     sentinel?: boolean;
     types?: string[];
@@ -87,7 +93,7 @@ interface ICardSetId {
     number: number;
 }
 
-type IAspect = 'aggression' | 'command' | 'cunning' | 'heroism' | 'vigilance' | 'villainy';
+export type IInkColor = 'amber' | 'emerald' | 'amethyst' | 'ruby' | 'sapphire' | 'steel';
 
 
 export interface IPromptDisplayCardData {
@@ -103,18 +109,9 @@ export interface IGameCardProps {
     disabled?: boolean;
     subcards?: ICardData[];
     cardStyle?: CardStyle;
-    capturedCards?: ICardData[];
+    isFading?: boolean;
 }
 
-export interface ILeaderBaseCardProps {
-    selected?: boolean;
-    handleSelect?: () => void;
-    title?: string;
-    card: ICardData | null;
-    disabled?: boolean;
-    cardStyle?: LeaderBaseCardStyle;
-    isLeader?: boolean;
-}
 
 // Used to handle the how the display of the card should be in the different scenarios
 // InPlay - when the card is on the gameboard
@@ -127,13 +124,6 @@ export enum CardStyle {
     Prompt = 'prompt',
     Plain = 'plain',
     PlainLeader = 'plainLeader'
-}
-
-export enum LeaderBaseCardStyle {
-    Leader = 'leader',
-    Base = 'base',
-    Plain = 'plain',
-    PlainLeader = 'plainLeader', 
 }
 
 interface ICardPlayer {
@@ -213,4 +203,35 @@ export interface DisplayDeck {
     deckJSON: IDeckCard[];
     source: DeckSource;
     ink_colors: string[];
+}
+
+export interface IGameState {
+    phase: string;
+    playerUpdate: string;
+    id: string;
+    manualMode: boolean;
+    owner: string;
+    clientUIProperties: {
+        lastPlayedCard: {
+            set: string;
+            number: number;
+        }
+    };
+    players: {
+        [key: string]: {
+            id: string;
+            name: string;
+            label: string;
+            uuid: string;
+            cardPiles: {
+                play: ICardData[];
+                hand: ICardData[];
+                inkwell: ICardData[];
+                resources: ICardData[];
+                discard: ICardData[];
+                outsideTheGame: ICardData[];
+            };
+        };
+    };
+    gameOngoing: boolean;
 }

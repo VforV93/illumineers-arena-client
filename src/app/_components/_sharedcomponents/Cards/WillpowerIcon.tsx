@@ -1,11 +1,10 @@
 import React from 'react';
 import { Box, BoxProps, Typography } from '@mui/material';
 import { lorcanaNumberFont } from '@/app/fonts';
-
-export type WillpowerVariant = 'amber' | 'emerald' | 'amethyst' | 'ruby' | 'sapphire' | 'steel';
+import { IInkColor } from './CardTypes';
 
 interface WillpowerIconProps extends Omit<BoxProps, 'component'> {
-    variant: WillpowerVariant;
+    variant: IInkColor;
     number: number;
     width?: number | string;
     height?: number | string;
@@ -89,7 +88,7 @@ const WillpowerIcon: React.FC<WillpowerIconProps> = ({
         alignItems: 'center',
         justifyContent: 'center',
         height: '100%',
-        marginTop: '-6%',
+        marginTop: '-14%',
         fontFamily: `${lorcanaNumberFont.style.fontFamily} !important`,
     };
 

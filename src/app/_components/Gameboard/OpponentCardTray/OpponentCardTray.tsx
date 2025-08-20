@@ -1,7 +1,7 @@
 import React from 'react';
 import { CloseOutlined, SettingsOutlined, AccessAlarm } from '@mui/icons-material';
 import { Box, Grid2 as Grid, Popover, PopoverOrigin } from '@mui/material';
-import Resources from '../_subcomponents/PlayerTray/Resources';
+import Inkwell from '../_subcomponents/PlayerTray/Inkwell';
 import PlayerHand from '../_subcomponents/PlayerTray/PlayerHand';
 import DeckDiscard from '../_subcomponents/PlayerTray/DeckDiscard';
 import { IOpponentCardTrayProps } from '@/app/_components/Gameboard/GameboardTypes';
@@ -14,9 +14,10 @@ import { useRouter } from 'next/navigation';
 import { keyframes } from '@mui/system';
 import { debugBorder } from '@/app/_utils/debug';
 import useScreenOrientation from '@/app/_utils/useScreenOrientation';
+import { CardStyle } from '../../_sharedcomponents/Cards/CardTypes';
 
 const OpponentCardTray: React.FC<IOpponentCardTrayProps> = ({ trayPlayer, preferenceToggle }) => {
-    const { gameState, connectedPlayer, getOpponent, isSpectator } = useGame();
+    const { gameState, connectedPlayer, isSpectator } = useGame();
     const { openPopup } = usePopup();
     const { isPortrait } = useScreenOrientation();
     const router = useRouter();
@@ -37,7 +38,8 @@ const OpponentCardTray: React.FC<IOpponentCardTrayProps> = ({ trayPlayer, prefer
     const warning = gameState?.players[connectedPlayer]?.timeRemainingStatus === 'Warning';
     const danger = gameState?.players[connectedPlayer]?.timeRemainingStatus === 'Danger';
 
-    const lastPlayedCardUrl = gameState.clientUIProperties?.lastPlayedCard ? `url(${s3CardImageURL({ setId: gameState.clientUIProperties.lastPlayedCard, type: '', id: '' })})` : 'none';
+    const lastPlayedCardUrl = gameState.clientUIProperties?.lastPlayedCard ? `url(${s3CardImageURL({ setId: gameState.clientUIProperties.lastPlayedCard, type: '', id: '' }, CardStyle.InPlay)})` : 'none';
+    const lastPlayedCardUrlFull = gameState.clientUIProperties?.lastPlayedCard ? `url(${s3CardImageURL({ setId: gameState.clientUIProperties.lastPlayedCard, type: '', id: '' })})` : 'none';
 
     const [anchorElement, setAnchorElement] = React.useState<HTMLElement | null>(null);
     const hoverTimeout = React.useRef<number | undefined>(undefined);
@@ -102,7 +104,7 @@ const OpponentCardTray: React.FC<IOpponentCardTrayProps> = ({ trayPlayer, prefer
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'flex-start',
-            padding: isPortrait ? '0.5rem' : '1.0rem',
+            // padding: isPortrait ? '0.5rem' : '1.0rem',
             gap: '1rem',
             height: '100%',
             boxSizing: 'border-box',
@@ -125,13 +127,14 @@ const OpponentCardTray: React.FC<IOpponentCardTrayProps> = ({ trayPlayer, prefer
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'flex-end',
-            padding: '1rem 2rem 1rem 0',
+            padding: '0 2rem 0 0',
             gap: '2rem',
         },
         lastPlayed: {
             ...debugBorder('yellow'),
-            width: '4.6rem',
-            height: '6.5rem',
+            // width: '100%',
+            height: '100%',
+            aspectRatio: '1',
             borderRadius: '5px',
             backgroundSize: 'cover',
             backgroundImage: lastPlayedCardUrl,
@@ -148,7 +151,7 @@ const OpponentCardTray: React.FC<IOpponentCardTrayProps> = ({ trayPlayer, prefer
             width: '90%',
             position: 'absolute', 
             top: '-100px',
-            boxShadow: activePlayer === false ? '0px 20px 35px var(--initiative-red)' : phase === 'regroup' || phase === 'setup' ? '0px 15px 35px rgba(187, 169, 0, 255)' : 'none',
+            boxShadow: !activePlayer ? '0px 20px 35px var(--initiative-red)' : phase === 'regroup' || phase === 'setup' ? '0px 15px 35px rgba(187, 169, 0, 255)' : 'none',
             transition: 'box-shadow .5s',
             borderRadius: '50%',
             left: '0',
@@ -157,7 +160,7 @@ const OpponentCardTray: React.FC<IOpponentCardTrayProps> = ({ trayPlayer, prefer
         },
         lastCardPlayedPreview: {
             borderRadius: '.38em',
-            backgroundImage: lastPlayedCardUrl,
+            backgroundImage: lastPlayedCardUrlFull,
             backgroundSize: 'cover',
             backgroundRepeat: 'no-repeat',
             aspectRatio: '1 / 1.4',
@@ -194,7 +197,7 @@ const OpponentCardTray: React.FC<IOpponentCardTrayProps> = ({ trayPlayer, prefer
                 }}
             >
                 <DeckDiscard trayPlayer={trayPlayer} />
-                <Resources trayPlayer={trayPlayer}/>
+                <Inkwell trayPlayer={trayPlayer}/> 
             </Grid>
 
             {/* Center column (flexes to fill space) */}
@@ -205,7 +208,7 @@ const OpponentCardTray: React.FC<IOpponentCardTrayProps> = ({ trayPlayer, prefer
                 }}
             >
                 <Box sx={styles.opponentHandWrapper}>
-                    <PlayerHand clickDisabled={true} cards={gameState?.players[getOpponent(connectedPlayer)].cardPiles['hand'] || []} />
+                    <PlayerHand clickDisabled={true} cards={gameState?.players[trayPlayer].cardPiles['hand'] || []} />
                 </Box>
                 <Box sx={ styles.opponentTurnAura} />
             </Grid>

@@ -3,7 +3,8 @@ import { Box, Card, CardContent, Typography } from '@mui/material';
 import NewsItem from '../_subcomponents/NewsItem/NewsItem';
 import { articles } from '@/app/_constants/mockData';
 
-const NewsColumn: React.FC = () => {;
+const NewsColumn: React.FC = () => {
+    ;
 
     const styles = {
         box: {
@@ -14,7 +15,7 @@ const NewsColumn: React.FC = () => {;
         },
         notice: {
             mb: '1.5rem',
-            overflow:'visible',
+            overflow: 'visible',
         },
         boxNews: {
             height: '100%',
@@ -24,13 +25,20 @@ const NewsColumn: React.FC = () => {;
     return (
         <Box sx={styles.box}>
 
-            <Card variant="blue" sx={styles.notice}>
+            {/* <Card variant="blue" sx={styles.notice}>
                 <CardContent>
-                    <Typography variant="bodyBold">Pardon our dust!</Typography>
-                    <Typography variant="body1">We are working on bringing you important platform features. This will often result in a brief maintenance downtime which we are doing in the mornings EST. These will become less frequent as we get closer to being feature complete.</Typography>
-                    <Typography variant="body1">We appreciate your patience as we make Karabast the best it can be!</Typography>
+                    <Typography variant="bodyBold">First Chapter is here!</Typography>
+                    <Typography variant="body1">
+                        We are excited to announce the implementation of the very first set: <i>First Chapter</i>! This marks an important milestone as we begin bringing official cards into the game and expanding the available card pool for all players.
+                    </Typography>
+                    <Typography variant="body1">
+                        More cards and features will be added over time, so stay tuned for future updates as we continue to build and improve the platform.
+                    </Typography>
+                    <Typography variant="body1">
+                        We appreciate your support and patience as we work to make <i>Ilumineers Arena</i> the best it can be!
+                    </Typography>
                 </CardContent>
-            </Card>
+            </Card> */}
 
             <Card variant="black" sx={styles.boxNews}>
                 <Box>

@@ -8,6 +8,7 @@ import { useUser } from '@/app/_contexts/User.context';
 import PreferenceButton from '@/app/_components/_sharedcomponents/Preferences/_subComponents/PreferenceButton';
 import { setUsernameOnServer } from '@/app/_utils/DeckStorageUtils';
 import { validateDiscordUsername } from '@/app/_validators/UsernameValidation/UserValidation';
+import { TITLE_LOWER } from '@/app/_utils/commonStrings';
 
 interface WelcomePopupProps {
     open: boolean;
@@ -190,7 +191,7 @@ const WelcomePopup: React.FC<WelcomePopupProps> = ({ open, onClose }) => {
         >
             <DialogContent>
                 <Typography variant="h4" sx={styles.title} id="welcome-dialog-title">
-                    Welcome to Karabast!
+                    Welcome to {TITLE_LOWER}!
                 </Typography>
                 <Typography variant="body1" sx={styles.message}>
                     Before you start playing, we recommend setting a username that other players will see during games.
