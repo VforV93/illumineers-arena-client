@@ -215,7 +215,7 @@ const GameCard: React.FC<IGameCardProps> = ({
     // };
     // Filter subcards into Shields and other upgrades
     const shieldCards = subcards.filter((subcard) => subcard.name === 'Shield');
-    const otherUpgradeCards = subcards.filter((subcard) => subcard.name !== 'Shield');
+    // const otherUpgradeCards = subcards.filter((subcard) => subcard.name !== 'Shield');
     const borderColor = getBorderColor(card, connectedPlayer, getConnectedPlayerPrompt()?.promptType, cardStyle);
     const cardCounter = card.count || 0;
     const distributionAmount = distributionPromptData?.valueDistribution.find((item: DistributionEntry) => item.uuid === card.uuid)?.amount || 0;
@@ -226,7 +226,7 @@ const GameCard: React.FC<IGameCardProps> = ({
             position: 'relative',
             backgroundColor: 'black',
             borderRadius: '0.5rem',
-            width: cardStyle === CardStyle.InPlay ? '6.5rem' : '100%',
+            width: /* cardStyle === CardStyle.InPlay ? '6.5rem' : */ '100%',
             // height: cardStyle === CardStyle.InPlay ? '6.5rem' : '100%',
             maxHeight: '100%',
             display: 'flex',
@@ -250,7 +250,7 @@ const GameCard: React.FC<IGameCardProps> = ({
             backgroundRepeat: 'no-repeat',
             aspectRatio: cardStyle === CardStyle.InPlay ? '1' : '1/1.4',
             width: '100%',
-            border: borderColor && card.selected && card.zone !== 'hand' ? `4px solid ${borderColor}` : isOpponentEffect && card.selectable ? '2px solid rgba(198, 4, 198, 1)' : borderColor ? `2px solid ${borderColor}` : '2px solid transparent',
+            border: borderColor && card.selected && card.zone !== 'hand' ? `2px solid ${borderColor}` : isOpponentEffect && card.selectable ? '2px solid rgba(198, 4, 198, 1)' : borderColor ? `2px solid ${borderColor}` : '0px solid transparent',
             boxShadow: borderColor && card.selected && card.zone !== 'hand' ? `0 0 7px 3px ${borderColor}` : 'none',
             boxSizing: 'border-box',
         },
@@ -279,6 +279,7 @@ const GameCard: React.FC<IGameCardProps> = ({
             },
         },
         cardOverlay: {
+            borderRadius: '0.5rem',
             position: 'absolute',
             width: '100%',
             height: '100%',
@@ -359,22 +360,23 @@ const GameCard: React.FC<IGameCardProps> = ({
             justifyContent: 'center',
         },
         damageIcon: {
+            containerType: 'size',
             position: 'absolute',
-            width: '50%',
-            height: '34%',
+            width: '20%',
+            height: '60%',
             display: 'flex',
             bottom: '30%',
-            right: '3px',
-            background: 'linear-gradient(90deg, rgba(255, 0, 0, 0) 40.44%, rgba(255, 0, 0, 0.911111) 65%, #FF0000 102.56%)',
+            right: '0',
+            background: 'linear-gradient(180deg, rgba(255, 0, 0, 0) 40.44%, rgba(255, 0, 0, 0.911111) 65%, #FF0000 102.56%)',
             alignItems: 'center',
             justifyContent: 'center',
             // fontSize: 'clamp(0.5rem, 1.8vw, 2rem)',
         },
         damageNumber: {
-            fontSize: '0.9em',
+            fontSize: '22cqh',
             fontWeight: '700',
-            position: 'absolute',
-            right: '5%',
+            position: 'relative',
+            top: '20%',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',

@@ -12,6 +12,17 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
     arena = 'play'
 }) => {
     const { isPortrait } = useScreenOrientation();
+    const boardRef = React.useRef<HTMLDivElement>(null);
+    const [containerWidth, setContainerWidth] = React.useState(0);
+    React.useEffect(() => {
+        const el = boardRef.current;
+        if (!el) return;
+        const update = () => setContainerWidth(el.getBoundingClientRect().width);
+        update();
+        const ro = new ResizeObserver(() => update());
+        ro.observe(el);
+        return () => ro.disconnect();
+    }, []);
     
     // State to track cards that are fading out
     const [fadingCards, setFadingCards] = React.useState<Map<string, ICardData>>(new Map());
@@ -99,6 +110,18 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
 
     const { gameState, connectedPlayer, getOpponent } = useGame();
 
+    // const characterArenaPlayer = gameState?.players[connectedPlayer].cardPiles["character"];
+    // const characterArenaOpponent = gameState?.players[getOpponent(connectedPlayer)].cardPiles["character"];
+
+    // const itemArenaPlayer = gameState?.players[connectedPlayer].cardPiles["item"];
+    // const itemArenaOpponent = gameState?.players[getOpponent(connectedPlayer)].cardPiles["item"];
+
+    // const locationArenaPlayer = gameState?.players[connectedPlayer].cardPiles["location"];
+    // const locationArenaOpponent = gameState?.players[getOpponent(connectedPlayer)].cardPiles["location"];
+
+    // const playerCards = [...characterArenaPlayer, ...itemArenaPlayer, ...locationArenaPlayer];
+    // const opponentCards = [...characterArenaOpponent, ...itemArenaOpponent, ...locationArenaOpponent];
+
     const playerCards = gameState?.players[connectedPlayer].cardPiles[arena];
     const opponentCards = gameState?.players[getOpponent(connectedPlayer)].cardPiles[arena];
 
@@ -115,6 +138,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
     // attach upgrades to the unit cards
     // const playerUnitsWithUpgrades = attachUpgrades(rawPlayerUnits, upgradeMapping);
     // const opponentUnitsWithUpgrades = attachUpgrades(rawOpponentUnits, upgradeMapping);
+    
 
     // attach capturedCards to the unit cards
     const playerCharacters = useMemo(() => attachShiftedCards(playerCards?.filter((card: ICardData) => card.type === 'character'), playerShiftedCards), [playerCards, playerShiftedCards])
@@ -241,8 +265,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
 
     // Detect new shifted cards and trigger entrance animation on the parent card
     React.useEffect(() => {
-        const currentPlayerShiftedIds = new Set(playerShiftedCards?.map((card: ICardData) => card.uuid) || []);
-        const currentOpponentShiftedIds = new Set(opponentShiftedCards?.map((card: ICardData) => card.uuid) || []);
+        // Track current shifted IDs if needed in future comparisons
         
         const prevPlayerShiftedIds = new Set(prevPlayerShiftedCards.map((card: ICardData) => card.uuid));
         const prevOpponentShiftedIds = new Set(prevOpponentShiftedCards.map((card: ICardData) => card.uuid));
@@ -300,15 +323,15 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
     // Portrait mode grid configuration -- far less here as we are dealing with
     // one set of breakpoints (we don't have landscape ones.. yet)
     const portraitGridTemplateColumns = {
-        xs: 'repeat(8, minmax(3.5rem, 5.5rem))',
+        xs: 'repeat(6, minmax(3.5rem, 1fr))',
         // sm: 'repeat(3, minmax(0.5rem, 5rem))',
         // iphoneSE: 'repeat(3, minmax(0.5rem, 5rem))',
         // iphone12: 'repeat(3, minmax(3.5rem, 5rem))',
-        md: 'repeat(8, minmax(3.5rem, 5.5em))',
+        md: 'repeat(8, minmax(3.5rem, 1fr))',
         // iphone14max: 'repeat(3, minmax(1rem, 5rem))',
         // ipadMini: 'repeat(3, minmax(3.5rem, 5.5rem))',
         // ipadAir: 'repeat(3, minmax(3.5rem, 6rem))',
-        lg: 'repeat(8, minmax(3.5rem, 6rem))',
+        lg: 'repeat(8, minmax(3.5rem, 1fr))',
         // ipadPro: 'repeat(3, minmax(3.5rem, 7rem))',
         // xl: 'repeat(5, minmax(3.5rem, 7rem))',
         // xxl: 'repeat(6, minmax(3.5rem, 7rem))',
@@ -317,19 +340,19 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
 
     // Landscape mode grid configuration
     const landscapeGridTemplateColumns = {
-        xs: 'repeat(10, minmax(3.0rem, 5.5rem))',
+        xs: 'repeat(8, minmax(3.5rem, 1fr))',
         // sm: 'repeat(3, minmax(0.5rem, 5rem))',
         // iphoneSE: 'repeat(3, minmax(0.5rem, 5rem))',
         // iphone12: 'repeat(3, minmax(3.5rem, 5rem))',
         // md: 'repeat(3, minmax(3.5rem, 5.5em))',
         // iphone14max: 'repeat(3, minmax(1rem, 5rem))',
-        ipadMini: 'repeat(10, minmax(3.5rem, 5.5rem))',
-        // ipadAir: 'repeat(3, minmax(3.5rem, 6rem))',
-        lg: 'repeat(4, minmax(3.5rem, 6rem))',
-        ipadPro: 'repeat(10, minmax(3.5rem, 7rem))',
-        xl: 'repeat(5, minmax(3.5rem, 7rem))',
-        xxl: 'repeat(6, minmax(3.5rem, 7rem))',
-        xxxl: 'repeat(10, minmax(3.5rem, 7rem))'
+        // ipadMini: 'repeat(7, minmax(3.5rem, 1fr))',
+        // ipadAir: 'repeat(8, minmax(3.5rem, 1fr))',
+        lg: 'repeat(10, minmax(3.5rem, 1fr))',
+        // ipadPro: 'repeat(7, minmax(3.5rem, 1fr))',
+        xl: 'repeat(10, minmax(3.5rem, 1fr))',
+        xxl: 'repeat(12, minmax(3.5rem, 1fr))',
+        xxxl: 'repeat(12, minmax(3.5rem, 1fr))'
     };
 
     // Use appropriate grid template based on orientation
@@ -357,40 +380,44 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
             padding: '0.1rem',
             marginBottom: '1.1rem',
         },
-        opponentCharactersColumnStyle: {
-            flex: 1,
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignContent: 'flex-end',
-            gap: '1rem',
-            justifyContent: 'flex-start',
-        },
-        opponentItemsColumnStyle: {
-            flex: 1,
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignContent: 'flex-end',
-            gap: '1rem',
-            justifyContent: 'flex-end',
-        },
-        // opponentCharactersGridStyle: {
-        //     ...debugBorder('red'),
-        //     display: 'grid',
-        //     gap: 'clamp(2px, .5vw, 10px)',
-        //     direction: 'ltr',
-        //     gridTemplateColumns: responsiveGridTemplateColumns,
-        //     alignContent: 'start',
-        //     justifyContent: 'start',
+        // opponentCharactersColumnStyle: {
+        //     flex: 1,
+        //     display: 'flex',
+        //     flexWrap: 'wrap',
+        //     alignContent: 'flex-end',
+        //     gap: '1rem',
+        //     justifyContent: 'flex-start',
         // },
-        // opponentItemsGridStyle: {
-        //     ...debugBorder('red'),
-        //     display: 'grid',
-        //     gap: 'clamp(2px, .5vw, 10px)',
-        //     direction: 'rtl',
-        //     gridTemplateColumns: responsiveGridTemplateColumns,
-        //     alignContent: 'start',
-        //     justifyContent: 'start',
+        // opponentItemsColumnStyle: {
+        //     flex: 1,
+        //     display: 'flex',
+        //     flexWrap: 'wrap',
+        //     alignContent: 'flex-end',
+        //     gap: '1rem',
+        //     justifyContent: 'flex-end',
         // },
+        opponentCharactersGridStyle: {
+            ...debugBorder('red'),
+            display: 'grid',
+            gap: '1rem',
+            direction: 'ltr',
+            gridTemplateColumns: responsiveGridTemplateColumns,
+            gridTemplateRows: 'repeat(2, minmax(3.5rem, 1fr))',
+            gridAutoFlow: 'row dense',
+            width: '100%',
+            alignContent: 'start',
+            justifyContent: 'start',
+        },
+        opponentItemsGridStyle: {
+            ...debugBorder('red'),
+            display: 'grid',
+            gap: '1rem',
+            direction: 'rtl',
+            gridTemplateColumns: responsiveGridTemplateColumns,
+            gridTemplateRows: 'repeat(auto-fill, minmax(3.5rem, 1fr))',
+            alignContent: 'start',
+            justifyContent: 'start',
+        },
         playerGridStyle: {
             ...debugBorder('blue'),
             display: 'flex',
@@ -398,40 +425,44 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
             marginTop: '1.1rem',
             padding: '0.1rem',
         },
-        playerCharactersColumnStyle: {
-            flex: 1,
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignContent: 'flex-start',
-            gap: '1rem',
-            justifyContent: 'flex-start',
-        },
-        playerItemsColumnStyle: {
-            flex: 1,
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignContent: 'flex-start',
-            gap: '1rem',
-            justifyContent: 'flex-end',
-        },
-        // playerCharactersGridStyle: {
-        //     ...debugBorder('blue'),
-        //     display: 'grid',
-        //     gap: 'clamp(5px, .5vw, 10px)',
-        //     direction: 'ltr',
-        //     gridTemplateColumns: responsiveGridTemplateColumns,
-        //     alignContent: 'end',
-        //     justifyContent: 'start',
+        // playerCharactersColumnStyle: {
+        //     flex: 1,
+        //     display: 'flex',
+        //     flexWrap: 'wrap',
+        //     alignContent: 'flex-start',
+        //     gap: '1rem',
+        //     justifyContent: 'flex-start',
         // },
-        // playerItemsGridStyle: {
-        //     ...debugBorder('blue'),
-        //     display: 'grid',
-        //     gap: 'clamp(5px, .5vw, 10px)',
-        //     direction: 'rtl',
-        //     gridTemplateColumns: responsiveGridTemplateColumns,
-        //     alignContent: 'end',
-        //     justifyContent: 'start',
+        // playerItemsColumnStyle: {
+        //     flex: 1,
+        //     display: 'flex',
+        //     flexWrap: 'wrap',
+        //     alignContent: 'flex-start',
+        //     gap: '1rem',
+        //     justifyContent: 'flex-end',
         // },
+        playerCharactersGridStyle: {
+            ...debugBorder('blue'),
+            display: 'grid',
+            gap: '1rem',
+            direction: 'ltr',
+            gridTemplateColumns: responsiveGridTemplateColumns,
+            gridTemplateRows: 'repeat(2, minmax(3.5rem, 1fr))',
+            gridAutoFlow: 'row dense',
+            width: '100%',
+            alignContent: 'end',
+            justifyContent: 'start',
+        },
+        playerItemsGridStyle: {
+            ...debugBorder('blue'),
+            display: 'grid',
+            gap: '1rem',
+            direction: 'rtl',
+            gridTemplateColumns: responsiveGridTemplateColumns,
+            gridTemplateRows: 'repeat(auto-fill, minmax(3.5rem, 1fr))',
+            alignContent: 'end',
+            justifyContent: 'start',
+        },
         // Animation styles for shifted card entrance
         shiftedCardAnimation: {
             animation: 'dropCard 1s ease forwards',
@@ -461,7 +492,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
     };
 
     return (
-        <Box sx={styles.mainBoxStyle}>
+        <Box sx={styles.mainBoxStyle} ref={boardRef}>
             {/* Temporary test button for shifted card animation */}
             <Box sx={{ position: 'absolute', top: '10px', right: '10px', zIndex: 1000 }}>
                 <button 
@@ -496,7 +527,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
             
             <Grid direction="column" sx={styles.containerStyle}>
                 <Box sx={styles.opponentGridStyle}>
-                    {displayOpponentCharacters.length > 0 && <Box sx={styles.opponentCharactersColumnStyle}>
+                    {displayOpponentCharacters.length > 0 && <Box sx={styles.opponentCharactersGridStyle}>
                         {displayOpponentCharacters.map((card: ICardData) => (
                             <Box key={card.uuid} sx={{ perspective: '1000px' }}>
                                 <Box sx={newShiftedParentIds.has(card.uuid) ? styles.shiftedCardAnimation : {}}>
@@ -512,7 +543,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
                         ))}
                     </Box>
                     }
-                    {displayOpponentItems.length > 0 && <Box sx={styles.opponentItemsColumnStyle}>
+                    {displayOpponentItems.length > 0 && <Box sx={styles.opponentItemsGridStyle}>
                         {displayOpponentItems.map((card: ICardData) => (
                             <Box key={card.uuid} sx={{ perspective: '1000px' }}>
                                 <Box sx={newShiftedParentIds.has(card.uuid) ? styles.shiftedCardAnimation : {}}>
@@ -530,7 +561,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
                     }
                 </Box>
                 <Box sx={styles.playerGridStyle}>
-                    {displayPlayerCharacters.length > 0 && <Box sx={styles.playerCharactersColumnStyle}>
+                    {displayPlayerCharacters.length > 0 && <Box sx={styles.playerCharactersGridStyle}>
                         {displayPlayerCharacters.map((card: ICardData) => (
                             <Box key={card.uuid} sx={{ perspective: '1000px' }}>
                                 <Box sx={newShiftedParentIds.has(card.uuid) ? styles.shiftedCardAnimation : {}}>
@@ -546,7 +577,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
                         ))}
                     </Box>
                     }
-                    {displayPlayerItems.length > 0 && <Box sx={styles.playerItemsColumnStyle}>
+                    {displayPlayerItems.length > 0 && <Box sx={styles.playerItemsGridStyle}>
                         {displayPlayerItems.map((card: ICardData) => (
                             <Box key={card.uuid} sx={{ perspective: '1000px' }}>
                                 <Box sx={newShiftedParentIds.has(card.uuid) ? styles.shiftedCardAnimation : {}}>
