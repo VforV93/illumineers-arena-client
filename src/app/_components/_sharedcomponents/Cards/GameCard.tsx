@@ -598,6 +598,8 @@ const GameCard: React.FC<IGameCardProps> = ({
             width: '20%',
             height: '20%',
             backgroundImage: 'url(/lorcana/zoom-info.svg)',
+            backgroundColor: 'rgba(0, 0, 0, 1)',
+            borderRadius: '50%',
             backgroundSize: 'contain',
             backgroundRepeat: 'no-repeat',
             cursor: 'pointer',
