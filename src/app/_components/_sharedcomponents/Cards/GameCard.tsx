@@ -150,16 +150,6 @@ const GameCard: React.FC<IGameCardProps> = ({
 
     const notImplemented = (card: ICardData) => card?.hasOwnProperty('unimplemented') && card.unimplemented;
 
-    const getBackgroundColor = (card: ICardData) => {
-        if (
-            notImplemented(card) ||
-            (card?.exerted || card?.freshInk) && card.zone !== 'inkwell'
-        ) {
-            return 'rgba(0, 0, 0, 0.5)';
-        }
-
-        return 'transparent';
-    }
 
     const defaultClickFunction = () => {
         if (card.selectable) {
@@ -243,11 +233,21 @@ const GameCard: React.FC<IGameCardProps> = ({
             },
         },
         card: {
+            '&::before': {
+                content: '""',
+                position: 'absolute',
+                top: 0,
+                left: 0,
+                right: 0,
+                bottom: 0,
+                filter: card.freshInk ? 'saturate(1.5)' : card.exerted && card.zone !== 'inkwell' ? 'grayscale(70%)' : 'none',
+                backgroundImage: card.selected && (/* phase === 'setup' ||*/ phase === 'regroup') ? `linear-gradient(rgba(255, 254, 80, 0.2), rgba(255, 254, 80, 0.6)), url(${s3CardImageURL(card, cardStyle)})` : `url(${s3CardImageURL(card, cardStyle)})`,
+                backgroundSize: 'cover',
+                backgroundRepeat: 'no-repeat',
+                borderRadius: '0.5rem',
+            },
             borderRadius: '0.5rem',
             position: 'relative',
-            backgroundImage: card.selected && (/* phase === 'setup' ||*/ phase === 'regroup') ? `linear-gradient(rgba(255, 254, 80, 0.2), rgba(255, 254, 80, 0.6)), url(${s3CardImageURL(card, cardStyle)})` : `url(${s3CardImageURL(card, cardStyle)})`,
-            backgroundSize: 'cover',
-            backgroundRepeat: 'no-repeat',
             aspectRatio: cardStyle === CardStyle.InPlay ? '1' : '1/1.4',
             width: '100%',
             border: borderColor && card.selected && card.zone !== 'hand' ? `2px solid ${borderColor}` : isOpponentEffect && card.selectable ? '2px solid rgba(198, 4, 198, 1)' : borderColor ? `2px solid ${borderColor}` : '0px solid transparent',
@@ -283,7 +283,6 @@ const GameCard: React.FC<IGameCardProps> = ({
             position: 'absolute',
             width: '100%',
             height: '100%',
-            backgroundColor: getBackgroundColor(card),
             filter: 'none',
             clickEvents: 'none',
             display: 'flex',
@@ -484,6 +483,9 @@ const GameCard: React.FC<IGameCardProps> = ({
             fontFamily: `${lorcanaNumberFont.style.fontFamily} !important`,
         },
         unimplementedAlert: {
+            position: 'absolute',
+            top: '25%',
+            left: '25%',
             display: notImplemented(card) ? 'flex' : 'none',
             backgroundImage: 'url(/not-implemented.svg)',
             backgroundSize: 'contain',
@@ -661,15 +663,13 @@ const GameCard: React.FC<IGameCardProps> = ({
                 data-card-type={card.printedType}
                 data-card-id={card.setId ? card.setId.set + '_' + card.setId.number : card.id}
             >
-                <Box sx={styles.cardOverlay}>
-                    <Box sx={styles.unimplementedAlert}></Box>
-                    <Box sx={styles.resourceIcon} />
-                    {!!distributionAmount && (
-                        <Typography variant="body1" sx={styles.damageCounter}>
-                            {distributionAmount}
-                        </Typography>
-                    )}
-                </Box>
+                <Box sx={styles.unimplementedAlert}></Box>
+                <Box sx={styles.resourceIcon} />
+                {!!distributionAmount && (
+                    <Typography variant="body1" sx={styles.damageCounter}>
+                        {distributionAmount}
+                    </Typography>
+                )}
                 {cardStyle === CardStyle.Lobby && (
                     <Box sx={styles.counterIcon}>
                         <Typography sx={styles.numberFont}>{cardCounter}</Typography>
@@ -782,7 +782,7 @@ const GameCard: React.FC<IGameCardProps> = ({
 
             {card.shiftedCards && card.shiftedCards.length > 0 && (
                 <>
-                    
+
                     {card.shiftedCards.map((capturedCard: ICardData) => {
                         return (
                             <Box
