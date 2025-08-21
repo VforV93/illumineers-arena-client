@@ -134,14 +134,16 @@ const DeckDiscard: React.FC<IDeckDiscardProps> = ({ trayPlayer, isOpponent = fal
             // height: isPortrait ? '50%' : '100%',
             justifyContent: 'center',
             alignItems: 'center',
+            gap: '0.2rem',
         },
         discard: {
             discardCardStyle: {
                 filter: 'grayscale(80%)',
-                backgroundColor: 'rgba(0, 0, 0, 0.4)',
+                // backgroundColor: 'rgba(0, 0, 0, 0.4)',
                 width: '100%',
+                height: 'auto',
                 aspectRatio: '1',
-                borderRadius: '5px',
+                borderRadius: '0.5rem',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -152,7 +154,7 @@ const DeckDiscard: React.FC<IDeckDiscardProps> = ({ trayPlayer, isOpponent = fal
                     transition: 'all ease-in-out 0.15s',
                 },
                 backgroundPosition: 'center',
-                backgroundSize: 'cover',
+                backgroundSize: 'contain',
                 backgroundImage: topDiscardCardUrl,
                 backgroundRepeat: 'no-repeat',
                 border: selectableDiscardCard ? '2px solid var(--selection-green)' : 'none',
@@ -175,7 +177,7 @@ const DeckDiscard: React.FC<IDeckDiscardProps> = ({ trayPlayer, isOpponent = fal
         },
         deck: {
             deckCardStyle: {
-                backgroundColor: 'black',
+                // backgroundColor: 'black',
                 backgroundPosition: 'center',
                 backgroundSize: 'contain',
                 backgroundImage: 'url(\'/lorcana/card-back_crop.webp\')',
@@ -186,19 +188,8 @@ const DeckDiscard: React.FC<IDeckDiscardProps> = ({ trayPlayer, isOpponent = fal
                 height: 'auto',
                 width: '100%',
                 minHeight: '0',
-                // ...(isDeckWiderThanTall
-                //     ? {
-                //         height: '100%',
-                //         width: 'auto',
-                //         maxWidth: '50%',
-                //     }
-                //     : {
-                //         maxHeight: '100%',
-                //         height: 'auto',
-                //         width: '50%',
-                //     }),
                 aspectRatio: '1',
-                borderRadius: '5px',
+                borderRadius: '0.5rem',
             },
 
             deckContentStyle: {

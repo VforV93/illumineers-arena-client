@@ -147,9 +147,6 @@ const Board: React.FC<IBoardProps> = ({
         // Boxes containing border styles are doubled to increase the intensity of the 'soft light' blend mode.
         <Box sx={styles.boardWrapper}>
             <Box sx={styles.columnStyle}>
-                <Box sx={styles.loreLayer}>
-                    <LoreCounter />
-                </Box>
                 <Box sx={styles.playLayer}>
                     <Box sx={styles.borderLayer}>
                         <Box sx={styles.leftColumnBorderLeft} />

@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 'use client';
 import React, { useState, useRef, useEffect, useContext } from 'react';
-import { Box, Grid2 as Grid, Typography } from '@mui/material';
+import { Box, Typography } from '@mui/material';
 import { s3ImageURL, s3LorcanaBackgroundURL } from '../_utils/s3Utils';
 import ChatDrawer from '../_components/Gameboard/_subcomponents/Overlays/ChatDrawer/ChatDrawer';
 import OpponentCardTray from '../_components/Gameboard/OpponentCardTray/OpponentCardTray';
@@ -12,6 +12,8 @@ import PopupShell from '../_components/_sharedcomponents/Popup/Popup';
 import PreferencesComponent from '@/app/_components/_sharedcomponents/Preferences/PreferencesComponent';
 import { useRouter } from 'next/navigation';
 import { MatchType } from '@/app/_constants/constants';
+import LoreCounter from '../_components/Gameboard/_subcomponents/LoreCounter/LoreCounter';
+import { debugBorder } from '../_utils/debug';
 
 
 const GameBoard = () => {
@@ -23,7 +25,7 @@ const GameBoard = () => {
     const [isPreferenceOpen, setPreferenceOpen] = useState(false);
 
     useEffect(() => {
-        if(lobbyState && !lobbyState.gameOngoing && lobbyState.gameType !== MatchType.Quick) {
+        if (lobbyState && !lobbyState.gameOngoing && lobbyState.gameType !== MatchType.Quick) {
             router.push('/lobby');
         }
     }, [lobbyState, router]);
@@ -31,7 +33,7 @@ const GameBoard = () => {
     useEffect(() => {
         if (gameState?.winner) {
             setPreferenceOpen(true);
-        }else{
+        } else {
             setPreferenceOpen(false);
         }
     }, [gameState?.winner]);
@@ -52,7 +54,7 @@ const GameBoard = () => {
     // ['endGame','keyboardShortcuts','cardSleeves','gameOptions']
     const preferenceTabs = winners
         ? ['endGame']
-        :['currentGame']
+        : ['currentGame']
 
     if (!gameState || !connectedPlayer || (!(connectedPlayer in gameState?.players) && !(connectedPlayer in gameState?.spectators))) {
         return null;
@@ -62,16 +64,32 @@ const GameBoard = () => {
     const menuTitle = gameState?.players[connectedPlayer].promptState.menuTitle;
     // ----------------------Styles-----------------------------//
     const styles = {
+        container: {
+            display: 'flex',
+            flexDirection: 'row',
+            height: '100%',
+            width: '100%',
+            backgroundImage: `url(${s3LorcanaBackgroundURL()})`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+        },
+        loreLayer: {
+            display: 'flex',
+            flexDirection: 'row',
+            position: 'relative',
+            flex: 'none',
+            height: '100vh',
+            width: '7vw',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+        },
         mainBoxStyle: {
             pr: sidebarOpen ? 'min(20%, 280px)' : '0',
-            width: '100%',
+            width: '93vw',
             transition: 'padding-right 0.3s ease-in-out',
             height: '100vh',
             minHeight: '100vh',
             position: 'relative',
-            backgroundImage: `url(${s3LorcanaBackgroundURL()})`,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
             display: 'flex',
             flexDirection: 'column',
             overflow: 'hidden',
@@ -110,22 +128,25 @@ const GameBoard = () => {
             background: 'rgba(0, 0, 0, 1)',
             filter: 'blur(10px)',
             WebkitFilter: 'blur(10px)'
-        }
+        },
     };
 
     return (
-        <Grid container sx={{ height: '100vh', overflow: 'hidden' }}>
-            <Box component='main' sx={styles.mainBoxStyle}>
+        <Box sx={styles.container}>
+            <Box sx={styles.loreLayer}>
+                <LoreCounter />
+            </Box>
+            <Box sx={styles.mainBoxStyle}>
                 <Box sx={{ height: 'min(7vh, 70px)', minHeight: '50px' }}>
                     <OpponentCardTray
                         trayPlayer={getOpponent(connectedPlayer)}
                         preferenceToggle={handlePreferenceToggle}
                     />
                 </Box>
-                <Box sx={{ height: 'calc(100vh - min(7vh, 70px) - min(12vh, 120px))', minHeight: '0', flex: '1' }}>
+                <Box sx={{ height: 'calc(100vh - min(7vh, 70px) - min(12vh, 120px))', minHeight: '0' }}>
                     <Board sidebarOpen={sidebarOpen} />
                 </Box>
-                <Box sx={{ height: 'min(12vh, 120px)', minHeight: '80px' }}>
+                <Box sx={{ height: 'min(12vh, 120px)', minHeight: '80px', position: 'relative', bottom: '0' }}>
                     <PlayerCardTray
                         trayPlayer={connectedPlayer}
                         toggleSidebar={toggleSidebar}
@@ -141,11 +162,11 @@ const GameBoard = () => {
             <Box sx={styles.centralPromptContainer}>
                 <Box sx={styles.promptStyle}>
                     {menuTitle}
-                    <Box sx={styles.promptShadow}/>
+                    <Box sx={styles.promptShadow} />
                 </Box>
             </Box>
 
-            <PopupShell sidebarOpen={sidebarOpen}/>
+            <PopupShell sidebarOpen={sidebarOpen} />
             <PreferencesComponent
                 sidebarOpen={sidebarOpen}
                 isPreferenceOpen={isPreferenceOpen}
@@ -154,7 +175,7 @@ const GameBoard = () => {
                 title={winners ? 'Game ended' : 'PREFERENCES'}
                 subtitle={winners ? winners.length > 1 ? 'Game ended in a draw' : `Winner is ${winners[0]}` : undefined}
             />
-        </Grid>
+        </Box>
     );
 };
 
