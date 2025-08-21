@@ -363,7 +363,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
             position: 'relative',
             height: '100%',
             width: '100%',
-            padding: '1rem 0.6rem',
+            padding: '1rem 1rem',
             overflow: 'hidden',
         },
         containerStyle: {

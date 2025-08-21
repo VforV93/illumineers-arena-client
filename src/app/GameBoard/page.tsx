@@ -67,12 +67,14 @@ const GameBoard = () => {
             width: '100%',
             transition: 'padding-right 0.3s ease-in-out',
             height: '100vh',
+            minHeight: '100vh',
             position: 'relative',
             backgroundImage: `url(${s3LorcanaBackgroundURL()})`,
             backgroundSize: 'cover',
             backgroundPosition: 'center',
             display: 'flex',
             flexDirection: 'column',
+            overflow: 'hidden',
         },
         centralPromptContainer: {
             position: 'absolute',
@@ -114,16 +116,16 @@ const GameBoard = () => {
     return (
         <Grid container sx={{ height: '100vh', overflow: 'hidden' }}>
             <Box component='main' sx={styles.mainBoxStyle}>
-                <Box sx={{ height: '7vh' }}>
+                <Box sx={{ height: 'min(7vh, 70px)', minHeight: '50px' }}>
                     <OpponentCardTray
                         trayPlayer={getOpponent(connectedPlayer)}
                         preferenceToggle={handlePreferenceToggle}
                     />
                 </Box>
-                <Box sx={{ height: '81vh' }}>
+                <Box sx={{ height: 'calc(100vh - min(7vh, 70px) - min(12vh, 120px))', minHeight: '0', flex: '1' }}>
                     <Board sidebarOpen={sidebarOpen} />
                 </Box>
-                <Box sx={{ height: '12vh' }}>
+                <Box sx={{ height: 'min(12vh, 120px)', minHeight: '80px' }}>
                     <PlayerCardTray
                         trayPlayer={connectedPlayer}
                         toggleSidebar={toggleSidebar}

@@ -28,6 +28,7 @@ const PlayerCardTray: React.FC<IPlayerCardTrayProps> = ({ trayPlayer, toggleSide
             padding: isPortrait ? '0.5rem' : '0.1rem',
             gap: '1rem',
             height: '100%',
+            minHeight: '0',
             boxSizing: 'border-box',
         },
         centerColumnStyle: {
@@ -35,6 +36,7 @@ const PlayerCardTray: React.FC<IPlayerCardTrayProps> = ({ trayPlayer, toggleSide
             display: 'flex',
             alignItems: 'flex-end',
             height: '100%',
+            minHeight: '0',
         },
         rightColumnStyle: {
             ...debugBorder('red'),
@@ -42,12 +44,13 @@ const PlayerCardTray: React.FC<IPlayerCardTrayProps> = ({ trayPlayer, toggleSide
             alignItems: 'flex-end',
             justifyContent: 'flex-end',
             height: '100%',
+            minHeight: '0',
         },
         playerHandWrapper: {
             position: 'relative',
             top: '0%',
             width: '100%',
-            height: '120%',
+            height: 'min(120%, 100%)',
             display: 'flex',
             alignItems: 'flex-end',
             zIndex: '1',

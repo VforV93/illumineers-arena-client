@@ -126,9 +126,10 @@ const DeckDiscard: React.FC<IDeckDiscardProps> = ({ trayPlayer, isOpponent = fal
             ...debugBorder('yellow'),
             display: 'flex',
             flexDirection: isOpponent ? 'column' : 'column-reverse',
-            gap: isPortrait ? '0.5rem' : isDiscardWiderThanTall ? '1rem' : '0.2rem',
-            flex: 1,
+            // gap: isPortrait ? '0.5rem' : isDiscardWiderThanTall ? '1rem' : '0.2rem',
             width: '100%',
+            flex: '1',
+            minHeight: '0',
             // width: isPortrait ? '100%' : '60%',
             // height: isPortrait ? '50%' : '100%',
             justifyContent: 'center',
@@ -138,24 +139,13 @@ const DeckDiscard: React.FC<IDeckDiscardProps> = ({ trayPlayer, isOpponent = fal
             discardCardStyle: {
                 filter: 'grayscale(80%)',
                 backgroundColor: 'rgba(0, 0, 0, 0.4)',
-                height: 'auto',
                 width: '100%',
-                // ...(isDiscardWiderThanTall
-                //     ? {
-                //         height: '100%',
-                //         width: 'auto',
-                //         maxWidth: '50%',
-                //     }
-                //     : {
-                //         maxHeight: '100%',
-                //         height: 'auto',
-                //         width: '50%',
-                //     }),
                 aspectRatio: '1',
                 borderRadius: '5px',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
+                minHeight: '0',
                 '&:hover': {
                     cursor: 'pointer',
                     scale: '1.1',
@@ -195,6 +185,7 @@ const DeckDiscard: React.FC<IDeckDiscardProps> = ({ trayPlayer, isOpponent = fal
                 justifyContent: 'center',
                 height: 'auto',
                 width: '100%',
+                minHeight: '0',
                 // ...(isDeckWiderThanTall
                 //     ? {
                 //         height: '100%',

@@ -35,9 +35,16 @@ const Board: React.FC<IBoardProps> = ({
             display: 'flex',
             flexDirection: 'row',
         },
+        loreLayer: {
+            display: 'flex',
+            flexDirection: 'column',
+            height: '100%',
+            width: '7vw',
+            margin: '0 0.2em',
+            gap: '2rem',
+        },
         borderLayer: {
             display: 'flex',
-            paddingLeft: '6rem',
             width: '100%',
             height: '100%',
             position: 'absolute',
@@ -46,7 +53,7 @@ const Board: React.FC<IBoardProps> = ({
         playLayer: {
             display: 'flex',
             position: 'relative',
-            margin: '0 0.5em',
+            margin: '0 0.2em',
             height: '100%',
             flex: 1,
         },
@@ -140,21 +147,23 @@ const Board: React.FC<IBoardProps> = ({
         // Boxes containing border styles are doubled to increase the intensity of the 'soft light' blend mode.
         <Box sx={styles.boardWrapper}>
             <Box sx={styles.columnStyle}>
-                <LoreCounter />
-                <Box sx={styles.borderLayer}>
-                    <Box sx={styles.leftColumnBorderLeft} />
-                    <Box sx={styles.leftColumnBorderRight} />
-                    <Box sx={styles.leftColumnBorderCenter} />
-                    <Box sx={styles.rightColumnBorderLeft} />
-                    <Box sx={styles.rightColumnBorderRight} />
+                <Box sx={styles.loreLayer}>
+                    <LoreCounter />
                 </Box>
-                <Box sx={styles.opponentName}>{opponentName}</Box>
-                <Box sx={styles.playerName}>{playerName}</Box>
                 <Box sx={styles.playLayer}>
+                    <Box sx={styles.borderLayer}>
+                        <Box sx={styles.leftColumnBorderLeft} />
+                        <Box sx={styles.leftColumnBorderRight} />
+                        <Box sx={styles.leftColumnBorderCenter} />
+                        <Box sx={styles.rightColumnBorderLeft} />
+                        <Box sx={styles.rightColumnBorderRight} />
+                    </Box>
                     <PlayBoard
                         sidebarOpen={sidebarOpen}
                     />
                 </Box>
+                <Box sx={styles.opponentName}>{opponentName}</Box>
+                <Box sx={styles.playerName}>{playerName}</Box>
             </Box>
         </Box>
     );

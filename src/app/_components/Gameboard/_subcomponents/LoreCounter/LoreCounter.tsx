@@ -21,16 +21,13 @@ const LoreCounter: React.FC = ({
             display: 'flex',
             flexDirection: 'column',
             height: '100%',
-            width: '5rem',
-            marginLeft: '0.5rem',
-            marginRight: '0.5rem',
-            gap: '2rem',
         },
         loreLayer: {
             ...debugBorder('red'),
             display: 'flex',
             flexDirection: 'row',
             position: 'relative',
+            flex: 'none',
             height: '50%',
             width: '100%',
             alignItems: 'center',
@@ -38,6 +35,7 @@ const LoreCounter: React.FC = ({
         },
         opponentRow: {
             height: '50%',
+            marginBottom: '1.1rem',
             width: '100%',
             position: 'relative',
             display: 'flex',
@@ -49,6 +47,7 @@ const LoreCounter: React.FC = ({
         },
         playerRow: {
             height: '50%',
+            marginTop: '1.1rem',
             width: '100%',
             position: 'relative',
             display: 'flex',
@@ -96,19 +95,6 @@ const LoreCounter: React.FC = ({
             alignItems: 'center',
             justifyContent: 'center',
             background: 'url(\'lorcana/game/Lore.svg\') no-repeat center center',
-        },
-        buttonContainer: {
-            position: 'absolute',
-            top: '50%',
-            left: '6rem',
-            transform: 'translateY(-50%)',
-            zIndex: 10,
-        },
-        button: {
-            minWidth: '2rem',
-            height: '2rem',
-            fontSize: '0.8rem',
-            padding: '0.25rem',
         },
     }
 
