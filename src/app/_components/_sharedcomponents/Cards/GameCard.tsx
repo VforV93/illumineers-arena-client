@@ -745,9 +745,9 @@ const GameCard: React.FC<IGameCardProps> = ({
                         }
 
                         {/* TODO: Add location move cost icon */}
-                        {card.zone === 'location' &&
+                        {card.moveCost !== undefined &&
                             <Box sx={styles.locationMoveCostIcon}>
-                                <LocationMoveCostIcon variant={card.inkColors[0]} number={2} />
+                                <LocationMoveCostIcon variant={card.inkColors[0]} number={card.moveCost} />
                             </Box>
                         }
                         {Number(card.damage) > 0 && (
