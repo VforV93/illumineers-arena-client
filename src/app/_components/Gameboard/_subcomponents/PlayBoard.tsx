@@ -89,7 +89,6 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
     ): ICardData[] => {
         // Group captured cards by their parentCardId
         const shiftedMapping: Record<string, ICardData[]> = {};
-        console.log('shiftedCardss', shiftedCards);
 
         shiftedCards.forEach((card) => {
             if (card.parentCardId) {
