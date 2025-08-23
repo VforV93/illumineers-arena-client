@@ -81,7 +81,7 @@ const LocationMoveCostIcon: React.FC<LocationMoveCostIconProps> = ({
         `;
 
     const numberFontStyle = {
-        fontSize: '1em',
+        fontSize: '30cqh',
         fontWeight: '700',
         textShadow: '0px 0px 3px black',
         display: 'flex',          
@@ -99,6 +99,7 @@ const LocationMoveCostIcon: React.FC<LocationMoveCostIconProps> = ({
                 position: 'relative',
                 width,
                 height,
+                containerType: 'size', // enables cqh/cqw units inside
                 backgroundImage: `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgContent)}")`,
                 backgroundSize: 'contain',
                 backgroundRepeat: 'no-repeat',

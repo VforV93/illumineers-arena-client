@@ -467,7 +467,7 @@ const GameCard: React.FC<IGameCardProps> = ({
             display: 'flex',
             flexDirection: 'row',
             alignItems: 'center',
-            justifyContent: 'flex-end',
+            justifyContent: card.zone === 'location' ? 'flex-start' : 'flex-end',
             position: 'absolute',
             top: '-40%',
             width: '100%',
@@ -563,17 +563,17 @@ const GameCard: React.FC<IGameCardProps> = ({
             transform: !activePlayer ? 'translate(-50%, 0) rotate(180deg)' : 'translate(-50%, 0)',
             zIndex: '1',
         },
-        resourceIcon: {
-            position: 'absolute',
-            backgroundImage: card.selected && card.zone === 'hand' && (/* phase === 'setup' ||*/ phase === 'regroup') ? 'url(/lorcana/game/resource-icon.png)' : '',
-            backgroundSize: 'contain',
-            backgroundRepeat: 'no-repeat',
-            top: '20%',
-            left: '50%',
-            transform: 'translate(-50%, 0)',
-            width: '40%',
-            height: '40%',
-        },
+        // resourceIcon: {
+        //     position: 'absolute',
+        //     backgroundImage: card.selected && card.zone === 'hand' && (/* phase === 'setup' ||*/ phase === 'regroup') ? 'url(/lorcana/game/resource-icon.png)' : '',
+        //     backgroundSize: 'contain',
+        //     backgroundRepeat: 'no-repeat',
+        //     top: '20%',
+        //     left: '50%',
+        //     transform: 'translate(-50%, 0)',
+        //     width: '40%',
+        //     height: '40%',
+        // },
         // ctrlText: {
         //     bottom: '0px',
         //     display: 'flex',
@@ -667,7 +667,6 @@ const GameCard: React.FC<IGameCardProps> = ({
                 data-card-id={card.setId ? card.setId.set + '_' + card.setId.number : card.id}
             >
                 <Box sx={styles.unimplementedAlert}></Box>
-                <Box sx={styles.resourceIcon} />
                 {!!distributionAmount && (
                     <Typography variant="body1" sx={styles.damageCounter}>
                         {distributionAmount}
@@ -687,14 +686,14 @@ const GameCard: React.FC<IGameCardProps> = ({
                     <Box sx={styles.isHidden} />
                 )}
 
-                {card.questValue && card.zone === 'play' && card.questValue < 4 && !card.freshInk && (
+                {card.questValue && ['character', 'location'].includes(card.zone ?? '') && card.questValue < 4 && !card.freshInk && (
                     Array.from({ length: card.questValue }).map((_, index) => (
-                        <Box sx={styles.loreBox} key={index} style={{ right: `${index * 10}%` }}>
+                        <Box sx={styles.loreBox} key={index} style={card.zone === 'location' ? { left: `${index * 5}%` } : { right: `${index * 10}%` }}>
                             <Box sx={styles.loreIcon} />
                         </Box>
                     ))
                 )}
-                {card.questValue && card.zone === 'play' && card.questValue >= 4 && !card.freshInk && (
+                {card.questValue && ['character', 'location'].includes(card.zone ?? '') && card.questValue >= 4 && !card.freshInk && (
                     <Box sx={styles.loreBox}>
                         <Box sx={styles.loreIcon} />
                         <Typography sx={styles.loreFont}>x{card.questValue}</Typography>
