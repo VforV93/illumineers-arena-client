@@ -90,7 +90,7 @@ const WillpowerIcon: React.FC<WillpowerIconProps> = ({
         alignItems: 'center',
         justifyContent: 'center',
         height: '100%',
-        marginTop: '-14%',
+        marginTop: '-10cqh',
         zIndex: 2,
         fontFamily: `${lorcanaNumberFont.style.fontFamily} !important`,
     };

@@ -88,7 +88,7 @@ const LocationMoveCostIcon: React.FC<LocationMoveCostIconProps> = ({
         alignItems: 'center',
         justifyContent: 'center',
         height: '100%',
-        marginTop: '-14%',
+        marginTop: '-10cqh',
         fontFamily: `${lorcanaNumberFont.style.fontFamily} !important`,
     };
 

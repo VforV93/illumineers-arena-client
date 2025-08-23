@@ -35,7 +35,6 @@ const GameCard: React.FC<IGameCardProps> = ({
 
     const [anchorElement, setAnchorElement] = React.useState<HTMLElement | null>(null);
     const [previewImage, setPreviewImage] = React.useState<string | null>(null);
-    const [isCtrl, setIsCtrl] = React.useState<boolean>(false);
     const [isHit, setIsHit] = React.useState<boolean>(false);
     const [isShaking, setIsShaking] = React.useState<boolean>(false);
     const hoverTimeout = React.useRef<number | undefined>(undefined);
@@ -95,7 +94,6 @@ const GameCard: React.FC<IGameCardProps> = ({
         clearTimeout(hoverTimeout.current);
         setAnchorElement(null);
         setPreviewImage(null);
-        setIsCtrl(false);
     };
 
 
@@ -383,22 +381,22 @@ const GameCard: React.FC<IGameCardProps> = ({
             height: '100%',
             fontFamily: `${lorcanaNumberFont.style.fontFamily} !important`,
         },
-        shieldContainer: {
-            position: 'absolute',
-            top: '-5%',
-            right: '-4%',
-            width: '100%',
-            justifyContent: 'right',
-            alignItems: 'center',
-            columnGap: '4px'
-        },
-        shieldIcon: {
-            width: '28%',
-            aspectRatio: '1 / 1',
-            backgroundSize: 'contain',
-            backgroundRepeat: 'no-repeat',
-            backgroundImage: `url(${s3TokenImageURL('shield-token')})`,
-        },
+        // shieldContainer: {
+        //     position: 'absolute',
+        //     top: '-5%',
+        //     right: '-4%',
+        //     width: '100%',
+        //     justifyContent: 'right',
+        //     alignItems: 'center',
+        //     columnGap: '4px'
+        // },
+        // shieldIcon: {
+        //     width: '28%',
+        //     aspectRatio: '1 / 1',
+        //     backgroundSize: 'contain',
+        //     backgroundRepeat: 'no-repeat',
+        //     backgroundImage: `url(${s3TokenImageURL('shield-token')})`,
+        // },
         upgradeIcon: {
             width: '100%',
             aspectRatio: '4.85',
@@ -419,17 +417,17 @@ const GameCard: React.FC<IGameCardProps> = ({
             textAlign: 'center',
             userSelect: 'none'
         },
-        sentinelIcon: {
-            position: 'absolute',
-            width: '28%',
-            aspectRatio: '1 / 1',
-            top: '32%',
-            right: '-4%',
-            backgroundSize: 'contain',
-            backgroundRepeat: 'no-repeat',
-            backgroundImage: `url(${s3TokenImageURL('sentinel-icon')})`,
-            filter: 'drop-shadow(0 6px 6px 0 #00000040)'
-        },
+        // sentinelIcon: {
+        //     position: 'absolute',
+        //     width: '28%',
+        //     aspectRatio: '1 / 1',
+        //     top: '32%',
+        //     right: '-4%',
+        //     backgroundSize: 'contain',
+        //     backgroundRepeat: 'no-repeat',
+        //     backgroundImage: `url(${s3TokenImageURL('sentinel-icon')})`,
+        //     filter: 'drop-shadow(0 6px 6px 0 #00000040)'
+        // },
         freshInkIcon: {
             zIndex: 2,
             position: 'relative',
@@ -451,6 +449,15 @@ const GameCard: React.FC<IGameCardProps> = ({
             backgroundSize: 'contain',
             backgroundRepeat: 'no-repeat',
             backgroundImage: 'url(/HiddenIcon.png)',
+        },
+        inLocationIcon: {
+            position: 'absolute',
+            width: '28%',
+            top: '-5%',
+            aspectRatio: '1 / 1',
+            backgroundSize: 'contain',
+            backgroundRepeat: 'no-repeat',
+            backgroundImage: 'url(/lorcana/game/castle.svg)',
         },
         loreIcon: {
             height: '25%',
@@ -490,9 +497,10 @@ const GameCard: React.FC<IGameCardProps> = ({
             display: notImplemented(card) ? 'flex' : 'none',
             backgroundImage: 'url(/not-implemented.svg)',
             backgroundSize: 'contain',
+            backgroundPosition: 'center',
             backgroundRepeat: 'no-repeat',
-            aspectRatio: '1/1',
-            width: '50%'
+            width: '50%',
+            height: '50%',
         },
         damageCounter: {
             fontWeight: '800',
@@ -532,37 +540,39 @@ const GameCard: React.FC<IGameCardProps> = ({
         },
         cardPreview: {
             borderRadius: '.38em',
-            backgroundSize: 'cover',
-            backgroundRepeat: 'no-repeat',
-            aspectRatio: isCtrl ? '1.4 / 1' : '1 / 1.4',
-            width: isCtrl ? '25rem' : '16rem',
-        },
-        attackIcon: {
-            position: 'absolute',
-            backgroundImage: 'url(/Attacking.svg)',
             backgroundSize: 'contain',
             backgroundRepeat: 'no-repeat',
-            width: '60%',
-            height: '10%',
-            top: activePlayer ? '-7%' : '',
-            bottom: !activePlayer ? '-7%' : '',
-            left: '50%',
-            transform: !activePlayer ? 'translate(-50%, 0) rotate(180deg)' : 'translate(-50%, 0)',
-            zIndex: '1',
+            // aspectRatio: card.zone === 'location' ? '1.4 / 1' : '1 / 1.4',
+            width: card.zone === 'location' ? '24rem' : '16rem',
+            height: '24rem',
+            transform: card.zone === 'location' ? 'rotate(90deg)' : 'none',
         },
-        defendIcon: {
-            position: 'absolute',
-            backgroundImage: 'url(/defending.svg)',
-            backgroundSize: 'contain',
-            backgroundRepeat: 'no-repeat',
-            width: '60%',
-            height: '10%',
-            top: !activePlayer ? '-10%' : '',
-            bottom: activePlayer ? '-10%' : '',
-            left: '50%',
-            transform: !activePlayer ? 'translate(-50%, 0) rotate(180deg)' : 'translate(-50%, 0)',
-            zIndex: '1',
-        },
+        // attackIcon: {
+        //     position: 'absolute',
+        //     backgroundImage: 'url(/Attacking.svg)',
+        //     backgroundSize: 'contain',
+        //     backgroundRepeat: 'no-repeat',
+        //     width: '60%',
+        //     height: '10%',
+        //     top: activePlayer ? '-7%' : '',
+        //     bottom: !activePlayer ? '-7%' : '',
+        //     left: '50%',
+        //     transform: !activePlayer ? 'translate(-50%, 0) rotate(180deg)' : 'translate(-50%, 0)',
+        //     zIndex: '1',
+        // },
+        // defendIcon: {
+        //     position: 'absolute',
+        //     backgroundImage: 'url(/defending.svg)',
+        //     backgroundSize: 'contain',
+        //     backgroundRepeat: 'no-repeat',
+        //     width: '60%',
+        //     height: '10%',
+        //     top: !activePlayer ? '-10%' : '',
+        //     bottom: activePlayer ? '-10%' : '',
+        //     left: '50%',
+        //     transform: !activePlayer ? 'translate(-50%, 0) rotate(180deg)' : 'translate(-50%, 0)',
+        //     zIndex: '1',
+        // },
         // resourceIcon: {
         //     position: 'absolute',
         //     backgroundImage: card.selected && card.zone === 'hand' && (/* phase === 'setup' ||*/ phase === 'regroup') ? 'url(/lorcana/game/resource-icon.png)' : '',
@@ -592,16 +602,17 @@ const GameCard: React.FC<IGameCardProps> = ({
         // },
         zoomIcon: {
             position: 'absolute',
+            display: 'flex',
             bottom: card.zone !== 'play' ? '0px' : 'auto',
             top: card.zone !== 'play' ? '0px' : 'auto',
             left: card.zone !== 'play' ? 'auto' : '0px',
             right: card.zone !== 'play' ? '0px' : 'auto',
-            width: '20%',
-            height: '20%',
+            height: '25%',
+            width: '25%',
+            aspectRatio: '1 / 1',
             backgroundImage: 'url(/lorcana/zoom-info.svg)',
-            backgroundColor: 'rgba(0, 0, 0, 1)',
-            borderRadius: '50%',
             backgroundSize: 'contain',
+            backgroundPosition: 'center',
             backgroundRepeat: 'no-repeat',
             cursor: 'pointer',
             zIndex: 15,
@@ -686,6 +697,10 @@ const GameCard: React.FC<IGameCardProps> = ({
                     <Box sx={styles.isHidden} />
                 )}
 
+                {card.parentLocationId && card.zone === 'character' && (
+                    <Box sx={styles.inLocationIcon} />
+                )}
+
                 {card.questValue && ['character', 'location'].includes(card.zone ?? '') && card.questValue < 4 && !card.freshInk && (
                     Array.from({ length: card.questValue }).map((_, index) => (
                         <Box sx={styles.loreBox} key={index} style={card.zone === 'location' ? { left: `${index * 5}%` } : { right: `${index * 10}%` }}>
@@ -701,8 +716,8 @@ const GameCard: React.FC<IGameCardProps> = ({
                 )}
                 {cardStyle === CardStyle.InPlay && (
                     <>
-                        {showValueAdjuster() && <CardValueAdjuster card={card} isIndirect={isIndirectDamage} />}
-                        <Grid direction="row" container sx={styles.shieldContainer}>
+                        {/* {showValueAdjuster() && <CardValueAdjuster card={card} isIndirect={isIndirectDamage} />} */}
+                        {/* <Grid direction="row" container sx={styles.shieldContainer}>
                             {shieldCards.map((shieldCard, index) => (
                                 <Box
                                     key={`${card.uuid}-shield-${index}`}
@@ -714,7 +729,7 @@ const GameCard: React.FC<IGameCardProps> = ({
                                     onClick={() => subcardClick(shieldCard)}
                                 />
                             ))}
-                        </Grid>
+                        </Grid> */}
                         {/* {card.sentinel && (
                             <Box sx={styles.sentinelIcon}/>
                         )} */}
@@ -747,8 +762,8 @@ const GameCard: React.FC<IGameCardProps> = ({
                 )}
             </Box>
 
-            {card.isAttacker && <Box sx={styles.attackIcon} />}
-            {card.isDefender && <Box sx={styles.defendIcon} />}
+            {/* {card.isAttacker && <Box sx={styles.attackIcon} />}
+            {card.isDefender && <Box sx={styles.defendIcon} />} */}
 
             {/* Zoom icon - appears on CSS hover */}
             {!cardInOpponentsHand && (
