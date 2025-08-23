@@ -216,13 +216,14 @@ const GameCard: React.FC<IGameCardProps> = ({
             position: 'relative',
             backgroundColor: 'black',
             borderRadius: '0.5rem',
-            width: /* cardStyle === CardStyle.InPlay ? '6.5rem' : */ '100%',
+            width: card.zone === 'location' ? '200%' : '100%',
+            height: '50%',
             // height: cardStyle === CardStyle.InPlay ? '6.5rem' : '100%',
             maxHeight: '100%',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
-            transform: card.exerted && card.zone !== 'inkwell' ? 'rotate(4deg)' : 'none',
+            transform: card.exerted && (card.zone !== 'inkwell' && card.zone !== 'location') ? 'rotate(4deg)' : 'none',
             transition: 'transform 0.15s ease',
             '&:hover': {
                 cursor: clickDisabled() ? 'normal' : 'pointer',
@@ -240,7 +241,7 @@ const GameCard: React.FC<IGameCardProps> = ({
                 left: 0,
                 right: 0,
                 bottom: 0,
-                filter: card.freshInk ? 'saturate(1.5)' : card.exerted && card.zone !== 'inkwell' ? 'grayscale(70%)' : 'none',
+                filter: card.freshInk ? 'saturate(1.5)' : card.exerted && (card.zone !== 'inkwell' && card.zone !== 'location') ? 'grayscale(70%)' : 'none',
                 backgroundImage: card.selected && (/* phase === 'setup' ||*/ phase === 'regroup') ? `linear-gradient(rgba(255, 254, 80, 0.2), rgba(255, 254, 80, 0.6)), url(${s3CardImageURL(card, cardStyle)})` : `url(${s3CardImageURL(card, cardStyle)})`,
                 backgroundSize: 'cover',
                 backgroundRepeat: 'no-repeat',
@@ -248,7 +249,7 @@ const GameCard: React.FC<IGameCardProps> = ({
             },
             borderRadius: '0.5rem',
             position: 'relative',
-            aspectRatio: cardStyle === CardStyle.InPlay ? '1' : '1/1.4',
+            aspectRatio: ( card.zone === 'location' && cardStyle === CardStyle.InPlay ) ? '2/1' : cardStyle === CardStyle.InPlay ? '1' : '1/1.4',
             width: '100%',
             border: borderColor && card.selected && card.zone !== 'hand' ? `2px solid ${borderColor}` : isOpponentEffect && card.selectable ? '2px solid rgba(198, 4, 198, 1)' : borderColor ? `2px solid ${borderColor}` : '0px solid transparent',
             boxShadow: borderColor && card.selected && card.zone !== 'hand' ? `0 0 7px 3px ${borderColor}` : 'none',
@@ -730,7 +731,7 @@ const GameCard: React.FC<IGameCardProps> = ({
                         }
 
                         {/* TODO: Add location move cost icon */}
-                        {false &&
+                        {card.zone === 'location' &&
                             <Box sx={styles.locationMoveCostIcon}>
                                 <LocationMoveCostIcon variant={card.inkColors[0]} number={2} />
                             </Box>

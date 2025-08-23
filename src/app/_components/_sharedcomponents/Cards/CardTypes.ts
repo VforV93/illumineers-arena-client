@@ -39,6 +39,7 @@ export interface ICardData {
 
     willpower?: number;
     strength?: number;
+    locationMoveCost?: number;
     keywords?: string[];
     questValue?: number;
     freshInk?: boolean;

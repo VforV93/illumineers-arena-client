@@ -8,6 +8,11 @@ import { IPlayBoardProps } from '@/app/_components/Gameboard/GameboardTypes';
 import { useGame } from '@/app/_contexts/Game.context';
 import BreakpointOverlay from './BreakpointOverlay';
 
+
+const CHARACTER_ARENA = 'character';
+const ITEM_ARENA = 'item';
+const LOCATION_ARENA = 'location';
+
 const PlayBoard: React.FC<IPlayBoardProps> = ({
     arena = 'play'
 }) => {
@@ -121,13 +126,22 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
     // const playerCards = [...characterArenaPlayer, ...itemArenaPlayer, ...locationArenaPlayer];
     // const opponentCards = [...characterArenaOpponent, ...itemArenaOpponent, ...locationArenaOpponent];
 
-    const playerCards = gameState?.players[connectedPlayer].cardPiles[arena];
-    const opponentCards = gameState?.players[getOpponent(connectedPlayer)].cardPiles[arena];
+    const opponentPlayer = getOpponent(connectedPlayer);
+
+    const playerCharactersCards = gameState?.players[connectedPlayer].cardPiles[CHARACTER_ARENA];
+    const playerItemsCards = gameState?.players[connectedPlayer].cardPiles[ITEM_ARENA];
+    const playerLocationsCards = gameState?.players[connectedPlayer].cardPiles[LOCATION_ARENA];
+    const opponentCharactersCards = gameState?.players[opponentPlayer].cardPiles[CHARACTER_ARENA];
+    const opponentItemsCards = gameState?.players[opponentPlayer].cardPiles[ITEM_ARENA];
+    const opponentLocationsCards = gameState?.players[opponentPlayer].cardPiles[LOCATION_ARENA];
+
+    // const playerCards = gameState?.players[connectedPlayer].cardPiles[arena];
+    // const opponentCards = gameState?.players[getOpponent(connectedPlayer)].cardPiles[arena];
 
     const playerShiftedCards = gameState?.players[connectedPlayer].cardPiles['shift'];
-    const opponentShiftedCards = gameState?.players[getOpponent(connectedPlayer)].cardPiles['shift'];
+    const opponentShiftedCards = gameState?.players[opponentPlayer].cardPiles['shift'];
 
-    const allDiscardedCards = [...gameState?.players[connectedPlayer].cardPiles['discard'], ...gameState?.players[getOpponent(connectedPlayer)].cardPiles['discard']];
+    const allDiscardedCards = [...gameState?.players[connectedPlayer].cardPiles['discard'], ...gameState?.players[opponentPlayer].cardPiles['discard']];
 
     // const allCardsInArena = [...rawPlayerUnits, ...rawOpponentUnits];
     // const allShiftedCards = [...playerShiftedCards, ...opponentShiftedCards];
@@ -140,10 +154,12 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
     
 
     // attach capturedCards to the unit cards
-    const playerCharacters = useMemo(() => attachShiftedCards(playerCards?.filter((card: ICardData) => card.type === 'character'), playerShiftedCards), [playerCards, playerShiftedCards])
-    const playerItems = useMemo(() => playerCards?.filter((card: ICardData) => card.type === 'item'), [playerCards])
-    const opponentCharacters = useMemo(() => attachShiftedCards(opponentCards?.filter((card: ICardData) => card.type === 'character'), opponentShiftedCards), [opponentCards, opponentShiftedCards])
-    const opponentItems = useMemo(() => opponentCards?.filter((card: ICardData) => card.type === 'item'), [opponentCards]) // fakeItems
+    const playerCharacters = useMemo(() => attachShiftedCards([...playerCharactersCards, ...playerLocationsCards], playerShiftedCards), [playerCharactersCards, playerLocationsCards, playerShiftedCards]);
+    const playerItems = useMemo(() => attachShiftedCards(playerItemsCards, playerShiftedCards), [playerItemsCards, playerShiftedCards]);
+    const playerLocations = useMemo(() => attachShiftedCards(playerLocationsCards, playerShiftedCards), [playerLocationsCards, playerShiftedCards]);
+    const opponentCharacters = useMemo(() => attachShiftedCards([...opponentCharactersCards, ...opponentLocationsCards], opponentShiftedCards), [opponentCharactersCards, opponentLocationsCards, opponentShiftedCards]);
+    const opponentItems = useMemo(() => attachShiftedCards(opponentItemsCards, opponentShiftedCards), [opponentItemsCards, opponentShiftedCards]);
+    const opponentLocations = useMemo(() => attachShiftedCards(opponentLocationsCards, opponentShiftedCards), [opponentLocationsCards, opponentShiftedCards]); // fakeLocations
 
     // Build display arrays: current cards + any fading-removed cards
     const displayPlayerCharacters = useMemo(() => {
