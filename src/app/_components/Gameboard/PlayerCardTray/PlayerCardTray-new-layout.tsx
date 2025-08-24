@@ -97,7 +97,6 @@ export function PlayerCardTray({ trayPlayer, sidebarOpen }: PlayerCardTrayProps)
                 {/* Right Section - Controls */}
                 <Box sx={styles.rightSection}>
                     <Box sx={styles.controlsBox}>
-                        <CardActionTray />
                         <IconButton sx={styles.controlButton}>
                             <ChatBubbleOutline />
                         </IconButton>

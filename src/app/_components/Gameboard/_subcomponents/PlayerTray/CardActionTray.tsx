@@ -89,8 +89,9 @@ const createStyles = (isPortrait: boolean) => ({
         width: '100%',
         display: 'flex',
         justifyContent: 'flex-end',
-        alignItems: 'flex-end', 
-        padding: { xs: '0.25rem', md: '0.5rem' },
+        alignItems: 'center', 
+        padding: '0.25rem',
+        // padding: { xs: '0.25rem', md: '0.5rem' },
     },
     buttonsContainer: {
         ...debugBorder('purple'),
@@ -200,11 +201,11 @@ const CardActionTray: React.FC = () => {
     }, [gameState]);
 
     return (
-        <Grid
-            container
+        <Box
+            display="flex"
             justifyContent="center"
             alignItems="center"
-            spacing={2}
+            gap={2}
             sx={styles.actionContainer}
         >
             <Box sx={styles.buttonsContainer}>
@@ -218,7 +219,7 @@ const CardActionTray: React.FC = () => {
               />
           ))}
             </Box>
-        </Grid>
+        </Box>
     );
 };
 

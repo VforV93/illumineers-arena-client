@@ -7,6 +7,7 @@ import { ICardData, CardStyle } from '../../_sharedcomponents/Cards/CardTypes';
 import { IPlayBoardProps } from '@/app/_components/Gameboard/GameboardTypes';
 import { useGame } from '@/app/_contexts/Game.context';
 import BreakpointOverlay from './BreakpointOverlay';
+import CardActionTray from './PlayerTray/CardActionTray';
 
 
 const CHARACTER_ARENA = 'character';
@@ -397,6 +398,24 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
             display: 'flex',
             height: '10%',
             padding: '0.2rem',
+            gap: '4px',
+        },
+        messageBoxContent: {
+            flex: '0 0 80%',
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            position: 'relative',
+            zIndex: '1',
+            width: '100%',
+            pointerEvents: 'none',
+        },
+        actionTrayContainer: {
+            flex: '0 0 20%',
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            width: '100%',
         },
         centralPromptContainer: {
             position: 'relative',
@@ -623,11 +642,16 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
                     }
                 </Box>
                 <Box sx={styles.messageBoxStyle}>
-                    <Box sx={styles.centralPromptContainer}>
-                        <Box sx={styles.promptStyle}>
-                            {menuTitle}
-                            <Box sx={styles.promptShadow} />
+                    <Box sx={styles.messageBoxContent}>
+                        <Box sx={styles.centralPromptContainer}>
+                            <Box sx={styles.promptStyle}>
+                                {menuTitle}
+                                <Box sx={styles.promptShadow} />
+                            </Box>
                         </Box>
+                    </Box>
+                    <Box sx={styles.actionTrayContainer}>
+                        <CardActionTray />
                     </Box>
                 </Box>
                 <Box sx={styles.playerGridStyle}>
