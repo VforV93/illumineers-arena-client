@@ -11,6 +11,7 @@ const PlayerHand: React.FC<IPlayerHandProps> = ({ clickDisabled = false, cards =
     // 1. Track the container width via ResizeObserver
     const containerRef = React.useRef<HTMLDivElement>(null);
     const [containerWidth, setContainerWidth] = React.useState<number>(0);
+    const [hasScroll, setHasScroll] = React.useState<boolean>(false);
 
     React.useEffect(() => {
         if (!containerRef.current) return;
@@ -23,45 +24,35 @@ const PlayerHand: React.FC<IPlayerHandProps> = ({ clickDisabled = false, cards =
         return () => ro.disconnect();
     }, []);
 
-    // 2. For layout math, assume each card is ~128px wide
-    //    (since 8rem typically ≈ 128px if your root font-size is 16px).
-    const CARD_WIDTH_PX = 128;
-
-    // 3. Gap between cards if no overlap needed
-    const GAP_PX = 6;
-
-    // 4. Total width if laid out side-by-side with a 10px gap
-    //    e.g. for 3 cards: totalWidth = 3 * 128 + (3 - 1) * 10
-    const totalNeededWidth =
-        cards.length * CARD_WIDTH_PX + (cards.length - 1) * GAP_PX;
-
-    // 5. Decide whether to overlap
-    const needsOverlap = totalNeededWidth > containerWidth && cards.length > 1;
-
-    // 6. If overlap is needed, calculate how to overlap & center
-    //    Overlapped row width = cardWidth + (cards.length - 1) * overlapOffset
-    //    We want that to fit exactly in containerWidth, so:
-    //    overlapOffset = (containerWidth - cardWidth) / (cards.length - 1)
-    let overlapOffset = 0;
-    if (needsOverlap) {
-        overlapOffset = (containerWidth - CARD_WIDTH_PX) / (cards.length - 1);
-    }
-
-    // For centering the overlapped "fan":
-    // overlappedWidth = CARD_WIDTH_PX + (cards.length - 1)*overlapOffset
-    // leftStart = (containerWidth - overlappedWidth) / 2
-    const overlappedWidth =
-        CARD_WIDTH_PX + (cards.length - 1) * overlapOffset;
-    const overlappedLeftStart = (containerWidth - overlappedWidth) / 2;
+    // Check if scrolling is needed
+    React.useEffect(() => {
+        if (containerRef.current) {
+            const checkScroll = () => {
+                const element = containerRef.current;
+                if (element) {
+                    const hasHorizontalScroll = element.scrollWidth > element.clientWidth;
+                    setHasScroll(hasHorizontalScroll);
+                }
+            };
+            
+            checkScroll();
+            // Check again after a short delay to ensure content is rendered
+            const timer = setTimeout(checkScroll, 100);
+            return () => clearTimeout(timer);
+        }
+    }, [cards, containerWidth]);
 
     const styles = {
         container: {
             // Relative so absolutely-positioned cards can be placed inside.
-            position: 'relative' as const,
+            position: 'relative',
             width: '100%',
             height: '100%',
             // We'll center the no-overlap layout with flex, but conditionally:
-            overflow: 'visible hidden'
+            overflow: 'visible hidden',
+            mask: hasScroll ? 'linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)' : 'none',
+            WebkitMask: hasScroll ? 'linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)' : 'none',
+            zIndex: 101,
         },
         cardContainer: {
             display: 'flex',
@@ -83,7 +74,7 @@ const PlayerHand: React.FC<IPlayerHandProps> = ({ clickDisabled = false, cards =
             transform: (card.selected && card.zone === 'hand') ? 'translateY(-15%)' : 'none',
             '&:hover': {
                 transform: (allowHover && card.selectable) ? 'translateY(-15%) scale(1.5)' : 'scale(1.5)',
-                zIndex: 200,
+                zIndex: 1000,
                 boxShadow: '0 0 10px 0 rgba(0, 0, 0, 0.5)',
             },
         })
@@ -126,33 +117,6 @@ const PlayerHand: React.FC<IPlayerHandProps> = ({ clickDisabled = false, cards =
                     }}
                 />
             </Box>
-
-
-            {/* OVERLAP SCENARIO */}
-            {/* {needsOverlap &&
-                cards.map((card, i) => (
-                    <Box
-                        key={`${connectedPlayer}-hand-${i}`}
-                        sx={{
-                            // Absolutely position each card
-                            position: 'absolute',
-                            // Visually 8rem wide
-                            width: '8rem',
-                            // Center vertically
-                            top: '50%',
-                            // Center horizontally using computed left
-                            left: overlappedLeftStart + i * overlapOffset,
-                            transition: 'transform 0.2s',
-                            transform: card.selected && card.zone === 'hand' ? 'translateY(-50%) translateY(-11px)' : 'translateY(-50%)',
-                            '&:hover': {
-                                // Slight lift
-                                transform: 'translateY(-50%) translateY(-10px)',
-                            },
-                        }}
-                    >
-                        <GameCard card={card} disabled={clickDisabled}/>
-                    </Box>
-                ))} */}
         </Box>
     );
 };
