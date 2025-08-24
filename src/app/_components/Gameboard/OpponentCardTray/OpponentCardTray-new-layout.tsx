@@ -1,18 +1,19 @@
 'use client';
 
-import { Box, IconButton } from '@mui/material';
+import { Box, IconButton, keyframes } from '@mui/material';
 import { AccessAlarm, SettingsOutlined, CloseOutlined } from '@mui/icons-material';
 import { useGame } from '@/app/_contexts/Game.context';
 import Inkwell from '../_subcomponents/PlayerTray/Inkwell';
 import PlayerHand from '../_subcomponents/PlayerTray/PlayerHand';
+import GameCard from '../../_sharedcomponents/Cards/GameCard';
+import { ICardData } from '../../_sharedcomponents/Cards/CardTypes';
 
 
 interface OpponentCardTrayProps {
     trayPlayer: string;
-    sidebarOpen: boolean;
 }
 
-export function OpponentCardTray({ trayPlayer, sidebarOpen }: OpponentCardTrayProps) {
+export function OpponentCardTray({ trayPlayer }: OpponentCardTrayProps) {
     const { gameState, connectedPlayer } = useGame();
 
     const activePlayer = gameState.players[connectedPlayer].isActionPhaseActivePlayer;
@@ -65,22 +66,9 @@ export function OpponentCardTray({ trayPlayer, sidebarOpen }: OpponentCardTrayPr
             justifyContent: 'space-between',
             padding: '4px',
         },
-        timerBox: {
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '8px',
-            backgroundColor: 'rgba(0, 0, 0, 0.3)',
-            borderRadius: '4px',
-            marginBottom: '8px',
-        },
-        timer: {
-            color: '#9ca3af',
-            fontSize: '1.5rem',
-        },
         controlsBox: {
             display: 'flex',
-            flexDirection: 'column',
+            flexDirection: 'row',
             gap: '8px',
             alignItems: 'center',
         },
@@ -113,9 +101,6 @@ export function OpponentCardTray({ trayPlayer, sidebarOpen }: OpponentCardTrayPr
             
             {/* Right Section - Controls */}
             <Box sx={styles.rightSection}>
-                <Box sx={styles.timerBox}>
-                    <AccessAlarm sx={styles.timer} />
-                </Box>
                 
                 <Box sx={styles.controlsBox}>
                     <IconButton sx={styles.controlButton}>

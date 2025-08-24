@@ -8,9 +8,10 @@ import { useGame } from '@/app/_contexts/Game.context';
 interface PlayerCardTrayProps {
     trayPlayer: string;
     sidebarOpen: boolean;
+    toggleSidebar: () => void;
 }
 
-export function PlayerCardTray({ trayPlayer, sidebarOpen }: PlayerCardTrayProps) {
+export function PlayerCardTray({ trayPlayer, sidebarOpen, toggleSidebar }: PlayerCardTrayProps) {
     const { gameState, connectedPlayer } = useGame();
 
     if (!gameState || !gameState.players || !gameState.players[trayPlayer]) return null;
@@ -95,7 +96,7 @@ export function PlayerCardTray({ trayPlayer, sidebarOpen }: PlayerCardTrayProps)
                 {/* Right Section - Controls */}
                 <Box sx={styles.rightSection}>
                     <Box sx={styles.controlsBox}>
-                        <IconButton sx={styles.controlButton}>
+                        <IconButton sx={styles.controlButton} onClick={toggleSidebar}>
                             <ChatBubbleOutline />
                         </IconButton>
                     </Box>

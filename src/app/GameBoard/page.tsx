@@ -6,7 +6,6 @@ import { useEffect, useState } from 'react';
 import { OpponentCardTray } from '../_components/Gameboard/OpponentCardTray/OpponentCardTray-new-layout';
 import { Board } from '@/app/_components/Gameboard/Board/Board-new-layout';
 import { PlayerCardTray } from '@/app/_components/Gameboard/PlayerCardTray/PlayerCardTray-new-layout';
-import { LoreCounter } from '@/app/_components/Gameboard/_subcomponents/LoreCounter/LoreCounter-new-layout';
 import { useGame } from '../_contexts/Game.context';
 import ChatDrawer from '../_components/Gameboard/_subcomponents/Overlays/ChatDrawer/ChatDrawer';
 import PopupShell from '../_components/_sharedcomponents/Popup/Popup';
@@ -92,18 +91,19 @@ export default function GameBoardNewLayout() {
             <Box sx={styles.mainContent}>
                 {/* Game Table */}
 
-                <main id="lorcanito-game-table-root" style={{
+                <main id={`lorcanito-game-table-root-${sidebarOpen}`}  style={{
+                    width: `calc(100% - ${sidebarOpen ? 'min(20%, 280px)' : '0px'})`,
                     position: 'relative',
                     display: 'flex',
                     height: '100%',
                     overflow: 'visible',
                     flexDirection: 'column',
+                    transition: 'width 0.3s ease-in-out',
                 }}>
                     {/* Top Section - Opponent Area */}
                     <Box sx={styles.topSection}>
                         <OpponentCardTray
                             trayPlayer={opponentPlayer}
-                            sidebarOpen={sidebarOpen}
                         />
                     </Box>
 
@@ -121,6 +121,7 @@ export default function GameBoardNewLayout() {
                         <PlayerCardTray
                             trayPlayer={connectedPlayer}
                             sidebarOpen={sidebarOpen}
+                            toggleSidebar={toggleSidebar}
                         />
                     </Box>
 
@@ -154,13 +155,13 @@ export default function GameBoardNewLayout() {
                         />
                     </Box>
                 </main>
-            </Box>
-
-            {/* Overlay Components */}
+                {/* Overlay Components */}
             <ChatDrawer
                 sidebarOpen={sidebarOpen}
                 toggleSidebar={toggleSidebar}
             />
+            </Box>
+            
             <PopupShell sidebarOpen={sidebarOpen} />
             <PreferencesComponent
                 sidebarOpen={sidebarOpen}

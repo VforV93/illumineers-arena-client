@@ -361,9 +361,10 @@ const PromptButton: React.FC<IPromptButtonProps> = ({ button, sendGameMessage, d
         >
             <Box sx={styles.promptButtonText}>
                 {button.text}
-                {(button.arg === 'pass' || button.arg === 'passAbility') && ' [space]'}
-                {button.arg === 'ink' && ' [i]'}
-                {button.arg === 'done' && ' ↵'}
+                {(button.arg === 'pass' || button.arg === 'passAbility') && ' (␣)'}
+                {button.arg === 'ink' && ' (i)'}
+                {button.arg === 'done' && ' (↵)'}
+                {/* {button.arg === 'cancel' && ' (esc)'} */}
             </Box>
         </Button>
     );
