@@ -3,8 +3,6 @@
 import { Box, IconButton } from '@mui/material';
 import { ChatBubbleOutline } from '@mui/icons-material';
 import Inkwell from '../_subcomponents/PlayerTray/Inkwell';
-import PlayerHand from '../_subcomponents/PlayerTray/PlayerHand';
-import CardActionTray from '../_subcomponents/PlayerTray/CardActionTray';
 import { useGame } from '@/app/_contexts/Game.context';
 
 interface PlayerCardTrayProps {

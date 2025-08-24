@@ -127,7 +127,7 @@ export default function GameBoardNewLayout() {
                     {/* Player Hand - Directly in page */}
                     <Box sx={{
                         position: 'absolute',
-                        bottom: '-5%',
+                        bottom: '-10%',
                         left: '50%',
                         transform: 'translateX(-50%)',
                         width: 'auto',
@@ -141,7 +141,7 @@ export default function GameBoardNewLayout() {
                         overflowX: 'scroll',
                         transition: 'bottom 0.2s ease-in-out',
                         '&:hover': {
-                            bottom: '0',
+                            bottom: '-5%',
                             transition: 'bottom 0.2s ease-in-out',
                         },
 
