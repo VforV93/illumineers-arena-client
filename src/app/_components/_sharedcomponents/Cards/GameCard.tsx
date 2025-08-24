@@ -31,6 +31,7 @@ const GameCard: React.FC<IGameCardProps> = ({
 
     const cardInPlayersHand = card.controllerId === connectedPlayer && card.zone === 'hand';
     const cardInOpponentsHand = card.controllerId !== connectedPlayer && card.zone === 'hand';
+    const cardInOpponentsInkwellNotVisible = card.controllerId !== connectedPlayer && card.zone === 'inkwell' && !card.id;
 
 
     const [anchorElement, setAnchorElement] = React.useState<HTMLElement | null>(null);
@@ -766,13 +767,14 @@ const GameCard: React.FC<IGameCardProps> = ({
             {card.isDefender && <Box sx={styles.defendIcon} />} */}
 
             {/* Zoom icon - appears on CSS hover */}
-            {!cardInOpponentsHand && (
+            {!cardInOpponentsHand && !cardInOpponentsInkwellNotVisible && (
                 <Box
                     className="zoom-icon"
                     onMouseEnter={handlePreviewOpen}
                     onMouseLeave={handlePreviewClose}
                     sx={styles.zoomIcon}
                     onClick={(event) => {
+                        console.log('zoom icon clicked', card);
                         event.stopPropagation();
                         const imageUrl = event.currentTarget.getAttribute('data-card-url');
                         if (imageUrl) {
