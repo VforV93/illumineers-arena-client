@@ -3,6 +3,7 @@ import { Box } from '@mui/material';
 import { useGame } from '@/app/_contexts/Game.context';
 import GameCard from '@/app/_components/_sharedcomponents/Cards/GameCard';
 import { IPlayerHandProps } from '@/app/_components/Gameboard/GameboardTypes';
+import { ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 
 const PlayerHand: React.FC<IPlayerHandProps> = ({ clickDisabled = false, cards = [], allowHover = false, isOpponent = false }) => {
     const { connectedPlayer } = useGame();
@@ -53,59 +54,77 @@ const PlayerHand: React.FC<IPlayerHandProps> = ({ clickDisabled = false, cards =
         CARD_WIDTH_PX + (cards.length - 1) * overlapOffset;
     const overlappedLeftStart = (containerWidth - overlappedWidth) / 2;
 
-    const containerStyle = {
-        // Relative so absolutely-positioned cards can be placed inside.
-        position: 'relative' as const,
-        width: '100%',
-        height: '100%',
-        // We'll center the no-overlap layout with flex, but conditionally:
-        overflow: 'visible hidden'
-
+    const styles = {
+        container: {
+            // Relative so absolutely-positioned cards can be placed inside.
+            position: 'relative' as const,
+            width: '100%',
+            height: '100%',
+            // We'll center the no-overlap layout with flex, but conditionally:
+            overflow: 'visible hidden'
+        },
+        cardContainer: {
+            display: 'flex',
+            gap: '6px',
+            width: 'fit-content',
+            margin: '0 auto',
+            height: '100%',
+        },
+        card: (card: ICardData) => ({
+            position: 'relative',
+            zIndex: 100,
+            width: 'auto',
+            borderRadius: '0.5rem',
+            height: isOpponent ? '100%' : '80%',
+            cursor: (!card.selectable) ? 'not-allowed' : 'default',
+            aspectRatio: '1 / 1.4',
+            transition: 'transform 0.1s ease-in-out',
+            top: isOpponent ? '-20%' : '40%',
+            transform: (card.selected && card.zone === 'hand') ? 'translateY(-15%)' : 'none',
+            '&:hover': {
+                transform: (allowHover && card.selectable) ? 'translateY(-15%) scale(1.5)' : 'scale(1.5)',
+                zIndex: 200,
+                boxShadow: '0 0 10px 0 rgba(0, 0, 0, 0.5)',
+            },
+        })
     };
 
     return (
-        <Box ref={containerRef} sx={containerStyle}
+        <Box ref={containerRef} sx={styles.container}
             onWheel={(e) => {
                 e.preventDefault(); // Prevents vertical scrolling
                 e.currentTarget.scrollLeft += e.deltaY; // Converts vertical scroll to horizontal
             }}>
             {/* NO OVERLAP SCENARIO */}
-  
-            <Box
-                sx={{
-                    // A flex row that centers its contents
-                    display: 'flex',
-                    gap: '6px',
-                    width: 'fit-content',
-                    margin: '0 auto',
-                    // Full height so they're vertically centered
-                    height: '100%',
-                }}
-            >
+
+            <Box sx={styles.cardContainer}>
+                {/* Fake card before for spacing */}
+                <Box
+                    sx={{
+                        width: '32px', // Half of the zoomed card width (128px * 0.5)
+                        height: '100%',
+                        flexShrink: 0,
+                        opacity: 0, // Invisible but takes up space
+                    }}
+                />
+                
                 {cards.map((card, i) => (
                     <Box
                         key={`${connectedPlayer}-hand-${i}`}
-                        sx={{
-                            position: 'relative',
-                            zIndex: 100,
-                            width: 'auto',
-                            borderRadius: '0.5rem',
-                            height: isOpponent ? '100%' : '80%',
-                            cursor: (!card.selectable) ? 'not-allowed' : 'default',
-                            aspectRatio: '1 / 1.4',
-                            transition: 'transform 0.1s ease-in-out',
-                            top: isOpponent ? '-20%' : '40%',
-                            transform: (card.selected && card.zone === 'hand') ? 'translateY(-15%)' : 'none',
-                            '&:hover': {
-                                transform: (allowHover && card.selectable) ? 'translateY(-15%) scale(1.5)' : 'scale(1.5)',
-                                zIndex: 200,
-                                boxShadow: '0 0 10px 0 rgba(0, 0, 0, 0.5)',
-                            },
-                        }}
-                    >
+                        sx={styles.card(card)}>
                         <GameCard card={card} disabled={clickDisabled} />
                     </Box>
                 ))}
+                
+                {/* Fake card after for spacing */}
+                <Box
+                    sx={{
+                        width: '32px', // Half of the zoomed card width (128px * 0.5)
+                        height: '100%',
+                        flexShrink: 0,
+                        opacity: 0, // Invisible but takes up space
+                    }}
+                />
             </Box>
 
 
