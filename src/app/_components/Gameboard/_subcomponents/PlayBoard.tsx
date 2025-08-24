@@ -8,6 +8,7 @@ import { IPlayBoardProps } from '@/app/_components/Gameboard/GameboardTypes';
 import { useGame } from '@/app/_contexts/Game.context';
 import BreakpointOverlay from './BreakpointOverlay';
 import MessageBox from './MessageBox';
+import DeckDiscard from './PlayerTray/DeckDiscard';
 
 
 const CHARACTER_ARENA = 'character';
@@ -390,11 +391,39 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
             display: 'flex',
             flexDirection: 'column',
         },
-    
+        playerContainerStyle: {
+            ...debugBorder('blue'),
+            display: 'flex',
+            flexDirection: 'row',
+            gap: '1rem',
+            height: '45%',
+        },
+        leftSide: {
+            ...debugBorder('blue'),
+            display: 'flex',
+            width: 'min(10%, 200px)',
+            flexDirection: 'column',
+        },
+        loreSpace: {
+            flex: '0 0 20%',
+            display: 'flex',
+            borderRadius: '0.5rem',
+            border: '2px solid #475569',
+            backgroundColor: 'rgba(0, 0, 0, 0.1)',
+        },
+        playerDeckStyle: {
+            ...debugBorder('blue'),
+            width: '100%',
+            display: 'flex',
+            flex: '0 0 80%',
+            borderRadius: '0.5rem',
+            border: '2px solid #475569',
+            backgroundColor: 'rgba(0, 0, 0, 0.1)',
+        },
         opponentGridStyle: {
             ...debugBorder('blue'),
             display: 'flex',
-            height: '45%',
+            flex: 1,
             padding: '0.2rem',
             borderRadius: '0.5rem',
             border: '2px solid #475569',
@@ -441,7 +470,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
         playerGridStyle: {
             ...debugBorder('blue'),
             display: 'flex',
-            height: '45%',
+            flex: 1,
             padding: '0.1rem',
             borderRadius: '0.5rem',
             border: '2px solid #475569',
@@ -548,74 +577,94 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
             </Box> */}
 
             <Grid direction="column" sx={styles.containerStyle}>
-                <Box sx={styles.opponentGridStyle}>
-                    {displayOpponentCharacters.length > 0 && <Box sx={styles.opponentCharactersGridStyle}>
-                        {displayOpponentCharacters.map((card: ICardData) => (
-                            <Box key={card.uuid} sx={{ perspective: '1000px' }}>
-                                <Box sx={newShiftedParentIds.has(card.uuid) ? styles.shiftedCardAnimation : {}}>
-                                    <GameCard
-                                        key={card.uuid}
-                                        card={card}
-                                        subcards={card.subcards}
-                                        cardStyle={CardStyle.InPlay}
-                                        isFading={fadingCards.has(card.uuid)}
-                                    />
-                                </Box>
-                            </Box>
-                        ))}
+                <Box sx={styles.playerContainerStyle}>
+                    <Box sx={styles.leftSide}>
+                        <Box sx={styles.playerDeckStyle}>
+                            <DeckDiscard trayPlayer={opponentPlayer} isOpponent />
+                        </Box>
+                        <Box sx={styles.loreSpace}>
+                            ciao
+                        </Box>
                     </Box>
-                    }
-                    {displayOpponentItems.length > 0 && <Box sx={styles.opponentItemsGridStyle}>
-                        {displayOpponentItems.map((card: ICardData) => (
-                            <Box key={card.uuid} sx={{ perspective: '1000px' }}>
-                                <Box sx={newShiftedParentIds.has(card.uuid) ? styles.shiftedCardAnimation : {}}>
-                                    <GameCard
-                                        key={card.uuid}
-                                        card={card}
-                                        subcards={card.subcards}
-                                        cardStyle={CardStyle.InPlay}
-                                        isFading={fadingCards.has(card.uuid)}
-                                    />
+                    <Box sx={styles.opponentGridStyle}>
+                        {displayOpponentCharacters.length > 0 && <Box sx={styles.opponentCharactersGridStyle}>
+                            {displayOpponentCharacters.map((card: ICardData) => (
+                                <Box key={card.uuid}>
+                                    <Box sx={newShiftedParentIds.has(card.uuid) ? styles.shiftedCardAnimation : {}}>
+                                        <GameCard
+                                            key={card.uuid}
+                                            card={card}
+                                            subcards={card.subcards}
+                                            cardStyle={CardStyle.InPlay}
+                                            isFading={fadingCards.has(card.uuid)}
+                                        />
+                                    </Box>
                                 </Box>
-                            </Box>
-                        ))}
+                            ))}
+                        </Box>
+                        }
+                        {displayOpponentItems.length > 0 && <Box sx={styles.opponentItemsGridStyle}>
+                            {displayOpponentItems.map((card: ICardData) => (
+                                <Box key={card.uuid}>
+                                    <Box sx={newShiftedParentIds.has(card.uuid) ? styles.shiftedCardAnimation : {}}>
+                                        <GameCard
+                                            key={card.uuid}
+                                            card={card}
+                                            subcards={card.subcards}
+                                            cardStyle={CardStyle.InPlay}
+                                            isFading={fadingCards.has(card.uuid)}
+                                        />
+                                    </Box>
+                                </Box>
+                            ))}
+                        </Box>
+                        }
                     </Box>
-                    }
                 </Box>
                 <MessageBox />
-                <Box sx={styles.playerGridStyle}>
-                    {displayPlayerCharacters.length > 0 && <Box sx={styles.playerCharactersGridStyle}>
-                        {displayPlayerCharacters.map((card: ICardData) => (
-                            <Box key={card.uuid} sx={{ perspective: '1000px' }}>
-                                <Box sx={newShiftedParentIds.has(card.uuid) ? styles.shiftedCardAnimation : {}}>
-                                    <GameCard
-                                        key={card.uuid}
-                                        card={card}
-                                        subcards={card.subcards}
-                                        cardStyle={CardStyle.InPlay}
-                                        isFading={fadingCards.has(card.uuid)}
-                                    />
-                                </Box>
-                            </Box>
-                        ))}
+                <Box sx={styles.playerContainerStyle}>
+                    <Box sx={styles.leftSide}>
+                        <Box sx={styles.loreSpace}>
+                            ciao
+                        </Box>
+                        <Box sx={styles.playerDeckStyle}>
+                            <DeckDiscard trayPlayer={connectedPlayer} />
+                        </Box>
                     </Box>
-                    }
-                    {displayPlayerItems.length > 0 && <Box sx={styles.playerItemsGridStyle}>
-                        {displayPlayerItems.map((card: ICardData) => (
-                            <Box key={card.uuid} sx={{ perspective: '1000px' }}>
-                                <Box sx={newShiftedParentIds.has(card.uuid) ? styles.shiftedCardAnimation : {}}>
-                                    <GameCard
-                                        key={card.uuid}
-                                        card={card}
-                                        subcards={card.subcards}
-                                        cardStyle={CardStyle.InPlay}
-                                        isFading={fadingCards.has(card.uuid)}
-                                    />
+                    <Box sx={styles.playerGridStyle}>
+                        {displayPlayerCharacters.length > 0 && <Box sx={styles.playerCharactersGridStyle}>
+                            {displayPlayerCharacters.map((card: ICardData) => (
+                                <Box key={card.uuid}>
+                                    <Box sx={newShiftedParentIds.has(card.uuid) ? styles.shiftedCardAnimation : {}}>
+                                        <GameCard
+                                            key={card.uuid}
+                                            card={card}
+                                            subcards={card.subcards}
+                                            cardStyle={CardStyle.InPlay}
+                                            isFading={fadingCards.has(card.uuid)}
+                                        />
+                                    </Box>
                                 </Box>
-                            </Box>
-                        ))}
+                            ))}
+                        </Box>
+                        }
+                        {displayPlayerItems.length > 0 && <Box sx={styles.playerItemsGridStyle}>
+                            {displayPlayerItems.map((card: ICardData) => (
+                                <Box key={card.uuid}>
+                                    <Box sx={newShiftedParentIds.has(card.uuid) ? styles.shiftedCardAnimation : {}}>
+                                        <GameCard
+                                            key={card.uuid}
+                                            card={card}
+                                            subcards={card.subcards}
+                                            cardStyle={CardStyle.InPlay}
+                                            isFading={fadingCards.has(card.uuid)}
+                                        />
+                                    </Box>
+                                </Box>
+                            ))}
+                        </Box>
+                        }
                     </Box>
-                    }
                 </Box>
             </Grid>
 

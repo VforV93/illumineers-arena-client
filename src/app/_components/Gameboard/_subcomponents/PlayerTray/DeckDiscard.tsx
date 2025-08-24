@@ -127,22 +127,21 @@ const DeckDiscard: React.FC<IDeckDiscardProps> = ({ trayPlayer, isOpponent = fal
             display: 'flex',
             flexDirection: isOpponent ? 'column' : 'column-reverse',
             // gap: isPortrait ? '0.5rem' : isDiscardWiderThanTall ? '1rem' : '0.2rem',
-            width: '100%',
-            flex: '1',
             minHeight: '0',
             // width: isPortrait ? '100%' : '60%',
             // height: isPortrait ? '50%' : '100%',
             justifyContent: 'center',
             alignItems: 'center',
             gap: '0.2rem',
+            width: '100%',
         },
         discard: {
             discardCardStyle: {
                 filter: 'grayscale(80%)',
                 // backgroundColor: 'rgba(0, 0, 0, 0.4)',
                 width: '100%',
-                height: 'auto',
-                aspectRatio: '1',
+                height: '45%',
+                // aspectRatio: '1',
                 borderRadius: '0.5rem',
                 display: 'flex',
                 alignItems: 'center',
@@ -185,10 +184,9 @@ const DeckDiscard: React.FC<IDeckDiscardProps> = ({ trayPlayer, isOpponent = fal
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                height: 'auto',
+                height: '45%',
                 width: '100%',
                 minHeight: '0',
-                aspectRatio: '1',
                 borderRadius: '0.5rem',
             },
 
@@ -205,7 +203,6 @@ const DeckDiscard: React.FC<IDeckDiscardProps> = ({ trayPlayer, isOpponent = fal
                 borderRadius: '100px',
                 width: '35%',
                 height: 'auto',
-                aspectRatio: '1 / 1',
             }
         }
     }
