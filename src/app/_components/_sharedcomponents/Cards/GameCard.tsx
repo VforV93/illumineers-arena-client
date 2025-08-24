@@ -44,13 +44,11 @@ const GameCard: React.FC<IGameCardProps> = ({
     // Track damage changes to trigger hit effect
     const prevDamageRef = React.useRef<number>(0);
     React.useEffect(() => {
-        console.log('card damage', card.damage);
         const currentDamage = card.damage || 0;
         const prevDamage = prevDamageRef.current;
 
         // Trigger effect when damage increases from any value (including 0)
         if (currentDamage > prevDamage && currentDamage > 0) {
-            console.log('Triggering hit effect!', { prevDamage, currentDamage });
             setIsHit(true);
             setIsShaking(true);
 
@@ -774,7 +772,6 @@ const GameCard: React.FC<IGameCardProps> = ({
                     onMouseLeave={handlePreviewClose}
                     sx={styles.zoomIcon}
                     onClick={(event) => {
-                        console.log('zoom icon clicked', card);
                         event.stopPropagation();
                         const imageUrl = event.currentTarget.getAttribute('data-card-url');
                         if (imageUrl) {

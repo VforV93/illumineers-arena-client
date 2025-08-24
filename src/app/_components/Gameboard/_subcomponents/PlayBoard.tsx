@@ -187,8 +187,6 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
 
     // Detect card removal and trigger fade-out animation
     React.useEffect(() => {
-        console.log('Current playerCharacters:', playerCharacters);
-        console.log('Previous playerCharacters:', prevPlayerCharacters);
 
         const allCurrentCardIds = new Set<string>();
         const allCurrentCards = new Map<string, ICardData>();
