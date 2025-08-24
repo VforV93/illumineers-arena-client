@@ -25,9 +25,8 @@ export function Board({ sidebarOpen, opponentPlayer, connectedPlayer }: BoardPro
             width: '100%',
             height: '100%',
             position: 'relative',
-            borderRadius: '8px',
-            border: '1px solid #475569',
             overflow: 'hidden',
+            padding: '0 0.3rem',
         },
         gameArea: {
             flex: 1,
@@ -35,7 +34,7 @@ export function Board({ sidebarOpen, opponentPlayer, connectedPlayer }: BoardPro
             alignItems: 'center',
             justifyContent: 'center',
             position: 'relative',
-            margin: '0 2rem',
+            margin: '0',
             backgroundColor: 'transparent',
         },
         playerNames: {
@@ -49,9 +48,8 @@ export function Board({ sidebarOpen, opponentPlayer, connectedPlayer }: BoardPro
         },
         opponentName: {
             position: 'absolute',
-            top: '1rem',
-            left: '50%',
-            transform: 'translateX(-50%)',
+            top: '0.5rem',
+            right: '0.5rem',
             backgroundColor: 'rgba(0, 0, 0, 0.4)',
             color: 'white',
             padding: '0.5rem 1rem',
@@ -61,9 +59,8 @@ export function Board({ sidebarOpen, opponentPlayer, connectedPlayer }: BoardPro
         },
         playerName: {
             position: 'absolute',
-            bottom: '1rem',
-            left: '50%',
-            transform: 'translateX(-50%)',
+            bottom: '0.5rem',
+            right: '0.5rem',
             backgroundColor: 'rgba(0, 0, 0, 0.4)',
             color: 'white',
             padding: '0.5rem 1rem',
@@ -71,24 +68,11 @@ export function Board({ sidebarOpen, opponentPlayer, connectedPlayer }: BoardPro
             fontSize: '1rem',
             fontWeight: 'bold',
         },
-        borderDecoration: {
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            border: '2px solid #475569',
-            borderRadius: '8px',
-            pointerEvents: 'none',
-        },
     };
 
     return (
         <Box sx={styles.container}>
-            
-            {/* Border Decoration */}
-            <Box sx={styles.borderDecoration} />
-            
+                        
             {/* Game Area */}
             <Box sx={styles.gameArea}>
                 <PlayBoard sidebarOpen={sidebarOpen} />

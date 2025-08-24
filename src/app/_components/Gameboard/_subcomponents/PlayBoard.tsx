@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Box, Grid2 as Grid } from '@mui/material';
+import { Box, Grid2 as Grid, Typography } from '@mui/material';
 import { debugBorder, isBreakpointOverlayEnabled } from '@/app/_utils/debug';
 import useScreenOrientation from '@/app/_utils/useScreenOrientation';
 import GameCard from '../../_sharedcomponents/Cards/GameCard';
@@ -28,19 +28,19 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
         ro.observe(el);
         return () => ro.disconnect();
     }, []);
-    
+
     // State to track cards that are fading out
     const [fadingCards, setFadingCards] = React.useState<Map<string, ICardData>>(new Map());
-    
+
     // Track parent card IDs that just received a shifted card (to animate the receiver)
     const [newShiftedParentIds, setNewShiftedParentIds] = React.useState<Set<string>>(new Set());
-    
+
     // Separate state variables that are only updated in useEffect
     const [prevPlayerCharacters, setPrevPlayerCharacters] = React.useState<ICardData[]>([]);
     const [prevPlayerItems, setPrevPlayerItems] = React.useState<ICardData[]>([]);
     const [prevOpponentCharacters, setPrevOpponentCharacters] = React.useState<ICardData[]>([]);
     const [prevOpponentItems, setPrevOpponentItems] = React.useState<ICardData[]>([]);
-    
+
     // Track previous shifted cards to detect new additions
     const [prevPlayerShiftedCards, setPrevPlayerShiftedCards] = React.useState<ICardData[]>([]);
     const [prevOpponentShiftedCards, setPrevOpponentShiftedCards] = React.useState<ICardData[]>([]);
@@ -151,7 +151,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
     // attach upgrades to the unit cards
     // const playerUnitsWithUpgrades = attachUpgrades(rawPlayerUnits, upgradeMapping);
     // const opponentUnitsWithUpgrades = attachUpgrades(rawOpponentUnits, upgradeMapping);
-    
+
 
     // attach capturedCards to the unit cards
     const playerCharacters = useMemo(() => attachShiftedCards([...playerCharactersCards, ...playerLocationsCards], playerShiftedCards), [playerCharactersCards, playerLocationsCards, playerShiftedCards]);
@@ -188,10 +188,10 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
     React.useEffect(() => {
         console.log('Current playerCharacters:', playerCharacters);
         console.log('Previous playerCharacters:', prevPlayerCharacters);
-        
+
         const allCurrentCardIds = new Set<string>();
         const allCurrentCards = new Map<string, ICardData>();
-        
+
         // Collect all current card IDs and data
         playerCharacters?.forEach((card: ICardData) => {
             allCurrentCardIds.add(card.uuid);
@@ -209,11 +209,11 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
             allCurrentCardIds.add(card.uuid);
             allCurrentCards.set(card.uuid, card);
         });
-        
+
         // Collect all previous card IDs and data
         const allPrevCardIds = new Set<string>();
         const allPrevCards = new Map<string, ICardData>();
-        
+
         prevPlayerCharacters.forEach((card: ICardData) => {
             allPrevCardIds.add(card.uuid);
             allPrevCards.set(card.uuid, card);
@@ -230,7 +230,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
             allPrevCardIds.add(card.uuid);
             allPrevCards.set(card.uuid, card);
         });
-        
+
         // Find cards that were removed (in previous but not in current)
         const removedCardIds = new Set<string>();
         allPrevCardIds.forEach(id => {
@@ -238,7 +238,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
                 removedCardIds.add(id);
             }
         });
-        
+
         // If cards were removed, add them to fading state with their data
         if (removedCardIds.size > 0) {
             console.log('Cards removed:', removedCardIds);
@@ -254,7 +254,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
                 });
                 return newMap;
             });
-            
+
             // Remove from fading state after animation completes
             setTimeout(() => {
                 setFadingCards(prev => {
@@ -262,7 +262,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
                     removedCardIds.forEach(id => newMap.delete(id));
                     return newMap;
                 });
-                
+
                 // Update previous state for next comparison
                 setPrevPlayerCharacters(playerCharacters || []);
                 setPrevPlayerItems(playerItems || []);
@@ -281,30 +281,30 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
     // Detect new shifted cards and trigger entrance animation on the parent card
     React.useEffect(() => {
         // Track current shifted IDs if needed in future comparisons
-        
+
         const prevPlayerShiftedIds = new Set(prevPlayerShiftedCards.map((card: ICardData) => card.uuid));
         const prevOpponentShiftedIds = new Set(prevOpponentShiftedCards.map((card: ICardData) => card.uuid));
-        
+
         // Find newly added shifted cards
         const newPlayerShiftedCards: ICardData[] = [];
         const newOpponentShiftedCards: ICardData[] = [];
-        
+
         playerShiftedCards?.forEach((card: ICardData) => {
             if (!prevPlayerShiftedIds.has(card.uuid)) {
                 newPlayerShiftedCards.push(card);
             }
         });
-        
+
         opponentShiftedCards?.forEach((card: ICardData) => {
             if (!prevOpponentShiftedIds.has(card.uuid)) {
                 newOpponentShiftedCards.push(card);
             }
         });
-        
+
         // Add parent IDs of new shifted cards to animation state
         if (newPlayerShiftedCards.length > 0 || newOpponentShiftedCards.length > 0) {
             console.log('New shifted cards detected:', [...newPlayerShiftedCards, ...newOpponentShiftedCards].map((c: ICardData) => c.name));
-            
+
             // animate the receiver card (parentCardId)
             setNewShiftedParentIds((prev) => {
                 const next = new Set(prev);
@@ -315,7 +315,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
                 });
                 return next;
             });
-            
+
             // Remove from animation state after animation completes
             setTimeout(() => {
                 setNewShiftedParentIds((prev) => {
@@ -329,7 +329,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
                 });
             }, 1000);
         }
-        
+
         // Update previous shifted card states
         setPrevPlayerShiftedCards(playerShiftedCards || []);
         setPrevOpponentShiftedCards(opponentShiftedCards || []);
@@ -373,12 +373,16 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
     // Use appropriate grid template based on orientation
     const responsiveGridTemplateColumns = isPortrait ? portraitGridTemplateColumns : landscapeGridTemplateColumns;
 
+
+    const promptTitle = gameState?.players[connectedPlayer].promptState.promptTitle;
+    const menuTitle = gameState?.players[connectedPlayer].promptState.menuTitle;
+
     const styles = {
         mainBoxStyle: {
             position: 'relative',
             height: '100%',
             width: '100%',
-            padding: '1rem 1rem',
+            // padding: '1rem 1rem',
             overflow: 'hidden',
         },
         containerStyle: {
@@ -388,12 +392,53 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
             display: 'flex',
             flexDirection: 'column',
         },
+        messageBoxStyle: {
+            ...debugBorder('yellow'),
+            display: 'flex',
+            height: '10%',
+            padding: '0.2rem',
+        },
+        centralPromptContainer: {
+            position: 'relative',
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            zIndex: '1',
+            // left: sidebarOpen ? 'calc(50vw - min(10%, 140px))' : '50vw',
+            transition: 'left 0.3s ease-in-out',
+            width: '100%',
+            pointerEvents: 'none',
+        },
+        promptStyle: {
+            textAlign: 'center',
+            fontSize: '1.3em',
+            padding: '0.5rem',
+            position: 'relative',
+            textShadow: !menuTitle ? 'none' : promptTitle ? '1px 0 var(--initiative-blue), -1px 0 var(--initiative-blue), 0 1px var(--initiative-blue), 0 -1px var(--initiative-blue), 1px 1px var(--initiative-blue), -1px -1px var(--initiative-blue), 1px -1px var(--initiative-blue), -1px 1px var(--initiative-blue)' : '1px 0 var(--initiative-red), -1px 0 var(--initiative-red), 0 1px var(--initiative-red), 0 -1px var(--initiative-red), 1px 1px var(--initiative-red), -1px -1px var(--initiative-red), 1px -1px var(--initiative-red), -1px 1px var(--initiative-red)',
+            filter: !menuTitle ? 'none' : promptTitle ? 'drop-shadow(0.1em 0.1em 0.1em var(--initiative-blue))' : 'drop-shadow(0.1em 0.1em 0.1em var(--initiative-red))',
+            // border: !menuTitle ? 'none' : promptTitle ? '1px solid var(--initiative-blue)' : '1px solid var(--initiative-red)',
+            // borderRadius: '20px',
+            // boxShadow: !menuTitle ? 'none' : promptTitle ? '2px 2px 15px var(--initiative-blue), -2px -2px 15px var(--initiative-blue)' : '2px 2px 15px var(--initiative-red), -2px -2px 15px var(--initiative-red)',
+        },
+        promptShadow: {
+            position: 'absolute',
+            top: '22%',
+            left: 0,
+            width: '100%',
+            height: '60%',
+            zIndex: -1,
+            background: 'rgba(0, 0, 0, 1)',
+            filter: 'blur(10px)',
+            WebkitFilter: 'blur(10px)'
+        },
         opponentGridStyle: {
             ...debugBorder('blue'),
             display: 'flex',
-            height: '50%',
-            padding: '0.1rem',
-            marginBottom: '1.1rem',
+            height: '45%',
+            padding: '0.2rem',
+            borderRadius: '0.5rem',
+            border: '2px solid #475569',
+            backgroundColor: 'rgba(0, 0, 0, 0.1)',
         },
         // opponentCharactersColumnStyle: {
         //     flex: 1,
@@ -436,9 +481,11 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
         playerGridStyle: {
             ...debugBorder('blue'),
             display: 'flex',
-            height: '50%',
-            marginTop: '1.1rem',
+            height: '45%',
             padding: '0.1rem',
+            borderRadius: '0.5rem',
+            border: '2px solid #475569',
+            backgroundColor: 'rgba(0, 0, 0, 0.1)',
         },
         // playerCharactersColumnStyle: {
         //     flex: 1,
@@ -509,7 +556,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
     return (
         <Box sx={styles.mainBoxStyle} ref={boardRef}>
             {/* Temporary test button for shifted card animation */}
-            <Box sx={{ position: 'absolute', top: '10px', right: '10px', zIndex: 1000 }}>
+            {/* <Box sx={{ position: 'absolute', top: '10px', right: '10px', zIndex: 1000 }}>
                 <button 
                     onClick={() => {
                         // Simulate a new shifted card being added
@@ -538,18 +585,18 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
                 >
                     Test Shifted Animation
                 </button>
-            </Box>
-            
+            </Box> */}
+
             <Grid direction="column" sx={styles.containerStyle}>
                 <Box sx={styles.opponentGridStyle}>
                     {displayOpponentCharacters.length > 0 && <Box sx={styles.opponentCharactersGridStyle}>
                         {displayOpponentCharacters.map((card: ICardData) => (
                             <Box key={card.uuid} sx={{ perspective: '1000px' }}>
                                 <Box sx={newShiftedParentIds.has(card.uuid) ? styles.shiftedCardAnimation : {}}>
-                                    <GameCard 
-                                        key={card.uuid} 
-                                        card={card} 
-                                        subcards={card.subcards} 
+                                    <GameCard
+                                        key={card.uuid}
+                                        card={card}
+                                        subcards={card.subcards}
                                         cardStyle={CardStyle.InPlay}
                                         isFading={fadingCards.has(card.uuid)}
                                     />
@@ -562,10 +609,10 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
                         {displayOpponentItems.map((card: ICardData) => (
                             <Box key={card.uuid} sx={{ perspective: '1000px' }}>
                                 <Box sx={newShiftedParentIds.has(card.uuid) ? styles.shiftedCardAnimation : {}}>
-                                    <GameCard 
-                                        key={card.uuid} 
-                                        card={card} 
-                                        subcards={card.subcards} 
+                                    <GameCard
+                                        key={card.uuid}
+                                        card={card}
+                                        subcards={card.subcards}
                                         cardStyle={CardStyle.InPlay}
                                         isFading={fadingCards.has(card.uuid)}
                                     />
@@ -575,15 +622,23 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
                     </Box>
                     }
                 </Box>
+                <Box sx={styles.messageBoxStyle}>
+                    <Box sx={styles.centralPromptContainer}>
+                        <Box sx={styles.promptStyle}>
+                            {menuTitle}
+                            <Box sx={styles.promptShadow} />
+                        </Box>
+                    </Box>
+                </Box>
                 <Box sx={styles.playerGridStyle}>
                     {displayPlayerCharacters.length > 0 && <Box sx={styles.playerCharactersGridStyle}>
                         {displayPlayerCharacters.map((card: ICardData) => (
                             <Box key={card.uuid} sx={{ perspective: '1000px' }}>
                                 <Box sx={newShiftedParentIds.has(card.uuid) ? styles.shiftedCardAnimation : {}}>
-                                    <GameCard 
-                                        key={card.uuid} 
-                                        card={card} 
-                                        subcards={card.subcards} 
+                                    <GameCard
+                                        key={card.uuid}
+                                        card={card}
+                                        subcards={card.subcards}
                                         cardStyle={CardStyle.InPlay}
                                         isFading={fadingCards.has(card.uuid)}
                                     />
@@ -596,10 +651,10 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
                         {displayPlayerItems.map((card: ICardData) => (
                             <Box key={card.uuid} sx={{ perspective: '1000px' }}>
                                 <Box sx={newShiftedParentIds.has(card.uuid) ? styles.shiftedCardAnimation : {}}>
-                                    <GameCard 
-                                        key={card.uuid} 
-                                        card={card} 
-                                        subcards={card.subcards} 
+                                    <GameCard
+                                        key={card.uuid}
+                                        card={card}
+                                        subcards={card.subcards}
                                         cardStyle={CardStyle.InPlay}
                                         isFading={fadingCards.has(card.uuid)}
                                     />
@@ -610,7 +665,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
                     }
                 </Box>
             </Grid>
-            
+
             {/* Show BreakpointOverlay when enabled in environment variables */}
             {isBreakpointOverlayEnabled() && <BreakpointOverlay />}
         </Box>

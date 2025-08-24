@@ -13,9 +13,12 @@ interface PlayerCardTrayProps {
 }
 
 export function PlayerCardTray({ trayPlayer, sidebarOpen }: PlayerCardTrayProps) {
-    const { gameState } = useGame();
+    const { gameState, connectedPlayer } = useGame();
 
     if (!gameState || !gameState.players || !gameState.players[trayPlayer]) return null;
+
+    const activePlayer = gameState.players[connectedPlayer].isActionPhaseActivePlayer;
+    const phase = gameState.phase;
 
     const styles = {
         container: {
@@ -24,6 +27,18 @@ export function PlayerCardTray({ trayPlayer, sidebarOpen }: PlayerCardTrayProps)
             height: '100%',
             position: 'relative',
             overflow: 'hidden',
+            padding: '0.0 0.3rem',
+        },
+        playerTurnAura: {
+            height: '10rem',
+            position: 'absolute',
+            width: '100%',
+            bottom: '-10rem',
+            boxShadow: activePlayer === true ? '0px -20px 35px var(--initiative-blue)' : phase === 'regroup' || phase === 'setup' ? '0px -15px 35px rgba(187, 169, 0, 255)' : 'none',
+            transition: 'box-shadow .5s',
+            left: '0',
+            right: '0',
+            marginInline: 'auto',
         },
         leftSection: {
             width: '128px', // 32 * 4 = 128px (w-32)
@@ -66,28 +81,29 @@ export function PlayerCardTray({ trayPlayer, sidebarOpen }: PlayerCardTrayProps)
     };
 
     return (
-        <Box sx={styles.container}>
-            
-            
-            {/* Left Section - Inkwell */}
-            <Box sx={styles.leftSection}>
-                <Inkwell trayPlayer={trayPlayer} />
-            </Box>
-            
-            {/* Center Section - Player Hand */}
-            <Box sx={styles.centerSection}>
-               
-            </Box>
-            
-            {/* Right Section - Controls */}
-            <Box sx={styles.rightSection}>
-                <Box sx={styles.controlsBox}>
-                    <CardActionTray />
-                    <IconButton sx={styles.controlButton}>
-                        <ChatBubbleOutline />
-                    </IconButton>
+        <>
+            <Box sx={styles.playerTurnAura} />
+            <Box sx={styles.container}>
+                {/* Left Section - Inkwell */}
+                <Box sx={styles.leftSection}>
+                    <Inkwell trayPlayer={trayPlayer} />
+                </Box>
+
+                {/* Center Section - Player Hand */}
+                <Box sx={styles.centerSection}>
+
+                </Box>
+
+                {/* Right Section - Controls */}
+                <Box sx={styles.rightSection}>
+                    <Box sx={styles.controlsBox}>
+                        <CardActionTray />
+                        <IconButton sx={styles.controlButton}>
+                            <ChatBubbleOutline />
+                        </IconButton>
+                    </Box>
                 </Box>
             </Box>
-        </Box>
+        </>
     );
 }

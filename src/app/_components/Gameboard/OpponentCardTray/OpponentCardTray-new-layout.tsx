@@ -13,7 +13,10 @@ interface OpponentCardTrayProps {
 }
 
 export function OpponentCardTray({ trayPlayer, sidebarOpen }: OpponentCardTrayProps) {
-    const { gameState } = useGame();
+    const { gameState, connectedPlayer } = useGame();
+
+    const activePlayer = gameState.players[connectedPlayer].isActionPhaseActivePlayer;
+    const phase = gameState.phase;
 
     if (!gameState) return null;
 
@@ -24,6 +27,18 @@ export function OpponentCardTray({ trayPlayer, sidebarOpen }: OpponentCardTrayPr
             height: '100%',
             position: 'relative',
             overflow: 'hidden',
+            padding: '0 0.3rem',
+        },
+        opponentTurnAura: {
+            height: '10rem',
+            width: '100%',
+            position: 'absolute', 
+            top: '-10rem',
+            boxShadow: !activePlayer ? '0px 20px 35px var(--initiative-red)' : phase === 'regroup' || phase === 'setup' ? '0px 15px 35px rgba(187, 169, 0, 255)' : 'none',
+            transition: 'box-shadow .5s',
+            left: '0',
+            right: '0',
+            marginInline: 'auto',
         },
         leftSection: {
             width: '128px', // 32 * 4 = 128px (w-32)
@@ -79,8 +94,9 @@ export function OpponentCardTray({ trayPlayer, sidebarOpen }: OpponentCardTrayPr
     };
 
     return (
+        <>
+        <Box sx={styles.opponentTurnAura} />
         <Box sx={styles.container}>
-            
             {/* Left Section - Inkwell */}
             <Box sx={styles.leftSection}>
                 <Inkwell trayPlayer={trayPlayer} />
@@ -111,5 +127,6 @@ export function OpponentCardTray({ trayPlayer, sidebarOpen }: OpponentCardTrayPr
                 </Box>
             </Box>
         </Box>
+        </>
     );
 }

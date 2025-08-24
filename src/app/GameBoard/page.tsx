@@ -64,13 +64,11 @@ export default function GameBoardNewLayout() {
             display: 'flex',
             flexDirection: 'column',
             overflow: 'hidden',
-            boxShadow: theme.palette.mode === 'dark' ? '0 1px 3px 0 rgba(255, 255, 255, 0.1)' : '0 1px 3px 0 rgba(0, 0, 0, 0.1)',
         },
         topSection: {
             height: '10%',
             width: '100%',
             marginBottom: '4px',
-            boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
             transition: 'duration 500ms ease-in-out',
         },
         centerSection: {
@@ -83,7 +81,6 @@ export default function GameBoardNewLayout() {
             height: '10%',
             width: '100%',
             marginTop: '4px',
-            boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
             transition: 'duration 500ms ease-in-out',
         },
 
