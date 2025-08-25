@@ -13,24 +13,24 @@ const DeckDiscard: React.FC<IDeckDiscardProps> = ({ trayPlayer, isOpponent = fal
     const { gameState, connectedPlayer } = useGame();
     const { togglePopup, popups } = usePopup();
     const { isPortrait } = useScreenOrientation();
-    
+
     // Refs for individual card containers
     const discardRef = useRef<HTMLDivElement>(null);
     const deckRef = useRef<HTMLDivElement>(null);
-    
+
     // Individual ratio states
     const [isDiscardWiderThanTall, setIsDiscardWiderThanTall] = useState(false);
     const [isDeckWiderThanTall, setIsDeckWiderThanTall] = useState(false);
-    
+
     // Use a more stable layout effect for dimension measurements
     useLayoutEffect(() => {
         let debounceTimer: number;
         const containerRatio = 1 / 1.4; // Card aspect ratio
-        
+
         const checkRatios = () => {
             // Clear any pending timer
             clearTimeout(debounceTimer);
-            
+
             // Debounce the check to avoid feedback loops
             debounceTimer = window.setTimeout(() => {
                 // Check discard ratio
@@ -42,7 +42,7 @@ const DeckDiscard: React.FC<IDeckDiscardProps> = ({ trayPlayer, isOpponent = fal
                         setIsDiscardWiderThanTall(spaceRatio > containerRatio);
                     }
                 }
-                
+
                 // Check deck ratio
                 if (deckRef.current) {
                     const { width, height } = deckRef.current.getBoundingClientRect();
@@ -53,13 +53,13 @@ const DeckDiscard: React.FC<IDeckDiscardProps> = ({ trayPlayer, isOpponent = fal
                 }
             }, 100); // 100ms debounce
         };
-        
+
         // Check initially
         checkRatios();
-        
+
         // Attach resize listener
         window.addEventListener('resize', checkRatios);
-        
+
         return () => {
             clearTimeout(debounceTimer);
             window.removeEventListener('resize', checkRatios);
@@ -102,22 +102,22 @@ const DeckDiscard: React.FC<IDeckDiscardProps> = ({ trayPlayer, isOpponent = fal
             setAnchorElement(target);
         }, 200);
     };
- 
+
     const handlePreviewClose = () => {
         clearTimeout(hoverTimeout.current);
         setAnchorElement(null);
     };
 
     const popoverConfig = (): { anchorOrigin: PopoverOrigin, transformOrigin: PopoverOrigin } => {
-        return { 
-            anchorOrigin:{
+        return {
+            anchorOrigin: {
                 vertical: connectedPlayer != trayPlayer ? 'top' : 'bottom',
                 horizontal: 'right',
             },
             transformOrigin: {
                 vertical: connectedPlayer != trayPlayer ? 'top' : 'bottom',
                 horizontal: 'left',
-            } 
+            }
         };
     }
 
@@ -126,10 +126,7 @@ const DeckDiscard: React.FC<IDeckDiscardProps> = ({ trayPlayer, isOpponent = fal
             ...debugBorder('yellow'),
             display: 'flex',
             flexDirection: isOpponent ? 'column' : 'column-reverse',
-            // gap: isPortrait ? '0.5rem' : isDiscardWiderThanTall ? '1rem' : '0.2rem',
             minHeight: '0',
-            // width: isPortrait ? '100%' : '60%',
-            // height: isPortrait ? '50%' : '100%',
             justifyContent: 'center',
             alignItems: 'center',
             gap: '0.2rem',
@@ -138,8 +135,9 @@ const DeckDiscard: React.FC<IDeckDiscardProps> = ({ trayPlayer, isOpponent = fal
         discard: {
             discardCardStyle: {
                 filter: 'grayscale(80%)',
-                // backgroundColor: 'rgba(0, 0, 0, 0.4)',
-                width: '100%',
+                backgroundColor: 'rgba(0, 0, 0, 0.4)',
+                // width: '100%',
+                aspectRatio: '1',
                 height: '45%',
                 // aspectRatio: '1',
                 borderRadius: '0.5rem',
@@ -185,7 +183,8 @@ const DeckDiscard: React.FC<IDeckDiscardProps> = ({ trayPlayer, isOpponent = fal
                 alignItems: 'center',
                 justifyContent: 'center',
                 height: '45%',
-                width: '100%',
+                // width: '100%',
+                aspectRatio: '1',
                 minHeight: '0',
                 borderRadius: '0.5rem',
             },
@@ -215,21 +214,22 @@ const DeckDiscard: React.FC<IDeckDiscardProps> = ({ trayPlayer, isOpponent = fal
                 ref={discardRef}
                 sx={styles.discard.discardCardStyle}
                 onMouseEnter={handlePreviewOpen}
-                onMouseLeave={handlePreviewClose} 
+                onMouseLeave={handlePreviewClose}
                 onClick={handleDiscardToggle}
-            />
-            <Popover
-                id="mouse-over-popover"
-                sx={{ pointerEvents: 'none' }}
-                open={open}
-                anchorEl={anchorElement}
-                onClose={handlePreviewClose}
-                disableRestoreFocus
-                slotProps={{ paper: { sx: { backgroundColor: 'transparent' } } }}
-                {...popoverConfig()}
-            >
-                <Box sx={{ ...styles.discard.discardTopCardPreview }} />
-            </Popover>
+            />{topDiscardCardUrlFull !== 'none' &&
+                <Popover
+                    id="mouse-over-popover"
+                    sx={{ pointerEvents: 'none' }}
+                    open={open}
+                    anchorEl={anchorElement}
+                    onClose={handlePreviewClose}
+                    disableRestoreFocus
+                    slotProps={{ paper: { sx: { backgroundColor: 'transparent' } } }}
+                    {...popoverConfig()}
+                >
+                    <Box sx={{ ...styles.discard.discardTopCardPreview }} />
+                </Popover>
+            }
             <Box ref={deckRef} sx={styles.deck.deckCardStyle}>
                 {deckComponent}
             </Box>
