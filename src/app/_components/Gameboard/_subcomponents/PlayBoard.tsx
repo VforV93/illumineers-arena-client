@@ -21,16 +21,6 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
 }) => {
     const { isPortrait } = useScreenOrientation();
     const boardRef = React.useRef<HTMLDivElement>(null);
-    // const [containerWidth, setContainerWidth] = React.useState(0);
-    // React.useEffect(() => {
-    //     const el = boardRef.current;
-    //     if (!el) return;
-    //     const update = () => setContainerWidth(el.getBoundingClientRect().width);
-    //     update();
-    //     const ro = new ResizeObserver(() => update());
-    //     ro.observe(el);
-    //     return () => ro.disconnect();
-    // }, []);
 
     // State to track cards that are fading out
     const [fadingCards, setFadingCards] = React.useState<Map<string, ICardData>>(new Map());
@@ -401,7 +391,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
         leftSide: {
             ...debugBorder('blue'),
             display: 'flex',
-            width: 'min(8%, 200px)',
+            width: 'min(6%, 128px)',
             flexDirection: 'column',
         },
         loreSpace: {

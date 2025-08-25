@@ -145,7 +145,6 @@ export default function GameBoardNewLayout() {
                             bottom: '-5%',
                             transition: 'bottom 0.2s ease-in-out',
                         },
-
                     }}>
                         <PlayerHand
                             clickDisabled={false}

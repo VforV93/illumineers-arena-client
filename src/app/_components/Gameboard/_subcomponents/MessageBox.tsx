@@ -6,9 +6,7 @@ import { useGame } from '@/app/_contexts/Game.context';
 import { AccessAlarm } from '@mui/icons-material';
 
 const MessageBox: React.FC = () => {
-
     const { gameState, connectedPlayer } = useGame();
-
     const promptTitle = gameState?.players[connectedPlayer].promptState.promptTitle;
     const menuTitle = gameState?.players[connectedPlayer].promptState.menuTitle;
 
@@ -60,7 +58,7 @@ const MessageBox: React.FC = () => {
             pointerEvents: 'none',
         },
         actionTrayContainer: {
-            //flex: '0 0 20%',
+            // flex: '0 0 20%',
             // display: 'flex',
             position: 'absolute',
             right: '0',
@@ -80,7 +78,7 @@ const MessageBox: React.FC = () => {
         },
         promptStyle: {
             textAlign: 'center',
-            fontSize: '1.3em',
+            fontSize: '1.2em',
             padding: '0.5rem',
             position: 'relative',
             textShadow: !menuTitle ? 'none' : promptTitle ? '1px 0 var(--initiative-blue), -1px 0 var(--initiative-blue), 0 1px var(--initiative-blue), 0 -1px var(--initiative-blue), 1px 1px var(--initiative-blue), -1px -1px var(--initiative-blue), 1px -1px var(--initiative-blue), -1px 1px var(--initiative-blue)' : '1px 0 var(--initiative-red), -1px 0 var(--initiative-red), 0 1px var(--initiative-red), 0 -1px var(--initiative-red), 1px 1px var(--initiative-red), -1px -1px var(--initiative-red), 1px -1px var(--initiative-red), -1px 1px var(--initiative-red)',
