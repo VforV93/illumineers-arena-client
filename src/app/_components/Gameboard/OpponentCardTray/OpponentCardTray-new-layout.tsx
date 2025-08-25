@@ -33,7 +33,7 @@ export function OpponentCardTray({ trayPlayer }: OpponentCardTrayProps) {
         opponentTurnAura: {
             height: '10rem',
             width: '100%',
-            position: 'absolute', 
+            position: 'absolute',
             top: '-10rem',
             boxShadow: !activePlayer ? '0px 20px 35px var(--initiative-red)' : phase === 'regroup' || phase === 'setup' ? '0px 15px 35px rgba(187, 169, 0, 255)' : 'none',
             transition: 'box-shadow .5s',
@@ -83,35 +83,35 @@ export function OpponentCardTray({ trayPlayer }: OpponentCardTrayProps) {
 
     return (
         <>
-        <Box sx={styles.opponentTurnAura} />
-        <Box sx={styles.container}>
-            {/* Left Section - Inkwell */}
-            <Box sx={styles.leftSection}>
-                <Inkwell trayPlayer={trayPlayer} />
-            </Box>
-            
-            {/* Center Section - Player Hand (as opponent) */}
-            <Box sx={styles.centerSection}>
-                <PlayerHand 
-                    clickDisabled={true}
-                    cards={gameState.players[trayPlayer]?.cardPiles['hand'] || []}
-                    isOpponent
-                />
-            </Box>
-            
-            {/* Right Section - Controls */}
-            <Box sx={styles.rightSection}>
-                
-                <Box sx={styles.controlsBox}>
-                    <IconButton sx={styles.controlButton}>
-                        <SettingsOutlined />
-                    </IconButton>
-                    <IconButton sx={styles.controlButton}>
-                        <CloseOutlined />
-                    </IconButton>
+            <Box sx={styles.opponentTurnAura} />
+            <Box sx={styles.container}>
+                {/* Left Section - Inkwell */}
+                <Box sx={styles.leftSection}>
+                    <Inkwell trayPlayer={trayPlayer} />
+                </Box>
+
+                {/* Center Section - Player Hand (as opponent) */}
+                <Box sx={styles.centerSection}>
+                    <PlayerHand
+                        clickDisabled={true}
+                        cards={gameState.players[trayPlayer]?.cardPiles['hand'] || []}
+                        isOpponent
+                    />
+                </Box>
+
+                {/* Right Section - Controls */}
+                <Box sx={styles.rightSection}>
+
+                    <Box sx={styles.controlsBox}>
+                        <IconButton sx={styles.controlButton}>
+                            <SettingsOutlined />
+                        </IconButton>
+                        <IconButton sx={styles.controlButton}>
+                            <CloseOutlined />
+                        </IconButton>
+                    </Box>
                 </Box>
             </Box>
-        </Box>
         </>
     );
 }

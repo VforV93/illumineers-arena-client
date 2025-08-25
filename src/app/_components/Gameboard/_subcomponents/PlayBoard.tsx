@@ -9,6 +9,7 @@ import { useGame } from '@/app/_contexts/Game.context';
 import BreakpointOverlay from './BreakpointOverlay';
 import MessageBox from './MessageBox';
 import DeckDiscard from './PlayerTray/DeckDiscard';
+import LoreCounter from './LoreCounter/LoreCounter';
 
 
 const CHARACTER_ARENA = 'character';
@@ -188,7 +189,6 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
 
     // Detect card removal and trigger fade-out animation
     React.useEffect(() => {
-
         const allCurrentCardIds = new Set<string>();
         const allCurrentCards = new Map<string, ICardData>();
 
@@ -407,9 +407,9 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
         loreSpace: {
             flex: '0 0 20%',
             display: 'flex',
-            borderRadius: '0.5rem',
-            border: '2px solid #475569',
-            backgroundColor: 'rgba(0, 0, 0, 0.1)',
+            // borderRadius: '0.5rem',
+            // border: '2px solid #475569',
+            // backgroundColor: 'rgba(0, 0, 0, 0.1)',
         },
         playerDeckStyle: {
             ...debugBorder('blue'),
@@ -417,8 +417,8 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
             display: 'flex',
             flex: '0 0 80%',
             borderRadius: '0.5rem',
-            border: '2px solid #475569',
-            backgroundColor: 'rgba(0, 0, 0, 0.1)',
+            // border: '2px solid rgba(0, 0, 0, 0.1)',
+            // backgroundColor: 'rgba(0, 0, 0, 0.1)',
         },
         opponentGridStyle: {
             ...debugBorder('blue'),
@@ -426,7 +426,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
             flex: 1,
             padding: '0.2rem',
             borderRadius: '0.5rem',
-            border: '2px solid #475569',
+            border: '2px solid rgba(0, 0, 0, 0.1)',
             backgroundColor: 'rgba(0, 0, 0, 0.1)',
         },
         // opponentCharactersColumnStyle: {
@@ -473,7 +473,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
             flex: 1,
             padding: '0.1rem',
             borderRadius: '0.5rem',
-            border: '2px solid #475569',
+            border: '2px solid rgba(0, 0, 0, 0.1)',
             backgroundColor: 'rgba(0, 0, 0, 0.1)',
         },
         // playerCharactersColumnStyle: {
@@ -583,7 +583,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
                             <DeckDiscard trayPlayer={opponentPlayer} isOpponent />
                         </Box>
                         <Box sx={styles.loreSpace}>
-                            ciao
+                            <LoreCounter player={opponentPlayer} />
                         </Box>
                     </Box>
                     <Box sx={styles.opponentGridStyle}>
@@ -625,7 +625,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
                 <Box sx={styles.playerContainerStyle}>
                     <Box sx={styles.leftSide}>
                         <Box sx={styles.loreSpace}>
-                            ciao
+                            <LoreCounter player={connectedPlayer} />
                         </Box>
                         <Box sx={styles.playerDeckStyle}>
                             <DeckDiscard trayPlayer={connectedPlayer} />
