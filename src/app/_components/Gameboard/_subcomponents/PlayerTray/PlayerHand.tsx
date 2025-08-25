@@ -73,7 +73,8 @@ const PlayerHand: React.FC<IPlayerHandProps> = ({ clickDisabled = false, cards =
             top: isOpponent ? '-20%' : '20%',
             transform: (card.selected && card.zone === 'hand') ? 'translateY(-15%)' : 'none',
             '&:hover': {
-                transform: (allowHover && card.selectable) ? 'translateY(-15%) scale(1.5)' : 'scale(1.5)',
+                // transform: (allowHover && card.selectable) ? 'translateY(-15%) scale(1.5)' : 'scale(1.5)',
+                transform: 'scale(1.5)',
                 zIndex: 1000,
                 boxShadow: '0 0 10px 0 rgba(0, 0, 0, 0.5)',
             },
