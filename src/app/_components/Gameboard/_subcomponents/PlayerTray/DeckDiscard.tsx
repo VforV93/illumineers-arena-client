@@ -135,7 +135,7 @@ const DeckDiscard: React.FC<IDeckDiscardProps> = ({ trayPlayer, isOpponent = fal
         discard: {
             discardCardStyle: {
                 filter: 'grayscale(80%)',
-                backgroundColor: 'rgba(0, 0, 0, 0.4)',
+                backgroundColor: 'rgba(0, 0, 0, 0.1)',
                 height: '45%',
                 width: '100%',
                 borderRadius: '0.5rem',
@@ -143,16 +143,11 @@ const DeckDiscard: React.FC<IDeckDiscardProps> = ({ trayPlayer, isOpponent = fal
                 alignItems: 'center',
                 justifyContent: 'center',
                 minHeight: '0',
-                '&:hover': {
-                    cursor: 'pointer',
-                    scale: '1.1',
-                    transition: 'all ease-in-out 0.15s',
-                },
                 backgroundPosition: 'top',
                 backgroundSize: 'cover',
                 backgroundImage: topDiscardCardUrlFull,
                 backgroundRepeat: 'no-repeat',
-                border: selectableDiscardCard ? '2px solid var(--selection-green)' : '2px solid black',
+                border: selectableDiscardCard ? '2px solid var(--selection-green)' : '2px solid rgba(0, 0, 0, 0.1)',
             },
             discardContentStyle: {
                 fontFamily: 'var(--font-barlow), sans-serif',

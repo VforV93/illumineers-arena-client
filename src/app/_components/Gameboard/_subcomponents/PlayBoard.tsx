@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Box, Grid2 as Grid, Typography } from '@mui/material';
+import { Box, Grid2 as Grid, keyframes, Typography } from '@mui/material';
 import { debugBorder, isBreakpointOverlayEnabled } from '@/app/_utils/debug';
 import useScreenOrientation from '@/app/_utils/useScreenOrientation';
 import GameCard from '../../_sharedcomponents/Cards/GameCard';
@@ -328,42 +328,49 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
     // Portrait mode grid configuration -- far less here as we are dealing with
     // one set of breakpoints (we don't have landscape ones.. yet)
     const portraitGridTemplateColumns = {
-        xs: 'repeat(6, minmax(3.5rem, 1fr))',
-        // sm: 'repeat(3, minmax(0.5rem, 5rem))',
-        // iphoneSE: 'repeat(3, minmax(0.5rem, 5rem))',
-        // iphone12: 'repeat(3, minmax(3.5rem, 5rem))',
-        md: 'repeat(8, minmax(3.5rem, 1fr))',
-        // iphone14max: 'repeat(3, minmax(1rem, 5rem))',
-        // ipadMini: 'repeat(3, minmax(3.5rem, 5.5rem))',
-        // ipadAir: 'repeat(3, minmax(3.5rem, 6rem))',
-        lg: 'repeat(8, minmax(3.5rem, 1fr))',
-        // ipadPro: 'repeat(3, minmax(3.5rem, 7rem))',
-        // xl: 'repeat(5, minmax(3.5rem, 7rem))',
-        // xxl: 'repeat(6, minmax(3.5rem, 7rem))',
-        // xxxl: 'repeat(10, minmax(3.5rem, 7rem))'
+        xs: 'repeat(4, 1fr)',      // Small screens: 4 columns
+        sm: 'repeat(6, 1fr)',      // Small-medium: 6 columns
+        md: 'repeat(8, 1fr)',      // Medium: 8 columns
+        lg: 'repeat(10, 1fr)',     // Large: 10 columns
+        xl: 'repeat(12, 1fr)',     // Extra large: 12 columns
     };
 
     // Landscape mode grid configuration
     const landscapeGridTemplateColumns = {
-        xs: 'repeat(8, minmax(3.5rem, 1fr))',
-        // sm: 'repeat(3, minmax(0.5rem, 5rem))',
-        // iphoneSE: 'repeat(3, minmax(0.5rem, 5rem))',
-        // iphone12: 'repeat(3, minmax(3.5rem, 5rem))',
-        // md: 'repeat(3, minmax(3.5rem, 5.5em))',
-        // iphone14max: 'repeat(3, minmax(1rem, 5rem))',
-        // ipadMini: 'repeat(7, minmax(3.5rem, 1fr))',
-        // ipadAir: 'repeat(8, minmax(3.5rem, 1fr))',
-        lg: 'repeat(10, minmax(3.5rem, 1fr))',
-        // ipadPro: 'repeat(7, minmax(3.5rem, 1fr))',
-        xl: 'repeat(10, minmax(3.5rem, 1fr))',
-        xxl: 'repeat(12, minmax(3.5rem, 1fr))',
-        xxxl: 'repeat(12, minmax(3.5rem, 1fr))'
+        xs: 'repeat(6, 1fr)',      // Small screens: 6 columns
+        sm: 'repeat(8, 1fr)',      // Small-medium: 8 columns
+        md: 'repeat(10, 1fr)',     // Medium: 10 columns
+        lg: 'repeat(12, 1fr)',     // Large: 12 columns
+        xl: 'repeat(14, 1fr)',     // Extra large: 14 columns
+        xxl: 'repeat(16, 1fr)',    // 2XL: 16 columns
+        xxxl: 'repeat(18, 1fr)'    // 3XL: 18 columns
     };
 
     // Use appropriate grid template based on orientation
     const responsiveGridTemplateColumns = isPortrait ? portraitGridTemplateColumns : landscapeGridTemplateColumns;
 
 
+    const dropCardAnimation = keyframes`
+        '0%': {
+                    transform: 'translateY(-80px) scale(0.95) rotateX(15deg)',
+                    opacity: 0,
+                    boxShadow: '0 0 0 rgba(255,255,255,0)',
+                },
+                '60%': {
+                    transform: 'translateY(5px) scale(1.02)',
+                    opacity: 1,
+                    boxShadow: '0 25px 40px rgba(255,255,255,0.3)', // glow
+                },
+                '80%': {
+                    transform: 'translateY(0) scale(1)',
+                    opacity: 1,
+                    boxShadow: '0 25px 40px rgba(255,255,255,0.3)', // glow
+                },
+                '100%': {
+                    transform: 'translateY(0) scale(1)',
+                    opacity: 1,
+                },
+    `;
 
 
     const styles = {
@@ -397,9 +404,6 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
         loreSpace: {
             flex: '0 0 30%',
             display: 'flex',
-            // borderRadius: '0.5rem',
-            // border: '2px solid #475569',
-            // backgroundColor: 'rgba(0, 0, 0, 0.1)',
         },
         playerDeckStyle: {
             ...debugBorder('blue'),
@@ -441,14 +445,14 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
             gap: '1rem',
             direction: 'ltr',
             gridTemplateColumns: responsiveGridTemplateColumns,
-            gridTemplateRows: 'repeat(2, minmax(3.5rem, 1fr))',
+            gridTemplateRows: 'repeat(2, 1fr)',
             gridAutoFlow: 'row dense',
             width: '100%',
             alignContent: 'start',
             justifyContent: 'start',
-            '& > *': {
-                gridRowStart: 2,
-            },
+            // '& > *': {
+            //     gridRowStart: 2,
+            // },
         },
         opponentItemsGridStyle: {
             ...debugBorder('red'),
@@ -456,7 +460,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
             gap: '1rem',
             direction: 'rtl',
             gridTemplateColumns: responsiveGridTemplateColumns,
-            gridTemplateRows: 'repeat(auto-fill, minmax(3.5rem, 1fr))',
+            gridTemplateRows: 'repeat(auto-fill, 1fr)',
             alignContent: 'start',
             justifyContent: 'start',
         },
@@ -491,7 +495,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
             gap: '1rem',
             direction: 'ltr',
             gridTemplateColumns: responsiveGridTemplateColumns,
-            gridTemplateRows: 'repeat(2, minmax(3.5rem, 1fr))',
+            gridTemplateRows: 'repeat(2, 1fr)',
             gridAutoFlow: 'row dense',
             width: '100%',
             alignContent: 'end',
@@ -503,35 +507,35 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
             gap: '1rem',
             direction: 'rtl',
             gridTemplateColumns: responsiveGridTemplateColumns,
-            gridTemplateRows: 'repeat(auto-fill, minmax(3.5rem, 1fr))',
+            gridTemplateRows: 'repeat(auto-fill, 1fr)',
             alignContent: 'end',
             justifyContent: 'start',
         },
         // Animation styles for shifted card entrance
         shiftedCardAnimation: {
-            animation: 'dropCard 1s ease forwards',
+            animation: `${dropCardAnimation} 1s ease forwards`,
             borderRadius: '0.5rem',
-            '@keyframes dropCard': {
-                '0%': {
-                    transform: 'translateY(-80px) scale(0.95) rotateX(15deg)',
-                    opacity: 0,
-                    boxShadow: '0 0 0 rgba(255,255,255,0)',
-                },
-                '60%': {
-                    transform: 'translateY(5px) scale(1.02)',
-                    opacity: 1,
-                    boxShadow: '0 25px 40px rgba(255,255,255,0.3)', // glow
-                },
-                '80%': {
-                    transform: 'translateY(0) scale(1)',
-                    opacity: 1,
-                    boxShadow: '0 25px 40px rgba(255,255,255,0.3)', // glow
-                },
-                '100%': {
-                    transform: 'translateY(0) scale(1)',
-                    opacity: 1,
-                },
-            },
+            // '@keyframes dropCard': {
+            //     '0%': {
+            //         transform: 'translateY(-80px) scale(0.95) rotateX(15deg)',
+            //         opacity: 0,
+            //         boxShadow: '0 0 0 rgba(255,255,255,0)',
+            //     },
+            //     '60%': {
+            //         transform: 'translateY(5px) scale(1.02)',
+            //         opacity: 1,
+            //         boxShadow: '0 25px 40px rgba(255,255,255,0.3)', // glow
+            //     },
+            //     '80%': {
+            //         transform: 'translateY(0) scale(1)',
+            //         opacity: 1,
+            //         boxShadow: '0 25px 40px rgba(255,255,255,0.3)', // glow
+            //     },
+            //     '100%': {
+            //         transform: 'translateY(0) scale(1)',
+            //         opacity: 1,
+            //     },
+            // },
         },
     };
 
