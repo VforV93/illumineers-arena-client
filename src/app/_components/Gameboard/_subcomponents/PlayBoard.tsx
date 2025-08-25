@@ -21,16 +21,16 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
 }) => {
     const { isPortrait } = useScreenOrientation();
     const boardRef = React.useRef<HTMLDivElement>(null);
-    const [containerWidth, setContainerWidth] = React.useState(0);
-    React.useEffect(() => {
-        const el = boardRef.current;
-        if (!el) return;
-        const update = () => setContainerWidth(el.getBoundingClientRect().width);
-        update();
-        const ro = new ResizeObserver(() => update());
-        ro.observe(el);
-        return () => ro.disconnect();
-    }, []);
+    // const [containerWidth, setContainerWidth] = React.useState(0);
+    // React.useEffect(() => {
+    //     const el = boardRef.current;
+    //     if (!el) return;
+    //     const update = () => setContainerWidth(el.getBoundingClientRect().width);
+    //     update();
+    //     const ro = new ResizeObserver(() => update());
+    //     ro.observe(el);
+    //     return () => ro.disconnect();
+    // }, []);
 
     // State to track cards that are fading out
     const [fadingCards, setFadingCards] = React.useState<Map<string, ICardData>>(new Map());
@@ -395,17 +395,17 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
             ...debugBorder('blue'),
             display: 'flex',
             flexDirection: 'row',
-            gap: '1rem',
+            gap: '0.5rem',
             height: '45%',
         },
         leftSide: {
             ...debugBorder('blue'),
             display: 'flex',
-            width: 'min(10%, 200px)',
+            width: 'min(8%, 200px)',
             flexDirection: 'column',
         },
         loreSpace: {
-            flex: '0 0 20%',
+            flex: '0 0 30%',
             display: 'flex',
             // borderRadius: '0.5rem',
             // border: '2px solid #475569',
@@ -415,7 +415,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
             ...debugBorder('blue'),
             width: '100%',
             display: 'flex',
-            flex: '0 0 80%',
+            flex: '0 0 70%',
             borderRadius: '0.5rem',
             // border: '2px solid rgba(0, 0, 0, 0.1)',
             // backgroundColor: 'rgba(0, 0, 0, 0.1)',

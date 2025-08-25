@@ -18,15 +18,11 @@ const LoreCounter: React.FC<ILoreCounterProps> = ({
 }) => {
     const { gameState } = useGame();
     const [prevPlayerLore, setPrevPlayerLore] = useState(0);
-    // const [prevOpponentLore, setPrevOpponentLore] = useState(0);
-    // const [playerAnimations, setPlayerAnimations] = useState<AnimationItem[]>([]);
     const [animations, setAnimations] = useState<AnimationItem[]>([]);
     const animationIdRef = useRef(0);
 
     const playerLore = gameState.players[player as keyof typeof gameState.players].lore;
 
-
-    // Track lore changes and create new animations
     useEffect(() => {
         if (playerLore !== prevPlayerLore) {
             const change = playerLore - prevPlayerLore;
@@ -39,7 +35,6 @@ const LoreCounter: React.FC<ILoreCounterProps> = ({
 
             setAnimations(prev => [...prev, newAnimation]);
 
-            // Remove animation after it completes
             setTimeout(() => {
                 setAnimations(prev => prev.filter(anim => anim.id !== newAnimation.id));
             }, 1500);
@@ -47,8 +42,7 @@ const LoreCounter: React.FC<ILoreCounterProps> = ({
         setPrevPlayerLore(playerLore);
     }, [playerLore, prevPlayerLore]);
 
-
-    // ----------------Styles----------------//
+    // ----------------Enhanced Animations----------------//
     const floatUp = keyframes`
         0% {
             opacity: 1;
@@ -69,15 +63,16 @@ const LoreCounter: React.FC<ILoreCounterProps> = ({
             width: '100%',
         },
         number: {
-            fontSize: '1.5rem',
+            fontSize: '2rem',
             fontWeight: 'bold',
             color: 'white',
             width: '3rem',
-            height: '3rem',
-            backgroundColor: 'rgba(0, 0, 0, 0.4)',
             borderRadius: '0.5rem',
             textAlign: 'center',
-            lineHeight: '3rem',
+            textShadow: '0 0 8px rgba(0, 0, 0, 0.6)',
+            // lineHeight: '3rem',
+            position: 'relative',
+            bottom: '-0.5rem',
         },
         loreLayerContent: {
             height: '100%',
@@ -85,11 +80,16 @@ const LoreCounter: React.FC<ILoreCounterProps> = ({
             position: 'relative',
             alignItems: 'center',
             justifyContent: 'center',
+            background: 'url(\'lorcana/game/Lore.svg\')',
+            backgroundPosition: 'center',
+            backgroundSize: 'contain',
+            backgroundRepeat: 'no-repeat',
         },
         scoreChange: {
             position: 'absolute',
+            top: '-0.5rem',
             left: '100%',
-            fontSize: '1rem',
+            fontSize: '1.5rem',
             fontWeight: 'bold',
             opacity: 0,
             animation: `${floatUp} 1.5s ease-out forwards`,
@@ -103,7 +103,7 @@ const LoreCounter: React.FC<ILoreCounterProps> = ({
                 color: 'red',
                 textShadow: '0 0 8px rgba(255, 0, 0, 0.6)',
             }
-        }
+        },
     }
 
     return (

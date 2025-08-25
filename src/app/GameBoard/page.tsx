@@ -91,7 +91,7 @@ export default function GameBoardNewLayout() {
             <Box sx={styles.mainContent}>
                 {/* Game Table */}
 
-                <main id={`lorcanito-game-table-root-${sidebarOpen}`}  style={{
+                <main id={`game-table-root-${sidebarOpen}`} style={{
                     width: `calc(100% - ${sidebarOpen ? 'min(20%, 280px)' : '0px'})`,
                     position: 'relative',
                     display: 'flex',
@@ -156,12 +156,12 @@ export default function GameBoardNewLayout() {
                     </Box>
                 </main>
                 {/* Overlay Components */}
-            <ChatDrawer
-                sidebarOpen={sidebarOpen}
-                toggleSidebar={toggleSidebar}
-            />
+                <ChatDrawer
+                    sidebarOpen={sidebarOpen}
+                    toggleSidebar={toggleSidebar}
+                />
             </Box>
-            
+
             <PopupShell sidebarOpen={sidebarOpen} />
             <PreferencesComponent
                 sidebarOpen={sidebarOpen}
