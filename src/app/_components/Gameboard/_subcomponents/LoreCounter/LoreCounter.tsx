@@ -28,7 +28,7 @@ const LoreCounter: React.FC<ILoreCounterProps> = ({
 
     // Track lore changes and create new animations
     useEffect(() => {
-        if (prevPlayerLore !== 0 && playerLore !== prevPlayerLore) {
+        if (playerLore !== prevPlayerLore) {
             const change = playerLore - prevPlayerLore;
             const animationType = change > 0 ? 'increment' : 'decrement';
             const newAnimation: AnimationItem = {
