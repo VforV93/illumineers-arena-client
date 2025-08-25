@@ -54,7 +54,7 @@ export function Board({ sidebarOpen, opponentPlayer, connectedPlayer }: BoardPro
             color: 'white',
             padding: '0.5rem 1rem',
             borderRadius: '0.5rem',
-            fontSize: '1rem',
+            fontSize: '0.9rem',
             fontWeight: 'bold',
         },
         playerName: {
@@ -65,7 +65,7 @@ export function Board({ sidebarOpen, opponentPlayer, connectedPlayer }: BoardPro
             color: 'white',
             padding: '0.5rem 1rem',
             borderRadius: '0.5rem',
-            fontSize: '1rem',
+            fontSize: '0.9rem',
             fontWeight: 'bold',
         },
     };
