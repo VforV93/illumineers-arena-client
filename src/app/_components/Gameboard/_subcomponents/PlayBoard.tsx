@@ -446,6 +446,9 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
             width: '100%',
             alignContent: 'start',
             justifyContent: 'start',
+            '& > *': {
+                gridRowStart: 2,
+            },
         },
         opponentItemsGridStyle: {
             ...debugBorder('red'),

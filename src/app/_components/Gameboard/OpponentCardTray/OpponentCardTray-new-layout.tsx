@@ -67,7 +67,8 @@ export function OpponentCardTray({ trayPlayer, preferenceToggle }: IOpponentCard
             display: 'flex',
             flexDirection: 'column',
             position: 'relative',
-            marginTop: '-3.2px', // As seen in the HTML
+            overflow: 'scroll',
+            // marginTop: '-3.2px', // As seen in the HTML
         },
         rightSection: {
             width: '128px', // 32 * 4 = 128px (w-32)

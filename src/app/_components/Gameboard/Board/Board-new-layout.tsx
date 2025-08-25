@@ -30,6 +30,7 @@ export function Board({ sidebarOpen, opponentPlayer, connectedPlayer }: BoardPro
         },
         gameArea: {
             flex: 1,
+            height: '100%',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
