@@ -1,21 +1,34 @@
 'use client';
 
 import { Box, IconButton, keyframes } from '@mui/material';
-import { AccessAlarm, SettingsOutlined, CloseOutlined } from '@mui/icons-material';
+import { SettingsOutlined, CloseOutlined } from '@mui/icons-material';
+import { IOpponentCardTrayProps } from '@/app/_components/Gameboard/GameboardTypes';
+
 import { useGame } from '@/app/_contexts/Game.context';
 import Inkwell from '../_subcomponents/PlayerTray/Inkwell';
 import PlayerHand from '../_subcomponents/PlayerTray/PlayerHand';
-import GameCard from '../../_sharedcomponents/Cards/GameCard';
-import { ICardData } from '../../_sharedcomponents/Cards/CardTypes';
+import { PopupSource } from '@/app/_components/_sharedcomponents/Popup/Popup.types';
+import { useRouter } from 'next/navigation';
+import { usePopup } from '@/app/_contexts/Popup.context';
+import { v4 as uuidv4 } from 'uuid';
 
 
-interface OpponentCardTrayProps {
-    trayPlayer: string;
-}
-
-export function OpponentCardTray({ trayPlayer }: OpponentCardTrayProps) {
-    const { gameState, connectedPlayer } = useGame();
-
+export function OpponentCardTray({ trayPlayer, preferenceToggle }: IOpponentCardTrayProps) {
+    const { gameState, connectedPlayer, isSpectator } = useGame();
+    const { openPopup } = usePopup();
+    // const { isPortrait } = useScreenOrientation();
+    const router = useRouter();
+    const handleExitButton = () => {
+        if (isSpectator){
+            router.push('/');
+        } else {
+            const popupId = `${uuidv4()}`;
+            openPopup('leaveGame', {
+                uuid: popupId,
+                source: PopupSource.User
+            });
+        }
+    };
     const activePlayer = gameState.players[connectedPlayer].isActionPhaseActivePlayer;
     const phase = gameState.phase;
 
@@ -104,10 +117,10 @@ export function OpponentCardTray({ trayPlayer }: OpponentCardTrayProps) {
 
                     <Box sx={styles.controlsBox}>
                         <IconButton sx={styles.controlButton}>
-                            <SettingsOutlined />
+                            <SettingsOutlined onClick={preferenceToggle} sx={{ cursor:'pointer' }}/>
                         </IconButton>
                         <IconButton sx={styles.controlButton}>
-                            <CloseOutlined />
+                            <CloseOutlined onClick={handleExitButton} sx={{ cursor:'pointer' }}/>
                         </IconButton>
                     </Box>
                 </Box>

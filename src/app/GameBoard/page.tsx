@@ -104,6 +104,7 @@ export default function GameBoardNewLayout() {
                     <Box sx={styles.topSection}>
                         <OpponentCardTray
                             trayPlayer={opponentPlayer}
+                            preferenceToggle={handlePreferenceToggle}
                         />
                     </Box>
 
