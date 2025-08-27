@@ -227,15 +227,21 @@ export interface IGameState {
             name: string;
             label: string;
             uuid: string;
+            availableInk: number;
             cardPiles: {
                 play: ICardData[];
+                character: ICardData[];
+                item: ICardData[];
+                location: ICardData[];
                 hand: ICardData[];
                 inkwell: ICardData[];
                 resources: ICardData[];
                 discard: ICardData[];
                 outsideTheGame: ICardData[];
+                shift: ICardData[];
             };
         };
     };
     gameOngoing: boolean;
+    winner?: string;
 }

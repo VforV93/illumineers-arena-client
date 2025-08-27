@@ -215,7 +215,7 @@ const GameCard: React.FC<IGameCardProps> = ({
     const styles = {
         cardContainer: {
             position: 'relative',
-            backgroundColor: 'black',
+            backgroundColor: card.keywords && card.keywords.length > 0 ? 'black' : 'transparent',
             borderRadius: '0.5rem',
             // width: card.zone === 'location' ? '200%' : '100%',
             height: '100%',
@@ -349,7 +349,7 @@ const GameCard: React.FC<IGameCardProps> = ({
             width: '45%',
             height: '45%',
             display: 'flex',
-            bottom: '-4%',
+            bottom: '8%',
             right: '20%',
             justifyContent: 'center',
         },
@@ -359,7 +359,7 @@ const GameCard: React.FC<IGameCardProps> = ({
             width: '37%',
             height: '45%',
             display: 'flex',
-            bottom: '-6%',
+            bottom: '6%',
             right: '-10%',
             lineHeight: '1',
             alignItems: 'center',
@@ -383,7 +383,7 @@ const GameCard: React.FC<IGameCardProps> = ({
             width: '20%',
             height: '60%',
             display: 'flex',
-            bottom: '30%',
+            // bottom: '30%',
             right: '0',
             background: 'linear-gradient(180deg, rgba(255, 0, 0, 0) 40.44%, rgba(255, 0, 0, 0.911111) 65%, #FF0000 102.56%)',
             alignItems: 'center',
@@ -452,8 +452,9 @@ const GameCard: React.FC<IGameCardProps> = ({
             zIndex: 2,
             position: 'absolute',
             width: '100%',
-            height: '100%',
+            aspectRatio: '1',
             backgroundSize: 'contain',
+            backgroundPosition: 'bottom',
             backgroundRepeat: 'no-repeat',
             mixBlendMode: 'color-burn',
             opacity: '0.6',
@@ -543,10 +544,10 @@ const GameCard: React.FC<IGameCardProps> = ({
             textAlign: 'center',
             color: 'white',
             width: '100%',
-            backgroundColor: 'black',
-            borderRadius: '0.5rem',
+            borderRadius: '0 0 0.5rem 0.5rem',
             mb: '0px',
-            position: 'relative'
+            position: 'relative',
+            height: '2rem',
         },
         capturedCardsDivider: {
             fontSize: '11px',
@@ -639,24 +640,23 @@ const GameCard: React.FC<IGameCardProps> = ({
         zoomIcon: {
             position: 'absolute',
             display: 'flex',
-            bottom: card.zone !== 'play' ? '0px' : 'auto',
-            top: card.zone !== 'play' ? '0px' : 'auto',
-            left: card.zone !== 'play' ? 'auto' : '0px',
-            right: card.zone !== 'play' ? '0px' : 'auto',
-            height: '25%',
-            width: '25%',
-            aspectRatio: '1 / 1',
+            bottom: !cardInPlay ? '0px' : 'auto',
+            top: !cardInPlay ? '0px' : 'auto',
+            left: !cardInPlay ? 'auto' : '0px',
+            right: !cardInPlay ? '0px' : 'auto',
+            height: '2rem',
+            width: '2rem',
             backgroundImage: 'url(/lorcana/zoom-info.svg)',
             backgroundSize: 'contain',
             backgroundPosition: 'center',
             backgroundRepeat: 'no-repeat',
             cursor: 'pointer',
             zIndex: 15,
-            opacity: 0,
+            opacity: 1,
             visibility: 'hidden',
             transition: 'opacity 0.2s ease, visibility 0.2s ease',
             '&:hover': {
-                opacity: 1,
+                opacity: 0.8,
             },
         },
         // Hit effect styles
@@ -877,15 +877,18 @@ const GameCard: React.FC<IGameCardProps> = ({
                 </>
             )}
 
-            {card.keywords && (
-                <>
-                    {card.keywords.map((keyword) => (
-                        <Typography key={keyword} sx={styles.keywordDivider}>
-                            {keyword}
-                        </Typography>
-                    ))}
-                </>
+            {card.zone === 'character' && (
+                <Box sx={styles.keywordDivider}>
+                    {card.keywords && (
+                        <>
+                            {card.keywords.map((keyword) => (
+                                <>{keyword}</>
+                            ))}
+                        </>
+                    )}
+                </Box>
             )}
+
         </Box>
     );
 };

@@ -487,9 +487,14 @@ export const FAKE_GAME_STATE: IGameState = {
                     },
                 ],
                 discard: FAKE_PLAYER_DISCARD_CARDS,
-                play: [...FAKE_PLAYER_CARDS, ...FAKE_PLAYER_ITEMS],
+                character: [...FAKE_PLAYER_CARDS],
+                item: [...FAKE_PLAYER_ITEMS],
+                location: [],
+                resources: [],
+                outsideTheGame: [],
+                shift: []
             },
-            availableResources: 2,
+            availableInk: 2,
             isActionPhaseActivePlayer: true,
             disconnected: false,
             hasInitiative: false,
@@ -557,7 +562,11 @@ export const FAKE_GAME_STATE: IGameState = {
                 discard: FAKE_OPPONENT_DISCARD_CARDS,
                 play: [...FAKE_OPPONENT_CARDS, ...FAKE_OPPONENT_ITEMS],
                 resources: [],
-                outsideTheGame: []
+                outsideTheGame: [],
+                character: [],
+                item: [],
+                location: [],
+                shift: []
             },
             name: 'anonymous aafa11',
             user: {
@@ -576,6 +585,7 @@ export const FAKE_GAME_STATE: IGameState = {
                 id: FAKE_PLAYERS_2,
                 username: 'anonymous aafa11'
             },
+            availableInk: 2,
             promptState: {},
             canUndo: false,
             numCardsInDeck: 45,
