@@ -1,23 +1,25 @@
 import React from 'react';
 import { Box, Popover, PopoverOrigin, Typography } from '@mui/material';
-import Grid from '@mui/material/Grid2';
+// import Grid from '@mui/material/Grid2';
+import Image from 'next/image';
 import { CardStyle, ICardData, IGameCardProps } from './CardTypes';
-import CardValueAdjuster from './CardValueAdjuster';
+// import CardValueAdjuster from './CardValueAdjuster';
 import { useGame } from '@/app/_contexts/Game.context';
 import { usePopup } from '@/app/_contexts/Popup.context';
-import { s3CardImageURL, s3TokenImageURL } from '@/app/_utils/s3Utils';
+import { s3CardImageURL } from '@/app/_utils/s3Utils';
 import { getBorderColor } from './cardUtils';
 import { DistributionEntry } from '@/app/_hooks/useDistributionPrompt';
 import { lorcanaNumberFont } from '@/app/fonts';
 import StrengthIcon from './StrengthIcon';
 import WillpowerIcon from './WillpowerIcon';
 import LocationMoveCostIcon from './LocationMoveCostIcon';
+// import { AspectRatio, Height } from '@mui/icons-material';
 
 const GameCard: React.FC<IGameCardProps> = ({
     card,
     onClick,
     cardStyle = CardStyle.Plain,
-    subcards = [],
+    subcards: _subcards = [],
     disabled = false,
     isFading = false,
 }) => {
@@ -26,8 +28,8 @@ const GameCard: React.FC<IGameCardProps> = ({
 
     const distributeHealing = gameState?.players[connectedPlayer]?.promptState.distributeAmongTargets?.type === 'distributeHealing';
     const isOpponentEffect = gameState?.players[connectedPlayer]?.promptState.isOpponentEffect;
-    const phase = gameState?.phase;
-    const activePlayer = gameState?.players?.[connectedPlayer]?.isActionPhaseActivePlayer;
+    // const phase = gameState?.phase;
+    // const activePlayer = gameState?.players?.[connectedPlayer]?.isActionPhaseActivePlayer;
 
     const cardInPlayersHand = card.controllerId === connectedPlayer && card.zone === 'hand';
     const cardInOpponentsHand = card.controllerId !== connectedPlayer && card.zone === 'hand';
@@ -40,6 +42,8 @@ const GameCard: React.FC<IGameCardProps> = ({
     const [isShaking, setIsShaking] = React.useState<boolean>(false);
     const hoverTimeout = React.useRef<number | undefined>(undefined);
     const open = Boolean(anchorElement);
+
+    const cardInPlay = cardStyle === CardStyle.InPlay;
 
     // Track damage changes to trigger hit effect
     const prevDamageRef = React.useRef<number>(0);
@@ -201,12 +205,12 @@ const GameCard: React.FC<IGameCardProps> = ({
     //     }
     // };
     // Filter subcards into Shields and other upgrades
-    const shieldCards = subcards.filter((subcard) => subcard.name === 'Shield');
+    // const shieldCards = subcards.filter((subcard) => subcard.name === 'Shield');
     // const otherUpgradeCards = subcards.filter((subcard) => subcard.name !== 'Shield');
     const borderColor = getBorderColor(card, connectedPlayer, getConnectedPlayerPrompt()?.promptType, cardStyle);
     const cardCounter = card.count || 0;
     const distributionAmount = distributionPromptData?.valueDistribution.find((item: DistributionEntry) => item.uuid === card.uuid)?.amount || 0;
-    const isIndirectDamage = getConnectedPlayerPrompt()?.distributeAmongTargets?.isIndirectDamage;
+    // const isIndirectDamage = getConnectedPlayerPrompt()?.distributeAmongTargets?.isIndirectDamage;
     // Styles
     const styles = {
         cardContainer: {
@@ -214,7 +218,9 @@ const GameCard: React.FC<IGameCardProps> = ({
             backgroundColor: 'black',
             borderRadius: '0.5rem',
             // width: card.zone === 'location' ? '200%' : '100%',
-            // height: '50%',
+            height: '100%',
+            width: '100%',
+            // aspectRatio: card.zone === 'location' ? '2 / 1' : '367 / 376',
             // height: cardStyle === CardStyle.InPlay ? '6.5rem' : '100%',
             maxHeight: '100%',
             display: 'flex',
@@ -230,28 +236,47 @@ const GameCard: React.FC<IGameCardProps> = ({
                 }
             },
         },
-        card: {
-            '&::before': {
-                content: '""',
-                position: 'absolute',
-                top: 0,
-                left: 0,
-                right: 0,
-                bottom: 0,
-                filter: card.freshInk ? 'saturate(1.5)' : card.exerted && (card.zone !== 'inkwell' && card.zone !== 'location') ? 'grayscale(70%)' : 'none',
-                backgroundImage: card.selected && (/* phase === 'setup' ||*/ phase === 'regroup') ? `linear-gradient(rgba(255, 254, 80, 0.2), rgba(255, 254, 80, 0.6)), url(${s3CardImageURL(card, cardStyle)})` : `url(${s3CardImageURL(card, cardStyle)})`,
-                backgroundSize: 'cover',
-                backgroundRepeat: 'no-repeat',
-                borderRadius: '0.5rem',
-            },
+        cardImage: {
+            height: '100%',
+            maxWidth: '100%',
+            // width: 'auto',
+            objectFit: 'cover' as const,
             borderRadius: '0.5rem',
-            position: 'relative',
-            aspectRatio: ( card.zone === 'location' && cardStyle === CardStyle.InPlay ) ? '2/1' : cardStyle === CardStyle.InPlay ? '1' : '1/1.4',
+            objectPosition: 'bottom',
+            aspectRatio: cardInPlay ? '367 / 376' : '1 / 1.4',
+        },
+        imageWrapper: {
+            // position: 'relative',
+            // width: '100%',
+            height: '100%',
+            // display: 'flex',
+            // justifyContent: 'center',
+            // borderRadius: '0.5rem',
+            overflow: cardInPlay ? 'visible' : 'hidden',
+            aspectRatio: cardInPlay ? '367 / 376' : '1 / 1.4',
+        },
+        card: {
+            // '&::before': {
+            //     content: '""',
+            //     position: 'absolute',
+            //     top: 0,
+            //     left: 0,
+            //     right: 0,
+            //     bottom: 0,
+            //     filter: card.freshInk ? 'saturate(1.5)' : card.exerted && (card.zone !== 'inkwell' && card.zone !== 'location') ? 'grayscale(70%)' : 'none',
+            //     backgroundImage: card.selected && (/* phase === 'setup' ||*/ phase === 'regroup') ? `linear-gradient(rgba(255, 254, 80, 0.2), rgba(255, 254, 80, 0.6)), url(${s3CardImageURL(card, cardStyle)})` : `url(${s3CardImageURL(card, cardStyle)})`,
+            //     backgroundRepeat: 'no-repeat',
+            //     borderRadius: '0.5rem',
+            // },
+            borderRadius: '0.5rem',
+            // position: 'relative',
+            // aspectRatio: ( card.zone === 'location' && cardStyle === CardStyle.InPlay ) ? '2/1' : cardStyle === CardStyle.InPlay ? '1' : '1/1.4',
             // width: '100%',
             height: '100%',
             border: borderColor && card.selected && card.zone !== 'hand' ? `2px solid ${borderColor}` : isOpponentEffect && card.selectable ? '2px solid rgba(198, 4, 198, 1)' : borderColor ? `2px solid ${borderColor}` : '0px solid transparent',
             boxShadow: borderColor && card.selected && card.zone !== 'hand' ? `0 0 7px 3px ${borderColor}` : 'none',
             boxSizing: 'border-box',
+            display: 'grid',
         },
         cardHolo: {
             '&::before': {
@@ -430,9 +455,9 @@ const GameCard: React.FC<IGameCardProps> = ({
         // },
         freshInkIcon: {
             zIndex: 2,
-            position: 'relative',
+            position: 'absolute',
             width: '100%',
-            aspectRatio: '1 / 1',
+            height: '100%',
             backgroundSize: 'contain',
             backgroundRepeat: 'no-repeat',
             mixBlendMode: 'color-burn',
@@ -677,6 +702,20 @@ const GameCard: React.FC<IGameCardProps> = ({
                 data-card-type={card.printedType}
                 data-card-id={card.setId ? card.setId.set + '_' + card.setId.number : card.id}
             >
+                <Box sx={styles.imageWrapper}>
+                    <span>
+                        <Image
+                            src={s3CardImageURL(card, cardStyle)}
+                            alt={`${card.printedType || 'Card'} image`}
+                            width={367}
+                            height={376}
+                            // sizes="100vw"
+                            style={styles.cardImage}
+                        />
+                    </span>
+                </Box>
+                {/* track subcards to avoid linter complaining about unused prop */}
+                <Box sx={{ display: 'none' }} data-subcards-count={_subcards.length} />
                 <Box sx={styles.unimplementedAlert}></Box>
                 {!!distributionAmount && (
                     <Typography variant="body1" sx={styles.damageCounter}>
