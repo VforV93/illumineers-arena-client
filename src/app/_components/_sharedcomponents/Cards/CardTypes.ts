@@ -44,6 +44,7 @@ export interface ICardData {
     questValue?: number;
     freshInk?: boolean;
 
+    isHolo?: boolean;
     cost?: number;
     exerted?: boolean;
     damage?: number;

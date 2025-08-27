@@ -277,6 +277,8 @@ const GameCard: React.FC<IGameCardProps> = ({
             '&::before': {
                 content: '""',
                 position: 'absolute',
+                width: '100%',
+                height: '100%',
                 top: 0,
                 left: 0,
                 right: 0,
@@ -287,6 +289,7 @@ const GameCard: React.FC<IGameCardProps> = ({
                 mixBlendMode: 'color-dodge soft-light',
                 opacity: 0.2,
                 zIndex: 1,
+                borderRadius: '0.5rem',
             },
             '@keyframes holographic': {
                 '0%': {
@@ -705,7 +708,7 @@ const GameCard: React.FC<IGameCardProps> = ({
                     ...styles.card,
                     ...(isHit && styles.hitEffect),
                     ...(isShaking && styles.shakeEffect),
-                    // ...(true && card.zone === 'play' && styles.cardHolo),
+                    ...(card.isHolo && cardInPlay && styles.cardHolo),
                 }}
                 onClick={handleClick}
                 className={`game-card ${isHit ? 'hit' : ''} ${isShaking ? 'shake' : ''} ${isFading ? 'fading' : ''}`}
@@ -751,19 +754,21 @@ const GameCard: React.FC<IGameCardProps> = ({
                     <Box sx={styles.inLocationIcon} />
                 )}
 
-                {card.questValue && ['character', 'location'].includes(card.zone ?? '') && card.questValue < 4 && !card.freshInk && (
+                {card.questValue !== undefined && ['character', 'location'].includes(card.zone ?? '') && card.questValue < 4 && !card.freshInk && (
                     Array.from({ length: card.questValue }).map((_, index) => (
                         <Box sx={styles.loreBox} key={index} style={card.zone === 'location' ? { left: `${index * 5}%` } : { right: `${index * 10}%` }}>
                             <Box sx={styles.loreIcon} />
                         </Box>
                     ))
                 )}
-                {card.questValue && ['character', 'location'].includes(card.zone ?? '') && card.questValue >= 4 && !card.freshInk && (
+
+                {card.questValue !== undefined && ['character', 'location'].includes(card.zone ?? '') && card.questValue >= 4 && !card.freshInk && ( 
                     <Box sx={styles.loreBox}>
                         <Box sx={styles.loreIcon} />
                         <Typography sx={styles.loreFont}>x{card.questValue}</Typography>
                     </Box>
                 )}
+                
                 {cardStyle === CardStyle.InPlay && (
                     <>
                         {/* {showValueAdjuster() && <CardValueAdjuster card={card} isIndirect={isIndirectDamage} />} */}
@@ -785,12 +790,12 @@ const GameCard: React.FC<IGameCardProps> = ({
                         )} */}
 
                         {card.willpower !== undefined && <Box sx={styles.willpowerIcon}>
-                            <WillpowerIcon variant={card.inkColors[0]} number={card.willpower || 0} />
+                            <WillpowerIcon variant={card.inkColors[0]} number={card.willpower || 0} holo={card.isHolo} />
                         </Box>
                         }
                         {card.strength !== undefined &&
                             <Box sx={styles.strengthIcon}>
-                                <StrengthIcon variant={card.inkColors[0]} number={card.strength || 0} />
+                                <StrengthIcon variant={card.inkColors[0]} number={card.strength || 0} holo={card.isHolo} />
                             </Box>
                         }
 
