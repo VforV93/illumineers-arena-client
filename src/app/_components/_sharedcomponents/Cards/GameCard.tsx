@@ -559,24 +559,29 @@ const GameCard: React.FC<IGameCardProps> = ({
             position: 'relative'
         },
         cardPreview: {
-            // borderRadius: '.38em',
-            width: card.zone === 'location' ? '24rem' : '16rem',
-            height: '24rem',
+            borderRadius: '.38em',
+            width: card.type === 'location' ? 'auto' : '16rem',
+            height: card.type === 'location' ? '16rem' : 'auto',
+            aspectRatio: card.type === 'location' ? '1.4 / 1' : '1 / 1.4',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+        },
+        cardImagePreview: {
+            position: 'relative',
+            left: 0,
+            top: 0,
+            right: 0,
+            bottom: 0,
+            width: '16rem',
+            // height: '24rem',
+            aspectRatio: '1 / 1.4',
             transform: card.type === 'location' ? 'rotate(90deg)' : 'none',
-            '&::before': {
-                content: '""',
-                position: 'absolute',
-                top: 0,
-                left: 0,
-                right: 0,
-                bottom: 0,
-                aspectRatio: card.type === 'location' ? '1.4 / 1' : '1 / 1.4',
-                backgroundImage: previewImage,
-                backgroundSize: 'cover',
-                backgroundRepeat: 'no-repeat',
-                backgroundPosition: 'center center',
-                borderRadius: '.38em',
-            }
+            backgroundSize: 'cover',
+            backgroundRepeat: 'no-repeat',
+            backgroundPosition: 'center center',
+            backgroundImage: previewImage,
+
         },
         // attackIcon: {
         //     position: 'absolute',
@@ -839,7 +844,9 @@ const GameCard: React.FC<IGameCardProps> = ({
                 slotProps={{ paper: { sx: { backgroundColor: 'transparent', boxShadow: 'none' }, tabIndex: -1 } }}
                 {...popoverConfig()}
             >
-                <Box sx={{ ...styles.cardPreview /* backgroundImage: previewImage */ }} />
+                <Box sx={styles.cardPreview} >
+                    <Box sx={styles.cardImagePreview} />
+                </Box>
             </Popover>
 
             {card.shiftedCards && card.shiftedCards.length > 0 && (
