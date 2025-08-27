@@ -271,7 +271,7 @@ const GameCard: React.FC<IGameCardProps> = ({
             border: borderColor && card.selected && card.zone !== 'hand' ? `2px solid ${borderColor}` : isOpponentEffect && card.selectable ? '2px solid rgba(198, 4, 198, 1)' : borderColor ? `2px solid ${borderColor}` : '0px solid transparent',
             boxShadow: borderColor && card.selected && card.zone !== 'hand' ? `0 0 7px 3px ${borderColor}` : 'none',
             boxSizing: 'border-box',
-            display: 'grid',
+            display: cardInPlay ? 'grid' : 'flex',
         },
         cardHolo: {
             '&::before': {
@@ -640,12 +640,12 @@ const GameCard: React.FC<IGameCardProps> = ({
         zoomIcon: {
             position: 'absolute',
             display: 'flex',
-            bottom: !cardInPlay ? '0px' : 'auto',
+            bottom: 'auto',
             top: !cardInPlay ? '0px' : 'auto',
             left: !cardInPlay ? 'auto' : '0px',
             right: !cardInPlay ? '0px' : 'auto',
-            height: '2rem',
-            width: '2rem',
+            aspectRatio: '1',
+            width: '25%',
             backgroundImage: 'url(/lorcana/zoom-info.svg)',
             backgroundSize: 'contain',
             backgroundPosition: 'center',
