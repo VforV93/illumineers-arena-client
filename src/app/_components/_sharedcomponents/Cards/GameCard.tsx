@@ -239,19 +239,14 @@ const GameCard: React.FC<IGameCardProps> = ({
         cardImage: {
             height: '100%',
             maxWidth: '100%',
-            // width: 'auto',
             objectFit: 'cover' as const,
             borderRadius: '0.5rem',
             objectPosition: 'bottom',
             aspectRatio: cardInPlay ? '367 / 376' : '1 / 1.4',
+            filter: card.freshInk ? 'saturate(1.5)' : card.exerted && (card.zone !== 'inkwell' && card.zone !== 'location') ? 'grayscale(70%)' : 'none',
         },
         imageWrapper: {
-            // position: 'relative',
-            // width: '100%',
             height: '100%',
-            // display: 'flex',
-            // justifyContent: 'center',
-            // borderRadius: '0.5rem',
             overflow: cardInPlay ? 'visible' : 'hidden',
             aspectRatio: cardInPlay ? '367 / 376' : '1 / 1.4',
         },
@@ -564,13 +559,24 @@ const GameCard: React.FC<IGameCardProps> = ({
             position: 'relative'
         },
         cardPreview: {
-            borderRadius: '.38em',
-            backgroundSize: 'contain',
-            backgroundRepeat: 'no-repeat',
-            // aspectRatio: card.zone === 'location' ? '1.4 / 1' : '1 / 1.4',
+            // borderRadius: '.38em',
             width: card.zone === 'location' ? '24rem' : '16rem',
             height: '24rem',
-            transform: card.zone === 'location' ? 'rotate(90deg)' : 'none',
+            transform: card.type === 'location' ? 'rotate(90deg)' : 'none',
+            '&::before': {
+                content: '""',
+                position: 'absolute',
+                top: 0,
+                left: 0,
+                right: 0,
+                bottom: 0,
+                aspectRatio: card.type === 'location' ? '1.4 / 1' : '1 / 1.4',
+                backgroundImage: previewImage,
+                backgroundSize: 'cover',
+                backgroundRepeat: 'no-repeat',
+                backgroundPosition: 'center center',
+                borderRadius: '.38em',
+            }
         },
         // attackIcon: {
         //     position: 'absolute',
@@ -833,7 +839,7 @@ const GameCard: React.FC<IGameCardProps> = ({
                 slotProps={{ paper: { sx: { backgroundColor: 'transparent', boxShadow: 'none' }, tabIndex: -1 } }}
                 {...popoverConfig()}
             >
-                <Box sx={{ ...styles.cardPreview, backgroundImage: previewImage }} />
+                <Box sx={{ ...styles.cardPreview /* backgroundImage: previewImage */ }} />
             </Popover>
 
             {card.shiftedCards && card.shiftedCards.length > 0 && (
