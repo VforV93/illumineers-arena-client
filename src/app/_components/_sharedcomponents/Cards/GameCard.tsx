@@ -754,7 +754,7 @@ const GameCard: React.FC<IGameCardProps> = ({
                     <Box sx={styles.inLocationIcon} />
                 )}
 
-                {card.questValue !== undefined && ['character', 'location'].includes(card.zone ?? '') && card.questValue < 4 && !card.freshInk && (
+                {!!card.questValue && ['character', 'location'].includes(card.zone ?? '') && card.questValue < 4 && !card.freshInk && (
                     Array.from({ length: card.questValue }).map((_, index) => (
                         <Box sx={styles.loreBox} key={index} style={card.zone === 'location' ? { left: `${index * 5}%` } : { right: `${index * 10}%` }}>
                             <Box sx={styles.loreIcon} />
@@ -762,7 +762,7 @@ const GameCard: React.FC<IGameCardProps> = ({
                     ))
                 )}
 
-                {card.questValue !== undefined && ['character', 'location'].includes(card.zone ?? '') && card.questValue >= 4 && !card.freshInk && ( 
+                {!!card.questValue && ['character', 'location'].includes(card.zone ?? '') && card.questValue >= 4 && !card.freshInk && ( 
                     <Box sx={styles.loreBox}>
                         <Box sx={styles.loreIcon} />
                         <Typography sx={styles.loreFont}>x{card.questValue}</Typography>
