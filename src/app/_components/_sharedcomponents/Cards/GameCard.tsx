@@ -1,5 +1,5 @@
 import React from 'react';
-import { Box, Popover, PopoverOrigin, Typography } from '@mui/material';
+import { Box, keyframes, Popover, PopoverOrigin, Typography } from '@mui/material';
 // import Grid from '@mui/material/Grid2';
 import Image from 'next/image';
 import { CardStyle, ICardData, IGameCardProps } from './CardTypes';
@@ -13,6 +13,7 @@ import { lorcanaNumberFont } from '@/app/fonts';
 import StrengthIcon from './StrengthIcon';
 import WillpowerIcon from './WillpowerIcon';
 import LocationMoveCostIcon from './LocationMoveCostIcon';
+import zIndex from '@mui/material/styles/zIndex';
 // import { AspectRatio, Height } from '@mui/icons-material';
 
 const GameCard: React.FC<IGameCardProps> = ({
@@ -212,6 +213,12 @@ const GameCard: React.FC<IGameCardProps> = ({
     const distributionAmount = distributionPromptData?.valueDistribution.find((item: DistributionEntry) => item.uuid === card.uuid)?.amount || 0;
     // const isIndirectDamage = getConnectedPlayerPrompt()?.distributeAmongTargets?.isIndirectDamage;
     // Styles
+
+    const holoAnimation = keyframes`
+        0% {
+            background-position: calc(var(--d)/sin(var(--angle))) 0;
+        }
+    `;
     const styles = {
         cardContainer: {
             position: 'relative',
@@ -274,30 +281,25 @@ const GameCard: React.FC<IGameCardProps> = ({
             display: cardInPlay ? 'grid' : 'flex',
         },
         cardHolo: {
+            '--d': '400px',
+            '--angle': '45deg',
             '&::before': {
                 content: '""',
                 position: 'absolute',
                 width: '100%',
-                height: '100%',
+                // height: '100%',
+                aspectRatio: '367 / 376',
                 top: 0,
                 left: 0,
                 right: 0,
                 bottom: 0,
-                background: 'linear-gradient(48.5deg, #ff0000, #ff8000, #ffff00, #80ff00, #00ff00, #00ff80, #00ffff, #0080ff, #0000ff, #8000ff, #ff00ff, #ff0080, #ff0000, #ff8000, #ffff00, #80ff00, #00ff00, #00ff80, #00ffff, #0080ff, #0000ff, #8000ff, #ff00ff, #ff0080)',
-                backgroundSize: '200% 200%',
-                animation: 'holographic 10s linear infinite',
-                mixBlendMode: 'color-dodge soft-light',
+                background: 'repeating-linear-gradient(var(--angle), #ff0000, #ff8000, #ffff00, #80ff00, #00ff00, #00ff80, #00ffff, #0080ff, #0000ff, #8000ff, #ff00ff, #ff0080, #ff0000, #ff8000, #ffff00, #80ff00, #00ff00, #00ff80, #00ffff, #0080ff, #0000ff, #8000ff, #ff00ff, #ff0080 var(--d))',
+                backgroundSize: 'calc(var(--d)/sin(var(--angle))) 100%',
+                animation: `${holoAnimation} 10s linear infinite reverse`,
+                mixBlendMode: 'exclusion',
                 opacity: 0.2,
                 zIndex: 1,
                 borderRadius: '0.5rem',
-            },
-            '@keyframes holographic': {
-                '0%': {
-                    backgroundPosition: '0% -100%',
-                },
-                '100%': {
-                    backgroundPosition: '0% 300%',
-                },
             },
         },
         cardOverlay: {
@@ -501,6 +503,7 @@ const GameCard: React.FC<IGameCardProps> = ({
             justifyContent: card.zone === 'location' ? 'flex-start' : 'flex-end',
             position: 'absolute',
             top: '-40%',
+            zIndex: 1,
             width: '100%',
             height: '100%',
         },

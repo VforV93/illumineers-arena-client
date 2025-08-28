@@ -113,6 +113,8 @@ const StrengthIcon: React.FC<StrengthIconProps> = ({
                 alignItems: 'center',
                 justifyContent: 'center',
                 ...(holo && {
+                    '--d': '400px',
+                    '--angle': '45deg',
                     '&::before': {
                         content: '""',
                         position: 'absolute',
@@ -120,11 +122,11 @@ const StrengthIcon: React.FC<StrengthIconProps> = ({
                         left: 0,
                         right: 0,
                         bottom: 0,
-                        background: 'linear-gradient(48deg, #ff0000, #ff8000, #ffff00, #80ff00, #00ff00, #00ff80, #00ffff, #0080ff, #0000ff, #8000ff, #ff00ff, #ff0080, #ff0000, #ff8000, #ffff00, #80ff00, #00ff00, #00ff80, #00ffff, #0080ff, #0000ff, #8000ff, #ff00ff, #ff0080)',
-                        backgroundSize: '200% 200%',
-                        animation: 'holographic 8s linear infinite',
-                        mixBlendMode: 'color-dodge soft-light',
-                        opacity: 0.3,
+                        background: 'repeating-linear-gradient(var(--angle), #ff0000, #ff8000, #ffff00, #80ff00, #00ff00, #00ff80, #00ffff, #0080ff, #0000ff, #8000ff, #ff00ff, #ff0080, #ff0000, #ff8000, #ffff00, #80ff00, #00ff00, #00ff80, #00ffff, #0080ff, #0000ff, #8000ff, #ff00ff, #ff0080 var(--d))',
+                        backgroundSize: 'calc(var(--d)/sin(var(--angle))) 100%',
+                        animation: 'holographic 10s linear infinite reverse',
+                        mixBlendMode: 'lighten',
+                        opacity: 0.5,
                         borderRadius: 'inherit',
                         zIndex: 1,
                         maskImage: `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgContent)}")`,
@@ -138,10 +140,7 @@ const StrengthIcon: React.FC<StrengthIconProps> = ({
                     },
                     '@keyframes holographic': {
                         '0%': {
-                            backgroundPosition: '0% -100%',
-                        },
-                        '100%': {
-                            backgroundPosition: '0% 300%',
+                            backgroundPosition: 'calc(var(--d)/sin(var(--angle))) 0',
                         },
                     },
                 }),
