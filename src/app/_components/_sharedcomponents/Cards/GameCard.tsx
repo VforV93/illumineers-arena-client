@@ -224,11 +224,8 @@ const GameCard: React.FC<IGameCardProps> = ({
             position: 'relative',
             backgroundColor: card.keywords && card.keywords.length > 0 ? 'black' : 'transparent',
             borderRadius: '0.5rem',
-            // width: card.zone === 'location' ? '200%' : '100%',
             height: '100%',
             width: '100%',
-            // aspectRatio: card.zone === 'location' ? '2 / 1' : '367 / 376',
-            // height: cardStyle === CardStyle.InPlay ? '6.5rem' : '100%',
             maxHeight: '100%',
             display: 'flex',
             flexDirection: 'column',
@@ -249,31 +246,16 @@ const GameCard: React.FC<IGameCardProps> = ({
             objectFit: 'cover' as const,
             borderRadius: '0.5rem',
             objectPosition: 'bottom',
-            aspectRatio: cardInPlay ? '367 / 376' : '1 / 1.4',
+            aspectRatio: cardInPlay && card.type === 'location' ? '16 / 9' : cardInPlay ? '367 / 376': '1 / 1.4',
             filter: card.freshInk ? 'saturate(1.5)' : card.exerted && (card.zone !== 'inkwell' && card.zone !== 'location') ? 'grayscale(70%)' : 'none',
         },
         imageWrapper: {
             height: '100%',
             overflow: cardInPlay ? 'visible' : 'hidden',
-            aspectRatio: cardInPlay ? '367 / 376' : '1 / 1.4',
+            aspectRatio: cardInPlay && card.type === 'location' ? '16 / 9' : cardInPlay ? '367 / 376': '1 / 1.4',
         },
         card: {
-            // '&::before': {
-            //     content: '""',
-            //     position: 'absolute',
-            //     top: 0,
-            //     left: 0,
-            //     right: 0,
-            //     bottom: 0,
-            //     filter: card.freshInk ? 'saturate(1.5)' : card.exerted && (card.zone !== 'inkwell' && card.zone !== 'location') ? 'grayscale(70%)' : 'none',
-            //     backgroundImage: card.selected && (/* phase === 'setup' ||*/ phase === 'regroup') ? `linear-gradient(rgba(255, 254, 80, 0.2), rgba(255, 254, 80, 0.6)), url(${s3CardImageURL(card, cardStyle)})` : `url(${s3CardImageURL(card, cardStyle)})`,
-            //     backgroundRepeat: 'no-repeat',
-            //     borderRadius: '0.5rem',
-            // },
             borderRadius: '0.5rem',
-            // position: 'relative',
-            // aspectRatio: ( card.zone === 'location' && cardStyle === CardStyle.InPlay ) ? '2/1' : cardStyle === CardStyle.InPlay ? '1' : '1/1.4',
-            // width: '100%',
             height: '100%',
             border: borderColor && card.selected && card.zone !== 'hand' ? `2px solid ${borderColor}` : isOpponentEffect && card.selectable ? '2px solid rgba(198, 4, 198, 1)' : borderColor ? `2px solid ${borderColor}` : '0px solid transparent',
             boxShadow: borderColor && card.selected && card.zone !== 'hand' ? `0 0 7px 3px ${borderColor}` : 'none',
@@ -287,7 +269,6 @@ const GameCard: React.FC<IGameCardProps> = ({
                 content: '""',
                 position: 'absolute',
                 width: '100%',
-                // height: '100%',
                 aspectRatio: '367 / 376',
                 top: 0,
                 left: 0,
@@ -388,12 +369,10 @@ const GameCard: React.FC<IGameCardProps> = ({
             width: '20%',
             height: '60%',
             display: 'flex',
-            // bottom: '30%',
             right: '0',
             background: 'linear-gradient(180deg, rgba(255, 0, 0, 0) 40.44%, rgba(255, 0, 0, 0.911111) 65%, #FF0000 102.56%)',
             alignItems: 'center',
             justifyContent: 'center',
-            // fontSize: 'clamp(0.5rem, 1.8vw, 2rem)',
         },
         damageNumber: {
             fontSize: '22cqh',
@@ -581,7 +560,6 @@ const GameCard: React.FC<IGameCardProps> = ({
             right: 0,
             bottom: 0,
             width: '16rem',
-            // height: '24rem',
             aspectRatio: '1 / 1.4',
             transform: card.type === 'location' ? 'rotate(90deg)' : 'none',
             backgroundSize: 'cover',
@@ -885,7 +863,7 @@ const GameCard: React.FC<IGameCardProps> = ({
                 </>
             )}
 
-            {(card.zone === 'character' || card.zone === 'location') && (
+            {(card.zone === 'character') && (
                 <Box sx={styles.keywordDivider}>
                     {card.keywords && (
                         <>

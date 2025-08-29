@@ -147,10 +147,10 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
 
 
     // attach capturedCards to the unit cards
-    const playerCharacters = useMemo(() => attachShiftedCards([...playerCharactersCards, ...playerLocationsCards], playerShiftedCards), [playerCharactersCards, playerLocationsCards, playerShiftedCards]);
+    const playerCharacters = useMemo(() => attachShiftedCards(playerCharactersCards, playerShiftedCards), [playerCharactersCards, playerShiftedCards]);
     const playerItems = useMemo(() => attachShiftedCards(playerItemsCards, playerShiftedCards), [playerItemsCards, playerShiftedCards]);
     const playerLocations = useMemo(() => attachShiftedCards(playerLocationsCards, playerShiftedCards), [playerLocationsCards, playerShiftedCards]);
-    const opponentCharacters = useMemo(() => attachShiftedCards([...opponentCharactersCards, ...opponentLocationsCards], opponentShiftedCards), [opponentCharactersCards, opponentLocationsCards, opponentShiftedCards]);
+    const opponentCharacters = useMemo(() => attachShiftedCards(opponentCharactersCards, opponentShiftedCards), [opponentCharactersCards, opponentShiftedCards]);
     const opponentItems = useMemo(() => attachShiftedCards(opponentItemsCards, opponentShiftedCards), [opponentItemsCards, opponentShiftedCards]);
     const opponentLocations = useMemo(() => attachShiftedCards(opponentLocationsCards, opponentShiftedCards), [opponentLocationsCards, opponentShiftedCards]); // fakeLocations
 
@@ -165,6 +165,11 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
         return [...(playerItems || []), ...fading];
     }, [playerItems, fadingCards, connectedPlayer]);
 
+    const displayPlayerLocations = useMemo(() => {
+        const fading = Array.from(fadingCards.values()).filter((c) => c.controllerId === connectedPlayer && c.type === 'location');
+        return [...(playerLocations || []), ...fading];
+    }, [playerLocations, fadingCards, connectedPlayer]);
+
     const opponentId = getOpponent(connectedPlayer);
     const displayOpponentCharacters = useMemo(() => {
         const fading = Array.from(fadingCards.values()).filter((c) => c.controllerId === opponentId && c.type === 'character');
@@ -175,6 +180,11 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
         const fading = Array.from(fadingCards.values()).filter((c) => c.controllerId === opponentId && c.type === 'item');
         return [...(opponentItems || []), ...fading];
     }, [opponentItems, fadingCards, opponentId]);
+
+    const displayOpponentLocations = useMemo(() => {
+        const fading = Array.from(fadingCards.values()).filter((c) => c.controllerId === opponentId && c.type === 'location');
+        return [...(opponentLocations || []), ...fading];
+    }, [opponentLocations, fadingCards, opponentId]);
 
 
     // Detect card removal and trigger fade-out animation
@@ -433,8 +443,6 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
             display: 'flex',
             flex: '0 0 70%',
             borderRadius: '0.5rem',
-            // border: '2px solid rgba(0, 0, 0, 0.1)',
-            // backgroundColor: 'rgba(0, 0, 0, 0.1)',
         },
         opponentGridStyle: {
             ...debugBorder('blue'),
@@ -449,22 +457,6 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
             border: '2px solid rgba(0, 0, 0, 0.1)',
             backgroundColor: 'rgba(0, 0, 0, 0.1)',
         },
-        // opponentCharactersColumnStyle: {
-        //     flex: 1,
-        //     display: 'flex',
-        //     flexWrap: 'wrap',
-        //     alignContent: 'flex-end',
-        //     gap: '1rem',
-        //     justifyContent: 'flex-start',
-        // },
-        // opponentItemsColumnStyle: {
-        //     flex: 1,
-        //     display: 'flex',
-        //     flexWrap: 'wrap',
-        //     alignContent: 'flex-end',
-        //     gap: '1rem',
-        //     justifyContent: 'flex-end',
-        // },
         opponentCharactersGridStyle: {
             ...debugBorder('red'),
             display: 'grid',
@@ -494,6 +486,23 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
             overflowX: 'hidden',
             margin : '0 0.4rem',
         },
+        opponentLocationsGridStyle: {
+            ...debugBorder('red'),
+            display: 'grid',
+            gap: '1rem',
+            padding: '0.2rem',
+            direction: 'ltr',
+            gridTemplateColumns: 'subgrid',
+            gridColumnStart: '1',
+            gridColumnEnd: columnsNumber,
+            gridAutoFlow: 'row dense',
+            width: '100%',
+            alignContent: 'start',
+            justifyContent: 'start',
+            // overflowY: 'scroll',
+            // overflowX: 'hidden',
+            // margin : '0 0.4rem',
+        },
         playerGridStyle: {
             ...debugBorder('blue'),
             display: 'grid',
@@ -508,22 +517,6 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
             border: '2px solid rgba(0, 0, 0, 0.1)',
             backgroundColor: 'rgba(0, 0, 0, 0.1)',
         },
-        // playerCharactersColumnStyle: {
-        //     flex: 1,
-        //     display: 'flex',
-        //     flexWrap: 'wrap',
-        //     alignContent: 'flex-start',
-        //     gap: '1rem',
-        //     justifyContent: 'flex-start',
-        // },
-        // playerItemsColumnStyle: {
-        //     flex: 1,
-        //     display: 'flex',
-        //     flexWrap: 'wrap',
-        //     alignContent: 'flex-start',
-        //     gap: '1rem',
-        //     justifyContent: 'flex-end',
-        // },
         playerCharactersGridStyle: {
             ...debugBorder('blue'),
             display: 'grid',
@@ -549,6 +542,26 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
             gridColumnStart: columnsNumber,
             gridColumnEnd: '-1',
             alignContent: 'start',
+        },
+        playerLocationsGridStyle: {
+            ...debugBorder('blue'),
+            display: 'grid',
+            gap: '1rem',
+            padding: '0.2rem',
+            direction: 'ltr',
+            gridTemplateColumns: 'subgrid',
+            gridColumnStart: '1',
+            gridColumnEnd: columnsNumber,
+            gridAutoFlow: 'row dense',
+            width: '100%',
+            alignContent: 'start',
+            justifyContent: 'start',
+            '& > div': {
+                gridColumn: 'span 2',
+            },
+            // overflowY: 'scroll',
+            // overflowX: 'hidden',
+            // margin : '0 0.4rem',
         },
         // Animation styles for shifted card entrance
         shiftedCardAnimation: {
@@ -623,7 +636,8 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
                         </Box>
                     </Box>
                     <Box sx={styles.opponentGridStyle}>
-                        {displayOpponentCharacters.length > 0 && <Box sx={styles.opponentCharactersGridStyle}>
+                        {displayOpponentCharacters.length > 0 && 
+                        <Box sx={styles.opponentCharactersGridStyle}>
                             {displayOpponentCharacters.map((card: ICardData) => (
                                 <Box key={card.uuid} sx={newShiftedParentIds.has(card.uuid) ? styles.shiftedCardAnimation : {}}>
                                     <GameCard
@@ -637,8 +651,24 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
                             ))}
                         </Box>
                         }
-                        {displayOpponentItems.length > 0 && <Box sx={styles.opponentItemsGridStyle}>
+                        {displayOpponentItems.length > 0 && 
+                        <Box sx={styles.opponentItemsGridStyle}>
                             {displayOpponentItems.map((card: ICardData) => (
+                                <Box key={card.uuid} sx={newShiftedParentIds.has(card.uuid) ? styles.shiftedCardAnimation : {}}>
+                                    <GameCard
+                                        key={card.uuid}
+                                        card={card}
+                                        subcards={card.subcards}
+                                        cardStyle={CardStyle.InPlay}
+                                        isFading={fadingCards.has(card.uuid)}
+                                    />
+                                </Box>
+                            ))}
+                        </Box>
+                        }
+                        {displayOpponentLocations.length > 0 && 
+                        <Box sx={styles.opponentLocationsGridStyle}>
+                            {displayOpponentLocations.map((card: ICardData) => (
                                 <Box key={card.uuid} sx={newShiftedParentIds.has(card.uuid) ? styles.shiftedCardAnimation : {}}>
                                     <GameCard
                                         key={card.uuid}
@@ -680,6 +710,21 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
                         }
                         {displayPlayerItems.length > 0 && <Box sx={styles.playerItemsGridStyle}>
                             {displayPlayerItems.map((card: ICardData) => (
+                                <Box key={card.uuid} sx={newShiftedParentIds.has(card.uuid) ? styles.shiftedCardAnimation : {}}>
+                                    <GameCard
+                                        key={card.uuid}
+                                        card={card}
+                                        subcards={card.subcards}
+                                        cardStyle={CardStyle.InPlay}
+                                        isFading={fadingCards.has(card.uuid)}
+                                    />
+                                </Box>
+                            ))}
+                        </Box>
+                        }
+                        {displayPlayerLocations.length > 0 && 
+                        <Box sx={styles.playerLocationsGridStyle}>
+                            {displayPlayerLocations.map((card: ICardData) => (
                                 <Box key={card.uuid} sx={newShiftedParentIds.has(card.uuid) ? styles.shiftedCardAnimation : {}}>
                                     <GameCard
                                         key={card.uuid}
