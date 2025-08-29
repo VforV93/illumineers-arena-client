@@ -346,8 +346,30 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
         xxxl: 'repeat(18, 1fr)'    // 3XL: 18 columns
     };
 
+
+    const columnsnumberLandscape = {
+        
+        xs: 6,      // Small-medium: 6 columns
+        sm: 8,      // Small-medium: 8 columns
+        md: 9,      // Medium: 8 columns
+        lg: 11,     // Large: 10 columns
+        xl: 12,     // Extra large: 12 columns
+        xxl: 13,    // 2XL: 16 columns
+        xxxl: 14    // 3XL: 18 columns
+    };
+
+    const columnsnumberPortrait = {
+        xs: 4,      // Small-medium: 6 columns
+        sm: 6,      // Small-medium: 8 columns
+        md: 8,      // Medium: 8 columns
+        lg: 10,     // Large: 10 columns
+        xl: 12,     // Extra large: 12 columns
+    };
+
     // Use appropriate grid template based on orientation
     const responsiveGridTemplateColumns = isPortrait ? portraitGridTemplateColumns : landscapeGridTemplateColumns;
+
+    const columnsNumber = isPortrait ? columnsnumberPortrait : columnsnumberLandscape;
 
 
     const dropCardAnimation = keyframes`
@@ -416,7 +438,11 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
         },
         opponentGridStyle: {
             ...debugBorder('blue'),
-            display: 'flex',
+            display: 'grid',
+            gridTemplateColumns: responsiveGridTemplateColumns,
+            gridAutoRows: 'minmax(0, 1fr)',
+            gridAutoFlow: 'row dense',
+            gap: '1rem',
             flex: 1,
             padding: '0.2rem',
             borderRadius: '0.5rem',
@@ -444,8 +470,9 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
             display: 'grid',
             gap: '1rem',
             direction: 'ltr',
-            gridTemplateColumns: responsiveGridTemplateColumns,
-            gridTemplateRows: 'repeat(2, 1fr)',
+            gridTemplateColumns: 'subgrid',
+            gridColumnStart: '1',
+            gridColumnEnd: columnsNumber,
             gridAutoFlow: 'row dense',
             width: '100%',
             alignContent: 'start',
@@ -459,14 +486,19 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
             display: 'grid',
             gap: '1rem',
             direction: 'rtl',
-            gridTemplateColumns: responsiveGridTemplateColumns,
-            gridTemplateRows: 'repeat(auto-fill, 1fr)',
+            gridTemplateColumns: 'subgrid',
+            gridColumnStart: columnsNumber,
+            gridColumnEnd: '-1',
             alignContent: 'start',
             justifyContent: 'start',
         },
         playerGridStyle: {
             ...debugBorder('blue'),
-            display: 'flex',
+            display: 'grid',
+            gridTemplateColumns: responsiveGridTemplateColumns,
+            gridAutoRows: 'minmax(0, 1fr)',
+            gridAutoFlow: 'row dense',
+            gap: '1rem',
             flex: 1,
             padding: '0.1rem',
             borderRadius: '0.5rem',
@@ -494,22 +526,24 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
             display: 'grid',
             gap: '1rem',
             direction: 'ltr',
-            gridTemplateColumns: responsiveGridTemplateColumns,
-            gridTemplateRows: 'repeat(2, 1fr)',
+            gridTemplateColumns: 'subgrid',
+            // First 5 columns of the parent grid
+            gridColumnStart: '1',
+            gridColumnEnd: columnsNumber,
             // gridAutoFlow: 'row dense',
             width: '100%',
-            // alignContent: 'end',
-            // justifyContent: 'start',
+            alignContent: 'start',
         },
         playerItemsGridStyle: {
             ...debugBorder('blue'),
             display: 'grid',
             gap: '1rem',
             direction: 'rtl',
-            gridTemplateColumns: responsiveGridTemplateColumns,
-            gridTemplateRows: 'repeat(auto-fill, 1fr)',
-            alignContent: 'end',
-            justifyContent: 'start',
+            gridTemplateColumns: 'subgrid',
+            // Remaining columns (from 6 to end)
+            gridColumnStart: columnsNumber,
+            gridColumnEnd: '-1',
+            alignContent: 'start',
         },
         // Animation styles for shifted card entrance
         shiftedCardAnimation: {
