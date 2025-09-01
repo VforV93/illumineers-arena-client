@@ -332,21 +332,21 @@ const GameCard: React.FC<IGameCardProps> = ({
         strengthIcon: {
             position: 'absolute',
             zIndex: 10,
-            width: '45%',
-            height: '45%',
+            width: '40%',
+            height: '40%',
             display: 'flex',
             bottom: '8%',
-            right: '20%',
+            right: '22%',
             justifyContent: 'center',
         },
         willpowerIcon: {
             position: 'absolute',
             zIndex: 9,
-            width: '37%',
-            height: '45%',
+            width: '32%',
+            height: '40%',
             display: 'flex',
             bottom: '6%',
-            right: '-10%',
+            right: '-5%',
             lineHeight: '1',
             alignItems: 'center',
             justifyContent: 'center',
@@ -355,7 +355,7 @@ const GameCard: React.FC<IGameCardProps> = ({
             position: 'absolute',
             zIndex: 9,
             width: '37%',
-            height: '45%',
+            height: '40%',
             display: 'flex',
             bottom: '6%',
             right: '75%',
@@ -863,7 +863,7 @@ const GameCard: React.FC<IGameCardProps> = ({
                 </>
             )}
 
-            {(card.zone === 'character') && (
+            {/* {(card.zone === 'character') && (
                 <Box sx={styles.keywordDivider}>
                     {card.keywords && (
                         <>
@@ -873,7 +873,7 @@ const GameCard: React.FC<IGameCardProps> = ({
                         </>
                     )}
                 </Box>
-            )}
+            )} */}
 
         </Box>
     );

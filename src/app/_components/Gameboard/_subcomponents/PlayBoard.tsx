@@ -349,7 +349,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
     const landscapeGridTemplateColumns = {
         xs: 'repeat(6, 1fr)',      // Small screens: 6 columns
         sm: 'repeat(8, 1fr)',      // Small-medium: 8 columns
-        md: 'repeat(10, 1fr)',     // Medium: 10 columns
+        md: 'repeat(9, 1fr)',     // Medium: 10 columns
         lg: 'repeat(12, 1fr)',     // Large: 12 columns
         xl: 'repeat(14, 1fr)',     // Extra large: 14 columns
         xxl: 'repeat(16, 1fr)',    // 2XL: 16 columns
@@ -450,7 +450,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
             gridTemplateColumns: responsiveGridTemplateColumns,
             gridAutoRows: 'minmax(0, 1fr)',
             gridAutoFlow: 'row dense',
-            gap: '1rem',
+            gap: '0.3rem',
             flex: 1,
             // padding: '0.2rem',
             borderRadius: '0.5rem',
@@ -460,7 +460,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
         opponentCharactersGridStyle: {
             ...debugBorder('red'),
             display: 'grid',
-            gap: '1rem',
+            gap: '0.3rem',
             padding: '0.2rem',
             direction: 'ltr',
             gridTemplateColumns: 'subgrid',
@@ -474,7 +474,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
         opponentItemsGridStyle: {
             ...debugBorder('red'),
             display: 'grid',
-            gap: '1rem',
+            gap: '0.3rem',
             padding: '0.2rem',
             direction: 'rtl',
             gridTemplateColumns: 'subgrid',
@@ -489,7 +489,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
         opponentLocationsGridStyle: {
             ...debugBorder('red'),
             display: 'grid',
-            gap: '1rem',
+            gap: '0.3rem',
             padding: '0.2rem',
             direction: 'ltr',
             gridTemplateColumns: 'subgrid',
@@ -509,7 +509,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
             gridTemplateColumns: responsiveGridTemplateColumns,
             gridAutoRows: 'minmax(0, 1fr)',
             gridAutoFlow: 'row dense',
-            gap: '1rem',
+            gap: '0.3rem',
             paddingLeft: '0.2rem',
             flex: 1,
             padding: '0.1rem',
@@ -520,7 +520,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
         playerCharactersGridStyle: {
             ...debugBorder('blue'),
             display: 'grid',
-            gap: '1rem',
+            gap: '0.3rem',
             padding: '0.2rem',
             direction: 'ltr',
             gridTemplateColumns: 'subgrid',
@@ -534,7 +534,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
         playerItemsGridStyle: {
             ...debugBorder('blue'),
             display: 'grid',
-            gap: '1rem',
+            gap: '0.3rem',
             padding: '0.2rem',
             direction: 'rtl',
             gridTemplateColumns: 'subgrid',
@@ -546,7 +546,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
         playerLocationsGridStyle: {
             ...debugBorder('blue'),
             display: 'grid',
-            gap: '1rem',
+            gap: '0.3rem',
             padding: '0.2rem',
             direction: 'ltr',
             gridTemplateColumns: 'subgrid',
