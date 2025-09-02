@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Box, Grid2 as Grid, keyframes, Typography } from '@mui/material';
+import { Box, Grid2 as Grid, keyframes, Typography, useMediaQuery, useTheme } from '@mui/material';
 import { debugBorder, isBreakpointOverlayEnabled } from '@/app/_utils/debug';
 import useScreenOrientation from '@/app/_utils/useScreenOrientation';
 import GameCard from '../../_sharedcomponents/Cards/GameCard';
@@ -20,6 +20,14 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
     arena = 'play'
 }) => {
     const { isPortrait } = useScreenOrientation();
+    const theme = useTheme();
+    const isXs = useMediaQuery(theme.breakpoints.only('xs'));
+    const isSm = useMediaQuery(theme.breakpoints.only('sm'));
+    const isMd = useMediaQuery(theme.breakpoints.only('md'));
+    const isLg = useMediaQuery(theme.breakpoints.only('lg'));
+    const isXl = useMediaQuery(theme.breakpoints.only('xl'));
+    const isXxl = useMediaQuery(theme.breakpoints.only('xxl'));
+    const isXxxl = useMediaQuery(theme.breakpoints.only('xxxl'));
     const boardRef = React.useRef<HTMLDivElement>(null);
 
     // State to track cards that are fading out
@@ -349,37 +357,56 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
     const landscapeGridTemplateColumns = {
         xs: 'repeat(6, 1fr)',      // Small screens: 6 columns
         sm: 'repeat(8, 1fr)',      // Small-medium: 8 columns
-        md: 'repeat(9, 1fr)',     // Medium: 10 columns
-        lg: 'repeat(12, 1fr)',     // Large: 12 columns
+        md: 'repeat(8, 1fr)',     // Medium: 10 columns
+        lg: 'repeat(11, 1fr)',     // Large: 12 columns
         xl: 'repeat(14, 1fr)',     // Extra large: 14 columns
         xxl: 'repeat(16, 1fr)',    // 2XL: 16 columns
         xxxl: 'repeat(18, 1fr)'    // 3XL: 18 columns
     };
 
+    type ColumnsNumber = {
+        item: number;
+        character: number;
+        location: number;
+    };
 
     const columnsnumberLandscape = {
-        
-        xs: 6,      // Small-medium: 6 columns
-        sm: 8,      // Small-medium: 8 columns
-        md: 9,      // Medium: 8 columns
-        lg: 11,     // Large: 10 columns
-        xl: 12,     // Extra large: 12 columns
-        xxl: 13,    // 2XL: 16 columns
-        xxxl: 14    // 3XL: 18 columns
+        xs: { item: 1, character: 6, location: 1 },      // Small-medium: 6 columns
+        sm: { item: 1, character: 6, location: 1 },      // Small-medium: 8 columns
+        md: { item: 1, character: 8, location: 1 },      // Medium: 8 columns
+        lg: { item: 2, character: 8, location: 1 },     // Large: 10 columns
+        xl: { item: 3, character: 10, location: 1 },     // Extra large: 12 columns
+        xxl: { item: 3, character: 10, location: 1 },    // 2XL: 16 columns
+        xxxl: { item: 3, character: 10, location: 1 },    // 3XL: 18 columns
     };
 
     const columnsnumberPortrait = {
-        xs: 4,      // Small-medium: 6 columns
-        sm: 6,      // Small-medium: 8 columns
-        md: 8,      // Medium: 8 columns
-        lg: 10,     // Large: 10 columns
-        xl: 12,     // Extra large: 12 columns
+        xs: { item: 1, character: 4, location: 1 },      // Small-medium: 6 columns
+        sm: { item: 1, character: 6, location: 1 },      // Small-medium: 8 columns
+        md: { item: 1, character: 8, location: 1 },      // Medium: 8 columns
+        lg: { item: 1, character: 10, location: 1 },     // Large: 10 columns
+        xl: { item: 1, character: 10, location: 1 },     // Extra large: 12 columns
     };
 
     // Use appropriate grid template based on orientation
     const responsiveGridTemplateColumns = isPortrait ? portraitGridTemplateColumns : landscapeGridTemplateColumns;
 
     const columnsNumber = isPortrait ? columnsnumberPortrait : columnsnumberLandscape;
+    
+    // Get current column number based on breakpoint
+    const getCurrentColumnNumber = (): ColumnsNumber => {
+        if (isXxxl) return ('xxxl' in columnsNumber ? (columnsNumber as typeof columnsnumberLandscape).xxxl : columnsNumber.xl);
+        if (isXxl) return ('xxl' in columnsNumber ? (columnsNumber as typeof columnsnumberLandscape).xxl : columnsNumber.xl);
+        if (isXl) return columnsNumber.xl;
+        if (isLg) return columnsNumber.lg;
+        if (isMd) return columnsNumber.md;
+        if (isSm) return columnsNumber.sm;
+        if (isXs) return columnsNumber.xs;
+        console.log('columnsNumber', columnsNumber);
+        return columnsNumber.lg; // fallback
+    };
+    
+    const currentColumnNumber = getCurrentColumnNumber();
 
 
     const dropCardAnimation = keyframes`
@@ -410,7 +437,6 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
             position: 'relative',
             height: '100%',
             width: '100%',
-            // padding: '1rem 1rem',
             overflow: 'hidden',
         },
         containerStyle: {
@@ -506,59 +532,71 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
         playerGridStyle: {
             ...debugBorder('blue'),
             display: 'grid',
-            gridTemplateColumns: responsiveGridTemplateColumns,
-            gridAutoRows: 'minmax(0, 1fr)',
+            gridTemplateColumns: `${currentColumnNumber.location*1.5}fr repeat(${currentColumnNumber.character+1}, 1fr)`,
+            gridTemplateRows: '1fr 1fr',
+            gridRow: '1 / 5',
             gridAutoFlow: 'row dense',
             gap: '0.3rem',
             paddingLeft: '0.2rem',
             flex: 1,
             padding: '0.1rem',
-            borderRadius: '0.5rem',
-            border: '2px solid rgba(0, 0, 0, 0.1)',
-            backgroundColor: 'rgba(0, 0, 0, 0.1)',
+            // borderRadius: '0.5rem',
+            // border: '2px solid rgba(0, 0, 0, 0.1)',
+            // backgroundColor: 'rgba(0, 0, 0, 0.1)',
         },
         playerCharactersGridStyle: {
             ...debugBorder('blue'),
             display: 'grid',
             gap: '0.3rem',
-            padding: '0.2rem',
+            paddingTop: '0.2rem',
             direction: 'ltr',
-            gridTemplateColumns: 'subgrid',
-            // First 5 columns of the parent grid
-            gridColumnStart: '1',
-            gridColumnEnd: columnsNumber,
-            // gridAutoFlow: 'row dense',
-            width: '100%',
+            gridTemplateColumns: `repeat(${currentColumnNumber.character}, 1fr)`,
+            gridAutoFlow: 'row dense',
+            gridRow: '1 / 5',
+            gridColumn: `${currentColumnNumber.location+1} / ${currentColumnNumber.character+ currentColumnNumber.location + 1}`,
             alignContent: 'start',
+            justifyContent: 'start',
+            overflow: 'hidden scroll',
+            borderRadius: '0.5rem',
+            border: '2px solid rgba(0, 0, 0, 0.1)',
+            backgroundColor: 'rgba(0, 0, 0, 0.1)',
         },
         playerItemsGridStyle: {
             ...debugBorder('blue'),
             display: 'grid',
             gap: '0.3rem',
             padding: '0.2rem',
-            direction: 'rtl',
-            gridTemplateColumns: 'subgrid',
-            // Remaining columns (from 6 to end)
-            gridColumnStart: columnsNumber,
-            gridColumnEnd: '-1',
+            // direction: 'rtl',
+            gridTemplateColumns: `repeat(${currentColumnNumber.item}, 1fr)`,
+            gridTemplateRows: 'repeat(2, 1fr)',
+            gridRow: '1 / 5',
+            gridColumn: currentColumnNumber.character+1 + currentColumnNumber.location,
             alignContent: 'start',
+            overflow: 'hidden scroll',
+            width: 'min-content',
+            borderRadius: '0.5rem',
+            border: '2px solid rgba(0, 0, 0, 0.1)',
+            backgroundColor: 'rgba(0, 0, 0, 0.1)',
         },
         playerLocationsGridStyle: {
             ...debugBorder('blue'),
             display: 'grid',
+            width: '100%',
             gap: '0.3rem',
             padding: '0.2rem',
             direction: 'ltr',
-            gridTemplateColumns: 'subgrid',
-            gridColumnStart: '1',
-            gridColumnEnd: columnsNumber,
+            gridTemplateColumns: `repeat(${currentColumnNumber.location*2}, 1fr)`,
             gridAutoFlow: 'row dense',
-            width: '100%',
+            gridRow: '1 / 5',
+            gridColumn: '1',
             alignContent: 'start',
             justifyContent: 'start',
             '& > div': {
                 gridColumn: 'span 2',
             },
+            borderRadius: '0.5rem',
+            border: '2px solid rgba(0, 0, 0, 0.1)',
+            backgroundColor: 'rgba(0, 0, 0, 0.1)',
             // overflowY: 'scroll',
             // overflowX: 'hidden',
             // margin : '0 0.4rem',
