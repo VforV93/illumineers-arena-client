@@ -18,7 +18,6 @@ interface PlayerGridProps {
 type ColumnsNumber = {
     item: number;
     character: number;
-    location: number;
     total: number;
 };
 
@@ -41,21 +40,21 @@ const PlayerGrid: React.FC<PlayerGridProps> = ({
     const isXxxl = useMediaQuery(theme.breakpoints.only('xxxl'));
 
     const columnsnumberLandscape = {
-        xs: { item: 1, character: 6, location: 1, total: 7 },
-        sm: { item: 1, character: 6, location: 1, total: 8 },
-        md: { item: 1, character: 8, location: 1, total: 10 },
-        lg: { item: 2, character: 8, location: 1, total: 10 },
-        xl: { item: 3, character: 10, location: 1, total: 14 },
-        xxl: { item: 3, character: 10, location: 1, total: 14 },
-        xxxl: { item: 3, character: 10, location: 1, total: 14 },
+        xs: { item: 1, character: 6, total: 7 },
+        sm: { item: 1, character: 6, total: 8 },
+        md: { item: 1, character: 8, total: 10 },
+        lg: { item: 2, character: 8, total: 10 },
+        xl: { item: 3, character: 10, total: 14 },
+        xxl: { item: 3, character: 10, total: 14 },
+        xxxl: { item: 3, character: 10, total: 14 },
     };
 
     const columnsnumberPortrait = {
-        xs: { item: 1, character: 4, location: 1, total: 5 },
-        sm: { item: 1, character: 6, location: 1, total: 8 },
-        md: { item: 1, character: 8, location: 1, total: 10 },
-        lg: { item: 1, character: 10, location: 1, total: 11 },
-        xl: { item: 1, character: 10, location: 1, total: 12 },
+        xs: { item: 1, character: 4, total: 5 },
+        sm: { item: 1, character: 6, total: 8 },
+        md: { item: 1, character: 8, total: 10 },
+        lg: { item: 1, character: 10, total: 11 },
+        xl: { item: 1, character: 10, total: 12 },
     };
 
     const columnsNumber = isPortrait ? columnsnumberPortrait : columnsnumberLandscape;
@@ -96,7 +95,7 @@ const PlayerGrid: React.FC<PlayerGridProps> = ({
         }
     `;
 
-    const locationSpace = locationsGrouped.length > 0 ? currentColumnNumber.location : 0;
+    const locationSpace = locationsGrouped.length > 0 ? 1 : 0;
     const repartitionSpace = {
         character: currentColumnNumber.total - (locationSpace * 2) - Math.min(items.length, currentColumnNumber.item),
         item: Math.min(items.length, currentColumnNumber.item),
@@ -145,7 +144,7 @@ const PlayerGrid: React.FC<PlayerGridProps> = ({
             gridTemplateColumns: `repeat(${repartitionSpace.item}, 1fr)`,
             // gridTemplateRows: 'repeat(2, 1fr)',
             gridRow: '1 / 5',
-            gridColumn: repartitionSpace.character + (locations.length > 0 ? 1 : 0) + (items.length > 0 ? 1 : 0),
+            gridColumn: repartitionSpace.character + (locationsGrouped.length > 0 ? 1 : 0) + (items.length > 0 ? 1 : 0),
             alignContent: 'start',
             overflow: 'hidden scroll',
             // width: 'min-content',
