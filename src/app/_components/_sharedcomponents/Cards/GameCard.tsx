@@ -346,7 +346,7 @@ const GameCard: React.FC<IGameCardProps> = ({
             height: '35%',
             display: 'flex',
             bottom: '6%',
-            right: '0',
+            right: card.zone === 'location' ? '-4%' : '0',
             lineHeight: '1',
             alignItems: 'center',
             justifyContent: 'center',
@@ -354,11 +354,11 @@ const GameCard: React.FC<IGameCardProps> = ({
         locationMoveCostIcon: {
             position: 'absolute',
             zIndex: 9,
-            width: '37%',
-            height: '40%',
+            width: '28%',
+            height: '35%',
             display: 'flex',
             bottom: '6%',
-            right: '75%',
+            left: '-4%',
             lineHeight: '1',
             alignItems: 'center',
             justifyContent: 'center',
@@ -374,6 +374,30 @@ const GameCard: React.FC<IGameCardProps> = ({
             background: 'linear-gradient(180deg, rgba(255, 0, 0, 0) 40.44%, rgba(255, 0, 0, 0.911111) 65%, #FF0000 102.56%)',
             alignItems: 'center',
             justifyContent: 'center',
+        },
+        locationDamageIcon: {
+            width: '35%',
+            height: '28%',
+            display: 'flex',
+            right: '12%',
+            bottom: '9%',
+            containerType: 'size',
+            position: 'absolute',
+            background: 'linear-gradient(90deg, rgba(255, 0, 0, 0) 40.44%, rgba(255, 0, 0, 0.911111) 65%, #FF0000 102.56%)',
+            alignItems: 'center',
+            justifyContent: 'center',
+        },
+        locationDamageNumber: {
+            fontSize: '45cqh',
+            fontWeight: '700',
+            left: '16%',
+            bottom: '5%',
+            position: 'relative',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            height: '100%',
+            fontFamily: `${lorcanaNumberFont.style.fontFamily} !important`,
         },
         damageNumber: {
             fontSize: '22cqh',
@@ -789,8 +813,8 @@ const GameCard: React.FC<IGameCardProps> = ({
                             </Box>
                         }
                         {Number(card.damage) > 0 && (
-                            <Box sx={styles.damageIcon}>
-                                <Typography sx={styles.damageNumber}>
+                            <Box sx={card.zone === 'location' ? styles.locationDamageIcon : styles.damageIcon}>
+                                <Typography sx={card.zone === 'location' ? styles.locationDamageNumber : styles.damageNumber}>
                                     -{card.damage}
                                 </Typography>
                             </Box>
