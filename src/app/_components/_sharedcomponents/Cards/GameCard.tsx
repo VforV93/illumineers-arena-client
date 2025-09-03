@@ -246,13 +246,13 @@ const GameCard: React.FC<IGameCardProps> = ({
             objectFit: 'cover' as const,
             borderRadius: '0.5rem',
             objectPosition: 'bottom',
-            aspectRatio: cardInPlay && card.type === 'location' ? '16 / 9' : cardInPlay ? '367 / 376': '1 / 1.4',
+            aspectRatio: cardInPlay && card.type === 'location' ? '16 / 9' : cardInPlay ? '367 / 376' : '1 / 1.4',
             filter: card.freshInk ? 'saturate(1.5)' : card.exerted && (card.zone !== 'inkwell' && card.zone !== 'location') ? 'grayscale(70%)' : 'none',
         },
         imageWrapper: {
             height: '100%',
             overflow: cardInPlay ? 'visible' : 'hidden',
-            aspectRatio: cardInPlay && card.type === 'location' ? '16 / 9' : cardInPlay ? '367 / 376': '1 / 1.4',
+            aspectRatio: cardInPlay && card.type === 'location' ? '16 / 9' : cardInPlay ? '367 / 376' : '1 / 1.4',
         },
         card: {
             borderRadius: '0.5rem',
@@ -480,11 +480,12 @@ const GameCard: React.FC<IGameCardProps> = ({
             display: 'flex',
             flexDirection: 'row',
             alignItems: 'center',
-            justifyContent: card.zone === 'location' ? 'flex-start' : 'flex-end',
+            justifyContent: card.zone === 'location' ? 'center' : 'flex-end',
             position: 'absolute',
-            top: '-40%',
+            top: card.zone === 'location' ? 'auto' : '-40%',
+            bottom: card.zone === 'location' ? '-40%' : 'auto',
             zIndex: 1,
-            width: '100%',
+            // width: '100%',
             height: '100%',
         },
         loreFont: {
@@ -732,25 +733,25 @@ const GameCard: React.FC<IGameCardProps> = ({
                     <Box sx={styles.isHidden} />
                 )}
 
-                {card.parentLocationId && card.zone === 'character' && (
+                {/* {card.parentLocationId && card.zone === 'character' && (
                     <Box sx={styles.inLocationIcon} />
-                )}
+                )} */}
 
                 {!!card.questValue && ['character', 'location'].includes(card.zone ?? '') && card.questValue < 4 && !card.freshInk && (
                     Array.from({ length: card.questValue }).map((_, index) => (
-                        <Box sx={styles.loreBox} key={index} style={card.zone === 'location' ? { left: `${index * 5}%` } : { right: `${index * 10}%` }}>
+                        <Box sx={styles.loreBox} key={index} style={card.zone === 'location' ? { left: `${ 50 - (index * 5)}%` } : { right: `${index * 10}%` }}>
                             <Box sx={styles.loreIcon} />
                         </Box>
                     ))
                 )}
 
-                {!!card.questValue && ['character', 'location'].includes(card.zone ?? '') && card.questValue >= 4 && !card.freshInk && ( 
-                    <Box sx={styles.loreBox}>
+                {!!card.questValue && ['character', 'location'].includes(card.zone ?? '') && card.questValue >= 4 && !card.freshInk && (
+                    <Box sx={styles.loreBox} style={{ width: '100%' }}>
                         <Box sx={styles.loreIcon} />
                         <Typography sx={styles.loreFont}>x{card.questValue}</Typography>
                     </Box>
                 )}
-                
+
                 {cardStyle === CardStyle.InPlay && (
                     <>
                         {/* {showValueAdjuster() && <CardValueAdjuster card={card} isIndirect={isIndirectDamage} />} */}

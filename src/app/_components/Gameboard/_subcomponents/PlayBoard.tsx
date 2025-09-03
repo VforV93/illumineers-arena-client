@@ -1,9 +1,8 @@
 import React, { useMemo } from 'react';
-import { Box, Grid2 as Grid, keyframes } from '@mui/material';
+import { Box, Grid2 as Grid } from '@mui/material';
 import { debugBorder, isBreakpointOverlayEnabled } from '@/app/_utils/debug';
 import useScreenOrientation from '@/app/_utils/useScreenOrientation';
-import GameCard from '../../_sharedcomponents/Cards/GameCard';
-import { ICardData, CardStyle } from '../../_sharedcomponents/Cards/CardTypes';
+import { ICardData } from '../../_sharedcomponents/Cards/CardTypes';
 import { IPlayBoardProps } from '@/app/_components/Gameboard/GameboardTypes';
 import { useGame } from '@/app/_contexts/Game.context';
 import BreakpointOverlay from './BreakpointOverlay';
@@ -17,10 +16,15 @@ const CHARACTER_ARENA = 'character';
 const ITEM_ARENA = 'item';
 const LOCATION_ARENA = 'location';
 
+export type locationGroup = {
+    characters: ICardData[];
+    location: ICardData;
+}
+
 const PlayBoard: React.FC<IPlayBoardProps> = ({
     arena = 'play'
 }) => {
-    const { isPortrait } = useScreenOrientation();
+    // const { isPortrait } = useScreenOrientation();
     const boardRef = React.useRef<HTMLDivElement>(null);
 
     // State to track cards that are fading out
@@ -38,6 +42,9 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
     // Track previous shifted cards to detect new additions
     const [prevPlayerShiftedCards, setPrevPlayerShiftedCards] = React.useState<ICardData[]>([]);
     const [prevOpponentShiftedCards, setPrevOpponentShiftedCards] = React.useState<ICardData[]>([]);
+
+    const [prevPlayerLocations, setPrevPlayerLocations] = React.useState<locationGroup[]>([]);
+    const [prevOpponentLocations, setPrevOpponentLocations] = React.useState<locationGroup[]>([]);
 
 
     // ------------------------CONTEXT------------------------//
@@ -105,6 +112,12 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
         }));
     };
 
+    const groupLocations = (locations: ICardData[], characters: ICardData[]): locationGroup[] => {
+        return locations.map((location) => ({
+            characters: characters.filter((character) => !!character.parentLocationId && character.parentLocationId === location.uuid),
+            location: location,
+        }));
+    };
 
     const { gameState, connectedPlayer, getOpponent } = useGame();
 
@@ -149,11 +162,17 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
 
     // attach capturedCards to the unit cards
     const playerCharacters = useMemo(() => attachShiftedCards(playerCharactersCards, playerShiftedCards), [playerCharactersCards, playerShiftedCards]);
-    const playerItems = useMemo(() => attachShiftedCards(playerItemsCards, playerShiftedCards), [playerItemsCards, playerShiftedCards]);
-    const playerLocations = useMemo(() => attachShiftedCards(playerLocationsCards, playerShiftedCards), [playerLocationsCards, playerShiftedCards]);
+    const playerItems = useMemo(() => playerItemsCards, [playerItemsCards]);
+    const playerLocations = useMemo(() => playerLocationsCards, [playerLocationsCards]);
     const opponentCharacters = useMemo(() => attachShiftedCards(opponentCharactersCards, opponentShiftedCards), [opponentCharactersCards, opponentShiftedCards]);
-    const opponentItems = useMemo(() => attachShiftedCards(opponentItemsCards, opponentShiftedCards), [opponentItemsCards, opponentShiftedCards]);
-    const opponentLocations = useMemo(() => attachShiftedCards(opponentLocationsCards, opponentShiftedCards), [opponentLocationsCards, opponentShiftedCards]); // fakeLocations
+    const opponentItems = useMemo(() => opponentItemsCards, [opponentItemsCards]);
+    const opponentLocations = useMemo(() => opponentLocationsCards, [opponentLocationsCards]); // fakeLocations
+
+    const playerLocationsGrouped = useMemo(() => groupLocations(playerLocations, playerCharacters), [playerLocations, playerCharacters]);
+    const opponentLocationsGrouped = useMemo(() => groupLocations(opponentLocations, opponentCharacters), [opponentLocations, opponentCharacters]);
+
+    console.log('playerLocationsGrouped', playerLocationsGrouped);
+    console.log('opponentLocationsGrouped', opponentLocationsGrouped);
 
     // Build display arrays: current cards + any fading-removed cards
     const displayPlayerCharacters = useMemo(() => {
@@ -444,59 +463,13 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
                             <LoreCounter player={opponentPlayer} />
                         </Box>
                     </Box>
-                    {/* <Box sx={styles.opponentGridStyle}>
-                        {displayOpponentCharacters.length > 0 && 
-                        <Box sx={styles.opponentCharactersGridStyle}>
-                            {displayOpponentCharacters.map((card: ICardData) => (
-                                <Box key={card.uuid} sx={newShiftedParentIds.has(card.uuid) ? styles.shiftedCardAnimation : {}}>
-                                    <GameCard
-                                        key={card.uuid}
-                                        card={card}
-                                        subcards={card.subcards}
-                                        cardStyle={CardStyle.InPlay}
-                                        isFading={fadingCards.has(card.uuid)}
-                                    />
-                                </Box>
-                            ))}
-                        </Box>
-                        }
-                        {displayOpponentItems.length > 0 && 
-                        <Box sx={styles.opponentItemsGridStyle}>
-                            {displayOpponentItems.map((card: ICardData) => (
-                                <Box key={card.uuid} sx={newShiftedParentIds.has(card.uuid) ? styles.shiftedCardAnimation : {}}>
-                                    <GameCard
-                                        key={card.uuid}
-                                        card={card}
-                                        subcards={card.subcards}
-                                        cardStyle={CardStyle.InPlay}
-                                        isFading={fadingCards.has(card.uuid)}
-                                    />
-                                </Box>
-                            ))}
-                        </Box>
-                        }
-                        {displayOpponentLocations.length > 0 && 
-                        <Box sx={styles.opponentLocationsGridStyle}>
-                            {displayOpponentLocations.map((card: ICardData) => (
-                                <Box key={card.uuid} sx={newShiftedParentIds.has(card.uuid) ? styles.shiftedCardAnimation : {}}>
-                                    <GameCard
-                                        key={card.uuid}
-                                        card={card}
-                                        subcards={card.subcards}
-                                        cardStyle={CardStyle.InPlay}
-                                        isFading={fadingCards.has(card.uuid)}
-                                    />
-                                </Box>
-                            ))}
-                        </Box>
-                        }
-                    </Box> */}
                     <PlayerGrid
                         characters={displayOpponentCharacters}
                         items={displayOpponentItems}
                         locations={displayOpponentLocations}
                         newShiftedParentIds={newShiftedParentIds}
                         fadingCards={fadingCards}
+                        locationsGrouped={opponentLocationsGrouped}
                     />
                 </Box>
                 <MessageBox />
@@ -515,6 +488,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
                         locations={displayPlayerLocations}
                         newShiftedParentIds={newShiftedParentIds}
                         fadingCards={fadingCards}
+                        locationsGrouped={playerLocationsGrouped}
                     />
                 </Box>
             </Grid>

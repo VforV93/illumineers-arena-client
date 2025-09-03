@@ -4,6 +4,7 @@ import { debugBorder } from '@/app/_utils/debug';
 import useScreenOrientation from '@/app/_utils/useScreenOrientation';
 import GameCard from '../_sharedcomponents/Cards/GameCard';
 import { ICardData, CardStyle } from '../_sharedcomponents/Cards/CardTypes';
+import { locationGroup } from './_subcomponents/PlayBoard';
 
 interface PlayerGridProps {
     characters: ICardData[];
@@ -11,6 +12,7 @@ interface PlayerGridProps {
     locations: ICardData[];
     newShiftedParentIds: Set<string>;
     fadingCards: Map<string, ICardData>;
+    locationsGrouped: locationGroup[];
 }
 
 type ColumnsNumber = {
@@ -25,7 +27,8 @@ const PlayerGrid: React.FC<PlayerGridProps> = ({
     items,
     locations,
     newShiftedParentIds,
-    fadingCards
+    fadingCards,
+    locationsGrouped
 }) => {
     const { isPortrait } = useScreenOrientation();
     const theme = useTheme();
@@ -72,41 +75,40 @@ const PlayerGrid: React.FC<PlayerGridProps> = ({
     const currentColumnNumber = getCurrentColumnNumber();
 
     const dropCardAnimation = keyframes`
-    '0%': {
-                transform: 'translateY(-80px) scale(0.95) rotateX(15deg)',
-                opacity: 0,
-                boxShadow: '0 0 0 rgba(255,255,255,0)',
-            },
-            '60%': {
-                transform: 'translateY(5px) scale(1.02)',
-                opacity: 1,
-                boxShadow: '0 25px 40px rgba(255,255,255,0.3)', // glow
-            },
-            '80%': {
-                transform: 'translateY(0) scale(1)',
-                opacity: 1,
-                boxShadow: '0 25px 40px rgba(255,255,255,0.3)', // glow
-            },
-            '100%': {
-                transform: 'translateY(0) scale(1)',
-                opacity: 1,
-            },
-`;
+        0% {
+            transform: translateY(-80px) scale(0.95) rotateX(15deg);
+            opacity: 0;
+            box-shadow: 0 0 0 rgba(255,255,255,0);
+        }
+        60% {
+            transform: translateY(5px) scale(1.02);
+            opacity: 1;
+            box-shadow: 0 25px 40px rgba(255,255,255,0.3);
+        }
+        80% {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+            box-shadow: 0 25px 40px rgba(255,255,255,0.3);
+        }
+        100% {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+    `;
 
-    const locationSpace = locations.length > 0 ? currentColumnNumber.location : 0;
+    const locationSpace = locationsGrouped.length > 0 ? currentColumnNumber.location : 0;
     const repartitionSpace = {
-        character: currentColumnNumber.total - (locationSpace*2) - Math.min(items.length, currentColumnNumber.item),
+        character: currentColumnNumber.total - (locationSpace * 2) - Math.min(items.length, currentColumnNumber.item),
         item: Math.min(items.length, currentColumnNumber.item),
         location: locationSpace,
         total: currentColumnNumber.total,
     }
-    console.log('repartitionSpace', repartitionSpace);
 
     const styles = {
         playerGridStyle: {
             ...debugBorder('blue'),
             display: 'grid',
-            gridTemplateColumns: `${locationSpace > 0 ? locationSpace * 2+'fr' : ''} repeat(${repartitionSpace.character}, 1fr) ${repartitionSpace.item > 0 ? repartitionSpace.item : 0}fr`,
+            gridTemplateColumns: `${locationSpace > 0 ? locationSpace * 2 + 'fr' : ''} repeat(${repartitionSpace.character}, 1fr) ${repartitionSpace.item > 0 ? repartitionSpace.item : 0}fr`,
             gridTemplateRows: '1fr 1fr',
             gridRow: '1 / 5',
             gridAutoFlow: 'row dense',
@@ -131,6 +133,9 @@ const PlayerGrid: React.FC<PlayerGridProps> = ({
             borderRadius: '0.5rem',
             border: '2px solid rgba(0, 0, 0, 0.1)',
             backgroundColor: 'rgba(0, 0, 0, 0.1)',
+            '& > .location': {
+                height: '80%',
+            },
         },
         playerItemsGridStyle: {
             ...debugBorder('blue'),
@@ -150,25 +155,47 @@ const PlayerGrid: React.FC<PlayerGridProps> = ({
         },
         playerLocationsGridStyle: {
             ...debugBorder('blue'),
-            display: 'grid',
+            display: 'flex',
+            flexDirection: 'column',
             width: '100%',
-            gap: '0.3rem',
+            gap: '25%',
             padding: '0.2rem',
+            paddingTop: '15%',
             direction: 'ltr',
-            gridTemplateColumns: `repeat(${locationSpace * 2}, 1fr)`,
-            gridAutoFlow: 'row dense',
             gridRow: '1 / 5',
             gridColumn: '1',
             alignContent: 'start',
             justifyContent: 'start',
-            '& > div': {
-                width: '80%',
-                gridColumn: 'span 2',
-                margin: '0 auto',
-            },
             borderRadius: '0.5rem',
             border: '2px solid rgba(0, 0, 0, 0.1)',
             backgroundColor: 'rgba(0, 0, 0, 0.1)',
+            overflow: 'scroll',
+        },
+        locationGroupBox: {
+            display: 'flex',
+            position: 'relative',
+            flexDirection: 'column',
+            gap: '0.3rem',
+            margin: '0 auto',
+            height: 'fit-content',
+        },
+        locationCharactersRow: {
+            display: 'grid',
+            position: 'absolute',
+            top: '-25%',
+            left: '0',
+            right: '0',
+            zIndex: 1,
+            gridAutoFlow: 'column',
+            gridAutoColumns: '46%',
+            gridTemplateRows: '1fr',
+            columnGap: '0.3rem',
+            overflowX: 'auto',
+            overflowY: 'hidden',
+            padding: '0.2rem 0',
+            // Ensure nice scroll behavior without affecting parent height
+            msOverflowStyle: 'none',
+            scrollbarWidth: 'thin',
         },
         // Animation styles for shifted card entrance
         shiftedCardAnimation: {
@@ -202,6 +229,17 @@ const PlayerGrid: React.FC<PlayerGridProps> = ({
         <Box sx={styles.playerGridStyle}>
             {characters.length > 0 && (
                 <Box sx={styles.playerCharactersGridStyle}>
+                    {locations.map((card: ICardData) => (
+                        <Box key={card.uuid} className={'location'}>
+                            <GameCard
+                                key={card.uuid}
+                                card={card}
+                                subcards={card.subcards}
+                                cardStyle={CardStyle.InPlay}
+                                isFading={fadingCards.has(card.uuid)}
+                            />
+                        </Box>
+                    ))}
                     {characters.map((card: ICardData) => (
                         <Box key={card.uuid} sx={newShiftedParentIds.has(card.uuid) ? styles.shiftedCardAnimation : {}}>
                             <GameCard
@@ -218,7 +256,7 @@ const PlayerGrid: React.FC<PlayerGridProps> = ({
             {items.length > 0 && (
                 <Box sx={styles.playerItemsGridStyle}>
                     {items.map((card: ICardData) => (
-                        <Box key={card.uuid} sx={newShiftedParentIds.has(card.uuid) ? styles.shiftedCardAnimation : {}}>
+                        <Box key={card.uuid}>
                             <GameCard
                                 key={card.uuid}
                                 card={card}
@@ -230,17 +268,34 @@ const PlayerGrid: React.FC<PlayerGridProps> = ({
                     ))}
                 </Box>
             )}
-            {locations.length > 0 && (
+            {locationsGrouped.length > 0 && (
                 <Box sx={styles.playerLocationsGridStyle}>
-                    {locations.map((card: ICardData) => (
-                        <Box key={card.uuid} sx={newShiftedParentIds.has(card.uuid) ? styles.shiftedCardAnimation : {}}>
-                            <GameCard
-                                key={card.uuid}
-                                card={card}
-                                subcards={card.subcards}
-                                cardStyle={CardStyle.InPlay}
-                                isFading={fadingCards.has(card.uuid)}
-                            />
+                    {locationsGrouped.map(({ location, characters }) => (
+                        <Box key={location.uuid} sx={styles.locationGroupBox}>
+                            {characters.length > 0 && (
+                                <Box sx={styles.locationCharactersRow}>
+                                    {characters.map((card: ICardData) => (
+                                        <Box key={card.uuid}>
+                                            <GameCard
+                                                key={card.uuid}
+                                                card={card}
+                                                subcards={card.subcards}
+                                                cardStyle={CardStyle.InPlay}
+                                                isFading={fadingCards.has(card.uuid)}
+                                            />
+                                        </Box>
+                                    ))}
+                                </Box>
+                            )}
+                            <Box>
+                                <GameCard
+                                    key={location.uuid}
+                                    card={location}
+                                    subcards={characters.map((character: ICardData) => character).flat()}
+                                    cardStyle={CardStyle.InPlay}
+                                    isFading={fadingCards.has(location.uuid)}
+                                />
+                            </Box>
                         </Box>
                     ))}
                 </Box>
