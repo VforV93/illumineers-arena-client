@@ -161,12 +161,12 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
 
 
     // attach capturedCards to the unit cards
-    const playerCharacters = useMemo(() => attachShiftedCards(playerCharactersCards, playerShiftedCards), [playerCharactersCards, playerShiftedCards]);
-    const playerItems = useMemo(() => playerItemsCards, [playerItemsCards]);
-    const playerLocations = useMemo(() => playerLocationsCards, [playerLocationsCards]);
-    const opponentCharacters = useMemo(() => attachShiftedCards(opponentCharactersCards, opponentShiftedCards), [opponentCharactersCards, opponentShiftedCards]);
-    const opponentItems = useMemo(() => opponentItemsCards, [opponentItemsCards]);
-    const opponentLocations = useMemo(() => opponentLocationsCards, [opponentLocationsCards]); // fakeLocations
+    const playerCharacters: ICardData[] = useMemo(() => attachShiftedCards(playerCharactersCards, playerShiftedCards), [playerCharactersCards, playerShiftedCards]);
+    const playerItems: ICardData[] = useMemo(() => playerItemsCards, [playerItemsCards]);
+    const playerLocations: ICardData[] = useMemo(() => playerLocationsCards, [playerLocationsCards]);
+    const opponentCharacters: ICardData[] = useMemo(() => attachShiftedCards(opponentCharactersCards, opponentShiftedCards), [opponentCharactersCards, opponentShiftedCards]);
+    const opponentItems: ICardData[] = useMemo(() => opponentItemsCards, [opponentItemsCards]);
+    const opponentLocations: ICardData[] = useMemo(() => opponentLocationsCards, [opponentLocationsCards]); // fakeLocations
 
     const playerLocationsGrouped = useMemo(() => groupLocations(playerLocations, playerCharacters), [playerLocations, playerCharacters]);
     const opponentLocationsGrouped = useMemo(() => groupLocations(opponentLocations, opponentCharacters), [opponentLocations, opponentCharacters]);
@@ -175,33 +175,34 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
     console.log('opponentLocationsGrouped', opponentLocationsGrouped);
 
     // Build display arrays: current cards + any fading-removed cards
-    const displayPlayerCharacters = useMemo(() => {
+    const displayPlayerCharacters: ICardData[] = useMemo(() => {
         const fading = Array.from(fadingCards.values()).filter((c) => c.controllerId === connectedPlayer && c.type === 'character');
         return [...(playerCharacters || []), ...fading];
     }, [playerCharacters, fadingCards, connectedPlayer]);
 
-    const displayPlayerItems = useMemo(() => {
+    const displayPlayerItems: ICardData[] = useMemo(() => {
         const fading = Array.from(fadingCards.values()).filter((c) => c.controllerId === connectedPlayer && c.type === 'item');
         return [...(playerItems || []), ...fading];
     }, [playerItems, fadingCards, connectedPlayer]);
 
-    const displayPlayerLocations = useMemo(() => {
+    const displayPlayerLocations: ICardData[] = useMemo(() => {
         const fading = Array.from(fadingCards.values()).filter((c) => c.controllerId === connectedPlayer && c.type === 'location');
         return [...(playerLocations || []), ...fading];
     }, [playerLocations, fadingCards, connectedPlayer]);
 
     const opponentId = getOpponent(connectedPlayer);
-    const displayOpponentCharacters = useMemo(() => {
+
+    const displayOpponentCharacters: ICardData[] = useMemo(() => {
         const fading = Array.from(fadingCards.values()).filter((c) => c.controllerId === opponentId && c.type === 'character');
         return [...(opponentCharacters || []), ...fading];
     }, [opponentCharacters, fadingCards, opponentId]);
 
-    const displayOpponentItems = useMemo(() => {
+    const displayOpponentItems: ICardData[] = useMemo(() => {
         const fading = Array.from(fadingCards.values()).filter((c) => c.controllerId === opponentId && c.type === 'item');
         return [...(opponentItems || []), ...fading];
     }, [opponentItems, fadingCards, opponentId]);
 
-    const displayOpponentLocations = useMemo(() => {
+    const displayOpponentLocations: ICardData[] = useMemo(() => {
         const fading = Array.from(fadingCards.values()).filter((c) => c.controllerId === opponentId && c.type === 'location');
         return [...(opponentLocations || []), ...fading];
     }, [opponentLocations, fadingCards, opponentId]);
@@ -466,7 +467,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
                     <PlayerGrid
                         characters={displayOpponentCharacters.filter((card) => card.parentLocationId === undefined)}
                         items={displayOpponentItems}
-                        locations={displayOpponentLocations.filter((card) => card.charactersIn.length === 0)}
+                        locations={displayOpponentLocations.filter((card) => card.charactersIn?.length === 0)}
                         newShiftedParentIds={newShiftedParentIds}
                         fadingCards={fadingCards}
                         locationsGrouped={opponentLocationsGrouped}
@@ -485,7 +486,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
                     <PlayerGrid
                         characters={displayPlayerCharacters.filter((card) => card.parentLocationId === undefined)}
                         items={displayPlayerItems}
-                        locations={displayPlayerLocations.filter((card) => card.charactersIn.length === 0)}
+                        locations={displayPlayerLocations.filter((card) => card.charactersIn?.length === 0)}
                         newShiftedParentIds={newShiftedParentIds}
                         fadingCards={fadingCards}
                         locationsGrouped={playerLocationsGrouped}
