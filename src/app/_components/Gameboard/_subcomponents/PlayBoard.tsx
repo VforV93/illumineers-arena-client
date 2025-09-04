@@ -113,7 +113,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
     };
 
     const groupLocations = (locations: ICardData[], characters: ICardData[]): locationGroup[] => {
-        return locations.map((location) => ({
+        return locations.filter((location) => (location.charactersInIds ?? []).length !== 0).map((location) => ({
             characters: characters.filter((character) => !!character.parentLocationId && character.parentLocationId === location.uuid),
             location: location,
         }));
@@ -124,14 +124,8 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
     // const characterArenaPlayer = gameState?.players[connectedPlayer].cardPiles["character"];
     // const characterArenaOpponent = gameState?.players[getOpponent(connectedPlayer)].cardPiles["character"];
 
-    // const itemArenaPlayer = gameState?.players[connectedPlayer].cardPiles["item"];
-    // const itemArenaOpponent = gameState?.players[getOpponent(connectedPlayer)].cardPiles["item"];
 
-    // const locationArenaPlayer = gameState?.players[connectedPlayer].cardPiles["location"];
-    // const locationArenaOpponent = gameState?.players[getOpponent(connectedPlayer)].cardPiles["location"];
 
-    // const playerCards = [...characterArenaPlayer, ...itemArenaPlayer, ...locationArenaPlayer];
-    // const opponentCards = [...characterArenaOpponent, ...itemArenaOpponent, ...locationArenaOpponent];
 
     const opponentPlayer = getOpponent(connectedPlayer);
 
@@ -142,8 +136,6 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
     const opponentItemsCards = gameState?.players[opponentPlayer].cardPiles[ITEM_ARENA];
     const opponentLocationsCards = gameState?.players[opponentPlayer].cardPiles[LOCATION_ARENA];
 
-    // const playerCards = gameState?.players[connectedPlayer].cardPiles[arena];
-    // const opponentCards = gameState?.players[getOpponent(connectedPlayer)].cardPiles[arena];
 
     const playerShiftedCards = gameState?.players[connectedPlayer].cardPiles['shift'];
     const opponentShiftedCards = gameState?.players[opponentPlayer].cardPiles['shift'];
@@ -168,8 +160,8 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
     const opponentItems: ICardData[] = useMemo(() => opponentItemsCards, [opponentItemsCards]);
     const opponentLocations: ICardData[] = useMemo(() => opponentLocationsCards, [opponentLocationsCards]); // fakeLocations
 
-    const playerLocationsGrouped = useMemo(() => groupLocations(playerLocations, playerCharacters), [playerLocations, playerCharacters]);
-    const opponentLocationsGrouped = useMemo(() => groupLocations(opponentLocations, opponentCharacters), [opponentLocations, opponentCharacters]);
+    const playerLocationsGrouped = useMemo(() => groupLocations(playerLocationsCards, playerCharactersCards), [playerLocationsCards, playerCharactersCards]);
+    const opponentLocationsGrouped = useMemo(() => groupLocations(opponentLocationsCards, opponentCharactersCards), [opponentLocationsCards, opponentCharactersCards]);
 
     console.log('playerLocationsGrouped', playerLocationsGrouped);
     console.log('opponentLocationsGrouped', opponentLocationsGrouped);
@@ -467,7 +459,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
                     <PlayerGrid
                         characters={displayOpponentCharacters.filter((card) => card.parentLocationId === undefined)}
                         items={displayOpponentItems}
-                        locations={displayOpponentLocations.filter((card) => card.charactersIn?.length === 0)}
+                        locations={displayOpponentLocations.filter((card) => (card.charactersInIds ?? []).length === 0)}
                         newShiftedParentIds={newShiftedParentIds}
                         fadingCards={fadingCards}
                         locationsGrouped={opponentLocationsGrouped}
@@ -486,7 +478,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
                     <PlayerGrid
                         characters={displayPlayerCharacters.filter((card) => card.parentLocationId === undefined)}
                         items={displayPlayerItems}
-                        locations={displayPlayerLocations.filter((card) => card.charactersIn?.length === 0)}
+                        locations={displayPlayerLocations.filter((card) => (card.charactersInIds ?? []).length === 0)}
                         newShiftedParentIds={newShiftedParentIds}
                         fadingCards={fadingCards}
                         locationsGrouped={playerLocationsGrouped}

@@ -133,7 +133,8 @@ const PlayerGrid: React.FC<PlayerGridProps> = ({
             border: '2px solid rgba(0, 0, 0, 0.1)',
             backgroundColor: 'rgba(0, 0, 0, 0.1)',
             '& > .location': {
-                height: '80%',
+                gridColumn: characters.length > 0 ? 'auto' : 'span 2',
+                height: characters.length > 0 ? '80%' : '100%',
             },
         },
         playerItemsGridStyle: {
@@ -185,6 +186,7 @@ const PlayerGrid: React.FC<PlayerGridProps> = ({
             left: '0',
             right: '0',
             zIndex: 1,
+            pointerEvents: 'none',
             gridAutoFlow: 'column',
             gridAutoColumns: '46%',
             gridTemplateRows: '1fr',
@@ -226,7 +228,7 @@ const PlayerGrid: React.FC<PlayerGridProps> = ({
 
     return (
         <Box sx={styles.playerGridStyle}>
-            {characters.length > 0 && (
+            {(
                 <Box sx={styles.playerCharactersGridStyle}>
                     {locations.map((card: ICardData) => (
                         <Box key={card.uuid} className={'location'}>
@@ -274,7 +276,7 @@ const PlayerGrid: React.FC<PlayerGridProps> = ({
                             {characters.length > 0 && (
                                 <Box sx={styles.locationCharactersRow}>
                                     {characters.map((card: ICardData) => (
-                                        <Box key={card.uuid}>
+                                        <Box key={card.uuid} sx={{ pointerEvents: 'auto' }}>
                                             <GameCard
                                                 key={card.uuid}
                                                 card={card}
