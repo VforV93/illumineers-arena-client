@@ -15,6 +15,7 @@ import WillpowerIcon from './WillpowerIcon';
 import LocationMoveCostIcon from './LocationMoveCostIcon';
 import zIndex from '@mui/material/styles/zIndex';
 import { RiGhostLine } from 'react-icons/ri';
+import { TbBackground } from 'react-icons/tb';
 // import { AspectRatio, Height } from '@mui/icons-material';
 
 const GameCard: React.FC<IGameCardProps> = ({
@@ -266,6 +267,7 @@ const GameCard: React.FC<IGameCardProps> = ({
         cardHolo: {
             '--d': '400px',
             '--angle': '45deg',
+            zIndex: 1,
             '&::before': {
                 content: '""',
                 position: 'absolute',
@@ -522,7 +524,7 @@ const GameCard: React.FC<IGameCardProps> = ({
             position: 'relative',
             // top: card.zone === 'location' ? 'auto' : '-40%',
             // bottom: card.zone === 'location' ? '-40%' : 'auto',
-            zIndex: 1,
+            zIndex: 3,
             // width: '100%',
             height: '100%',
         },
@@ -663,22 +665,24 @@ const GameCard: React.FC<IGameCardProps> = ({
         // },
         zoomIcon: {
             position: 'absolute',
+            containerType: 'size',
             display: 'flex',
-            bottom: 'auto',
-            top: !cardInPlay ? '0px' : 'auto',
-            left: !cardInPlay ? 'auto' : '0px',
-            right: !cardInPlay ? '0px' : 'auto',
+            top: card.zone === 'hand' ? '0' : 'auto',
+            bottom: card.zone === 'hand' ? 'auto' : '0',
+            right: card.zone === 'hand' ? '0' : 'auto',
+            left: card.zone === 'hand' ? 'auto' : '0',
+            width: '40%',
             aspectRatio: '1',
-            width: '25%',
-            backgroundImage: 'url(/lorcana/zoom-info.svg)',
-            backgroundSize: 'contain',
-            backgroundPosition: 'center',
-            backgroundRepeat: 'no-repeat',
+            backgroundColor: 'rgba(0, 0, 0, 0.7)',
+            clipPath: card.zone === 'hand' ? 'polygon(0 0, 100% 0, 100% 100%)' : 'polygon(0 0, 0 100%, 100% 100%)',
+            borderRadius: card.zone === 'hand' ? '0 0.5rem 0 0' : '0 0 0 0.5rem',
             cursor: 'pointer',
-            zIndex: 15,
+            zIndex: 2,
             opacity: 1,
             visibility: 'hidden',
             transition: 'opacity 0.2s ease, visibility 0.2s ease',
+            alignItems: 'center',
+            justifyContent: 'center',
             '&:hover': {
                 opacity: 0.8,
             },
@@ -864,7 +868,21 @@ const GameCard: React.FC<IGameCardProps> = ({
                         }
                     }}
                     data-card-url={s3CardImageURL(card)}
-                />
+                >
+                    <Typography sx={{ 
+                        color: 'white', 
+                        fontSize: '30cqh', 
+                        fontWeight: 'bold',
+                        lineHeight: 1,
+                        position: 'absolute',
+                        top: card.zone === 'hand' ? '25%' : 'auto',
+                        bottom: card.zone === 'hand' ? 'auto' : '25%',
+                        right: card.zone === 'hand' ? '25%' : 'auto',
+                        left: card.zone === 'hand' ? 'auto' : '25%',
+                    }}>
+                        i
+                    </Typography>
+                </Box>
             )}
 
             <Popover
