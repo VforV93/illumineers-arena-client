@@ -14,6 +14,7 @@ import StrengthIcon from './StrengthIcon';
 import WillpowerIcon from './WillpowerIcon';
 import LocationMoveCostIcon from './LocationMoveCostIcon';
 import zIndex from '@mui/material/styles/zIndex';
+import { RiGhostLine } from 'react-icons/ri';
 // import { AspectRatio, Height } from '@mui/icons-material';
 
 const GameCard: React.FC<IGameCardProps> = ({
@@ -498,16 +499,29 @@ const GameCard: React.FC<IGameCardProps> = ({
             backgroundImage: 'url(/lorcana/game/point.png)',
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'center',
+            justifyContent: card.zone === 'location' ? 'center' : 'flex-end',
+        },
+        loreBoxContainer: {
+            display: 'flex',
+            flexDirection: card.zone === 'location' ? 'row' : 'row-reverse',
+            alignItems: 'center',
+            justifyContent: card.zone === 'location' ? 'center' : 'end',
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            height: '100%',
+            margin: '0 auto',
+            top: card.zone === 'location' ? 'auto' : '-40%',
+            bottom: card.zone === 'location' ? '-40%' : 'auto',
         },
         loreBox: {
             display: 'flex',
             flexDirection: 'row',
             alignItems: 'center',
             justifyContent: card.zone === 'location' ? 'center' : 'flex-end',
-            position: 'absolute',
-            top: card.zone === 'location' ? 'auto' : '-40%',
-            bottom: card.zone === 'location' ? '-40%' : 'auto',
+            position: 'relative',
+            // top: card.zone === 'location' ? 'auto' : '-40%',
+            // bottom: card.zone === 'location' ? '-40%' : 'auto',
             zIndex: 1,
             // width: '100%',
             height: '100%',
@@ -762,17 +776,24 @@ const GameCard: React.FC<IGameCardProps> = ({
                 )} */}
 
                 {!!card.questValue && ['character', 'location'].includes(card.zone ?? '') && card.questValue < 4 && !card.freshInk && (
-                    Array.from({ length: card.questValue }).map((_, index) => (
-                        <Box sx={styles.loreBox} key={index} style={card.zone === 'location' ? { left: `${ 50 - (index * 5)}%` } : { right: `${index * 10}%` }}>
-                            <Box sx={styles.loreIcon} />
-                        </Box>
-                    ))
+                    <Box sx={styles.loreBoxContainer}>
+                        {Array.from({ length: card.questValue }).map((_, index) => {
+                            const move = `${((card.questValue ?? 0) - 1) * 5 / 2 - (index * 5)}%`;
+                            return (
+                                <Box sx={styles.loreBox} key={index} style={card.zone === 'location' ? { left: move } : { right: `-${index * 10}%` }}>
+                                    <Box sx={styles.loreIcon} />
+                                </Box>
+                            );
+                        })}
+                    </Box>
                 )}
 
                 {!!card.questValue && ['character', 'location'].includes(card.zone ?? '') && card.questValue >= 4 && !card.freshInk && (
-                    <Box sx={styles.loreBox} style={{ width: '100%' }}>
-                        <Box sx={styles.loreIcon} />
-                        <Typography sx={styles.loreFont}>x{card.questValue}</Typography>
+                    <Box sx={styles.loreBoxContainer}>
+                        <Box sx={styles.loreBox} style={{ width: '100%' }}>
+                            <Box sx={styles.loreIcon} />
+                            <Typography sx={styles.loreFont}>x{card.questValue}</Typography>
+                        </Box>
                     </Box>
                 )}
 
