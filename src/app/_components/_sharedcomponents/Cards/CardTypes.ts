@@ -53,6 +53,7 @@ export interface ICardData {
     subcards?: ICardData[];
     // capturedCards?: ICardData[];
     parentLocationId?: string;
+    charactersIn?: string[];
 
     shiftedCards?: ICardData[];
     inkColors: IInkColor[];
