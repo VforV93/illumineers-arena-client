@@ -1,5 +1,5 @@
 import React from 'react';
-import { Box, keyframes, Popover, PopoverOrigin, Typography } from '@mui/material';
+import { Box, keyframes, Popover, PopoverOrigin, Tooltip, styled, TooltipProps, Typography, tooltipClasses } from '@mui/material';
 // import Grid from '@mui/material/Grid2';
 import Image from 'next/image';
 import { CardStyle, ICardData, IGameCardProps } from './CardTypes';
@@ -492,6 +492,52 @@ const GameCard: React.FC<IGameCardProps> = ({
             backgroundRepeat: 'no-repeat',
             backgroundImage: 'url(/lorcana/game/castle.svg)',
         },
+        keywordContainer: {
+            position: 'absolute',
+            display: 'flex',
+            alignItems: 'flex-start',
+            justifyContent: 'flex-start',
+            flexDirection: 'column',
+            height: '80%',
+            width: '25%',
+            bottom: '0',
+            left: '0',
+            gap: '0.25rem',
+        },
+        keywordBox: {
+            display: 'flex',
+            alignItems: 'center',
+            backgroundColor: 'rgba(0, 0, 0, 0.7)',
+            borderRadius: '0 0.375rem 0.375rem 0',
+            // mixBlendMode: 'overlay',
+            paddingRight: '0.2rem',
+            marginLeft: '0.2rem',
+            width: '100%',
+            height: '25%',
+            '&:hover': {
+                backgroundColor: 'rgba(0, 0, 0, 0.9)',
+                transform: 'scale(1.3) translate(15%, 0)',
+                // mixBlendMode: 'normal',
+            },
+        },
+        keywordIcon: {
+            width: '70%',
+            flex:1,
+            aspectRatio: '1',
+            backgroundSize: 'contain',
+            backgroundRepeat: 'no-repeat',
+            backgroundPosition: 'center',
+            flexShrink: 0,
+        },
+        keywordText: {
+            width: '30%',
+            fontSize: '0.75rem',
+            lineHeight: '100%',
+            fontWeight: 600,
+            color: 'white',
+            // textShadow: '0 0 3px rgba(255, 255, 255, 0.8)',
+        },
+
         loreIcon: {
             height: '25%',
             aspectRatio: '25 / 36',
@@ -821,6 +867,41 @@ const GameCard: React.FC<IGameCardProps> = ({
                             <Box sx={styles.sentinelIcon}/>
                         )} */}
 
+                        {card.keywords
+                            && card.keywords.length > 0 && (
+                            <Box sx={styles.keywordContainer}>
+                                {card.keywords.map((keyword, index) => {
+                                    switch (keyword) {
+                                        case 'challenger':
+                                            return <BootstrapTooltip placement='top' title='Challenger +1: While challenging this character gets +1 Strength' key={index}>
+                                                <Box sx={styles.keywordBox}>
+                                                    <Box
+                                                        sx={{
+                                                            ...styles.keywordIcon,
+                                                            backgroundImage: 'url(/lorcana/game/challenger.svg)'
+                                                        }}
+                                                    />
+                                                    <Box sx={styles.keywordText}>+1</Box>
+                                                </Box>
+                                            </BootstrapTooltip>
+                                        case 'bodyguard':
+                                            return <BootstrapTooltip placement='top' title='Bodyguard: When this character would be dealt damage, prevent 1 point of damage.' key={index}>
+                                                <Box sx={styles.keywordBox}>
+                                                    <Box
+                                                        sx={{
+                                                            ...styles.keywordIcon,
+                                                            backgroundImage: 'url(/lorcana/game/bodyguard.svg)'
+                                                        }}
+                                                    />
+                                                </Box>
+                                            </BootstrapTooltip>
+                                        default:
+                                            return null;
+                                    }
+                                })}
+                            </Box>
+                        )}
+
                         {card.willpower !== undefined && <Box sx={styles.willpowerIcon}>
                             <WillpowerIcon variant={card.inkColors[0]} number={card.willpower || 0} holo={card.isHolo} />
                         </Box>
@@ -831,7 +912,7 @@ const GameCard: React.FC<IGameCardProps> = ({
                             </Box>
                         }
 
-                        {/* TODO: Add location move cost icon */}
+                        { }
                         {card.moveCost !== undefined &&
                             <Box sx={styles.locationMoveCostIcon}>
                                 <LocationMoveCostIcon variant={card.inkColors[0]} number={card.moveCost} />
@@ -869,9 +950,9 @@ const GameCard: React.FC<IGameCardProps> = ({
                     }}
                     data-card-url={s3CardImageURL(card)}
                 >
-                    <Typography sx={{ 
-                        color: 'white', 
-                        fontSize: '30cqh', 
+                    <Typography sx={{
+                        color: 'white',
+                        fontSize: '30cqh',
                         fontWeight: 'bold',
                         lineHeight: 1,
                         position: 'absolute',
@@ -928,6 +1009,8 @@ const GameCard: React.FC<IGameCardProps> = ({
                 </>
             )}
 
+
+
             {/* {(card.zone === 'character') && (
                 <Box sx={styles.keywordDivider}>
                     {card.keywords && (
@@ -945,3 +1028,17 @@ const GameCard: React.FC<IGameCardProps> = ({
 };
 
 export default GameCard;
+
+
+const BootstrapTooltip = styled(({ className, ...props }: TooltipProps) => (
+    <Tooltip {...props} classes={{ popper: className }} />
+))(() => ({
+    [`& .${tooltipClasses.tooltip}`]: {
+        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+        color: 'white',
+        fontSize: '0.75rem',
+        fontWeight: 500,
+        // padding: '8px 12px',
+        borderRadius: '0.375rem',
+    },
+}));
