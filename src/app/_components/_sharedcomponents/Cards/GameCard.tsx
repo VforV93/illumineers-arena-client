@@ -503,11 +503,12 @@ const GameCard: React.FC<IGameCardProps> = ({
             bottom: '0',
             left: '0',
             gap: '0.25rem',
+            zIndex: 4,
         },
         keywordBox: {
             display: 'flex',
             alignItems: 'center',
-            backgroundColor: 'rgba(0, 0, 0, 0.7)',
+            backgroundColor: 'rgba(0, 0, 0, 0.5)',
             borderRadius: '0 0.375rem 0.375rem 0',
             // mixBlendMode: 'overlay',
             paddingRight: '0.2rem',
@@ -515,7 +516,7 @@ const GameCard: React.FC<IGameCardProps> = ({
             width: '100%',
             height: '25%',
             '&:hover': {
-                backgroundColor: 'rgba(0, 0, 0, 0.9)',
+                backgroundColor: 'rgba(0, 0, 0, 0.8)',
                 transform: 'scale(1.3) translate(15%, 0)',
                 // mixBlendMode: 'normal',
             },
@@ -870,10 +871,15 @@ const GameCard: React.FC<IGameCardProps> = ({
                         {card.keywords
                             && card.keywords.length > 0 && (
                             <Box sx={styles.keywordContainer}>
-                                {card.keywords.map((keyword, index) => {
+                                {card.keywords.map(({ name: keyword, number }, index) => {
                                     switch (keyword) {
                                         case 'challenger':
-                                            return <BootstrapTooltip placement='top' title='Challenger +1: While challenging this character gets +1 Strength' key={index}>
+                                            return <BootstrapTooltip placement='top' title={
+                                                <>
+                                                    <b>{`Challenger +${number}`}</b>
+                                                    : While challenging this character gets +{number} Strength
+                                                </>
+                                            } key={index}>
                                                 <Box sx={styles.keywordBox}>
                                                     <Box
                                                         sx={{
@@ -881,16 +887,37 @@ const GameCard: React.FC<IGameCardProps> = ({
                                                             backgroundImage: 'url(/lorcana/game/challenger.svg)'
                                                         }}
                                                     />
-                                                    <Box sx={styles.keywordText}>+1</Box>
+                                                    <Box sx={styles.keywordText}>+{number}</Box>
                                                 </Box>
                                             </BootstrapTooltip>
                                         case 'bodyguard':
-                                            return <BootstrapTooltip placement='top' title='Bodyguard: When this character would be dealt damage, prevent 1 point of damage.' key={index}>
+                                            return <BootstrapTooltip placement='top' title={
+                                                <>
+                                                    <b>Bodyguard</b>
+                                                    : An opposing character who challenges one of your characters must choose one with <b>Bodyguard</b> (if able)
+                                                </>
+                                            } key={index}>
                                                 <Box sx={styles.keywordBox}>
                                                     <Box
                                                         sx={{
                                                             ...styles.keywordIcon,
                                                             backgroundImage: 'url(/lorcana/game/bodyguard.svg)'
+                                                        }}
+                                                    />
+                                                </Box>
+                                            </BootstrapTooltip>
+                                        case 'evasive':
+                                            return <BootstrapTooltip placement='top' title={
+                                                <>
+                                                    <b>Evasive</b>
+                                                    : Only characters with <b>Evasive</b> can challenge this character.
+                                                </>
+                                            } key={index}>
+                                                <Box sx={styles.keywordBox}>
+                                                    <Box
+                                                        sx={{
+                                                            ...styles.keywordIcon,
+                                                            backgroundImage: 'url(/lorcana/game/evasive.svg)'
                                                         }}
                                                     />
                                                 </Box>
