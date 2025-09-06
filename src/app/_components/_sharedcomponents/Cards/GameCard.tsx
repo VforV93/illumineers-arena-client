@@ -664,27 +664,23 @@ const GameCard: React.FC<IGameCardProps> = ({
         // },
         zoomIcon: {
             position: 'absolute',
-            containerType: 'size',
+            // containerType: 'size',
             display: 'flex',
-            top: card.zone === 'hand' ? '0' : 'auto',
-            bottom: card.zone === 'hand' ? 'auto' : '0',
-            right: card.zone === 'hand' ? '0' : 'auto',
-            left: card.zone === 'hand' ? 'auto' : '0',
-            width: '40%',
+            bottom: card.zone === 'location' ? '2px' : 'auto',
+            left: card.zone === 'location' ? '20%' : '50%',
+            transform: card.zone === 'location' ? 'none' : 'translate(-50%, 0)',
+            height: '1.5rem',
             aspectRatio: '1',
-            backgroundColor: 'rgba(0, 0, 0, 0.7)',
-            clipPath: card.zone === 'hand' ? 'polygon(0 0, 100% 0, 100% 100%)' : 'polygon(0 0, 0 100%, 100% 100%)',
-            borderRadius: card.zone === 'hand' ? '0 0.5rem 0 0' : '0 0 0 0.5rem',
+            background: `linear-gradient(${card.zone === 'location' ? '0deg' : '180deg'}, rgb(0 0 0), rgb(0 0 0 / 0%))`,
+            // border: '1px solid rgba(0, 0, 0, 1)',
+            // borderRadius: card.zone === 'hand' ? '0 0.5rem 0 0' : '0',
             cursor: 'pointer',
-            zIndex: 2,
-            opacity: 1,
+            zIndex: 3,
+            opacity: 0.8,
             visibility: 'hidden',
             transition: 'opacity 0.2s ease, visibility 0.2s ease',
             alignItems: 'center',
             justifyContent: 'center',
-            '&:hover': {
-                opacity: 0.8,
-            },
         },
         // Hit effect styles
         hitEffect: {
@@ -848,43 +844,39 @@ const GameCard: React.FC<IGameCardProps> = ({
 
                     </>
                 )}
+
+                {/* Zoom icon - appears on CSS hover */}
+                {!cardInOpponentsHand && !cardInOpponentsInkwellNotVisible && (
+                    <Box
+                        className="zoom-icon"
+                        onMouseEnter={handlePreviewOpen}
+                        onMouseLeave={handlePreviewClose}
+                        sx={styles.zoomIcon}
+                        onClick={(event) => {
+                            event.stopPropagation();
+                            const imageUrl = event.currentTarget.getAttribute('data-card-url');
+                            if (imageUrl) {
+                                setAnchorElement(event.currentTarget);
+                                setPreviewImage(`url(${imageUrl})`);
+                            }
+                        }}
+                        data-card-url={s3CardImageURL(card)}
+                    >
+                        <Typography sx={{
+                            color: 'white',
+                            fontSize: '1rem',
+                            fontWeight: 'bold',
+                        }}>
+                            i
+                        </Typography>
+                    </Box>
+                )}
             </Box>
 
             {/* {card.isAttacker && <Box sx={styles.attackIcon} />}
             {card.isDefender && <Box sx={styles.defendIcon} />} */}
 
-            {/* Zoom icon - appears on CSS hover */}
-            {!cardInOpponentsHand && !cardInOpponentsInkwellNotVisible && (
-                <Box
-                    className="zoom-icon"
-                    onMouseEnter={handlePreviewOpen}
-                    onMouseLeave={handlePreviewClose}
-                    sx={styles.zoomIcon}
-                    onClick={(event) => {
-                        event.stopPropagation();
-                        const imageUrl = event.currentTarget.getAttribute('data-card-url');
-                        if (imageUrl) {
-                            setAnchorElement(event.currentTarget);
-                            setPreviewImage(`url(${imageUrl})`);
-                        }
-                    }}
-                    data-card-url={s3CardImageURL(card)}
-                >
-                    <Typography sx={{
-                        color: 'white',
-                        fontSize: '30cqh',
-                        fontWeight: 'bold',
-                        lineHeight: 1,
-                        position: 'absolute',
-                        top: card.zone === 'hand' ? '25%' : 'auto',
-                        bottom: card.zone === 'hand' ? 'auto' : '25%',
-                        right: card.zone === 'hand' ? '25%' : 'auto',
-                        left: card.zone === 'hand' ? 'auto' : '25%',
-                    }}>
-                        i
-                    </Typography>
-                </Box>
-            )}
+
 
             <Popover
                 id="mouse-over-popover"
