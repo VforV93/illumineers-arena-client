@@ -1,4 +1,5 @@
 import { DeckSource, IDeckCard } from '@/app/_utils/fetchDeckData';
+import { ValueOf } from 'next/dist/shared/lib/constants';
 
 export type GameCardData = ICardData | IServerCardData | IOpponentHiddenCardData | IPromptDisplayCardData;
 
@@ -21,6 +22,19 @@ export interface IPreviewServerCard {
     name_and_subtitle: string;
 }
 
+export interface Keyword {
+    name: ValueOf<KeywordName>;
+    number?: number;
+}
+
+export enum KeywordName {
+    Bodyguard = 'bodyguard',
+    Challenger = 'challenger',
+    Evasive = 'evasive',
+    Singer = 'singer',
+    Resist = 'resist',
+}
+
 export interface ICardData {
     uuid: string;
     parentCardId?: string;
@@ -40,7 +54,7 @@ export interface ICardData {
     willpower?: number;
     strength?: number;
     moveCost?: number;
-    keywords?: string[];
+    keywords?: Keyword[];
     questValue?: number;
     freshInk?: boolean;
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Box, keyframes, Popover, PopoverOrigin, Tooltip, styled, TooltipProps, Typography, tooltipClasses } from '@mui/material';
+import { Box, keyframes, Popover, PopoverOrigin, Typography } from '@mui/material';
 // import Grid from '@mui/material/Grid2';
 import Image from 'next/image';
 import { CardStyle, ICardData, IGameCardProps } from './CardTypes';
@@ -13,9 +13,7 @@ import { lorcanaNumberFont } from '@/app/fonts';
 import StrengthIcon from './StrengthIcon';
 import WillpowerIcon from './WillpowerIcon';
 import LocationMoveCostIcon from './LocationMoveCostIcon';
-import zIndex from '@mui/material/styles/zIndex';
-import { RiGhostLine } from 'react-icons/ri';
-import { TbBackground } from 'react-icons/tb';
+import Keywords from './Keywords';
 // import { AspectRatio, Height } from '@mui/icons-material';
 
 const GameCard: React.FC<IGameCardProps> = ({
@@ -492,52 +490,6 @@ const GameCard: React.FC<IGameCardProps> = ({
             backgroundRepeat: 'no-repeat',
             backgroundImage: 'url(/lorcana/game/castle.svg)',
         },
-        keywordContainer: {
-            position: 'absolute',
-            display: 'flex',
-            alignItems: 'flex-start',
-            justifyContent: 'flex-start',
-            flexDirection: 'column',
-            height: '80%',
-            width: '25%',
-            bottom: '0',
-            left: '0',
-            gap: '0.25rem',
-            zIndex: 4,
-        },
-        keywordBox: {
-            display: 'flex',
-            alignItems: 'center',
-            backgroundColor: 'rgba(0, 0, 0, 0.5)',
-            borderRadius: '0 0.375rem 0.375rem 0',
-            // mixBlendMode: 'overlay',
-            paddingRight: '0.2rem',
-            marginLeft: '0.2rem',
-            width: '100%',
-            height: '25%',
-            '&:hover': {
-                backgroundColor: 'rgba(0, 0, 0, 0.8)',
-                transform: 'scale(1.3) translate(15%, 0)',
-                // mixBlendMode: 'normal',
-            },
-        },
-        keywordIcon: {
-            width: '70%',
-            flex:1,
-            aspectRatio: '1',
-            backgroundSize: 'contain',
-            backgroundRepeat: 'no-repeat',
-            backgroundPosition: 'center',
-            flexShrink: 0,
-        },
-        keywordText: {
-            width: '30%',
-            fontSize: '0.75rem',
-            lineHeight: '100%',
-            fontWeight: 600,
-            color: 'white',
-            // textShadow: '0 0 3px rgba(255, 255, 255, 0.8)',
-        },
 
         loreIcon: {
             height: '25%',
@@ -789,7 +741,7 @@ const GameCard: React.FC<IGameCardProps> = ({
                 data-card-id={card.setId ? card.setId.set + '_' + card.setId.number : card.id}
             >
                 <Box sx={styles.imageWrapper}>
-                    <span>
+                    <span style={{ backgroundColor: 'rgba(0, 0, 0, 0.3)', borderRadius: '0 0 0.5rem 0.5rem' }}>
                         <Image
                             src={s3CardImageURL(card, cardStyle)}
                             alt={`${card.printedType || 'Card'} image`}
@@ -868,66 +820,7 @@ const GameCard: React.FC<IGameCardProps> = ({
                             <Box sx={styles.sentinelIcon}/>
                         )} */}
 
-                        {card.keywords
-                            && card.keywords.length > 0 && (
-                            <Box sx={styles.keywordContainer}>
-                                {card.keywords.map(({ name: keyword, number }, index) => {
-                                    switch (keyword) {
-                                        case 'challenger':
-                                            return <BootstrapTooltip placement='top' title={
-                                                <>
-                                                    <b>{`Challenger +${number}`}</b>
-                                                    : While challenging this character gets +{number} Strength
-                                                </>
-                                            } key={index}>
-                                                <Box sx={styles.keywordBox}>
-                                                    <Box
-                                                        sx={{
-                                                            ...styles.keywordIcon,
-                                                            backgroundImage: 'url(/lorcana/game/challenger.svg)'
-                                                        }}
-                                                    />
-                                                    <Box sx={styles.keywordText}>+{number}</Box>
-                                                </Box>
-                                            </BootstrapTooltip>
-                                        case 'bodyguard':
-                                            return <BootstrapTooltip placement='top' title={
-                                                <>
-                                                    <b>Bodyguard</b>
-                                                    : An opposing character who challenges one of your characters must choose one with <b>Bodyguard</b> (if able)
-                                                </>
-                                            } key={index}>
-                                                <Box sx={styles.keywordBox}>
-                                                    <Box
-                                                        sx={{
-                                                            ...styles.keywordIcon,
-                                                            backgroundImage: 'url(/lorcana/game/bodyguard.svg)'
-                                                        }}
-                                                    />
-                                                </Box>
-                                            </BootstrapTooltip>
-                                        case 'evasive':
-                                            return <BootstrapTooltip placement='top' title={
-                                                <>
-                                                    <b>Evasive</b>
-                                                    : Only characters with <b>Evasive</b> can challenge this character.
-                                                </>
-                                            } key={index}>
-                                                <Box sx={styles.keywordBox}>
-                                                    <Box
-                                                        sx={{
-                                                            ...styles.keywordIcon,
-                                                            backgroundImage: 'url(/lorcana/game/evasive.svg)'
-                                                        }}
-                                                    />
-                                                </Box>
-                                            </BootstrapTooltip>
-                                        default:
-                                            return null;
-                                    }
-                                })}
-                            </Box>
-                        )}
+                        <Keywords keywords={card.keywords || []} />
 
                         {card.willpower !== undefined && <Box sx={styles.willpowerIcon}>
                             <WillpowerIcon variant={card.inkColors[0]} number={card.willpower || 0} holo={card.isHolo} />
@@ -1056,16 +949,3 @@ const GameCard: React.FC<IGameCardProps> = ({
 
 export default GameCard;
 
-
-const BootstrapTooltip = styled(({ className, ...props }: TooltipProps) => (
-    <Tooltip {...props} classes={{ popper: className }} />
-))(() => ({
-    [`& .${tooltipClasses.tooltip}`]: {
-        backgroundColor: 'rgba(0, 0, 0, 0.8)',
-        color: 'white',
-        fontSize: '0.75rem',
-        fontWeight: 500,
-        // padding: '8px 12px',
-        borderRadius: '0.375rem',
-    },
-}));
