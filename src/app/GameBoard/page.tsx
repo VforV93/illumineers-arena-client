@@ -11,6 +11,7 @@ import ChatDrawer from '../_components/Gameboard/_subcomponents/Overlays/ChatDra
 import PopupShell from '../_components/_sharedcomponents/Popup/Popup';
 import PreferencesComponent from '../_components/_sharedcomponents/Preferences/PreferencesComponent';
 import PlayerHand from '../_components/Gameboard/_subcomponents/PlayerTray/PlayerHand';
+import { MatchType } from '../_constants/constants';
 
 export default function GameBoardNewLayout() {
     const theme = useTheme();
@@ -25,10 +26,10 @@ export default function GameBoardNewLayout() {
     }
 
     useEffect(() => {
-        if (!connectedPlayer && !isSpectator) {
+        if(lobbyState && !lobbyState.gameOngoing && lobbyState.gameType !== MatchType.Quick) {
             router.push('/lobby');
         }
-    }, [connectedPlayer, isSpectator, router]);
+    }, [lobbyState, router]);
 
     useEffect(() => {
         if (gameState?.winner) {
