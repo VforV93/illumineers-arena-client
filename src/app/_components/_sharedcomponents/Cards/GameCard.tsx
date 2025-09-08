@@ -364,10 +364,10 @@ const GameCard: React.FC<IGameCardProps> = ({
         damageIcon: {
             containerType: 'size',
             position: 'absolute',
-            width: '25%',
+            width: '21%',
             height: '50%',
             display: 'flex',
-            right: '0',
+            right: '4%',
             bottom: '34%',
             background: 'linear-gradient(180deg, rgba(255, 0, 0, 0) 40%, rgba(255, 0, 0, 0.911111) 65%, #FF0000 100%)',
             alignItems: 'center',
@@ -522,7 +522,7 @@ const GameCard: React.FC<IGameCardProps> = ({
             // bottom: card.zone === 'location' ? '-40%' : 'auto',
             zIndex: 3,
             // width: '100%',
-            height: '100%',
+            height: '90%',
         },
         loreFont: {
             fontSize: '1em',
@@ -607,10 +607,11 @@ const GameCard: React.FC<IGameCardProps> = ({
 
         },
         shiftBox: {
+            zIndex: 3,
             display: 'flex',
             position: 'absolute',
-            top: '0',
-            left: '20%',
+            right: '4%',
+            top: '20%',
             width: '20%',
             aspectRatio: '1',
             alignItems: 'center',
@@ -771,11 +772,11 @@ const GameCard: React.FC<IGameCardProps> = ({
                 {/* track subcards to avoid linter complaining about unused prop */}
                 <Box sx={{ display: 'none' }} data-subcards-count={_subcards.length} />
                 <Box sx={styles.unimplementedAlert}></Box>
-                {!!distributionAmount && (
+                {/* {!!distributionAmount && (
                     <Typography variant="body1" sx={styles.damageCounter}>
                         {distributionAmount}
                     </Typography>
-                )}
+                )} */}
                 {cardStyle === CardStyle.Lobby && (
                     <Box sx={styles.counterIcon}>
                         <Typography sx={styles.numberFont}>{cardCounter}</Typography>
