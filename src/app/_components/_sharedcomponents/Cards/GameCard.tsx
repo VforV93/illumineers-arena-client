@@ -1,9 +1,7 @@
 import React from 'react';
 import { Box, keyframes, Popover, PopoverOrigin, Typography } from '@mui/material';
-// import Grid from '@mui/material/Grid2';
 import Image from 'next/image';
 import { CardStyle, ICardData, IGameCardProps } from './CardTypes';
-// import CardValueAdjuster from './CardValueAdjuster';
 import { useGame } from '@/app/_contexts/Game.context';
 import { usePopup } from '@/app/_contexts/Popup.context';
 import { s3CardImageURL } from '@/app/_utils/s3Utils';
@@ -14,7 +12,6 @@ import StrengthIcon from './StrengthIcon';
 import WillpowerIcon from './WillpowerIcon';
 import LocationMoveCostIcon from './LocationMoveCostIcon';
 import Keywords from './Keywords';
-// import { AspectRatio, Height } from '@mui/icons-material';
 
 const GameCard: React.FC<IGameCardProps> = ({
     card,
@@ -368,11 +365,11 @@ const GameCard: React.FC<IGameCardProps> = ({
             containerType: 'size',
             position: 'absolute',
             width: '25%',
-            height: '55%',
+            height: '50%',
             display: 'flex',
             right: '0',
             bottom: '34%',
-            background: 'linear-gradient(180deg, rgba(255, 0, 0, 0) 40.44%, rgba(255, 0, 0, 0.911111) 65%, #FF0000 102.56%)',
+            background: 'linear-gradient(180deg, rgba(255, 0, 0, 0) 40%, rgba(255, 0, 0, 0.911111) 65%, #FF0000 100%)',
             alignItems: 'center',
             justifyContent: 'center',
         },
@@ -608,6 +605,29 @@ const GameCard: React.FC<IGameCardProps> = ({
             backgroundPosition: 'center center',
             backgroundImage: previewImage,
 
+        },
+        shiftBox: {
+            display: 'flex',
+            position: 'absolute',
+            top: '0',
+            left: '20%',
+            width: '20%',
+            aspectRatio: '1',
+            alignItems: 'center',
+            backgroundColor: 'rgba(0, 0, 0, 0.5)',
+            borderRadius: '0.375rem',
+            '&:hover': {
+                backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                transform: 'scale(1.3)',
+            },
+        },
+        shiftIcon: {
+            width: '100%',
+            aspectRatio: '1',
+            backgroundSize: 'contain',
+            backgroundRepeat: 'no-repeat',
+            backgroundPosition: 'center',
+            flexShrink: 0,
         },
         // attackIcon: {
         //     position: 'absolute',
@@ -901,7 +921,7 @@ const GameCard: React.FC<IGameCardProps> = ({
                             <Box
                                 key={`captured-${capturedCard.uuid}`}
                                 sx={{
-                                    ...styles.upgradeIcon,
+                                    ...styles.shiftBox,
                                     // backgroundImage: `url(${cardUpgradebackground(capturedCard)})`,
                                     cursor: capturedCard.selectable ? 'pointer' : 'normal'
                                 }}
@@ -912,28 +932,13 @@ const GameCard: React.FC<IGameCardProps> = ({
                                 data-card-type={capturedCard.printedType}
                                 data-card-id={capturedCard.setId ? capturedCard.setId.set + '_' + capturedCard.setId.number : capturedCard.id}
                             >
-                                <Typography sx={styles.keywordDivider}>
-                                    Shifted
-                                </Typography>
+                                <Box sx={styles.shiftIcon} style={{ backgroundImage: 'url(/lorcana/game/shift.svg)' }} />
                             </Box>
                         );
                     })}
                 </>
             )}
 
-
-
-            {/* {(card.zone === 'character') && (
-                <Box sx={styles.keywordDivider}>
-                    {card.keywords && (
-                        <>
-                            {card.keywords.map((keyword) => (
-                                <>{keyword}</>
-                            ))}
-                        </>
-                    )}
-                </Box>
-            )} */}
 
         </Box>
     );
