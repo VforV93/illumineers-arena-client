@@ -1,46 +1,73 @@
 import React from 'react';
-import { Card, Box, Typography, Divider } from '@mui/material';
-import AllInclusiveIcon from '@mui/icons-material/AllInclusive';
+import { Card, Box, Typography, IconButton } from '@mui/material';
+import { ExpandMore, ExpandLess } from '@mui/icons-material';
 import { CardStyle, ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import { useGame } from '@/app/_contexts/Game.context';
 import GameCard from '@/app/_components/_sharedcomponents/Cards/GameCard';
 import { ILobbyUserProps } from '@/app/_components/Lobby/LobbyTypes';
-import { DeckValidationFailureReason, IDeckValidationFailures } from '@/app/_validators/DeckValidation/DeckValidationTypes';
 
 const Deck: React.FC = () => {
-    const { connectedPlayer, lobbyState, sendLobbyMessage } = useGame();
+    const { connectedPlayer, lobbyState } = useGame();
     const connectedUser = lobbyState ? lobbyState.users.find((u: ILobbyUserProps) => u.id === connectedPlayer) : null;
+    const [minimizedSections, setMinimizedSections] = React.useState<Record<string, boolean>>({});
 
     const notImplementedList = connectedUser?.unimplementedCards ?? [];
     const isCardNotImplemented = (cardId: string | undefined) =>
         notImplementedList.some((item:ICardData) => item.id === cardId);
     // set decks for connectedUser
     const userMain = connectedUser?.deck?.deck ?? []
-    const usersSideboard = connectedUser?.deck?.sideboard ?? []
 
-    // sort main deck and sideboard by card cost ascending
+    // sort main deck by card cost ascending
     const sortedUserMain = [...userMain].sort((a: { cost: number }, b: { cost: number }) => a.cost - b.cost);
-    const sortedUsersSideboard = [...usersSideboard].sort((a: { cost: number }, b: { cost: number }) => a.cost - b.cost);
+
+    // Group cards by type
+    const groupCardsByType = (cards: ICardData[]) => {
+        const grouped = cards.reduce((acc, card) => {
+            const type = card.type?.toLowerCase() || 'unknown';
+            if (!acc[type]) {
+                acc[type] = [];
+            }
+            acc[type].push(card);
+            return acc;
+        }, {} as Record<string, ICardData[]>);
+
+        // Sort cards within each type by cost, then by name
+        Object.keys(grouped).forEach(type => {
+            grouped[type].sort((a, b) => {
+                if (a.cost !== b.cost) {
+                    return (a.cost || 0) - (b.cost || 0);
+                }
+                return (a.name || '').localeCompare(b.name || '');
+            });
+        });
+
+        return grouped;
+    };
+
+    const groupedCards = groupCardsByType(sortedUserMain);
+    
+    // Define the order of card types to display
+    const cardTypeOrder = ['character', 'action', 'item', 'song', 'location'];
+    
+    // Filter to only show the types we want and that exist in the deck
+    const orderedTypes = cardTypeOrder.filter(type => groupedCards[type] && groupedCards[type].length > 0);
+    
+    // Add any unknown types that aren't in our predefined list
+    const unknownTypes = Object.keys(groupedCards).filter(type => !cardTypeOrder.includes(type) && groupedCards[type].length > 0);
+    const allOrderedTypes = [...orderedTypes, ...unknownTypes];
+
+    const toggleSection = (type: string) => {
+        setMinimizedSections(prev => ({
+            ...prev,
+            [type]: !prev[type]
+        }));
+    };
 
     // Calculate the total counts
     const deckCount = userMain.reduce(
         (sum: number, item: { count: number; }) => sum + (item.count || 0),
         0
     ) ?? 0;
-
-    const sideboardCount = usersSideboard.reduce(
-        (sum: number, item: { count: number; }) => sum + (item.count || 0),
-        0
-    ) ?? 0;
-
-    // check if errors exist
-    const deckErrors: IDeckValidationFailures = connectedUser?.deckErrors ?? {};
-    const mainboardError = Object.keys(deckErrors).includes(DeckValidationFailureReason.MinMainboardSizeNotMet);
-    const sideboardError = Object.keys(deckErrors).includes(DeckValidationFailureReason.MaxSideboardSizeExceeded);
-
-    // sideboard and deck limits
-    const minDeckSize = connectedUser?.minDeckSize ?? 50;
-    const maxSideBoard = connectedUser?.maxSideBoard ?? 10;
 
     // ------------------------STYLES------------------------//
     const styles = {
@@ -110,7 +137,33 @@ const Deck: React.FC = () => {
             fontSize: '1.6em',
             color: 'white',
             mt: '0.3rem'
-        }
+        },
+        typeHeader: {
+            fontSize: '1em',
+            fontWeight: 'bold',
+            color: 'white',
+            textTransform: 'capitalize',
+            marginBottom: '0.5em',
+            marginTop: '1em',
+            paddingLeft: '0.5em',
+            borderLeft: '4px solid #fff',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            cursor: 'pointer',
+            '&:hover': {
+                backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                borderRadius: '4px',
+            },
+        },
+        typeHeaderContent: {
+            display: 'flex',
+            alignItems: 'center',
+            flex: 1,
+        },
+        typeSection: {
+            marginBottom: '2em',
+        },
     };
 
     return (
@@ -136,16 +189,58 @@ const Deck: React.FC = () => {
                     </Box>
                 </Box>
                 <Box sx={styles.mainContainerStyle}>
-                    {sortedUserMain.map((card:ICardData) => (
-                        <Box key={card.id} sx={styles.cardWrapper}>
-                            <GameCard
-                                key={card.id}
-                                card={{ ...card, unimplemented: isCardNotImplemented(card.id) }}
-                                cardStyle={CardStyle.Lobby}
-                                disabled={connectedUser.ready}
-                            />
-                        </Box>
-                    ))}
+                    {allOrderedTypes.length > 0 ? (
+                        allOrderedTypes.map((type) => (
+                            <Box key={type} sx={styles.typeSection}>
+                                <Box 
+                                    sx={styles.typeHeader}
+                                    onClick={() => toggleSection(type)}
+                                >
+                                    <Box sx={styles.typeHeaderContent}>
+                                        <Typography>
+                                            {type}s ({groupedCards[type].reduce((sum, card) => sum + (card.count || 1), 0)})
+                                        </Typography>
+                                    </Box>
+                                    <IconButton 
+                                        size="small" 
+                                        sx={{ color: 'white', padding: '4px' }}
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            toggleSection(type);
+                                        }}
+                                    >
+                                        {minimizedSections[type] ? <ExpandMore /> : <ExpandLess />}
+                                    </IconButton>
+                                </Box>
+                                {!minimizedSections[type] && (
+                                    <Box sx={styles.mainContainerStyle}>
+                                        {groupedCards[type].map((card: ICardData) => (
+                                            <Box key={card.id} sx={styles.cardWrapper}>
+                                                <GameCard
+                                                    key={card.id}
+                                                    card={{ ...card, unimplemented: isCardNotImplemented(card.id) }}
+                                                    cardStyle={CardStyle.Lobby}
+                                                    disabled={connectedUser?.ready}
+                                                />
+                                            </Box>
+                                        ))}
+                                    </Box>
+                                )}
+                            </Box>
+                        ))
+                    ) : (
+                        // Fallback: show all cards without grouping if no types match
+                        sortedUserMain.map((card: ICardData) => (
+                            <Box key={card.id} sx={styles.cardWrapper}>
+                                <GameCard
+                                    key={card.id}
+                                    card={{ ...card, unimplemented: isCardNotImplemented(card.id) }}
+                                    cardStyle={CardStyle.Lobby}
+                                    disabled={connectedUser?.ready}
+                                />
+                            </Box>
+                        ))
+                    )}
                 </Box>
             </Card>
         </Box>
