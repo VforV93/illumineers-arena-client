@@ -1,26 +1,29 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 'use client';
-import React, { useState, useRef, useEffect, useContext } from 'react';
-import { Box, Grid2 as Grid, Typography } from '@mui/material';
-import { s3ImageURL, s3LorcanaBackgroundURL } from '../_utils/s3Utils';
-import ChatDrawer from '../_components/Gameboard/_subcomponents/Overlays/ChatDrawer/ChatDrawer';
-import OpponentCardTray from '../_components/Gameboard/OpponentCardTray/OpponentCardTray';
-import Board from '../_components/Gameboard/Board/Board';
-import PlayerCardTray from '../_components/Gameboard/PlayerCardTray/PlayerCardTray';
-import { useGame } from '../_contexts/Game.context';
-import PopupShell from '../_components/_sharedcomponents/Popup/Popup';
-import PreferencesComponent from '@/app/_components/_sharedcomponents/Preferences/PreferencesComponent';
+
+import { Box, useTheme } from '@mui/material';
 import { useRouter } from 'next/navigation';
-import { MatchType } from '@/app/_constants/constants';
+import { useEffect, useState } from 'react';
+import { OpponentCardTray } from '../_components/Gameboard/OpponentCardTray/OpponentCardTray';
+import { Board } from '@/app/_components/Gameboard/Board/Board';
+import { PlayerCardTray } from '@/app/_components/Gameboard/PlayerCardTray/PlayerCardTray';
+import { useGame } from '../_contexts/Game.context';
+import ChatDrawer from '../_components/Gameboard/_subcomponents/Overlays/ChatDrawer/ChatDrawer';
+import PopupShell from '../_components/_sharedcomponents/Popup/Popup';
+import PreferencesComponent from '../_components/_sharedcomponents/Preferences/PreferencesComponent';
+import PlayerHand from '../_components/Gameboard/_subcomponents/PlayerTray/PlayerHand';
+import { MatchType } from '../_constants/constants';
 
-
-const GameBoard = () => {
-    const { getOpponent, connectedPlayer, gameState, lobbyState } = useGame();
+export default function GameBoardNewLayout() {
+    // const theme = useTheme();
     const router = useRouter();
-
-    const sidebarState = localStorage.getItem('sidebarState') !== null ? localStorage.getItem('sidebarState') === 'true' : true;
-    const [sidebarOpen, setSidebarOpen] = useState(sidebarState);
+    const { gameState, connectedPlayer, getOpponent, lobbyState, isSpectator } = useGame();
+    const [sidebarOpen, setSidebarOpen] = useState(false);
     const [isPreferenceOpen, setPreferenceOpen] = useState(false);
+
+    const toggleSidebar = () => {
+        localStorage.setItem('sidebarState', !sidebarOpen ? 'true' : 'false');
+        setSidebarOpen(!sidebarOpen);
+    }
 
     useEffect(() => {
         if(lobbyState && !lobbyState.gameOngoing && lobbyState.gameType !== MatchType.Quick) {
@@ -31,15 +34,10 @@ const GameBoard = () => {
     useEffect(() => {
         if (gameState?.winner) {
             setPreferenceOpen(true);
-        }else{
+        } else {
             setPreferenceOpen(false);
         }
     }, [gameState?.winner]);
-
-    const toggleSidebar = () => {
-        localStorage.setItem('sidebarState', !sidebarOpen ? 'true' : 'false');
-        setSidebarOpen(!sidebarOpen);
-    }
 
     const handlePreferenceToggle = () => {
         setPreferenceOpen(!isPreferenceOpen);
@@ -47,101 +45,124 @@ const GameBoard = () => {
 
     // check if game ended already.
     const winners = gameState?.winner ? gameState.winner : undefined;
-    // const winners = ['order66']
-    // we set tabs
-    // ['endGame','keyboardShortcuts','cardSleeves','gameOptions']
-    const preferenceTabs = winners
-        ? ['endGame']
-        :['currentGame']
+    const preferenceTabs = winners ? ['endGame'] : ['currentGame']
 
-    if (!gameState || !connectedPlayer || (!(connectedPlayer in gameState?.players) && !(connectedPlayer in gameState?.spectators))) {
-        return null;
+    if (!gameState || !connectedPlayer) {
+        return <div>Loading...</div>;
     }
 
-    const promptTitle = gameState?.players[connectedPlayer].promptState.promptTitle;
-    const menuTitle = gameState?.players[connectedPlayer].promptState.menuTitle;
-    // ----------------------Styles-----------------------------//
+    const opponentPlayer = getOpponent(connectedPlayer);
+
     const styles = {
-        mainBoxStyle: {
-            pr: sidebarOpen ? 'min(20%, 280px)' : '0',
-            width: '100%',
-            transition: 'padding-right 0.3s ease-in-out',
+        container: {
+            display: 'flex',
             height: '100vh',
-            position: 'relative',
-            backgroundImage: `url(${s3LorcanaBackgroundURL()})`,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
+            width: '100%',
+        },
+        mainContent: {
+            flex: 1,
             display: 'flex',
             flexDirection: 'column',
+            overflow: 'hidden',
         },
-        centralPromptContainer: {
-            position: 'absolute',
-            top: '46%',
-            left: sidebarOpen ? 'calc(50vw - min(10%, 140px))' : '50vw',
-            transform: 'translate(-50%, -50%)',
-            transition: 'left 0.3s ease-in-out',
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            width: '50vw',
-            pointerEvents: 'none',
-            zIndex: '1',
-        },
-        promptStyle: {
-            textAlign: 'center',
-            fontSize: '1.3em',
-            padding: '0.5rem',
-            position: 'relative',
-            border: !menuTitle ? 'none' : promptTitle ? '1px solid var(--initiative-blue)' : '1px solid var(--initiative-red)',
-            borderRadius: '20px',
-            boxShadow: !menuTitle ? 'none' : promptTitle ? '2px 2px 15px var(--initiative-blue), -2px -2px 15px var(--initiative-blue)' : '2px 2px 15px var(--initiative-red), -2px -2px 15px var(--initiative-red)',
-        },
-        promptShadow: {
-            position: 'absolute',
-            top: '22%',
-            left: 0,
+        topSection: {
+            height: '10%',
             width: '100%',
-            height: '60%',
-            zIndex: -1,
-            background: 'rgba(0, 0, 0, 1)',
-            filter: 'blur(10px)',
-            WebkitFilter: 'blur(10px)'
-        }
+            marginBottom: '4px',
+            transition: 'duration 500ms ease-in-out',
+        },
+        centerSection: {
+            height: '80%',
+            display: 'flex',
+            flexDirection: 'column',
+            position: 'relative',
+        },
+        bottomSection: {
+            height: '10%',
+            width: '100%',
+            marginTop: '4px',
+            transition: 'duration 500ms ease-in-out',
+        },
+
     };
 
     return (
-        <Grid container sx={{ height: '100vh', overflow: 'hidden' }}>
-            <Box component='main' sx={styles.mainBoxStyle}>
-                <Box sx={{ height: '10vh' }}>
-                    <OpponentCardTray
-                        trayPlayer={getOpponent(connectedPlayer)}
-                        preferenceToggle={handlePreferenceToggle}
-                    />
-                </Box>
-                <Box sx={{ height: '72vh' }}>
-                    <Board sidebarOpen={sidebarOpen} />
-                </Box>
-                <Box sx={{ height: '18vh' }}>
-                    <PlayerCardTray
-                        trayPlayer={connectedPlayer}
-                        toggleSidebar={toggleSidebar}
-                    />
-                </Box>
+        <Box sx={styles.container}>
+            {/* Main Content Area */}
+            <Box sx={styles.mainContent}>
+                {/* Game Table */}
+
+                <main id={`game-table-root-${sidebarOpen}`} style={{
+                    width: `calc(100% - ${sidebarOpen ? 'min(20%, 280px)' : '0px'})`,
+                    position: 'relative',
+                    display: 'flex',
+                    height: '100%',
+                    overflow: 'visible',
+                    flexDirection: 'column',
+                    transition: 'width 0.3s ease-in-out',
+                }}>
+                    {/* Top Section - Opponent Area */}
+                    <Box sx={styles.topSection}>
+                        <OpponentCardTray
+                            trayPlayer={opponentPlayer}
+                            preferenceToggle={handlePreferenceToggle}
+                        />
+                    </Box>
+
+                    {/* Center Section - Game Board */}
+                    <Box sx={styles.centerSection}>
+                        <Board
+                            sidebarOpen={sidebarOpen}
+                            opponentPlayer={opponentPlayer}
+                            connectedPlayer={connectedPlayer}
+                        />
+                    </Box>
+
+                    {/* Bottom Section - Player Area */}
+                    <Box sx={styles.bottomSection}>
+                        <PlayerCardTray
+                            trayPlayer={connectedPlayer}
+                            toggleSidebar={toggleSidebar}
+                        />
+                    </Box>
+
+                    {/* Player Hand - Directly in page */}
+                    <Box sx={{
+                        position: 'absolute',
+                        bottom: '-10%',
+                        left: '50%',
+                        transform: 'translateX(-50%)',
+                        width: 'auto',
+                        maxWidth: '70%',
+                        height: '25%',
+                        zIndex: 10,
+                        display: 'flex',
+                        justifyContent: 'center',
+                        padding: '0 8px',
+                        overflowY: 'hidden',
+                        overflowX: 'scroll',
+                        transition: 'bottom 0.2s ease-in-out',
+                        '&:hover': {
+                            bottom: '-5%',
+                            transition: 'bottom 0.2s ease-in-out',
+                        },
+                    }}>
+                        <PlayerHand
+                            clickDisabled={false}
+                            cards={gameState.players[connectedPlayer]?.cardPiles?.hand || []}
+                            allowHover={true}
+                            isOpponent={false}
+                        />
+                    </Box>
+                </main>
+                {/* Overlay Components */}
+                <ChatDrawer
+                    sidebarOpen={sidebarOpen}
+                    toggleSidebar={toggleSidebar}
+                />
             </Box>
 
-            <ChatDrawer
-                sidebarOpen={sidebarOpen}
-                toggleSidebar={toggleSidebar}
-            />
-
-            <Box sx={styles.centralPromptContainer}>
-                <Box sx={styles.promptStyle}>
-                    {menuTitle}
-                    <Box sx={styles.promptShadow}/>
-                </Box>
-            </Box>
-
-            <PopupShell sidebarOpen={sidebarOpen}/>
+            <PopupShell sidebarOpen={sidebarOpen} />
             <PreferencesComponent
                 sidebarOpen={sidebarOpen}
                 isPreferenceOpen={isPreferenceOpen}
@@ -150,8 +171,6 @@ const GameBoard = () => {
                 title={winners ? 'Game ended' : 'PREFERENCES'}
                 subtitle={winners ? winners.length > 1 ? 'Game ended in a draw' : `Winner is ${winners[0]}` : undefined}
             />
-        </Grid>
+        </Box>
     );
-};
-
-export default GameBoard;
+}

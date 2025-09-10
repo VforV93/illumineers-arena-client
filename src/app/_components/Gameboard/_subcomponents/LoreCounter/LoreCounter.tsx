@@ -1,153 +1,163 @@
-import React, { useState, useEffect } from 'react';
-import { Box, Button, Stack } from '@mui/material';
-import { IBoardProps } from '@/app/_components/Gameboard/GameboardTypes';
+import React, { useState, useEffect, useRef } from 'react';
+import { Box, Button, keyframes, Stack } from '@mui/material';
 import { useGame } from '@/app/_contexts/Game.context';
-import useScreenOrientation from '@/app/_utils/useScreenOrientation';
+import { debugBorder } from '@/app/_utils/debug';
 
-const LoreCounter: React.FC = ({
+interface AnimationItem {
+    id: number;
+    value: number;
+    type: 'increment' | 'decrement';
+}
+
+interface ILoreCounterProps {
+    player: unknown;
+}
+
+const LoreCounter: React.FC<ILoreCounterProps> = ({
+    player,
 }) => {
-    const { gameState, connectedPlayer, getOpponent } = useGame();
-    const { isPortrait } = useScreenOrientation();
+    const { gameState } = useGame();
+    const [prevPlayerLore, setPrevPlayerLore] = useState(0);
+    const [animations, setAnimations] = useState<AnimationItem[]>([]);
+    const animationIdRef = useRef(0);
 
-    const playerLore = gameState.players[connectedPlayer].lore;
-    const opponentPlayer = getOpponent(connectedPlayer);
-    const opponentLore = gameState.players[opponentPlayer].lore;
+    const playerLore = gameState.players[player as keyof typeof gameState.players].lore;
 
+    useEffect(() => {
+        if (playerLore !== prevPlayerLore) {
+            const change = playerLore - prevPlayerLore;
+            const animationType = change > 0 ? 'increment' : 'decrement';
+            const newAnimation: AnimationItem = {
+                id: animationIdRef.current++,
+                value: change,
+                type: animationType
+            };
 
-    // const [playerCounter, setPlayerCounter] = useState(playerLore);
-    // const [opponentCounter, setOpponentCounter] = useState(opponentLore);
-    // const [playerAnimationKey, setPlayerAnimationKey] = useState(0);
-    // const [opponentAnimationKey, setOpponentAnimationKey] = useState(0);
+            setAnimations(prev => [...prev, newAnimation]);
 
-    // ----------------Styles----------------//
+            setTimeout(() => {
+                setAnimations(prev => prev.filter(anim => anim.id !== newAnimation.id));
+            }, 1500);
+        }
+        setPrevPlayerLore(playerLore);
+    }, [playerLore, prevPlayerLore]);
+
+    // ----------------Enhanced Animations----------------//
+    const floatUp = keyframes`
+        0% {
+            opacity: 1;
+            transform: translate(-100%, 100%) scale(1);
+        }
+        100% {
+            opacity: 0;
+            transform: translate(-100%, -100%) scale(1.2);
+        }
+    `;
+
     const styles = {
-        loreLayer: {
+        container: {
+            ...debugBorder('green'),
             display: 'flex',
             flexDirection: 'column',
-            position: 'relative',
             height: '100%',
-            width: '5rem',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            padding: '1rem 0',
+            width: '100%',
         },
         number: {
-            fontSize: '1.5rem',
+            fontSize: '2rem',
             fontWeight: 'bold',
             color: 'white',
             width: '3rem',
-            height: '3rem',
-            position: 'absolute',
-            bottom: '1.2rem',
-            backgroundColor: 'rgba(0, 0, 0, 0.5)',
-            borderRadius: '100%',
+            borderRadius: '0.5rem',
             textAlign: 'center',
-            lineHeight: '3rem',
-            transition: 'all 0.3s ease-in-out',
-            animation: 'counterPulse 0.6s ease-in-out',
-            '@keyframes counterPulse': {
+            textShadow: '0 0 8px rgba(0, 0, 0, 0.6)',
+            // lineHeight: '3rem',
+            position: 'relative',
+            bottom: '-0.5rem',
+            zIndex: 2,
+        },
+        loreLayerContent: {
+            height: '100%',
+            display: 'flex',
+            position: 'relative',
+            alignItems: 'center',
+            justifyContent: 'center',
+            background: 'url(\'lorcana/game/Lore.svg\')',
+            backgroundPosition: 'center',
+            backgroundSize: 'contain',
+            backgroundRepeat: 'no-repeat',
+            '--d': '400px',
+            '--angle': '45deg',
+            '&::before': {
+                content: '""',
+                position: 'absolute',
+                top: 0,
+                left: 0,
+                right: 0,
+                bottom: 0,
+                background: 'repeating-linear-gradient(var(--angle), #ff0000, #ff8000, #ffff00, #80ff00, #00ff00, #00ff80, #00ffff, #0080ff, #0000ff, #8000ff, #ff00ff, #ff0080, #ff0000, #ff8000, #ffff00, #80ff00, #00ff00, #00ff80, #00ffff, #0080ff, #0000ff, #8000ff, #ff00ff, #ff0080 var(--d))',
+                backgroundSize: 'calc(var(--d)/sin(var(--angle))) 100%',
+                animation: 'holographic 10s linear infinite reverse',
+                mixBlendMode: 'lighten',
+                opacity: 0.5,
+                borderRadius: 'inherit',
+                zIndex: 1,
+                maskImage: 'url(\'lorcana/game/Lore.svg\')',
+                maskSize: 'contain',
+                maskRepeat: 'no-repeat',
+                maskPosition: 'center',
+                WebkitMaskImage: 'url(\'lorcana/game/Lore.svg\')',
+                WebkitMaskSize: 'contain',
+                WebkitMaskRepeat: 'no-repeat',
+                WebkitMaskPosition: 'center',
+            },
+            '@keyframes holographic': {
                 '0%': {
-                    transform: 'scale(1)',
-                    color: 'rgba(0, 174, 255, 0.8)',
-                },
-                '50%': {
-                    transform: 'scale(1.1)',
-                    color: 'rgba(0, 174, 255, 0.8)',
-                },
-                '100%': {
-                    transform: 'scale(1)',
-                    color: 'white',
+                    backgroundPosition: 'calc(var(--d)/sin(var(--angle))) 0',
                 },
             },
         },
-        loreLayerContent: {
-            height: '7rem',
-            minHeight: '5rem',
-            width: '100%',
-            position: 'relative',
-            // alignItems: 'center',
-            display: 'flex',
-            justifyContent: 'center',
-            background: 'url(\'lorcana/game/Lore.svg\') no-repeat center center',
-        },
-        buttonContainer: {
+        scoreChange: {
             position: 'absolute',
-            top: '50%',
-            left: '6rem',
-            transform: 'translateY(-50%)',
+            top: '-0.5rem',
+            left: '100%',
+            fontSize: '1.5rem',
+            fontWeight: 'bold',
+            opacity: 0,
+            animation: `${floatUp} 1.5s ease-out forwards`,
+            pointerEvents: 'none',
             zIndex: 10,
-        },
-        button: {
-            minWidth: '2rem',
-            height: '2rem',
-            fontSize: '0.8rem',
-            padding: '0.25rem',
+            increment: {
+                color: 'lime',
+                textShadow: '0 0 8px rgba(0, 255, 0, 0.6)',
+            },
+            decrement: {
+                color: 'red',
+                textShadow: '0 0 8px rgba(255, 0, 0, 0.6)',
+            }
         },
     }
 
-    // const handlePlayerChange = (increment: boolean) => {
-    //     setPlayerCounter(prev => increment ? prev + 1 : Math.max(0, prev - 1));
-    //     setPlayerAnimationKey(prev => prev + 1);
-    // };
-
-    // const handleOpponentChange = (increment: boolean) => {
-    //     setOpponentCounter(prev => increment ? prev + 1 : Math.max(0, prev - 1));
-    //     setOpponentAnimationKey(prev => prev + 1);
-    // };
-
-
-
     return (
-        <Box sx={styles.loreLayer}>
-            <Box sx={styles.loreLayerContent}>
-                <Box key={`opponent-${opponentLore}`} sx={styles.number}>{opponentLore ?? 0}</Box>
+        <>
+            <Box sx={styles.container}>
+                <Box sx={styles.loreLayerContent}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: '0.5rem', position: 'relative' }}>
+                        <Box key={`player-${playerLore}`} sx={styles.number}>
+                            {playerLore ?? 0}
+                        </Box>
+                        {animations.map((animation) => (
+                            <Box
+                                key={animation.id}
+                                sx={{ ...styles.scoreChange, ...styles.scoreChange[animation.type] }}
+                                style={{ top: '-20px' }}
+                            >
+                                {animation.value > 0 ? `+${animation.value}` : animation.value}
+                            </Box>
+                        ))}
+                    </Box>
+                </Box>
             </Box>
-            <Box sx={styles.loreLayerContent}>
-                <Box key={`player-${playerLore}`} sx={styles.number}>{playerLore ?? 0}</Box>
-            </Box>
-
-            {/* Test buttons */}
-            {/* <Box sx={styles.buttonContainer}>
-                <Stack spacing={0.5}>
-                    <Stack direction="row" spacing={0.5}>
-                        <Button 
-                            sx={styles.button} 
-                            variant="contained" 
-                            size="small"
-                            onClick={() => handlePlayerChange(true)}
-                        >
-                            +P
-                        </Button>
-                        <Button 
-                            sx={styles.button} 
-                            variant="contained" 
-                            size="small"
-                            onClick={() => handlePlayerChange(false)}
-                        >
-                            -P
-                        </Button>
-                    </Stack>
-                    <Stack direction="row" spacing={0.5}>
-                        <Button 
-                            sx={styles.button} 
-                            variant="contained" 
-                            size="small"
-                            onClick={() => handleOpponentChange(true)}
-                        >
-                            +O
-                        </Button>
-                        <Button 
-                            sx={styles.button} 
-                            variant="contained" 
-                            size="small"
-                            onClick={() => handleOpponentChange(false)}
-                        >
-                            -O
-                        </Button>
-                    </Stack>
-                </Stack>
-            </Box> */}
-        </Box>
+        </>
     );
 };
 

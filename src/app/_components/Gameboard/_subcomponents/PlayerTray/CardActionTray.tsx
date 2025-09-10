@@ -89,8 +89,9 @@ const createStyles = (isPortrait: boolean) => ({
         width: '100%',
         display: 'flex',
         justifyContent: 'flex-end',
-        alignItems: 'flex-end', 
-        padding: { xs: '0.25rem', md: '0.5rem' },
+        alignItems: 'center', 
+        padding: '0.25rem',
+        // padding: { xs: '0.25rem', md: '0.5rem' },
     },
     buttonsContainer: {
         ...debugBorder('purple'),
@@ -104,11 +105,10 @@ const createStyles = (isPortrait: boolean) => ({
         maxWidth: '100%',
     },
     promptButton: {
-        // transform: 'skew(-10deg)',
         borderRadius: '0.5rem',
-        height: { xs: '2.5rem', sm: '3rem', md: '3.8rem' },
-        minWidth: { xs: '1.5rem', md: '2.5rem' },
-        maxWidth: { xs: '5rem', sm: '7rem', md: '9rem' },
+        // height: { xs: '2rem', sm: '2rem', md: '3rem' },
+        // minWidth: { xs: '2rem', md: '2.5rem' },
+        // maxWidth: { xs: '5rem', sm: '7rem', md: '9rem' },
         flex: '1 1 auto', 
         
         display: 'flex',
@@ -193,6 +193,49 @@ const CardActionTray: React.FC = () => {
         return !!button.disabled;
     };
 
+    // Handle keyboard events for pass button
+    useEffect(() => {
+        const handleKeyDown = (event: KeyboardEvent) => {
+            if (event.code === 'Space' && showTrayButtons()) {
+                const passButton = playerState.promptState.buttons.find((button: any) => 
+                    button.arg === 'pass' || button.arg === 'passAbility'
+                );
+                
+                if (passButton && !buttonDisabled(passButton)) {
+                    event.preventDefault();
+                    sendGameMessage([passButton.command, passButton.arg, passButton.uuid]);
+                }
+            }
+            
+            if (event.code === 'KeyI' && showTrayButtons()) {
+                const inkButton = playerState.promptState.buttons.find((button: any) => 
+                    button.arg === 'ink'
+                );
+                
+                if (inkButton && !buttonDisabled(inkButton)) {
+                    event.preventDefault();
+                    sendGameMessage([inkButton.command, inkButton.arg, inkButton.uuid]);
+                }
+            }
+            
+            if (event.code === 'Enter' && showTrayButtons()) {
+                const doneButton = playerState.promptState.buttons.find((button: any) => 
+                    button.arg === 'done'
+                );
+                
+                if (doneButton && !buttonDisabled(doneButton)) {
+                    event.preventDefault();
+                    sendGameMessage([doneButton.command, doneButton.arg, doneButton.uuid]);
+                }
+            }
+        };
+
+        document.addEventListener('keydown', handleKeyDown);
+        return () => {
+            document.removeEventListener('keydown', handleKeyDown);
+        };
+    }, [playerState.promptState, sendGameMessage]);
+
     useEffect(() => {
         if (getConnectedPlayerPrompt()?.promptType !== 'resource') {
             setResourcePromptDoneButtonOverride(null);
@@ -200,11 +243,11 @@ const CardActionTray: React.FC = () => {
     }, [gameState]);
 
     return (
-        <Grid
-            container
+        <Box
+            display="flex"
             justifyContent="center"
             alignItems="center"
-            spacing={2}
+            gap={2}
             sx={styles.actionContainer}
         >
             <Box sx={styles.buttonsContainer}>
@@ -218,7 +261,7 @@ const CardActionTray: React.FC = () => {
               />
           ))}
             </Box>
-        </Grid>
+        </Box>
     );
 };
 
@@ -235,24 +278,25 @@ const PromptButton: React.FC<IPromptButtonProps> = ({ button, sendGameMessage, d
     const styles = createStyles(isPortrait);
     
     const actionTrayStyles = (button: IButtonsProps, disabled = false) => {
-        if (button.arg === 'claimInitiative') {
-            return disabled ? {} : {
-                background: `linear-gradient(rgb(29, 29, 29), #0a3b4d) padding-box, 
-                    linear-gradient(to top, #038FC3, #0a3b4d) border-box`,
-                '&:hover': {
-                    background: `linear-gradient(rgb(29, 29, 29),rgb(20, 65, 81)) padding-box, 
-                    linear-gradient(to top, #038FC3, #0a3b4d) border-box`,
-                },
-                '&:not(:disabled)': {
-                    animation: `${pulseBorder} 4s infinite ease-in-out`,
-                    boxShadow: '0 0 6px rgba(0, 140, 255, 0.5)',
-                    border: '1px solid rgba(0, 140, 255, 0.5)',
-                },
-            };
-        }
+        // if (button.arg === 'claimInitiative') {
+        //     return disabled ? {} : {
+        //         background: `linear-gradient(rgb(29, 29, 29), #0a3b4d) padding-box, 
+        //             linear-gradient(to top, #038FC3, #0a3b4d) border-box`,
+        //         '&:hover': {
+        //             background: `linear-gradient(rgb(29, 29, 29),rgb(20, 65, 81)) padding-box, 
+        //             linear-gradient(to top, #038FC3, #0a3b4d) border-box`,
+        //         },
+        //         '&:not(:disabled)': {
+        //             animation: `${pulseBorder} 4s infinite ease-in-out`,
+        //             boxShadow: '0 0 6px rgba(0, 140, 255, 0.5)',
+        //             border: '1px solid rgba(0, 140, 255, 0.5)',
+        //         },
+        //     };
+        // }
 
         if (button.arg === 'pass' || button.arg === 'passAbility') {
             return disabled ? {} : {
+                width: 'fit-content',
                 background: `linear-gradient(rgb(29, 29, 29), #3d3a0a) padding-box, 
                     linear-gradient(to top, #b3a81c, #3d3a0a) border-box`,
                 '&:hover': {
@@ -317,6 +361,10 @@ const PromptButton: React.FC<IPromptButtonProps> = ({ button, sendGameMessage, d
         >
             <Box sx={styles.promptButtonText}>
                 {button.text}
+                {(button.arg === 'pass' || button.arg === 'passAbility') && ' (␣)'}
+                {button.arg === 'ink' && ' (i)'}
+                {button.arg === 'done' && ' (↵)'}
+                {/* {button.arg === 'cancel' && ' (esc)'} */}
             </Box>
         </Button>
     );

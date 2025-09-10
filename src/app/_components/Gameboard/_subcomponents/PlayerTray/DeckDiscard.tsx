@@ -9,30 +9,28 @@ import { debugBorder } from '@/app/_utils/debug';
 import useScreenOrientation from '@/app/_utils/useScreenOrientation';
 import { CardStyle } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 
-const DeckDiscard: React.FC<IDeckDiscardProps> = (
-    trayPlayer
-) => {
+const DeckDiscard: React.FC<IDeckDiscardProps> = ({ trayPlayer, isOpponent = false }) => {
     const { gameState, connectedPlayer } = useGame();
     const { togglePopup, popups } = usePopup();
     const { isPortrait } = useScreenOrientation();
-    
+
     // Refs for individual card containers
     const discardRef = useRef<HTMLDivElement>(null);
     const deckRef = useRef<HTMLDivElement>(null);
-    
+
     // Individual ratio states
     const [isDiscardWiderThanTall, setIsDiscardWiderThanTall] = useState(false);
     const [isDeckWiderThanTall, setIsDeckWiderThanTall] = useState(false);
-    
+
     // Use a more stable layout effect for dimension measurements
     useLayoutEffect(() => {
         let debounceTimer: number;
         const containerRatio = 1 / 1.4; // Card aspect ratio
-        
+
         const checkRatios = () => {
             // Clear any pending timer
             clearTimeout(debounceTimer);
-            
+
             // Debounce the check to avoid feedback loops
             debounceTimer = window.setTimeout(() => {
                 // Check discard ratio
@@ -44,7 +42,7 @@ const DeckDiscard: React.FC<IDeckDiscardProps> = (
                         setIsDiscardWiderThanTall(spaceRatio > containerRatio);
                     }
                 }
-                
+
                 // Check deck ratio
                 if (deckRef.current) {
                     const { width, height } = deckRef.current.getBoundingClientRect();
@@ -55,27 +53,27 @@ const DeckDiscard: React.FC<IDeckDiscardProps> = (
                 }
             }, 100); // 100ms debounce
         };
-        
+
         // Check initially
         checkRatios();
-        
+
         // Attach resize listener
         window.addEventListener('resize', checkRatios);
-        
+
         return () => {
             clearTimeout(debounceTimer);
             window.removeEventListener('resize', checkRatios);
         };
     }, [isPortrait]); // Re-run when portrait mode changes
 
-    const topDiscardCard = gameState?.players[trayPlayer.trayPlayer]?.cardPiles['discard'].at(-1);
+    const topDiscardCard = gameState?.players[trayPlayer]?.cardPiles['discard'].at(-1);
     const topDiscardCardUrl = topDiscardCard && typeof topDiscardCard === 'object' ? `url(${s3CardImageURL(topDiscardCard, CardStyle.InPlay)})` : 'none';
     const topDiscardCardUrlFull = topDiscardCard && typeof topDiscardCard === 'object' ? `url(${s3CardImageURL(topDiscardCard)})` : 'none';
-    const selectableDiscardCard = gameState.players[trayPlayer.trayPlayer].cardPiles.discard.some((item: { selectable: boolean }) => item.selectable === true);
+    const selectableDiscardCard = gameState.players[trayPlayer].cardPiles.discard.some((item: { selectable: boolean }) => item.selectable === true);
 
     const handleDiscardToggle = () => {
-        const playerName = connectedPlayer != trayPlayer.trayPlayer ? 'Your Opponent\'s' : 'Your';
-        const existingPopup = popups.find(popup => popup.uuid === `${trayPlayer.trayPlayer}-discard`);
+        const playerName = connectedPlayer != trayPlayer ? 'Your Opponent\'s' : 'Your';
+        const existingPopup = popups.find(popup => popup.uuid === `${trayPlayer}-discard`);
 
         if (existingPopup && existingPopup.source === PopupSource.PromptState) {
             // TODO: allow game propt to be toggled
@@ -85,9 +83,9 @@ const DeckDiscard: React.FC<IDeckDiscardProps> = (
             // });
         } else {
             togglePopup('pile', {
-                uuid: `${trayPlayer.trayPlayer}-discard`,
+                uuid: `${trayPlayer}-discard`,
                 title: `${playerName} discard`,
-                cards: gameState?.players[trayPlayer.trayPlayer]?.cardPiles['discard'],
+                cards: gameState?.players[trayPlayer]?.cardPiles['discard'],
                 source: PopupSource.User,
                 buttons: null
             })
@@ -104,22 +102,22 @@ const DeckDiscard: React.FC<IDeckDiscardProps> = (
             setAnchorElement(target);
         }, 200);
     };
- 
+
     const handlePreviewClose = () => {
         clearTimeout(hoverTimeout.current);
         setAnchorElement(null);
     };
 
     const popoverConfig = (): { anchorOrigin: PopoverOrigin, transformOrigin: PopoverOrigin } => {
-        return { 
-            anchorOrigin:{
-                vertical: connectedPlayer != trayPlayer.trayPlayer ? 'top' : 'bottom',
+        return {
+            anchorOrigin: {
+                vertical: connectedPlayer != trayPlayer ? 'top' : 'bottom',
                 horizontal: 'right',
             },
             transformOrigin: {
-                vertical: connectedPlayer != trayPlayer.trayPlayer ? 'top' : 'bottom',
+                vertical: connectedPlayer != trayPlayer ? 'top' : 'bottom',
                 horizontal: 'left',
-            } 
+            }
         };
     }
 
@@ -127,43 +125,29 @@ const DeckDiscard: React.FC<IDeckDiscardProps> = (
         containerStyle: {
             ...debugBorder('yellow'),
             display: 'flex',
-            flexDirection: 'row',
-            gap: isPortrait ? '0.5rem' : isDiscardWiderThanTall ? '1rem' : '0.2rem',
-            flex: isPortrait ? '0 0 auto' : 1,
-            width: isPortrait ? '100%' : '60%',
-            height: isPortrait ? '50%' : '100%',
+            flexDirection: isOpponent ? 'column' : 'column-reverse',
+            minHeight: '0',
             justifyContent: 'center',
             alignItems: 'center',
+            gap: '0.2rem',
+            width: '100%',
         },
         discard: {
             discardCardStyle: {
-                backgroundColor: 'rgba(0, 0, 0, 0.4)',
-                ...(isDiscardWiderThanTall
-                    ? {
-                        height: '100%',
-                        width: 'auto',
-                        maxWidth: '50%',
-                    }
-                    : {
-                        maxHeight: '100%',
-                        height: 'auto',
-                        width: '50%',
-                    }),
-                aspectRatio: '1',
-                borderRadius: '5px',
+                filter: 'grayscale(80%)',
+                backgroundColor: 'rgba(0, 0, 0, 0.1)',
+                height: '45%',
+                width: '100%',
+                borderRadius: '0.5rem',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                '&:hover': {
-                    cursor: 'pointer',
-                    scale: '1.1',
-                    transition: 'all ease-in-out 0.15s',
-                },
-                backgroundPosition: 'center',
+                minHeight: '0',
+                backgroundPosition: 'top',
                 backgroundSize: 'cover',
-                backgroundImage: topDiscardCardUrl,
+                backgroundImage: topDiscardCardUrlFull,
                 backgroundRepeat: 'no-repeat',
-                border: selectableDiscardCard ? '2px solid var(--selection-green)' : 'none',
+                border: selectableDiscardCard ? '2px solid var(--selection-green)' : '2px solid rgba(0, 0, 0, 0.1)',
             },
             discardContentStyle: {
                 fontFamily: 'var(--font-barlow), sans-serif',
@@ -173,7 +157,7 @@ const DeckDiscard: React.FC<IDeckDiscardProps> = (
                 textAlign: 'center',
             },
             discardTopCardPreview: {
-                borderRadius: '.38em',
+                borderRadius: '.5em',
                 backgroundImage: topDiscardCardUrlFull,
                 backgroundSize: 'cover',
                 backgroundRepeat: 'no-repeat',
@@ -183,27 +167,19 @@ const DeckDiscard: React.FC<IDeckDiscardProps> = (
         },
         deck: {
             deckCardStyle: {
-                backgroundColor: 'black',
-                backgroundPosition: 'center',
-                backgroundSize: '88%',
-                backgroundImage: 'url(\'/lorcana/card-back_crop.webp\')',
+                backgroundPosition: 'center center',
+                backgroundSize: 'cover',
+                backgroundImage: 'url(\'/lorcana/card-back.webp\')',
                 backgroundRepeat: 'no-repeat',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                ...(isDeckWiderThanTall
-                    ? {
-                        height: '100%',
-                        width: 'auto',
-                        maxWidth: '50%',
-                    }
-                    : {
-                        maxHeight: '100%',
-                        height: 'auto',
-                        width: '50%',
-                    }),
-                aspectRatio: '1',
-                borderRadius: '5px',
+                height: '45%',
+                width: '100%',
+                // aspectRatio: '1',
+                minHeight: '0',
+                borderRadius: '0.5rem',
+                border: '2px solid black',
             },
 
             deckContentStyle: {
@@ -219,34 +195,34 @@ const DeckDiscard: React.FC<IDeckDiscardProps> = (
                 borderRadius: '100px',
                 width: '35%',
                 height: 'auto',
-                aspectRatio: '1 / 1',
             }
         }
     }
 
-    const deckComponent = <Typography sx={styles.deck.deckContentStyle}>{gameState?.players[trayPlayer.trayPlayer].numCardsInDeck ?? 50}</Typography>
+    const deckComponent = <Typography sx={styles.deck.deckContentStyle}>{gameState?.players[trayPlayer].numCardsInDeck ?? 50}</Typography>
 
     return (
-        <Box sx={styles.containerStyle}>
+        <Box key={isOpponent ? 'opponent-deck-discard' : 'player-deck-discard'} sx={styles.containerStyle}>
             <Box
                 ref={discardRef}
                 sx={styles.discard.discardCardStyle}
                 onMouseEnter={handlePreviewOpen}
-                onMouseLeave={handlePreviewClose} 
+                onMouseLeave={handlePreviewClose}
                 onClick={handleDiscardToggle}
-            />
-            <Popover
-                id="mouse-over-popover"
-                sx={{ pointerEvents: 'none' }}
-                open={open}
-                anchorEl={anchorElement}
-                onClose={handlePreviewClose}
-                disableRestoreFocus
-                slotProps={{ paper: { sx: { backgroundColor: 'transparent' } } }}
-                {...popoverConfig()}
-            >
-                <Box sx={{ ...styles.discard.discardTopCardPreview }} />
-            </Popover>
+            />{topDiscardCardUrlFull !== 'none' &&
+                <Popover
+                    id="mouse-over-popover"
+                    sx={{ pointerEvents: 'none' }}
+                    open={open}
+                    anchorEl={anchorElement}
+                    onClose={handlePreviewClose}
+                    disableRestoreFocus
+                    slotProps={{ paper: { sx: { backgroundColor: 'transparent' } } }}
+                    {...popoverConfig()}
+                >
+                    <Box sx={{ ...styles.discard.discardTopCardPreview }} />
+                </Popover>
+            }
             <Box ref={deckRef} sx={styles.deck.deckCardStyle}>
                 {deckComponent}
             </Box>

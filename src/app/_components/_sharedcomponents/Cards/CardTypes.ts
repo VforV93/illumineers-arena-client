@@ -1,4 +1,5 @@
 import { DeckSource, IDeckCard } from '@/app/_utils/fetchDeckData';
+import { ValueOf } from 'next/dist/shared/lib/constants';
 
 export type GameCardData = ICardData | IServerCardData | IOpponentHiddenCardData | IPromptDisplayCardData;
 
@@ -21,12 +22,26 @@ export interface IPreviewServerCard {
     name_and_subtitle: string;
 }
 
+export interface Keyword {
+    name: ValueOf<KeywordName>;
+    number?: number;
+}
+
+export enum KeywordName {
+    Bodyguard = 'bodyguard',
+    Challenger = 'challenger',
+    Evasive = 'evasive',
+    Singer = 'singer',
+    Resist = 'resist',
+}
+
 export interface ICardData {
     uuid: string;
+    parentCardId?: string;
     count?: number;
-    parentCardId?: string,
     id?: string;
-    name?: string;
+    name?: string;  
+    subtitle?: string;
     unimplemented?: boolean;
     selected?: boolean;
     selectable: boolean;
@@ -38,10 +53,13 @@ export interface ICardData {
 
     willpower?: number;
     strength?: number;
-    keywords?: string[];
+    additionalStrength?: number;
+    moveCost?: number;
+    keywords?: Keyword[];
     questValue?: number;
     freshInk?: boolean;
 
+    isHolo?: boolean;
     cost?: number;
     exerted?: boolean;
     damage?: number;
@@ -49,7 +67,10 @@ export interface ICardData {
     type: string;
     subcards?: ICardData[];
     // capturedCards?: ICardData[];
+    parentLocationId?: string;
+    charactersInIds?: string[];
 
+    shiftedCards?: ICardData[];
     inkColors: IInkColor[];
     printedType?: string;
     sentinel?: boolean;
@@ -223,15 +244,21 @@ export interface IGameState {
             name: string;
             label: string;
             uuid: string;
+            availableInk: number;
             cardPiles: {
                 play: ICardData[];
+                character: ICardData[];
+                item: ICardData[];
+                location: ICardData[];
                 hand: ICardData[];
                 inkwell: ICardData[];
                 resources: ICardData[];
                 discard: ICardData[];
                 outsideTheGame: ICardData[];
+                shift: ICardData[];
             };
         };
     };
     gameOngoing: boolean;
+    winner?: string;
 }

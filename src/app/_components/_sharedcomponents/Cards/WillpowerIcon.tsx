@@ -9,6 +9,7 @@ interface WillpowerIconProps extends Omit<BoxProps, 'component'> {
     width?: number | string;
     height?: number | string;
     className?: string;
+    holo?: boolean;
 }
 
 // Color mappings for each variant
@@ -51,10 +52,11 @@ const WillpowerIcon: React.FC<WillpowerIconProps> = ({
     width = '100%',
     height = '100%',
     className,
+    holo = false,
     ...boxProps
 }) => {
     const colors = variantColors[variant];
-    
+
     // Create the SVG with dynamic colors
     const svgContent = `
         <svg id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="90 60 220 280">
@@ -81,14 +83,15 @@ const WillpowerIcon: React.FC<WillpowerIconProps> = ({
     `;
 
     const numberFontStyle = {
-        fontSize: '1em',
+        fontSize: '30cqh',
         fontWeight: '700',
         textShadow: '0px 0px 3px black',
-        display: 'flex',          
+        display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         height: '100%',
-        marginTop: '-14%',
+        marginTop: '-10cqh',
+        zIndex: 2,
         fontFamily: `${lorcanaNumberFont.style.fontFamily} !important`,
     };
 
@@ -99,6 +102,7 @@ const WillpowerIcon: React.FC<WillpowerIconProps> = ({
                 position: 'relative',
                 width,
                 height,
+                containerType: 'size', // enables cqh/cqw units inside
                 backgroundImage: `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgContent)}")`,
                 backgroundSize: 'contain',
                 backgroundRepeat: 'no-repeat',
@@ -106,6 +110,38 @@ const WillpowerIcon: React.FC<WillpowerIconProps> = ({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
+                ...(holo && {
+                    '--d': '400px',
+                    '--angle': '45deg',
+                    '&::before': {
+                        content: '""',
+                        position: 'absolute',
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        background: 'repeating-linear-gradient(var(--angle), #ff0000, #ff8000, #ffff00, #80ff00, #00ff00, #00ff80, #00ffff, #0080ff, #0000ff, #8000ff, #ff00ff, #ff0080, #ff0000, #ff8000, #ffff00, #80ff00, #00ff00, #00ff80, #00ffff, #0080ff, #0000ff, #8000ff, #ff00ff, #ff0080 var(--d))',
+                        backgroundSize: 'calc(var(--d)/sin(var(--angle))) 100%',
+                        animation: 'holographic 10s linear infinite reverse',
+                        mixBlendMode: 'multiply',
+                        opacity: 0.5,
+                        borderRadius: 'inherit',
+                        zIndex: 1,
+                        maskImage: `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgContent)}")`,
+                        maskSize: 'contain',
+                        maskRepeat: 'no-repeat',
+                        maskPosition: 'center',
+                        WebkitMaskImage: `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgContent)}")`,
+                        WebkitMaskSize: 'contain',
+                        WebkitMaskRepeat: 'no-repeat',
+                        WebkitMaskPosition: 'center',
+                    },
+                    '@keyframes holographic': {
+                        '0%': {
+                            backgroundPosition: 'calc(var(--d)/sin(var(--angle))) 0',
+                        },
+                    },
+                }),
             }}
             className={className}
             {...boxProps}

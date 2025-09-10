@@ -14,18 +14,18 @@ import { AspectRatio } from '@mui/icons-material';
 /**
  * Determines if resources should use column style based on screen size and orientation
  */
-const useResourceLayout = () => {
-    const theme = useTheme();
-    const { isPortrait } = useScreenOrientation();
+// const useResourceLayout = () => {
+//     const theme = useTheme();
+//     const { isPortrait } = useScreenOrientation();
     
-    // use desktopHD (1600px) as breakpoint for going 'narrow'
-    const isSmallScreen = useMediaQuery(theme.breakpoints.down('desktopHD'));
-    // Never use column style in portrait mode, regardless of screen size
-    // In landscape, use column style only on smaller screens
-    const shouldUseColumnStyle = !isPortrait && isSmallScreen;
+//     // use desktopHD (1600px) as breakpoint for going 'narrow'
+//     const isSmallScreen = useMediaQuery(theme.breakpoints.down('desktopHD'));
+//     // Never use column style in portrait mode, regardless of screen size
+//     // In landscape, use column style only on smaller screens
+//     const shouldUseColumnStyle = !isPortrait && isSmallScreen;
     
-    return { shouldUseColumnStyle, isPortrait };
-};
+//     return { shouldUseColumnStyle, isPortrait };
+// };
 
 const Inkwell: React.FC<IResourcesProps> = ({
     trayPlayer
@@ -33,7 +33,7 @@ const Inkwell: React.FC<IResourcesProps> = ({
     const { gameState, connectedPlayer } = useGame();
     const { togglePopup, popups } = usePopup();
     const containerRef = useRef<HTMLDivElement>(null);
-    const { shouldUseColumnStyle, isPortrait } = useResourceLayout();
+    // const { shouldUseColumnStyle, isPortrait } = useResourceLayout();
 
     const availableInk = gameState.players[trayPlayer].availableInk;
     const totalInk = gameState.players[trayPlayer].cardPiles.inkwell.length;
@@ -63,7 +63,7 @@ const Inkwell: React.FC<IResourcesProps> = ({
     // ------------------------STYLES------------------------//
     const styles = {
         cardStyle: {
-            width: isPortrait ? 'auto' : '30%',
+            width: 'auto',
             maxHeight: '100%',
             background: selectableInk ? 'rgba(114, 249, 121, 0.08)' : 'transparent',
             display: 'flex',
@@ -72,10 +72,10 @@ const Inkwell: React.FC<IResourcesProps> = ({
             justifyContent: 'center',
             alignItems: 'center',
             transition: 'background-color 0.3s ease',
-            padding: '1.5rem .8rem',
+            padding: '0.8rem',
             overflow: 'visible',
             cursor: 'pointer',
-            border: selectableInk ? '2px solid var(--selection-green)' : 'none',
+            border: selectableInk ? '2px solid var(--selection-green)' : '1px solid rgba(255, 255, 255, 0.22)',
             ...(!selectableInk && debugBorder('purple')),
             '&:hover': {
                 background:
@@ -86,31 +86,28 @@ const Inkwell: React.FC<IResourcesProps> = ({
         },
         
         imageStyle: {
-            // width: shouldUseColumnStyle ? 'clamp(0.8em, 0.4rem + 0.7vw, 1.2em)' :
-            //     'clamp(1.0em, 0.55rem + 0.6vw, 1.4em)',
+            width: '2rem',
             height: 'auto',
-            margin: isPortrait || !shouldUseColumnStyle ? '0 0.5rem 0 0' : '0',
-            alignSelf: isPortrait ? 'auto' : 'center',
+            alignSelf: 'auto',
         },
         boxStyle: {
             ...debugBorder('green'),
             display: 'flex',
             justifyContent: 'center',
             alignItems: 'center',
-            flexDirection: isPortrait ? 'row' : shouldUseColumnStyle ? 'column' : 'row',
+            flexDirection: 'row',
             position: 'relative', 
+            gap: '0.5rem',
             zIndex: 1, 
         },
         availableInkText: {
             fontWeight: '600',
-            fontSize: isPortrait ? 'clamp(1.1rem, 0.65rem + 1.0vw, 1.8rem)' :
-                'clamp(1.1rem, 0.50rem + 1.0vw, 1.8rem)',
+            fontSize: '1.5rem',
             color: 'white',
         },
         totalInkText: {
             fontWeight: '600',
-            fontSize: isPortrait ? 'clamp(1.1rem, 0.65rem + 1.0vw, 1.8rem)' :
-                'clamp(1.1rem, 0.50rem + 1.0vw, 1.8rem)',
+            fontSize: '1.5rem',
             color: 'white',
         },
         inkBorderLeft: {
@@ -144,24 +141,20 @@ const Inkwell: React.FC<IResourcesProps> = ({
             sx={styles.cardStyle}
             onClick={handleResourceToggle}
         >
-            <Box sx={styles.inkBorderRight} />
-            <Box sx={styles.inkBorderLeft} />
 
-            <CardContent sx={{ display: 'flex' }}>
-                <Box sx={styles.boxStyle}>
-                    <Image
-                        src={s3TokenImageURL('resource-icon')}
-                        alt="Inkwell Icon"
-                        style={styles.imageStyle}
-                        height={54}
-                        width={54}
-                    />
-                    <Typography sx={styles.availableInkText}>
-                        {availableInk}/
-                        <Typography component={'span'} sx={styles.totalInkText}>{totalInk}</Typography>
-                    </Typography>
-                </Box>
-            </CardContent>
+            <Box sx={styles.boxStyle}>
+                <Image
+                    src={s3TokenImageURL('resource-icon')}
+                    alt="Inkwell Icon"
+                    style={styles.imageStyle}
+                    height={54}
+                    width={54}
+                />
+                <Typography sx={styles.availableInkText}>
+                    {availableInk}/
+                    <Typography component={'span'} sx={styles.totalInkText}>{totalInk}</Typography>
+                </Typography>
+            </Box>
         </Card>
     );
 };

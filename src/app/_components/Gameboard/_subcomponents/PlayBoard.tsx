@@ -1,104 +1,149 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Box, Grid2 as Grid } from '@mui/material';
 import { debugBorder, isBreakpointOverlayEnabled } from '@/app/_utils/debug';
 import useScreenOrientation from '@/app/_utils/useScreenOrientation';
-import GameCard from '../../_sharedcomponents/Cards/GameCard';
-import { ICardData, CardStyle } from '../../_sharedcomponents/Cards/CardTypes';
+import { ICardData } from '../../_sharedcomponents/Cards/CardTypes';
 import { IPlayBoardProps } from '@/app/_components/Gameboard/GameboardTypes';
 import { useGame } from '@/app/_contexts/Game.context';
 import BreakpointOverlay from './BreakpointOverlay';
+import MessageBox from './MessageBox';
+import DeckDiscard from './PlayerTray/DeckDiscard';
+import LoreCounter from './LoreCounter/LoreCounter';
+import PlayerGrid from '../PlayerGrid';
+
+
+const CHARACTER_ARENA = 'character';
+const ITEM_ARENA = 'item';
+const LOCATION_ARENA = 'location';
+
+export type locationGroup = {
+    characters: ICardData[];
+    location: ICardData;
+}
 
 const PlayBoard: React.FC<IPlayBoardProps> = ({
     arena = 'play'
 }) => {
-    const { isPortrait } = useScreenOrientation();
-    
+    // const { isPortrait } = useScreenOrientation();
+    const boardRef = React.useRef<HTMLDivElement>(null);
+
     // State to track cards that are fading out
     const [fadingCards, setFadingCards] = React.useState<Map<string, ICardData>>(new Map());
-    
+
+    // Track parent card IDs that just received a shifted card (to animate the receiver)
+    const [newShiftedParentIds, setNewShiftedParentIds] = React.useState<Set<string>>(new Set());
+
     // Separate state variables that are only updated in useEffect
     const [prevPlayerCharacters, setPrevPlayerCharacters] = React.useState<ICardData[]>([]);
     const [prevPlayerItems, setPrevPlayerItems] = React.useState<ICardData[]>([]);
     const [prevOpponentCharacters, setPrevOpponentCharacters] = React.useState<ICardData[]>([]);
     const [prevOpponentItems, setPrevOpponentItems] = React.useState<ICardData[]>([]);
-    
+
+    // Track previous shifted cards to detect new additions
+    const [prevPlayerShiftedCards, setPrevPlayerShiftedCards] = React.useState<ICardData[]>([]);
+    const [prevOpponentShiftedCards, setPrevOpponentShiftedCards] = React.useState<ICardData[]>([]);
+
+    const [prevPlayerLocations, setPrevPlayerLocations] = React.useState<locationGroup[]>([]);
+    const [prevOpponentLocations, setPrevOpponentLocations] = React.useState<locationGroup[]>([]);
+
 
     // ------------------------CONTEXT------------------------//
     /**
      * Takes an array of cards which can be main units or upgrades,
      * and returns a new array of only upgrades,
      */
-    const findUpgrades = (cards: ICardData[]): Record<string, ICardData[]> => {
-        // Group upgrades by their parentCardId
-        const upgradesByParentId: Record<string, ICardData[]> = {};
+    // const findUpgrades = (cards: ICardData[]): Record<string, ICardData[]> => {
+    //     // Group upgrades by their parentCardId
+    //     const upgradesByParentId: Record<string, ICardData[]> = {};
 
-        cards.forEach((card) => {
-            if (card.parentCardId) {
-                // If this card is actually an upgrade that references a parent ID
-                if (!upgradesByParentId[card.parentCardId]) {
-                    upgradesByParentId[card.parentCardId] = [];
-                }
-                upgradesByParentId[card.parentCardId].push(card);
-            }
-        });
-        return upgradesByParentId
-    }
+    //     cards.forEach((card) => {
+    //         if (card.parentCardId) {
+    //             // If this card is actually an upgrade that references a parent ID
+    //             if (!upgradesByParentId[card.parentCardId]) {
+    //                 upgradesByParentId[card.parentCardId] = [];
+    //             }
+    //             upgradesByParentId[card.parentCardId].push(card);
+    //         }
+    //     });
+    //     return upgradesByParentId
+    // }
 
     /**
      * Takes an array of cards which can be main units or upgrades,
      * and returns a new array of only main cards,
      * each including a subcards array with any matching upgrades.
      */
-    const attachUpgrades = (cards: ICardData[], upgradesByParentId: Record<string, ICardData[]>): ICardData[] => {
-        // For each "main" card (has NO parentCardId), attach the subcards
-        const mainCards = cards
-            .filter((card) => !card.parentCardId)
-            .map((card) => ({
-                ...card,
-                subcards: card.uuid ? upgradesByParentId[card.uuid] ?? [] : [], // attach any upgrades belonging to this card
-            }));
-        return mainCards;
-    }
+    // const attachUpgrades = (cards: ICardData[], upgradesByParentId: Record<string, ICardData[]>): ICardData[] => {
+    //     // For each "main" card (has NO parentCardId), attach the subcards
+    //     const mainCards = cards
+    //         .filter((card) => !card.parentCardId)
+    //         .map((card) => ({
+    //             ...card,
+    //             subcards: card.uuid ? upgradesByParentId[card.uuid] ?? [] : [], // attach any upgrades belonging to this card
+    //         }));
+    //     return mainCards;
+    // }
 
     /**
      * Takes an array of main unit cards and an array of captured cards,
      * and returns a new array of unit cards where each card has a `capturedCards`
      * property containing any captured cards that reference its uuid.
      */
-    const attachCapturedCards = (
+    const attachShiftedCards = (
         cards: ICardData[],
-        capturedCards: ICardData[]
+        shiftedCards: ICardData[]
     ): ICardData[] => {
         // Group captured cards by their parentCardId
-        const capturedMapping: Record<string, ICardData[]> = {};
+        const shiftedMapping: Record<string, ICardData[]> = {};
 
-        capturedCards.forEach((card) => {
+        shiftedCards.forEach((card) => {
             if (card.parentCardId) {
-                if (!capturedMapping[card.parentCardId]) {
-                    capturedMapping[card.parentCardId] = [];
+                if (!shiftedMapping[card.parentCardId]) {
+                    shiftedMapping[card.parentCardId] = [];
                 }
-                capturedMapping[card.parentCardId].push(card);
+                shiftedMapping[card.parentCardId].push(card);
             }
         });
 
         // For each main unit card, attach any matching captured cards
         return cards.map((card) => ({
             ...card,
-            capturedCards: card.uuid ? capturedMapping[card.uuid] ?? [] : [],
+            shiftedCards: card.uuid ? shiftedMapping[card.uuid] ?? [] : [],
         }));
     };
 
+    const groupLocations = (locations: ICardData[], characters: ICardData[]): locationGroup[] => {
+        return locations.filter((location) => (location.charactersInIds ?? []).length !== 0).map((location) => ({
+            characters: characters.filter((character) => !!character.parentLocationId && character.parentLocationId === location.uuid),
+            location: location,
+        }));
+    };
 
     const { gameState, connectedPlayer, getOpponent } = useGame();
 
-    const playerCards = gameState?.players[connectedPlayer].cardPiles[arena];
-    const opponentCards = gameState?.players[getOpponent(connectedPlayer)].cardPiles[arena];
+    // const characterArenaPlayer = gameState?.players[connectedPlayer].cardPiles["character"];
+    // const characterArenaOpponent = gameState?.players[getOpponent(connectedPlayer)].cardPiles["character"];
 
-    // const playerCapturedCards = gameState?.players[connectedPlayer].cardPiles['capturedZone'];
-    // const opponentCapturedCards = gameState?.players[getOpponent(connectedPlayer)].cardPiles['capturedZone'];
+
+
+
+    const opponentPlayer = getOpponent(connectedPlayer);
+
+    const playerCharactersCards = gameState?.players[connectedPlayer].cardPiles[CHARACTER_ARENA];
+    const playerItemsCards = gameState?.players[connectedPlayer].cardPiles[ITEM_ARENA];
+    const playerLocationsCards = gameState?.players[connectedPlayer].cardPiles[LOCATION_ARENA];
+    const opponentCharactersCards = gameState?.players[opponentPlayer].cardPiles[CHARACTER_ARENA];
+    const opponentItemsCards = gameState?.players[opponentPlayer].cardPiles[ITEM_ARENA];
+    const opponentLocationsCards = gameState?.players[opponentPlayer].cardPiles[LOCATION_ARENA];
+
+
+    const playerShiftedCards = gameState?.players[connectedPlayer].cardPiles['shift'];
+    const opponentShiftedCards = gameState?.players[opponentPlayer].cardPiles['shift'];
+
+    const allDiscardedCards = [...gameState?.players[connectedPlayer].cardPiles['discard'], ...gameState?.players[opponentPlayer].cardPiles['discard']];
 
     // const allCardsInArena = [...rawPlayerUnits, ...rawOpponentUnits];
-    // const allCapturedCards = [...playerCapturedCards, ...opponentCapturedCards];
+    // const allShiftedCards = [...playerShiftedCards, ...opponentShiftedCards];
 
     // const upgradeMapping = findUpgrades(allCardsInArena);
 
@@ -106,21 +151,60 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
     // const playerUnitsWithUpgrades = attachUpgrades(rawPlayerUnits, upgradeMapping);
     // const opponentUnitsWithUpgrades = attachUpgrades(rawOpponentUnits, upgradeMapping);
 
+
     // attach capturedCards to the unit cards
-    const playerCharacters = playerCards?.filter((card: ICardData) => card.type === 'character') // attachCapturedCards(playerUnitsWithUpgrades, allCapturedCards);
-    const playerItems = playerCards?.filter((card: ICardData) => card.type === 'item')
-    const opponentCharacters = opponentCards?.filter((card: ICardData) => card.type === 'character') // attachCapturedCards(opponentUnitsWithUpgrades, allCapturedCards);
-    const opponentItems = opponentCards?.filter((card: ICardData) => card.type === 'item') // fakeItems
+    const playerCharacters: ICardData[] = useMemo(() => attachShiftedCards(playerCharactersCards, playerShiftedCards), [playerCharactersCards, playerShiftedCards]);
+    const playerItems: ICardData[] = useMemo(() => playerItemsCards, [playerItemsCards]);
+    const playerLocations: ICardData[] = useMemo(() => playerLocationsCards, [playerLocationsCards]);
+    const opponentCharacters: ICardData[] = useMemo(() => attachShiftedCards(opponentCharactersCards, opponentShiftedCards), [opponentCharactersCards, opponentShiftedCards]);
+    const opponentItems: ICardData[] = useMemo(() => opponentItemsCards, [opponentItemsCards]);
+    const opponentLocations: ICardData[] = useMemo(() => opponentLocationsCards, [opponentLocationsCards]); // fakeLocations
+
+    const playerLocationsGrouped = useMemo(() => groupLocations(playerLocationsCards, playerCharactersCards), [playerLocationsCards, playerCharactersCards]);
+    const opponentLocationsGrouped = useMemo(() => groupLocations(opponentLocationsCards, opponentCharactersCards), [opponentLocationsCards, opponentCharactersCards]);
+
+    console.log('playerLocationsGrouped', playerLocationsGrouped);
+    console.log('opponentLocationsGrouped', opponentLocationsGrouped);
+
+    // Build display arrays: current cards + any fading-removed cards
+    const displayPlayerCharacters: ICardData[] = useMemo(() => {
+        const fading = Array.from(fadingCards.values()).filter((c) => c.controllerId === connectedPlayer && c.type === 'character');
+        return [...(playerCharacters || []), ...fading];
+    }, [playerCharacters, fadingCards, connectedPlayer]);
+
+    const displayPlayerItems: ICardData[] = useMemo(() => {
+        const fading = Array.from(fadingCards.values()).filter((c) => c.controllerId === connectedPlayer && c.type === 'item');
+        return [...(playerItems || []), ...fading];
+    }, [playerItems, fadingCards, connectedPlayer]);
+
+    const displayPlayerLocations: ICardData[] = useMemo(() => {
+        const fading = Array.from(fadingCards.values()).filter((c) => c.controllerId === connectedPlayer && c.type === 'location');
+        return [...(playerLocations || []), ...fading];
+    }, [playerLocations, fadingCards, connectedPlayer]);
+
+    const opponentId = getOpponent(connectedPlayer);
+
+    const displayOpponentCharacters: ICardData[] = useMemo(() => {
+        const fading = Array.from(fadingCards.values()).filter((c) => c.controllerId === opponentId && c.type === 'character');
+        return [...(opponentCharacters || []), ...fading];
+    }, [opponentCharacters, fadingCards, opponentId]);
+
+    const displayOpponentItems: ICardData[] = useMemo(() => {
+        const fading = Array.from(fadingCards.values()).filter((c) => c.controllerId === opponentId && c.type === 'item');
+        return [...(opponentItems || []), ...fading];
+    }, [opponentItems, fadingCards, opponentId]);
+
+    const displayOpponentLocations: ICardData[] = useMemo(() => {
+        const fading = Array.from(fadingCards.values()).filter((c) => c.controllerId === opponentId && c.type === 'location');
+        return [...(opponentLocations || []), ...fading];
+    }, [opponentLocations, fadingCards, opponentId]);
 
 
     // Detect card removal and trigger fade-out animation
     React.useEffect(() => {
-        console.log('Current playerCharacters:', playerCharacters);
-        console.log('Previous playerCharacters:', prevPlayerCharacters);
-        
         const allCurrentCardIds = new Set<string>();
         const allCurrentCards = new Map<string, ICardData>();
-        
+
         // Collect all current card IDs and data
         playerCharacters?.forEach((card: ICardData) => {
             allCurrentCardIds.add(card.uuid);
@@ -138,11 +222,11 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
             allCurrentCardIds.add(card.uuid);
             allCurrentCards.set(card.uuid, card);
         });
-        
+
         // Collect all previous card IDs and data
         const allPrevCardIds = new Set<string>();
         const allPrevCards = new Map<string, ICardData>();
-        
+
         prevPlayerCharacters.forEach((card: ICardData) => {
             allPrevCardIds.add(card.uuid);
             allPrevCards.set(card.uuid, card);
@@ -159,7 +243,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
             allPrevCardIds.add(card.uuid);
             allPrevCards.set(card.uuid, card);
         });
-        
+
         // Find cards that were removed (in previous but not in current)
         const removedCardIds = new Set<string>();
         allPrevCardIds.forEach(id => {
@@ -167,7 +251,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
                 removedCardIds.add(id);
             }
         });
-        
+
         // If cards were removed, add them to fading state with their data
         if (removedCardIds.size > 0) {
             console.log('Cards removed:', removedCardIds);
@@ -176,14 +260,14 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
                 // Get the removed cards from the previous data
                 removedCardIds.forEach(id => {
                     const removedCard = allPrevCards.get(id);
-                    if (removedCard) {
+                    if (removedCard && allDiscardedCards.some(discardedCard => discardedCard.uuid === removedCard.uuid)) {
                         console.log('Adding to fading:', id, removedCard.name);
                         newMap.set(id, removedCard);
                     }
                 });
                 return newMap;
             });
-            
+
             // Remove from fading state after animation completes
             setTimeout(() => {
                 setFadingCards(prev => {
@@ -191,7 +275,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
                     removedCardIds.forEach(id => newMap.delete(id));
                     return newMap;
                 });
-                
+
                 // Update previous state for next comparison
                 setPrevPlayerCharacters(playerCharacters || []);
                 setPrevPlayerItems(playerItems || []);
@@ -207,50 +291,92 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
         }
     }, [playerCharacters, playerItems, opponentCharacters, opponentItems]);
 
+    // Detect new shifted cards and trigger entrance animation on the parent card
+    React.useEffect(() => {
+        // Track current shifted IDs if needed in future comparisons
+
+        const prevPlayerShiftedIds = new Set(prevPlayerShiftedCards.map((card: ICardData) => card.uuid));
+        const prevOpponentShiftedIds = new Set(prevOpponentShiftedCards.map((card: ICardData) => card.uuid));
+
+        // Find newly added shifted cards
+        const newPlayerShiftedCards: ICardData[] = [];
+        const newOpponentShiftedCards: ICardData[] = [];
+
+        playerShiftedCards?.forEach((card: ICardData) => {
+            if (!prevPlayerShiftedIds.has(card.uuid)) {
+                newPlayerShiftedCards.push(card);
+            }
+        });
+
+        opponentShiftedCards?.forEach((card: ICardData) => {
+            if (!prevOpponentShiftedIds.has(card.uuid)) {
+                newOpponentShiftedCards.push(card);
+            }
+        });
+
+        // Add parent IDs of new shifted cards to animation state
+        if (newPlayerShiftedCards.length > 0 || newOpponentShiftedCards.length > 0) {
+            console.log('New shifted cards detected:', [...newPlayerShiftedCards, ...newOpponentShiftedCards].map((c: ICardData) => c.name));
+
+            // animate the receiver card (parentCardId)
+            setNewShiftedParentIds((prev) => {
+                const next = new Set(prev);
+                [...newPlayerShiftedCards, ...newOpponentShiftedCards].forEach((card: ICardData) => {
+                    if (card.parentCardId) {
+                        next.add(card.parentCardId);
+                    }
+                });
+                return next;
+            });
+
+            // Remove from animation state after animation completes
+            setTimeout(() => {
+                setNewShiftedParentIds((prev) => {
+                    const next = new Set(prev);
+                    [...newPlayerShiftedCards, ...newOpponentShiftedCards].forEach((card: ICardData) => {
+                        if (card.parentCardId) {
+                            next.delete(card.parentCardId);
+                        }
+                    });
+                    return next;
+                });
+            }, 1000);
+        }
+
+        // Update previous shifted card states
+        setPrevPlayerShiftedCards(playerShiftedCards || []);
+        setPrevOpponentShiftedCards(opponentShiftedCards || []);
+    }, [playerShiftedCards, opponentShiftedCards]);
+
     // Portrait mode grid configuration -- far less here as we are dealing with
     // one set of breakpoints (we don't have landscape ones.. yet)
-    const portraitGridTemplateColumns = {
-        xs: 'repeat(8, minmax(3.5rem, 5.5rem))',
-        // sm: 'repeat(3, minmax(0.5rem, 5rem))',
-        // iphoneSE: 'repeat(3, minmax(0.5rem, 5rem))',
-        // iphone12: 'repeat(3, minmax(3.5rem, 5rem))',
-        md: 'repeat(8, minmax(3.5rem, 5.5em))',
-        // iphone14max: 'repeat(3, minmax(1rem, 5rem))',
-        // ipadMini: 'repeat(3, minmax(3.5rem, 5.5rem))',
-        // ipadAir: 'repeat(3, minmax(3.5rem, 6rem))',
-        lg: 'repeat(8, minmax(3.5rem, 6rem))',
-        // ipadPro: 'repeat(3, minmax(3.5rem, 7rem))',
-        // xl: 'repeat(5, minmax(3.5rem, 7rem))',
-        // xxl: 'repeat(6, minmax(3.5rem, 7rem))',
-        // xxxl: 'repeat(10, minmax(3.5rem, 7rem))'
-    };
+    // const portraitGridTemplateColumns = {
+    //     xs: 'repeat(4, 1fr)',      // Small screens: 4 columns
+    //     sm: 'repeat(6, 1fr)',      // Small-medium: 6 columns
+    //     md: 'repeat(8, 1fr)',      // Medium: 8 columns
+    //     lg: 'repeat(10, 1fr)',     // Large: 10 columns
+    //     xl: 'repeat(12, 1fr)',     // Extra large: 12 columns
+    // };
 
-    // Landscape mode grid configuration
-    const landscapeGridTemplateColumns = {
-        xs: 'repeat(10, minmax(3.0rem, 5.5rem))',
-        // sm: 'repeat(3, minmax(0.5rem, 5rem))',
-        // iphoneSE: 'repeat(3, minmax(0.5rem, 5rem))',
-        // iphone12: 'repeat(3, minmax(3.5rem, 5rem))',
-        // md: 'repeat(3, minmax(3.5rem, 5.5em))',
-        // iphone14max: 'repeat(3, minmax(1rem, 5rem))',
-        ipadMini: 'repeat(10, minmax(3.5rem, 5.5rem))',
-        // ipadAir: 'repeat(3, minmax(3.5rem, 6rem))',
-        lg: 'repeat(4, minmax(3.5rem, 6rem))',
-        ipadPro: 'repeat(10, minmax(3.5rem, 7rem))',
-        xl: 'repeat(5, minmax(3.5rem, 7rem))',
-        xxl: 'repeat(6, minmax(3.5rem, 7rem))',
-        xxxl: 'repeat(10, minmax(3.5rem, 7rem))'
-    };
+    // // Landscape mode grid configuration
+    // const landscapeGridTemplateColumns = {
+    //     xs: 'repeat(6, 1fr)',      // Small screens: 6 columns
+    //     sm: 'repeat(8, 1fr)',      // Small-medium: 8 columns
+    //     md: 'repeat(8, 1fr)',     // Medium: 10 columns
+    //     lg: 'repeat(11, 1fr)',     // Large: 12 columns
+    //     xl: 'repeat(14, 1fr)',     // Extra large: 14 columns
+    //     xxl: 'repeat(16, 1fr)',    // 2XL: 16 columns
+    //     xxxl: 'repeat(18, 1fr)'    // 3XL: 18 columns
+    // };
 
     // Use appropriate grid template based on orientation
-    const responsiveGridTemplateColumns = isPortrait ? portraitGridTemplateColumns : landscapeGridTemplateColumns;
+    // const responsiveGridTemplateColumns = isPortrait ? portraitGridTemplateColumns : landscapeGridTemplateColumns;
 
     const styles = {
         mainBoxStyle: {
             position: 'relative',
             height: '100%',
             width: '100%',
-            padding: '1.5rem 1rem',
             overflow: 'hidden',
         },
         containerStyle: {
@@ -260,153 +386,106 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
             display: 'flex',
             flexDirection: 'column',
         },
-        opponentGridStyle: {
+        playerContainerStyle: {
             ...debugBorder('blue'),
             display: 'flex',
-            height: '50%',
-            marginBottom: '1rem',
+            flexDirection: 'row',
+            gap: '0.5rem',
+            height: '45%',
         },
-        opponentCharactersColumnStyle: {
-            flex: 1,
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignContent: 'flex-start',
-            gap: '1rem',
-            justifyContent: 'flex-start',
-        },
-        opponentItemsColumnStyle: {
-            flex: 1,
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignContent: 'flex-start',
-            gap: '1rem',
-            justifyContent: 'flex-end',
-        },
-        // opponentCharactersGridStyle: {
-        //     ...debugBorder('red'),
-        //     display: 'grid',
-        //     gap: 'clamp(2px, .5vw, 10px)',
-        //     direction: 'ltr',
-        //     gridTemplateColumns: responsiveGridTemplateColumns,
-        //     alignContent: 'start',
-        //     justifyContent: 'start',
-        // },
-        // opponentItemsGridStyle: {
-        //     ...debugBorder('red'),
-        //     display: 'grid',
-        //     gap: 'clamp(2px, .5vw, 10px)',
-        //     direction: 'rtl',
-        //     gridTemplateColumns: responsiveGridTemplateColumns,
-        //     alignContent: 'start',
-        //     justifyContent: 'start',
-        // },
-        playerGridStyle: {
+        leftSide: {
             ...debugBorder('blue'),
             display: 'flex',
-            height: '50%',
-            marginTop: '1rem',
+            width: 'min(6%, 128px)',
+            flexDirection: 'column',
         },
-        playerCharactersColumnStyle: {
-            flex: 1,
+        loreSpace: {
+            flex: '0 0 30%',
             display: 'flex',
-            flexWrap: 'wrap',
-            alignContent: 'flex-start',
-            gap: '1rem',
-            justifyContent: 'flex-start',
         },
-        playerItemsColumnStyle: {
-            flex: 1,
+        playerDeckStyle: {
+            ...debugBorder('blue'),
+            width: '100%',
             display: 'flex',
-            flexWrap: 'wrap',
-            alignContent: 'flex-start',
-            gap: '1rem',
-            justifyContent: 'flex-end',
+            flex: '0 0 70%',
+            borderRadius: '0.5rem',
         },
-        // playerCharactersGridStyle: {
-        //     ...debugBorder('blue'),
-        //     display: 'grid',
-        //     gap: 'clamp(5px, .5vw, 10px)',
-        //     direction: 'ltr',
-        //     gridTemplateColumns: responsiveGridTemplateColumns,
-        //     alignContent: 'end',
-        //     justifyContent: 'start',
-        // },
-        // playerItemsGridStyle: {
-        //     ...debugBorder('blue'),
-        //     display: 'grid',
-        //     gap: 'clamp(5px, .5vw, 10px)',
-        //     direction: 'rtl',
-        //     gridTemplateColumns: responsiveGridTemplateColumns,
-        //     alignContent: 'end',
-        //     justifyContent: 'start',
-        // },
     };
 
     return (
-        <Box sx={styles.mainBoxStyle}>
+        <Box sx={styles.mainBoxStyle} ref={boardRef}>
+            {/* Temporary test button for shifted card animation */}
+            {/* <Box sx={{ position: 'absolute', top: '10px', right: '10px', zIndex: 1000 }}>
+                <button 
+                    onClick={() => {
+                        // Simulate a new shifted card being added
+                        const testParentId = displayPlayerCharacters[0]?.uuid || displayOpponentCharacters[0]?.uuid;
+                        if (testParentId) {
+                            console.log('Test button clicked - triggering animation for:', testParentId);
+                            setNewShiftedParentIds(new Set([testParentId]));
+                            
+                            // Clear the animation after it completes
+                            setTimeout(() => {
+                                setNewShiftedParentIds(new Set());
+                            }, 1000);
+                        } else {
+                            console.log('No cards available for testing animation');
+                        }
+                    }}
+                    style={{
+                        padding: '8px 16px',
+                        backgroundColor: '#007bff',
+                        color: 'white',
+                        border: 'none',
+                        borderRadius: '4px',
+                        cursor: 'pointer',
+                        fontSize: '14px'
+                    }}
+                >
+                    Test Shifted Animation
+                </button>
+            </Box> */}
+
             <Grid direction="column" sx={styles.containerStyle}>
-                <Box sx={styles.opponentGridStyle}>
-                    {prevOpponentCharacters.length > 0 && <Box sx={styles.opponentCharactersColumnStyle}>
-                        {prevOpponentCharacters.map((card: ICardData) => (
-                            <Box key={card.uuid}>
-                                <GameCard 
-                                    key={card.uuid} 
-                                    card={card} 
-                                    subcards={card.subcards} 
-                                    cardStyle={CardStyle.InPlay}
-                                    isFading={fadingCards.has(card.uuid)}
-                                />
-                            </Box>
-                        ))}
+                <Box sx={styles.playerContainerStyle}>
+                    <Box sx={styles.leftSide}>
+                        <Box sx={styles.playerDeckStyle}>
+                            <DeckDiscard trayPlayer={opponentPlayer} isOpponent />
+                        </Box>
+                        <Box sx={styles.loreSpace}>
+                            <LoreCounter player={opponentPlayer} />
+                        </Box>
                     </Box>
-                    }
-                    {prevOpponentItems.length > 0 && <Box sx={styles.opponentItemsColumnStyle}>
-                        {prevOpponentItems.map((card: ICardData) => (
-                            <Box key={card.uuid}>
-                                <GameCard 
-                                    key={card.uuid} 
-                                    card={card} 
-                                    subcards={card.subcards} 
-                                    cardStyle={CardStyle.InPlay}
-                                    isFading={fadingCards.has(card.uuid)}
-                                />
-                            </Box>
-                        ))}
-                    </Box>
-                    }
+                    <PlayerGrid
+                        characters={displayOpponentCharacters.filter((card) => card.parentLocationId === undefined)}
+                        items={displayOpponentItems}
+                        locations={displayOpponentLocations.filter((card) => (card.charactersInIds ?? []).length === 0)}
+                        newShiftedParentIds={newShiftedParentIds}
+                        fadingCards={fadingCards}
+                        locationsGrouped={opponentLocationsGrouped}
+                    />
                 </Box>
-                <Box sx={styles.playerGridStyle}>
-                    {prevPlayerCharacters.length > 0 && <Box sx={styles.playerCharactersColumnStyle}>
-                        {prevPlayerCharacters.map((card: ICardData) => (
-                            <Box key={card.uuid} >
-                                <GameCard 
-                                    key={card.uuid} 
-                                    card={card} 
-                                    subcards={card.subcards} 
-                                    cardStyle={CardStyle.InPlay}
-                                    isFading={fadingCards.has(card.uuid)}
-                                />
-                            </Box>
-                        ))}
+                <MessageBox />
+                <Box sx={styles.playerContainerStyle}>
+                    <Box sx={styles.leftSide}>
+                        <Box sx={styles.loreSpace}>
+                            <LoreCounter player={connectedPlayer} />
+                        </Box>
+                        <Box sx={styles.playerDeckStyle}>
+                            <DeckDiscard trayPlayer={connectedPlayer} />
+                        </Box>
                     </Box>
-                    }
-                    {prevPlayerItems.length > 0 && <Box sx={styles.playerItemsColumnStyle}>
-                        {prevPlayerItems.map((card: ICardData) => (
-                            <Box key={card.uuid} >
-                                <GameCard 
-                                    key={card.uuid} 
-                                    card={card} 
-                                    subcards={card.subcards} 
-                                    cardStyle={CardStyle.InPlay}
-                                    isFading={fadingCards.has(card.uuid)}
-                                />
-                            </Box>
-                        ))}
-                    </Box>
-                    }
+                    <PlayerGrid
+                        characters={displayPlayerCharacters.filter((card) => card.parentLocationId === undefined)}
+                        items={displayPlayerItems}
+                        locations={displayPlayerLocations.filter((card) => (card.charactersInIds ?? []).length === 0)}
+                        newShiftedParentIds={newShiftedParentIds}
+                        fadingCards={fadingCards}
+                        locationsGrouped={playerLocationsGrouped}
+                    />
                 </Box>
             </Grid>
-            
+
             {/* Show BreakpointOverlay when enabled in environment variables */}
             {isBreakpointOverlayEnabled() && <BreakpointOverlay />}
         </Box>

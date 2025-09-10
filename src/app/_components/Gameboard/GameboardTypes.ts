@@ -33,6 +33,7 @@ export interface IBoardProps {
 
 export interface IDeckDiscardProps {
     trayPlayer: string;
+    isOpponent?: boolean;
 }
 
 export interface IResourcesProps {
@@ -48,4 +49,5 @@ export interface IPlayerHandProps {
     cards: ICardData[];
     clickDisabled?: boolean;
     allowHover?: boolean;
+    isOpponent?: boolean;
 }
