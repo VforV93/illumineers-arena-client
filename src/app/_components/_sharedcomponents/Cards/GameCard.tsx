@@ -845,7 +845,7 @@ const GameCard: React.FC<IGameCardProps> = ({
                         }
                         {card.strength !== undefined &&
                             <Box sx={styles.strengthIcon}>
-                                <StrengthIcon variant={card.inkColors[0]} number={card.strength || 0} holo={card.isHolo} />
+                                <StrengthIcon variant={card.inkColors[0]} number={card.strength || 0} holo={card.isHolo} additionalNumber={card.additionalStrength} />
                             </Box>
                         }
 

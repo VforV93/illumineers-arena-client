@@ -53,6 +53,7 @@ export interface ICardData {
 
     willpower?: number;
     strength?: number;
+    additionalStrength?: number;
     moveCost?: number;
     keywords?: Keyword[];
     questValue?: number;
