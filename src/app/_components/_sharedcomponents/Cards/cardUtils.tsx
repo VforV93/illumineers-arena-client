@@ -10,7 +10,7 @@ export const isGameCard = (card: ICardData | IServerCardData | ISetCode | IPrevi
 };
 
 export const isSetCodeCard = (card: ICardData | IServerCardData | ISetCode | IPreviewCard): card is ISetCode => {
-    return (card as ISetCode).type !== undefined || (card as ISetCode).setId !== undefined;
+    return /* (card as ISetCode).type !== undefined || */ (card as ISetCode).setId !== undefined;
 };
 
 export const isPreviewCard = (card:ICardData | IServerCardData | ISetCode | IPreviewCard): card is IPreviewCard => {
