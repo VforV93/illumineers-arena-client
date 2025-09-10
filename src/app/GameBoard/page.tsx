@@ -3,9 +3,9 @@
 import { Box, useTheme } from '@mui/material';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { OpponentCardTray } from '../_components/Gameboard/OpponentCardTray/OpponentCardTray-new-layout';
-import { Board } from '@/app/_components/Gameboard/Board/Board-new-layout';
-import { PlayerCardTray } from '@/app/_components/Gameboard/PlayerCardTray/PlayerCardTray-new-layout';
+import { OpponentCardTray } from '../_components/Gameboard/OpponentCardTray/OpponentCardTray';
+import { Board } from '@/app/_components/Gameboard/Board/Board';
+import { PlayerCardTray } from '@/app/_components/Gameboard/PlayerCardTray/PlayerCardTray';
 import { useGame } from '../_contexts/Game.context';
 import ChatDrawer from '../_components/Gameboard/_subcomponents/Overlays/ChatDrawer/ChatDrawer';
 import PopupShell from '../_components/_sharedcomponents/Popup/Popup';
@@ -14,7 +14,7 @@ import PlayerHand from '../_components/Gameboard/_subcomponents/PlayerTray/Playe
 import { MatchType } from '../_constants/constants';
 
 export default function GameBoardNewLayout() {
-    const theme = useTheme();
+    // const theme = useTheme();
     const router = useRouter();
     const { gameState, connectedPlayer, getOpponent, lobbyState, isSpectator } = useGame();
     const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -122,7 +122,6 @@ export default function GameBoardNewLayout() {
                     <Box sx={styles.bottomSection}>
                         <PlayerCardTray
                             trayPlayer={connectedPlayer}
-                            sidebarOpen={sidebarOpen}
                             toggleSidebar={toggleSidebar}
                         />
                     </Box>

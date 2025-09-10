@@ -1,133 +1,106 @@
-import React from 'react';
-import Box from '@mui/material/Box';
-import Grid from '@mui/material/Grid2';
+'use client';
+
+import { Box, IconButton } from '@mui/material';
 import { ChatBubbleOutline } from '@mui/icons-material';
 import Inkwell from '../_subcomponents/PlayerTray/Inkwell';
-import DeckDiscard from '../_subcomponents/PlayerTray/DeckDiscard';
-import CardActionTray from '../_subcomponents/PlayerTray/CardActionTray';
-import PlayerHand from '../_subcomponents/PlayerTray/PlayerHand';
-import { IPlayerCardTrayProps } from '@/app/_components/Gameboard/GameboardTypes';
 import { useGame } from '@/app/_contexts/Game.context';
-import { debugBorder } from '@/app/_utils/debug';
-import useScreenOrientation from '@/app/_utils/useScreenOrientation';
 
-const PlayerCardTray: React.FC<IPlayerCardTrayProps> = ({ trayPlayer, toggleSidebar }) => {
+interface PlayerCardTrayProps {
+    trayPlayer: string;
+    toggleSidebar: () => void;
+}
+
+export function PlayerCardTray({ trayPlayer, toggleSidebar }: PlayerCardTrayProps) {
     const { gameState, connectedPlayer } = useGame();
-    const { isPortrait } = useScreenOrientation();
+
+    if (!gameState || !gameState.players || !gameState.players[trayPlayer]) return null;
 
     const activePlayer = gameState.players[connectedPlayer].isActionPhaseActivePlayer;
     const phase = gameState.phase;
 
     const styles = {
-        leftColumnStyle: {
-            ...debugBorder('red'),
+        container: {
             display: 'flex',
-            flexDirection: isPortrait ? 'column-reverse' : 'row',
-            alignItems: 'center',
-            justifyContent: 'flex-end',
-            padding: isPortrait ? '0.5rem' : '0.1rem',
-            gap: '1rem',
-            height: '100%',
-            minHeight: '0',
-            boxSizing: 'border-box',
-        },
-        centerColumnStyle: {
-            ...debugBorder('green'),
-            display: 'flex',
-            alignItems: 'flex-end',
-            height: '100%',
-            minHeight: '0',
-        },
-        rightColumnStyle: {
-            ...debugBorder('red'),
-            display: 'flex',
-            alignItems: 'flex-end',
-            justifyContent: 'flex-end',
-            height: '100%',
-            minHeight: '0',
-        },
-        playerHandWrapper: {
-            position: 'relative',
-            top: '0%',
             width: '100%',
-            height: 'min(120%, 100%)',
-            display: 'flex',
-            alignItems: 'flex-end',
-            zIndex: '1',
-        },
-        chatColumn: {
-            ...debugBorder('yellow'),
-            display: 'flex',
-            alignItems: 'center', 
-            alignSelf: 'flex-end', 
-            paddingRight: '1rem',
             height: '100%',
-            width: 'auto',
+            position: 'relative',
+            overflow: 'hidden',
+            padding: '0.0 0.3rem',
         },
         playerTurnAura: {
-            height: '100px',
-            width: '90%',
+            height: '10rem',
             position: 'absolute',
-            bottom: '-100px',
+            width: '100%',
+            bottom: '-10rem',
             boxShadow: activePlayer === true ? '0px -20px 35px var(--initiative-blue)' : phase === 'regroup' || phase === 'setup' ? '0px -15px 35px rgba(187, 169, 0, 255)' : 'none',
             transition: 'box-shadow .5s',
-            borderRadius: '50%',
             left: '0',
             right: '0',
             marginInline: 'auto',
+        },
+        leftSection: {
+            width: '128px', // 32 * 4 = 128px (w-32)
+            minWidth: '128px',
+            flexShrink: 0,
+            display: 'flex',
+            flexDirection: 'column',
+            padding: '4px',
+        },
+        centerSection: {
+            flex: 1,
+            display: 'flex',
+            flexDirection: 'column',
+            position: 'relative',
+            marginTop: '0px', // As seen in the HTML
+        },
+        rightSection: {
+            width: '128px', // 32 * 4 = 128px (w-32)
+            minWidth: '128px',
+            flexShrink: 0,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            padding: '4px',
+        },
+        controlsBox: {
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '8px',
+            alignItems: 'center',
+        },
+        controlButton: {
+            color: '#9ca3af',
+            '&:hover': {
+                color: '#d1d5db',
+                backgroundColor: 'rgba(255, 255, 255, 0.1)',
+            },
         }
     };
 
     return (
-        <Grid
-            container
-            sx={{
-                height: '100%',
-                display: 'flex',
-                flexWrap: 'nowrap',
-                columnGap: '1rem',
-                position: 'relative'
-            }}
-            className="playerCardTrayWrapper"
-        >
-            <Grid  
-                size={{ xs: 2, md: 2 }}              
-                sx={{
-                    ...styles.leftColumnStyle,
-                }}
-            >
-                {/* <DeckDiscard trayPlayer={trayPlayer} /> */}
-                <Inkwell trayPlayer={trayPlayer} />
-            </Grid>
+        <>
+            <Box sx={styles.playerTurnAura} />
+            <Box sx={styles.container}>
+                {/* Left Section - Inkwell */}
+                <Box sx={styles.leftSection}>
+                    <Inkwell trayPlayer={trayPlayer} />
+                </Box>
 
-            {/* Middle column: expands to fill space */}
-            <Grid
-                size={{ xs: 8, md: 8 }}
-                sx={{
-                    ...styles.centerColumnStyle,
-                }}
-            >
-                <Box sx={styles.playerHandWrapper}>
-                    <PlayerHand
-                        allowHover={true}
-                        cards={gameState?.players[connectedPlayer].cardPiles['hand'] || []}
-                    />
+                {/* Center Section - Player Hand */}
+                <Box sx={styles.centerSection}>
+
                 </Box>
-                <Box sx={styles.playerTurnAura} />
-            </Grid>            
-            <Grid
-                size={{ xs: 2, md: 2 }}
-                sx={{
-                    ...styles.rightColumnStyle,
-                }}
-            >
-                <CardActionTray />
-                <Box ml={2} sx={styles.chatColumn}>
-                    <ChatBubbleOutline onClick={toggleSidebar} />
+
+                {/* Right Section - Controls */}
+                <Box sx={styles.rightSection}>
+                    <Box sx={styles.controlsBox}>
+                        <IconButton sx={styles.controlButton} onClick={toggleSidebar}>
+                            <ChatBubbleOutline />
+                        </IconButton>
+                    </Box>
                 </Box>
-            </Grid>
-        </Grid>
+            </Box>
+        </>
     );
-};
-
-export default PlayerCardTray;
+}
