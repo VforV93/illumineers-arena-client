@@ -160,7 +160,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
     const opponentItems: ICardData[] = useMemo(() => opponentItemsCards, [opponentItemsCards]);
     const opponentLocations: ICardData[] = useMemo(() => opponentLocationsCards, [opponentLocationsCards]); // fakeLocations
 
-    const playerLocationsGrouped = useMemo(() => groupLocations(playerLocationsCards, playerCharactersCards), [playerLocationsCards, playerCharactersCards]);
+    const playerLocationsGrouped = useMemo(() => groupLocations(playerLocationsCards, playerCharacters), [playerLocationsCards, playerCharacters]);
     const opponentLocationsGrouped = useMemo(() => groupLocations(opponentLocationsCards, opponentCharactersCards), [opponentLocationsCards, opponentCharactersCards]);
 
     console.log('playerLocationsGrouped', playerLocationsGrouped);
