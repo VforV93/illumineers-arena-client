@@ -1,7 +1,6 @@
 import React, { useMemo } from 'react';
 import { Box, Grid2 as Grid } from '@mui/material';
 import { debugBorder, isBreakpointOverlayEnabled } from '@/app/_utils/debug';
-import useScreenOrientation from '@/app/_utils/useScreenOrientation';
 import { ICardData } from '../../_sharedcomponents/Cards/CardTypes';
 import { IPlayBoardProps } from '@/app/_components/Gameboard/GameboardTypes';
 import { useGame } from '@/app/_contexts/Game.context';
@@ -10,6 +9,8 @@ import MessageBox from './MessageBox';
 import DeckDiscard from './PlayerTray/DeckDiscard';
 import LoreCounter from './LoreCounter/LoreCounter';
 import PlayerGrid from '../PlayerGrid';
+import useFadingLayer, { CardWithFade } from './useFadingLayer';
+import useShiftAnimation from './useShiftAnimation';
 
 
 const CHARACTER_ARENA = 'character';
@@ -21,30 +22,13 @@ export type locationGroup = {
     location: ICardData;
 }
 
-const PlayBoard: React.FC<IPlayBoardProps> = ({
-    arena = 'play'
-}) => {
+const PlayBoard: React.FC<IPlayBoardProps> = () => {
     // const { isPortrait } = useScreenOrientation();
     const boardRef = React.useRef<HTMLDivElement>(null);
 
-    // State to track cards that are fading out
-    const [fadingCards, setFadingCards] = React.useState<Map<string, ICardData>>(new Map());
+    // New shifted card receiver highlight will be initialized after shifted arrays are defined
 
-    // Track parent card IDs that just received a shifted card (to animate the receiver)
-    const [newShiftedParentIds, setNewShiftedParentIds] = React.useState<Set<string>>(new Set());
-
-    // Separate state variables that are only updated in useEffect
-    const [prevPlayerCharacters, setPrevPlayerCharacters] = React.useState<ICardData[]>([]);
-    const [prevPlayerItems, setPrevPlayerItems] = React.useState<ICardData[]>([]);
-    const [prevOpponentCharacters, setPrevOpponentCharacters] = React.useState<ICardData[]>([]);
-    const [prevOpponentItems, setPrevOpponentItems] = React.useState<ICardData[]>([]);
-
-    // Track previous shifted cards to detect new additions
-    const [prevPlayerShiftedCards, setPrevPlayerShiftedCards] = React.useState<ICardData[]>([]);
-    const [prevOpponentShiftedCards, setPrevOpponentShiftedCards] = React.useState<ICardData[]>([]);
-
-    const [prevPlayerLocations, setPrevPlayerLocations] = React.useState<locationGroup[]>([]);
-    const [prevOpponentLocations, setPrevOpponentLocations] = React.useState<locationGroup[]>([]);
+    // Location grouping is memoized below; no local previous state needed
 
 
     // ------------------------CONTEXT------------------------//
@@ -139,6 +123,12 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
 
     const playerShiftedCards = gameState?.players[connectedPlayer].cardPiles['shift'];
     const opponentShiftedCards = gameState?.players[opponentPlayer].cardPiles['shift'];
+    // New shifted card receiver highlight
+    const { newShiftedParentIds } = useShiftAnimation({
+        playerShiftedCards,
+        opponentShiftedCards,
+        durationMs: 1000,
+    });
 
     const allDiscardedCards = [...gameState?.players[connectedPlayer].cardPiles['discard'], ...gameState?.players[opponentPlayer].cardPiles['discard']];
 
@@ -166,187 +156,133 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
     console.log('playerLocationsGrouped', playerLocationsGrouped);
     console.log('opponentLocationsGrouped', opponentLocationsGrouped);
 
+    // Build a base list of all currently present cards for fading detection
+    // const allCurrentBaseCards: ICardData[] = useMemo(() => (
+    //     [
+    //         ...(playerCharacters || []),
+    //         ...(playerItems || []),
+    //         ...(playerLocations || []),
+    //         ...(opponentCharacters || []),
+    //         ...(opponentItems || []),
+    //         ...(opponentLocations || []),
+    //     ]
+    // ), [playerCharacters, playerItems, playerLocations, opponentCharacters, opponentItems, opponentLocations]);
+
+
+    const shouldFade = (removedCard: ICardData) => allDiscardedCards.some((discardedCard: ICardData) => discardedCard.uuid === removedCard.uuid);   
+
+    const { fadingCards: playerCharactersFadingCards } = useFadingLayer({
+        currentCards: playerCharacters,
+        shouldFade: shouldFade,
+        fadeDurationMs: 500,
+    });
+
+    const { fadingCards: playerItemsFadingCards } = useFadingLayer({
+        currentCards: playerItems,
+        shouldFade: shouldFade,
+        fadeDurationMs: 500,
+    });
+
+    const { fadingCards: playerLocationsFadingCards } = useFadingLayer({
+        currentCards: playerLocations,
+        shouldFade: shouldFade,
+        fadeDurationMs: 500,
+    });
+    const { fadingCards: opponentCharactersFadingCards } = useFadingLayer({
+        currentCards: opponentCharacters,
+        shouldFade: shouldFade,
+        fadeDurationMs: 500,
+    });
+    const { fadingCards: opponentItemsFadingCards } = useFadingLayer({
+        currentCards: opponentItems,
+        shouldFade: shouldFade,
+        fadeDurationMs: 500,
+    });
+    const { fadingCards: opponentLocationsFadingCards } = useFadingLayer({
+        currentCards: opponentLocations,
+        shouldFade: shouldFade,
+        fadeDurationMs: 500,
+    });
+
     // Build display arrays: current cards + any fading-removed cards
     const displayPlayerCharacters: ICardData[] = useMemo(() => {
-        const fading = Array.from(fadingCards.values()).filter((c) => c.controllerId === connectedPlayer && c.type === 'character');
-        return [...(playerCharacters || []), ...fading];
-    }, [playerCharacters, fadingCards, connectedPlayer]);
+        const fading = Array.from(playerCharactersFadingCards.values()).filter((c) => c.card.controllerId === connectedPlayer && c.card.type === 'character');
+        const allCards = [...(playerCharacters || [])];
+        
+        // Insert fading cards at their original position
+        fading.forEach(({card, position}) => {
+            allCards.splice(position, 0, card);
+        });
+        
+        return allCards;
+    }, [playerCharacters, playerCharactersFadingCards, connectedPlayer]);
 
     const displayPlayerItems: ICardData[] = useMemo(() => {
-        const fading = Array.from(fadingCards.values()).filter((c) => c.controllerId === connectedPlayer && c.type === 'item');
-        return [...(playerItems || []), ...fading];
-    }, [playerItems, fadingCards, connectedPlayer]);
+        const fading = Array.from(playerItemsFadingCards.values()).filter((c) => c.card.controllerId === connectedPlayer && c.card.type === 'item');
+        const allCards = [...(playerItems || [])];
+        
+        // Insert fading cards at their original position
+        fading.forEach(({card, position}) => {
+            allCards.splice(position, 0, card);
+        });
+        
+        return allCards;
+    }, [playerItems, playerItemsFadingCards, connectedPlayer]);
 
     const displayPlayerLocations: ICardData[] = useMemo(() => {
-        const fading = Array.from(fadingCards.values()).filter((c) => c.controllerId === connectedPlayer && c.type === 'location');
-        return [...(playerLocations || []), ...fading];
-    }, [playerLocations, fadingCards, connectedPlayer]);
+        const fading = Array.from(playerLocationsFadingCards.values()).filter((c) => c.card.controllerId === connectedPlayer && c.card.type === 'location');
+        const allCards = [...(playerLocations || [])];
+        
+        // Insert fading cards at their original position
+        fading.forEach(({card, position}) => {
+            allCards.splice(position, 0, card);
+        });
+        
+        return allCards;
+    }, [playerLocations, playerLocationsFadingCards, connectedPlayer]);
 
     const opponentId = getOpponent(connectedPlayer);
 
     const displayOpponentCharacters: ICardData[] = useMemo(() => {
-        const fading = Array.from(fadingCards.values()).filter((c) => c.controllerId === opponentId && c.type === 'character');
-        return [...(opponentCharacters || []), ...fading];
-    }, [opponentCharacters, fadingCards, opponentId]);
+        const fading = Array.from(opponentCharactersFadingCards.values()).filter((c) => c.card.controllerId === opponentId && c.card.type === 'character');
+        const allCards = [...(opponentCharacters || [])];
+        
+        // Insert fading cards at their original position
+        fading.forEach(({card, position}) => {
+            allCards.splice(position, 0, card);
+        });
+        
+        return allCards;
+    }, [opponentCharacters, opponentCharactersFadingCards, opponentId]);
 
     const displayOpponentItems: ICardData[] = useMemo(() => {
-        const fading = Array.from(fadingCards.values()).filter((c) => c.controllerId === opponentId && c.type === 'item');
-        return [...(opponentItems || []), ...fading];
-    }, [opponentItems, fadingCards, opponentId]);
+        const fading = Array.from(opponentItemsFadingCards.values()).filter((c) => c.card.controllerId === opponentId && c.card.type === 'item');
+        const allCards = [...(opponentItems || [])];
+        
+        // Insert fading cards at their original position
+        fading.forEach(({card, position}) => {
+            allCards.splice(position, 0, card);
+        });
+        
+        return allCards;
+    }, [opponentItems, opponentItemsFadingCards, opponentId]);
 
     const displayOpponentLocations: ICardData[] = useMemo(() => {
-        const fading = Array.from(fadingCards.values()).filter((c) => c.controllerId === opponentId && c.type === 'location');
-        return [...(opponentLocations || []), ...fading];
-    }, [opponentLocations, fadingCards, opponentId]);
-
-
-    // Detect card removal and trigger fade-out animation
-    React.useEffect(() => {
-        const allCurrentCardIds = new Set<string>();
-        const allCurrentCards = new Map<string, ICardData>();
-
-        // Collect all current card IDs and data
-        playerCharacters?.forEach((card: ICardData) => {
-            allCurrentCardIds.add(card.uuid);
-            allCurrentCards.set(card.uuid, card);
+        const fading = Array.from(opponentLocationsFadingCards.values()).filter((c) => c.card.controllerId === opponentId && c.card.type === 'location');
+        const allCards = [...(opponentLocations || [])];
+        
+        // Insert fading cards at their original position
+        fading.forEach(({card, position}) => {
+            allCards.splice(position, 0, card);
         });
-        playerItems?.forEach((card: ICardData) => {
-            allCurrentCardIds.add(card.uuid);
-            allCurrentCards.set(card.uuid, card);
-        });
-        opponentCharacters?.forEach((card: ICardData) => {
-            allCurrentCardIds.add(card.uuid);
-            allCurrentCards.set(card.uuid, card);
-        });
-        opponentItems?.forEach((card: ICardData) => {
-            allCurrentCardIds.add(card.uuid);
-            allCurrentCards.set(card.uuid, card);
-        });
+        
+        return allCards;
+    }, [opponentLocations, opponentLocationsFadingCards, opponentId]);
 
-        // Collect all previous card IDs and data
-        const allPrevCardIds = new Set<string>();
-        const allPrevCards = new Map<string, ICardData>();
 
-        prevPlayerCharacters.forEach((card: ICardData) => {
-            allPrevCardIds.add(card.uuid);
-            allPrevCards.set(card.uuid, card);
-        });
-        prevPlayerItems.forEach((card: ICardData) => {
-            allPrevCardIds.add(card.uuid);
-            allPrevCards.set(card.uuid, card);
-        });
-        prevOpponentCharacters.forEach((card: ICardData) => {
-            allPrevCardIds.add(card.uuid);
-            allPrevCards.set(card.uuid, card);
-        });
-        prevOpponentItems.forEach((card: ICardData) => {
-            allPrevCardIds.add(card.uuid);
-            allPrevCards.set(card.uuid, card);
-        });
+    // Fading animation is handled by useFadingLayer
 
-        // Find cards that were removed (in previous but not in current)
-        const removedCardIds = new Set<string>();
-        allPrevCardIds.forEach(id => {
-            if (!allCurrentCardIds.has(id)) {
-                removedCardIds.add(id);
-            }
-        });
-
-        // If cards were removed, add them to fading state with their data
-        if (removedCardIds.size > 0) {
-            console.log('Cards removed:', removedCardIds);
-            setFadingCards(prev => {
-                const newMap = new Map(prev);
-                // Get the removed cards from the previous data
-                removedCardIds.forEach(id => {
-                    const removedCard = allPrevCards.get(id);
-                    if (removedCard && allDiscardedCards.some(discardedCard => discardedCard.uuid === removedCard.uuid)) {
-                        console.log('Adding to fading:', id, removedCard.name);
-                        newMap.set(id, removedCard);
-                    }
-                });
-                return newMap;
-            });
-
-            // Remove from fading state after animation completes
-            setTimeout(() => {
-                setFadingCards(prev => {
-                    const newMap = new Map(prev);
-                    removedCardIds.forEach(id => newMap.delete(id));
-                    return newMap;
-                });
-
-                // Update previous state for next comparison
-                setPrevPlayerCharacters(playerCharacters || []);
-                setPrevPlayerItems(playerItems || []);
-                setPrevOpponentCharacters(opponentCharacters || []);
-                setPrevOpponentItems(opponentItems || []);
-            }, 500);
-        }
-        else {
-            setPrevPlayerCharacters(playerCharacters || []);
-            setPrevPlayerItems(playerItems || []);
-            setPrevOpponentCharacters(opponentCharacters || []);
-            setPrevOpponentItems(opponentItems || []);
-        }
-    }, [playerCharacters, playerItems, opponentCharacters, opponentItems]);
-
-    // Detect new shifted cards and trigger entrance animation on the parent card
-    React.useEffect(() => {
-        // Track current shifted IDs if needed in future comparisons
-
-        const prevPlayerShiftedIds = new Set(prevPlayerShiftedCards.map((card: ICardData) => card.uuid));
-        const prevOpponentShiftedIds = new Set(prevOpponentShiftedCards.map((card: ICardData) => card.uuid));
-
-        // Find newly added shifted cards
-        const newPlayerShiftedCards: ICardData[] = [];
-        const newOpponentShiftedCards: ICardData[] = [];
-
-        playerShiftedCards?.forEach((card: ICardData) => {
-            if (!prevPlayerShiftedIds.has(card.uuid)) {
-                newPlayerShiftedCards.push(card);
-            }
-        });
-
-        opponentShiftedCards?.forEach((card: ICardData) => {
-            if (!prevOpponentShiftedIds.has(card.uuid)) {
-                newOpponentShiftedCards.push(card);
-            }
-        });
-
-        // Add parent IDs of new shifted cards to animation state
-        if (newPlayerShiftedCards.length > 0 || newOpponentShiftedCards.length > 0) {
-            console.log('New shifted cards detected:', [...newPlayerShiftedCards, ...newOpponentShiftedCards].map((c: ICardData) => c.name));
-
-            // animate the receiver card (parentCardId)
-            setNewShiftedParentIds((prev) => {
-                const next = new Set(prev);
-                [...newPlayerShiftedCards, ...newOpponentShiftedCards].forEach((card: ICardData) => {
-                    if (card.parentCardId) {
-                        next.add(card.parentCardId);
-                    }
-                });
-                return next;
-            });
-
-            // Remove from animation state after animation completes
-            setTimeout(() => {
-                setNewShiftedParentIds((prev) => {
-                    const next = new Set(prev);
-                    [...newPlayerShiftedCards, ...newOpponentShiftedCards].forEach((card: ICardData) => {
-                        if (card.parentCardId) {
-                            next.delete(card.parentCardId);
-                        }
-                    });
-                    return next;
-                });
-            }, 1000);
-        }
-
-        // Update previous shifted card states
-        setPrevPlayerShiftedCards(playerShiftedCards || []);
-        setPrevOpponentShiftedCards(opponentShiftedCards || []);
-    }, [playerShiftedCards, opponentShiftedCards]);
+    // New shifted animation handled by useShiftAnimation
 
     // Portrait mode grid configuration -- far less here as we are dealing with
     // one set of breakpoints (we don't have landscape ones.. yet)
@@ -461,7 +397,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
                         items={displayOpponentItems}
                         locations={displayOpponentLocations.filter((card) => (card.charactersInIds ?? []).length === 0)}
                         newShiftedParentIds={newShiftedParentIds}
-                        fadingCards={fadingCards}
+                        fadingCards={Array.from(new Map([...opponentCharactersFadingCards, ...opponentItemsFadingCards, ...opponentLocationsFadingCards]).values()).map((card) => card.card.uuid)}
                         locationsGrouped={opponentLocationsGrouped}
                     />
                 </Box>
@@ -480,7 +416,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({
                         items={displayPlayerItems}
                         locations={displayPlayerLocations.filter((card) => (card.charactersInIds ?? []).length === 0)}
                         newShiftedParentIds={newShiftedParentIds}
-                        fadingCards={fadingCards}
+                        fadingCards={Array.from(new Map([...playerCharactersFadingCards, ...playerItemsFadingCards, ...playerLocationsFadingCards]).values()).map((card) => card.card.uuid)}
                         locationsGrouped={playerLocationsGrouped}
                     />
                 </Box>

@@ -5,13 +5,14 @@ import useScreenOrientation from '@/app/_utils/useScreenOrientation';
 import GameCard from '../_sharedcomponents/Cards/GameCard';
 import { ICardData, CardStyle } from '../_sharedcomponents/Cards/CardTypes';
 import { locationGroup } from './_subcomponents/PlayBoard';
+import { CardWithFade } from './_subcomponents/useFadingLayer';
 
 interface PlayerGridProps {
     characters: ICardData[];
     items: ICardData[];
     locations: ICardData[];
     newShiftedParentIds: Set<string>;
-    fadingCards: Map<string, ICardData>;
+    fadingCards: string[];
     locationsGrouped: locationGroup[];
 }
 
@@ -237,7 +238,7 @@ const PlayerGrid: React.FC<PlayerGridProps> = ({
                                 card={card}
                                 subcards={card.subcards}
                                 cardStyle={CardStyle.InPlay}
-                                isFading={fadingCards.has(card.uuid)}
+                                isFading={fadingCards.includes(card.uuid)}
                             />
                         </Box>
                     ))}
@@ -248,7 +249,7 @@ const PlayerGrid: React.FC<PlayerGridProps> = ({
                                 card={card}
                                 subcards={card.subcards}
                                 cardStyle={CardStyle.InPlay}
-                                isFading={fadingCards.has(card.uuid)}
+                                isFading={fadingCards.includes(card.uuid)}
                             />
                         </Box>
                     ))}
@@ -263,7 +264,7 @@ const PlayerGrid: React.FC<PlayerGridProps> = ({
                                 card={card}
                                 subcards={card.subcards}
                                 cardStyle={CardStyle.InPlay}
-                                isFading={fadingCards.has(card.uuid)}
+                                isFading={fadingCards.includes(card.uuid)}
                             />
                         </Box>
                     ))}
@@ -282,7 +283,7 @@ const PlayerGrid: React.FC<PlayerGridProps> = ({
                                                 card={card}
                                                 subcards={card.subcards}
                                                 cardStyle={CardStyle.InPlay}
-                                                isFading={fadingCards.has(card.uuid)}
+                                                isFading={fadingCards.includes(card.uuid)}
                                             />
                                         </Box>
                                     ))}
@@ -294,7 +295,7 @@ const PlayerGrid: React.FC<PlayerGridProps> = ({
                                     card={location}
                                     subcards={characters.map((character: ICardData) => character).flat()}
                                     cardStyle={CardStyle.InPlay}
-                                    isFading={fadingCards.has(location.uuid)}
+                                    isFading={fadingCards.includes(location.uuid)}
                                 />
                             </Box>
                         </Box>
