@@ -706,7 +706,7 @@ const GameCard: React.FC<IGameCardProps> = ({
         // Hit effect styles
         hitEffect: {
             animation: isHit ? 'hit-flash 220ms ease forwards' : 'none',
-            zIndex: isHit ? 40 : 'auto',
+            zIndex: isHit ? 5 : 'auto',
             '&::after': {
                 content: '""',
                 position: 'absolute',
@@ -719,7 +719,7 @@ const GameCard: React.FC<IGameCardProps> = ({
             },
         },
         shakeEffect: {
-            animation: isShaking ? 'shake 300ms cubic-bezier(.4,.2,.8,.9)' : 'none',
+            animation: 'shake 300ms cubic-bezier(.4,.2,.8,.9)',
         },
         fadeOutEffect: {
             animation: isFading ? 'fadeOut 500ms ease forwards' : 'none',

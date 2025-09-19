@@ -183,7 +183,7 @@ const PlayerGrid: React.FC<PlayerGridProps> = ({
             top: '-25%',
             left: '0',
             right: '0',
-            zIndex: 1,
+            zIndex: 6,
             pointerEvents: 'none',
             gridAutoFlow: 'column',
             gridAutoColumns: '46%',
