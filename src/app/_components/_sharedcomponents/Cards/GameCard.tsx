@@ -254,10 +254,13 @@ const GameCard: React.FC<IGameCardProps> = ({
         card: {
             borderRadius: '0.5rem',
             height: '100%',
-            border: borderColor && card.selected && card.zone !== 'hand' ? `2px solid ${borderColor}` : isOpponentEffect && card.selectable ? '2px solid rgba(198, 4, 198, 1)' : borderColor ? `2px solid ${borderColor}` : '0px solid transparent',
+            border: borderColor && card.selected && card.zone !== 'hand' ? `5px solid ${borderColor}` : isOpponentEffect && card.selectable ? '2px solid rgba(198, 4, 198, 1)' : borderColor ? `2px solid ${borderColor}` : '0px solid transparent',
             boxShadow: borderColor && card.selected && card.zone !== 'hand' ? `0 0 7px 3px ${borderColor}` : 'none',
             boxSizing: 'border-box',
             display: cardInPlay ? 'grid' : 'flex',
+            '&:hover': {
+                boxShadow: borderColor && card.zone !== 'hand' ? `0 0 20px 0px ${borderColor}` : 'none',
+            },
         },
         cardHolo: {
             '--d': '400px',
