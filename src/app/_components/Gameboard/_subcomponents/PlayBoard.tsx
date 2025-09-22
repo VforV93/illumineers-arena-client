@@ -110,9 +110,9 @@ const PlayBoard: React.FC<IPlayBoardProps> = () => {
                         </Box>
                     </Box>
                     <PlayerGrid
-                        characters={displayOpponentCharacters.filter((card) => card.parentLocationId === undefined)}
+                        characters={displayOpponentCharacters}
                         items={displayOpponentItems}
-                        locations={displayOpponentLocations.filter((card) => (card.charactersInIds ?? []).length === 0)}
+                        locations={displayOpponentLocations}
                         newShiftedParentIds={newShiftedParentIds}
                         locationsGrouped={opponentLocationsGrouped}
                     />
@@ -128,9 +128,9 @@ const PlayBoard: React.FC<IPlayBoardProps> = () => {
                         </Box>
                     </Box>
                     <PlayerGrid
-                        characters={displayPlayerCharacters.filter((card) => card.parentLocationId === undefined)}
+                        characters={displayPlayerCharacters}
                         items={displayPlayerItems}
-                        locations={displayPlayerLocations.filter((card) => (card.charactersInIds ?? []).length === 0)}
+                        locations={displayPlayerLocations}
                         newShiftedParentIds={newShiftedParentIds}
                         locationsGrouped={playerLocationsGrouped}
                     />

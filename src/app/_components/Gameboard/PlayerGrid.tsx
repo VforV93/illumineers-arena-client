@@ -274,7 +274,7 @@ const PlayerGrid: React.FC<PlayerGridProps> = ({
                             {characters.length > 0 && (
                                 <Box sx={styles.locationCharactersRow}>
                                     {characters.map((card: ICardDataWithFade) => (
-                                        <Box key={card.uuid} sx={{ pointerEvents: 'auto' }}>
+                                        <Box key={card.uuid} sx={newShiftedParentIds.has(card.uuid) ? styles.shiftedCardAnimation : { pointerEvents: 'auto' }}>
                                             <GameCard
                                                 key={card.uuid}
                                                 card={card}

@@ -69,7 +69,7 @@ export default function useHandleCards({ gameState, connectedPlayer, opponentPla
         }));
     };
 
-    const groupLocations = (locations: ICardData[], characters: ICardData[]): LocationGroup[] => {
+    const groupLocations = (locations: ICardDataWithFade[], characters: ICardDataWithFade[]): LocationGroup[] => {
         return (locations ?? [])
             .filter((location) => (location.charactersInIds ?? []).length !== 0)
             .map((location) => ({
@@ -91,14 +91,6 @@ export default function useHandleCards({ gameState, connectedPlayer, opponentPla
     const opponentItems: ICardData[] = useMemo(() => opponentItemsCards, [opponentItemsCards]);
     const opponentLocations: ICardData[] = useMemo(() => opponentLocationsCards, [opponentLocationsCards]);
 
-    const playerLocationsGrouped = useMemo(
-        () => groupLocations(playerLocationsCards, playerCharacters),
-        [playerLocationsCards, playerCharacters]
-    );
-    const opponentLocationsGrouped = useMemo(
-        () => groupLocations(opponentLocationsCards, opponentCharactersCards),
-        [opponentLocationsCards, opponentCharactersCards]
-    );
 
     const shouldFade = (removedCard: ICardData) =>
         allDiscardedCards.some((discardedCard: ICardData) => discardedCard.uuid === removedCard.uuid);
@@ -208,13 +200,27 @@ export default function useHandleCards({ gameState, connectedPlayer, opponentPla
     }, [opponentLocations, opponentLocationsFadingCards, opponentPlayer]);
 
 
+
+
+    const playerLocationsGrouped = useMemo(
+        () => groupLocations(displayPlayerLocations, displayPlayerCharacters),
+        [displayPlayerLocations, displayPlayerCharacters]
+    );
+    const opponentLocationsGrouped = useMemo(
+        () => {
+            console.log('displayOpponentCharacters', displayOpponentCharacters)
+            return groupLocations(displayOpponentLocations, displayOpponentCharacters);
+        },
+        [displayOpponentLocations, displayOpponentCharacters]
+    );
+
     return {
-        displayPlayerCharacters,
+        displayPlayerCharacters: displayPlayerCharacters.filter((card) => card.parentLocationId === undefined),
         displayPlayerItems,
-        displayPlayerLocations,
-        displayOpponentCharacters,
+        displayPlayerLocations: displayPlayerLocations.filter((card) => (card.charactersInIds ?? []).length === 0),
+        displayOpponentCharacters: displayOpponentCharacters.filter((card) => card.parentLocationId === undefined),
         displayOpponentItems,
-        displayOpponentLocations,
+        displayOpponentLocations: displayOpponentLocations.filter((card) => (card.charactersInIds ?? []).length === 0),
         playerLocationsGrouped,
         opponentLocationsGrouped,
         newShiftedParentIds,
