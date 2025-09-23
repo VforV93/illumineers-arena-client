@@ -150,6 +150,60 @@ const Keywords: React.FC<KeywordsProps> = ({ keywords }) => {
                                 </Box>
                             </BootstrapTooltip>
                         );
+                    case 'rush':
+                        return (
+                            <BootstrapTooltip placement='top' title={
+                                <>
+                                    <b>Rush</b>
+                                    : This character can challenge the turn he is played.
+                                </>
+                            } key={index}>
+                                <Box sx={styles.keywordBox}>
+                                    <Box
+                                        sx={{
+                                            ...styles.keywordIcon,
+                                            backgroundImage: 'url(/lorcana/game/rush.svg)'
+                                        }}
+                                    />
+                                </Box>
+                            </BootstrapTooltip>
+                        );
+                    case 'support':
+                        return (
+                            <BootstrapTooltip placement='top' title={
+                                <>
+                                    <b>Support</b>
+                                    : When this character quests, you may add its Strength value to another chosen character&apos;s Strength until the end of the turn.
+                                </>
+                            } key={index}>
+                                <Box sx={styles.keywordBox}>
+                                    <Box
+                                        sx={{
+                                            ...styles.keywordIcon,
+                                            backgroundImage: 'url(/lorcana/game/support.svg)'
+                                        }}
+                                    />
+                                </Box>
+                            </BootstrapTooltip>
+                        );
+                    case 'vanish':
+                        return (
+                            <BootstrapTooltip placement='top' title={
+                                <>
+                                    <b>Vanish</b>
+                                    : This character counts as cost {number} to vanish.
+                                </>
+                            } key={index}>
+                                <Box sx={styles.keywordBox}>
+                                    <Box
+                                        sx={{
+                                            ...styles.keywordIcon,
+                                            backgroundImage: 'url(/lorcana/game/vanish.svg)'
+                                        }}
+                                    />
+                                </Box>
+                            </BootstrapTooltip>
+                        );
                     case 'resist':
                         return (
                             <BootstrapTooltip placement='top' title={
@@ -162,7 +216,7 @@ const Keywords: React.FC<KeywordsProps> = ({ keywords }) => {
                                     <Box
                                         sx={{
                                             ...styles.keywordIcon,
-                                            backgroundImage: 'url(/lorcana/game/resist.svg)'
+                                            backgroundImage: 'url(/lorcana/game/resist2.svg)'
                                         }}
                                     />
                                     <Box sx={styles.keywordText}>+{number}</Box>
