@@ -87,8 +87,6 @@ export default function useFadingLayer({
         };
     }, []);
 
-    console.log('fadingCards', fadingCards);
-
     return { fadingCards };
 }
 

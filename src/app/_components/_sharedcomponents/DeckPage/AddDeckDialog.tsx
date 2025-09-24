@@ -76,11 +76,9 @@ const AddDeckDialog: React.FC<AddDeckDialogProps> = ({
         if (!deckList) return;
         try {
             const deckData = await fetchDeckListData(deckList, deckTitle, false);
-            console.log('deckData', deckData);
             if (deckData) {
                 // deckData.deckID = user ? await saveDeckToServer(deckData, deckList, user) : saveDeckToLocalStorage(deckData,'onedeck');
                 const deckID = saveDeckListToLocalStorage(deckData);
-                console.log('deckID', deckID);
                 if(!deckID){
                     throw new Error('There was an error when saving the deck to the server.');
                 }

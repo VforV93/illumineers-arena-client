@@ -207,10 +207,7 @@ export default function useHandleCards({ gameState, connectedPlayer, opponentPla
         [displayPlayerLocations, displayPlayerCharacters]
     );
     const opponentLocationsGrouped = useMemo(
-        () => {
-            console.log('displayOpponentCharacters', displayOpponentCharacters)
-            return groupLocations(displayOpponentLocations, displayOpponentCharacters);
-        },
+        () => groupLocations(displayOpponentLocations, displayOpponentCharacters),
         [displayOpponentLocations, displayOpponentCharacters]
     );
 

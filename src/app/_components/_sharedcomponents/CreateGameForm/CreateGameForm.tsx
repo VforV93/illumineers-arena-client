@@ -113,7 +113,6 @@ const CreateGameForm = () => {
                     internalName: card.internal_name,
                     count: card.count,
                 })) };
-                console.log('deckData', deckData);
             }else{
                 setErrorTitle('Deck Validation Error');
                 setDeckErrorDetails('Incorrect deck format or unsupported deckbuilder.');
@@ -152,7 +151,6 @@ const CreateGameForm = () => {
                 format: format,
                 lobbyName: lobbyName,
             };
-            console.log('payload', payload);
             const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/api/create-lobby`,
                 {
                     method: 'POST',
