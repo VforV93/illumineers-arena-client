@@ -11,7 +11,7 @@ import { useGame } from '@/app/_contexts/Game.context';
 import { DropdownPopupModal } from './PopupVariant/DropdownPopup';
 import { LeaveGamePopupModule } from '@/app/_components/_sharedcomponents/Popup/PopupVariant/LeaveGamePopup';
 
-const focusHandlerStyle = (type: PopupType, data: PopupData, index: number, playerName:string, containCards?:boolean): SxProps<Theme> => ({
+const focusHandlerStyle = (type: PopupType, data: PopupData, index: number, playerName: string, containCards?: boolean): SxProps<Theme> => ({
     zIndex: 11 + index,
     pointerEvents: 'auto',
     display: 'flex',
@@ -20,10 +20,10 @@ const focusHandlerStyle = (type: PopupType, data: PopupData, index: number, play
     ...getPopupPosition(type, data, index, playerName, containCards)
 });
 
-export const getPopupPosition = (type: PopupType, data: PopupData, index: number, playerName:string, containCards?:boolean) => {
+export const getPopupPosition = (type: PopupType, data: PopupData, index: number, playerName: string, containCards?: boolean) => {
     return {
         position: 'absolute',
-        left:'50%',
+        left: '50%',
         top: '50%',
         transform: 'translate(-50%, -50%)',
         width: '80%'
@@ -47,7 +47,7 @@ export const getPopupPosition = (type: PopupType, data: PopupData, index: number
     //         top: '350px',
     //     } as const;
     // }
-    
+
     // return {
     //     ...basePosition,
     //     top: '150px',
@@ -62,7 +62,7 @@ const PopupShell: React.FC<IPopupShellProps> = ({
     sidebarOpen = false
 }) => {
     const { popups, focusPopup } = usePopup();
-    const { connectedPlayer }= useGame();
+    const { connectedPlayer } = useGame();
     const isPilePopup = (popup: PopupData): popup is PilePopup => popup.type === 'pile';
 
     if (popups.length === 0) return null; // No popup to display
@@ -84,11 +84,11 @@ const PopupShell: React.FC<IPopupShellProps> = ({
         }
     };
 
-    const renderPopup= (popup: PopupData, index:number) => {
+    const renderPopup = (popup: PopupData, index: number) => {
         return (
             <Box
                 key={popup.uuid}
-                sx={focusHandlerStyle(popup.type, popup, index, connectedPlayer, isPilePopup(popup) && popup.cards.length > 0)}
+                sx={popup.type === 'default' ? undefined : focusHandlerStyle(popup.type, popup, index, connectedPlayer, isPilePopup(popup) && popup.cards.length > 0)}
                 onClick={() => focusPopup(popup.uuid)}
             >
                 <Box sx={contentStyle(index)}>{renderPopupContent(popup.type, popup)}</Box>
@@ -111,10 +111,14 @@ const PopupShell: React.FC<IPopupShellProps> = ({
     };
 
     return (
-        <Box sx={overlayStyle}>
+        <>
             {defaultPopups.map((popup, index) => renderPopup(popup, index))}
-            {nonDefaultPopups.map((popup, index) => renderPopup(popup, index))}
-        </Box>
+            {nonDefaultPopups.length > 0 && <Box sx={overlayStyle}>
+                {nonDefaultPopups.map((popup, index) => renderPopup(popup, index))}
+            </Box>
+            }
+        </>
+
     );
 };
 

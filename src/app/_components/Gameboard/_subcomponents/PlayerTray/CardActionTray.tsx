@@ -1,26 +1,25 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Button, Box } from '@mui/material';
-import Grid from '@mui/material/Grid2';
 import { useGame } from '@/app/_contexts/Game.context';
 import { keyframes } from '@mui/system';
 import { debugBorder } from '@/app/_utils/debug';
 import useScreenOrientation from '@/app/_utils/useScreenOrientation';
 import { DistributionEntry } from '@/app/_hooks/useDistributionPrompt';
 
-const pulseBorder = keyframes`
-  0% {
-    border-color: rgba(0, 140, 255, 0.4);
-    box-shadow: 0 0 4px rgba(0, 140, 255, 0.4);
-  }
-  50% {
-    border-color: rgba(0, 180, 255, 0.6);
-    box-shadow: 0 0 8px rgba(0, 180, 255, 0.6);
-  }
-  100% {
-    border-color: rgba(0, 140, 255, 0.4);
-    box-shadow: 0 0 4px rgba(0, 140, 255, 0.4);
-  }
-`;
+// const pulseBorder = keyframes`
+//   0% {
+//     border-color: rgba(0, 140, 255, 0.4);
+//     box-shadow: 0 0 4px rgba(0, 140, 255, 0.4);
+//   }
+//   50% {
+//     border-color: rgba(0, 180, 255, 0.6);
+//     box-shadow: 0 0 8px rgba(0, 180, 255, 0.6);
+//   }
+//   100% {
+//     border-color: rgba(0, 140, 255, 0.4);
+//     box-shadow: 0 0 4px rgba(0, 140, 255, 0.4);
+//   }
+// `;
 
 const pulseYellowBorder = keyframes`
   0% {
@@ -155,7 +154,7 @@ const CardActionTray: React.FC = () => {
 
     const styles = createStyles(isPortrait);
 
-    const showTrayButtons = () => {
+    const showTrayButtons = useCallback(() => {
         if ( playerState.promptState.promptType === 'actionWindow' ||
              playerState.promptState.promptType === 'resource' ||
              playerState.promptState.promptType === 'distributeAmongTargets' ||
@@ -163,9 +162,9 @@ const CardActionTray: React.FC = () => {
             return true;
         }
         return false;
-    };
+    }, [playerState.promptState]);
 
-    const buttonDisabled = (button: IButtonsProps) => {
+    const buttonDisabled = useCallback((button: IButtonsProps) => {
         if (button.arg === 'done') {
             const distributeValues = playerState.promptState.distributeAmongTargets;
             if (distributeValues) {
@@ -191,13 +190,13 @@ const CardActionTray: React.FC = () => {
         }
 
         return !!button.disabled;
-    };
+    }, [playerState.promptState, distributionPromptData, getConnectedPlayerPrompt, resourcePromptDoneButtonOverride]);
 
     // Handle keyboard events for pass button
     useEffect(() => {
         const handleKeyDown = (event: KeyboardEvent) => {
             if (event.code === 'Space' && showTrayButtons()) {
-                const passButton = playerState.promptState.buttons.find((button: any) => 
+                const passButton = playerState.promptState.buttons.find((button: IButtonsProps) => 
                     button.arg === 'pass' || button.arg === 'passAbility'
                 );
                 
@@ -208,7 +207,7 @@ const CardActionTray: React.FC = () => {
             }
             
             if (event.code === 'KeyI' && showTrayButtons()) {
-                const inkButton = playerState.promptState.buttons.find((button: any) => 
+                const inkButton = playerState.promptState.buttons.find((button: IButtonsProps) => 
                     button.arg === 'ink'
                 );
                 
@@ -219,7 +218,7 @@ const CardActionTray: React.FC = () => {
             }
             
             if (event.code === 'Enter' && showTrayButtons()) {
-                const doneButton = playerState.promptState.buttons.find((button: any) => 
+                const doneButton = playerState.promptState.buttons.find((button: IButtonsProps) => 
                     button.arg === 'done'
                 );
                 
@@ -228,13 +227,23 @@ const CardActionTray: React.FC = () => {
                     sendGameMessage([doneButton.command, doneButton.arg, doneButton.uuid]);
                 }
             }
+            if (event.code === 'Escape' && showTrayButtons()) {
+                const cancelButton = playerState.promptState.buttons.find((button: IButtonsProps) => 
+                    button.arg === 'cancel'
+                );
+                
+                if (cancelButton && !buttonDisabled(cancelButton)) {
+                    event.preventDefault();
+                    sendGameMessage([cancelButton.command, cancelButton.arg, cancelButton.uuid]);
+                }
+            }
         };
 
         document.addEventListener('keydown', handleKeyDown);
         return () => {
             document.removeEventListener('keydown', handleKeyDown);
         };
-    }, [playerState.promptState, sendGameMessage]);
+    }, [playerState.promptState, sendGameMessage, buttonDisabled, showTrayButtons]);
 
     useEffect(() => {
         if (getConnectedPlayerPrompt()?.promptType !== 'resource') {
@@ -364,7 +373,7 @@ const PromptButton: React.FC<IPromptButtonProps> = ({ button, sendGameMessage, d
                 {(button.arg === 'pass' || button.arg === 'passAbility') && ' (␣)'}
                 {button.arg === 'ink' && ' (i)'}
                 {button.arg === 'done' && ' (↵)'}
-                {/* {button.arg === 'cancel' && ' (esc)'} */}
+                {button.arg === 'cancel' && ' (esc)'}
             </Box>
         </Button>
     );
