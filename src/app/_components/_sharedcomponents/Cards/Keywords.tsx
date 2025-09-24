@@ -29,7 +29,7 @@ const styles = {
         justifyContent: 'flex-start',
         flexDirection: 'column',
         height: '80%',
-        width: '25%',
+        width: '35%',
         bottom: '0',
         left: '0',
         gap: '0.25rem',
@@ -38,19 +38,20 @@ const styles = {
     keywordBox: {
         display: 'flex',
         alignItems: 'center',
-        backgroundColor: 'rgba(0, 0, 0, 0.5)',
+        backgroundColor: 'rgba(0, 0, 0, 0.6)',
         borderRadius: '0 0.375rem 0.375rem 0',
         paddingRight: '0.2rem',
         marginLeft: '0.2rem',
-        width: '100%',
+        width: '85%',
         height: '25%',
         '&:hover': {
             backgroundColor: 'rgba(0, 0, 0, 0.8)',
-            transform: 'scale(1.3) translate(15%, 0)',
+            transform: 'scale(1.3)',
         },
     },
     keywordIcon: {
         width: '70%',
+        // height: '100%',
         flex: 1,
         aspectRatio: '1',
         backgroundSize: 'contain',
@@ -84,7 +85,7 @@ const Keywords: React.FC<KeywordsProps> = ({ keywords }) => {
                                     : While challenging this character gets +{number} Strength
                                 </>
                             } key={index}>
-                                <Box sx={styles.keywordBox}>
+                                <Box sx={{ ...styles.keywordBox, width: '100%' }}>
                                     <Box
                                         sx={{
                                             ...styles.keywordIcon,
@@ -139,7 +140,7 @@ const Keywords: React.FC<KeywordsProps> = ({ keywords }) => {
                                     : This character counts as cost {number} to sing songs.
                                 </>
                             } key={index}>
-                                <Box sx={styles.keywordBox}>
+                                <Box sx={{ ...styles.keywordBox, width: '100%' }}>
                                     <Box
                                         sx={{
                                             ...styles.keywordIcon,
@@ -212,7 +213,7 @@ const Keywords: React.FC<KeywordsProps> = ({ keywords }) => {
                                     : Damage dealt to this character is reduced by {number}.
                                 </>
                             } key={index}>
-                                <Box sx={styles.keywordBox}>
+                                <Box sx={{ ...styles.keywordBox, width: '100%' }}>
                                     <Box
                                         sx={{
                                             ...styles.keywordIcon,
