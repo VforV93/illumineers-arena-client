@@ -116,9 +116,17 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
                         source: PopupSource.PromptState
                     });
                 }
+                else if (promptType === 'bag') {
+                    return openPopup('default', {
+                        uuid: promptUuid,
+                        title: menuTitle,
+                        buttons,
+                        source: PopupSource.PromptState
+                    });
+                }
                 else if (buttons.length > 0 && menuTitle && promptUuid && !selectCardMode) {
                     // make an exception for
-                    return openPopup('default', {
+                    return openPopup('list', {
                         uuid: promptUuid,
                         title: menuTitle,
                         buttons,

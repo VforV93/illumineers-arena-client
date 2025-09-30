@@ -5,11 +5,13 @@ import {
     DropdownPopup,
     PilePopup,
     SelectCardsPopup,
-    PopupSource, LeaveGamePopup
+    PopupSource, LeaveGamePopup,
+    ListOptionPopup
 } from '../_components/_sharedcomponents/Popup/Popup.types';
 
 export type PopupData =
   | DefaultPopup
+  | ListOptionPopup
   | SelectCardsPopup
   | PilePopup
   | DropdownPopup

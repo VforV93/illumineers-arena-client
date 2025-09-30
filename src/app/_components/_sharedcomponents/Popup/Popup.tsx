@@ -10,6 +10,7 @@ import { contentStyle } from './Popup.styles';
 import { useGame } from '@/app/_contexts/Game.context';
 import { DropdownPopupModal } from './PopupVariant/DropdownPopup';
 import { LeaveGamePopupModule } from '@/app/_components/_sharedcomponents/Popup/PopupVariant/LeaveGamePopup';
+import { ListOptionPopupModal } from './PopupVariant/ListOptionPopup';
 
 const focusHandlerStyle = (type: PopupType, data: PopupData, index: number, playerName: string, containCards?: boolean): SxProps<Theme> => ({
     zIndex: 11 + index,
@@ -71,6 +72,8 @@ const PopupShell: React.FC<IPopupShellProps> = ({
         switch (type) {
             case 'default':
                 return <DefaultPopupModal data={data as DefaultPopup} />;
+            case 'list':
+                return <ListOptionPopupModal data={data as DefaultPopup} />;
             case 'pile':
                 return <PilePopupModal data={data as PilePopup} />;
             case 'select':
@@ -88,7 +91,7 @@ const PopupShell: React.FC<IPopupShellProps> = ({
         return (
             <Box
                 key={popup.uuid}
-                sx={popup.type === 'default' ? undefined : focusHandlerStyle(popup.type, popup, index, connectedPlayer, isPilePopup(popup) && popup.cards.length > 0)}
+                sx={popup.type === 'list' ? undefined : focusHandlerStyle(popup.type, popup, index, connectedPlayer, isPilePopup(popup) && popup.cards.length > 0)}
                 onClick={() => focusPopup(popup.uuid)}
             >
                 <Box sx={contentStyle(index)}>{renderPopupContent(popup.type, popup)}</Box>
@@ -97,8 +100,8 @@ const PopupShell: React.FC<IPopupShellProps> = ({
     }
 
     const [nonDefaultPopups, defaultPopups] = [
-        popups.filter((popup) => popup.type !== 'default'),
-        popups.filter((popup) => popup.type === 'default')
+        popups.filter((popup) => popup.type !== 'default' && popup.type !== 'list'),
+        popups.filter((popup) => popup.type === 'default' || popup.type === 'list')
     ];
 
     const overlayStyle = {
@@ -112,10 +115,12 @@ const PopupShell: React.FC<IPopupShellProps> = ({
 
     return (
         <>
-            {defaultPopups.map((popup, index) => renderPopup(popup, index))}
-            {nonDefaultPopups.length > 0 && <Box sx={overlayStyle}>
-                {nonDefaultPopups.map((popup, index) => renderPopup(popup, index))}
-            </Box>
+            {popups.some((popup) => popup.type === 'list') ?
+                defaultPopups.map((popup, index) => renderPopup(popup, index))
+                :
+                <Box sx={overlayStyle}>
+                    {nonDefaultPopups.map((popup, index) => renderPopup(popup, index))}
+                </Box>
             }
         </>
 
