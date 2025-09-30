@@ -99,9 +99,10 @@ const PopupShell: React.FC<IPopupShellProps> = ({
         )
     }
 
-    const [nonDefaultPopups, defaultPopups] = [
+    const [nonDefaultPopups, defaultPopups, listPopups] = [
         popups.filter((popup) => popup.type !== 'default' && popup.type !== 'list'),
-        popups.filter((popup) => popup.type === 'default' || popup.type === 'list')
+        popups.filter((popup) => popup.type === 'default'),
+        popups.filter((popup) => popup.type === 'list')
     ];
 
     const overlayStyle = {
@@ -116,9 +117,10 @@ const PopupShell: React.FC<IPopupShellProps> = ({
     return (
         <>
             {popups.some((popup) => popup.type === 'list') ?
-                defaultPopups.map((popup, index) => renderPopup(popup, index))
+                listPopups.map((popup, index) => renderPopup(popup, index))
                 :
                 <Box sx={overlayStyle}>
+                    {defaultPopups.map((popup, index) => renderPopup(popup, index))}
                     {nonDefaultPopups.map((popup, index) => renderPopup(popup, index))}
                 </Box>
             }
