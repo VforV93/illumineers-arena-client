@@ -86,7 +86,7 @@ const Inkwell: React.FC<IResourcesProps> = ({
     // ------------------------STYLES------------------------//
     const styles = {
         cardStyle: {
-            width: '70%',
+            width: '60%',
             maxHeight: '100%',
             background: selectableInk ? 'rgba(114, 249, 121, 0.08)' : 'transparent',
             display: 'flex',
@@ -95,7 +95,7 @@ const Inkwell: React.FC<IResourcesProps> = ({
             justifyContent: 'center',
             alignItems: 'center',
             transition: 'background-color 0.3s ease',
-            padding: '0.8rem',
+            padding: '0.4rem',
             overflow: 'visible',
             cursor: 'pointer',
             border: selectableInk ? '2px solid var(--selection-green)' : '1px solid rgba(255, 255, 255, 0.22)',
@@ -116,10 +116,12 @@ const Inkwell: React.FC<IResourcesProps> = ({
         outerBoxStyle: {
             ...debugBorder('red'),
             display: 'flex',
-            justifyContent: 'center',
             alignItems: 'center',
             flexDirection: 'row',
             gap: '0.25rem',
+            height: '100%',
+            justifyContent: 'flex-start',
+
         },
         boxStyle: {
             ...debugBorder('green'),
@@ -130,12 +132,14 @@ const Inkwell: React.FC<IResourcesProps> = ({
             position: 'relative',
             gap: '0.5rem',
             zIndex: 1,
+            margin: '0.25rem',
         },
         availableInkText: {
             fontFamily: 'var(--font-barlow), sans-serif',
             fontWeight: '800',
             fontSize: 'clamp(0.8rem, 0.6rem + 0.6vw, 1.5rem)',
             color: 'white',
+            padding: '0 0.25rem 0 0.25rem',
         },
         totalInkText: {
             fontFamily: 'var(--font-barlow), sans-serif',
@@ -144,42 +148,21 @@ const Inkwell: React.FC<IResourcesProps> = ({
             color: 'white',
         },
         visibleCardsContainer: {
-            width: '30%',
+            width: '40%',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             gap: '0.3rem',
         },
         visibleCardThumb: {
-            width: '3rem',
+            width: '90%',
+            overflow: 'hidden',
             aspectRatio: '1',
-            borderRadius: '.38em',
+            borderRadius: '.2em',
             backgroundSize: 'cover',
             backgroundPosition: 'center',
             backgroundRepeat: 'no-repeat',
             boxShadow: '0 0 6px rgba(0,0,0,0.6)',
-        },
-        inkBorderLeft: {
-            background: `
-            url('border-res-lt.svg') no-repeat left top,
-            url('border-res-lb.svg') no-repeat left bottom`,
-            mixBlendMode: 'soft-light',
-            width: '100%',
-            height: '100%',
-            position: 'absolute',
-            pointerEvents: 'none',
-            zIndex: 2, // above the pseudo-element
-        },
-        inkBorderRight: {
-            background: `
-            url('border-res-rt.svg') no-repeat right top,
-            url('border-res-rb.svg') no-repeat right bottom`,
-            mixBlendMode: 'soft-light',
-            width: '100%',
-            height: '100%',
-            position: 'absolute',
-            pointerEvents: 'none',
-            zIndex: 2, // above the pseudo-element
         },
     };
 
@@ -210,28 +193,33 @@ const Inkwell: React.FC<IResourcesProps> = ({
             <Box sx={styles.visibleCardsContainer}>
                 {visibleCards.length > 0 && (
                     visibleCards.slice(-3).map((card: ICardData) => (
-                        <Box
-                            key={card.id}
-                            sx={{
-                                ...styles.visibleCardThumb,
-                                backgroundImage: `url(${s3CardImageURL(card, CardStyle.InPlay)})`
-                            }}
-                            onMouseEnter={(event) => handlePreviewOpen(event, `url(${s3CardImageURL(card)})`)}
-                            onMouseLeave={handlePreviewClose}
-                        />
+                        <>
+                            <Box
+                                key={card.id}
+                                sx={{
+                                    ...styles.visibleCardThumb,
+                                    backgroundImage: `url(${s3CardImageURL(card, CardStyle.InPlay)})`
+                                }}
+                                onMouseEnter={(event) => handlePreviewOpen(event, `url(${s3CardImageURL(card)})`)}
+                                onMouseLeave={handlePreviewClose}
+                            />
+
+                            <CardPreviewPopover
+                                open={open}
+                                anchorElement={anchorElement}
+                                onClose={handlePreviewClose}
+                                cardType={card.type}
+                                previewImage={previewImage}
+                                anchorOrigin={popoverConfig().anchorOrigin}
+                                transformOrigin={popoverConfig().transformOrigin}
+                            />
+
+                        </>
                     ))
                 )}
             </Box>
 
-            <CardPreviewPopover
-                open={open}
-                anchorElement={anchorElement}
-                onClose={handlePreviewClose}
-                cardType={'character'}
-                previewImage={previewImage}
-                anchorOrigin={popoverConfig().anchorOrigin}
-                transformOrigin={popoverConfig().transformOrigin}
-            />
+
 
         </Box>
     );

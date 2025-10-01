@@ -39,7 +39,8 @@ export function PlayerCardTray({ trayPlayer, toggleSidebar }: PlayerCardTrayProp
             marginInline: 'auto',
         },
         leftSection: {
-            width: '178px', // 32 * 4 = 128px (w-32)
+            // width: '178px', // 32 * 4 = 128px (w-32)
+            width: '15%',
             minWidth: '178px',
             flexShrink: 0,
             display: 'flex',
