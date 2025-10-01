@@ -25,6 +25,7 @@ export interface ILobbyCardData {
     count: number;
     internalName: string;
     cost: number | null;
+    type: string;
 }
 
 export interface ILobbyHost {
