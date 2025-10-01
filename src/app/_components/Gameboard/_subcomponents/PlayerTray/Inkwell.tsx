@@ -9,6 +9,8 @@ import { usePopup } from '@/app/_contexts/Popup.context';
 import { PopupSource } from '@/app/_components/_sharedcomponents/Popup/Popup.types';
 
 import { CardStyle, ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
+import { useCardPreview } from '@/app/_hooks/useCardPreview';
+import CardPreviewPopover from '@/app/_components/_sharedcomponents/CardPreviewPopover';
 
 /**
  * Determines if resources should use column style based on screen size and orientation
@@ -33,6 +35,25 @@ const Inkwell: React.FC<IResourcesProps> = ({
     const { togglePopup, popups } = usePopup();
     const containerRef = useRef<HTMLDivElement>(null);
     // const { shouldUseColumnStyle, isPortrait } = useResourceLayout();
+
+    const {
+        anchorElement,
+        open,
+        handlePreviewOpen,
+        handlePreviewClose,
+        popoverConfig,
+        previewImage
+    } = useCardPreview({
+        hoverDelay: 200,
+        defaultAnchorOrigin: {
+            vertical: connectedPlayer != trayPlayer ? 'top' : 'bottom',
+            horizontal: 'right',
+        },
+        defaultTransformOrigin: {
+            vertical: connectedPlayer != trayPlayer ? 'top' : 'bottom',
+            horizontal: 'left',
+        }
+    });
 
     const availableInk = gameState.players[trayPlayer].availableInk;
     const totalInk = gameState.players[trayPlayer].cardPiles.inkwell.length;
@@ -132,7 +153,7 @@ const Inkwell: React.FC<IResourcesProps> = ({
         visibleCardThumb: {
             width: '3rem',
             aspectRatio: '1',
-            borderRadius: '0.2rem',
+            borderRadius: '.38em',
             backgroundSize: 'cover',
             backgroundPosition: 'center',
             backgroundRepeat: 'no-repeat',
@@ -195,10 +216,22 @@ const Inkwell: React.FC<IResourcesProps> = ({
                                 ...styles.visibleCardThumb,
                                 backgroundImage: `url(${s3CardImageURL(card, CardStyle.InPlay)})`
                             }}
+                            onMouseEnter={(event) => handlePreviewOpen(event, `url(${s3CardImageURL(card)})`)}
+                            onMouseLeave={handlePreviewClose}
                         />
                     ))
                 )}
             </Box>
+
+            <CardPreviewPopover
+                open={open}
+                anchorElement={anchorElement}
+                onClose={handlePreviewClose}
+                cardType={'character'}
+                previewImage={previewImage}
+                anchorOrigin={popoverConfig().anchorOrigin}
+                transformOrigin={popoverConfig().transformOrigin}
+            />
 
         </Box>
     );
