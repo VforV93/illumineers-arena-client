@@ -36,8 +36,8 @@ export const ListOptionPopupModal = ({ data }: ButtonProps) => {
         const matched = data.buttons.find(b => b.text.toLowerCase().includes('cancel'));
         if (matched) {
             sendGameMessage([matched.command, matched.arg, matched.uuid]);
+            setAnchorPosition(null);
         }
-        setAnchorPosition(null);
     }
 
     useEffect(() => {
@@ -78,7 +78,6 @@ export const ListOptionPopupModal = ({ data }: ButtonProps) => {
                 anchorPosition={anchorPosition ?? { top: 0, left: 0 }}
                 open={Boolean(anchorPosition)}
                 onClose={() => escapeHandler()}
-                // onClose={() => { /* keep open until action chosen */ }}
                 anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
                 transformOrigin={{ vertical: 'top', horizontal: 'center' }}
             >
