@@ -55,8 +55,8 @@ export function OpponentCardTray({ trayPlayer, preferenceToggle }: IOpponentCard
             marginInline: 'auto',
         },
         leftSection: {
-            width: '128px', // 32 * 4 = 128px (w-32)
-            minWidth: '128px',
+            width: '178px', // 32 * 4 = 128px (w-32)
+            minWidth: '178px',
             flexShrink: 0,
             display: 'flex',
             flexDirection: 'column-reverse',

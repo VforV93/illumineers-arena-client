@@ -111,7 +111,7 @@ const PopupShell: React.FC<IPopupShellProps> = ({
         height: '100%',
         pointerEvents: 'none',
         display: 'flex',
-        zIndex: 10,
+        zIndex: 102,
     };
 
     return (

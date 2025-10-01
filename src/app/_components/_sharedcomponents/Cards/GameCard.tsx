@@ -31,7 +31,7 @@ const GameCard: React.FC<IGameCardProps> = ({
 
     const cardInPlayersHand = card.controllerId === connectedPlayer && card.zone === 'hand';
     const cardInOpponentsHand = card.controllerId !== connectedPlayer && card.zone === 'hand';
-    const cardInOpponentsInkwellNotVisible = card.controllerId !== connectedPlayer && card.zone === 'inkwell' && !card.id;
+    const cardInOpponentsInkwellNotVisible = card.zone === 'inkwell' && !card.id;
 
 
     const [anchorElement, setAnchorElement] = React.useState<HTMLElement | null>(null);

@@ -1,15 +1,14 @@
 import React, { useRef } from 'react';
-import { Card, CardContent, Box, Typography, useMediaQuery } from '@mui/material';
-import { useTheme } from '@mui/material/styles';
+import { Card, Box, Typography } from '@mui/material';
 import Image from 'next/image';
-import { s3TokenImageURL } from '@/app/_utils/s3Utils';
+import { s3TokenImageURL, s3CardImageURL } from '@/app/_utils/s3Utils';
 import { debugBorder } from '@/app/_utils/debug';
 import { IResourcesProps } from '@/app/_components/Gameboard/GameboardTypes';
 import { useGame } from '@/app/_contexts/Game.context';
 import { usePopup } from '@/app/_contexts/Popup.context';
 import { PopupSource } from '@/app/_components/_sharedcomponents/Popup/Popup.types';
-import useScreenOrientation from '@/app/_utils/useScreenOrientation';
-import { AspectRatio } from '@mui/icons-material';
+
+import { CardStyle, ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 
 /**
  * Determines if resources should use column style based on screen size and orientation
@@ -17,13 +16,13 @@ import { AspectRatio } from '@mui/icons-material';
 // const useResourceLayout = () => {
 //     const theme = useTheme();
 //     const { isPortrait } = useScreenOrientation();
-    
+
 //     // use desktopHD (1600px) as breakpoint for going 'narrow'
 //     const isSmallScreen = useMediaQuery(theme.breakpoints.down('desktopHD'));
 //     // Never use column style in portrait mode, regardless of screen size
 //     // In landscape, use column style only on smaller screens
 //     const shouldUseColumnStyle = !isPortrait && isSmallScreen;
-    
+
 //     return { shouldUseColumnStyle, isPortrait };
 // };
 
@@ -38,6 +37,9 @@ const Inkwell: React.FC<IResourcesProps> = ({
     const availableInk = gameState.players[trayPlayer].availableInk;
     const totalInk = gameState.players[trayPlayer].cardPiles.inkwell.length;
     const selectableInk = gameState.players[trayPlayer].cardPiles.inkwell.some((item: { selectable: boolean }) => item.selectable === true);
+
+    const inkwellCards = gameState.players[trayPlayer].cardPiles.inkwell as ICardData[];
+    const visibleCards: ICardData[] = inkwellCards.filter((item) => Boolean(item.id));
 
     const handleResourceToggle = () => {
         const playerName = connectedPlayer != trayPlayer ? 'Your Opponent\'s' : 'Your';
@@ -63,7 +65,7 @@ const Inkwell: React.FC<IResourcesProps> = ({
     // ------------------------STYLES------------------------//
     const styles = {
         cardStyle: {
-            width: 'auto',
+            width: '70%',
             maxHeight: '100%',
             background: selectableInk ? 'rgba(114, 249, 121, 0.08)' : 'transparent',
             display: 'flex',
@@ -84,11 +86,19 @@ const Inkwell: React.FC<IResourcesProps> = ({
                         : 'rgba(0, 0, 0, 0.4)',
             },
         },
-        
+
         imageStyle: {
             width: '2rem',
             height: 'auto',
             alignSelf: 'auto',
+        },
+        outerBoxStyle: {
+            ...debugBorder('red'),
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            flexDirection: 'row',
+            gap: '0.25rem',
         },
         boxStyle: {
             ...debugBorder('green'),
@@ -96,19 +106,37 @@ const Inkwell: React.FC<IResourcesProps> = ({
             justifyContent: 'center',
             alignItems: 'center',
             flexDirection: 'row',
-            position: 'relative', 
+            position: 'relative',
             gap: '0.5rem',
-            zIndex: 1, 
+            zIndex: 1,
         },
         availableInkText: {
-            fontWeight: '600',
-            fontSize: '1.5rem',
+            fontFamily: 'var(--font-barlow), sans-serif',
+            fontWeight: '800',
+            fontSize: 'clamp(0.8rem, 0.6rem + 0.6vw, 1.5rem)',
             color: 'white',
         },
         totalInkText: {
-            fontWeight: '600',
-            fontSize: '1.5rem',
+            fontFamily: 'var(--font-barlow), sans-serif',
+            fontWeight: '800',
+            fontSize: 'clamp(0.8rem, 0.6rem + 0.6vw, 1.5rem)',
             color: 'white',
+        },
+        visibleCardsContainer: {
+            width: '30%',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '0.3rem',
+        },
+        visibleCardThumb: {
+            width: '3rem',
+            aspectRatio: '1',
+            borderRadius: '0.2rem',
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+            backgroundRepeat: 'no-repeat',
+            boxShadow: '0 0 6px rgba(0,0,0,0.6)',
         },
         inkBorderLeft: {
             background: `
@@ -118,7 +146,7 @@ const Inkwell: React.FC<IResourcesProps> = ({
             width: '100%',
             height: '100%',
             position: 'absolute',
-            pointerEvents: 'none', 
+            pointerEvents: 'none',
             zIndex: 2, // above the pseudo-element
         },
         inkBorderRight: {
@@ -136,26 +164,43 @@ const Inkwell: React.FC<IResourcesProps> = ({
 
 
     return (
-        <Card
-            ref={containerRef}
-            sx={styles.cardStyle}
-            onClick={handleResourceToggle}
-        >
+        <Box sx={styles.outerBoxStyle}>
+            <Card
+                ref={containerRef}
+                sx={styles.cardStyle}
+                onClick={handleResourceToggle}
+            >
 
-            <Box sx={styles.boxStyle}>
-                <Image
-                    src={s3TokenImageURL('resource-icon')}
-                    alt="Inkwell Icon"
-                    style={styles.imageStyle}
-                    height={54}
-                    width={54}
-                />
-                <Typography sx={styles.availableInkText}>
-                    {availableInk}/
-                    <Typography component={'span'} sx={styles.totalInkText}>{totalInk}</Typography>
-                </Typography>
+                <Box sx={styles.boxStyle}>
+                    <Image
+                        src={s3TokenImageURL('resource-icon')}
+                        alt="Inkwell Icon"
+                        style={styles.imageStyle}
+                        height={54}
+                        width={54}
+                    />
+                    <Typography sx={styles.availableInkText}>
+                        {availableInk}/
+                        <Typography component={'span'} sx={styles.totalInkText}>{totalInk}</Typography>
+                    </Typography>
+                </Box>
+
+            </Card>
+            <Box sx={styles.visibleCardsContainer}>
+                {visibleCards.length > 0 && (
+                    visibleCards.slice(-3).map((card: ICardData) => (
+                        <Box
+                            key={card.id}
+                            sx={{
+                                ...styles.visibleCardThumb,
+                                backgroundImage: `url(${s3CardImageURL(card, CardStyle.InPlay)})`
+                            }}
+                        />
+                    ))
+                )}
             </Box>
-        </Card>
+
+        </Box>
     );
 };
 
