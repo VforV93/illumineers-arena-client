@@ -11,6 +11,7 @@ import ChatDrawer from '../_components/Gameboard/_subcomponents/Overlays/ChatDra
 import PopupShell from '../_components/_sharedcomponents/Popup/Popup';
 import PreferencesComponent from '../_components/_sharedcomponents/Preferences/PreferencesComponent';
 import PlayerHand from '../_components/Gameboard/_subcomponents/PlayerTray/PlayerHand';
+import ConfettiAnimation from '../_components/_sharedcomponents/ConfettiAnimation/ConfettiAnimation';
 import { MatchType } from '../_constants/constants';
 
 export default function GameBoardNewLayout() {
@@ -163,6 +164,10 @@ export default function GameBoardNewLayout() {
             </Box>
 
             <PopupShell sidebarOpen={sidebarOpen} />
+            
+            {/* Confetti Animation - triggers when there's a winner */}
+            <ConfettiAnimation trigger={!!gameState?.winner} />
+            
             <PreferencesComponent
                 sidebarOpen={sidebarOpen}
                 isPreferenceOpen={isPreferenceOpen}
