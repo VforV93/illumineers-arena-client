@@ -119,7 +119,7 @@ function EndGameOptionsCustom() {
                     </Typography>
                 </Box>
             </Box>
-            { process.env.NEXT_PUBLIC_DISABLE_CREATE_GAMES === 'true' ?
+            { process.env.NEXT_PUBLIC_DISABLE_CREATE_GAMES === 'false' ? // TODO: change to true
                 <Box sx={styles.functionContainer}>
                     <Typography sx={styles.typographyContainer} variant={'h3'}>Maintenance</Typography>
                     <Divider sx={{ mb: '20px' }}/>
@@ -155,7 +155,7 @@ function EndGameOptionsCustom() {
                     </Box>
                 </Box>)
             }
-            <Box sx={{ ...styles.functionContainer, mb:'0px' }}>
+            {/* <Box sx={{ ...styles.functionContainer, mb:'0px' }}>
                 <Typography sx={styles.typographyContainer} variant={'h3'}>Thanks for playing</Typography>
                 <Divider sx={{ mb: '20px' }}/>
                 <Typography sx={styles.typeographyStyle}>
@@ -169,7 +169,7 @@ function EndGameOptionsCustom() {
                         Discord
                     </MuiLink>. Thanks!
                 </Typography>
-            </Box>
+            </Box> */}
         </>
     );
 }

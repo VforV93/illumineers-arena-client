@@ -112,24 +112,24 @@ const ControlHub: React.FC<IControlHubProps> = ({
                     ): null}
                 </Box>
                 <Box sx={styles.socialIconsBox}>
-                    <NextLinkMui
-                        href="https://discord.gg/hKRaqHND4v"
+                    {/* <NextLinkMui
+                        href="#" // TODO: change to discord link
                         target="_blank"
                         rel="noopener noreferrer"
                     >
                         <IconButton sx={styles.iconButton}>
                             <FaDiscord />
                         </IconButton>
-                    </NextLinkMui>
-                    <NextLinkMui
-                        href="https://github.com/SWU-Karabast"
+                    </NextLinkMui> */}
+                    {/* <NextLinkMui
+                        href="#" // TODO: change to github link
                         target="_blank"
                         rel="noopener noreferrer"
                     >
                         <IconButton sx={styles.iconButton}>
                             <GitHub />
                         </IconButton>
-                    </NextLinkMui>
+                    </NextLinkMui> */}
                 </Box>
             </Box>
             {/* <Box sx={{ mt: 1 }}>
