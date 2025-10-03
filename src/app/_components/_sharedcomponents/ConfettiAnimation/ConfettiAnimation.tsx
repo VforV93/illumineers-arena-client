@@ -53,6 +53,8 @@ export default function ConfettiAnimation({ trigger }: ConfettiAnimationProps) {
         const PI2 = PI * 2;
 
         const spread = 40;
+        const MAX_CONFETTI = 120; // hard cap on total confetti
+        const EMIT_DURATION_MS = 3000; // stop emitting after this duration
         const sizeMin = 3;
         const sizeMax = 12 - sizeMin;
         const eccentricity = 10;
@@ -264,8 +266,21 @@ export default function ConfettiAnimation({ trigger }: ConfettiAnimationProps) {
             if (!frameRef.current) {
                 // Add confetti
                 const theme = colorThemes[0];
+                let emittedCount = 0;
+                const startedAt = performance.now();
                 (function addConfetto() {
+                    // Stop emitting if over limits
+                    const elapsed = performance.now() - startedAt;
+                    if (emittedCount >= MAX_CONFETTI || elapsed >= EMIT_DURATION_MS) {
+                        if (timerRef.current) {
+                            clearTimeout(timerRef.current);
+                            timerRef.current = undefined;
+                        }
+                        return;
+                    }
+
                     const confetto = createConfetto(theme);
+                    emittedCount++;
                     confettiRef.current.push(confetto);
                     if (containerRef.current) {
                         containerRef.current.appendChild(confetto.outer);

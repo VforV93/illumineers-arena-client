@@ -166,7 +166,7 @@ export default function GameBoardNewLayout() {
             <PopupShell sidebarOpen={sidebarOpen} />
             
             {/* Confetti Animation - triggers when there's a winner */}
-            <ConfettiAnimation trigger={!!gameState?.winner} />
+            <ConfettiAnimation trigger={winners && winners[0] === gameState.players[connectedPlayer]?.name } />
             
             <PreferencesComponent
                 sidebarOpen={sidebarOpen}
