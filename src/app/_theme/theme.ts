@@ -139,8 +139,9 @@ export const theme: Theme = createTheme({
                     '100%': { transform: 'translateX(0)' },
                 },
                 '@keyframes fadeOut': {
-                    '0%': { opacity: 1, transform: 'scale(1)' },
-                    '100%': { opacity: 0, transform: 'scale(0.4)' },
+                    '0%': { opacity: 1, transform: 'scale(1) rotate(0deg)' },
+                    '50%': { opacity: 0.5, transform: 'scale(0.8) rotate(5deg)' },
+                    '100%': { opacity: 0, transform: 'scale(0.3) rotate(10deg)' },
                 },
                 body: {
                     backgroundSize: 'cover',

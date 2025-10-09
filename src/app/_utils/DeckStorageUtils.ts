@@ -414,7 +414,6 @@ export const loadSavedDecks = (deleteAfter: boolean = false): StoredDeck[] => {
  * @returns Array of display decks
  */
 export const convertToDisplayDecks = (storedDecks: StoredDeck[]): DisplayDeck[] => {
-    console.log('storedDecks', storedDecks);
     return storedDecks.map(deck => ({
         deckJSON: deck.deckJSON,
         deckID: deck.deckID || '', // Ensure deckID exists
@@ -531,7 +530,6 @@ export const getDeckFromServer = async (deckId: string, user:IUser): Promise<IDe
             console.error('Error getting deck:', errorText);
             // we get the deck from localStorage and set the link
             const deckDataJSON = localStorage.getItem('lorcana_deck_'+deckId);
-            console.log('deckDataJSON', deckDataJSON);
             if (deckDataJSON && errorText.includes('Authentication error')) {
                 return convertStoredToDeckDetailedData(JSON.parse(deckDataJSON) as IDeckData);
             }

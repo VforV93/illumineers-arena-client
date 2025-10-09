@@ -1,5 +1,5 @@
 import React, { useRef, useLayoutEffect, useState } from 'react';
-import { Box, Typography, Popover, PopoverOrigin } from '@mui/material';
+import { Box, Typography } from '@mui/material';
 import { IDeckDiscardProps } from '@/app/_components/Gameboard/GameboardTypes';
 import { useGame } from '@/app/_contexts/Game.context';
 import { usePopup } from '@/app/_contexts/Popup.context';
@@ -7,7 +7,8 @@ import { s3CardImageURL } from '@/app/_utils/s3Utils';
 import { PopupSource } from '@/app/_components/_sharedcomponents/Popup/Popup.types';
 import { debugBorder } from '@/app/_utils/debug';
 import useScreenOrientation from '@/app/_utils/useScreenOrientation';
-import { CardStyle } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
+import { useCardPreview } from '@/app/_hooks/useCardPreview';
+import CardPreviewPopover from '@/app/_components/_sharedcomponents/CardPreviewPopover';
 
 const DeckDiscard: React.FC<IDeckDiscardProps> = ({ trayPlayer, isOpponent = false }) => {
     const { gameState, connectedPlayer } = useGame();
@@ -18,9 +19,9 @@ const DeckDiscard: React.FC<IDeckDiscardProps> = ({ trayPlayer, isOpponent = fal
     const discardRef = useRef<HTMLDivElement>(null);
     const deckRef = useRef<HTMLDivElement>(null);
 
-    // Individual ratio states
-    const [isDiscardWiderThanTall, setIsDiscardWiderThanTall] = useState(false);
-    const [isDeckWiderThanTall, setIsDeckWiderThanTall] = useState(false);
+    // Individual ratio states (measured but not currently used elsewhere)
+    const [, setIsDiscardWiderThanTall] = useState(false);
+    const [, setIsDeckWiderThanTall] = useState(false);
 
     // Use a more stable layout effect for dimension measurements
     useLayoutEffect(() => {
@@ -67,8 +68,8 @@ const DeckDiscard: React.FC<IDeckDiscardProps> = ({ trayPlayer, isOpponent = fal
     }, [isPortrait]); // Re-run when portrait mode changes
 
     const topDiscardCard = gameState?.players[trayPlayer]?.cardPiles['discard'].at(-1);
-    const topDiscardCardUrl = topDiscardCard && typeof topDiscardCard === 'object' ? `url(${s3CardImageURL(topDiscardCard, CardStyle.InPlay)})` : 'none';
     const topDiscardCardUrlFull = topDiscardCard && typeof topDiscardCard === 'object' ? `url(${s3CardImageURL(topDiscardCard)})` : 'none';
+    const topDiscardCardType = topDiscardCard && typeof topDiscardCard === 'object' ? topDiscardCard.type : 'character';
     const selectableDiscardCard = gameState.players[trayPlayer].cardPiles.discard.some((item: { selectable: boolean }) => item.selectable === true);
 
     const handleDiscardToggle = () => {
@@ -92,34 +93,24 @@ const DeckDiscard: React.FC<IDeckDiscardProps> = ({ trayPlayer, isOpponent = fal
         }
     }
 
-    const [anchorElement, setAnchorElement] = React.useState<HTMLElement | null>(null);
-    const hoverTimeout = React.useRef<number | undefined>(undefined);
-    const open = Boolean(anchorElement);
-
-    const handlePreviewOpen = (event: React.MouseEvent<HTMLElement>) => {
-        const target = event.currentTarget;
-        hoverTimeout.current = window.setTimeout(() => {
-            setAnchorElement(target);
-        }, 200);
-    };
-
-    const handlePreviewClose = () => {
-        clearTimeout(hoverTimeout.current);
-        setAnchorElement(null);
-    };
-
-    const popoverConfig = (): { anchorOrigin: PopoverOrigin, transformOrigin: PopoverOrigin } => {
-        return {
-            anchorOrigin: {
-                vertical: connectedPlayer != trayPlayer ? 'top' : 'bottom',
-                horizontal: 'right',
-            },
-            transformOrigin: {
-                vertical: connectedPlayer != trayPlayer ? 'top' : 'bottom',
-                horizontal: 'left',
-            }
-        };
-    }
+    // Use the custom hook for popover functionality
+    const {
+        anchorElement,
+        open,
+        handlePreviewOpen,
+        handlePreviewClose,
+        popoverConfig
+    } = useCardPreview({
+        hoverDelay: 200,
+        defaultAnchorOrigin: {
+            vertical: connectedPlayer != trayPlayer ? 'top' : 'bottom',
+            horizontal: 'right',
+        },
+        defaultTransformOrigin: {
+            vertical: connectedPlayer != trayPlayer ? 'top' : 'bottom',
+            horizontal: 'left',
+        }
+    });
 
     const styles = {
         containerStyle: {
@@ -156,14 +147,6 @@ const DeckDiscard: React.FC<IDeckDiscardProps> = ({ trayPlayer, isOpponent = fal
                 color: 'white',
                 textAlign: 'center',
             },
-            discardTopCardPreview: {
-                borderRadius: '.5em',
-                backgroundImage: topDiscardCardUrlFull,
-                backgroundSize: 'cover',
-                backgroundRepeat: 'no-repeat',
-                aspectRatio: '1 / 1.4',
-                width: '16rem',
-            }
         },
         deck: {
             deckCardStyle: {
@@ -206,23 +189,20 @@ const DeckDiscard: React.FC<IDeckDiscardProps> = ({ trayPlayer, isOpponent = fal
             <Box
                 ref={discardRef}
                 sx={styles.discard.discardCardStyle}
-                onMouseEnter={handlePreviewOpen}
+                onMouseEnter={(event) => handlePreviewOpen(event, topDiscardCardUrlFull)}
                 onMouseLeave={handlePreviewClose}
                 onClick={handleDiscardToggle}
-            />{topDiscardCardUrlFull !== 'none' &&
-                <Popover
-                    id="mouse-over-popover"
-                    sx={{ pointerEvents: 'none' }}
+            />            {topDiscardCardUrlFull !== 'none' && (
+                <CardPreviewPopover
                     open={open}
-                    anchorEl={anchorElement}
+                    anchorElement={anchorElement}
                     onClose={handlePreviewClose}
-                    disableRestoreFocus
-                    slotProps={{ paper: { sx: { backgroundColor: 'transparent' } } }}
-                    {...popoverConfig()}
-                >
-                    <Box sx={{ ...styles.discard.discardTopCardPreview }} />
-                </Popover>
-            }
+                    cardType={topDiscardCardType}
+                    previewImage={topDiscardCardUrlFull}
+                    anchorOrigin={popoverConfig().anchorOrigin}
+                    transformOrigin={popoverConfig().transformOrigin}
+                />
+            )}
             <Box ref={deckRef} sx={styles.deck.deckCardStyle}>
                 {deckComponent}
             </Box>

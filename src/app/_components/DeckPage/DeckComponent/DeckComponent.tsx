@@ -1,8 +1,10 @@
 import React from 'react';
-import { Card, Box, Typography, Divider, Popover, PopoverOrigin } from '@mui/material';
+import { Card, Box, Typography, Popover, PopoverOrigin, IconButton } from '@mui/material';
+import { ExpandMore, ExpandLess } from '@mui/icons-material';
 import { s3CardImageURL } from '@/app/_utils/s3Utils';
 // import { IDeckData } from '@/app/_utils/fetchDeckData';
 import { IDeckDetailedData } from '../../_sharedcomponents/Cards/CardTypes';
+import { IDeckCard } from '@/app/_utils/fetchDeckData';
 
 interface DeckComponentProps {
     mainDeck: IDeckDetailedData | undefined
@@ -13,6 +15,7 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
 }) => {
     const [anchorElement, setAnchorElement] = React.useState<HTMLElement | null>(null);
     const [previewImage, setPreviewImage] = React.useState<string | null>(null);
+    const [minimizedSections, setMinimizedSections] = React.useState<Record<string, boolean>>({});
     const hoverTimeout = React.useRef<number | undefined>(undefined);
     const open = Boolean(anchorElement);
 
@@ -32,6 +35,13 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
         clearTimeout(hoverTimeout.current);
         setAnchorElement(null);
         setPreviewImage(null);
+    };
+
+    const toggleSection = (type: string) => {
+        setMinimizedSections(prev => ({
+            ...prev,
+            [type]: !prev[type]
+        }));
     };
 
     const popoverConfig = (): { anchorOrigin: PopoverOrigin, transformOrigin: PopoverOrigin } => {
@@ -155,6 +165,32 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
             height: '100%', 
             color: 'white',
         },
+        typeHeader: {
+            fontSize: '1em',
+            fontWeight: 'bold',
+            color: 'white',
+            textTransform: 'capitalize',
+            marginBottom: '0.5em',
+            marginTop: '1em',
+            paddingLeft: '0.5em',
+            borderLeft: '4px solid #fff',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            cursor: 'pointer',
+            '&:hover': {
+                backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                borderRadius: '4px',
+            },
+        },
+        typeHeaderContent: {
+            display: 'flex',
+            alignItems: 'center',
+            flex: 1,
+        },
+        typeSection: {
+            marginBottom: '2em',
+        },
     }
 
     // Calculate the total counts from the decks.
@@ -162,6 +198,33 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
         (sum: number, item: { count: number }) => sum + (item.count || 0),
         0
     ) ?? 0;
+
+    // Group cards by type
+    const groupCardsByType = (cards: IDeckCard[]) => {
+        const grouped = cards.reduce((acc, card) => {
+            const type = card.type.toLowerCase();
+            if (!acc[type]) {
+                acc[type] = [];
+            }
+            acc[type].push(card);
+            return acc;
+        }, {} as Record<string, IDeckCard[]>);
+
+        // Sort cards within each type by name
+        Object.keys(grouped).forEach(type => {
+            grouped[type].sort((a, b) => a.internal_name.localeCompare(b.internal_name));
+        });
+
+        return grouped;
+    };
+
+    const groupedCards = mainDeck?.deck.deckJSON ? groupCardsByType(mainDeck.deck.deckJSON) : {};
+    
+    // Define the order of card types to display
+    const cardTypeOrder = ['character','action', 'item', 'song', 'location'];
+    
+    // Filter to only show the types we want and that exist in the deck
+    const orderedTypes = cardTypeOrder.filter(type => groupedCards[type] && groupedCards[type].length > 0);
 
     return (
         <Box sx={{ width:'100%', height:'100%' }}>
@@ -176,20 +239,48 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
                     sx={styles.scrollableBoxStyle}
                 >
                     <Box sx={styles.mainContainerStyle}>
-                        {mainDeck?.deck.deckJSON.map((card) => (
-                            <Box sx={styles.cardContainer} key={card.id}>
-                                <Box
-                                    key={card.id}
-                                    sx={{ ...styles.styleCard, backgroundImage:`url(${s3CardImageURL(card)})` }}
-                                    onMouseEnter={handlePreviewOpen}
-                                    onMouseLeave={handlePreviewClose}
-                                    data-card-url={s3CardImageURL(card)}
-                                />
-                                <Box sx={styles.counterIcon}>
-                                    <Typography sx={styles.numberFont}>
-                                        {card.count}
-                                    </Typography>
+                        {orderedTypes.map((type) => (
+                            <Box key={type} sx={styles.typeSection}>
+                                <Box 
+                                    sx={styles.typeHeader}
+                                    onClick={() => toggleSection(type)}
+                                >
+                                    <Box sx={styles.typeHeaderContent}>
+                                        <Typography>
+                                            {type}s ({groupedCards[type].reduce((sum, card) => sum + card.count, 0)})
+                                        </Typography>
+                                    </Box>
+                                    <IconButton 
+                                        size="small" 
+                                        sx={{ color: 'white', padding: '4px' }}
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            toggleSection(type);
+                                        }}
+                                    >
+                                        {minimizedSections[type] ? <ExpandMore /> : <ExpandLess />}
+                                    </IconButton>
                                 </Box>
+                                {!minimizedSections[type] && (
+                                    <Box sx={styles.mainContainerStyle}>
+                                        {groupedCards[type].map((card) => (
+                                            <Box sx={styles.cardContainer} key={card.id}>
+                                                <Box
+                                                    key={card.id}
+                                                    sx={{ ...styles.styleCard, backgroundImage:`url(${s3CardImageURL(card)})` }}
+                                                    onMouseEnter={handlePreviewOpen}
+                                                    onMouseLeave={handlePreviewClose}
+                                                    data-card-url={s3CardImageURL(card)}
+                                                />
+                                                <Box sx={styles.counterIcon}>
+                                                    <Typography sx={styles.numberFont}>
+                                                        {card.count}
+                                                    </Typography>
+                                                </Box>
+                                            </Box>
+                                        ))}
+                                    </Box>
+                                )}
                             </Box>
                         ))}
                     </Box>

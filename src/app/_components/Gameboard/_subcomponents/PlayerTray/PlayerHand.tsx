@@ -93,7 +93,7 @@ const PlayerHand: React.FC<IPlayerHandProps> = ({ clickDisabled = false, cards =
                 {/* Fake card before for spacing */}
                 <Box
                     sx={{
-                        width: '32px', // Half of the zoomed card width (128px * 0.5)
+                        width: '64px', // Half of the zoomed card width (128px * 0.5)
                         height: '100%',
                         flexShrink: 0,
                         opacity: 0, // Invisible but takes up space
@@ -111,7 +111,7 @@ const PlayerHand: React.FC<IPlayerHandProps> = ({ clickDisabled = false, cards =
                 {/* Fake card after for spacing */}
                 <Box
                     sx={{
-                        width: '32px', // Half of the zoomed card width (128px * 0.5)
+                        width: '64px', // Half of the zoomed card width (128px * 0.5)
                         height: '100%',
                         flexShrink: 0,
                         opacity: 0, // Invisible but takes up space

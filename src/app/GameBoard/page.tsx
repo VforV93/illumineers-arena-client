@@ -1,6 +1,6 @@
 'use client';
 
-import { Box, useTheme } from '@mui/material';
+import { Box } from '@mui/material';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { OpponentCardTray } from '../_components/Gameboard/OpponentCardTray/OpponentCardTray';
@@ -12,11 +12,13 @@ import PopupShell from '../_components/_sharedcomponents/Popup/Popup';
 import PreferencesComponent from '../_components/_sharedcomponents/Preferences/PreferencesComponent';
 import PlayerHand from '../_components/Gameboard/_subcomponents/PlayerTray/PlayerHand';
 import { MatchType } from '../_constants/constants';
+import Confetti from 'react-confetti';
+
 
 export default function GameBoardNewLayout() {
     // const theme = useTheme();
     const router = useRouter();
-    const { gameState, connectedPlayer, getOpponent, lobbyState, isSpectator } = useGame();
+    const { gameState, connectedPlayer, getOpponent, lobbyState } = useGame();
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const [isPreferenceOpen, setPreferenceOpen] = useState(false);
 
@@ -26,7 +28,7 @@ export default function GameBoardNewLayout() {
     }
 
     useEffect(() => {
-        if(lobbyState && !lobbyState.gameOngoing && lobbyState.gameType !== MatchType.Quick) {
+        if (lobbyState && !lobbyState.gameOngoing && lobbyState.gameType !== MatchType.Quick) {
             router.push('/lobby');
         }
     }, [lobbyState, router]);
@@ -163,6 +165,22 @@ export default function GameBoardNewLayout() {
             </Box>
 
             <PopupShell sidebarOpen={sidebarOpen} />
+
+            {/* Confetti Animation - triggers when there's a winner */}
+            {/* <ConfettiAnimation trigger={winners && winners[0] === gameState.players[connectedPlayer]?.name} /> */}
+
+            {winners && winners[0] === gameState.players[connectedPlayer]?.name && (
+                <Confetti
+                    style={{ zIndex: 9999 }}
+                    width={window.innerWidth}
+                    height={window.innerHeight}
+                    recycle={false}
+                    numberOfPieces={120}
+                    tweenDuration={3000}
+                />
+            )}
+
+
             <PreferencesComponent
                 sidebarOpen={sidebarOpen}
                 isPreferenceOpen={isPreferenceOpen}

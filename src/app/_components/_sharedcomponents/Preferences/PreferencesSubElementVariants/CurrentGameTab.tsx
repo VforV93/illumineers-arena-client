@@ -115,7 +115,7 @@ function CurrentGameTab() {
                     </Typography>
                 </Box>
             </Box> */}
-            <Box sx={{ ...styles.functionContainer, mb:'0px' }}>
+            {/* <Box sx={{ ...styles.functionContainer, mb:'0px' }}>
                 <Typography sx={styles.typographyContainer} variant={'h3'}>Thanks for playing</Typography>
                 <Divider sx={{ mb: '20px' }}/>
                 <Typography sx={styles.typeographyStyle}>
@@ -135,7 +135,7 @@ function CurrentGameTab() {
                         Report a bug to the developer team.
                     </Typography>
                 </Box>
-            </Box>
+            </Box> */}
             {/* Bug Report Dialog */}
             <BugReportDialog
                 open={bugReportOpen}

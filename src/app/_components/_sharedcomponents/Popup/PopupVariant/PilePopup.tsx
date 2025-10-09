@@ -48,17 +48,20 @@ export const PilePopupModal = ({ data }: ButtonProps) => {
                 <Box
                     sx={gridContainerStyle}
                 >
-                    {data.cards.map((card, index) => (
-                        <Box key={index}>
-                            <GameCard card={card} />
-                        </Box>
-                    ))}
+                    {data.cards.map((card, index) => {
+                        console.log(card);
+                        return (
+                            <Box key={index}>
+                                <GameCard card={card} />
+                            </Box>
+                        );
+                    })}
                 </Box>
 
                 {data.cards.length === 0 && <Typography>No cards to display</Typography>}
 
                 <Box sx={footerStyle}>
-                    { data.buttons !== null ? 
+                    {data.buttons !== null ?
                         data.buttons.map((button: PopupButton, index: number) => (
                             <GradientBorderButton
                                 key={`${button.uuid}:${index}`}
@@ -69,7 +72,7 @@ export const PilePopupModal = ({ data }: ButtonProps) => {
                             >
                                 {button.text}
                             </GradientBorderButton>
-                        )) 
+                        ))
                         :
                         <Button onClick={() => closePopup(data.uuid)} sx={buttonStyle}>
                             Close

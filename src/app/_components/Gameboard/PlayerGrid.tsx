@@ -4,15 +4,14 @@ import { debugBorder } from '@/app/_utils/debug';
 import useScreenOrientation from '@/app/_utils/useScreenOrientation';
 import GameCard from '../_sharedcomponents/Cards/GameCard';
 import { ICardData, CardStyle } from '../_sharedcomponents/Cards/CardTypes';
-import { locationGroup } from './_subcomponents/PlayBoard';
+import { ICardDataWithFade, LocationGroup } from './_subcomponents/useHandleCards';
 
 interface PlayerGridProps {
-    characters: ICardData[];
-    items: ICardData[];
-    locations: ICardData[];
+    characters: ICardDataWithFade[];
+    items: ICardDataWithFade[];
+    locations: ICardDataWithFade[];
     newShiftedParentIds: Set<string>;
-    fadingCards: Map<string, ICardData>;
-    locationsGrouped: locationGroup[];
+    locationsGrouped: LocationGroup[];
 }
 
 type ColumnsNumber = {
@@ -26,7 +25,6 @@ const PlayerGrid: React.FC<PlayerGridProps> = ({
     items,
     locations,
     newShiftedParentIds,
-    fadingCards,
     locationsGrouped
 }) => {
     const { isPortrait } = useScreenOrientation();
@@ -185,7 +183,7 @@ const PlayerGrid: React.FC<PlayerGridProps> = ({
             top: '-25%',
             left: '0',
             right: '0',
-            zIndex: 1,
+            zIndex: 6,
             pointerEvents: 'none',
             gridAutoFlow: 'column',
             gridAutoColumns: '46%',
@@ -230,25 +228,25 @@ const PlayerGrid: React.FC<PlayerGridProps> = ({
         <Box sx={styles.playerGridStyle}>
             {(
                 <Box sx={styles.playerCharactersGridStyle}>
-                    {locations.map((card: ICardData) => (
+                    {locations.map((card: ICardDataWithFade) => (
                         <Box key={card.uuid} className={'location'}>
                             <GameCard
                                 key={card.uuid}
                                 card={card}
                                 subcards={card.subcards}
                                 cardStyle={CardStyle.InPlay}
-                                isFading={fadingCards.has(card.uuid)}
+                                isFading={card.isFading}
                             />
                         </Box>
                     ))}
-                    {characters.map((card: ICardData) => (
+                    {characters.map((card: ICardDataWithFade) => (
                         <Box key={card.uuid} sx={newShiftedParentIds.has(card.uuid) ? styles.shiftedCardAnimation : {}}>
                             <GameCard
                                 key={card.uuid}
                                 card={card}
                                 subcards={card.subcards}
                                 cardStyle={CardStyle.InPlay}
-                                isFading={fadingCards.has(card.uuid)}
+                                isFading={card.isFading}
                             />
                         </Box>
                     ))}
@@ -256,14 +254,14 @@ const PlayerGrid: React.FC<PlayerGridProps> = ({
             )}
             {items.length > 0 && (
                 <Box sx={styles.playerItemsGridStyle}>
-                    {items.map((card: ICardData) => (
+                    {items.map((card: ICardDataWithFade) => (
                         <Box key={card.uuid}>
                             <GameCard
                                 key={card.uuid}
                                 card={card}
                                 subcards={card.subcards}
                                 cardStyle={CardStyle.InPlay}
-                                isFading={fadingCards.has(card.uuid)}
+                                isFading={card.isFading}
                             />
                         </Box>
                     ))}
@@ -275,14 +273,14 @@ const PlayerGrid: React.FC<PlayerGridProps> = ({
                         <Box key={location.uuid} sx={styles.locationGroupBox}>
                             {characters.length > 0 && (
                                 <Box sx={styles.locationCharactersRow}>
-                                    {characters.map((card: ICardData) => (
-                                        <Box key={card.uuid} sx={{ pointerEvents: 'auto' }}>
+                                    {characters.map((card: ICardDataWithFade) => (
+                                        <Box key={card.uuid} sx={newShiftedParentIds.has(card.uuid) ? styles.shiftedCardAnimation : { pointerEvents: 'auto' }}>
                                             <GameCard
                                                 key={card.uuid}
                                                 card={card}
                                                 subcards={card.subcards}
                                                 cardStyle={CardStyle.InPlay}
-                                                isFading={fadingCards.has(card.uuid)}
+                                                isFading={card.isFading}
                                             />
                                         </Box>
                                     ))}
@@ -294,7 +292,7 @@ const PlayerGrid: React.FC<PlayerGridProps> = ({
                                     card={location}
                                     subcards={characters.map((character: ICardData) => character).flat()}
                                     cardStyle={CardStyle.InPlay}
-                                    isFading={fadingCards.has(location.uuid)}
+                                    isFading={location.isFading}
                                 />
                             </Box>
                         </Box>

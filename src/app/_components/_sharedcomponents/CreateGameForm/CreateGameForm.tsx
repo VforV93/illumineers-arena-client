@@ -108,12 +108,12 @@ const CreateGameForm = () => {
             //     }
             // }else 
             if(parsedInput.type === 'json') {
-                deckData = { deck: parsedInput.data?.deck.map((card: { id: string; internal_name: string; count: number }) => ({
+                deckData = { deck: parsedInput.data?.deck.map((card: { id: string; internal_name: string; count: number; type: string }) => ({
                     id: card.id,
                     internalName: card.internal_name,
                     count: card.count,
+                    type: card.type,
                 })) };
-                console.log('deckData', deckData);
             }else{
                 setErrorTitle('Deck Validation Error');
                 setDeckErrorDetails('Incorrect deck format or unsupported deckbuilder.');
@@ -152,7 +152,6 @@ const CreateGameForm = () => {
                 format: format,
                 lobbyName: lobbyName,
             };
-            console.log('payload', payload);
             const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/api/create-lobby`,
                 {
                     method: 'POST',

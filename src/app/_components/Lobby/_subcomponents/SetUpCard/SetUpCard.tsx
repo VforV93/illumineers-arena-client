@@ -97,12 +97,12 @@ const SetUpCard: React.FC<ISetUpProps> = ({
             //     }
             // }else 
             if(parsedInput.type === 'json') {
-                deckData = { deck: parsedInput.data?.deck.map((card: { id: string; internal_name: string; count: number }) => ({
+                deckData = { deck: parsedInput.data?.deck.map((card: { id: string; internal_name: string; count: number, type: string }) => ({
                     id: card.id,
                     internalName: card.internal_name,
                     count: card.count,
+                    type: card.type,
                 })) };
-                console.log('deckData', deckData);
             }else{
                 setDeckErrorSummary('Couldn\'t import. Deck is invalid or unsupported deckbuilder');
                 setDeckErrorDetails('Incorrect deck format or unsupported deckbuilder.');
@@ -151,8 +151,6 @@ const SetUpCard: React.FC<ISetUpProps> = ({
         // get error messages
         const deckErrors: IDeckValidationFailures = connectedUser?.deckErrors ?? [];
         const temporaryErrors: IDeckValidationFailures = connectedUser?.importDeckErrors ?? [];
-        console.log('checking deck errors', deckErrors);
-        console.log('checking import errors', temporaryErrors);
         if ((!deckErrors || Object.entries(deckErrors).length === 0) && (!temporaryErrors || Object.entries(temporaryErrors).length === 0)) {
             // No validation errors => clear any old error states
             setDeckErrorSummary(null);

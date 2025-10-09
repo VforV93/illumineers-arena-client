@@ -110,7 +110,7 @@ function EndGameOptionsQuickMatch() {
                     </Box>
                 </Box>
             )}
-            <Box sx={{ ...styles.functionContainer, mb:'0px' }}>
+            {/* <Box sx={{ ...styles.functionContainer, mb:'0px' }}>
                 <Typography sx={styles.typographyContainer} variant={'h3'}>Thanks for playing</Typography>
                 <Divider sx={{ mb: '20px' }}/>
                 <Typography sx={styles.typeographyStyle}>
@@ -124,7 +124,7 @@ function EndGameOptionsQuickMatch() {
                         Discord
                     </MuiLink>. Thanks!
                 </Typography>
-            </Box>
+            </Box> */}
         </>
     );
 }

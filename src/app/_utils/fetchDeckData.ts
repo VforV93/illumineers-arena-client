@@ -10,6 +10,7 @@ export interface IDeckCard {
     count: number;
     internal_name: string;
     ink_colors: string[];
+    type: string;
 }
 
 export interface ICardMapEntry {
@@ -20,6 +21,7 @@ export interface ICardMapEntry {
     set: string;
     ink_colors: string[];
     ink_cost: number;
+    type: string;
 }
 
 export enum DeckSource {
@@ -134,7 +136,8 @@ export const fetchDeckListData = async (deckList: string, deckTitle: string, fet
                     id: cardEntry.id,
                     internal_name: cardEntry.internal_name,
                     count: parsedCard.count,
-                    ink_colors: cardEntry.ink_colors
+                    ink_colors: cardEntry.ink_colors,
+                    type: cardEntry.type
                 });
             } else {
                 notFoundCards.push(`${parsedCard.name} - ${parsedCard.subtitle}`);

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Box, keyframes, Popover, PopoverOrigin, Typography } from '@mui/material';
+import { Box, keyframes, PopoverOrigin, Typography } from '@mui/material';
 import Image from 'next/image';
 import { CardStyle, ICardData, IGameCardProps } from './CardTypes';
 import { useGame } from '@/app/_contexts/Game.context';
@@ -8,6 +8,8 @@ import { s3CardImageURL } from '@/app/_utils/s3Utils';
 import { getBorderColor } from './cardUtils';
 import { DistributionEntry } from '@/app/_hooks/useDistributionPrompt';
 import { lorcanaNumberFont } from '@/app/fonts';
+import { useCardPreview } from '@/app/_hooks/useCardPreview';
+import CardPreviewPopover from '@/app/_components/_sharedcomponents/CardPreviewPopover';
 import StrengthIcon from './StrengthIcon';
 import WillpowerIcon from './WillpowerIcon';
 import LocationMoveCostIcon from './LocationMoveCostIcon';
@@ -31,15 +33,28 @@ const GameCard: React.FC<IGameCardProps> = ({
 
     const cardInPlayersHand = card.controllerId === connectedPlayer && card.zone === 'hand';
     const cardInOpponentsHand = card.controllerId !== connectedPlayer && card.zone === 'hand';
-    const cardInOpponentsInkwellNotVisible = card.controllerId !== connectedPlayer && card.zone === 'inkwell' && !card.id;
+    const cardInOpponentsInkwellNotVisible = card.zone === 'inkwell' && !card.id;
 
 
-    const [anchorElement, setAnchorElement] = React.useState<HTMLElement | null>(null);
-    const [previewImage, setPreviewImage] = React.useState<string | null>(null);
+    const {
+        anchorElement,
+        open,
+        handlePreviewOpen,
+        handlePreviewClose,
+        popoverConfig,
+        previewImage,
+        setPreviewImage
+    } = useCardPreview({
+        hoverDelay: 200,
+        defaultAnchorOrigin: cardInPlayersHand
+            ? ({ vertical: -5, horizontal: 'center' } as unknown as PopoverOrigin)
+            : ({ vertical: 'center', horizontal: -5 } as unknown as PopoverOrigin),
+        defaultTransformOrigin: cardInPlayersHand
+            ? { vertical: 'bottom', horizontal: 'center' }
+            : { vertical: 'center', horizontal: 'right' },
+    });
     const [isHit, setIsHit] = React.useState<boolean>(false);
     const [isShaking, setIsShaking] = React.useState<boolean>(false);
-    const hoverTimeout = React.useRef<number | undefined>(undefined);
-    const open = Boolean(anchorElement);
 
     const cardInPlay = cardStyle === CardStyle.InPlay;
 
@@ -75,54 +90,15 @@ const GameCard: React.FC<IGameCardProps> = ({
     //     return card.controllerId !== card.ownerId
     // }, [card.controllerId, card.ownerId])
 
-    const handlePreviewOpen = (event: React.MouseEvent<HTMLElement>) => {
-        const target = event.currentTarget;
-        const imageUrl = target.getAttribute('data-card-url');
+    const guardedHandlePreviewOpen = (event: React.MouseEvent<HTMLElement>) => {
+        if (cardInOpponentsHand) return;
+        const imageUrl = event.currentTarget.getAttribute('data-card-url');
         if (!imageUrl) return;
-
-        if (cardInOpponentsHand) {
-            return;
-        }
-
-
-        hoverTimeout.current = window.setTimeout(() => {
-            setAnchorElement(target);
-            setPreviewImage(`url(${imageUrl})`);
-        }, 200);
-    };
-
-    const handlePreviewClose = () => {
-        clearTimeout(hoverTimeout.current);
-        setAnchorElement(null);
-        setPreviewImage(null);
+        handlePreviewOpen(event, `url(${imageUrl})`);
     };
 
 
-    const popoverConfig = (): { anchorOrigin: PopoverOrigin, transformOrigin: PopoverOrigin } => {
-        if (cardInPlayersHand) {
-            return {
-                anchorOrigin: {
-                    vertical: -5,
-                    horizontal: 'center',
-                },
-                transformOrigin: {
-                    vertical: 'bottom',
-                    horizontal: 'center',
-                }
-            };
-        }
-
-        return {
-            anchorOrigin: {
-                vertical: 'center',
-                horizontal: -5,
-            },
-            transformOrigin: {
-                vertical: 'center',
-                horizontal: 'right',
-            }
-        };
-    }
+    const localPopoverConfig = (): { anchorOrigin: PopoverOrigin, transformOrigin: PopoverOrigin } => popoverConfig();
 
     const showValueAdjuster = () => {
         const prompt = getConnectedPlayerPrompt();
@@ -172,7 +148,7 @@ const GameCard: React.FC<IGameCardProps> = ({
 
     const subcardClick = (subCard: ICardData) => {
         if (subCard.selectable) {
-            setAnchorElement(null);
+            handlePreviewClose();
             setPreviewImage(null);
             sendGameMessage(['cardClicked', subCard.uuid]);
         }
@@ -207,7 +183,7 @@ const GameCard: React.FC<IGameCardProps> = ({
     // const otherUpgradeCards = subcards.filter((subcard) => subcard.name !== 'Shield');
     const borderColor = getBorderColor(card, connectedPlayer, getConnectedPlayerPrompt()?.promptType, cardStyle);
     const cardCounter = card.count || 0;
-    const distributionAmount = distributionPromptData?.valueDistribution.find((item: DistributionEntry) => item.uuid === card.uuid)?.amount || 0;
+    // const distributionAmount = distributionPromptData?.valueDistribution.find((item: DistributionEntry) => item.uuid === card.uuid)?.amount || 0;
     // const isIndirectDamage = getConnectedPlayerPrompt()?.distributeAmongTargets?.isIndirectDamage;
     // Styles
 
@@ -254,10 +230,13 @@ const GameCard: React.FC<IGameCardProps> = ({
         card: {
             borderRadius: '0.5rem',
             height: '100%',
-            border: borderColor && card.selected && card.zone !== 'hand' ? `2px solid ${borderColor}` : isOpponentEffect && card.selectable ? '2px solid rgba(198, 4, 198, 1)' : borderColor ? `2px solid ${borderColor}` : '0px solid transparent',
+            border: borderColor && card.selected && card.zone !== 'hand' ? `5px solid ${borderColor}` : isOpponentEffect && card.selectable ? '2px solid rgba(198, 4, 198, 1)' : borderColor ? `2px solid ${borderColor}` : '0px solid transparent',
             boxShadow: borderColor && card.selected && card.zone !== 'hand' ? `0 0 7px 3px ${borderColor}` : 'none',
             boxSizing: 'border-box',
             display: cardInPlay ? 'grid' : 'flex',
+            '&:hover': {
+                boxShadow: borderColor && card.zone !== 'hand' ? `0 0 20px 0px ${borderColor}` : 'none',
+            },
         },
         cardHolo: {
             '--d': '400px',
@@ -463,8 +442,8 @@ const GameCard: React.FC<IGameCardProps> = ({
             backgroundSize: 'contain',
             backgroundPosition: 'bottom',
             backgroundRepeat: 'no-repeat',
-            mixBlendMode: 'color-burn',
-            opacity: '0.6',
+            mixBlendMode: 'overlay',
+            opacity: '1',
             backgroundImage: 'url(/lorcana/game/fresh_ink.png)',
             // backgroundColor: 'rgba(0, 0, 0, 0.6)',
         },
@@ -582,30 +561,6 @@ const GameCard: React.FC<IGameCardProps> = ({
             mb: '0px',
             position: 'relative'
         },
-        cardPreview: {
-            borderRadius: '.38em',
-            width: card.type === 'location' ? 'auto' : '16rem',
-            height: card.type === 'location' ? '16rem' : 'auto',
-            aspectRatio: card.type === 'location' ? '1.4 / 1' : '1 / 1.4',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-        },
-        cardImagePreview: {
-            position: 'relative',
-            left: 0,
-            top: 0,
-            right: 0,
-            bottom: 0,
-            width: '16rem',
-            aspectRatio: '1 / 1.4',
-            transform: card.type === 'location' ? 'rotate(90deg)' : 'none',
-            backgroundSize: 'cover',
-            backgroundRepeat: 'no-repeat',
-            backgroundPosition: 'center center',
-            backgroundImage: previewImage,
-
-        },
         shiftBox: {
             zIndex: 3,
             display: 'flex',
@@ -706,7 +661,7 @@ const GameCard: React.FC<IGameCardProps> = ({
         // Hit effect styles
         hitEffect: {
             animation: isHit ? 'hit-flash 220ms ease forwards' : 'none',
-            zIndex: isHit ? 40 : 'auto',
+            zIndex: isHit ? 5 : 'auto',
             '&::after': {
                 content: '""',
                 position: 'absolute',
@@ -719,7 +674,7 @@ const GameCard: React.FC<IGameCardProps> = ({
             },
         },
         shakeEffect: {
-            animation: isShaking ? 'shake 300ms cubic-bezier(.4,.2,.8,.9)' : 'none',
+            animation: 'shake 300ms cubic-bezier(.4,.2,.8,.9)',
         },
         fadeOutEffect: {
             animation: isFading ? 'fadeOut 500ms ease forwards' : 'none',
@@ -870,14 +825,13 @@ const GameCard: React.FC<IGameCardProps> = ({
                 {!cardInOpponentsHand && !cardInOpponentsInkwellNotVisible && (
                     <Box
                         className="zoom-icon"
-                        onMouseEnter={handlePreviewOpen}
+                        onMouseEnter={guardedHandlePreviewOpen}
                         onMouseLeave={handlePreviewClose}
                         sx={styles.zoomIcon}
                         onClick={(event) => {
                             event.stopPropagation();
                             const imageUrl = event.currentTarget.getAttribute('data-card-url');
                             if (imageUrl) {
-                                setAnchorElement(event.currentTarget);
                                 setPreviewImage(`url(${imageUrl})`);
                             }
                         }}
@@ -899,20 +853,15 @@ const GameCard: React.FC<IGameCardProps> = ({
 
 
 
-            <Popover
-                id="mouse-over-popover"
-                sx={{ pointerEvents: 'none' }}
+            <CardPreviewPopover
                 open={open}
-                anchorEl={anchorElement}
+                anchorElement={anchorElement}
                 onClose={handlePreviewClose}
-                disableRestoreFocus
-                slotProps={{ paper: { sx: { backgroundColor: 'transparent', boxShadow: 'none' }, tabIndex: -1 } }}
-                {...popoverConfig()}
-            >
-                <Box sx={styles.cardPreview} >
-                    <Box sx={styles.cardImagePreview} />
-                </Box>
-            </Popover>
+                previewImage={previewImage}
+                cardType={card.type}
+                anchorOrigin={localPopoverConfig().anchorOrigin}
+                transformOrigin={localPopoverConfig().transformOrigin}
+            />
 
             {card.shiftedCards && card.shiftedCards.length > 0 && (
                 <>
@@ -927,7 +876,7 @@ const GameCard: React.FC<IGameCardProps> = ({
                                     cursor: capturedCard.selectable ? 'pointer' : 'normal'
                                 }}
                                 onClick={() => subcardClick(capturedCard)}
-                                onMouseEnter={handlePreviewOpen}
+                                onMouseEnter={guardedHandlePreviewOpen}
                                 onMouseLeave={handlePreviewClose}
                                 data-card-url={s3CardImageURL({ ...capturedCard, setId: capturedCard.setId })}
                                 data-card-type={capturedCard.printedType}

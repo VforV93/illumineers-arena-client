@@ -10,8 +10,9 @@ import { contentStyle } from './Popup.styles';
 import { useGame } from '@/app/_contexts/Game.context';
 import { DropdownPopupModal } from './PopupVariant/DropdownPopup';
 import { LeaveGamePopupModule } from '@/app/_components/_sharedcomponents/Popup/PopupVariant/LeaveGamePopup';
+import { ListOptionPopupModal } from './PopupVariant/ListOptionPopup';
 
-const focusHandlerStyle = (type: PopupType, data: PopupData, index: number, playerName:string, containCards?:boolean): SxProps<Theme> => ({
+const focusHandlerStyle = (type: PopupType, data: PopupData, index: number, playerName: string, containCards?: boolean): SxProps<Theme> => ({
     zIndex: 11 + index,
     pointerEvents: 'auto',
     display: 'flex',
@@ -20,10 +21,10 @@ const focusHandlerStyle = (type: PopupType, data: PopupData, index: number, play
     ...getPopupPosition(type, data, index, playerName, containCards)
 });
 
-export const getPopupPosition = (type: PopupType, data: PopupData, index: number, playerName:string, containCards?:boolean) => {
+export const getPopupPosition = (type: PopupType, data: PopupData, index: number, playerName: string, containCards?: boolean) => {
     return {
         position: 'absolute',
-        left:'50%',
+        left: '50%',
         top: '50%',
         transform: 'translate(-50%, -50%)',
         width: '80%'
@@ -47,7 +48,7 @@ export const getPopupPosition = (type: PopupType, data: PopupData, index: number
     //         top: '350px',
     //     } as const;
     // }
-    
+
     // return {
     //     ...basePosition,
     //     top: '150px',
@@ -62,7 +63,7 @@ const PopupShell: React.FC<IPopupShellProps> = ({
     sidebarOpen = false
 }) => {
     const { popups, focusPopup } = usePopup();
-    const { connectedPlayer }= useGame();
+    const { connectedPlayer } = useGame();
     const isPilePopup = (popup: PopupData): popup is PilePopup => popup.type === 'pile';
 
     if (popups.length === 0) return null; // No popup to display
@@ -71,6 +72,8 @@ const PopupShell: React.FC<IPopupShellProps> = ({
         switch (type) {
             case 'default':
                 return <DefaultPopupModal data={data as DefaultPopup} />;
+            case 'list':
+                return <ListOptionPopupModal data={data as DefaultPopup} />;
             case 'pile':
                 return <PilePopupModal data={data as PilePopup} />;
             case 'select':
@@ -84,11 +87,11 @@ const PopupShell: React.FC<IPopupShellProps> = ({
         }
     };
 
-    const renderPopup= (popup: PopupData, index:number) => {
+    const renderPopup = (popup: PopupData, index: number) => {
         return (
             <Box
                 key={popup.uuid}
-                sx={focusHandlerStyle(popup.type, popup, index, connectedPlayer, isPilePopup(popup) && popup.cards.length > 0)}
+                sx={popup.type === 'list' ? undefined : focusHandlerStyle(popup.type, popup, index, connectedPlayer, isPilePopup(popup) && popup.cards.length > 0)}
                 onClick={() => focusPopup(popup.uuid)}
             >
                 <Box sx={contentStyle(index)}>{renderPopupContent(popup.type, popup)}</Box>
@@ -96,9 +99,10 @@ const PopupShell: React.FC<IPopupShellProps> = ({
         )
     }
 
-    const [nonDefaultPopups, defaultPopups] = [
-        popups.filter((popup) => popup.type !== 'default'),
-        popups.filter((popup) => popup.type === 'default')
+    const [nonDefaultPopups, defaultPopups, listPopups] = [
+        popups.filter((popup) => popup.type !== 'default' && popup.type !== 'list'),
+        popups.filter((popup) => popup.type === 'default'),
+        popups.filter((popup) => popup.type === 'list')
     ];
 
     const overlayStyle = {
@@ -107,14 +111,21 @@ const PopupShell: React.FC<IPopupShellProps> = ({
         height: '100%',
         pointerEvents: 'none',
         display: 'flex',
-        zIndex: 10,
+        zIndex: 102,
     };
 
     return (
-        <Box sx={overlayStyle}>
-            {defaultPopups.map((popup, index) => renderPopup(popup, index))}
-            {nonDefaultPopups.map((popup, index) => renderPopup(popup, index))}
-        </Box>
+        <>
+            {popups.some((popup) => popup.type === 'list') ?
+                listPopups.map((popup, index) => renderPopup(popup, index))
+                :
+                <Box sx={overlayStyle}>
+                    {defaultPopups.map((popup, index) => renderPopup(popup, index))}
+                    {nonDefaultPopups.map((popup, index) => renderPopup(popup, index))}
+                </Box>
+            }
+        </>
+
     );
 };
 
