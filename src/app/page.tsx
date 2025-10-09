@@ -2,7 +2,7 @@
 import Grid from '@mui/material/Grid2';
 import { Typography } from '@mui/material';
 import LorcanaBanner from './_components/_sharedcomponents/Banner/Banner';
-import PublicGames from './_components/HomePage/PublicGames/PublicGames';
+// import PublicGames from './_components/HomePage/PublicGames/PublicGames';
 import HomePagePlayMode from './_components/HomePage/HomePagePlayMode';
 import NewsColumn from './_components/HomePage/News/News';
 import { DISCLAIMER } from './_utils/commonStrings';
@@ -38,13 +38,13 @@ const Home: React.FC = () => {
             <LorcanaBanner />
 
             <Grid container size={12} sx={styles.columnContainer}>
-                <Grid size={4} sx={styles.column}>
+                {/* <Grid size={4} sx={styles.column}>
                     <PublicGames />
-                </Grid>
-                <Grid size={4} sx={styles.column}>
+                </Grid> */}
+                <Grid size={6} sx={styles.column}>
                     <HomePagePlayMode />
                 </Grid>
-                <Grid size={4} sx={styles.column}>
+                <Grid size={6} sx={styles.column}>
                     <NewsColumn />
                 </Grid>
             </Grid>
