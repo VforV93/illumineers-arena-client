@@ -5,7 +5,7 @@ import React, {
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import { Divider } from '@mui/material';
-import MuiLink from '@mui/material/Link';
+// import MuiLink from '@mui/material/Link';
 import PreferenceButton from '@/app/_components/_sharedcomponents/Preferences/_subComponents/PreferenceButton';
 import { useGame } from '@/app/_contexts/Game.context';
 import { useRouter } from 'next/navigation';

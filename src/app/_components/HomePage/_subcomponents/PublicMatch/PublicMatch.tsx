@@ -5,7 +5,6 @@ import { IPublicGameInProgressProps } from '../../HomePageTypes';
 import { s3CardImageURL } from '@/app/_utils/s3Utils';
 import { useRouter } from 'next/navigation';
 import { useUser } from '@/app/_contexts/User.context';
-import { LeaderBaseCardStyle } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import { getUserPayload } from '@/app/_utils/DeckStorageUtils';
 
 const PublicMatch: React.FC<IPublicGameInProgressProps> = ({ match }) => {
@@ -99,19 +98,6 @@ const PublicMatch: React.FC<IPublicGameInProgressProps> = ({ match }) => {
             margin: 0,
             mr: '1rem',
         },
-        leaderStyleCard:{
-            borderRadius: '0.5rem',
-            backgroundSize: 'cover',
-            width: 'clamp(3rem, 7vw, 10rem)', // Min 5rem, max 10rem, scales with viewport
-            aspectRatio: '1.39',
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            position: 'relative',
-            border: '2px solid transparent',
-            boxSizing: 'border-box',
-            cursor: 'pointer'
-        },
         parentBoxStyling: {
             position:'absolute',
         },
@@ -121,43 +107,9 @@ const PublicMatch: React.FC<IPublicGameInProgressProps> = ({ match }) => {
         <>
             <Box sx={styles.box}>
                 <Box sx={styles.matchItems}>
-                    <Box sx={{ position:'relative' }}>
-                        <Box>
-                            <Box 
-                                sx={{ ...styles.leaderStyleCard,backgroundImage:`url(${s3CardImageURL(match.player1Base)})` }}
-                                onMouseEnter={handlePreviewOpen}
-                                onMouseLeave={handlePreviewClose}
-                                data-card-url={s3CardImageURL(match.player1Base)}
-                            />
-                        </Box>
-                        <Box sx={{ ...styles.parentBoxStyling,left:'-15px',top:'24px' }}>
-                            <Box 
-                                sx={{ ...styles.leaderStyleCard,backgroundImage:`url(${s3CardImageURL(match.player1Leader, LeaderBaseCardStyle.PlainLeader)})` }}
-                                onMouseEnter={handlePreviewOpen}
-                                onMouseLeave={handlePreviewClose}
-                                data-card-url={s3CardImageURL(match.player1Leader, LeaderBaseCardStyle.PlainLeader)}
-                            />
-                        </Box>
-                    </Box>
+
                     <Typography variant="body1" sx={styles.matchType}>vs</Typography>
-                    <Box sx={{ position:'relative' }}>
-                        <Box>
-                            <Box 
-                                sx={{ ...styles.leaderStyleCard,backgroundImage:`url(${s3CardImageURL(match.player2Base)})` }}
-                                onMouseEnter={handlePreviewOpen}
-                                onMouseLeave={handlePreviewClose}
-                                data-card-url={s3CardImageURL(match.player2Base)}
-                            />
-                        </Box>
-                        <Box sx={{ ...styles.parentBoxStyling,left:'-15px',top:'24px' }}>
-                            <Box 
-                                sx={{ ...styles.leaderStyleCard,backgroundImage:`url(${s3CardImageURL(match.player2Leader, LeaderBaseCardStyle.PlainLeader)})` }}
-                                onMouseEnter={handlePreviewOpen}
-                                onMouseLeave={handlePreviewClose}
-                                data-card-url={s3CardImageURL(match.player2Leader, LeaderBaseCardStyle.PlainLeader)}
-                            />
-                        </Box>
-                    </Box>
+
                 </Box>
                 {!match.isPrivate && (
                     <Button onClick={handleSpectate}>Spectate</Button>

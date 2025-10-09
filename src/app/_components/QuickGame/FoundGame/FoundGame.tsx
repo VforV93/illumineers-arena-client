@@ -1,25 +1,18 @@
 'use client';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Box, Card, Typography } from '@mui/material';
-import LeaderBaseCard from '@/app/_components/_sharedcomponents/Cards/LeaderBaseCard';
 import { useGame } from '@/app/_contexts/Game.context';
 import { ILobbyUserProps } from '@/app/_components/Lobby/LobbyTypes';
 import { useRouter } from 'next/navigation'
-import { LeaderBaseCardStyle } from '../../_sharedcomponents/Cards/CardTypes';
 
 
 const FoundGame: React.FC = () => {
     const { lobbyState, connectedPlayer, gameState } = useGame();
     const connectedUser = lobbyState ? lobbyState.users.find((u: ILobbyUserProps) => u.id === connectedPlayer) : null;
     const opponentUser = lobbyState ? lobbyState.users.find((u: ILobbyUserProps) => u.id !== connectedPlayer) : null;
-    // set connectedPlayer
-    const playerLeader = connectedUser?.deck?.leader;
-    const playerBase = connectedUser?.deck?.base;
 
     // set opponent
     const titleOpponent = opponentUser ? opponentUser.username : null;
-    const opponentLeader = opponentUser ? opponentUser.deck.leader : null;
-    const opponentBase = opponentUser ? opponentUser.deck.base : null;
     const router = useRouter();
     const [countdownText, setCountdownText] = useState('Connecting...');
 
@@ -110,12 +103,6 @@ const FoundGame: React.FC = () => {
             </Box>
             <Box sx={styles.playersContainer}>
                 <Box sx={styles.CardSetContainerStyle}>
-                    <Box sx={styles.baseParent}>
-                        <LeaderBaseCard card={playerBase}/>
-                    </Box>
-                    <Box sx={{ ...styles.parentBoxStyling,left:'-15px',top:'24px' }}>
-                        <LeaderBaseCard card={playerLeader} cardStyle={LeaderBaseCardStyle.PlainLeader} isLeader={true}/>
-                    </Box>
                     <Typography sx={{ ...styles.playerText, marginTop:'24px' }}>
                         {connectedUser.username}
                     </Typography>
@@ -124,12 +111,6 @@ const FoundGame: React.FC = () => {
                     Vs
                 </Typography>
                 <Box sx={styles.CardSetContainerStyle}>
-                    <Box sx={styles.baseParent}>
-                        <LeaderBaseCard card={opponentBase}/>
-                    </Box>
-                    <Box sx={{ ...styles.parentBoxStyling,left:'-15px',top:'24px' }}>
-                        <LeaderBaseCard card={opponentLeader} cardStyle={LeaderBaseCardStyle.PlainLeader} isLeader={true}/>
-                    </Box>
                     <Typography sx={{ ...styles.playerText, marginTop:'24px' }}>
                         {titleOpponent}
                     </Typography>
