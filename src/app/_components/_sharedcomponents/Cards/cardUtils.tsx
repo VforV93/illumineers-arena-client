@@ -14,7 +14,7 @@ export const isSetCodeCard = (card: ICardData | IServerCardData | ISetCode | IPr
 };
 
 export const isPreviewCard = (card:ICardData | IServerCardData | ISetCode | IPreviewCard): card is IPreviewCard => {
-    return (card as IPreviewCard).titleAndSubtitle !== undefined;
+    return (card as IPreviewCard).nameAndSubtitle !== undefined;
 }
 
 export const parseSetId = (fullCardId: string) => {

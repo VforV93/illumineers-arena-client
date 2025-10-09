@@ -2,7 +2,7 @@ import * as React from 'react';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import { Divider } from '@mui/material';
-import MuiLink from '@mui/material/Link';
+// import MuiLink from '@mui/material/Link';
 import PreferenceButton from '@/app/_components/_sharedcomponents/Preferences/_subComponents/PreferenceButton';
 import { useRouter } from 'next/navigation';
 import { useGame } from '@/app/_contexts/Game.context';
@@ -91,19 +91,19 @@ function EndGameOptionsCustom() {
         typographyContainer: {
             mb: '0.5rem',
         },
-        functionContainer:{
-            mb:'3.5rem',
+        functionContainer: {
+            mb: '3.5rem',
         },
-        typeographyStyle:{
+        typeographyStyle: {
             ml: '2rem',
             color: '#878787',
             lineHeight: '15.6px',
             size: '13px',
             weight: '500',
         },
-        contentContainer:{
-            display:'flex',
-            flexDirection:'row',
+        contentContainer: {
+            display: 'flex',
+            flexDirection: 'row',
             alignItems: 'center'
         }
     }
@@ -111,49 +111,49 @@ function EndGameOptionsCustom() {
         <>
             <Box sx={styles.functionContainer}>
                 <Typography sx={styles.typographyContainer} variant={'h3'}>Home</Typography>
-                <Divider sx={{ mb: '20px' }}/>
-                <Box sx={{ ...styles.contentContainer, mb:'20px' }}>
+                <Divider sx={{ mb: '20px' }} />
+                <Box sx={{ ...styles.contentContainer, mb: '20px' }}>
                     <PreferenceButton variant={'concede'} text={'Return Home'} buttonFnc={handleReturnHome} />
                     <Typography sx={styles.typeographyStyle}>
                         Return to main page.
                     </Typography>
                 </Box>
             </Box>
-            { process.env.NEXT_PUBLIC_DISABLE_CREATE_GAMES === 'false' ? // TODO: change to true
+            {process.env.NEXT_PUBLIC_DISABLE_CREATE_GAMES === 'false' ? // TODO: change to true
                 <Box sx={styles.functionContainer}>
                     <Typography sx={styles.typographyContainer} variant={'h3'}>Maintenance</Typography>
-                    <Divider sx={{ mb: '20px' }}/>
+                    <Divider sx={{ mb: '20px' }} />
                     <Typography sx={styles.typeographyStyle}>
                         Rematching has been disabled as we are about to begin a quick maintenance. Be back soon!
                     </Typography>
                 </Box>
                 : (!isSpectator &&
-                <Box sx={styles.functionContainer}>
-                    <Typography sx={styles.typographyContainer} variant={'h3'}>Rematch</Typography>
-                    <Divider sx={{ mb: '20px' }}/>
-                    <Box sx={{ ...styles.contentContainer, mb: '20px' }}>
-                        <PreferenceButton
-                            variant={'standard'}
-                            text={resetButtonText}
-                            buttonFnc={handleResetRequestOrConfirm}
-                            disabled={resetButtonDisabled}
-                        />
-                        <Typography sx={styles.typeographyStyle}>
-                            Restart the current game with no deck changes.
-                        </Typography>
-                    </Box>
-                    <Box sx={{ ...styles.contentContainer, mb: '20px' }}>
-                        <PreferenceButton
-                            variant={'standard'}
-                            text={regularButtonText}
-                            buttonFnc={handleRegularRequestOrConfirm}
-                            disabled={regularButtonDisabled}
-                        />
-                        <Typography sx={styles.typeographyStyle}>
-                            Return to lobby to start a new game with the same opponent.
-                        </Typography>
-                    </Box>
-                </Box>)
+                    <Box sx={styles.functionContainer}>
+                        <Typography sx={styles.typographyContainer} variant={'h3'}>Rematch</Typography>
+                        <Divider sx={{ mb: '20px' }} />
+                        <Box sx={{ ...styles.contentContainer, mb: '20px' }}>
+                            <PreferenceButton
+                                variant={'standard'}
+                                text={resetButtonText}
+                                buttonFnc={handleResetRequestOrConfirm}
+                                disabled={resetButtonDisabled}
+                            />
+                            <Typography sx={styles.typeographyStyle}>
+                                Restart the current game with no deck changes.
+                            </Typography>
+                        </Box>
+                        <Box sx={{ ...styles.contentContainer, mb: '20px' }}>
+                            <PreferenceButton
+                                variant={'standard'}
+                                text={regularButtonText}
+                                buttonFnc={handleRegularRequestOrConfirm}
+                                disabled={regularButtonDisabled}
+                            />
+                            <Typography sx={styles.typeographyStyle}>
+                                Return to lobby to start a new game with the same opponent.
+                            </Typography>
+                        </Box>
+                    </Box>)
             }
             {/* <Box sx={{ ...styles.functionContainer, mb:'0px' }}>
                 <Typography sx={styles.typographyContainer} variant={'h3'}>Thanks for playing</Typography>

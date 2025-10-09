@@ -1,19 +1,14 @@
-import React, { ChangeEvent, FormEvent, useEffect, useRef, useState } from 'react';
+import React, { ChangeEvent, FormEvent, useEffect, useState } from 'react';
 import {
     Box,
     Button,
-    Checkbox,
     FormControl,
-    FormControlLabel,
-    IconButton,
-    Link,
     MenuItem,
     Typography
 } from '@mui/material';
 import StyledTextField from '../_styledcomponents/StyledTextField';
 import { useRouter } from 'next/navigation';
 import { useUser } from '@/app/_contexts/User.context';
-import { fetchDeckData } from '@/app/_utils/fetchDeckData';
 import {
     DeckValidationFailureReason,
     IDeckValidationFailures
@@ -25,9 +20,7 @@ import { StoredDeck } from '@/app/_components/_sharedcomponents/Cards/CardTypes'
 import {
     getUserPayload,
     retrieveDecksForUser,
-    saveDeckListToLocalStorage,
 } from '@/app/_utils/DeckStorageUtils';
-import SWUDeckIcon from '@/app/_components/_sharedcomponents/customIcons/swuDeckIcon';
 import { useSession } from 'next-auth/react';
 import { TITLE_LOWER } from '@/app/_utils/commonStrings';
 
@@ -103,7 +96,7 @@ const QuickGameForm: React.FC<ICreateGameFormProps> = () => {
         }
         let deckData = null
         try {
-            const parsedInput = parseInputAsDeckData(userDeck);
+            const parsedInput = parseInputAsDeckData(userDeck as string); // TODO: check cast
             // if(parsedInput.type === 'url') {
             //     deckData = userDeck ? await fetchDeckData(userDeck, false) : null;
             //     if(favouriteDeck && deckData && !deckList) {
