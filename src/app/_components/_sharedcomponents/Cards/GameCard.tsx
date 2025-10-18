@@ -221,7 +221,7 @@ const GameCard: React.FC<IGameCardProps> = ({
             borderRadius: '0.5rem',
             objectPosition: 'bottom',
             aspectRatio: cardInPlay && card.type === 'location' ? '16 / 9' : cardInPlay ? '367 / 376' : '1 / 1.4',
-            filter: card.freshInk ? 'saturate(1.5)' : card.exerted && (card.zone !== 'inkwell' && card.zone !== 'location') ? 'grayscale(70%)' : 'none',
+            filter: `${card.freshInk ? 'saturate(1.5) ' : ''} ${card.exerted && (card.zone !== 'inkwell' && card.zone !== 'location') ? 'grayscale(70%)' : ''}`,
         },
         imageWrapper: {
             height: '100%',
