@@ -198,6 +198,7 @@ const PlayerGrid: React.FC<PlayerGridProps> = ({
         },
         // Animation styles for shifted card entrance
         shiftedCardAnimation: {
+            pointerEvents: 'auto',
             animation: `${dropCardAnimation} 1s ease forwards`,
             borderRadius: '0.5rem',
             // '@keyframes dropCard': {
