@@ -45,7 +45,11 @@ export const ListOptionPopupModal = ({ data }: ButtonProps) => {
         const handleKeyDown = (e: KeyboardEvent) => {
             const key = e.key.toLowerCase();
             let matched: PopupButton | undefined;
-            if (key === 'q') {
+            if (key === 's') {
+                matched = data.buttons.find(b => b.text.toLowerCase().includes('(sing)'));
+            } else if (key === 't') {
+                matched = data.buttons.find(b => b.text.toLowerCase().includes('(sing together)'));
+            } else if (key === 'q') {
                 matched = data.buttons.find(b => b.text.toLowerCase().includes('quest'));
             } else if (key === 'l') {
                 matched = data.buttons.find(b => b.text.toLowerCase().includes('move to location'));
@@ -84,7 +88,12 @@ export const ListOptionPopupModal = ({ data }: ButtonProps) => {
                 {data.buttons.map((button: PopupButton, index: number) => {
                     const lower = button.text.toLowerCase();
                     let shortcut: string | undefined;
-                    if (lower.includes('quest')) {
+
+                    if (lower.includes('(sing)')) {
+                        shortcut = 'S';
+                    } else if (lower.includes('(sing together)')) {
+                        shortcut = 'T';
+                    } else if (lower.includes('quest')) {
                         shortcut = 'Q';
                     } else if (lower.includes('move to location')) {
                         shortcut = 'L';
