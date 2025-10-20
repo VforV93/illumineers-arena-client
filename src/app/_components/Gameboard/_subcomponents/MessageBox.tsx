@@ -4,6 +4,7 @@ import CardActionTray from './PlayerTray/CardActionTray';
 import { debugBorder } from '@/app/_utils/debug';
 import { useGame } from '@/app/_contexts/Game.context';
 import { AccessAlarm } from '@mui/icons-material';
+import FormattedText from '../../_sharedcomponents/FormattedText';
 
 const MessageBox: React.FC = () => {
     const { gameState, connectedPlayer } = useGame();
@@ -119,7 +120,7 @@ const MessageBox: React.FC = () => {
             <Box sx={styles.messageBoxContent}>
                 <Box sx={styles.centralPromptContainer}>
                     <Box sx={styles.promptStyle}>
-                        {menuTitle}
+                        <FormattedText text={menuTitle} />
                         <Box sx={styles.promptShadow} />
                     </Box>
                 </Box>

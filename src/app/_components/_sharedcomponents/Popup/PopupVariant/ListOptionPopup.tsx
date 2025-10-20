@@ -2,6 +2,8 @@ import { useGame } from '@/app/_contexts/Game.context';
 import { Menu, MenuItem } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { DefaultPopup, PopupButton } from '../Popup.types';
+import Image from 'next/image';
+import FormattedText from '../../FormattedText';
 
 // Track last click position globally so we can open on the first click
 let __lastClickPosition: { top: number; left: number } = { top: 0, left: 0 };
@@ -115,7 +117,9 @@ export const ListOptionPopupModal = ({ data }: ButtonProps) => {
                                 setAnchorPosition(null);
                             }}
                         >
-                            <span style={{ marginRight: '10px' }}>{button.text}</span>
+                            <span style={{ marginRight: '10px' }}>
+                                <FormattedText text={button.text} />
+                            </span>
                             {shortcut && (
                                 <span style={{ marginLeft: 'auto', opacity: 0.6 }}>
                                     {shortcut}
@@ -128,3 +132,36 @@ export const ListOptionPopupModal = ({ data }: ButtonProps) => {
         </>
     );
 };
+
+
+// const FormattedText = ({ text }: { text: string }) => {
+//     const parts = text.split(/(\[[^\]]+\]|<EXERT>)/g);
+    
+//     return (
+//         <>
+//             {parts.map((part, index) => {
+//                 console.log(part);
+//                 if (part.startsWith('[') && part.endsWith(']')) {
+//                     // Text in brackets - make it bold
+//                     const boldText = part.slice(1, -1);
+//                     return <strong key={index}>{boldText}</strong>;
+//                 } else if (part === '<EXERT>') {
+//                     // Replace with Exert image
+//                     return (
+//                         <Image
+//                             key={index}
+//                             src="/lorcana/ability/Exert.svg"
+//                             alt="Exert"
+//                             width={20}
+//                             height={20}
+//                             style={{ verticalAlign: 'middle', margin: '0 2px' }}
+//                         />
+//                     );
+//                 } else {
+//                     // Regular text
+//                     return <span key={index}>{part}</span>;
+//                 }
+//             })}
+//         </>
+//     );
+// };
