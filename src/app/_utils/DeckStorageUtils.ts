@@ -519,7 +519,6 @@ export const getDeckFromServer = async (deckId: string, user:IUser): Promise<IDe
         const payload = {
             user
         }
-        console.log('payload', payload);
         const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/api/get-deck/${deckId}`, {
             method: 'POST',
             credentials: 'include',

@@ -120,30 +120,22 @@ const DeckDetails: React.FC = () => {
         fetchDeckFromServer(deckId)
     }, [deckId]);
 
-    // useLeaderCardFlipPreview(
-    //     anchorElement,
-    //     deckData?.leader.id,
-    //     setPreviewImage,
-    //     CardStyle.PlainLeader,
-    //     CardStyle.Plain,
-    //     setLeaderSecondSide
-    // )
-
     const fetchDeckFromServer = async (rawDeckId: string | string[]) => {
         if (rawDeckId) {
             // we need to check if the deck is still available
             const deckId = Array.isArray(rawDeckId) ? rawDeckId[0] : rawDeckId;
+            let deckDataServerDetailed: IDeckDetailedData | undefined;
             try {
                 // we get the deck from localStorage and set the link
-                // if (user) {
-                //     deckDataServer = await getDeckFromServer(deckId, user);
-                // } else {
-                const deckDataServer = JSON.parse(localStorage.getItem('lorcana_deck_' + deckId) as string) as IDeckData;
-                if (!deckDataServer) {
-                    throw new Error('Unknown deck data');
+                if (user) {
+                    deckDataServerDetailed = await getDeckFromServer(deckId, user);
+                } else {
+                    const deckDataServer = JSON.parse(localStorage.getItem('lorcana_deck_' + deckId) as string) as IDeckData;
+                    if (!deckDataServer) {
+                        throw new Error('Unknown deck data');
+                    }
+                    deckDataServerDetailed = convertStoredToDeckDetailedData(deckDataServer);
                 }
-                const deckDataServerDetailed = convertStoredToDeckDetailedData(deckDataServer);
-
                 // const data = await fetchDeckListData(deckDataServer.deck.deckList, deckDataServer.deck.name, false);
                 setDeckData(deckDataServerDetailed);
                 setDisplayDeck(deckDataServerDetailed);
@@ -350,7 +342,7 @@ const DeckDetails: React.FC = () => {
             position: 'relative',
         },
         viewDeck: {
-            width: !displayDeck || displayDeck.deck.source === 'SWUDB' ? '394px' : '429px',
+            width: '429px',
             ml: '40px'
         },
         ctrlText: {

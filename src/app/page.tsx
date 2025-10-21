@@ -38,14 +38,14 @@ const Home: React.FC = () => {
             <LorcanaBanner />
 
             <Grid container size={12} sx={styles.columnContainer}>
-                {/* <Grid size={4} sx={styles.column}>
-                    <PublicGames />
-                </Grid> */}
+                <Grid size={3} sx={styles.column}>
+                    {/* <PublicGames /> */}
+                </Grid>
                 <Grid size={6} sx={styles.column}>
                     <HomePagePlayMode />
                 </Grid>
-                <Grid size={6} sx={styles.column}>
-                    <NewsColumn />
+                <Grid size={3} sx={styles.column}>
+                    {/* <NewsColumn /> */}
                 </Grid>
             </Grid>
 
