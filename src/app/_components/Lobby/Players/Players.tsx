@@ -1,6 +1,6 @@
 // Players.tsx
 import React from 'react';
-import { Card, Box, Typography } from '@mui/material';
+import { Card, Box, Typography, Avatar } from '@mui/material';
 import Grid from '@mui/material/Grid2';
 import { ILobbyUserProps, IPlayersProps } from '../LobbyTypes';
 import { useGame } from '@/app/_contexts/Game.context';
@@ -12,14 +12,6 @@ const Players: React.FC<IPlayersProps> = ({ isLobbyView }) => {
     const connectedUser = lobbyState ? lobbyState.users.find((u: ILobbyUserProps) => u.id === connectedPlayer) : null;
     const opponentUser = lobbyState ? lobbyState.users.find((u: ILobbyUserProps) => u.id !== connectedPlayer) : null;
 
-    // set connectedPlayer
-    const playerLeader = connectedUser?.deck?.leader;
-    const playerBase = connectedUser?.deck?.base;
-
-    // set opponent
-    const titleOpponent = opponentUser ? opponentUser.username : null;
-    const opponentLeader = opponentUser ? opponentUser.deck?.leader : null;
-    const opponentBase = opponentUser ? opponentUser.deck?.base : null;
 
     // check unimplemeneted list for players cards
     const notImplementedList = connectedUser?.unimplementedCards ?? [];
@@ -38,7 +30,7 @@ const Players: React.FC<IPlayersProps> = ({ isLobbyView }) => {
         width: '100%',
         display: 'flex',
         flexDirection: isLobbyView ? 'column' : 'row',
-        justifyContent: isLobbyView ? 'flex-start' : 'center',
+        justifyContent: 'center',
         pt: '.8em',
         backgroundColor: '#00000080',
         backdropFilter: 'blur(30px)',
@@ -65,6 +57,7 @@ const Players: React.FC<IPlayersProps> = ({ isLobbyView }) => {
     }
     const containerStyle = {
         height: '100%',
+        minHeight: '100%',
         width: '100%',
         justifyContent: 'center',
         alignItems: 'center'
@@ -91,13 +84,16 @@ const Players: React.FC<IPlayersProps> = ({ isLobbyView }) => {
         color: 'white',
         opacity: '15%',
     }
+
+    console.log('connectedUser', connectedUser);
+    console.log('opponentUser', opponentUser);
     return (
         <Card sx={cardStyle}>
-            <Box sx={{ width: '100%' }}>
-                <Typography sx={typographyStyle}>Players</Typography>
-                <Grid container direction="column" sx={containerStyle}>
+            <Box sx={{ width: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
+                <Grid container direction="column" justifyContent="center" alignItems="center" sx={containerStyle}>
                     <Grid sx={rowStyle}>
                         <Box sx={lobbyLeaderBaseContainer}>
+                            <Avatar src={`/lorcana/avatar/profile-${connectedUser?.avatar}.webp`} sx={{ width: '80px', height: '80px' }} />
                             <Typography
                                 variant="subtitle1"
                                 sx={{
@@ -109,8 +105,10 @@ const Players: React.FC<IPlayersProps> = ({ isLobbyView }) => {
                             </Typography>
                         </Box>
                     </Grid>
+                    <Typography sx={{ fontSize: '2.0em', fontWeight: 'bold', color: 'white', textAlign: 'center' }}>vs</Typography>
                     <Grid sx={rowStyle}>
                         <Box sx={lobbyLeaderBaseContainer}>
+                            <Avatar src={`/lorcana/avatar/profile-${opponentUser?.avatar}.webp`} sx={{ width: '80px', height: '80px' }} />
                             <Typography
                                 variant="subtitle1"
                                 sx={{
