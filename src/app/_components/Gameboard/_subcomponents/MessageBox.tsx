@@ -120,7 +120,10 @@ const MessageBox: React.FC = () => {
             <Box sx={styles.messageBoxContent}>
                 <Box sx={styles.centralPromptContainer}>
                     <Box sx={styles.promptStyle}>
-                        <FormattedText text={menuTitle} />
+                        <FormattedText text={menuTitle} style={{
+                            textShadow: !menuTitle ? 'none' : promptTitle ? '1px 0 var(--initiative-blue), -1px 0 var(--initiative-blue), 0 1px var(--initiative-blue), 0 -1px var(--initiative-blue), 1px 1px var(--initiative-blue), -1px -1px var(--initiative-blue), 1px -1px var(--initiative-blue), -1px 1px var(--initiative-blue)' : '1px 0 var(--initiative-red), -1px 0 var(--initiative-red), 0 1px var(--initiative-red), 0 -1px var(--initiative-red), 1px 1px var(--initiative-red), -1px -1px var(--initiative-red), 1px -1px var(--initiative-red), -1px 1px var(--initiative-red)',
+                            filter: !menuTitle ? 'none' : promptTitle ? 'drop-shadow(0.1em 0.1em 0.1em var(--initiative-blue))' : 'drop-shadow(0.1em 0.1em 0.1em var(--initiative-red))'
+                        }} />
                         <Box sx={styles.promptShadow} />
                     </Box>
                 </Box>

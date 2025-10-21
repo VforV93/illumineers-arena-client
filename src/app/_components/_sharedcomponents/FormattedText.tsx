@@ -1,8 +1,8 @@
 
-import React from 'react';
+import React, { CSSProperties } from 'react';
 import Image from 'next/image';
 
-const FormattedText: React.FC<{ text: string }> = ({ text }) => {
+const FormattedText: React.FC<{ text: string, style?: CSSProperties }> = ({ text, style }) => {
     const parts = text.split(/(\[[^\]]+\]|<EXERT>|<INK_COST>)/g);
 
     return (
@@ -22,7 +22,7 @@ const FormattedText: React.FC<{ text: string }> = ({ text }) => {
                             alt="Exert"
                             width={20}
                             height={20}
-                            style={{ verticalAlign: 'middle', margin: '0 2px' }}
+                            style={{ verticalAlign: 'middle', margin: '0 2px', ...style }}
                         />
                     );
                 } else if (part === '<INK_COST>') {
@@ -34,7 +34,7 @@ const FormattedText: React.FC<{ text: string }> = ({ text }) => {
                             alt="Ink Cost"
                             width={20}
                             height={20}
-                            style={{ verticalAlign: 'middle', margin: '0 2px' }}
+                            style={{ verticalAlign: 'middle', margin: '0 2px', ...style }}
                         />
                     );
                 } else {

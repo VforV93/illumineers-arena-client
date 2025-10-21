@@ -23,6 +23,11 @@ interface ButtonProps {
     data: DefaultPopup;
 }
 
+interface ButtonShortcut {
+    button: PopupButton;
+    shortcut: string;
+}
+
 export const ListOptionPopupModal = ({ data }: ButtonProps) => {
     const { sendGameMessage } = useGame();
     const [anchorPosition, setAnchorPosition] = useState<{ top: number; left: number } | null>(null);
@@ -32,6 +37,36 @@ export const ListOptionPopupModal = ({ data }: ButtonProps) => {
         setAnchorPosition(__lastClickPosition);
     }, []);
 
+
+    const getButtonShortcut = (buttons: PopupButton[]): ButtonShortcut[] => {
+        return buttons.map((button: PopupButton, index: number) => {
+            const lower = button.text.toLowerCase();
+            let shortcut: string | undefined;
+            if (lower.includes('(sing)')) {
+                shortcut = 'S';
+            } else if (lower.includes('(sing together)')) {
+                shortcut = 'T';
+            } else if (lower.includes('quest')) {
+                shortcut = 'Q';
+            } else if (lower.includes('move to location')) {
+                shortcut = 'L';
+            } else if (lower.includes('attack')) {
+                shortcut = 'A';
+            } else if (lower.includes('with shift')) {
+                shortcut = 'S';
+            } else if (lower.startsWith('play')) {
+                shortcut = 'P';
+            } else if (lower.includes('cancel')) {
+                shortcut = 'Esc';
+            } 
+            else {
+                shortcut = (index+1).toString();
+            }
+            return { button: button, shortcut: shortcut };
+        }) as ButtonShortcut[];
+    }
+
+    const buttonShortcuts = getButtonShortcut(data.buttons);
 
 
     const escapeHandler = () => {
@@ -46,36 +81,19 @@ export const ListOptionPopupModal = ({ data }: ButtonProps) => {
         if (!anchorPosition) return;
         const handleKeyDown = (e: KeyboardEvent) => {
             const key = e.key.toLowerCase();
-            let matched: PopupButton | undefined;
-            if (key === 's') {
-                matched = data.buttons.find(b => b.text.toLowerCase().includes('(sing)'));
-            } else if (key === 't') {
-                matched = data.buttons.find(b => b.text.toLowerCase().includes('(sing together)'));
-            } else if (key === 'q') {
-                matched = data.buttons.find(b => b.text.toLowerCase().includes('quest'));
-            } else if (key === 'l') {
-                matched = data.buttons.find(b => b.text.toLowerCase().includes('move to location'));
-            } else if (key === 'a') {
-                matched = data.buttons.find(b => b.text.toLowerCase().includes('attack'));
-            }
-            else if (key === 's') {
-                matched = data.buttons.find(b => b.text.toLowerCase().includes('with shift'));
-            }
-            else if (key === 'p') {
-                matched = data.buttons.find(b => b.text.toLowerCase().startsWith('play'));
-            } else if (key === 'escape') {
-                matched = data.buttons.find(b => b.text.toLowerCase().includes('cancel'));
-            }
-            if (matched) {
+   
+            const shortcut = buttonShortcuts.find(b => b.shortcut.toLowerCase() === key);
+
+            if (shortcut) {
                 e.preventDefault();
-                sendGameMessage([matched.command, matched.arg, matched.uuid]);
+                sendGameMessage([shortcut.button.command, shortcut.button.arg, shortcut.button.uuid]);
                 setAnchorPosition(null);
             }
         };
         // Use capture to intercept before MUI handles Escape
         window.addEventListener('keydown', handleKeyDown, true);
         return () => window.removeEventListener('keydown', handleKeyDown, true);
-    }, [anchorPosition, data.buttons, sendGameMessage]);
+    }, [anchorPosition, data.buttons, sendGameMessage, buttonShortcuts]);
 
     return (
         <>
@@ -88,26 +106,8 @@ export const ListOptionPopupModal = ({ data }: ButtonProps) => {
                 transformOrigin={{ vertical: 'top', horizontal: 'center' }}
             >
                 {data.buttons.map((button: PopupButton, index: number) => {
-                    const lower = button.text.toLowerCase();
-                    let shortcut: string | undefined;
+                    const shortcut = buttonShortcuts.find(b => b.button.text === button.text)?.shortcut;
 
-                    if (lower.includes('(sing)')) {
-                        shortcut = 'S';
-                    } else if (lower.includes('(sing together)')) {
-                        shortcut = 'T';
-                    } else if (lower.includes('quest')) {
-                        shortcut = 'Q';
-                    } else if (lower.includes('move to location')) {
-                        shortcut = 'L';
-                    } else if (lower.includes('attack')) {
-                        shortcut = 'A';
-                    } else if (lower.includes('with shift')) {
-                        shortcut = 'S';
-                    } else if (lower.startsWith('play')) {
-                        shortcut = 'P';
-                    } else if (lower.includes('cancel')) {
-                        shortcut = 'Esc';
-                    }
                     return (
                         <MenuItem
                             key={`${button.uuid}:${index}`}
