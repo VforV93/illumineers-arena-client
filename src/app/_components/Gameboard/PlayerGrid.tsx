@@ -183,7 +183,7 @@ const PlayerGrid: React.FC<PlayerGridProps> = ({
             top: '-25%',
             left: '0',
             right: '0',
-            zIndex: 6,
+            zIndex: 10,
             pointerEvents: 'none',
             gridAutoFlow: 'column',
             gridAutoColumns: '46%',
@@ -198,6 +198,7 @@ const PlayerGrid: React.FC<PlayerGridProps> = ({
         },
         // Animation styles for shifted card entrance
         shiftedCardAnimation: {
+            pointerEvents: 'auto',
             animation: `${dropCardAnimation} 1s ease forwards`,
             borderRadius: '0.5rem',
             // '@keyframes dropCard': {
@@ -274,7 +275,7 @@ const PlayerGrid: React.FC<PlayerGridProps> = ({
                             {characters.length > 0 && (
                                 <Box sx={styles.locationCharactersRow}>
                                     {characters.map((card: ICardDataWithFade) => (
-                                        <Box key={card.uuid} sx={newShiftedParentIds.has(card.uuid) ? styles.shiftedCardAnimation : { pointerEvents: 'auto' }}>
+                                        <Box key={card.uuid} sx={newShiftedParentIds.has(card.uuid) ? styles.shiftedCardAnimation : { pointerEvents: 'auto', marginBottom: '0.5rem' }}>
                                             <GameCard
                                                 key={card.uuid}
                                                 card={card}

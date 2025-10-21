@@ -14,6 +14,7 @@ import StrengthIcon from './StrengthIcon';
 import WillpowerIcon from './WillpowerIcon';
 import LocationMoveCostIcon from './LocationMoveCostIcon';
 import Keywords from './Keywords';
+import CardValueAdjuster from './CardValueAdjuster';
 
 const GameCard: React.FC<IGameCardProps> = ({
     card,
@@ -183,7 +184,7 @@ const GameCard: React.FC<IGameCardProps> = ({
     // const otherUpgradeCards = subcards.filter((subcard) => subcard.name !== 'Shield');
     const borderColor = getBorderColor(card, connectedPlayer, getConnectedPlayerPrompt()?.promptType, cardStyle);
     const cardCounter = card.count || 0;
-    // const distributionAmount = distributionPromptData?.valueDistribution.find((item: DistributionEntry) => item.uuid === card.uuid)?.amount || 0;
+    const distributionAmount = distributionPromptData?.valueDistribution.find((item: DistributionEntry) => item.uuid === card.uuid)?.amount || 0;
     // const isIndirectDamage = getConnectedPlayerPrompt()?.distributeAmongTargets?.isIndirectDamage;
     // Styles
 
@@ -525,19 +526,38 @@ const GameCard: React.FC<IGameCardProps> = ({
             width: '50%',
             height: '50%',
         },
+        damageCounterContainer: {
+            containerType: 'size',
+            position: 'absolute',
+            zIndex: 2,
+            width: '20%',
+            height: '20%',
+            display: 'flex',
+            right: '40%',
+            top: '40%',
+            // background: 'linear-gradient(180deg, rgba(255, 0, 0, 0) 40%, rgba(255, 0, 0, 0.911111) 65%, #FF0000 100%)',
+            background: distributeHealing ? 'rgba(0, 186, 255, 1)' : 'rgba(255, 0, 0, 1)',
+            borderRadius: '0.5rem',
+            backgroundSize: 'contain',
+            backgroundRepeat: 'no-repeat',
+            alignItems: 'center',
+            justifyContent: 'center',
+        },
         damageCounter: {
-            fontWeight: '800',
-            fontSize: '1.9rem',
-            color: 'white',
-            width: '2.5rem',
-            aspectRatio: '1 / 1',
+            fontSize: '60cqw',
+            fontWeight: '700',
+            position: 'relative',
+            top: '0%',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            background: distributeHealing ? 'rgba(0, 186, 255, 1)' : 'url(/token-background.svg)',
-            borderRadius: distributeHealing ? '17px 8px' : '0px',
-            backgroundSize: 'contain',
-            backgroundRepeat: 'no-repeat',
+            height: '100%',
+            fontFamily: `${lorcanaNumberFont.style.fontFamily} !important`,
+            color: 'white',
+            width: '2.5rem',
+            aspectRatio: '1 / 1',
+            // background: distributeHealing ? 'rgba(0, 186, 255, 1)' : 'url(/token-background.svg)',
+            // borderRadius: distributeHealing ? '17px 8px' : '0px',
             filter: 'drop-shadow(0 4px 4px 0 #00000040)',
             textShadow: '1px 1px #00000033'
         },
@@ -727,11 +747,6 @@ const GameCard: React.FC<IGameCardProps> = ({
                 {/* track subcards to avoid linter complaining about unused prop */}
                 <Box sx={{ display: 'none' }} data-subcards-count={_subcards.length} />
                 <Box sx={styles.unimplementedAlert}></Box>
-                {/* {!!distributionAmount && (
-                    <Typography variant="body1" sx={styles.damageCounter}>
-                        {distributionAmount}
-                    </Typography>
-                )} */}
                 {cardStyle === CardStyle.Lobby && (
                     <Box sx={styles.counterIcon}>
                         <Typography sx={styles.numberFont}>{cardCounter}</Typography>
@@ -749,6 +764,14 @@ const GameCard: React.FC<IGameCardProps> = ({
                 {/* {card.parentLocationId && card.zone === 'character' && (
                     <Box sx={styles.inLocationIcon} />
                 )} */}
+
+                {!!distributionAmount && (
+                    <Box sx={styles.damageCounterContainer}>
+                        <Typography variant="body1" sx={styles.damageCounter}>
+                            {distributionAmount}
+                        </Typography>
+                    </Box>
+                )}
 
                 {!!card.questValue && ['character', 'location'].includes(card.zone ?? '') && card.questValue < 4 && !card.freshInk && (
                     <Box sx={styles.loreBoxContainer}>
@@ -774,7 +797,7 @@ const GameCard: React.FC<IGameCardProps> = ({
 
                 {cardStyle === CardStyle.InPlay && (
                     <>
-                        {/* {showValueAdjuster() && <CardValueAdjuster card={card} isIndirect={isIndirectDamage} />} */}
+                        {showValueAdjuster() && <CardValueAdjuster card={card} />}
                         {/* <Grid direction="row" container sx={styles.shieldContainer}>
                             {shieldCards.map((shieldCard, index) => (
                                 <Box
