@@ -191,6 +191,33 @@ export const setUsernameOnServer = async(user: IUser | null, username: string): 
     }
 }
 
+export const setAvatarOnServer = async(user: IUser | null, avatar: number): Promise<number> => {
+    try {
+        const payload = {
+            newAvatar: avatar,
+            user
+        }
+        const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/api/change-avatar`,
+            {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(payload),
+                credentials: 'include'
+            }
+        );
+        const result = await response.json();
+        if (!response.ok) {
+            throw new Error(result.message);
+        }
+        return result.avatar
+    }catch (error) {
+        console.error(error);
+        throw error;
+    }
+};
+
 export const setWelcomeUpdateMessage = async(user: IUser | null): Promise<boolean> => {
     try {
         const payload = {

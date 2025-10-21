@@ -5,7 +5,7 @@ import CreateGameForm from '../_sharedcomponents/CreateGameForm/CreateGameForm';
 import { useUser } from '@/app/_contexts/User.context';
 import QuickGameForm from '@/app/_components/_sharedcomponents/QuickGameForm/QuickGameForm';
 import WelcomePopup from '@/app/_components/_sharedcomponents/HomescreenWelcome/WelcomePopup';
-import UpdatePopup from '@/app/_components/_sharedcomponents/HomescreenWelcome/UpdatePopup';
+// import UpdatePopup from '@/app/_components/_sharedcomponents/HomescreenWelcome/UpdatePopup';
 import { TITLE_LOWER } from '@/app/_utils/commonStrings';
 
 const HomePagePlayMode: React.FC = () => {
@@ -20,11 +20,12 @@ const HomePagePlayMode: React.FC = () => {
     const closeWelcomePopup = () => {
         setShowWelcomePopup(false);
         setShowUpdatePopup(true);
+        updateWelcomeMessage();
     };
 
     const closeUpdatePopup = () => {
         setShowUpdatePopup(false);
-        updateWelcomeMessage();
+        // updateWelcomeMessage();
     }
 
     const showTestGames = process.env.NODE_ENV === 'development' && (user?.id === 'exe66' || user?.id === 'th3w4y');
@@ -150,7 +151,7 @@ const HomePagePlayMode: React.FC = () => {
                 }
             </Card>
             <WelcomePopup open={showWelcomePopup} onClose={closeWelcomePopup} />
-            <UpdatePopup open={showUpdatePopup} onClose={closeUpdatePopup} />
+            {/* <UpdatePopup open={showUpdatePopup} onClose={closeUpdatePopup} /> */}
         </>
     );
 };

@@ -3,12 +3,8 @@ import { Box, Divider, Menu, MenuItem, Button } from '@mui/material';
 import { ArrowDropDown } from '@mui/icons-material';
 import NextLinkMui from './_subcomponents/NextLinkMui/NextLinkMui';
 import { IControlHubProps } from './ControlHubTypes';
-import { babelIncludeRegexes } from 'next/dist/build/webpack-config';
 
 const ControlHub: React.FC<IControlHubProps> = ({
-    sidebarOpen,
-    toggleSidebar,
-    path,
     user,
     logout,
 }) => {
@@ -136,6 +132,22 @@ const ControlHub: React.FC<IControlHubProps> = ({
                                 flexItem
                                 sx={{ borderColor: '#ffffff4D', mx: 1 }}
                             />
+                            {user.preferences?.avatar && (
+                                <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                                    <img
+                                        src={`/lorcana/avatar/profile-${user.preferences.avatar}.webp`}
+                                        alt="avatar"
+                                        style={{
+                                            width: 38,
+                                            height: 38,
+                                            borderRadius: '50%',
+                                            objectFit: 'cover',
+                                            border: '2px solid rgba(255,255,255,0.3)'
+                                        }}
+                                    />
+                                </Box>
+                            )}
                             <Button
                                 onClick={handleClick}
                                 endIcon={<ArrowDropDown />}

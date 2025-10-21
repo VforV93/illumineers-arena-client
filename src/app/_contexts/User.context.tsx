@@ -21,12 +21,13 @@ const UserContext = createContext<IUserContextType>({
     logout: () => {},
     updateUsername: () => {},
     updateWelcomeMessage: () => {},
+    updateAvatar: () => {},
 });
 
 export const UserProvider: React.FC<{ children: ReactNode }> = ({
     children,
 }) => {
-    const { data: session, status, update } = useSession(); // Get session from next-auth
+    const { data: session, status: _status, update } = useSession(); // Get session from next-auth
     const [user, setUser] = useState<IUserContextType['user']>(null);
     const [anonymousUserId, setAnonymousUserId] = useState<string | null>(null);
     const router = useRouter();
@@ -96,7 +97,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({
             logout();
         }
         initializeUser(storedUser);
-    }, [session, pathname]);
+    }, [session, pathname, update, hideLogin]);
 
     const login = (provider: 'google' | 'discord') => {
         signIn(provider, {
@@ -114,7 +115,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({
                 provider: null,
                 providerId: null,
                 authenticated: true,
-                preferences: { cardback: undefined }
+                preferences: { cardback: undefined, avatar: 1 }
             });
         } else if (user === 'ThisIsTheWay') {
             setUser({
@@ -124,7 +125,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({
                 provider: null,
                 providerId: null,
                 authenticated: true,
-                preferences: { cardback: undefined }
+                preferences: { cardback: undefined, avatar: 2 }
             });
         }
     }
@@ -149,6 +150,20 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({
         })
     }
 
+    const updateAvatar = (avatarPath: number) => {
+        setUser((prevUser) => {
+            if (!prevUser) return null;
+            const updated = {
+                ...prevUser,
+                preferences: {
+                    ...prevUser.preferences,
+                    avatar: avatarPath,
+                },
+            };
+            return updated;
+        });
+    };
+
     const devLogin = (user: 'Order66' | 'ThisIsTheWay') => {
         handleDevSetUser(user);
         clearAnonUser();
@@ -169,7 +184,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({
     }
 
     return (
-        <UserContext.Provider value={{ user, anonymousUserId, login, devLogin, logout, updateUsername, updateWelcomeMessage }}>
+        <UserContext.Provider value={{ user, anonymousUserId, login, devLogin, logout, updateUsername, updateWelcomeMessage, updateAvatar }}>
             {children}
         </UserContext.Provider>
     );

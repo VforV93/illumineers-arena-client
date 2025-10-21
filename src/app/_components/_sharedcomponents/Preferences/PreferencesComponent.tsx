@@ -30,6 +30,7 @@ const PreferencesComponent: React.FC<IPreferenceProps> = ({
             backgroundColor: variant ==='gameBoard' ? 'rgba(0, 0, 0, 0.5)' : 'none',
             zIndex: variant === 'homePage' ? 1 : 999,
             padding: variant === 'homePage' ? '7rem' : '2rem',
+            boxSizing: 'border-box',
         },
         overlayStyle:{
             display: isPreferenceOpen ? 'block' : 'none',
@@ -45,6 +46,7 @@ const PreferencesComponent: React.FC<IPreferenceProps> = ({
                 width: '100%',
                 justifySelf:'center',
                 height: '81vh',
+                overflow: 'hidden',
             } : {
                 borderColor: '#30434B',
                 height: '100%',
@@ -66,7 +68,8 @@ const PreferencesComponent: React.FC<IPreferenceProps> = ({
         },
         tabContainer:{
             mt: '10px',
-            height:'30rem',
+            height:'100%',
+            overflow: 'auto',
             background: 'transparent',
         },
         titleContainer:{

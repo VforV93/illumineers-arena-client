@@ -11,6 +11,7 @@ export interface IUser {
 
 export interface Preferences {
     cardback?: string;
+    avatar?: number; // relative path under public, e.g., "/lorcana/avatar/profile-1.webp"
 }
 
 export interface IUserContextType {
@@ -21,6 +22,7 @@ export interface IUserContextType {
     logout: () => void;
     updateUsername: (username: string) => void
     updateWelcomeMessage: () => void
+    updateAvatar: (avatarPath: number) => void
 }
 
 // Extend Next-auth types

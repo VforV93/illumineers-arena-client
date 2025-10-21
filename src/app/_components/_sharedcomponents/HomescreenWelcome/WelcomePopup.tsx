@@ -6,7 +6,7 @@ import {
 
 import { useUser } from '@/app/_contexts/User.context';
 import PreferenceButton from '@/app/_components/_sharedcomponents/Preferences/_subComponents/PreferenceButton';
-import { setUsernameOnServer } from '@/app/_utils/DeckStorageUtils';
+import { setUsernameOnServer, setWelcomeUpdateMessage } from '@/app/_utils/DeckStorageUtils';
 import { validateDiscordUsername } from '@/app/_validators/UsernameValidation/UserValidation';
 import { TITLE_LOWER } from '@/app/_utils/commonStrings';
 
@@ -22,6 +22,12 @@ const WelcomePopup: React.FC<WelcomePopupProps> = ({ open, onClose }) => {
     const [userErrorSummary, setUserErrorSummary] = useState<string | null>(null);
     const [canSubmitUsername, setCanSubmitUsername] = useState(false);
 
+
+    const handleClose = async () => {
+        await setWelcomeUpdateMessage(user);
+        onClose();
+    }
+
     useEffect(() => {
         if (open) {
             const initialUsername = user?.username || '';
@@ -36,7 +42,7 @@ const WelcomePopup: React.FC<WelcomePopupProps> = ({ open, onClose }) => {
     }, [open, user?.username]); // Rerun when dialog opens or the initial username changes
 
     const handleSkip = async () => {
-        onClose();
+        handleClose();
     };
 
     const handleSetUsername = async () => {
@@ -52,7 +58,7 @@ const WelcomePopup: React.FC<WelcomePopupProps> = ({ open, onClose }) => {
         try {
             const newUsernameFromServer = await setUsernameOnServer(user, username.trim());
             updateUsername(newUsernameFromServer);
-            onClose();
+            handleClose();
         } catch (error) {
             console.log(error);
             if (error instanceof Error) {

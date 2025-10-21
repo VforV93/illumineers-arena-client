@@ -4,7 +4,7 @@ import { Typography } from '@mui/material';
 import LorcanaBanner from './_components/_sharedcomponents/Banner/Banner';
 // import PublicGames from './_components/HomePage/PublicGames/PublicGames';
 import HomePagePlayMode from './_components/HomePage/HomePagePlayMode';
-import NewsColumn from './_components/HomePage/News/News';
+// import NewsColumn from './_components/HomePage/News/News';
 import { DISCLAIMER } from './_utils/commonStrings';
 
 const Home: React.FC = () => {
