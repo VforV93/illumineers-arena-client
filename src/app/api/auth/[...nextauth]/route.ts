@@ -4,6 +4,11 @@ import DiscordProvider from 'next-auth/providers/discord';
 import type { JWT } from 'next-auth/jwt';
 import jwt from 'jsonwebtoken';
 
+// Make cookie behavior configurable for local prod vs real domain
+const domain = process.env.NEXTAUTH_DOMAIN; // e.g. ".illumineers.net" in real prod; leave undefined locally
+const nextAuthUrl = process.env.NEXTAUTH_URL || '';
+const isHttps = nextAuthUrl.startsWith('https://');
+
 const handler = NextAuth({
     secret: process.env.NEXTAUTH_SECRET,
     providers: [
@@ -23,31 +28,31 @@ const handler = NextAuth({
         sessionToken: {
             name: 'next-auth.session-token',
             options: {
-                ...(process.env.NODE_ENV === 'development' ? {} : { domain: '.karabast.net' }),
+                ...(domain ? { domain: domain } : {}),
                 httpOnly: true,
                 sameSite: 'lax',
                 path: '/',
-                secure: process.env.NODE_ENV === 'production'
+                secure: isHttps
             }
         },
         callbackUrl: {
             name: 'next-auth.callback-url',
             options: {
-                ...(process.env.NODE_ENV === 'development' ? {} : { domain: '.karabast.net' }),
+                ...(domain ? { domain: domain } : {}),
                 httpOnly: true,
                 sameSite: 'lax',
                 path: '/',
-                secure: process.env.NODE_ENV === 'production'
+                secure: isHttps
             }
         },
         csrfToken: {
             name: 'next-auth.csrf-token',
             options: {
-                ...(process.env.NODE_ENV === 'development' ? {} : { domain: '.karabast.net' }),
+                ...(domain ? { domain: domain } : {}),
                 httpOnly: true,
                 sameSite: 'lax',
                 path: '/',
-                secure: process.env.NODE_ENV === 'production'
+                secure: isHttps
             }
         }
     },
