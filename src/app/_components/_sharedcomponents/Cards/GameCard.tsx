@@ -60,13 +60,13 @@ const GameCard: React.FC<IGameCardProps> = ({
     const cardInPlay = cardStyle === CardStyle.InPlay;
 
     // Track damage changes to trigger hit effect
-    const prevDamageRef = React.useRef<number>(0);
+    const prevDamageRef = React.useRef<number | undefined>(undefined);
     React.useEffect(() => {
         const currentDamage = card.damage || 0;
         const prevDamage = prevDamageRef.current;
-
+        
         // Trigger effect when damage increases from any value (including 0)
-        if (currentDamage > prevDamage && currentDamage > 0) {
+        if ((prevDamage !== undefined) && (currentDamage > prevDamage) && (currentDamage > 0)) {
             setIsHit(true);
             setIsShaking(true);
 
@@ -84,12 +84,6 @@ const GameCard: React.FC<IGameCardProps> = ({
         prevDamageRef.current = currentDamage;
     }, [card.damage]);
 
-    // const isStolen = React.useMemo(() => {
-    //     if (!(card.controllerId && card.ownerId)) {
-    //         return false
-    //     }
-    //     return card.controllerId !== card.ownerId
-    // }, [card.controllerId, card.ownerId])
 
     const guardedHandlePreviewOpen = (event: React.MouseEvent<HTMLElement>) => {
         if (cardInOpponentsHand) return;
@@ -221,7 +215,7 @@ const GameCard: React.FC<IGameCardProps> = ({
             borderRadius: '0.5rem',
             objectPosition: 'bottom',
             aspectRatio: cardInPlay && card.type === 'location' ? '16 / 9' : cardInPlay ? '367 / 376' : '1 / 1.4',
-            filter: card.freshInk ? 'saturate(1.5)' : card.exerted && (card.zone !== 'inkwell' && card.zone !== 'location') ? 'grayscale(70%)' : 'none',
+            filter: `${card.freshInk ? 'saturate(1.5) ' : ''} ${card.exerted && (card.zone !== 'inkwell' && card.zone !== 'location') ? 'grayscale(70%)' : ''}`,
         },
         imageWrapper: {
             height: '100%',

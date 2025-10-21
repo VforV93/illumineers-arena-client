@@ -192,7 +192,7 @@ const Keywords: React.FC<KeywordsProps> = ({ keywords }) => {
                             <BootstrapTooltip placement='top' title={
                                 <>
                                     <b>Vanish</b>
-                                    : This character counts as cost {number} to vanish.
+                                    : When an oponent chooses this character for an action, banish them.
                                 </>
                             } key={index}>
                                 <Box sx={styles.keywordBox}>
