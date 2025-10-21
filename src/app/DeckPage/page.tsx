@@ -282,7 +282,7 @@ const DeckPage: React.FC = () => {
                 display: 'flex',
                 flexDirection: 'column',
                 border: '1px solid ' + (isSelected ? ' rgba(255,255,255,0.7)' : '#374151'),
-                cursor: 'pointer',
+                // cursor: 'pointer',
                 position: 'relative',
                 transition: 'all 0.2s ease-in-out',
             };
@@ -456,7 +456,7 @@ const DeckPage: React.FC = () => {
                     <Box sx={styles.titleContainer}>
                         <PreferenceButton variant={'standard'} buttonFnc={handleBackButton}/>
                     </Box>
-                    <Typography variant={'h3'} sx={styles.sortBy}>Sort by</Typography>
+                    {/* <Typography variant={'h3'} sx={styles.sortBy}>Sort by</Typography>
                     <StyledTextField
                         select
                         sx={styles.dropdown}
@@ -469,19 +469,19 @@ const DeckPage: React.FC = () => {
                                 {sortOption}
                             </MenuItem>
                         ))}
-                    </StyledTextField>
-                    <Box sx={styles.addNewDeck}>
+                    </StyledTextField> */}
+                    {/* <Box sx={styles.addNewDeck}>
                         <PreferenceButton variant={'standard'} text={'Add New Deck'} buttonFnc={() => setAddDeckDialogOpen(true)}/>
-                    </Box>
+                    </Box> */}
                 </Box>
-                <Box>
+                {/* <Box>
                     <PreferenceButton
                         variant={'concede'}
                         text={'Delete deck(s)'}
                         buttonFnc={openDeleteDialog}
                         disabled={selectedDecks.length === 0}
                     />
-                </Box>
+                </Box> */}
             </Box>
             <Grid container alignItems="center" spacing={1} sx={styles.gridContainer}>
                 {decks.length > 0 ? (
@@ -491,7 +491,7 @@ const DeckPage: React.FC = () => {
                             <Box
                                 key={deck.deckID}
                                 sx={styles.deckContainer(isSelected, deck.ink_colors)}
-                                onClick={() => toggleDeckSelection(deck.deckID)}
+                                // onClick={() => toggleDeckSelection(deck.deckID)}
                             >
                                 <Box sx={styles.innerContainer(isSelected)}>
                                     {/* Header with deck name and stats */}
@@ -526,13 +526,13 @@ const DeckPage: React.FC = () => {
                                                 <span style={{ marginRight: '4px' }}>{deck.deckJSON.reduce((sum: number, card: { count: number }) => sum + (card.count || 0), 0)}</span>
                                             </Box>
                                             {/* Favorite button */}
-                                            <Box
+                                            {/* <Box
                                                 component="span"
                                                 sx={styles.favoriteIcon}
                                                 onClick={(e) => toggleFavorite(deck.deckID, e)}
                                             >
                                                 {deck.favourite ? '★' : '☆'}
-                                            </Box>
+                                            </Box> */}
                                         </Box>
                                     </Box>
 

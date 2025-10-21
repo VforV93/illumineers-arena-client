@@ -414,7 +414,7 @@ const DeckDetails: React.FC = () => {
                         ))}
                     </Box>
                     {/* Stats go here */}
-                    {(user && displayDeck) ? (
+                    {/* {(user && displayDeck) ? (
                         <Box sx={styles.statsContainer}>
                             <Box sx={styles.overallStatsBox}>
                                 <PercentageCircle percentage={deckStats.winPercentage} size={70} strokeWidth={12} fillColor={'#6CF3D3'} trackColor={'#367684'} textColor="#FFF" />
@@ -443,17 +443,17 @@ const DeckDetails: React.FC = () => {
                                 Deck statistics are only available to logged-in users.
                             </Typography>
                         </Box>
-                    )}
+                    )} */}
 
                 </Box>
 
                 {/* Right side: Sort dropdown & deck cards */}
                 <Box sx={styles.deckContainer}>
-                    <Box sx={styles.deckButtons}>
+                    {/* <Box sx={styles.deckButtons}>
                         <Box sx={styles.editButtons}>
                             <PreferenceButton variant={'concede'} text={'Delete'} buttonFnc={handleDeleteClick} />
                         </Box>
-                    </Box>
+                    </Box> */}
                     <Grid sx={styles.deckGridStyle}>
                         <DeckComponent mainDeck={deckData} />
                     </Grid>
