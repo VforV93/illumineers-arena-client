@@ -12,7 +12,6 @@ const ControlHub: React.FC<IControlHubProps> = ({
     user,
     logout,
 }) => {
-    const hideLogin = process.env.NEXT_PUBLIC_HIDE_LOGIN === 'HIDE';
     const isDev = process.env.NODE_ENV === 'development';
     const styles = {
         wrapperContainer:{
@@ -104,7 +103,7 @@ const ControlHub: React.FC<IControlHubProps> = ({
                                 Log Out
                             </NextLinkMui>
                         </>
-                    ) : (!hideLogin && isDev) ? (
+                    ) : (isDev) ? (
                         // Disable login on Prod for now
                         <NextLinkMui href="/auth" sx={styles.profileLink}>
                             Log In

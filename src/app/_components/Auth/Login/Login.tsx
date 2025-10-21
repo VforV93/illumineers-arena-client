@@ -21,8 +21,8 @@ const Login: React.FC = () => {
             width: { xs: '90vw', sm: '70vw', md: '60vw', lg: '30vw' },
             p: '2.5em',
             borderRadius: '1.5em',
-            backgroundColor: '#000000E6',
-            backdropFilter: 'blur(20px)',
+            backgroundColor: 'rgba(47, 38, 174, 0.32)',
+            backdropFilter: 'blur(5px)',
             mb: '2em',
         },
         heading: {
@@ -50,13 +50,13 @@ const Login: React.FC = () => {
                         Login
                     </Typography>
                     {/* Login with Google */}
-                    <Button
+                    {/* <Button
                         variant="contained"
                         sx={{ ...loginStyles.button, backgroundColor: '#db4437' }}
                         onClick={() => login('google')}
                     >
                         Login with Google
-                    </Button>
+                    </Button> */}
                     {/* Login with Discord */}
                     <Button
                         variant="contained"
@@ -65,13 +65,13 @@ const Login: React.FC = () => {
                     >
                         Login with Discord
                     </Button>
-                    <Button
+                    {/* <Button
                         variant="contained"
                         sx={{ ...loginStyles.button }}
                         onClick={() => router.push('/')}
                     >
                         Back
-                    </Button>
+                    </Button> */}
                     { isDev && 
 						<>
 						    <Button
