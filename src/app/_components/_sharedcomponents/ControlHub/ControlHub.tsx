@@ -1,9 +1,9 @@
-import React from 'react';
-import { Box, Divider, IconButton, Typography } from '@mui/material';
-import { GitHub } from '@mui/icons-material';
-import { FaDiscord } from 'react-icons/fa6';
+import React, { useState } from 'react';
+import { Box, Divider, Menu, MenuItem, Button } from '@mui/material';
+import { ArrowDropDown } from '@mui/icons-material';
 import NextLinkMui from './_subcomponents/NextLinkMui/NextLinkMui';
 import { IControlHubProps } from './ControlHubTypes';
+import { babelIncludeRegexes } from 'next/dist/build/webpack-config';
 
 const ControlHub: React.FC<IControlHubProps> = ({
     sidebarOpen,
@@ -13,6 +13,21 @@ const ControlHub: React.FC<IControlHubProps> = ({
     logout,
 }) => {
     const isDev = process.env.NODE_ENV === 'development';
+    const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+    const open = Boolean(anchorEl);
+
+    const handleClick = (event: React.MouseEvent<HTMLElement>) => {
+        setAnchorEl(event.currentTarget);
+    };
+
+    const handleClose = () => {
+        setAnchorEl(null);
+    };
+
+    const handleLogout = () => {
+        handleClose();
+        logout?.();
+    };
     const styles = {
         wrapperContainer:{
             position: 'absolute',
@@ -62,6 +77,31 @@ const ControlHub: React.FC<IControlHubProps> = ({
                 color: '#e3caa8',
             },
         },
+        usernameButton: {
+            fontWeight: '600',
+            fontSize: '1.2em',
+            color: '#fff',
+            textTransform: 'none',
+            backgroundColor: 'transparent',
+            '&:hover': {
+                color: '#e3caa8',
+                backgroundColor: 'transparent',
+            },
+        },
+        menu: {
+            '& .MuiPaper-root': {
+                backgroundColor: 'rgb(0, 0, 0, 0.40)',
+                backdropFilter: 'blur(20px)',
+                color: '#fff',
+            },
+        },
+        menuItem: {
+            color: '#fff',
+            '&:hover': {
+                backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                color: '#e3caa8',
+            },
+        },
         socialIconsBox: {
             display: 'flex',
             height: '48px',
@@ -89,9 +129,6 @@ const ControlHub: React.FC<IControlHubProps> = ({
                     <NextLinkMui href="/DeckPage" sx={styles.profileLink}>
                         Decks
                     </NextLinkMui>
-                    <NextLinkMui href="/Preferences" sx={styles.profileLink}>
-                        Preferences
-                    </NextLinkMui>
                     {(user) ? (
                         <>
                             <Divider
@@ -99,9 +136,28 @@ const ControlHub: React.FC<IControlHubProps> = ({
                                 flexItem
                                 sx={{ borderColor: '#ffffff4D', mx: 1 }}
                             />
-                            <NextLinkMui href="/" onClick={logout} sx={styles.profileLink}>
-                                Log Out
-                            </NextLinkMui>
+                            <Button
+                                onClick={handleClick}
+                                endIcon={<ArrowDropDown />}
+                                sx={styles.usernameButton}
+                            >
+                                {user.username}
+                            </Button>
+                            <Menu
+                                anchorEl={anchorEl}
+                                open={open}
+                                onClose={handleClose}
+                                sx={styles.menu}
+                            >
+                                <MenuItem onClick={handleClose} sx={styles.menuItem}>
+                                    <NextLinkMui href="/Preferences" sx={{ color: 'inherit', textDecoration: 'none' }}>
+                                        Preferences
+                                    </NextLinkMui>
+                                </MenuItem>
+                                <MenuItem onClick={handleLogout} sx={styles.menuItem}>
+                                    Log Out
+                                </MenuItem>
+                            </Menu>
                         </>
                     ) : (isDev) ? (
                         // Disable login on Prod for now
