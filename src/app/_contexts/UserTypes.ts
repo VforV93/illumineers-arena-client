@@ -16,7 +16,7 @@ export interface Preferences {
 
 export interface IUserContextType {
     user: IUser | null;
-    anonymousUserId: string | null;
+    // anonymousUserId: string | null;
     login: (provider: 'google' | 'discord', callbackUrl?: string) => void;
     devLogin: (user: 'Order66' | 'ThisIsTheWay') => void;
     logout: () => void;

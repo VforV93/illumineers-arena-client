@@ -1,16 +1,15 @@
 import * as React from 'react';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
-import { Button, Divider, Link, sliderClasses, TextField, Tooltip } from '@mui/material';
+import { Button, Divider, Link, TextField, Tooltip } from '@mui/material';
 import { useUser } from '@/app/_contexts/User.context';
 import { useEffect, useState } from 'react';
 import { ErrorModal } from '@/app/_components/_sharedcomponents/Error/ErrorModal';
 import { getUsernameChangeInfoFromServer, setAvatarOnServer, setUsernameOnServer } from '@/app/_utils/DeckStorageUtils';
 import { validateDiscordUsername } from '@/app/_validators/UsernameValidation/UserValidation';
-import { Sriracha } from 'next/font/google';
 
 function GeneralTab() {
-    const { user, updateUsername, anonymousUserId, updateAvatar } = useUser();
+    const { user, updateUsername, updateAvatar } = useUser();
 
     const [username, setUsername] = useState<string>('');
     const [errorModalOpen, setErrorModalOpen] = useState(false);
@@ -24,7 +23,7 @@ function GeneralTab() {
     const [deckErrorDetails, setDeckErrorDetails] = useState<string | undefined>(undefined);
     const [showTooltip, setShowTooltip] = useState(false);
 
-    const usersId = user?.id ? user.id : anonymousUserId ? anonymousUserId : '';
+    const usersId = user?.id ? user.id : '';
 
     const handleCopyLink = (userId: string) => {
         navigator.clipboard.writeText(userId)

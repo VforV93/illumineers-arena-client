@@ -9,7 +9,7 @@ import { getUserPayload } from '@/app/_utils/DeckStorageUtils';
 
 const PublicMatch: React.FC<IPublicGameInProgressProps> = ({ match }) => {
     const router = useRouter();
-    const { user, anonymousUserId } = useUser();
+    const { user } = useUser();
     const [anchorElement, setAnchorElement] = React.useState<HTMLElement | null>(null);
     const [previewImage, setPreviewImage] = React.useState<string | null>(null);
     const hoverTimeout = React.useRef<number | undefined>(undefined);

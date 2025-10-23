@@ -11,7 +11,7 @@ const SearchingForGame: React.FC = () => {
     const { lastQueueHeartbeat } = useGame();
     const router = useRouter();
     const lastQueueHeartbeatState = useRef<number>(0);
-    const { user, anonymousUserId } = useUser();
+    const { user } = useUser();
 
     const loaderImages = [
         '/lorcana/loader/COLOR_AMBER_RGB.webp',
@@ -29,7 +29,7 @@ const SearchingForGame: React.FC = () => {
             const secondsSinceLastHeartbeat = Math.floor((Date.now() - lastQueueHeartbeatState.current) / 1000);
 
             if (secondsSinceLastHeartbeat > 3) {
-                alert(`Connection lost. Please try again.\nUser ID: ${user?.id || anonymousUserId}`);
+                alert(`Connection lost. Please try again.\nUser ID: ${user?.id}`);
                 router.push('/');
             } else {
                 checkTimeout();

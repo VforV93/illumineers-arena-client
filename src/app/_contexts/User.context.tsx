@@ -15,7 +15,6 @@ import { getUserFromServer } from '@/app/_utils/DeckStorageUtils';
 
 const UserContext = createContext<IUserContextType>({
     user: null,
-    anonymousUserId: null,
     login: () => {},
     devLogin: () => {},
     logout: () => {},
@@ -29,7 +28,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({
 }) => {
     const { data: session, status: _status, update } = useSession(); // Get session from next-auth
     const [user, setUser] = useState<IUserContextType['user']>(null);
-    const [anonymousUserId, setAnonymousUserId] = useState<string | null>(null);
+    // const [anonymousUserId, setAnonymousUserId] = useState<string | null>(null);
     const router = useRouter();
     const pathname = usePathname();
     const hideLogin = process.env.NEXT_PUBLIC_HIDE_LOGIN === 'HIDE';
@@ -76,27 +75,27 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({
         };
 
         // Handle setting anonymous user if needed
-        const setupAnonymousUserIfNeeded = (storedUser: string | null) => {
-            // Only set anonymous user if no session exists
-            if (!session?.user && !storedUser) {
-                let anonymousId = localStorage.getItem('anonymousUserId');
-                if (!anonymousId) {
-                    anonymousId = uuid();
-                    localStorage.setItem('anonymousUserId', anonymousId);
-                }
-                setAnonymousUserId(prevId => (prevId === anonymousId ? prevId : anonymousId));
-            }
-        };
+        // const setupAnonymousUserIfNeeded = (storedUser: string | null) => {
+        //     // Only set anonymous user if no session exists
+        //     if (!session?.user && !storedUser) {
+        //         let anonymousId = localStorage.getItem('anonymousUserId');
+        //         if (!anonymousId) {
+        //             anonymousId = uuid();
+        //             localStorage.setItem('anonymousUserId', anonymousId);
+        //         }
+        //         setAnonymousUserId(prevId => (prevId === anonymousId ? prevId : anonymousId));
+        //     }
+        // };
 
         // to prevent race conditions
-        const initializeUser = async (storedUser: string | null) => {
+        const initializeUser = async () => {
             await syncUserWithServer();
-            setupAnonymousUserIfNeeded(storedUser);
+            // setupAnonymousUserIfNeeded(storedUser);
         };
-        if(hideLogin && (session?.user || storedUser)){
+        if(hideLogin && (session?.user)){
             logout();
         }
-        initializeUser(storedUser);
+        initializeUser();
     }, [session, pathname, update, hideLogin]);
 
     const login = (provider: 'google' | 'discord', callbackUrl: string = '/') => {
@@ -104,7 +103,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({
         signIn(provider, {
             callbackUrl: callbackUrl,
         });
-        clearAnonUser();
+        // clearAnonUser();
     };
 
     const handleDevSetUser = (user: 'Order66' | 'ThisIsTheWay') => {
@@ -167,7 +166,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({
 
     const devLogin = (user: 'Order66' | 'ThisIsTheWay') => {
         handleDevSetUser(user);
-        clearAnonUser();
+        // clearAnonUser();
         localStorage.setItem('devUser', user);
         router.push('/');
     };
@@ -179,13 +178,13 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({
         setUser(null);
     };
 
-    const clearAnonUser = () => {
-        localStorage.removeItem('anonymousUserId');
-        setAnonymousUserId(null);
-    }
+    // const clearAnonUser = () => {
+    //     localStorage.removeItem('anonymousUserId');
+    //     setAnonymousUserId(null);
+    // }
 
     return (
-        <UserContext.Provider value={{ user, anonymousUserId, login, devLogin, logout, updateUsername, updateWelcomeMessage, updateAvatar }}>
+        <UserContext.Provider value={{ user, login, devLogin, logout, updateUsername, updateWelcomeMessage, updateAvatar }}>
             {children}
         </UserContext.Provider>
     );

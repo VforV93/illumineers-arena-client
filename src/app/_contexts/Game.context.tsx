@@ -47,7 +47,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     const [lastQueueHeartbeat, setLastQueueHeartbeat] = useState(Date.now());
     const [connectedPlayer, setConnectedPlayer] = useState<string>('');
     const { openPopup, clearPopups, prunePromptStatePopups } = usePopup();
-    const { user, anonymousUserId } = useUser();
+    const { user } = useUser();
     const [isSpectator, setIsSpectator] = useState<boolean>(false);
     const searchParams = useSearchParams();
     const router = useRouter();
@@ -60,8 +60,8 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
             return;
         }
         const lobbyId = searchParams.get('lobbyId');
-        const connectedPlayerId = user?.id || anonymousUserId || '';
-        if (!connectedPlayerId) return;
+        const connectedPlayerId = user?.id || '';
+        if (!user) return;
         setConnectedPlayer(connectedPlayerId);
         clearPopups();
         const spectatorParam = searchParams.get('spectator');
@@ -71,7 +71,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         const newSocket = io(`${process.env.NEXT_PUBLIC_ROOT_URL}`, {
             path: '/ws',
             query: {
-                user: JSON.stringify(user ? user : { username: 'anonymous '+anonymousUserId?.substring(0,6), id: anonymousUserId }),
+                user: JSON.stringify(user),
                 lobby: JSON.stringify({ lobbyId:lobbyId ? lobbyId : null }),
                 spectator: isSpectatorMode ? 'true' : 'false'
             },
@@ -228,7 +228,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         return () => {
             newSocket?.disconnect();
         };
-    }, [user, anonymousUserId, openPopup, clearPopups, prunePromptStatePopups,status]);
+    }, [user, openPopup, clearPopups, prunePromptStatePopups, status]);
 
     const sendMessage = (message: string, args: any[] = []) => {
         socket?.emit(message, ...args);
