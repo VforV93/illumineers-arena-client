@@ -99,9 +99,10 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({
         initializeUser(storedUser);
     }, [session, pathname, update, hideLogin]);
 
-    const login = (provider: 'google' | 'discord') => {
+    const login = (provider: 'google' | 'discord', callbackUrl: string = '/') => {
+        console.log('User context login called with:', { provider, callbackUrl });
         signIn(provider, {
-            callbackUrl: '/',
+            callbackUrl: callbackUrl,
         });
         clearAnonUser();
     };

@@ -3,12 +3,16 @@
 import React from 'react';
 import { Box, Button, Card, CardContent, Typography } from '@mui/material';
 import { useUser } from '@/app/_contexts/User.context';
-import { useRouter } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 
 const Login: React.FC = () => {
     const isDev = process.env.NODE_ENV === 'development';
     const { login, devLogin } = useUser();
-    const router = useRouter();
+    const searchParams = useSearchParams();
+    const callbackUrl = searchParams.get('callbackUrl') || '/';
+    
+    // Debug logging
+    console.log('Login component callbackUrl:', callbackUrl);
     // ------------------------STYLES------------------------//
     const loginStyles = {
         container: {
@@ -53,7 +57,7 @@ const Login: React.FC = () => {
                     {/* <Button
                         variant="contained"
                         sx={{ ...loginStyles.button, backgroundColor: '#db4437' }}
-                        onClick={() => login('google')}
+                        onClick={() => login('google', callbackUrl)}
                     >
                         Login with Google
                     </Button> */}
@@ -61,7 +65,7 @@ const Login: React.FC = () => {
                     <Button
                         variant="contained"
                         sx={{ ...loginStyles.button, backgroundColor: '#7289da' }}
-                        onClick={() => login('discord')}
+                        onClick={() => login('discord', callbackUrl)}
                     >
                         Login with Discord
                     </Button>

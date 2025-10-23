@@ -30,8 +30,18 @@ export async function middleware(req: NextRequest) {
         const signInUrl = req.nextUrl.clone();
         signInUrl.pathname = '/auth';
         // Preserve only the original destination, not existing callbackUrl chains
-        const originalUrl = req.nextUrl.origin + req.nextUrl.pathname + req.nextUrl.search;
-        signInUrl.searchParams.set('callbackUrl', originalUrl);
+        // Use only the pathname + search, not the full URL
+        const originalPath = req.nextUrl.pathname + req.nextUrl.search;
+        signInUrl.searchParams.set('callbackUrl', originalPath);
+        
+        // Debug logging
+        console.log('Middleware redirect:', {
+            originalPath: req.nextUrl.pathname,
+            originalSearch: req.nextUrl.search,
+            callbackUrl: originalPath,
+            redirectUrl: signInUrl.toString()
+        });
+        
         return NextResponse.redirect(signInUrl);
     }
 
