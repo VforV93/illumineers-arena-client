@@ -103,8 +103,12 @@ export const getUserFromServer = async(): Promise<{ id: string, username: string
         );
         const result = await response.json();
         if (!response.ok) {
-            const errors = result.errors || {};
+            const errors = result.errors || result.message || 'Unknown error';
             console.log(errors);
+            // If it's a 401 error, throw a specific error that will trigger logout
+            if (response.status === 401) {
+                throw new Error('Authentication failed. Please sign in again.');
+            }
             throw new Error(errors);
         }
         loadSavedDecks(true);
