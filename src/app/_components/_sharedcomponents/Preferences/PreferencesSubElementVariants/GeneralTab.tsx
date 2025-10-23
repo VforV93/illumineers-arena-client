@@ -228,7 +228,7 @@ function GeneralTab() {
                         <Box sx={{ mb: '30px' }}>
                             <Typography variant={'h3'}>Avatar</Typography>
                             <Box sx={styles.avatarRow}>
-                                {Array.from({ length: 6 }, (_, index) => index + 1).map((index) => {
+                                {Array.from({ length: 7 }, (_, index) => index + 1).map((index) => {
                                     const src = `/lorcana/avatar/profile-${index}.webp`;
                                     const isSelected = user?.preferences?.avatar === index;
                                     return (
