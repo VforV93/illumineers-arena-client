@@ -22,7 +22,8 @@ const handler = NextAuth({
         }),
     ],
     session: {
-        strategy: 'jwt'
+        strategy: 'jwt',
+        maxAge: 7 * 24 * 60 * 60, // 7 days in seconds
     },
     cookies: {
         sessionToken: {

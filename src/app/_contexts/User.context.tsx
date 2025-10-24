@@ -33,6 +33,14 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({
     const pathname = usePathname();
     const hideLogin = process.env.NEXT_PUBLIC_HIDE_LOGIN === 'HIDE';
 
+    // Register the auth error handler with the API client
+    useEffect(() => {
+        window.__handleAuthError = logout;
+        return () => {
+            window.__handleAuthError = undefined;
+        };
+    }, []);
+
     useEffect(() => {
         // check dev user first
         const storedUser = localStorage.getItem('devUser');
@@ -62,11 +70,18 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({
                         preferences: serverUser.preferences
                     });
                     update({ userId: serverUser.id });
-                } catch (error) {
-                    // Just flag the error, handle anonymous user setting separately
-                    console.error('Error syncing user with server:', error);
-                    // we need to logout the user when an error with getting the user happens
-                    needsLogout = true;
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                } catch (error: any) {
+                    // Check if it's an authentication error (401) from server
+                    if (error.message && error.message.includes('Authentication failed')) {
+                        console.log('Server returned 401 - token expired, logging out user');
+                        needsLogout = true;
+                    } else {
+                        // Just flag the error, handle anonymous user setting separately
+                        console.error('Error syncing user with server:', error);
+                        // we need to logout the user when an error with getting the user happens
+                        needsLogout = true;
+                    }
                 }
             }
             if(needsLogout){

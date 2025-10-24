@@ -4,10 +4,9 @@ import {
     StoredDeck
 } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import { IDeckData } from '@/app/_utils/fetchDeckData';
-import { DeckJSON } from '@/app/_utils/checkJson';
-import { v4 as uuid } from 'uuid';
 import { IUser, Preferences } from '@/app/_contexts/UserTypes';
 import { Session } from 'next-auth';
+import { apiClient } from '@/app/_utils/apiClient';
 
 /* Secondary functions */
 /**
@@ -87,31 +86,15 @@ export const getUserPayload = (user: IUser | null): object => {
 /* Server */
 export const getUserFromServer = async(): Promise<{ id: string, username: string, showWelcomeMessage: boolean, preferences: Preferences }> =>{
     try {
-        const decks = loadSavedDecks(false);
+        const decks = loadSavedDecks();
         const payload = {
             decks: decks
         }
-        const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/api/get-user`,
-            {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(payload),
-                credentials: 'include'
-            }
-        );
-        const result = await response.json();
-        if (!response.ok) {
-            const errors = result.errors || result.message || 'Unknown error';
-            console.log(errors);
-            // If it's a 401 error, throw a specific error that will trigger logout
-            if (response.status === 401) {
-                throw new Error('Authentication failed. Please sign in again.');
-            }
-            throw new Error(errors);
-        }
-        loadSavedDecks(true);
+        
+        // Use the centralized API client
+        const result = await apiClient.post<{ user: { id: string, username: string, showWelcomeMessage: boolean, preferences: Preferences } }>('/api/get-user', payload);
+
+        loadSavedDecks();
         return result.user;
     } catch (error) {
         console.log(error);
@@ -128,22 +111,8 @@ export const getUsernameChangeInfoFromServer = async(user: IUser): Promise<{
         const payload = {
             user
         };
-        const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/api/get-change-username-info`,
-            {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(payload),
-                credentials: 'include'
-            }
-        );
-
-        const data = await response.json();
-
-        if (!response.ok) {
-            throw new Error(data.message || 'Failed to get username change information');
-        }
+        
+        const data = await apiClient.post<{ result: { canChange: boolean, message: string, typeOfMessage: string, nextChangeAllowedAt?: string } }>('/api/get-change-username-info', payload);
 
         // Format a detailed message with the date if available
         let formattedMessage = data.result.message || '';
@@ -174,22 +143,10 @@ export const setUsernameOnServer = async(user: IUser | null, username: string): 
             newUsername: username,
             user
         }
-        const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/api/change-username`,
-            {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(payload),
-                credentials: 'include'
-            }
-        );
-        const result = await response.json();
-        if (!response.ok) {
-            throw new Error(result.message);
-        }
-        return result.username
-    }catch (error) {
+        
+        const result = await apiClient.post<{ username: string }>('/api/change-username', payload);
+        return result.username;
+    } catch (error) {
         console.error(error);
         throw error;
     }
@@ -201,22 +158,10 @@ export const setAvatarOnServer = async(user: IUser | null, avatar: number): Prom
             newAvatar: avatar,
             user
         }
-        const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/api/change-avatar`,
-            {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(payload),
-                credentials: 'include'
-            }
-        );
-        const result = await response.json();
-        if (!response.ok) {
-            throw new Error(result.message);
-        }
-        return result.avatar
-    }catch (error) {
+        
+        const result = await apiClient.post<{ avatar: number }>('/api/change-avatar', payload);
+        return result.avatar;
+    } catch (error) {
         console.error(error);
         throw error;
     }
@@ -227,22 +172,10 @@ export const setWelcomeUpdateMessage = async(user: IUser | null): Promise<boolea
         const payload = {
             user
         }
-        const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/api/toggle-welcome-message`,
-            {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(payload),
-                credentials: 'include'
-            }
-        );
-        const result = await response.json();
-        if (!response.ok) {
-            throw new Error(result.message);
-        }
-        return result
-    }catch (error) {
+        
+        const result = await apiClient.post<boolean>('/api/toggle-welcome-message', payload);
+        return result;
+    } catch (error) {
         console.error(error);
         throw error;
     }
@@ -250,31 +183,22 @@ export const setWelcomeUpdateMessage = async(user: IUser | null): Promise<boolea
 
 export const toggleFavouriteDeck = async(deckId: string, isFavorite: boolean, user: IUser): Promise<void> => {
     try {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/api/deck/${deckId}/favorite`, {
-            method: 'PUT',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-                isFavorite,
-                user
-            }),
-            credentials: 'include' // Necessary to include auth cookies
+        const result = await apiClient.put<{ success: boolean, message: string }>(`/api/deck/${deckId}/favorite`, {
+            isFavorite,
+            user
         });
 
-        const data = await response.json();
-
-        if (!data.success) {
-            console.error('Failed to toggle deck favorite:', data.message);
-            throw new Error(`Failed to toggle deck favorite:${data.message}`);
+        if (!result.success) {
+            console.error('Failed to toggle deck favorite:', result.message);
+            throw new Error(`Failed to toggle deck favorite: ${result.message}`);
         }
 
         return;
     } catch (error) {
         console.error('Error toggling deck favorite:', error);
-        if(error instanceof Error && error.message.includes('Authentication error')){
-            updateDeckFavoriteInLocalStorage(deckId)
-        }else{
+        if (error instanceof Error && error.message.includes('Authentication error')) {
+            updateDeckFavoriteInLocalStorage(deckId);
+        } else {
             throw error;
         }
     }
@@ -326,35 +250,22 @@ export const toggleFavouriteDeck = async(deckId: string, isFavorite: boolean, us
  */
 export const loadDecks = async (user: IUser): Promise<StoredDeck[]> => {
     try {
-        const decks = loadSavedDecks(false);
+        const decks = loadSavedDecks();
         const payload = {
             user,
             decks: decks
         }
-        const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/api/get-decks`,
-            {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(payload),
-                credentials: 'include'
-            }
-        );
-        const result = await response.json();
-        if (!response.ok) {
-            const errors = result.message || {};
-            // We check here if the error was a response of not being authenticated which we should handle by loading up
-            // localstorage decks if they exist.
-            if(response.status === 403){
-                return decks;
-            }
-            throw new Error(errors);
-        }
-        loadSavedDecks(true);
+        
+        const result = await apiClient.post<StoredDeck[]>('/api/get-decks', payload);
+        loadSavedDecks();
         return result;
-    } catch (error) {
+    } catch (error: unknown) {
         console.log(error);
+        // For 403 errors, return local decks instead of throwing
+        if (error instanceof Error && error.message && error.message.includes('403')) {
+            const decks = loadSavedDecks();
+            return decks;
+        }
         throw error;
     }
 };
@@ -365,30 +276,18 @@ export const deleteDecks = async (deckIds: string[], user: IUser): Promise<strin
             user,
             deckIds: deckIds
         }
-        const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/api/delete-decks`,
-            {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(payload),
-                credentials: 'include'
+        
+        const result = await apiClient.post<{ removedDeckLinks: string[] }>('/api/delete-decks', payload);
+        return result.removedDeckLinks;
+    } catch (error) {
+        console.error('Error deleting decks:', error);
+        // For 401 errors, remove from localStorage and return empty array
+        if (error instanceof Error && error.message.includes('Authentication failed')) {
+            for (const deck of deckIds) {
+                removeDeckFromLocalStorage(deck);
             }
-        );
-        const result = await response.json();
-        if (!response.ok) {
-            const errors = result.errors || {};
-            console.log(errors);
-            if(response.status === 401){
-                for(const deck of deckIds){
-                    removeDeckFromLocalStorage(deck)
-                }
-                return [];
-            }
-            throw new Error('Error when attempting to delete decks. ' + errors);
+            return [];
         }
-        return result.removedDeckLinks
-    }catch(error) {
         throw error;
     }
 }
@@ -397,7 +296,7 @@ export const deleteDecks = async (deckIds: string[], user: IUser): Promise<strin
  * Loads saved decks from localStorage will become depricated at some point.
  * @returns Array of stored decks sorted with favorites first
  */
-export const loadSavedDecks = (deleteAfter: boolean = false): StoredDeck[] => {
+export const loadSavedDecks = (): StoredDeck[] => {
     try {
         const storedDecks: StoredDeck[] = [];
         // Get all localStorage keys
@@ -421,10 +320,6 @@ export const loadSavedDecks = (deleteAfter: boolean = false): StoredDeck[] => {
                         ink_colors: deckData.ink_colors
                     });
                 }
-                // remove afterwards TODO uncomment when we are ready to deploy logins
-                /* if(deleteAfter){
-                    removeDeckFromLocalStorage(deckID);
-                } */
             }
         }
         // Sort to show favorites first
@@ -544,32 +439,23 @@ export const convertStoredToDeckDetailedData = (storedDeck: IDeckData): IDeckDet
  * @param user
  * @returns Promise that resolves to the deck data
  */
-export const getDeckFromServer = async (deckId: string, user:IUser): Promise<IDeckDetailedData> => {
+export const getDeckFromServer = async (deckId: string, user: IUser): Promise<IDeckDetailedData> => {
     try {
-        // Make sure we have an anonymousUserId if needed
         const payload = {
             user
         }
-        const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/api/get-deck/${deckId}`, {
-            method: 'POST',
-            credentials: 'include',
-            body: JSON.stringify(payload),
-        });
-        if (!response.ok) {
-            const errorText = await response.text();
-            console.error('Error getting deck:', errorText);
-            // we get the deck from localStorage and set the link
-            const deckDataJSON = localStorage.getItem('lorcana_deck_'+deckId);
-            if (deckDataJSON && errorText.includes('Authentication error')) {
-                return convertStoredToDeckDetailedData(JSON.parse(deckDataJSON) as IDeckData);
-            }
-            throw new Error(`Failed to get deck: ${errorText}`);
-        }
-
-        const data = await response.json();
+        
+        const data = await apiClient.post<{ deck: IDeckDetailedData }>(`/api/get-deck/${deckId}`, payload);
         return data.deck;
     } catch (error) {
         console.error('Error getting deck:', error);
+        // For authentication errors, try to get deck from localStorage
+        if (error instanceof Error && error.message.includes('Authentication failed')) {
+            const deckDataJSON = localStorage.getItem('lorcana_deck_' + deckId);
+            if (deckDataJSON) {
+                return convertStoredToDeckDetailedData(JSON.parse(deckDataJSON) as IDeckData);
+            }
+        }
         throw error;
     }
 };
