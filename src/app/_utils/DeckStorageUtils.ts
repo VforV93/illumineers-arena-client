@@ -26,13 +26,13 @@ export const retrieveDecksForUser = async <T extends 'stored' | 'display' = 'sto
         format?: T;
         setDecks?: T extends 'display'
             ? React.Dispatch<React.SetStateAction<DisplayDeck[]>>
-            : React.Dispatch<React.SetStateAction<StoredDeck[]>>;
+            : React.Dispatch<React.SetStateAction<StoredDeck[]>>,
         setFirstDeck?: React.Dispatch<React.SetStateAction<string>>;
     }
 ) => {
     try {
         // Get decks based on authentication status
-        const decks = SessionUser?.userId && user ? await loadDecks(user) : loadSavedDecks();
+        const decks = SessionUser?.userId && user ? await loadDecks(user) : [];
 
         // Sort decks with favorites first
         const sortedDecks = decks.sort((a, b) => {
@@ -84,17 +84,10 @@ export const getUserPayload = (user: IUser | null): object => {
 
 
 /* Server */
-export const getUserFromServer = async(): Promise<{ id: string, username: string, showWelcomeMessage: boolean, preferences: Preferences }> =>{
+export const getUserFromServer = async (): Promise<{ id: string, username: string, showWelcomeMessage: boolean, preferences: Preferences }> => {
     try {
-        const decks = loadSavedDecks();
-        const payload = {
-            decks: decks
-        }
-        
-        // Use the centralized API client
-        const result = await apiClient.post<{ user: { id: string, username: string, showWelcomeMessage: boolean, preferences: Preferences } }>('/api/get-user', payload);
+        const result = await apiClient.post<{ user: { id: string, username: string, showWelcomeMessage: boolean, preferences: Preferences } }>('/api/get-user');
 
-        loadSavedDecks();
         return result.user;
     } catch (error) {
         console.log(error);
@@ -102,7 +95,7 @@ export const getUserFromServer = async(): Promise<{ id: string, username: string
     }
 }
 
-export const getUsernameChangeInfoFromServer = async(user: IUser): Promise<{
+export const getUsernameChangeInfoFromServer = async (user: IUser): Promise<{
     canChange: boolean;
     message: string;
     typeOfMessage: string;
@@ -111,7 +104,7 @@ export const getUsernameChangeInfoFromServer = async(user: IUser): Promise<{
         const payload = {
             user
         };
-        
+
         const data = await apiClient.post<{ result: { canChange: boolean, message: string, typeOfMessage: string, nextChangeAllowedAt?: string } }>('/api/get-change-username-info', payload);
 
         // Format a detailed message with the date if available
@@ -137,13 +130,13 @@ export const getUsernameChangeInfoFromServer = async(user: IUser): Promise<{
     }
 }
 
-export const setUsernameOnServer = async(user: IUser | null, username: string): Promise<string> => {
+export const setUsernameOnServer = async (user: IUser | null, username: string): Promise<string> => {
     try {
         const payload = {
             newUsername: username,
             user
         }
-        
+
         const result = await apiClient.post<{ username: string }>('/api/change-username', payload);
         return result.username;
     } catch (error) {
@@ -152,13 +145,13 @@ export const setUsernameOnServer = async(user: IUser | null, username: string): 
     }
 }
 
-export const setAvatarOnServer = async(user: IUser | null, avatar: number): Promise<number> => {
+export const setAvatarOnServer = async (user: IUser | null, avatar: number): Promise<number> => {
     try {
         const payload = {
             newAvatar: avatar,
             user
         }
-        
+
         const result = await apiClient.post<{ avatar: number }>('/api/change-avatar', payload);
         return result.avatar;
     } catch (error) {
@@ -167,12 +160,12 @@ export const setAvatarOnServer = async(user: IUser | null, avatar: number): Prom
     }
 };
 
-export const setWelcomeUpdateMessage = async(user: IUser | null): Promise<boolean> => {
+export const setWelcomeUpdateMessage = async (user: IUser | null): Promise<boolean> => {
     try {
         const payload = {
             user
         }
-        
+
         const result = await apiClient.post<boolean>('/api/toggle-welcome-message', payload);
         return result;
     } catch (error) {
@@ -181,7 +174,7 @@ export const setWelcomeUpdateMessage = async(user: IUser | null): Promise<boolea
     }
 }
 
-export const toggleFavouriteDeck = async(deckId: string, isFavorite: boolean, user: IUser): Promise<void> => {
+export const toggleFavouriteDeck = async (deckId: string, isFavorite: boolean, user: IUser): Promise<void> => {
     try {
         const result = await apiClient.put<{ success: boolean, message: string }>(`/api/deck/${deckId}/favorite`, {
             isFavorite,
@@ -250,22 +243,14 @@ export const toggleFavouriteDeck = async(deckId: string, isFavorite: boolean, us
  */
 export const loadDecks = async (user: IUser): Promise<StoredDeck[]> => {
     try {
-        const decks = loadSavedDecks();
         const payload = {
             user,
-            decks: decks
         }
-        
-        const result = await apiClient.post<StoredDeck[]>('/api/get-decks', payload);
-        loadSavedDecks();
+
+        const result = await apiClient.post<StoredDeck[]>('/api/get-default-decks', payload);
         return result;
     } catch (error: unknown) {
-        console.log(error);
-        // For 403 errors, return local decks instead of throwing
-        if (error instanceof Error && error.message && error.message.includes('403')) {
-            const decks = loadSavedDecks();
-            return decks;
-        }
+        console.error('Error loading decks:', error);
         throw error;
     }
 };
@@ -276,7 +261,7 @@ export const deleteDecks = async (deckIds: string[], user: IUser): Promise<strin
             user,
             deckIds: deckIds
         }
-        
+
         const result = await apiClient.post<{ removedDeckLinks: string[] }>('/api/delete-decks', payload);
         return result.removedDeckLinks;
     } catch (error) {
@@ -296,7 +281,7 @@ export const deleteDecks = async (deckIds: string[], user: IUser): Promise<strin
  * Loads saved decks from localStorage will become depricated at some point.
  * @returns Array of stored decks sorted with favorites first
  */
-export const loadSavedDecks = (): StoredDeck[] => {
+export const _loadSavedDecks = (): StoredDeck[] => {
     try {
         const storedDecks: StoredDeck[] = [];
         // Get all localStorage keys
@@ -384,8 +369,8 @@ export const convertToDisplayDecks = (storedDecks: StoredDeck[]): DisplayDeck[] 
  * @param deckData Deck data we receive from a deckbuilder
  * @param title Title of the deck list
  */
-export const saveDeckListToLocalStorage = (deckData:IDeckData | undefined) => {
-    if(!deckData) return;
+export const saveDeckListToLocalStorage = (deckData: IDeckData | undefined) => {
+    if (!deckData) return;
     try {
         // Save to localStorage
         // const deckSource = 'TEXT'
@@ -399,7 +384,7 @@ export const saveDeckListToLocalStorage = (deckData:IDeckData | undefined) => {
         //     ink_colors: [...new Set(deckData.deck.map(card => card.ink_colors).flat())]
         // };
         // Save back to localStorage
-        localStorage.setItem('lorcana_deck_'+deckData.deckID, JSON.stringify(deckData));
+        localStorage.setItem('lorcana_deck_' + deckData.deckID, JSON.stringify(deckData));
         return deckData.deckID;
     } catch (error) {
         throw error;
@@ -422,7 +407,7 @@ export const convertStoredToDeckDetailedData = (storedDeck: IDeckData): IDeckDet
     return {
         id: storedDeck.deckID,
         userId: '',
-        deck:{
+        deck: {
             name: storedDeck.metadata.name,
             favourite: storedDeck.favourite || false,
             deckJSON: storedDeck.deck,
@@ -444,7 +429,7 @@ export const getDeckFromServer = async (deckId: string, user: IUser): Promise<ID
         const payload = {
             user
         }
-        
+
         const data = await apiClient.post<{ deck: IDeckDetailedData }>(`/api/get-deck/${deckId}`, payload);
         return data.deck;
     } catch (error) {
