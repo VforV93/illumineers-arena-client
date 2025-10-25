@@ -40,6 +40,7 @@ export interface IDeckData {
     deckList: string;
     ink_colors: string[];
     favourite?: boolean;
+    isStructuredDeck?: boolean;
 }
 
 export const fetchDeckData = async (deckLink: string, fetchAll: boolean = true) => {

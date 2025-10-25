@@ -223,13 +223,6 @@ const DeckDetails: React.FC = () => {
             width: '30rem',
             height: 'auto',
         },
-        leaderBaseContainer: {
-            width: '100%',
-            display: 'flex',
-            flexDirection: 'row',
-            alignItems: 'center',
-            pt: '8px',
-        },
         // boxGeneralStylingLeader: {
         //     backgroundColor: 'transparent',
         //     backgroundSize: 'contain',

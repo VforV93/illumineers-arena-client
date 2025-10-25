@@ -20,6 +20,7 @@ import {
 } from '@/app/_utils/DeckStorageUtils';
 import { useUser } from '@/app/_contexts/User.context';
 import { useSession } from 'next-auth/react';
+import DeckScrollableBox from '../_components/DeckPage/DeckComponent/DeckScrollableBox';
 
 
 const sortByOptions: string[] = [
@@ -37,9 +38,13 @@ const inkColorMap = {
     ruby: '#d2092f',
 }
 
+const CUSTOM_DECK_GROUP = 'Custom deck';
+const STRUCTURED_DECK_GROUP = 'structure deck';
+
 const DeckPage: React.FC = () => {
     const [sortBy, setSortBy] = useState<string>('Favourites');
-    const [decks, setDecks] = useState<DisplayDeck[]>([]);
+    const [userDecks, setUserDecks] = useState<DisplayDeck[]>([]);
+    const [structuredDecks, setStructuredDecks] = useState<DisplayDeck[]>([]);
     const [addDeckDialogOpen, setAddDeckDialogOpen] = useState<boolean>(false);
     const [selectedDecks, setSelectedDecks] = useState<string[]>([]); // Track selected decks
     const [deleteDialogOpen, setDeleteDialogOpen] = useState<boolean>(false);
@@ -53,11 +58,15 @@ const DeckPage: React.FC = () => {
         fetchDecks();
     }, [user]);
 
+    const setDecks = (decks: DisplayDeck[]) => {
+        setUserDecks(decks.filter(deck => !deck.isStructuredDeck));
+        setStructuredDecks(decks.filter(deck => deck.isStructuredDeck));
+    }
     // Function to load decks from localStorage and server
     const fetchDecks = async () => {
         try {
             // Call the loadDecks function and await the result
-            await retrieveDecksForUser(session?.user, user,{ format:'display', setDecks: setDecks });
+            await retrieveDecksForUser(session?.user, user, { format: 'display', setDecks: setDecks });
         } catch (error) {
             alert('Server error when fetching decks');
             console.error('Error fetching decks:', error);
@@ -65,8 +74,8 @@ const DeckPage: React.FC = () => {
     };
 
     // sort function
-    const sortDecks = (sort:string) => {
-        const sortedDecks = [...decks]; // Create a new array to avoid modifying state directly
+    const sortDecks = (sort: string) => {
+        const sortedDecks = [...userDecks, ...structuredDecks];
 
         switch (sort) {
             case 'Favourites':
@@ -75,17 +84,6 @@ const DeckPage: React.FC = () => {
                     if (a.favourite && !b.favourite) return -1;
                     if (!a.favourite && b.favourite) return 1;
                     // Then sort by name
-                    return a.metadata.name.localeCompare(b.metadata.name);
-                });
-                break;
-
-            case 'Deck Builder':
-                sortedDecks.sort((a, b) => {
-                    // First by builder
-                    const sourceCompare = a.source.localeCompare(b.source);
-                    // If sources are different, sort by source
-                    if (sourceCompare !== 0) return sourceCompare;
-                    // Finally by name within each group
                     return a.metadata.name.localeCompare(b.metadata.name);
                 });
                 break;
@@ -120,13 +118,14 @@ const DeckPage: React.FC = () => {
             favourite: false,
             source: deckData.deckSource,
             deckJSON: deckData.deck,
+            isStructuredDeck: false,
             // deckList: deckData.deckList,
             ink_colors: [...new Set(deckData.deck.map(card => card.ink_colors).flat())]
         };
 
         // Add the new deck and re-sort to maintain favorites first
-        setDecks(prevDecks => {
-            if(prevDecks.some(deck => deck.deckID === newDeck.deckID)) return prevDecks;
+        setUserDecks(prevDecks => {
+            if (prevDecks.some(deck => deck.deckID === newDeck.deckID)) return prevDecks;
 
             const updatedDecks = [...prevDecks, newDeck];
             return updatedDecks.sort((a, b) => {
@@ -142,7 +141,7 @@ const DeckPage: React.FC = () => {
         router.push(`/DeckPage/${deckId}`);
     };
 
-    const handleRedirect = (deckLink: string, e:React.MouseEvent) => {
+    const handleRedirect = (deckLink: string, e: React.MouseEvent) => {
         e.stopPropagation();
         if (deckLink) {
             window.open(deckLink, '_blank');
@@ -164,18 +163,18 @@ const DeckPage: React.FC = () => {
     };
 
     // Toggle favorite status for a deck
-    const toggleFavorite = async (deckId: string, e:React.MouseEvent) => {
+    const toggleFavorite = async (deckId: string, e: React.MouseEvent) => {
         e.stopPropagation();
         // we call the response
-        const deckFav = !decks.find((deck) => deck.deckID === deckId)?.favourite;
+        const deckFav = !userDecks.find((deck) => deck.deckID === deckId)?.favourite;
         try {
             if (user) {
                 await toggleFavouriteDeck(deckId, deckFav, user)
-            }else{
+            } else {
                 updateDeckFavoriteInLocalStorage(deckId)
             }
             // Update in state and resort
-            const updatedDecks = decks.map(deck =>
+            const updatedDecks = userDecks.map(deck =>
                 deck.deckID === deckId
                     ? { ...deck, favourite: deckFav }
                     : deck
@@ -188,8 +187,8 @@ const DeckPage: React.FC = () => {
                 return 0;
             });
 
-            setDecks(sortedDecks);
-        }catch(error){
+            setUserDecks(sortedDecks);
+        } catch (error) {
             alert('There was an error when toggling favorite.');
             console.log(error)
         }
@@ -206,20 +205,20 @@ const DeckPage: React.FC = () => {
     // Delete selected decks
     const handleDeleteSelectedDecks = async () => {
         // Delete each selected deck from localStorage
-        try{
-            if(user) {
+        try {
+            if (user) {
                 const deckLinks = await deleteDecks(selectedDecks, user);
                 deckLinks.forEach(removeDeckFromLocalStorage);
-            }else{
+            } else {
                 selectedDecks.forEach(removeDeckFromLocalStorage);
             }
             // Update deck list in state
-            setDecks(prevDecks => prevDecks.filter(deck => !selectedDecks.includes(deck.deckID)));
+            setUserDecks(prevDecks => prevDecks.filter(deck => !selectedDecks.includes(deck.deckID)));
             // Reset selection
             setSelectedDecks([]);
-        } catch (error){
+        } catch (error) {
             console.log(error);
-            setConfirmationDialogMessage('There was an error when deleting decks. Please try again later. '+error);
+            setConfirmationDialogMessage('There was an error when deleting decks. Please try again later. ' + error);
         }
         // Close dialog
         setDeleteDialogOpen(false);
@@ -233,33 +232,33 @@ const DeckPage: React.FC = () => {
 
     // ----------------------Styles-----------------------------//
     const styles = {
-        header:{
+        header: {
             width: '100%',
             flexDirection: 'row',
-            display:'flex',
+            display: 'flex',
             justifyContent: 'space-between',
         },
-        sortBy:{
-            minWidth:'100px'
+        sortBy: {
+            minWidth: '100px'
         },
-        sortByContainer:{
-            display:'flex',
+        sortByContainer: {
+            display: 'flex',
             flexDirection: 'row',
-            alignItems:'center',
+            alignItems: 'center',
         },
-        dropdown:{
-            maxWidth:'10rem',
+        dropdown: {
+            maxWidth: '10rem',
         },
         deckContainer: (isSelected: boolean, inkColors: string[] = []) => {
             // Create gradient from all ink colors in the array
             let backgroundGradient = '#203442'; // Default fallback
-            
+
             if (inkColors.length > 0) {
                 const gradientColors = inkColors.sort().map(color => {
                     const hexColor = inkColorMap[color as keyof typeof inkColorMap];
                     return hexColor ? hexColor : inkColorMap.steel;
                 });
-                
+
                 if (gradientColors.length === 1) {
                     backgroundGradient = gradientColors[0];
                 } else {
@@ -268,15 +267,15 @@ const DeckPage: React.FC = () => {
                         const percentage = (index / (gradientColors.length - 1)) * 100;
                         return `${color} ${percentage}%`;
                     }).join(', ');
-                    
+
                     backgroundGradient = `linear-gradient(90deg, ${gradientStops})`;
                 }
             }
-            
+
             return {
                 background: backgroundGradient,
-                width: '31rem',
-                height: '10rem',
+                width: '100%',
+                height: '100%',
                 borderRadius: '8px',
                 padding: '4px',
                 display: 'flex',
@@ -297,12 +296,11 @@ const DeckPage: React.FC = () => {
             display: 'flex',
             flexDirection: 'column',
         }),
-        gridContainer:{
-            mt: '30px',
+        gridContainer: {
             overflowY: 'auto',
             maxHeight: '84%',
         },
-        CardSetContainerStyle:{
+        CardSetContainerStyle: {
             display: 'flex',
             flexDirection: 'column',
             position: 'relative',
@@ -310,44 +308,23 @@ const DeckPage: React.FC = () => {
             height: '12.1rem'
         },
         parentBoxStyling: {
-            position:'absolute',
+            position: 'absolute',
         },
-        boxGeneralStyling: {
-            backgroundColor: 'transparent',
-            backgroundSize: 'contain',
-            backgroundPosition: 'center',
-            width: '14rem',
-            height: '10.18rem',
-            backgroundImage: 'url(/leaders/boba.webp)',
-            backgroundRepeat: 'no-repeat',
-            textAlign: 'center' as const,
-            color: 'white',
+        deckMetaContainer: {
             display: 'flex',
-            cursor: 'pointer',
-            position: 'relative' as const,
-            ml: '15px',
-        },
-        leaderBaseHolder:{
-            display:'flex',
-            alignItems:'center',
-            height:'100%',
-            width: 'calc(55% - 5px)'
-        },
-        deckMetaContainer:{
-            display:'flex',
-            flexDirection:'column',
-            width:'calc(45% - 5px)',
-            height:'100%',
+            flexDirection: 'column',
+            width: 'calc(45% - 5px)',
+            height: '100%',
             justifyContent: 'space-between',
         },
-        deckTitle:{
+        deckTitle: {
             mt: '14%',
         },
-        viewDeckButton:{
-            display:'flex',
+        viewDeckButton: {
+            display: 'flex',
             marginBottom: '7%',
             gap: '0.5rem',
-            width:'fit-content',
+            width: 'fit-content',
         },
         favoriteIcon: {
             fontSize: '20px',
@@ -380,9 +357,9 @@ const DeckPage: React.FC = () => {
             textAlign: 'center',
             marginTop: '2rem',
         },
-        addNewDeck:{
-            width:'350px',
-            ml:'40px'
+        addNewDeck: {
+            width: '350px',
+            ml: '40px'
         },
         selectionInfo: {
             color: 'white',
@@ -419,33 +396,15 @@ const DeckPage: React.FC = () => {
             backgroundColor: 'rgba(0, 0, 0, 0.6)',
             border: '1px solid',
             boxShadow: '0 0 5px',
-            width:'fit-content',
+            width: 'fit-content',
         },
-        swuStatsTag: {
-            borderColor: '#FFD700', // Blue for SWUStats
-            color: '#FFD700',
-            '&:hover': {
-                backgroundColor: '#FFD700',
-                color: '#000000',
-            },
-            boxShadow: '0 0 5px #FFD700',
-        },
-        swudbTag: {
-            borderColor: '#4CB5FF', // Purple for SWUDB
-            color: '#4CB5FF',
-            '&:hover': {
-                backgroundColor: '#4CB5FF',
-                color: '#000000',
-            },
-            boxShadow: '0 0 5px #4CB5FF',
-        },
-        titleContainer:{
-            width:'6rem',
+        titleContainer: {
+            width: '6rem',
             display: 'flex',
             flexDirection: 'row',
             alignItems: 'center',
             height: '7%',
-            minHeight:'3rem',
+            minHeight: '3rem',
         },
     };
 
@@ -454,7 +413,7 @@ const DeckPage: React.FC = () => {
             <Box sx={styles.header}>
                 <Box sx={styles.sortByContainer}>
                     <Box sx={styles.titleContainer}>
-                        <PreferenceButton variant={'standard'} buttonFnc={handleBackButton}/>
+                        <PreferenceButton variant={'standard'} buttonFnc={handleBackButton} />
                     </Box>
                     {/* <Typography variant={'h3'} sx={styles.sortBy}>Sort by</Typography>
                     <StyledTextField
@@ -483,107 +442,122 @@ const DeckPage: React.FC = () => {
                     />
                 </Box> */}
             </Box>
-            <Grid container alignItems="center" spacing={1} sx={styles.gridContainer}>
-                {decks.length > 0 ? (
-                    decks.map((deck) => {
-                        const isSelected = selectedDecks.includes(deck.deckID);
-                        return (
-                            <Box
-                                key={deck.deckID}
-                                sx={styles.deckContainer(isSelected, deck.ink_colors)}
-                                // onClick={() => toggleDeckSelection(deck.deckID)}
-                            >
-                                <Box sx={styles.innerContainer(isSelected)}>
-                                    {/* Header with deck name and stats */}
-                                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
-                                        <Typography 
-                                            variant="h6" 
-                                            sx={{ 
-                                                fontWeight: 'bold', 
-                                                color: 'white',
-                                                flex: 1,
-                                                mr: 1,
-                                                ml: 1,
-                                                fontSize: '1.5rem',
-                                            }}
-                                        >
-                                            {deck.metadata.name}
-                                        </Typography>
-                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                            {/* Card count icon */}
-                                            <Box sx={{ display: 'flex', alignItems: 'center', color: 'white', fontSize: '0.875rem' }}>
-                                                <Box
-                                                    sx={{
-                                                        width: '24px',
-                                                        height: '24px',
-                                                        backgroundImage: 'url(/cards.svg)',
-                                                        backgroundSize: 'contain',
-                                                        backgroundRepeat: 'no-repeat',
-                                                        backgroundPosition: 'center',
-                                                        marginRight: '4px',
-                                                    }}
-                                                />
-                                                <span style={{ marginRight: '4px' }}>{deck.deckJSON.reduce((sum: number, card: { count: number }) => sum + (card.count || 0), 0)}</span>
-                                            </Box>
-                                            {/* Favorite button */}
-                                            {/* <Box
+
+            <DeckScrollableBox
+                groups={[STRUCTURED_DECK_GROUP, CUSTOM_DECK_GROUP]}
+                styles={{
+                    mainContainerStyle: styles.gridContainer,
+                }}
+                groupCount={(group: string) => ({ [STRUCTURED_DECK_GROUP]: structuredDecks, [CUSTOM_DECK_GROUP]: userDecks })[group]?.length ?? 0}
+                renderContent={(type: string) => {
+                    const decks = ({ [STRUCTURED_DECK_GROUP]: structuredDecks, [CUSTOM_DECK_GROUP]: userDecks })[type] || [];
+                    return (
+                        <>
+                            <Grid container key={type} alignItems="center" spacing={1} sx={styles.gridContainer}>
+                                {decks.length > 0 ? (
+                                    decks.map((deck: DisplayDeck) => {
+                                        const isSelected = selectedDecks.includes(deck.deckID);
+                                        return (
+                                            <Grid size={{ xs: 12, sm: 6, md: 4, xl: 3 }}
+                                                key={deck.deckID}
+                                                sx={styles.deckContainer(isSelected, deck.ink_colors)}
+                                            // onClick={() => toggleDeckSelection(deck.deckID)}
+                                            >
+                                                <Box sx={styles.innerContainer(isSelected)}>
+                                                    {/* Header with deck name and stats */}
+                                                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
+                                                        <Typography
+                                                            variant="h6"
+                                                            sx={{
+                                                                fontWeight: 'bold',
+                                                                color: 'white',
+                                                                flex: 1,
+                                                                mr: 1,
+                                                                ml: 1,
+                                                                fontSize: '1.5rem',
+                                                            }}
+                                                        >
+                                                            {deck.metadata.name}
+                                                        </Typography>
+                                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                                            {/* Card count icon */}
+                                                            <Box sx={{ display: 'flex', alignItems: 'center', color: 'white', fontSize: '0.875rem' }}>
+                                                                <Box
+                                                                    sx={{
+                                                                        width: '24px',
+                                                                        height: '24px',
+                                                                        backgroundImage: 'url(/cards.svg)',
+                                                                        backgroundSize: 'contain',
+                                                                        backgroundRepeat: 'no-repeat',
+                                                                        backgroundPosition: 'center',
+                                                                        marginRight: '4px',
+                                                                    }}
+                                                                />
+                                                                <span style={{ marginRight: '4px' }}>{deck.deckJSON.reduce((sum: number, card: { count: number }) => sum + (card.count || 0), 0)}</span>
+                                                            </Box>
+                                                            {/* Favorite button */}
+                                                            {/* <Box
                                                 component="span"
                                                 sx={styles.favoriteIcon}
                                                 onClick={(e) => toggleFavorite(deck.deckID, e)}
                                             >
                                                 {deck.favourite ? '★' : '☆'}
                                             </Box> */}
-                                        </Box>
-                                    </Box>
+                                                        </Box>
+                                                    </Box>
 
-                                    {/* Ink colors section */}
-                                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flex: 1 }}>
-                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                                            {deck.ink_colors.map((color, index) => (
-                                                <Box
-                                                    key={color}
-                                                    sx={{
-                                                        width: '45px',
-                                                        height: '45px',
-                                                        backgroundImage: 'url(/lorcana/inks/'+color+'.svg)',
-                                                        backgroundSize: 'contain',
-                                                        backgroundRepeat: 'no-repeat',
-                                                        backgroundPosition: 'center',
-                                                        marginLeft: index > 0 ? '-8px' : 0,
-                                                        zIndex: deck.ink_colors.length - index,
-                                                    }}
-                                                />
-                                            ))}
-                                        </Box>
-                                        
-                                        {/* Price/Value section */}
-                                        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
-                                            <Box sx={styles.viewDeckButton} onClick={(e) => e.stopPropagation()}>
-                                                <PreferenceButton
-                                                    variant="standard"
-                                                    text="View Deck"
-                                                    buttonFnc={() => handleViewDeck(deck.deckID)}
-                                                />
-                                            </Box>
-                                        </Box>
-                                    </Box>
-                                </Box>
+                                                    {/* Ink colors section */}
+                                                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flex: 1 }}>
+                                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                                                            {deck.ink_colors.map((color, index) => (
+                                                                <Box
+                                                                    key={color}
+                                                                    sx={{
+                                                                        width: '45px',
+                                                                        height: '45px',
+                                                                        backgroundImage: 'url(/lorcana/inks/' + color + '.svg)',
+                                                                        backgroundSize: 'contain',
+                                                                        backgroundRepeat: 'no-repeat',
+                                                                        backgroundPosition: 'center',
+                                                                        marginLeft: index > 0 ? '-8px' : 0,
+                                                                        zIndex: deck.ink_colors.length - index,
+                                                                    }}
+                                                                />
+                                                            ))}
+                                                        </Box>
 
-                                {/* Selection checkmark */}
-                                {isSelected && (
-                                    <Box sx={styles.selectionCheckmark}>
-                                        <Typography sx={styles.checkmarkSymbol}>✓</Typography>
-                                    </Box>
+                                                        {/* Price/Value section */}
+                                                        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
+                                                            <Box sx={styles.viewDeckButton} onClick={(e) => e.stopPropagation()}>
+                                                                <PreferenceButton
+                                                                    variant="standard"
+                                                                    text="View Deck"
+                                                                    buttonFnc={() => handleViewDeck(deck.deckID)}
+                                                                />
+                                                            </Box>
+                                                        </Box>
+                                                    </Box>
+                                                </Box>
+
+                                                {/* Selection checkmark */}
+                                                {isSelected && (
+                                                    <Box sx={styles.selectionCheckmark}>
+                                                        <Typography sx={styles.checkmarkSymbol}>✓</Typography>
+                                                    </Box>
+                                                )}
+                                            </Grid>
+                                        );
+                                    })
+                                ) : (
+                                    <Typography variant="h3" sx={styles.noDecksMessage}>
+                                        No {type} found. Add a deck to get started!
+                                    </Typography>
                                 )}
-                            </Box>
-                        );
-                    })
-                ) : (
-                    <Typography variant="h3" sx={styles.noDecksMessage}>
-                        No decks found. Add a deck to get started!
-                    </Typography>
-                )}
-            </Grid>
+                            </Grid>
+                        </>
+                    );
+                }}
+            />
 
             {/* Dialogs */}
             <AddDeckDialog

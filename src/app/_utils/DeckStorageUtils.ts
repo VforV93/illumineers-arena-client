@@ -25,7 +25,7 @@ export const retrieveDecksForUser = async <T extends 'stored' | 'display' = 'sto
     options?: {
         format?: T;
         setDecks?: T extends 'display'
-            ? React.Dispatch<React.SetStateAction<DisplayDeck[]>>
+            ? (decks: DisplayDeck[]) => void
             : React.Dispatch<React.SetStateAction<StoredDeck[]>>,
         setFirstDeck?: React.Dispatch<React.SetStateAction<string>>;
     }
@@ -300,6 +300,7 @@ export const _loadSavedDecks = (): StoredDeck[] => {
                         name: deckData.metadata.name,
                         favourite: deckData.favourite || false,
                         deckLinkID: deckID,
+                        isStructuredDeck: deckData.isStructuredDeck || false,
                         source: deckData.deckSource,
                         deckJSON: deckData.deck,
                         ink_colors: deckData.ink_colors
@@ -327,6 +328,7 @@ export const _loadSavedDecks = (): StoredDeck[] => {
 export const convertToDisplayDecks = (storedDecks: StoredDeck[]): DisplayDeck[] => {
     return storedDecks.map(deck => ({
         deckJSON: deck.deckJSON,
+        isStructuredDeck: deck.isStructuredDeck,
         deckID: deck.deckID || '', // Ensure deckID exists
         metadata: { name: deck.name },
         favourite: deck.favourite,
