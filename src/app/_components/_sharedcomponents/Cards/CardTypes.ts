@@ -211,7 +211,7 @@ export interface StoredDeck {
     name: string;
     favourite: boolean;
     deckID:string;
-    isStructuredDeck: boolean;
+    isBuiltInDeck: boolean;
     deckLinkID: string;
     source: DeckSource;
     deckJSON: IDeckCard[];
@@ -220,7 +220,7 @@ export interface StoredDeck {
 
 export interface DisplayDeck {
     deckID: string;
-    isStructuredDeck: boolean;
+    isBuiltInDeck: boolean;
     metadata: { name: string };
     favourite: boolean;
     deckJSON: IDeckCard[];

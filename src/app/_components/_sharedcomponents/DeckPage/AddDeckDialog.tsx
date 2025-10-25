@@ -1,7 +1,7 @@
 import React, { useState, ChangeEvent } from 'react';
 import { Box, Typography, IconButton } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
-import { fetchDeckData, fetchDeckListData, IDeckData } from '@/app/_utils/fetchDeckData';
+import { fetchDeckListData, IDeckData } from '@/app/_utils/fetchDeckData';
 import { ErrorModal } from '@/app/_components/_sharedcomponents/Error/ErrorModal';
 import {
     DeckValidationFailureReason,
@@ -10,7 +10,7 @@ import {
 import PreferenceButton from '@/app/_components/_sharedcomponents/Preferences/_subComponents/PreferenceButton';
 import { v4 as uuid } from 'uuid';
 import { useUser } from '@/app/_contexts/User.context';
-import { saveDeckListToLocalStorage } from '@/app/_utils/DeckStorageUtils';
+import { saveDeckToServer } from '@/app/_utils/DeckStorageUtils';
 import StyledTextarea from '@/app/_components/_sharedcomponents/_styledcomponents/StyledTextarea';
 import StyledTextField from '../_styledcomponents/StyledTextField';
 
@@ -77,8 +77,7 @@ const AddDeckDialog: React.FC<AddDeckDialogProps> = ({
         try {
             const deckData = await fetchDeckListData(deckList, deckTitle, false);
             if (deckData) {
-                // deckData.deckID = user ? await saveDeckToServer(deckData, deckList, user) : saveDeckToLocalStorage(deckData,'onedeck');
-                const deckID = saveDeckListToLocalStorage(deckData);
+                const deckID = await saveDeckToServer(deckData, deckList, user);
                 if(!deckID){
                     throw new Error('There was an error when saving the deck to the server.');
                 }

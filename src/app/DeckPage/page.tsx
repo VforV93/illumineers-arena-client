@@ -13,14 +13,13 @@ import { CardStyle, DisplayDeck } from '@/app/_components/_sharedcomponents/Card
 import Image from 'next/image';
 import {
     deleteDecks,
-    removeDeckFromLocalStorage,
     retrieveDecksForUser,
     toggleFavouriteDeck,
-    updateDeckFavoriteInLocalStorage,
 } from '@/app/_utils/DeckStorageUtils';
 import { useUser } from '@/app/_contexts/User.context';
 import { useSession } from 'next-auth/react';
 import DeckScrollableBox from '../_components/DeckPage/DeckComponent/DeckScrollableBox';
+import { IUser } from '../_contexts/UserTypes';
 
 
 const sortByOptions: string[] = [
@@ -39,7 +38,9 @@ const inkColorMap = {
 }
 
 const CUSTOM_DECK_GROUP = 'Custom deck';
-const STRUCTURED_DECK_GROUP = 'structure deck';
+const STRUCTURED_DECK_GROUP = 'built-in deck';
+
+type DeckGroup = typeof CUSTOM_DECK_GROUP | typeof STRUCTURED_DECK_GROUP;
 
 const DeckPage: React.FC = () => {
     const [sortBy, setSortBy] = useState<string>('Favourites');
@@ -59,8 +60,8 @@ const DeckPage: React.FC = () => {
     }, [user]);
 
     const setDecks = (decks: DisplayDeck[]) => {
-        setUserDecks(decks.filter(deck => !deck.isStructuredDeck));
-        setStructuredDecks(decks.filter(deck => deck.isStructuredDeck));
+        setUserDecks(decks.filter(deck => !deck.isBuiltInDeck));
+        setStructuredDecks(decks.filter(deck => deck.isBuiltInDeck));
     }
     // Function to load decks from localStorage and server
     const fetchDecks = async () => {
@@ -111,14 +112,14 @@ const DeckPage: React.FC = () => {
     };
 
     // Handle successful deck addition
-    const handleAddDeckSuccess = (deckData: IDeckData, deckLink: string) => {
+    const handleAddDeckSuccess = (deckData: IDeckData) => {
         const newDeck: DisplayDeck = {
             deckID: deckData.deckID,
             metadata: { name: deckData.metadata?.name || 'Untitled Deck' },
             favourite: false,
             source: deckData.deckSource,
             deckJSON: deckData.deck,
-            isStructuredDeck: false,
+            isBuiltInDeck: false,
             // deckList: deckData.deckList,
             ink_colors: [...new Set(deckData.deck.map(card => card.ink_colors).flat())]
         };
@@ -168,11 +169,8 @@ const DeckPage: React.FC = () => {
         // we call the response
         const deckFav = !userDecks.find((deck) => deck.deckID === deckId)?.favourite;
         try {
-            if (user) {
-                await toggleFavouriteDeck(deckId, deckFav, user)
-            } else {
-                updateDeckFavoriteInLocalStorage(deckId)
-            }
+            await toggleFavouriteDeck(deckId, deckFav, user as IUser)
+
             // Update in state and resort
             const updatedDecks = userDecks.map(deck =>
                 deck.deckID === deckId
@@ -206,12 +204,7 @@ const DeckPage: React.FC = () => {
     const handleDeleteSelectedDecks = async () => {
         // Delete each selected deck from localStorage
         try {
-            if (user) {
-                const deckLinks = await deleteDecks(selectedDecks, user);
-                deckLinks.forEach(removeDeckFromLocalStorage);
-            } else {
-                selectedDecks.forEach(removeDeckFromLocalStorage);
-            }
+            const deckLinks = await deleteDecks(selectedDecks, user as IUser);
             // Update deck list in state
             setUserDecks(prevDecks => prevDecks.filter(deck => !selectedDecks.includes(deck.deckID)));
             // Reset selection
@@ -249,7 +242,7 @@ const DeckPage: React.FC = () => {
         dropdown: {
             maxWidth: '10rem',
         },
-        deckContainer: (isSelected: boolean, inkColors: string[] = []) => {
+        deckContainer: (isSelected: boolean, inkColors: string[] = [], type: DeckGroup) => {
             // Create gradient from all ink colors in the array
             let backgroundGradient = '#203442'; // Default fallback
 
@@ -284,6 +277,7 @@ const DeckPage: React.FC = () => {
                 // cursor: 'pointer',
                 position: 'relative',
                 transition: 'all 0.2s ease-in-out',
+                cursor: type === CUSTOM_DECK_GROUP ? 'pointer' : 'default',
             };
         },
         innerContainer: (isSelected: boolean) => ({
@@ -429,18 +423,18 @@ const DeckPage: React.FC = () => {
                             </MenuItem>
                         ))}
                     </StyledTextField> */}
-                    {/* <Box sx={styles.addNewDeck}>
+                    <Box sx={styles.addNewDeck}>
                         <PreferenceButton variant={'standard'} text={'Add New Deck'} buttonFnc={() => setAddDeckDialogOpen(true)}/>
-                    </Box> */}
+                    </Box>
                 </Box>
-                {/* <Box>
+                <Box>
                     <PreferenceButton
                         variant={'concede'}
                         text={'Delete deck(s)'}
                         buttonFnc={openDeleteDialog}
                         disabled={selectedDecks.length === 0}
                     />
-                </Box> */}
+                </Box>
             </Box>
 
             <DeckScrollableBox
@@ -460,8 +454,8 @@ const DeckPage: React.FC = () => {
                                         return (
                                             <Grid size={{ xs: 12, sm: 6, md: 4, xl: 3 }}
                                                 key={deck.deckID}
-                                                sx={styles.deckContainer(isSelected, deck.ink_colors)}
-                                            // onClick={() => toggleDeckSelection(deck.deckID)}
+                                                sx={styles.deckContainer(isSelected, deck.ink_colors, type as DeckGroup)}
+                                                onClick={() => type === CUSTOM_DECK_GROUP ? toggleDeckSelection(deck.deckID) : undefined}
                                             >
                                                 <Box sx={styles.innerContainer(isSelected)}>
                                                     {/* Header with deck name and stats */}

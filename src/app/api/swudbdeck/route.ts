@@ -28,7 +28,7 @@ export async function GET(req: Request) {
                     { status: 400 }
                 );
             }
-            deckSource = DeckSource.SWUStats;
+            deckSource = DeckSource.Lorcana;
             deckIdentifier = gameName;
             const apiUrl = `https://swustats.net/TCGEngine/APIs/LoadDeck.php?deckID=${gameName}&format=json&setId=true`;
 
@@ -47,7 +47,7 @@ export async function GET(req: Request) {
             const match = deckLink.match(/\/([^\/]+)\/?$/);
             const deckId = match ? match[1] : null;
             if(deckId != null) deckIdentifier = deckId;
-            deckSource = DeckSource.SWUDB;
+            deckSource = DeckSource.Lorcana;
             if (!deckId) {
                 console.error('Error: Invalid deckLink format');
                 return NextResponse.json(
@@ -74,7 +74,7 @@ export async function GET(req: Request) {
             const match = deckLink.match(/\/decks\/(\d+)\/?$/);
             const deckId = match ? match[1] : null;
             if(deckId != null) deckIdentifier = deckId;
-            deckSource = DeckSource.SWUnlimitedDB;
+            deckSource = DeckSource.Lorcana;
             if (!deckId) {
                 console.error('Error: Invalid deckLink format');
                 return NextResponse.json(

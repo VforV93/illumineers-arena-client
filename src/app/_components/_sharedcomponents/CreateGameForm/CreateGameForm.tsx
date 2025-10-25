@@ -15,7 +15,6 @@ import SettingsIcon from '@mui/icons-material/Settings';
 import StyledTextField from '../_styledcomponents/StyledTextField';
 import { usePathname, useRouter } from 'next/navigation';
 import { useUser } from '@/app/_contexts/User.context';
-import { fetchDeckData } from '@/app/_utils/fetchDeckData';
 import { ErrorModal } from '@/app/_components/_sharedcomponents/Error/ErrorModal';
 import {
     DeckValidationFailureReason,
@@ -27,7 +26,6 @@ import { StoredDeck } from '@/app/_components/_sharedcomponents/Cards/CardTypes'
 import {
     getUserPayload,
     retrieveDecksForUser,
-    saveDeckListToLocalStorage,
 } from '@/app/_utils/DeckStorageUtils';
 import { useSession } from 'next-auth/react';
 
