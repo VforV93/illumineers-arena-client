@@ -30,7 +30,7 @@ const SetUpCard: React.FC<ISetUpProps> = ({
     const { lobbyState, connectedPlayer, sendLobbyMessage } = useGame();
     const { user } = useUser();
     const [favouriteDeck, setFavouriteDeck] = useState<string>('');
-    const [deckList, setDeckLink] = useState<string>('');
+    const [deckList, setDeckList] = useState<string>('');
     const [showTooltip, setShowTooltip] = useState(false);
     const [showLink, setshowLink] = useState(false)
     const [deckImportErrorsSeen, setDeckImportErrorsSeen] = useState(false);
@@ -75,7 +75,6 @@ const SetUpCard: React.FC<ISetUpProps> = ({
     const handleOnChangeDeck = async () => {
         if ((!favouriteDeck && !deckList) || readyStatus) return;
         let userDeck;
-        // check whether the favourite deck was selected or a decklink was used. The decklink always has precedence
         setDeckImportErrorsSeen(false);
         if(favouriteDeck) {
             const selectedDeck = savedDecks.find(deck => deck.deckID === favouriteDeck);
@@ -446,7 +445,7 @@ const SetUpCard: React.FC<ISetUpProps> = ({
                                 disabled={readyStatus}
                                 value={deckList}
                                 onChange={(e: ChangeEvent<HTMLInputElement>) => {
-                                    setDeckLink(e.target.value);
+                                    setDeckList(e.target.value);
                                     if (connectedUser?.deckErrors && Object.keys(connectedUser.deckErrors).length > 0) {
                                         setDisplayerror(true);
                                         setDeckErrorSummary('Deck is invalid.');

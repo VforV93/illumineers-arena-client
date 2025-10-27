@@ -24,7 +24,6 @@ const AddDeckDialog: React.FC<AddDeckDialogProps> = ({
     onClose,
     onSuccess
 }) => {
-    const [deckLink, setDeckLink] = useState<string>('');
     const [deckList, setDeckList] = useState<string>('');
     const [deckTitle, setDeckTitle] = useState<string>('');
     const [errorModalOpen, setErrorModalOpen] = useState<boolean>(false);
@@ -201,9 +200,8 @@ const AddDeckDialog: React.FC<AddDeckDialogProps> = ({
                             /> 
                             <StyledTextarea
                                 rows={8}
-                                value={deckLink}
+                                value={deckList}
                                 onChange={(e: ChangeEvent<HTMLTextAreaElement>) => {
-                                    setDeckLink(e.target.value);
                                     setDeckList(e.target.value);
                                     setDeckErrorSummary(null);
                                 }}

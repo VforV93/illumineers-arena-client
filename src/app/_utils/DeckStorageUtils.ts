@@ -205,9 +205,8 @@ export const saveDeckToServer = async (deckData: IDeckData, deckLink: string, us
                     deckJSON: deckData.deck,
                     name: deckData.metadata?.name || 'Untitled Deck',
                     favourite: false,
-                    deckLink: deckLink,
+                    // deckLink: deckLink,
                     isBuiltInDeck: deckData.isBuiltInDeck || false,
-                    deckLinkID: deckData.deckID,
                     source: deckData.deckSource,
                     ink_colors: deckData.ink_colors,
                 }
@@ -262,8 +261,8 @@ export const deleteDecks = async (deckIds: string[], user: IUser): Promise<strin
             deckIds: deckIds
         }
 
-        const result = await apiClient.post<{ removedDeckLinks: string[] }>('/api/delete-decks', payload);
-        return result.removedDeckLinks;
+        const result = await apiClient.post<{ removedDeckId: string[] }>('/api/delete-decks', payload);
+        return result.removedDeckId;
     } catch (error) {
         console.error('Error deleting decks:', error);
         throw error;
@@ -292,7 +291,6 @@ export const deleteDecks = async (deckIds: string[], user: IUser): Promise<strin
 //                         deckID: deckID,
 //                         name: deckData.metadata.name,
 //                         favourite: deckData.favourite || false,
-//                         deckLinkID: deckID,
 //                         isBuiltInDeck: deckData.isBuiltInDeck || false,
 //                         source: deckData.deckSource,
 //                         deckJSON: deckData.deck,
@@ -347,7 +345,6 @@ export const convertToDisplayDecks = (storedDecks: StoredDeck[]): DisplayDeck[] 
 //             name: deckData.metadata?.name || 'Untitled Deck',
 //             favourite: false,
 //             deckLink:deckLink,
-//             deckLinkID:deckKey,
 //             deckID: deckKey,
 //             source: deckSource
 //         };
