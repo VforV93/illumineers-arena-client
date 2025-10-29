@@ -8,9 +8,8 @@ import React, {
     useState,
 } from 'react';
 import { useSession, signIn, signOut } from 'next-auth/react';
-import { useRouter, usePathname } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { IUserContextType } from './UserTypes';
-import { v4 as uuid } from 'uuid';
 import { getUserFromServer } from '@/app/_utils/DeckStorageUtils';
 
 const UserContext = createContext<IUserContextType>({
@@ -26,10 +25,9 @@ const UserContext = createContext<IUserContextType>({
 export const UserProvider: React.FC<{ children: ReactNode }> = ({
     children,
 }) => {
-    const { data: session, status: _status, update } = useSession(); // Get session from next-auth
+    const { data: session, status, update } = useSession(); // Get session from next-auth
     const [user, setUser] = useState<IUserContextType['user']>(null);
     // const [anonymousUserId, setAnonymousUserId] = useState<string | null>(null);
-    const router = useRouter();
     const pathname = usePathname();
     const hideLogin = process.env.NEXT_PUBLIC_HIDE_LOGIN === 'HIDE';
 
@@ -42,14 +40,12 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({
     }, []);
 
     useEffect(() => {
-        // check dev user first
-        const storedUser = localStorage.getItem('devUser');
-        if (process.env.NODE_ENV === 'development') {
-            if (storedUser === 'Order66' || storedUser === 'ThisIsTheWay') {
-                handleDevSetUser(storedUser);
-            }
-        }
+        // dev users now handled via /api/dev-login issuing long-lived JWT
         const syncUserWithServer = async () => {
+            // Only sync when session is fully authenticated to avoid race during logout
+            if (status !== 'authenticated') {
+                return;
+            }
             // If user is already logged in with the current session, do nothing
             if (session?.user && user?.providerId === session.user.id) {
                 return;
@@ -111,7 +107,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({
             logout();
         }
         initializeUser();
-    }, [session, pathname, update, hideLogin]);
+    }, [session, status, pathname, update, hideLogin, user?.providerId]);
 
     const login = (provider: 'google' | 'discord', callbackUrl: string = '/') => {
         console.log('User context login called with:', { provider, callbackUrl });
@@ -121,29 +117,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({
         // clearAnonUser();
     };
 
-    const handleDevSetUser = (user: 'Order66' | 'ThisIsTheWay') => {
-        if (user === 'Order66') {
-            setUser({
-                id: 'exe66',
-                username: 'Order66',
-                email: null,
-                provider: null,
-                providerId: null,
-                authenticated: true,
-                preferences: { cardback: undefined, avatar: 1 }
-            });
-        } else if (user === 'ThisIsTheWay') {
-            setUser({
-                id: 'th3w4y',
-                username: 'ThisIsTheWay',
-                email: null,
-                provider: null,
-                providerId: null,
-                authenticated: true,
-                preferences: { cardback: undefined, avatar: 2 }
-            });
-        }
-    }
+    // dev user is set via NextAuth session after hitting /api/dev-login
 
     const updateUsername = (newUsername: string) => {
         setUser((prevUser) => {
@@ -179,18 +153,18 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({
         });
     };
 
-    const devLogin = (user: 'Order66' | 'ThisIsTheWay') => {
-        handleDevSetUser(user);
-        // clearAnonUser();
-        localStorage.setItem('devUser', user);
-        router.push('/');
+    const devLogin = (devUser: 'Order66' | 'ThisIsTheWay') => {
+        const url = `/api/dev-login?user=${encodeURIComponent(devUser)}&callbackUrl=${encodeURIComponent('/')}`;
+        // Using location to ensure cookie is set by server and navigation occurs
+        if (typeof window !== 'undefined') {
+            window.location.href = url;
+        }
     };
 	
 
-    const logout = () => {
-        signOut({ callbackUrl: '/' });
-        localStorage.removeItem('devUser');
-        setUser(null);
+    const logout = async () => {
+        // Await signOut redirect to avoid repopulating user before cookies clear
+        await signOut({ callbackUrl: '/', redirect: true });
     };
 
     // const clearAnonUser = () => {
