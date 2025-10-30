@@ -32,12 +32,19 @@ function buildTokenPayload(user: 'Order66' | 'ThisIsTheWay') {
 export async function GET(request: Request) {
     try {
         const { searchParams } = new URL(request.url);
-        const user = (searchParams.get('user') as 'Order66' | 'ThisIsTheWay') || 'Order66';
+        const user = searchParams.get('user');
         const callbackUrl = searchParams.get('callbackUrl') || '/';
+
+        if (process.env.NODE_ENV !== 'development') {
+            return NextResponse.json({ error: 'Dev login is not allowed in production mode' }, { status: 403 });
+        }
 
         const secret = process.env.NEXTAUTH_SECRET;
         if (!secret) {
             return NextResponse.json({ error: 'NEXTAUTH_SECRET not configured' }, { status: 500 });
+        }
+        if (!user || (user !== 'Order66' && user !== 'ThisIsTheWay')) {
+            return NextResponse.json({ error: 'Invalid dev user' }, { status: 400 });
         }
 
         const payload = buildTokenPayload(user);
