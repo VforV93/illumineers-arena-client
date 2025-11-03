@@ -38,6 +38,11 @@ const AuthGuard: React.FC<AuthGuardProps> = ({ children }) => {
         return null;
     }
 
+    // Avoid rendering protected content until the app-level user is available
+    if (status === 'authenticated' && !user) {
+        return null;
+    }
+
     if (status === 'unauthenticated' && !(user?.authenticated && isDev)) {
         return null;
     }
