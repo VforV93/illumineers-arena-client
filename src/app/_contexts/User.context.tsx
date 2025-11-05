@@ -153,8 +153,8 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({
         });
     };
 
-    const devLogin = (devUser: 'Order66' | 'ThisIsTheWay') => {
-        const url = `/api/dev-login?user=${encodeURIComponent(devUser)}&callbackUrl=${encodeURIComponent('/')}`;
+    const devLogin = (devUser: 'Order66' | 'ThisIsTheWay', callbackUrl: string = '/') => {
+        const url = `/api/dev-login?user=${encodeURIComponent(devUser)}&callbackUrl=${encodeURIComponent(callbackUrl)}`;
         // Using location to ensure cookie is set by server and navigation occurs
         if (typeof window !== 'undefined') {
             window.location.href = url;

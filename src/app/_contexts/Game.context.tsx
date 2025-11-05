@@ -61,7 +61,13 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         }
         const lobbyId = searchParams.get('lobbyId');
         const connectedPlayerId = user?.id || '';
+        // Wait for user to be set AND session.user.userId to be available (for authenticated users)
+        // This ensures the JWT token has userId before creating websocket connection
         if (!user) return;
+        if (user.authenticated && !session?.user?.userId) {
+            // User is authenticated but userId not yet in session, wait for it
+            return;
+        }
         setConnectedPlayer(connectedPlayerId);
         clearPopups();
         const spectatorParam = searchParams.get('spectator');
@@ -228,7 +234,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         return () => {
             newSocket?.disconnect();
         };
-    }, [user, openPopup, clearPopups, prunePromptStatePopups, status]);
+    }, [user, openPopup, clearPopups, prunePromptStatePopups, status, session?.user?.userId, searchParams]);
 
     const sendMessage = (message: string, args: any[] = []) => {
         socket?.emit(message, ...args);

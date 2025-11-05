@@ -2,7 +2,7 @@
 
 import React, { useEffect } from 'react';
 import { useSession } from 'next-auth/react';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useUser } from '@/app/_contexts/User.context';
 
 interface AuthGuardProps {
@@ -13,6 +13,7 @@ const AuthGuard: React.FC<AuthGuardProps> = ({ children }) => {
     const { status } = useSession();
     const pathname = usePathname();
     const router = useRouter();
+    const searchParams = useSearchParams();
     const { user } = useUser();
     const isDev = process.env.NODE_ENV === 'development';
 
@@ -24,10 +25,12 @@ const AuthGuard: React.FC<AuthGuardProps> = ({ children }) => {
                 return;
             }
             if (!pathname.startsWith('/auth')) {
-                router.replace('/auth');
+                // Preserve the current path as callbackUrl
+                const currentPath = pathname + (searchParams.toString() ? `?${searchParams.toString()}` : '');
+                router.replace(`/auth?callbackUrl=${encodeURIComponent(currentPath)}`);
             }
         }
-    }, [status, pathname, router, user, isDev]);
+    }, [status, pathname, router, user, isDev, searchParams]);
 
     // Allow the auth page itself without a session
     if (pathname.startsWith('/auth')) {

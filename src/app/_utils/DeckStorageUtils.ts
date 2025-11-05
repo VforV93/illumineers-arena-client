@@ -33,7 +33,11 @@ export const retrieveDecksForUser = async <T extends 'stored' | 'display' = 'sto
 ) => {
     try {
         // Get decks based on authentication status
-        const decks = SessionUser?.userId && user ? await loadDecks(user) : [];
+        // IMPORTANT: We need SessionUser?.userId to be set because the JWT token must contain userId
+        // for the server to authenticate properly. The userId is set in the session via update() 
+        // after getUserFromServer() completes.
+        const isAuthenticated = SessionUser?.userId && user?.authenticated;
+        const decks = isAuthenticated ? await loadDecks(user) : [];
 
         // Sort decks with favorites first
         const sortedDecks = decks.sort((a, b) => {

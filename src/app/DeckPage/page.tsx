@@ -55,9 +55,10 @@ const DeckPage: React.FC = () => {
     const { user } = useUser();
 
     // Load decks from localStorage on component mount
+    // Also depend on session?.user?.userId to ensure it's set before fetching
     useEffect(() => {
         fetchDecks();
-    }, [user]);
+    }, [user, session?.user?.userId]);
 
     const setDecks = (decks: DisplayDeck[]) => {
         setUserDecks(decks.filter(deck => !deck.isBuiltInDeck));

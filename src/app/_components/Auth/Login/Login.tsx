@@ -81,14 +81,14 @@ const Login: React.FC = () => {
 						    <Button
 						        variant="contained"
 						        sx={{ ...loginStyles.button, backgroundColor: 'Grey' }}
-						        onClick={() => devLogin('Order66')}
+						        onClick={() => devLogin('Order66', callbackUrl)}
 						    >
     Login as Order66
 						    </Button>
 						    <Button
 						        variant="contained"
 						        sx={{ ...loginStyles.button, backgroundColor: 'Grey' }}
-						        onClick={() => devLogin('ThisIsTheWay')}
+						        onClick={() => devLogin('ThisIsTheWay', callbackUrl)}
 						    >
     Login as ThisIsTheWay
 						    </Button>

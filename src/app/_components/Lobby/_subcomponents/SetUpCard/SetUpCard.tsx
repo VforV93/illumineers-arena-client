@@ -56,7 +56,7 @@ const SetUpCard: React.FC<ISetUpProps> = ({
 
     useEffect(() => {
         fetchDecks();
-    }, [user]);
+    }, [user, session?.user?.userId]);
 
     // Load saved decks from localStorage
     const fetchDecks = async () => {

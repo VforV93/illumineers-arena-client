@@ -60,7 +60,7 @@ const CreateGameForm = () => {
 
     useEffect(() => {
         fetchDecks();
-    }, [user]);
+    }, [user, session?.user?.userId]);
 
     const handleDeckManagement = () => {
         router.push('/DeckPage');

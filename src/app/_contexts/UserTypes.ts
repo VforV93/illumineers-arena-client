@@ -18,7 +18,7 @@ export interface IUserContextType {
     user: IUser | null;
     // anonymousUserId: string | null;
     login: (provider: 'google' | 'discord', callbackUrl?: string) => void;
-    devLogin: (user: 'Order66' | 'ThisIsTheWay') => void;
+    devLogin: (user: 'Order66' | 'ThisIsTheWay', callbackUrl?: string) => void;
     logout: () => void;
     updateUsername: (username: string) => void
     updateWelcomeMessage: () => void

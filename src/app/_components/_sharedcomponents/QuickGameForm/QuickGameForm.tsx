@@ -55,9 +55,10 @@ const QuickGameForm: React.FC<ICreateGameFormProps> = () => {
     // Timer ref for clearing the inline text after 5s
 
     // Load saved decks when component mounts
+    // Also depend on session?.user?.userId to ensure it's set before fetching
     useEffect(() => {
         fetchDecks();
-    }, [user]);
+    }, [user, session?.user?.userId]);
 
     const handleDeckManagement = () => {
         router.push('/DeckPage');
