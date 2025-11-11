@@ -4,6 +4,11 @@ import DiscordProvider from 'next-auth/providers/discord';
 import type { JWT } from 'next-auth/jwt';
 import jwt from 'jsonwebtoken';
 
+// Make cookie behavior configurable for local prod vs real domain
+const domain = process.env.NEXTAUTH_DOMAIN; // e.g. ".illumineers.net" in real prod; leave undefined locally
+const nextAuthUrl = process.env.NEXTAUTH_URL || '';
+const isHttps = nextAuthUrl.startsWith('https://');
+
 const handler = NextAuth({
     secret: process.env.NEXTAUTH_SECRET,
     providers: [
@@ -17,37 +22,38 @@ const handler = NextAuth({
         }),
     ],
     session: {
-        strategy: 'jwt'
+        strategy: 'jwt',
+        maxAge: 7 * 24 * 60 * 60, // 7 days in seconds
     },
     cookies: {
         sessionToken: {
             name: 'next-auth.session-token',
             options: {
-                ...(process.env.NODE_ENV === 'development' ? {} : { domain: '.karabast.net' }),
+                ...(domain ? { domain: domain } : {}),
                 httpOnly: true,
                 sameSite: 'lax',
                 path: '/',
-                secure: process.env.NODE_ENV === 'production'
+                secure: isHttps
             }
         },
         callbackUrl: {
             name: 'next-auth.callback-url',
             options: {
-                ...(process.env.NODE_ENV === 'development' ? {} : { domain: '.karabast.net' }),
+                ...(domain ? { domain: domain } : {}),
                 httpOnly: true,
                 sameSite: 'lax',
                 path: '/',
-                secure: process.env.NODE_ENV === 'production'
+                secure: isHttps
             }
         },
         csrfToken: {
             name: 'next-auth.csrf-token',
             options: {
-                ...(process.env.NODE_ENV === 'development' ? {} : { domain: '.karabast.net' }),
+                ...(domain ? { domain: domain } : {}),
                 httpOnly: true,
                 sameSite: 'lax',
                 path: '/',
-                secure: process.env.NODE_ENV === 'production'
+                secure: isHttps
             }
         }
     },
@@ -89,6 +95,18 @@ const handler = NextAuth({
                 userId: token.userId ?? null
             };
             return session;
+        },
+        async redirect({ url, baseUrl }) {
+            // If url is a relative path, make it absolute
+            if (url.startsWith('/')) {
+                return `${baseUrl}${url}`;
+            }
+            // If url is on the same origin, allow it
+            if (new URL(url).origin === baseUrl) {
+                return url;
+            }
+            // Otherwise, redirect to baseUrl
+            return baseUrl;
         },
     },
     pages: {

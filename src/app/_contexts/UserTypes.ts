@@ -11,16 +11,18 @@ export interface IUser {
 
 export interface Preferences {
     cardback?: string;
+    avatar?: number; // relative path under public, e.g., "/lorcana/avatar/profile-1.webp"
 }
 
 export interface IUserContextType {
     user: IUser | null;
-    anonymousUserId: string | null;
-    login: (provider: 'google' | 'discord') => void;
-    devLogin: (user: 'Order66' | 'ThisIsTheWay') => void;
+    // anonymousUserId: string | null;
+    login: (provider: 'google' | 'discord', callbackUrl?: string) => void;
+    devLogin: (user: 'Order66' | 'ThisIsTheWay', callbackUrl?: string) => void;
     logout: () => void;
     updateUsername: (username: string) => void
     updateWelcomeMessage: () => void
+    updateAvatar: (avatarPath: number) => void
 }
 
 // Extend Next-auth types

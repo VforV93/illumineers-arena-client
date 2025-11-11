@@ -18,7 +18,7 @@ export const ErrorModal: React.FC<ErrorModalProps> = ({
     onClose,
     title,
     errors,
-    format = 'Premier',
+    format = 'Constructed',
 }) => {
     // Inline styling for the modal content
     let messages: string[];

@@ -2,15 +2,9 @@
 import type { Metadata } from 'next';
 import React from 'react';
 import ClientLayout from './ClientLayout';
-import { Barlow } from 'next/font/google';
 import './_utils/s3Utils';
 import { TITLE_LOWER } from './_utils/commonStrings';
-
-const barlow = Barlow({
-    subsets: ['latin'],
-    weight: ['400', '600', '800'],
-    variable: '--font-barlow',
-});
+import { barlow } from './fonts';
 
 export const metadata: Metadata = {
     title: TITLE_LOWER,

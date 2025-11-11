@@ -1,23 +1,43 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Box } from '@mui/material';
-import LorcanaBanner from '../_components/_sharedcomponents/Banner/Banner';
+import { useSession } from 'next-auth/react';
+import { useSearchParams, useRouter } from 'next/navigation';
+// import LorcanaBanner from '../_components/_sharedcomponents/Banner/Banner';
 import Login from '../_components/Auth/Login/Login';
 
 
 const Auth: React.FC = () => {
+    const { data: session, status } = useSession();
+    const searchParams = useSearchParams();
+    const router = useRouter();
+    const callbackUrl = searchParams.get('callbackUrl') || '/';
+
+    useEffect(() => {
+        // If user is already authenticated, redirect to callbackUrl or home
+        if (status === 'authenticated' && session) {
+            router.push(callbackUrl);
+        }
+    }, [status, session, callbackUrl, router]);
+
     const mainContainerStyle = {
         position: 'relative',
         height: '100vh',
         overflow: 'hidden',
         display: 'flex',
         flexDirection: 'column',
+        paddingTop: '4.5rem',
     };
+
+    // Show nothing while checking authentication status or if already authenticated
+    if (status === 'loading' || (status === 'authenticated' && session)) {
+        return null;
+    }
 
     return (
         <Box sx={mainContainerStyle}>
-            <LorcanaBanner />
+            {/* <LorcanaBanner /> */}
             <Login />
         </Box>
     );

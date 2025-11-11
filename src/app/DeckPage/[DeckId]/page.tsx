@@ -4,8 +4,6 @@ import { Box, Popover, Typography, useMediaQuery } from '@mui/material';
 import Grid from '@mui/material/Grid2';
 import DeckComponent from '@/app/_components/DeckPage/DeckComponent/DeckComponent';
 import { useParams, useRouter } from 'next/navigation';
-import { fetchDeckData, fetchDeckListData, IDeckData } from '@/app/_utils/fetchDeckData';
-import { s3CardImageURL } from '@/app/_utils/s3Utils';
 import PercentageCircle from '@/app/_components/DeckPage/DeckComponent/PercentageCircle';
 import AnimatedStatsTable from '@/app/_components/DeckPage/DeckComponent/AnimatedStatsTable';
 import PreferenceButton from '@/app/_components/_sharedcomponents/Preferences/_subComponents/PreferenceButton';
@@ -16,21 +14,18 @@ import {
     IDeckValidationFailures
 } from '@/app/_validators/DeckValidation/DeckValidationTypes';
 import {
-    convertStoredToDeckDetailedData,
     deleteDecks,
     getDeckFromServer,
-    removeDeckFromLocalStorage,
 } from '@/app/_utils/DeckStorageUtils';
 import {
-    CardStyle,
     IDeckDetailedData,
     IDeckPageStats,
     IDeckStats,
     IMatchTableStats,
     IMatchupStatEntity,
-    StoredDeck
 } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import { useUser } from '@/app/_contexts/User.context';
+import { IUser } from '@/app/_contexts/UserTypes';
 
 const DeckDetails: React.FC = () => {
     const router = useRouter();
@@ -120,31 +115,13 @@ const DeckDetails: React.FC = () => {
         fetchDeckFromServer(deckId)
     }, [deckId]);
 
-    // useLeaderCardFlipPreview(
-    //     anchorElement,
-    //     deckData?.leader.id,
-    //     setPreviewImage,
-    //     CardStyle.PlainLeader,
-    //     CardStyle.Plain,
-    //     setLeaderSecondSide
-    // )
-
     const fetchDeckFromServer = async (rawDeckId: string | string[]) => {
         if (rawDeckId) {
             // we need to check if the deck is still available
             const deckId = Array.isArray(rawDeckId) ? rawDeckId[0] : rawDeckId;
             try {
-                // we get the deck from localStorage and set the link
-                // if (user) {
-                //     deckDataServer = await getDeckFromServer(deckId, user);
-                // } else {
-                const deckDataServer = JSON.parse(localStorage.getItem('lorcana_deck_' + deckId) as string) as IDeckData;
-                if (!deckDataServer) {
-                    throw new Error('Unknown deck data');
-                }
-                const deckDataServerDetailed = convertStoredToDeckDetailedData(deckDataServer);
+                const deckDataServerDetailed: IDeckDetailedData = await getDeckFromServer(deckId, user as IUser);
 
-                // const data = await fetchDeckListData(deckDataServer.deck.deckList, deckDataServer.deck.name, false);
                 setDeckData(deckDataServerDetailed);
                 setDisplayDeck(deckDataServerDetailed);
                 calculateStats(deckDataServerDetailed.stats);
@@ -182,21 +159,7 @@ const DeckDetails: React.FC = () => {
     const handleConfirmDelete = async () => {
         try {
             if (deckId) {
-                if (typeof deckId === 'string') {
-                    if (user) {
-                        const removedDecks = await deleteDecks([deckId], user)
-                        removeDeckFromLocalStorage(removedDecks);
-                    } else {
-                        removeDeckFromLocalStorage([deckId])
-                    }
-                } else {
-                    if (user) {
-                        const removedDecks = await deleteDecks(deckId, user)
-                        removeDeckFromLocalStorage(removedDecks)
-                    } else {
-                        removeDeckFromLocalStorage(deckId)
-                    }
-                }
+                await deleteDecks([...deckId], user as IUser);
             }
             setDeleteDialogOpen(false);
             router.push('/DeckPage');
@@ -231,31 +194,6 @@ const DeckDetails: React.FC = () => {
             width: '30rem',
             height: 'auto',
         },
-        leaderBaseContainer: {
-            width: '100%',
-            display: 'flex',
-            flexDirection: 'row',
-            alignItems: 'center',
-            pt: '8px',
-        },
-        // boxGeneralStylingLeader: {
-        //     backgroundColor: 'transparent',
-        //     backgroundSize: 'contain',
-        //     backgroundPosition: 'center',
-        //     backgroundImage: deckData ? `url(${s3CardImageURL(deckData.leader, CardStyle.PlainLeader)})` : 'none',
-        //     width: '14rem',
-        //     height: '10.18rem',
-        //     backgroundRepeat: 'no-repeat',
-        // },
-        // boxGeneralStylingBase: {
-        //     backgroundColor: 'transparent',
-        //     backgroundSize: 'contain',
-        //     backgroundPosition: 'center',
-        //     backgroundImage: deckData ? `url(${s3CardImageURL(deckData.base)})` : 'none',
-        //     width: '14rem',
-        //     height: '10.18rem',
-        //     backgroundRepeat: 'no-repeat',
-        // },
         titleContainer: {
             width: '40rem',
             display: 'flex',
@@ -350,7 +288,7 @@ const DeckDetails: React.FC = () => {
             position: 'relative',
         },
         viewDeck: {
-            width: !displayDeck || displayDeck.deck.source === 'SWUDB' ? '394px' : '429px',
+            width: '429px',
             ml: '40px'
         },
         ctrlText: {
@@ -422,7 +360,7 @@ const DeckDetails: React.FC = () => {
                         ))}
                     </Box>
                     {/* Stats go here */}
-                    {(user && displayDeck) ? (
+                    {/* {(user && displayDeck) ? (
                         <Box sx={styles.statsContainer}>
                             <Box sx={styles.overallStatsBox}>
                                 <PercentageCircle percentage={deckStats.winPercentage} size={70} strokeWidth={12} fillColor={'#6CF3D3'} trackColor={'#367684'} textColor="#FFF" />
@@ -451,17 +389,17 @@ const DeckDetails: React.FC = () => {
                                 Deck statistics are only available to logged-in users.
                             </Typography>
                         </Box>
-                    )}
+                    )} */}
 
                 </Box>
 
                 {/* Right side: Sort dropdown & deck cards */}
                 <Box sx={styles.deckContainer}>
-                    <Box sx={styles.deckButtons}>
+                    {/* <Box sx={styles.deckButtons}>
                         <Box sx={styles.editButtons}>
                             <PreferenceButton variant={'concede'} text={'Delete'} buttonFnc={handleDeleteClick} />
                         </Box>
-                    </Box>
+                    </Box> */}
                     <Grid sx={styles.deckGridStyle}>
                         <DeckComponent mainDeck={deckData} />
                     </Grid>

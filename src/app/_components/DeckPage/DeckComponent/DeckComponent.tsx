@@ -1,10 +1,10 @@
 import React from 'react';
-import { Card, Box, Typography, Popover, PopoverOrigin, IconButton } from '@mui/material';
-import { ExpandMore, ExpandLess } from '@mui/icons-material';
+import { Card, Box, Typography, Popover, PopoverOrigin } from '@mui/material';
 import { s3CardImageURL } from '@/app/_utils/s3Utils';
 // import { IDeckData } from '@/app/_utils/fetchDeckData';
 import { IDeckDetailedData } from '../../_sharedcomponents/Cards/CardTypes';
 import { IDeckCard } from '@/app/_utils/fetchDeckData';
+import DeckScrollableBox from './DeckScrollableBox';
 
 interface DeckComponentProps {
     mainDeck: IDeckDetailedData | undefined
@@ -15,7 +15,6 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
 }) => {
     const [anchorElement, setAnchorElement] = React.useState<HTMLElement | null>(null);
     const [previewImage, setPreviewImage] = React.useState<string | null>(null);
-    const [minimizedSections, setMinimizedSections] = React.useState<Record<string, boolean>>({});
     const hoverTimeout = React.useRef<number | undefined>(undefined);
     const open = Boolean(anchorElement);
 
@@ -37,23 +36,18 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
         setPreviewImage(null);
     };
 
-    const toggleSection = (type: string) => {
-        setMinimizedSections(prev => ({
-            ...prev,
-            [type]: !prev[type]
-        }));
-    };
 
     const popoverConfig = (): { anchorOrigin: PopoverOrigin, transformOrigin: PopoverOrigin } => {
         return {
-            anchorOrigin:{
+            anchorOrigin: {
                 vertical: 'center',
                 horizontal: -5,
             },
             transformOrigin: {
                 vertical: 'center',
                 horizontal: 'right',
-            } };
+            }
+        };
     }
 
     // ------------------------STYLES------------------------//
@@ -92,10 +86,6 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
             mb: '0.5vh',
             alignSelf: 'center',
             height: '1px',
-        },
-        scrollableBoxStyleSideboard: {
-        },
-        scrollableBoxStyle: {
         },
         mainContainerStyle: {
             display: 'flex',
@@ -159,37 +149,11 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
             fontSize: '1.5em',
             fontWeight: '700',
             textShadow: '0px 0px 3px black',
-            display: 'flex',          
+            display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            height: '100%', 
+            height: '100%',
             color: 'white',
-        },
-        typeHeader: {
-            fontSize: '1em',
-            fontWeight: 'bold',
-            color: 'white',
-            textTransform: 'capitalize',
-            marginBottom: '0.5em',
-            marginTop: '1em',
-            paddingLeft: '0.5em',
-            borderLeft: '4px solid #fff',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            cursor: 'pointer',
-            '&:hover': {
-                backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                borderRadius: '4px',
-            },
-        },
-        typeHeaderContent: {
-            display: 'flex',
-            alignItems: 'center',
-            flex: 1,
-        },
-        typeSection: {
-            marginBottom: '2em',
         },
     }
 
@@ -219,15 +183,15 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
     };
 
     const groupedCards = mainDeck?.deck.deckJSON ? groupCardsByType(mainDeck.deck.deckJSON) : {};
-    
+
     // Define the order of card types to display
-    const cardTypeOrder = ['character','action', 'item', 'song', 'location'];
-    
+    const cardTypeOrder = ['character', 'action', 'item', 'song', 'location'];
+
     // Filter to only show the types we want and that exist in the deck
     const orderedTypes = cardTypeOrder.filter(type => groupedCards[type] && groupedCards[type].length > 0);
 
     return (
-        <Box sx={{ width:'100%', height:'100%' }}>
+        <Box sx={{ width: '100%', height: '100%' }}>
             <Card sx={styles.cardStyle}>
                 <Box sx={styles.headerBoxStyle}>
                     <Typography sx={styles.titleTextStyle}>Your Deck</Typography>
@@ -235,73 +199,48 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
                         ({deckCount} cards)
                     </Typography>
                 </Box>
-                <Box
-                    sx={styles.scrollableBoxStyle}
-                >
-                    <Box sx={styles.mainContainerStyle}>
-                        {orderedTypes.map((type) => (
-                            <Box key={type} sx={styles.typeSection}>
-                                <Box 
-                                    sx={styles.typeHeader}
-                                    onClick={() => toggleSection(type)}
-                                >
-                                    <Box sx={styles.typeHeaderContent}>
-                                        <Typography>
-                                            {type}s ({groupedCards[type].reduce((sum, card) => sum + card.count, 0)})
+                <DeckScrollableBox
+                    groups={orderedTypes}
+                    styles={{
+                        mainContainerStyle: styles.mainContainerStyle,
+                    }}
+                    groupCount={(group: string) => groupedCards[group].reduce((sum, card) => sum + card.count, 0)}
+                    renderContent={(type: string) => (
+                        <>
+                            {groupedCards[type].map((card) => (
+                                <Box sx={styles.cardContainer} key={card.id}>
+                                    <Box
+                                        key={card.id}
+                                        sx={{ ...styles.styleCard, backgroundImage: `url(${s3CardImageURL(card)})` }}
+                                        onMouseEnter={handlePreviewOpen}
+                                        onMouseLeave={handlePreviewClose}
+                                        data-card-url={s3CardImageURL(card)}
+                                    />
+                                    <Box sx={styles.counterIcon}>
+                                        <Typography sx={styles.numberFont}>
+                                            {card.count}
                                         </Typography>
                                     </Box>
-                                    <IconButton 
-                                        size="small" 
-                                        sx={{ color: 'white', padding: '4px' }}
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            toggleSection(type);
-                                        }}
-                                    >
-                                        {minimizedSections[type] ? <ExpandMore /> : <ExpandLess />}
-                                    </IconButton>
                                 </Box>
-                                {!minimizedSections[type] && (
-                                    <Box sx={styles.mainContainerStyle}>
-                                        {groupedCards[type].map((card) => (
-                                            <Box sx={styles.cardContainer} key={card.id}>
-                                                <Box
-                                                    key={card.id}
-                                                    sx={{ ...styles.styleCard, backgroundImage:`url(${s3CardImageURL(card)})` }}
-                                                    onMouseEnter={handlePreviewOpen}
-                                                    onMouseLeave={handlePreviewClose}
-                                                    data-card-url={s3CardImageURL(card)}
-                                                />
-                                                <Box sx={styles.counterIcon}>
-                                                    <Typography sx={styles.numberFont}>
-                                                        {card.count}
-                                                    </Typography>
-                                                </Box>
-                                            </Box>
-                                        ))}
-                                    </Box>
-                                )}
-                            </Box>
-                        ))}
-                    </Box>
-                    <Popover
-                        id="mouse-over-popover"
-                        sx={{ pointerEvents: 'none' }}
-                        open={open}
-                        anchorEl={anchorElement}
-                        onClose={handlePreviewClose}
-                        disableRestoreFocus
-                        slotProps={{ paper: { sx: { backgroundColor: 'transparent' } } }}
-                        {...popoverConfig()}
-                    >
-                        <Box sx={{ ...styles.cardPreview, backgroundImage: previewImage }} />
-                    </Popover>
-                </Box>
+                            ))}
+                        </>
+                    )}
+                />
+                <Popover
+                    id="mouse-over-popover"
+                    sx={{ pointerEvents: 'none' }}
+                    open={open}
+                    anchorEl={anchorElement}
+                    onClose={handlePreviewClose}
+                    disableRestoreFocus
+                    slotProps={{ paper: { sx: { backgroundColor: 'transparent' } } }}
+                    {...popoverConfig()}
+                >
+                    <Box sx={{ ...styles.cardPreview, backgroundImage: previewImage }} />
+                </Popover>
                 {mainDeck && (
                     <>
-                        <Box
-                            sx={styles.scrollableBoxStyleSideboard}
-                        >
+                        <Box sx={{ overflow: 'auto', height: '100%', width: '100%' }}>
                             <Popover
                                 id="mouse-over-popover"
                                 sx={{ pointerEvents: 'none' }}

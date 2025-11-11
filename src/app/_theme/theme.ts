@@ -145,13 +145,12 @@ export const theme: Theme = createTheme({
                 },
                 body: {
                     backgroundSize: 'cover',
-                    backgroundColor: '#1c1c1a',
+                    backgroundColor: '#272e64',
                     backgroundPosition: 'center',
                     backgroundImage: 'url(/lorcana/default-background.webp)',
-                    maxWidth: '100%',
-                    height: '100%',
+                    width: '100vw',
+                    height: '100vh',
                     margin: '0',
-
                 },
                 b: {
                     fontWeight: 600,

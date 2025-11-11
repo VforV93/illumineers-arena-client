@@ -4,10 +4,10 @@ import {
     StoredDeck
 } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import { IDeckData } from '@/app/_utils/fetchDeckData';
-import { DeckJSON } from '@/app/_utils/checkJson';
-import { v4 as uuid } from 'uuid';
 import { IUser, Preferences } from '@/app/_contexts/UserTypes';
 import { Session } from 'next-auth';
+import { apiClient } from '@/app/_utils/apiClient';
+import { v4 as uuid } from 'uuid';
 
 /* Secondary functions */
 /**
@@ -26,14 +26,18 @@ export const retrieveDecksForUser = async <T extends 'stored' | 'display' = 'sto
     options?: {
         format?: T;
         setDecks?: T extends 'display'
-            ? React.Dispatch<React.SetStateAction<DisplayDeck[]>>
-            : React.Dispatch<React.SetStateAction<StoredDeck[]>>;
+            ? (decks: DisplayDeck[]) => void
+            : React.Dispatch<React.SetStateAction<StoredDeck[]>>,
         setFirstDeck?: React.Dispatch<React.SetStateAction<string>>;
     }
 ) => {
     try {
         // Get decks based on authentication status
-        const decks = SessionUser?.userId && user ? await loadDecks(user) : loadSavedDecks();
+        // IMPORTANT: We need SessionUser?.userId to be set because the JWT token must contain userId
+        // for the server to authenticate properly. The userId is set in the session via update() 
+        // after getUserFromServer() completes.
+        const isAuthenticated = SessionUser?.userId && user?.authenticated;
+        const decks = isAuthenticated ? await loadDecks(user) : [];
 
         // Sort decks with favorites first
         const sortedDecks = decks.sort((a, b) => {
@@ -85,29 +89,10 @@ export const getUserPayload = (user: IUser | null): object => {
 
 
 /* Server */
-export const getUserFromServer = async(): Promise<{ id: string, username: string, showWelcomeMessage: boolean, preferences: Preferences }> =>{
+export const getUserFromServer = async (): Promise<{ id: string, username: string, showWelcomeMessage: boolean, preferences: Preferences }> => {
     try {
-        const decks = loadSavedDecks(false);
-        const payload = {
-            decks: decks
-        }
-        const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/api/get-user`,
-            {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(payload),
-                credentials: 'include'
-            }
-        );
-        const result = await response.json();
-        if (!response.ok) {
-            const errors = result.errors || {};
-            console.log(errors);
-            throw new Error(errors);
-        }
-        loadSavedDecks(true);
+        const result = await apiClient.post<{ user: { id: string, username: string, showWelcomeMessage: boolean, preferences: Preferences } }>('/api/get-user');
+
         return result.user;
     } catch (error) {
         console.log(error);
@@ -115,7 +100,7 @@ export const getUserFromServer = async(): Promise<{ id: string, username: string
     }
 }
 
-export const getUsernameChangeInfoFromServer = async(user: IUser): Promise<{
+export const getUsernameChangeInfoFromServer = async (user: IUser): Promise<{
     canChange: boolean;
     message: string;
     typeOfMessage: string;
@@ -124,22 +109,8 @@ export const getUsernameChangeInfoFromServer = async(user: IUser): Promise<{
         const payload = {
             user
         };
-        const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/api/get-change-username-info`,
-            {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(payload),
-                credentials: 'include'
-            }
-        );
 
-        const data = await response.json();
-
-        if (!response.ok) {
-            throw new Error(data.message || 'Failed to get username change information');
-        }
+        const data = await apiClient.post<{ result: { canChange: boolean, message: string, typeOfMessage: string, nextChangeAllowedAt?: string } }>('/api/get-change-username-info', payload);
 
         // Format a detailed message with the date if available
         let formattedMessage = data.result.message || '';
@@ -164,130 +135,110 @@ export const getUsernameChangeInfoFromServer = async(user: IUser): Promise<{
     }
 }
 
-export const setUsernameOnServer = async(user: IUser | null, username: string): Promise<string> => {
+export const setUsernameOnServer = async (user: IUser | null, username: string): Promise<string> => {
     try {
         const payload = {
             newUsername: username,
             user
         }
-        const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/api/change-username`,
-            {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(payload),
-                credentials: 'include'
-            }
-        );
-        const result = await response.json();
-        if (!response.ok) {
-            throw new Error(result.message);
-        }
-        return result.username
-    }catch (error) {
+
+        const result = await apiClient.post<{ username: string }>('/api/change-username', payload);
+        return result.username;
+    } catch (error) {
         console.error(error);
         throw error;
     }
 }
 
-export const setWelcomeUpdateMessage = async(user: IUser | null): Promise<boolean> => {
+export const setAvatarOnServer = async (user: IUser | null, avatar: number): Promise<number> => {
+    try {
+        const payload = {
+            newAvatar: avatar,
+            user
+        }
+
+        const result = await apiClient.post<{ avatar: number }>('/api/change-avatar', payload);
+        return result.avatar;
+    } catch (error) {
+        console.error(error);
+        throw error;
+    }
+};
+
+export const setWelcomeUpdateMessage = async (user: IUser | null): Promise<boolean> => {
     try {
         const payload = {
             user
         }
-        const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/api/toggle-welcome-message`,
-            {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(payload),
-                credentials: 'include'
-            }
-        );
-        const result = await response.json();
-        if (!response.ok) {
-            throw new Error(result.message);
-        }
-        return result
-    }catch (error) {
+
+        const result = await apiClient.post<boolean>('/api/toggle-welcome-message', payload);
+        return result;
+    } catch (error) {
         console.error(error);
         throw error;
     }
 }
 
-export const toggleFavouriteDeck = async(deckId: string, isFavorite: boolean, user: IUser): Promise<void> => {
+export const toggleFavouriteDeck = async (deckId: string, isFavorite: boolean, user: IUser): Promise<void> => {
     try {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/api/deck/${deckId}/favorite`, {
-            method: 'PUT',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-                isFavorite,
-                user
-            }),
-            credentials: 'include' // Necessary to include auth cookies
+        const result = await apiClient.put<{ success: boolean, message: string }>(`/api/deck/${deckId}/favorite`, {
+            isFavorite,
+            user
         });
 
-        const data = await response.json();
-
-        if (!data.success) {
-            console.error('Failed to toggle deck favorite:', data.message);
-            throw new Error(`Failed to toggle deck favorite:${data.message}`);
+        if (!result.success) {
+            console.error('Failed to toggle deck favorite:', result.message);
+            throw new Error(`Failed to toggle deck favorite: ${result.message}`);
         }
 
         return;
     } catch (error) {
         console.error('Error toggling deck favorite:', error);
-        if(error instanceof Error && error.message.includes('Authentication error')){
-            updateDeckFavoriteInLocalStorage(deckId)
-        }else{
-            throw error;
-        }
+        throw error;
     }
 }
 
-// export const saveDeckToServer = async (deckData: IDeckData | DeckJSON, deckLink: string, user: IUser | null,) => {
-//     try {
-//         const payload = {
-//             user,
-//             deck: {
-//                 id: deckData.deckID || uuid(), // Use existing ID or generate new one
-//                 userId: user?.id,
-//                 deck: {
-//                     leader: { id: deckData.leader.id },
-//                     base: { id: deckData.base.id },
-//                     name: deckData.metadata?.name || 'Untitled Deck',
-//                     favourite: false,
-//                     deckLink: deckLink,
-//                     deckLinkID: deckData.deckID, // Use existing ID or generate new one
-//                     source: deckData.deckSource || (deckLink.includes('swustats.net') ? 'SWUSTATS' : 'SWUDB')
-//                 }
-//             }
-//         };
+export const saveDeckToServer = async (deckData: IDeckData, deckLink: string, user: IUser | null) => {
+    try {
+        const payload = {
+            user,
+            deck: {
+                id: deckData.deckID || uuid(),
+                userId: user?.id,
+                deck: {
+                    deckJSON: deckData.deck,
+                    name: deckData.metadata?.name || 'Untitled Deck',
+                    favourite: false,
+                    // deckLink: deckLink,
+                    isBuiltInDeck: deckData.isBuiltInDeck || false,
+                    source: deckData.deckSource,
+                    ink_colors: deckData.ink_colors,
+                }
+            }
+        };
 
-//         const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/api/save-deck`, {
-//             method: 'POST',
-//             headers: {
-//                 'Content-Type': 'application/json',
-//             },
-//             body: JSON.stringify(payload),
-//             credentials: 'include'
-//         });
-//         const returnedData = await response.json();
-//         if (!response.ok) {
-//             const error = await response.json();
-//             console.error('Error saving deck to server:', error);
-//             throw new Error('Error when attempting to save deck. '+ error);
-//         }
-//         return returnedData.deck.id;
-//     } catch (error) {
-//         console.log(error);
-//         return null;
-//     }
-// };
+        console.log('payload', payload);
+
+        const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/api/save-deck`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(payload),
+            credentials: 'include'
+        });
+        const returnedData = await response.json();
+        if (!response.ok) {
+            const error = await response.json();
+            console.error('Error saving deck to server:', error);
+            throw new Error('Error when attempting to save deck. '+ error);
+        }
+        return returnedData.deck.id;
+    } catch (error) {
+        console.log(error);
+        return null;
+    }
+};
 
 /**
  * Loads decks from the server
@@ -295,35 +246,14 @@ export const toggleFavouriteDeck = async(deckId: string, isFavorite: boolean, us
  */
 export const loadDecks = async (user: IUser): Promise<StoredDeck[]> => {
     try {
-        const decks = loadSavedDecks(false);
         const payload = {
             user,
-            decks: decks
         }
-        const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/api/get-decks`,
-            {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(payload),
-                credentials: 'include'
-            }
-        );
-        const result = await response.json();
-        if (!response.ok) {
-            const errors = result.message || {};
-            // We check here if the error was a response of not being authenticated which we should handle by loading up
-            // localstorage decks if they exist.
-            if(response.status === 403){
-                return decks;
-            }
-            throw new Error(errors);
-        }
-        loadSavedDecks(true);
+
+        const result = await apiClient.post<StoredDeck[]>('/api/get-decks', payload);
         return result;
-    } catch (error) {
-        console.log(error);
+    } catch (error: unknown) {
+        console.error('Error loading decks:', error);
         throw error;
     }
 };
@@ -334,30 +264,11 @@ export const deleteDecks = async (deckIds: string[], user: IUser): Promise<strin
             user,
             deckIds: deckIds
         }
-        const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/api/delete-decks`,
-            {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(payload),
-                credentials: 'include'
-            }
-        );
-        const result = await response.json();
-        if (!response.ok) {
-            const errors = result.errors || {};
-            console.log(errors);
-            if(response.status === 401){
-                for(const deck of deckIds){
-                    removeDeckFromLocalStorage(deck)
-                }
-                return [];
-            }
-            throw new Error('Error when attempting to delete decks. ' + errors);
-        }
-        return result.removedDeckLinks
-    }catch(error) {
+
+        const result = await apiClient.post<{ removedDeckId: string[] }>('/api/delete-decks', payload);
+        return result.removedDeckId;
+    } catch (error) {
+        console.error('Error deleting decks:', error);
         throw error;
     }
 }
@@ -366,47 +277,43 @@ export const deleteDecks = async (deckIds: string[], user: IUser): Promise<strin
  * Loads saved decks from localStorage will become depricated at some point.
  * @returns Array of stored decks sorted with favorites first
  */
-export const loadSavedDecks = (deleteAfter: boolean = false): StoredDeck[] => {
-    try {
-        const storedDecks: StoredDeck[] = [];
-        // Get all localStorage keys
-        for (let i = 0; i < localStorage.length; i++) {
-            const key = localStorage.key(i);
-            // Check if this is a deck key
-            if (key && key.startsWith('lorcana_deck_')) {
-                const deckID = key.replace('lorcana_deck_', '');
-                const deckDataJSON = localStorage.getItem(key);
+// export const _loadSavedDecks = (): StoredDeck[] => {
+//     try {
+//         const storedDecks: StoredDeck[] = [];
+//         // Get all localStorage keys
+//         for (let i = 0; i < localStorage.length; i++) {
+//             const key = localStorage.key(i);
+//             // Check if this is a deck key
+//             if (key && key.startsWith('lorcana_deck_')) {
+//                 const deckID = key.replace('lorcana_deck_', '');
+//                 const deckDataJSON = localStorage.getItem(key);
 
-                if (deckDataJSON) {
-                    const deckData = JSON.parse(deckDataJSON) as IDeckData;
-                    // Add to our list with the ID for reference
-                    storedDecks.push({
-                        deckID: deckID,
-                        name: deckData.metadata.name,
-                        favourite: deckData.favourite || false,
-                        deckLinkID: deckID,
-                        source: deckData.deckSource,
-                        deckJSON: deckData.deck,
-                        ink_colors: deckData.ink_colors
-                    });
-                }
-                // remove afterwards TODO uncomment when we are ready to deploy logins
-                /* if(deleteAfter){
-                    removeDeckFromLocalStorage(deckID);
-                } */
-            }
-        }
-        // Sort to show favorites first
-        return [...storedDecks].sort((a, b) => {
-            if (a.favourite && !b.favourite) return -1;
-            if (!a.favourite && b.favourite) return 1;
-            return 0;
-        });
-    } catch (error) {
-        console.error('Error loading decks from localStorage:', error);
-        return [];
-    }
-};
+//                 if (deckDataJSON) {
+//                     const deckData = JSON.parse(deckDataJSON) as IDeckData;
+//                     // Add to our list with the ID for reference
+//                     storedDecks.push({
+//                         deckID: deckID,
+//                         name: deckData.metadata.name,
+//                         favourite: deckData.favourite || false,
+//                         isBuiltInDeck: deckData.isBuiltInDeck || false,
+//                         source: deckData.deckSource,
+//                         deckJSON: deckData.deck,
+//                         ink_colors: deckData.ink_colors
+//                     });
+//                 }
+//             }
+//         }
+//         // Sort to show favorites first
+//         return [...storedDecks].sort((a, b) => {
+//             if (a.favourite && !b.favourite) return -1;
+//             if (!a.favourite && b.favourite) return 1;
+//             return 0;
+//         });
+//     } catch (error) {
+//         console.error('Error loading decks from localStorage:', error);
+//         return [];
+//     }
+// };
 
 /**
  * Converts stored decks to display format
@@ -416,6 +323,7 @@ export const loadSavedDecks = (deleteAfter: boolean = false): StoredDeck[] => {
 export const convertToDisplayDecks = (storedDecks: StoredDeck[]): DisplayDeck[] => {
     return storedDecks.map(deck => ({
         deckJSON: deck.deckJSON,
+        isBuiltInDeck: deck.isBuiltInDeck,
         deckID: deck.deckID || '', // Ensure deckID exists
         metadata: { name: deck.name },
         favourite: deck.favourite,
@@ -441,7 +349,6 @@ export const convertToDisplayDecks = (storedDecks: StoredDeck[]): DisplayDeck[] 
 //             name: deckData.metadata?.name || 'Untitled Deck',
 //             favourite: false,
 //             deckLink:deckLink,
-//             deckLinkID:deckKey,
 //             deckID: deckKey,
 //             source: deckSource
 //         };
@@ -458,54 +365,28 @@ export const convertToDisplayDecks = (storedDecks: StoredDeck[]): DisplayDeck[] 
  * @param deckData Deck data we receive from a deckbuilder
  * @param title Title of the deck list
  */
-export const saveDeckListToLocalStorage = (deckData:IDeckData | undefined) => {
-    if(!deckData) return;
-    try {
-        // Save to localStorage
-        // const deckSource = 'TEXT'
-        // const simplifiedDeckData = {
-        //     name: title,
-        //     favourite: false,
-        //     deckID: deckData.deckID,
-        //     source: deckSource,
-        //     deckList: deckData.deckList,
-        //     deckJSON: deckData.deck,
-        //     ink_colors: [...new Set(deckData.deck.map(card => card.ink_colors).flat())]
-        // };
-        // Save back to localStorage
-        localStorage.setItem('lorcana_deck_'+deckData.deckID, JSON.stringify(deckData));
-        return deckData.deckID;
-    } catch (error) {
-        throw error;
-    }
-};
+// export const saveDeckListToLocalStorage = (deckData: IDeckData | undefined) => {
+//     if (!deckData) return;
+//     try {
+//         localStorage.setItem('lorcana_deck_' + deckData.deckID, JSON.stringify(deckData));
+//         return deckData.deckID;
+//     } catch (error) {
+//         throw error;
+//     }
+// };
 
 /**
  * Removes a deck from localStorage
  * @param deckID ID of the deck to remove
  */
-export const removeDeckFromLocalStorage = (deckID: string | string[]): void => {
-    try {
-        localStorage.removeItem(`lorcana_deck_${deckID}`);
-    } catch (error) {
-        console.error(`Error removing deck ${deckID}:`, error);
-    }
-};
+// export const removeDeckFromLocalStorage = (deckID: string | string[]): void => {
+//     try {
+//         localStorage.removeItem(`lorcana_deck_${deckID}`);
+//     } catch (error) {
+//         console.error(`Error removing deck ${deckID}:`, error);
+//     }
+// };
 
-export const convertStoredToDeckDetailedData = (storedDeck: IDeckData): IDeckDetailedData => {
-    return {
-        id: storedDeck.deckID,
-        userId: '',
-        deck:{
-            name: storedDeck.metadata.name,
-            favourite: storedDeck.favourite || false,
-            deckJSON: storedDeck.deck,
-            deckLinkID: storedDeck.deckID,
-            source: storedDeck.deckSource,
-            ink_colors: storedDeck.ink_colors
-        }
-    }
-}
 
 /**
  * Retrieves a deck by its ID
@@ -513,30 +394,12 @@ export const convertStoredToDeckDetailedData = (storedDeck: IDeckData): IDeckDet
  * @param user
  * @returns Promise that resolves to the deck data
  */
-export const getDeckFromServer = async (deckId: string, user:IUser): Promise<IDeckDetailedData> => {
+export const getDeckFromServer = async (deckId: string, user: IUser): Promise<IDeckDetailedData> => {
     try {
-        // Make sure we have an anonymousUserId if needed
         const payload = {
             user
         }
-        console.log('payload', payload);
-        const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/api/get-deck/${deckId}`, {
-            method: 'POST',
-            credentials: 'include',
-            body: JSON.stringify(payload),
-        });
-        if (!response.ok) {
-            const errorText = await response.text();
-            console.error('Error getting deck:', errorText);
-            // we get the deck from localStorage and set the link
-            const deckDataJSON = localStorage.getItem('lorcana_deck_'+deckId);
-            if (deckDataJSON && errorText.includes('Authentication error')) {
-                return convertStoredToDeckDetailedData(JSON.parse(deckDataJSON) as IDeckData);
-            }
-            throw new Error(`Failed to get deck: ${errorText}`);
-        }
-
-        const data = await response.json();
+        const data = await apiClient.post<{ deck: IDeckDetailedData }>(`/api/get-deck/${deckId}`, payload);
         return data.deck;
     } catch (error) {
         console.error('Error getting deck:', error);
@@ -545,22 +408,22 @@ export const getDeckFromServer = async (deckId: string, user:IUser): Promise<IDe
 };
 
 
-/**
- * Updates the favorite status of a deck
- * @param deckID ID of the deck to update
- * @returns True if successful, false otherwise
- */
-export const updateDeckFavoriteInLocalStorage = (deckID: string) => {
-    try {
-        const storageKey = `lorcana_deck_${deckID}`;
-        const deckDataJSON = localStorage.getItem(storageKey);
+// /**
+//  * Updates the favorite status of a deck
+//  * @param deckID ID of the deck to update
+//  * @returns True if successful, false otherwise
+//  */
+// export const updateDeckFavoriteInLocalStorage = (deckID: string) => {
+//     try {
+//         const storageKey = `lorcana_deck_${deckID}`;
+//         const deckDataJSON = localStorage.getItem(storageKey);
 
-        if (deckDataJSON) {
-            const deckData = JSON.parse(deckDataJSON) as StoredDeck;
-            deckData.favourite = !deckData.favourite;
-            localStorage.setItem(storageKey, JSON.stringify(deckData));
-        }
-    } catch (error) {
-        console.error('Error updating favorite status:', error);
-    }
-};
+//         if (deckDataJSON) {
+//             const deckData = JSON.parse(deckDataJSON) as StoredDeck;
+//             deckData.favourite = !deckData.favourite;
+//             localStorage.setItem(storageKey, JSON.stringify(deckData));
+//         }
+//     } catch (error) {
+//         console.error('Error updating favorite status:', error);
+//     }
+// };

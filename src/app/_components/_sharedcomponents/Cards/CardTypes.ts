@@ -197,7 +197,6 @@ export interface IDeckDetailedData {
         name: string;
         favourite: boolean;
         deckJSON: IDeckCard[];
-        deckLinkID: string;
         source?: string;
         ink_colors: string[];
     };
@@ -211,7 +210,7 @@ export interface StoredDeck {
     name: string;
     favourite: boolean;
     deckID:string;
-    deckLinkID: string;
+    isBuiltInDeck: boolean;
     source: DeckSource;
     deckJSON: IDeckCard[];
     ink_colors: string[];
@@ -219,6 +218,7 @@ export interface StoredDeck {
 
 export interface DisplayDeck {
     deckID: string;
+    isBuiltInDeck: boolean;
     metadata: { name: string };
     favourite: boolean;
     deckJSON: IDeckCard[];

@@ -3,12 +3,16 @@
 import React from 'react';
 import { Box, Button, Card, CardContent, Typography } from '@mui/material';
 import { useUser } from '@/app/_contexts/User.context';
-import { useRouter } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 
 const Login: React.FC = () => {
     const isDev = process.env.NODE_ENV === 'development';
     const { login, devLogin } = useUser();
-    const router = useRouter();
+    const searchParams = useSearchParams();
+    const callbackUrl = searchParams.get('callbackUrl') || '/';
+    
+    // Debug logging
+    console.log('Login component callbackUrl:', callbackUrl);
     // ------------------------STYLES------------------------//
     const loginStyles = {
         container: {
@@ -21,8 +25,8 @@ const Login: React.FC = () => {
             width: { xs: '90vw', sm: '70vw', md: '60vw', lg: '30vw' },
             p: '2.5em',
             borderRadius: '1.5em',
-            backgroundColor: '#000000E6',
-            backdropFilter: 'blur(20px)',
+            backgroundColor: 'rgba(47, 38, 174, 0.32)',
+            backdropFilter: 'blur(5px)',
             mb: '2em',
         },
         heading: {
@@ -50,41 +54,41 @@ const Login: React.FC = () => {
                         Login
                     </Typography>
                     {/* Login with Google */}
-                    <Button
+                    {/* <Button
                         variant="contained"
                         sx={{ ...loginStyles.button, backgroundColor: '#db4437' }}
-                        onClick={() => login('google')}
+                        onClick={() => login('google', callbackUrl)}
                     >
                         Login with Google
-                    </Button>
+                    </Button> */}
                     {/* Login with Discord */}
                     <Button
                         variant="contained"
                         sx={{ ...loginStyles.button, backgroundColor: '#7289da' }}
-                        onClick={() => login('discord')}
+                        onClick={() => login('discord', callbackUrl)}
                     >
                         Login with Discord
                     </Button>
-                    <Button
+                    {/* <Button
                         variant="contained"
                         sx={{ ...loginStyles.button }}
                         onClick={() => router.push('/')}
                     >
                         Back
-                    </Button>
+                    </Button> */}
                     { isDev && 
 						<>
 						    <Button
 						        variant="contained"
 						        sx={{ ...loginStyles.button, backgroundColor: 'Grey' }}
-						        onClick={() => devLogin('Order66')}
+						        onClick={() => devLogin('Order66', callbackUrl)}
 						    >
     Login as Order66
 						    </Button>
 						    <Button
 						        variant="contained"
 						        sx={{ ...loginStyles.button, backgroundColor: 'Grey' }}
-						        onClick={() => devLogin('ThisIsTheWay')}
+						        onClick={() => devLogin('ThisIsTheWay', callbackUrl)}
 						    >
     Login as ThisIsTheWay
 						    </Button>

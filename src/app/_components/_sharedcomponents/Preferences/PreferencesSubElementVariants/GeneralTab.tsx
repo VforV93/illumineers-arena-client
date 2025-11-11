@@ -5,11 +5,11 @@ import { Button, Divider, Link, TextField, Tooltip } from '@mui/material';
 import { useUser } from '@/app/_contexts/User.context';
 import { useEffect, useState } from 'react';
 import { ErrorModal } from '@/app/_components/_sharedcomponents/Error/ErrorModal';
-import { getUsernameChangeInfoFromServer, setUsernameOnServer } from '@/app/_utils/DeckStorageUtils';
+import { getUsernameChangeInfoFromServer, setAvatarOnServer, setUsernameOnServer } from '@/app/_utils/DeckStorageUtils';
 import { validateDiscordUsername } from '@/app/_validators/UsernameValidation/UserValidation';
 
 function GeneralTab() {
-    const { user, updateUsername, anonymousUserId } = useUser();
+    const { user, updateUsername, updateAvatar } = useUser();
 
     const [username, setUsername] = useState<string>('');
     const [errorModalOpen, setErrorModalOpen] = useState(false);
@@ -23,7 +23,7 @@ function GeneralTab() {
     const [deckErrorDetails, setDeckErrorDetails] = useState<string | undefined>(undefined);
     const [showTooltip, setShowTooltip] = useState(false);
 
-    const usersId = user?.id ? user.id : anonymousUserId ? anonymousUserId : '';
+    const usersId = user?.id ? user.id : '';
 
     const handleCopyLink = (userId: string) => {
         navigator.clipboard.writeText(userId)
@@ -76,6 +76,22 @@ function GeneralTab() {
             }
             setSuccesfulUsernameChange(false);
             setCanSubmitClientSide(false);
+        }
+    };
+
+    const handleChangeAvatar = async (avatar: number) => {
+        try {
+            const newAvatarFromServer = await setAvatarOnServer(user, avatar);
+            updateAvatar(newAvatarFromServer);
+        } catch (error) {
+            console.error('Error changing avatar:', error);
+            setErrorTitle('Avatar error');
+            if (error instanceof Error) {
+                // setUserErrorSummary(error.message);
+            } else {
+                setUserErrorSummary('An unexpected error occurred while changing avatar.');
+                setDeckErrorDetails('Server error when changing avatar. Please try again later.');
+            }
         }
     };
 
@@ -171,7 +187,34 @@ function GeneralTab() {
             color: 'var(--initiative-red)',
             textDecorationColor: 'var(--initiative-red)',
             ml: '4px'
-        }
+        },
+        avatarRow: {
+            mt: '1rem',
+            display: 'flex',
+            flexDirection: 'row',
+            gap: '12px',
+            overflowX: 'auto',
+            overflowY: 'hidden',
+            paddingBottom: '6px',
+            '::-webkit-scrollbar': { height: '4px' },
+        },
+        avatarItem: {
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'pointer',
+            borderRadius: '8px',
+            padding: '6px',
+            transition: 'transform 0.1s ease',
+            '&:hover': { transform: 'scale(1.03)', backgroundColor: 'rgba(255,255,255,0.08)' },
+        },
+        avatarImg: (selected: boolean) => ({
+            width: 72,
+            height: 72,
+            borderRadius: '50%',
+            objectFit: 'cover',
+            border: selected ? '3px solid #2F7DB6' : '2px solid rgba(255,255,255,0.3)'
+        }),
     };
 
     return (
@@ -180,6 +223,23 @@ function GeneralTab() {
                 <Typography sx={styles.typographyContainer} variant={'h2'}>Profile</Typography>
                 <Divider sx={{ mb: '20px' }} />
                 <Box sx={styles.contentContainer}>
+                    {user && (
+                        <Box sx={{ mb: '30px' }}>
+                            <Typography variant={'h3'}>Avatar</Typography>
+                            <Box sx={styles.avatarRow}>
+                                {Array.from({ length: 7 }, (_, index) => index + 1).map((index) => {
+                                    const src = `/lorcana/avatar/profile-${index}.webp`;
+                                    const isSelected = user?.preferences?.avatar === index;
+                                    return (
+                                        <Box key={src} sx={styles.avatarItem} onClick={() => handleChangeAvatar(index)}>
+                                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                                            <img src={src} alt={src} style={styles.avatarImg(isSelected) as React.CSSProperties} />
+                                        </Box>
+                                    );
+                                })}
+                            </Box>
+                        </Box>
+                    )}
                     {user && (
                         <Box sx={{ mb: '30px' }}>
                             <Typography variant={'h3'}>Username</Typography>
