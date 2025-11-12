@@ -193,7 +193,7 @@ const Inkwell: React.FC<IResourcesProps> = ({
             <Box sx={styles.visibleCardsContainer}>
                 {visibleCards.length > 0 && (
                     visibleCards.slice(-3).map((card: ICardData) => (
-                        <>
+                        <React.Fragment key={card.id}>
                             <Box
                                 key={card.id}
                                 sx={{
@@ -214,7 +214,7 @@ const Inkwell: React.FC<IResourcesProps> = ({
                                 transformOrigin={popoverConfig().transformOrigin}
                             />
 
-                        </>
+                        </React.Fragment>
                     ))
                 )}
             </Box>
