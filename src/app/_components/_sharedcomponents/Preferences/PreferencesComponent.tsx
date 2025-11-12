@@ -37,6 +37,7 @@ const PreferencesComponent: React.FC<IPreferenceProps> = ({
             padding: '30px',
             maxWidth: '105em',
             maxHeight: '65em',
+            margin: '0 auto',
             zIndex: 10,
             backgroundColor: 'rgba(0, 0, 0, 0.6)',
             border: '3px solid transparent',
