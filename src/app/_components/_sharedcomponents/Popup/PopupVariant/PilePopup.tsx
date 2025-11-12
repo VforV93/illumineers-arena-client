@@ -66,6 +66,7 @@ export const PilePopupModal = ({ data }: ButtonProps) => {
                             <GradientBorderButton
                                 key={`${button.uuid}:${index}`}
                                 fillColor={button.selected ? '#666' : undefined}
+                                disabled={button.disabled}
                                 onClickHandler={() => {
                                     sendGameMessage([button.command, button.arg, button.uuid]);
                                 }}

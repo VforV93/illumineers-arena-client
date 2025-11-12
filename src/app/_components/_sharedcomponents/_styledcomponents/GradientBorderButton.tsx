@@ -4,9 +4,10 @@ interface IGradientBorderButtonProps {
     fillColor?: string;
     onClickHandler: () => void;
     children: React.ReactNode;
+    disabled?: boolean;
 }
 
-const GradientBorderButton: React.FC<IGradientBorderButtonProps> = ({ fillColor = '#1E2D32', onClickHandler, children }) => {
+const GradientBorderButton: React.FC<IGradientBorderButtonProps> = ({ fillColor = '#1E2D32', onClickHandler, children, disabled = false }) => {
     return (
         <Button
             sx={{
@@ -27,6 +28,7 @@ const GradientBorderButton: React.FC<IGradientBorderButtonProps> = ({ fillColor 
                 cursor: 'pointer',
             }}
             onClick={onClickHandler}
+            disabled={disabled}
         >
             {children}
         </Button>
