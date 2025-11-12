@@ -127,9 +127,9 @@ const MessageBox: React.FC = () => {
                         <Box sx={styles.promptShadow} />
                     </Box>
                 </Box>
-            </Box>
-            <Box sx={styles.timerBox}>
-                <AccessAlarm sx={styles.timer} />
+                <Box sx={styles.timerBox}>
+                    <AccessAlarm sx={styles.timer} />
+                </Box>
             </Box>
             <Box sx={styles.actionTrayContainer}>
                 <CardActionTray />
