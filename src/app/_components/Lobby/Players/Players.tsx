@@ -85,8 +85,6 @@ const Players: React.FC<IPlayersProps> = ({ isLobbyView }) => {
         opacity: '15%',
     }
 
-    console.log('connectedUser', connectedUser);
-    console.log('opponentUser', opponentUser);
     return (
         <Card sx={cardStyle}>
             <Box sx={{ width: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
@@ -108,7 +106,7 @@ const Players: React.FC<IPlayersProps> = ({ isLobbyView }) => {
                     <Typography sx={{ fontSize: '2.0em', fontWeight: 'bold', color: 'white', textAlign: 'center' }}>vs</Typography>
                     <Grid sx={rowStyle}>
                         <Box sx={lobbyLeaderBaseContainer}>
-                            <Avatar src={`/lorcana/avatar/profile-${opponentUser?.avatar}.webp`} sx={{ width: '80px', height: '80px' }} />
+                            <Avatar src={`/lorcana/avatar/profile-${opponentUser?.avatar ?? 'empty'}.webp`} sx={{ width: '80px', height: '80px' }} />
                             <Typography
                                 variant="subtitle1"
                                 sx={{
