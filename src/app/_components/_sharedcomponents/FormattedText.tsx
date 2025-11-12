@@ -8,7 +8,6 @@ const FormattedText: React.FC<{ text: string, style?: CSSProperties }> = ({ text
     return (
         <>
             {parts.map((part, index) => {
-                console.log(part);
                 if (part.startsWith('[') && part.endsWith(']')) {
                     // Text in brackets - make it bold
                     const boldText = part.slice(1, -1);

@@ -15,6 +15,7 @@ export interface IParticipant {
 export interface IChatDrawerProps {
     sidebarOpen: boolean;
     toggleSidebar: () => void;
+    setIsFocused: (focused: boolean) => void;
 }
 
 export interface IPlayerCardTrayProps {
@@ -43,6 +44,7 @@ export interface IResourcesProps {
 export interface IPlayBoardProps {
     sidebarOpen: boolean;
     arena?: string;
+    isChatFocused: boolean;
 }
 
 export interface IPlayerHandProps {

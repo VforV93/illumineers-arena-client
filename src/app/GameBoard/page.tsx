@@ -21,6 +21,7 @@ export default function GameBoardNewLayout() {
     const { gameState, connectedPlayer, getOpponent, lobbyState } = useGame();
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const [isPreferenceOpen, setPreferenceOpen] = useState(false);
+    const [isChatFocused, setIsChatFocused] = useState(false);
 
     const toggleSidebar = () => {
         localStorage.setItem('sidebarState', !sidebarOpen ? 'true' : 'false');
@@ -117,6 +118,7 @@ export default function GameBoardNewLayout() {
                             sidebarOpen={sidebarOpen}
                             opponentPlayer={opponentPlayer}
                             connectedPlayer={connectedPlayer}
+                            isChatFocused={isChatFocused}
                         />
                     </Box>
 
@@ -161,13 +163,11 @@ export default function GameBoardNewLayout() {
                 <ChatDrawer
                     sidebarOpen={sidebarOpen}
                     toggleSidebar={toggleSidebar}
+                    setIsFocused={setIsChatFocused}
                 />
             </Box>
 
             <PopupShell sidebarOpen={sidebarOpen} />
-
-            {/* Confetti Animation - triggers when there's a winner */}
-            {/* <ConfettiAnimation trigger={winners && winners[0] === gameState.players[connectedPlayer]?.name} /> */}
 
             {winners && winners[0] === gameState.players[connectedPlayer]?.name && (
                 <Confetti
