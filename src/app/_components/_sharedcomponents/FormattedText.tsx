@@ -3,7 +3,7 @@ import React, { CSSProperties } from 'react';
 import Image from 'next/image';
 
 const FormattedText: React.FC<{ text: string, style?: CSSProperties }> = ({ text, style }) => {
-    const parts = text.split(/(\[[^\]]+\]|<EXERT>|<INK_COST>)/g);
+    const parts = text.split(/(\[[^\]]+\]|<EXERT>|<INK_COST>|\n)/g);
 
     return (
         <>
@@ -37,6 +37,9 @@ const FormattedText: React.FC<{ text: string, style?: CSSProperties }> = ({ text
                             style={{ verticalAlign: 'middle', margin: '0 2px', ...style }}
                         />
                     );
+                } else if (part === '\n') {
+                    // New line
+                    return <br key={index} />;
                 } else {
                     // Regular text
                     return <span key={index}>{part}</span>;
