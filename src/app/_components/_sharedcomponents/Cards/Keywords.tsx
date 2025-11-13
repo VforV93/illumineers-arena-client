@@ -1,7 +1,7 @@
 import React from 'react';
 import { Box, styled, TooltipProps, tooltipClasses } from '@mui/material';
 import { Tooltip } from '@mui/material';
-import { Keyword, KeywordName } from './CardTypes';
+import { Keyword } from './CardTypes';
 
 export interface KeywordsProps {
     keywords: Keyword[];
@@ -19,6 +19,34 @@ const BootstrapTooltip = styled(({ className, ...props }: TooltipProps) => (
         borderRadius: '0.375rem',
     },
 }));
+
+// Keyword component
+interface KeywordComponentProps {
+    title: string;
+    description: React.ReactNode;
+    icon: string;
+    number?: number;
+    index: number;
+    fullWidth?: boolean;
+}
+
+const KeywordItem: React.FC<KeywordComponentProps> = ({ title, description, icon, number, index, fullWidth = false }) => {
+    return (
+        <BootstrapTooltip placement='top' title={<><b>{title}</b>: {description}</>} key={index}>
+            <Box sx={{ ...styles.keywordBox, width: fullWidth ? '100%' : '85%' }}>
+                <Box
+                    sx={{
+                        ...styles.keywordIcon,
+                        backgroundImage: `url(${icon})`
+                    }}
+                />
+                {number !== undefined && (
+                    <Box sx={styles.keywordText}>+{number}</Box>
+                )}
+            </Box>
+        </BootstrapTooltip>
+    );
+};
 
 // Styles for the Keywords component
 const styles = {
@@ -95,150 +123,101 @@ const Keywords: React.FC<KeywordsProps> = ({ keywords }) => {
                 switch (keyword) {
                     case 'challenger':
                         return (
-                            <BootstrapTooltip placement='top' title={
-                                <>
-                                    <b>{`Challenger +${number}`}</b>
-                                    : While challenging this character gets +{number} Strength
-                                </>
-                            } key={index}>
-                                <Box sx={{ ...styles.keywordBox, width: '100%' }}>
-                                    <Box
-                                        sx={{
-                                            ...styles.keywordIcon,
-                                            backgroundImage: 'url(/lorcana/game/challenger.svg)'
-                                        }}
-                                    />
-                                    <Box sx={styles.keywordText}>+{number}</Box>
-                                </Box>
-                            </BootstrapTooltip>
+                            <KeywordItem
+                                title="Challenger"
+                                description={`While challenging this character gets +${number} Strength`}
+                                icon="/lorcana/game/challenger.svg"
+                                number={number}
+                                index={index}
+                                fullWidth={true}
+                            />
                         );
                     case 'bodyguard':
                         return (
-                            <BootstrapTooltip placement='top' title={
-                                <>
-                                    <b>Bodyguard</b>
-                                    : An opposing character who challenges one of your characters must choose one with <b>Bodyguard</b> (if able)
-                                </>
-                            } key={index}>
-                                <Box sx={styles.keywordBox}>
-                                    <Box
-                                        sx={{
-                                            ...styles.keywordIcon,
-                                            backgroundImage: 'url(/lorcana/game/bodyguard.svg)'
-                                        }}
-                                    />
-                                </Box>
-                            </BootstrapTooltip>
+                            <KeywordItem
+                                title="Bodyguard"
+                                description={<>An opposing character who challenges one of your characters must choose one with <b>Bodyguard</b> (if able)</>}
+                                icon="/lorcana/game/bodyguard.svg"
+                                index={index}
+                            />
                         );
                     case 'evasive':
                         return (
-                            <BootstrapTooltip placement='top' title={
-                                <>
-                                    <b>Evasive</b>
-                                    : Only characters with <b>Evasive</b> can challenge this character.
-                                </>
-                            } key={index}>
-                                <Box sx={styles.keywordBox}>
-                                    <Box
-                                        sx={{
-                                            ...styles.keywordIcon,
-                                            backgroundImage: 'url(/lorcana/game/evasive.svg)'
-                                        }}
-                                    />
-                                </Box>
-                            </BootstrapTooltip>
+                            <KeywordItem
+                                title="Evasive"
+                                description={<>Only characters with <b>Evasive</b> can challenge this character.</>}
+                                icon="/lorcana/game/evasive.svg"
+                                index={index}
+                            />
                         );
                     case 'singer':
                         return (
-                            <BootstrapTooltip placement='top' title={
-                                <>
-                                    <b>Singer</b>
-                                    : This character counts as cost {number} to sing songs.
-                                </>
-                            } key={index}>
-                                <Box sx={{ ...styles.keywordBox, width: '100%' }}>
-                                    <Box
-                                        sx={{
-                                            ...styles.keywordIcon,
-                                            backgroundImage: 'url(/lorcana/game/singer.svg)'
-                                        }}
-                                    />
-                                    <Box sx={styles.keywordText}>+{number}</Box>
-                                </Box>
-                            </BootstrapTooltip>
+                            <KeywordItem
+                                title="Singer"
+                                description={`This character counts as cost ${number} to sing songs.`}
+                                icon="/lorcana/game/singer.svg"
+                                number={number}
+                                index={index}
+                                fullWidth={true}
+                            />
                         );
                     case 'rush':
                         return (
-                            <BootstrapTooltip placement='top' title={
-                                <>
-                                    <b>Rush</b>
-                                    : This character can challenge the turn he is played.
-                                </>
-                            } key={index}>
-                                <Box sx={styles.keywordBox}>
-                                    <Box
-                                        sx={{
-                                            ...styles.keywordIcon,
-                                            backgroundImage: 'url(/lorcana/game/rush.svg)'
-                                        }}
-                                    />
-                                </Box>
-                            </BootstrapTooltip>
+                            <KeywordItem
+                                title="Rush"
+                                description="This character can challenge the turn he is played."
+                                icon="/lorcana/game/rush.svg"
+                                index={index}
+                            />
                         );
                     case 'support':
                         return (
-                            <BootstrapTooltip placement='top' title={
-                                <>
-                                    <b>Support</b>
-                                    : When this character quests, you may add its Strength value to another chosen character&apos;s Strength until the end of the turn.
-                                </>
-                            } key={index}>
-                                <Box sx={styles.keywordBox}>
-                                    <Box
-                                        sx={{
-                                            ...styles.keywordIcon,
-                                            backgroundImage: 'url(/lorcana/game/support.svg)'
-                                        }}
-                                    />
-                                </Box>
-                            </BootstrapTooltip>
+                            <KeywordItem
+                                title="Support"
+                                description="When this character quests, you may add its Strength value to another chosen character's Strength until the end of the turn."
+                                icon="/lorcana/game/support.svg"
+                                index={index}
+                            />
                         );
                     case 'vanish':
                         return (
-                            <BootstrapTooltip placement='top' title={
-                                <>
-                                    <b>Vanish</b>
-                                    : When an oponent chooses this character for an action, banish them.
-                                </>
-                            } key={index}>
-                                <Box sx={styles.keywordBox}>
-                                    <Box
-                                        sx={{
-                                            ...styles.keywordIcon,
-                                            backgroundImage: 'url(/lorcana/game/vanish.svg)'
-                                        }}
-                                    />
-                                </Box>
-                            </BootstrapTooltip>
+                            <KeywordItem
+                                title="Vanish"
+                                description="When an oponent chooses this character for an action, banish them."
+                                icon="/lorcana/game/vanish.svg"
+                                index={index}
+                            />
                         );
                     case 'resist':
                         return (
-                            <BootstrapTooltip placement='top' title={
-                                <>
-                                    <b>Resist</b>
-                                    : Damage dealt to this character is reduced by {number}.
-                                </>
-                            } key={index}>
-                                <Box sx={{ ...styles.keywordBox, width: '100%' }}>
-                                    <Box
-                                        sx={{
-                                            ...styles.keywordIcon,
-                                            backgroundImage: 'url(/lorcana/game/resist2.svg)'
-                                        }}
-                                    />
-                                    <Box sx={styles.keywordText}>+{number}</Box>
-                                </Box>
-                            </BootstrapTooltip>
+                            <KeywordItem
+                                title="Resist"
+                                description={`Damage dealt to this character is reduced by ${number}.`}
+                                icon="/lorcana/game/resist2.svg"
+                                number={number}
+                                index={index}
+                                fullWidth={true}
+                            />
+                        );
+                    case 'boost':
+                        return (
+                            <KeywordItem
+                                title="Boost"
+                                description={`Once during your turn, you may pay ${number} ink to put the top card of your deck facedown under this character.`}
+                                icon="/lorcana/game/boost.svg"
+                                number={number}  
+                                index={index}
+                                fullWidth={true}
+                            />
+                        );
+                    case 'alert':
+                        return (
+                            <KeywordItem
+                                title="Alert"
+                                description={'This character can challenge as if they had Evasive.'}
+                                icon="/lorcana/game/alert.svg"
+                                index={index}
+                            />
                         );
                     default:
                         return null;
