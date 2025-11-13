@@ -19,32 +19,6 @@ const MessageBox: React.FC<IMessageBoxProps> = ({ isChatFocused }) => {
     const warning = gameState?.players[connectedPlayer]?.timeRemainingStatus === 'Warning';
     const danger = gameState?.players[connectedPlayer]?.timeRemainingStatus === 'Danger';
 
-    const pulseYellowTimer = keyframes`
-    0% {
-      background: transparent;
-    }
-    50% {
-      background: rgba(220, 185, 0, 0.3);
-      box-shadow: 0 0 16px rgba(220, 185, 0, 0.7);
-    }
-    100% {
-      background: transparent;
-    }
-  `;
-
-    const pulseRedTimer = keyframes`
-    0% {
-      background: transparent;
-    }
-    50% {
-      background: rgba(255, 0, 0, 0.3);
-      box-shadow: 0 0 16px rgba(255, 0, 0, 0.7);
-    }
-    100% {
-      background: transparent;
-    }
-  `;
-
     const styles = {
         messageBoxStyle: {
             ...debugBorder('yellow'),
@@ -103,21 +77,7 @@ const MessageBox: React.FC<IMessageBoxProps> = ({ isChatFocused }) => {
             background: 'rgba(0, 0, 0, 1)',
             filter: 'blur(10px)',
             WebkitFilter: 'blur(10px)'
-        },
-        timerBox: {
-            display: !warning && !danger ? 'none' : 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            backgroundColor: 'rgba(0, 0, 0, 0.3)',
-            animation: warning ? `${pulseYellowTimer} 3s infinite ease-in-out` : danger ? `${pulseRedTimer} 3s infinite ease-in-out` : 'transparent',
-            borderRadius: '0.5rem',
-            aspectRatio: '1/1',
-            margin: '0.2rem',
-        },
-        timer: {
-            fontSize: '1.5rem',
-            color: warning ? 'rgba(220, 185, 0, 1)' : danger ? 'rgba(255, 0, 0, 1)' : 'transparent',
-        },
+        }
     };
 
     return (
@@ -132,12 +92,9 @@ const MessageBox: React.FC<IMessageBoxProps> = ({ isChatFocused }) => {
                         <Box sx={styles.promptShadow} />
                     </Box>
                 </Box>
-                <Box sx={styles.timerBox}>
-                    <AccessAlarm sx={styles.timer} />
-                </Box>
             </Box>
             <Box sx={styles.actionTrayContainer}>
-                <CardActionTray isChatFocused={isChatFocused} />
+                <CardActionTray isChatFocused={isChatFocused} danger={danger} warning={warning} />
             </Box>
         </Box>
     );
