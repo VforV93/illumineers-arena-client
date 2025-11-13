@@ -202,7 +202,7 @@ const ControlHub: React.FC<IControlHubProps> = ({
             {/* <Box sx={{ mt: 1 }}>
                 <Box sx={styles.socialIconsBox}>
                     <Typography>
-                        Looking for <NextLinkMui sx={{ color: 'white', textDecorationColor: 'white' }} href="https://petranaki.net/Arena/MainMenu.php">original Karabast</NextLinkMui>?
+                        Looking for <NextLinkMui sx={{ color: 'white', textDecorationColor: 'white' }} href="https://petranaki.net/Arena/MainMenu.php">original Illumineers Arena</NextLinkMui>?
                     </Typography>
                 </Box>
             </Box> */}

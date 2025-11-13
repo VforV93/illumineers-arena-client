@@ -10,6 +10,7 @@ export async function middleware(req: NextRequest) {
     const isPublicPath =
         pathname.startsWith('/auth') ||
         pathname.startsWith('/api/auth') ||
+        pathname.startsWith('/api/health') ||
         pathname.startsWith('/_next') ||
         pathname.startsWith('/favicon') ||
         pathname.startsWith('/images') ||
@@ -52,7 +53,7 @@ export async function middleware(req: NextRequest) {
 export const config = {
     // Exclude static assets and auth endpoints from middleware
     matcher: [
-        '/((?!_next|favicon.ico|robots.txt|sitemap.xml|images|fonts|lorcana|api/auth).*)',
+        '/((?!_next|favicon.ico|robots.txt|sitemap.xml|images|fonts|lorcana|api/auth|api/health).*)',
     ],
 };
 
