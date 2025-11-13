@@ -11,8 +11,6 @@ const Login: React.FC = () => {
     const searchParams = useSearchParams();
     const callbackUrl = searchParams.get('callbackUrl') || '/';
     
-    // Debug logging
-    console.log('Login component callbackUrl:', callbackUrl);
     // ------------------------STYLES------------------------//
     const loginStyles = {
         container: {

@@ -217,8 +217,6 @@ export const saveDeckToServer = async (deckData: IDeckData, deckLink: string, us
             }
         };
 
-        console.log('payload', payload);
-
         const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/api/save-deck`, {
             method: 'POST',
             headers: {
