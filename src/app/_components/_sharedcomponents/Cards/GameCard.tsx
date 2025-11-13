@@ -1,7 +1,7 @@
 import React from 'react';
 import { Box, keyframes, PopoverOrigin, Typography } from '@mui/material';
 import Image from 'next/image';
-import { CardStyle, ICardData, IGameCardProps } from './CardTypes';
+import { CardStyle, ICardData, IGameCardProps, Keyword, KeywordName } from './CardTypes';
 import { useGame } from '@/app/_contexts/Game.context';
 import { usePopup } from '@/app/_contexts/Popup.context';
 import { s3CardImageURL } from '@/app/_utils/s3Utils';
@@ -817,7 +817,7 @@ const GameCard: React.FC<IGameCardProps> = ({
                         }
                         {card.strength !== undefined &&
                             <Box sx={styles.strengthIcon}>
-                                <StrengthIcon variant={card.inkColors[0]} number={card.strength || 0} holo={card.isHolo} additionalNumber={card.additionalStrength} />
+                                <StrengthIcon variant={card.inkColors[0]} number={card.strength || 0} holo={card.isHolo} additionalNumber={getAdditionalStrength(card.keywords || [], card.additionalStrength, card.isAttacker ?? false)} />
                             </Box>
                         }
 
@@ -913,3 +913,17 @@ const GameCard: React.FC<IGameCardProps> = ({
 
 export default GameCard;
 
+
+
+const getAdditionalStrength = (keywords: Keyword[] | undefined, additionalStrength: number | undefined, isAttacking: boolean): number => {
+    if (!isAttacking || !keywords) {
+        return additionalStrength ?? 0;
+    }
+
+    return (additionalStrength ?? 0) + keywords.filter(keyword => keyword.name === KeywordName.Challenger).reduce((acc: number, { name, number }) => {
+        if (name === KeywordName.Challenger) {
+            return acc + (number ?? 0);
+        }
+        return acc;
+    }, 0);
+}

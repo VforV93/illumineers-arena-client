@@ -16,6 +16,7 @@ const Chat: React.FC<IChatProps> = ({
     chatMessage,
     setChatMessage,
     handleChatSubmit,
+    setIsFocused,
 }) => {
     const { connectedPlayer, isSpectator, getOpponent } = useGame();
     const chatEndRef = useRef<HTMLDivElement | null>(null);
@@ -44,7 +45,7 @@ const Chat: React.FC<IChatProps> = ({
             let textStyle;
             let messageText;
 
-            if (message.hasOwnProperty('alert')) {                
+            if (message.hasOwnProperty('alert')) {
                 switch (message.alert.type) {
                     case 'notification':
                         textStyle = styles.notificationText;
@@ -89,7 +90,7 @@ const Chat: React.FC<IChatProps> = ({
     }
 
     useEffect(() => {
-        if(chatEndRef.current) {
+        if (chatEndRef.current) {
             chatEndRef.current.scrollIntoView({ behavior: 'smooth' });
         }
     }, [chatHistory]);
@@ -189,12 +190,15 @@ const Chat: React.FC<IChatProps> = ({
 
 
             <Box sx={styles.inputContainer}>
-                {!isSpectator &&(
+                {!isSpectator && (
                     <TextField
                         variant="outlined"
                         placeholder="Chat"
                         autoComplete="off"
                         value={chatMessage}
+
+                        onBlur={() => { if (setIsFocused) setIsFocused(false); }}
+                        onFocus={() => { if (setIsFocused) setIsFocused(true); }}
                         onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                             setChatMessage(e.target.value)
                         }

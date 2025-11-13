@@ -10,7 +10,7 @@ import LoreCounter from './LoreCounter/LoreCounter';
 import PlayerGrid from '../PlayerGrid';
 import useHandleCards from './useHandleCards';
 
-const PlayBoard: React.FC<IPlayBoardProps> = () => {
+const PlayBoard: React.FC<IPlayBoardProps> = ({ isChatFocused }) => {
     // const { isPortrait } = useScreenOrientation();
     const boardRef = React.useRef<HTMLDivElement>(null);
 
@@ -117,7 +117,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = () => {
                         locationsGrouped={opponentLocationsGrouped}
                     />
                 </Box>
-                <MessageBox />
+                <MessageBox isChatFocused={isChatFocused} />
                 <Box sx={styles.playerContainerStyle}>
                     <Box sx={styles.leftSide}>
                         <Box sx={styles.loreSpace}>

@@ -6,7 +6,12 @@ import { useGame } from '@/app/_contexts/Game.context';
 import { AccessAlarm } from '@mui/icons-material';
 import FormattedText from '../../_sharedcomponents/FormattedText';
 
-const MessageBox: React.FC = () => {
+
+interface IMessageBoxProps {
+    isChatFocused: boolean;
+}
+
+const MessageBox: React.FC<IMessageBoxProps> = ({ isChatFocused }) => {
     const { gameState, connectedPlayer } = useGame();
     const promptTitle = gameState?.players[connectedPlayer].promptState.promptTitle;
     const menuTitle = gameState?.players[connectedPlayer].promptState.menuTitle;
@@ -127,12 +132,12 @@ const MessageBox: React.FC = () => {
                         <Box sx={styles.promptShadow} />
                     </Box>
                 </Box>
-            </Box>
-            <Box sx={styles.timerBox}>
-                <AccessAlarm sx={styles.timer} />
+                <Box sx={styles.timerBox}>
+                    <AccessAlarm sx={styles.timer} />
+                </Box>
             </Box>
             <Box sx={styles.actionTrayContainer}>
-                <CardActionTray />
+                <CardActionTray isChatFocused={isChatFocused} />
             </Box>
         </Box>
     );

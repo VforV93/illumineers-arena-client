@@ -146,7 +146,11 @@ interface IButtonsProps {
     disabled?: boolean;
 }
 
-const CardActionTray: React.FC = () => {
+interface ICardActionTrayProps {
+    isChatFocused: boolean;
+}
+
+const CardActionTray: React.FC<ICardActionTrayProps> = ({ isChatFocused }) => {
     const { isPortrait } = useScreenOrientation();
     const [ resourcePromptDoneButtonOverride, setResourcePromptDoneButtonOverride ] = useState<boolean | null>(null);
     const { sendGameMessage, gameState, connectedPlayer, distributionPromptData, getConnectedPlayerPrompt } = useGame();
@@ -195,6 +199,10 @@ const CardActionTray: React.FC = () => {
     // Handle keyboard events for pass button
     useEffect(() => {
         const handleKeyDown = (event: KeyboardEvent) => {
+            if (isChatFocused) {
+                return;
+            }
+
             if (event.code === 'Space' && showTrayButtons()) {
                 const passButton = playerState.promptState.buttons.find((button: IButtonsProps) => 
                     button.arg === 'pass' || button.arg === 'passAbility'
@@ -243,13 +251,14 @@ const CardActionTray: React.FC = () => {
         return () => {
             document.removeEventListener('keydown', handleKeyDown);
         };
-    }, [playerState.promptState, sendGameMessage, buttonDisabled, showTrayButtons]);
+    }, [playerState.promptState, sendGameMessage, buttonDisabled, showTrayButtons, isChatFocused]);
 
     useEffect(() => {
         if (getConnectedPlayerPrompt()?.promptType !== 'resource') {
             setResourcePromptDoneButtonOverride(null);
         }
     }, [gameState]);
+
 
     return (
         <Box

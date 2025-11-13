@@ -12,6 +12,7 @@ import {
     titleStyle,
 } from '../Popup.styles';
 import { DefaultPopup, PopupButton } from '../Popup.types';
+import FormattedText from '../../FormattedText';
 
 interface ButtonProps {
     data: DefaultPopup;
@@ -56,7 +57,7 @@ export const DefaultPopupModal = ({ data }: ButtonProps) => {
     return (
         <Box sx={containerStyle}>
             <Box sx={headerStyle(isMinimized)}>
-                <Typography sx={titleStyle}>{data.title}</Typography>
+                <Typography sx={titleStyle}><FormattedText text={data.title}/></Typography>
                 <IconButton
                     sx={minimizeButtonStyle}
                     aria-label="minimize"

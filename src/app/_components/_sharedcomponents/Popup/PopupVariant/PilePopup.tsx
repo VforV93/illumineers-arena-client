@@ -48,14 +48,11 @@ export const PilePopupModal = ({ data }: ButtonProps) => {
                 <Box
                     sx={gridContainerStyle}
                 >
-                    {data.cards.map((card, index) => {
-                        console.log(card);
-                        return (
-                            <Box key={index}>
-                                <GameCard card={card} />
-                            </Box>
-                        );
-                    })}
+                    {data.cards.map((card, index) => (
+                        <Box key={index}>
+                            <GameCard card={card} />
+                        </Box>
+                    ))}
                 </Box>
 
                 {data.cards.length === 0 && <Typography>No cards to display</Typography>}

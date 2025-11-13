@@ -8,9 +8,10 @@ interface BoardProps {
     sidebarOpen: boolean;
     opponentPlayer: string;
     connectedPlayer: string;
+    isChatFocused: boolean;
 }
 
-export function Board({ sidebarOpen, opponentPlayer, connectedPlayer }: BoardProps) {
+export function Board({ sidebarOpen, opponentPlayer, connectedPlayer, isChatFocused }: BoardProps) {
     const { gameState } = useGame();
 
     if (!gameState) return null;
@@ -76,7 +77,7 @@ export function Board({ sidebarOpen, opponentPlayer, connectedPlayer }: BoardPro
                         
             {/* Game Area */}
             <Box sx={styles.gameArea}>
-                <PlayBoard sidebarOpen={sidebarOpen} />
+                <PlayBoard sidebarOpen={sidebarOpen} isChatFocused={isChatFocused} />
             </Box>
             
             {/* Player Names */}

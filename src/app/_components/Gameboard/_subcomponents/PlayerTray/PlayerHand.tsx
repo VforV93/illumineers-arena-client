@@ -34,13 +34,33 @@ const PlayerHand: React.FC<IPlayerHandProps> = ({ clickDisabled = false, cards =
                     setHasScroll(hasHorizontalScroll);
                 }
             };
-            
+
             checkScroll();
             // Check again after a short delay to ensure content is rendered
             const timer = setTimeout(checkScroll, 100);
             return () => clearTimeout(timer);
         }
     }, [cards, containerWidth]);
+
+    // Handle wheel event with passive: false to allow preventDefault
+    React.useEffect(() => {
+        const container = containerRef.current;
+        if (!container) return;
+
+        const handleWheel = (e: WheelEvent) => {
+            // If there's horizontal scroll, use it directly
+            // Otherwise, convert vertical scroll to horizontal
+
+            // Horizontal scroll gesture - use it directly
+            container.scrollLeft += e.deltaX;
+            e.preventDefault(); // Prevent default horizontal scrolling
+        };
+
+        container.addEventListener('wheel', handleWheel, { passive: false });
+        return () => {
+            container.removeEventListener('wheel', handleWheel);
+        };
+    }, []);
 
     const styles = {
         container: {
@@ -82,11 +102,7 @@ const PlayerHand: React.FC<IPlayerHandProps> = ({ clickDisabled = false, cards =
     };
 
     return (
-        <Box ref={containerRef} sx={styles.container}
-            onWheel={(e) => {
-                e.preventDefault(); // Prevents vertical scrolling
-                e.currentTarget.scrollLeft += e.deltaY; // Converts vertical scroll to horizontal
-            }}>
+        <Box ref={containerRef} sx={styles.container}>
             {/* NO OVERLAP SCENARIO */}
 
             <Box sx={styles.cardContainer}>
@@ -99,7 +115,7 @@ const PlayerHand: React.FC<IPlayerHandProps> = ({ clickDisabled = false, cards =
                         opacity: 0, // Invisible but takes up space
                     }}
                 />
-                
+
                 {cards.map((card, i) => (
                     <Box
                         key={`${connectedPlayer}-hand-${i}`}
@@ -107,7 +123,7 @@ const PlayerHand: React.FC<IPlayerHandProps> = ({ clickDisabled = false, cards =
                         <GameCard card={card} disabled={clickDisabled} />
                     </Box>
                 ))}
-                
+
                 {/* Fake card after for spacing */}
                 <Box
                     sx={{

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Box, styled, TooltipProps, tooltipClasses } from '@mui/material';
 import { Tooltip } from '@mui/material';
-import { Keyword } from './CardTypes';
+import { Keyword, KeywordName } from './CardTypes';
 
 export interface KeywordsProps {
     keywords: Keyword[];
@@ -73,9 +73,25 @@ const Keywords: React.FC<KeywordsProps> = ({ keywords }) => {
         return null;
     }
 
+    const aggregatedKeywords = keywords.reduce((acc: Keyword[], { name, number }) => {
+        const existingKeyword = acc.find(k => k.name === name);
+        if (existingKeyword) {
+            // Aggregate numbers if both exist
+            if (existingKeyword.number !== undefined && number !== undefined) {
+                existingKeyword.number = existingKeyword.number + number;
+            } else if (number !== undefined) {
+                existingKeyword.number = number;
+            }
+        } else {
+            // Add new keyword to accumulator
+            acc.push({ name, number });
+        }
+        return acc;
+    }, [] );
+
     return (
         <Box sx={styles.keywordContainer}>
-            {keywords.map(({ name: keyword, number }, index) => {
+            {aggregatedKeywords.map(({ name: keyword, number }, index) => {
                 switch (keyword) {
                     case 'challenger':
                         return (
