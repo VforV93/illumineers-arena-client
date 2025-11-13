@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Button, Box } from '@mui/material';
 import { useGame } from '@/app/_contexts/Game.context';
 import { keyframes } from '@mui/system';
@@ -36,19 +36,30 @@ const pulseYellowBorder = keyframes`
   }
 `;
 
-const pulseYellowBorderAbility = keyframes`
-  0% {
-    border-color: rgba(204, 172, 0, 0.4);
-    box-shadow: 0 0 8px rgba(204, 172, 0, 0.6);
-  }
-  50% {
-    border-color: rgba(220, 185, 0, 0.6);
-    box-shadow: 0 0 16px rgba(220, 185, 0, 0.8);
-  }
-  100% {
-    border-color: rgba(204, 172, 0, 0.4);
-    box-shadow: 0 0 8px rgba(204, 172, 0, 0.6);
-  }
+const pulseYellowTimer = keyframes`
+0% {
+  background: rgba(0, 0, 0, 0.3);
+}
+50% {
+  background: rgba(251, 211, 13, 0.6);
+  box-shadow: 0 0 16px rgba(220, 185, 0, 0.7);
+}
+100% {
+  background: rgba(0, 0, 0, 0.3);
+}
+`;
+
+const pulseRedTimer = keyframes`
+0% {
+  background: rgba(0, 0, 0, 0.3);
+}
+50% {
+  background: rgba(255, 0, 0, 0.6);
+  box-shadow: 0 0 16px rgba(255, 0, 0, 0.7);
+}
+100% {
+  background: rgba(0, 0, 0, 0.3);
+}
 `;
 
 const pulseGreenBorder = keyframes`
@@ -80,6 +91,31 @@ const pulseRedBorder = keyframes`
     box-shadow: 0 0 4px rgba(230, 0, 60, 0.4);
   }
 `;
+    
+
+const getTimerStyles = (warning: boolean, danger: boolean) => ({
+    timeRemaining: {
+        textAlign: 'center',
+        alignItems: 'center',
+        justifyContent: 'center',
+        fontSize: '0.8rem',
+        width: '5rem',
+        color: 'white',
+        backgroundColor: 'rgba(0, 0, 0, 0.3)',
+        padding: '0.25rem',
+        borderRadius: '0.25rem',
+        animation: warning ? `${pulseYellowTimer} 3s infinite ease-in-out` : danger ? `${pulseRedTimer} 3s infinite ease-in-out` : 'transparent',
+
+    },
+    timerBox: {
+        display: !warning && !danger ? 'none' : 'flex',
+        // backgroundColor: 'rgba(0, 0, 0, 0.3)',
+    },
+    timer: {
+        fontSize: '1.5rem',
+        color: warning ? 'rgba(220, 185, 0, 1)' : danger ? 'rgba(255, 0, 0, 1)' : 'transparent',
+    },
+});
 
 const createStyles = (isPortrait: boolean) => ({
     actionContainer: {
@@ -88,7 +124,7 @@ const createStyles = (isPortrait: boolean) => ({
         width: '100%',
         display: 'flex',
         justifyContent: 'flex-end',
-        alignItems: 'center', 
+        alignItems: 'center',
         padding: '0.25rem',
         // padding: { xs: '0.25rem', md: '0.5rem' },
     },
@@ -100,7 +136,7 @@ const createStyles = (isPortrait: boolean) => ({
         gap: { xs: '0.5rem', md: '.75rem' },
         alignItems: isPortrait ? 'stretch' : 'center',
         justifyContent: 'flex-end',
-        width: isPortrait ? 'auto' : '100%', 
+        width: isPortrait ? 'auto' : '100%',
         maxWidth: '100%',
     },
     promptButton: {
@@ -108,8 +144,8 @@ const createStyles = (isPortrait: boolean) => ({
         // height: { xs: '2rem', sm: '2rem', md: '3rem' },
         // minWidth: { xs: '2rem', md: '2.5rem' },
         // maxWidth: { xs: '5rem', sm: '7rem', md: '9rem' },
-        flex: '1 1 auto', 
-        
+        flex: '1 1 auto',
+
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -129,12 +165,12 @@ const createStyles = (isPortrait: boolean) => ({
     promptButtonText: {
         // transform: 'skew(10deg)',
         lineHeight: '1.2',
-        fontSize: { xs: '0.6rem', sm: '0.9rem', md: '1.05rem' },     
+        fontSize: { xs: '0.6rem', sm: '0.9rem', md: '1.05rem' },
         textAlign: 'center',
         '& :disabled': {
             brightness: '0.7',
         },
-    },
+    }
 });
 
 
@@ -148,21 +184,34 @@ interface IButtonsProps {
 
 interface ICardActionTrayProps {
     isChatFocused: boolean;
+    danger: boolean;
+    warning: boolean;
 }
 
-const CardActionTray: React.FC<ICardActionTrayProps> = ({ isChatFocused }) => {
+const CardActionTray: React.FC<ICardActionTrayProps> = ({ isChatFocused, danger, warning }) => {
     const { isPortrait } = useScreenOrientation();
-    const [ resourcePromptDoneButtonOverride, setResourcePromptDoneButtonOverride ] = useState<boolean | null>(null);
+    const [resourcePromptDoneButtonOverride, setResourcePromptDoneButtonOverride] = useState<boolean | null>(null);
     const { sendGameMessage, gameState, connectedPlayer, distributionPromptData, getConnectedPlayerPrompt } = useGame();
     const playerState = gameState.players[connectedPlayer];
 
+
+    const timeRemaining = useMemo(() => {
+        return playerState.timeRemaining;
+    }, [playerState]);
+
+    const [countdown, setCountdown] = useState<number | undefined>(timeRemaining);
+
+
     const styles = createStyles(isPortrait);
 
+
+    const timerStyles = useMemo(() => getTimerStyles(warning, danger), [danger, warning]);
+
     const showTrayButtons = useCallback(() => {
-        if ( playerState.promptState.promptType === 'actionWindow' ||
-             playerState.promptState.promptType === 'resource' ||
-             playerState.promptState.promptType === 'distributeAmongTargets' ||
-             !!playerState.promptState.selectCardMode === true ) {
+        if (playerState.promptState.promptType === 'actionWindow' ||
+            playerState.promptState.promptType === 'resource' ||
+            playerState.promptState.promptType === 'distributeAmongTargets' ||
+            !!playerState.promptState.selectCardMode === true) {
             return true;
         }
         return false;
@@ -204,42 +253,31 @@ const CardActionTray: React.FC<ICardActionTrayProps> = ({ isChatFocused }) => {
             }
 
             if (event.code === 'Space' && showTrayButtons()) {
-                const passButton = playerState.promptState.buttons.find((button: IButtonsProps) => 
+                const passButton = playerState.promptState.buttons.find((button: IButtonsProps) =>
                     button.arg === 'pass' || button.arg === 'passAbility'
                 );
-                
+
                 if (passButton && !buttonDisabled(passButton)) {
                     event.preventDefault();
                     sendGameMessage([passButton.command, passButton.arg, passButton.uuid]);
                 }
             }
-            
-            if (event.code === 'KeyI' && showTrayButtons()) {
-                const inkButton = playerState.promptState.buttons.find((button: IButtonsProps) => 
-                    button.arg === 'ink'
-                );
-                
-                if (inkButton && !buttonDisabled(inkButton)) {
-                    event.preventDefault();
-                    sendGameMessage([inkButton.command, inkButton.arg, inkButton.uuid]);
-                }
-            }
-            
+
             if (event.code === 'Enter' && showTrayButtons()) {
-                const doneButton = playerState.promptState.buttons.find((button: IButtonsProps) => 
+                const doneButton = playerState.promptState.buttons.find((button: IButtonsProps) =>
                     button.arg === 'done'
                 );
-                
+
                 if (doneButton && !buttonDisabled(doneButton)) {
                     event.preventDefault();
                     sendGameMessage([doneButton.command, doneButton.arg, doneButton.uuid]);
                 }
             }
             if (event.code === 'Escape' && showTrayButtons()) {
-                const cancelButton = playerState.promptState.buttons.find((button: IButtonsProps) => 
+                const cancelButton = playerState.promptState.buttons.find((button: IButtonsProps) =>
                     button.arg === 'cancel'
                 );
-                
+
                 if (cancelButton && !buttonDisabled(cancelButton)) {
                     event.preventDefault();
                     sendGameMessage([cancelButton.command, cancelButton.arg, cancelButton.uuid]);
@@ -260,6 +298,31 @@ const CardActionTray: React.FC<ICardActionTrayProps> = ({ isChatFocused }) => {
     }, [gameState]);
 
 
+    // Reset countdown when timeRemaining prop changes
+    useEffect(() => {
+        if (timeRemaining !== undefined) {
+            setCountdown(timeRemaining);
+        }
+    }, [timeRemaining]);
+    // Countdown timer
+    useEffect(() => {
+        if (countdown === undefined || countdown <= 0) {
+            return;
+        }
+
+        const interval = setInterval(() => {
+            setCountdown((prev) => {
+                if (prev === undefined || prev <= 0) {
+                    return 0;
+                }
+                return prev - 1;
+            });
+        }, 1000);
+
+        return () => clearInterval(interval);
+    }, [countdown]);
+
+
     return (
         <Box
             display="flex"
@@ -268,17 +331,23 @@ const CardActionTray: React.FC<ICardActionTrayProps> = ({ isChatFocused }) => {
             gap={2}
             sx={styles.actionContainer}
         >
+
             <Box sx={styles.buttonsContainer}>
                 {showTrayButtons() &&
-          playerState.promptState.buttons.map((button: IButtonsProps) => (
-              <PromptButton
-                  key={button.arg}
-                  button={button}
-                  sendGameMessage={sendGameMessage}
-                  disabled={buttonDisabled(button)}
-              />
-          ))}
+                    playerState.promptState.buttons.map((button: IButtonsProps) => (
+                        <PromptButton
+                            key={button.arg}
+                            button={button}
+                            sendGameMessage={sendGameMessage}
+                            disabled={buttonDisabled(button)}
+                        />
+                    ))}
             </Box>
+            {timeRemaining !== undefined && countdown !== undefined && countdown >= 0 && (
+                <Box sx={timerStyles.timeRemaining}>
+                    {formatTime(countdown)}
+                </Box>
+            )}
         </Box>
     );
 };
@@ -290,11 +359,17 @@ interface IPromptButtonProps {
     disabled?: boolean;
 }
 
+const formatTime = (seconds: number): string => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+};
+
 
 const PromptButton: React.FC<IPromptButtonProps> = ({ button, sendGameMessage, disabled }) => {
     const { isPortrait } = useScreenOrientation();
     const styles = createStyles(isPortrait);
-    
+
     const actionTrayStyles = (button: IButtonsProps, disabled = false) => {
         // if (button.arg === 'claimInitiative') {
         //     return disabled ? {} : {
@@ -312,7 +387,8 @@ const PromptButton: React.FC<IPromptButtonProps> = ({ button, sendGameMessage, d
         //     };
         // }
 
-        if (button.arg === 'pass' || button.arg === 'passAbility') {
+
+        if (button.arg === 'pass') {
             return disabled ? {} : {
                 width: 'fit-content',
                 background: `linear-gradient(rgb(29, 29, 29), #3d3a0a) padding-box, 
@@ -324,13 +400,12 @@ const PromptButton: React.FC<IPromptButtonProps> = ({ button, sendGameMessage, d
                     border: '1px solid rgba(220, 185, 0, 0.7)',
                 },
                 '&:not(:disabled)': {
-                    animation: button.arg === 'pass' ? `${pulseYellowBorder} 4s infinite ease-in-out` : `${pulseYellowBorderAbility} 3s infinite ease-in-out`,
+                    animation: `${pulseYellowBorder} 4s infinite ease-in-out`,
                     boxShadow: '0 0 6px rgba(204, 172, 0, 0.5)',
                     border: '1px solid rgba(204, 172, 0, 0.5)',
                 },
             };
         }
-        
         if (button.arg === 'done') {
             return disabled ? {} : {
                 background: `linear-gradient(rgb(29, 29, 29), #0a3d1e) padding-box, 
@@ -366,7 +441,7 @@ const PromptButton: React.FC<IPromptButtonProps> = ({ button, sendGameMessage, d
                 },
             };
         }
-        
+
         return {};
     }
 
@@ -379,8 +454,7 @@ const PromptButton: React.FC<IPromptButtonProps> = ({ button, sendGameMessage, d
         >
             <Box sx={styles.promptButtonText}>
                 {button.text}
-                {(button.arg === 'pass' || button.arg === 'passAbility') && ' (␣)'}
-                {button.arg === 'ink' && ' (i)'}
+                {button.arg === 'pass' && ' (␣)'}
                 {button.arg === 'done' && ' (↵)'}
                 {button.arg === 'cancel' && ' (esc)'}
             </Box>

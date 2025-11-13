@@ -59,6 +59,9 @@ export const ListOptionPopupModal = ({ data }: ButtonProps) => {
             } else if (lower.includes('cancel')) {
                 shortcut = 'Esc';
             } 
+            else if (lower.includes('ink')) {
+                shortcut = 'I';
+            }
             else {
                 shortcut = (index+1).toString();
             }
