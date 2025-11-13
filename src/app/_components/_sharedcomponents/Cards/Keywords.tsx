@@ -183,7 +183,7 @@ const Keywords: React.FC<KeywordsProps> = ({ keywords }) => {
                         return (
                             <KeywordItem
                                 title="Vanish"
-                                description="When an oponent chooses this character for an action, banish them."
+                                description="When an opponent chooses this character for an action, banish them."
                                 icon="/lorcana/game/vanish.svg"
                                 index={index}
                             />
