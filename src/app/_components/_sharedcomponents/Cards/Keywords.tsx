@@ -208,6 +208,15 @@ const Keywords: React.FC<KeywordsProps> = ({ keywords }) => {
                                 index={index}
                             />
                         );
+                    case 'reckless':
+                        return (
+                            <KeywordItem
+                                title="Reckless"
+                                description="This character can't quest and must challenge each turn if able."
+                                icon="/lorcana/game/reckless.svg"
+                                index={index}
+                            />
+                        );
                     case 'boost':
                         return (
                             <KeywordItem
