@@ -199,6 +199,15 @@ const Keywords: React.FC<KeywordsProps> = ({ keywords }) => {
                                 fullWidth={true}
                             />
                         );
+                    case 'ward':
+                        return (
+                            <KeywordItem
+                                title="Ward"
+                                description="Opponents can't choose this character except to challenge."
+                                icon="/lorcana/game/ward.svg"
+                                index={index}
+                            />
+                        );
                     case 'boost':
                         return (
                             <KeywordItem
