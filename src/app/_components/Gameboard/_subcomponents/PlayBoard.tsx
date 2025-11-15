@@ -9,6 +9,9 @@ import DeckDiscard from './PlayerTray/DeckDiscard';
 import LoreCounter from './LoreCounter/LoreCounter';
 import PlayerGrid from '../PlayerGrid';
 import useHandleCards from './useHandleCards';
+import { s3CardImageURL } from '@/app/_utils/s3Utils';
+import { ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
+import { keyframes } from '@mui/system';
 
 const PlayBoard: React.FC<IPlayBoardProps> = ({ isChatFocused }) => {
     // const { isPortrait } = useScreenOrientation();
@@ -32,6 +35,55 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({ isChatFocused }) => {
         connectedPlayer,
         opponentPlayer,
     });
+
+    // Action card animation state
+    const [actionCardToAnimate, setActionCardToAnimate] = React.useState<ICardData | null>(null);
+    const animationTimeoutRef = React.useRef<number | null>(null);
+
+    // Track previous discard piles to detect changes
+    const prevPlayerDiscardRef = React.useRef<ICardData[]>([]);
+    const prevOpponentDiscardRef = React.useRef<ICardData[]>([]);
+
+    React.useEffect(() => {
+        const currentPlayerDiscard = gameState?.players[connectedPlayer]?.cardPiles['discard'] ?? [];
+        const currentOpponentDiscard = gameState?.players[opponentPlayer]?.cardPiles['discard'] ?? [];
+
+        const prevPlayerDiscard = prevPlayerDiscardRef.current;
+        const prevOpponentDiscard = prevOpponentDiscardRef.current;
+
+        // Helper to find newly added cards by uuid
+        const findNewCards = (prevArr: ICardData[], currArr: ICardData[]) => {
+            const prevIds = new Set((prevArr ?? []).map((c) => c.uuid));
+            return (currArr ?? []).filter((c) => !prevIds.has(c.uuid));
+        };
+
+        const newlyDiscardedPlayer = findNewCards(prevPlayerDiscard, currentPlayerDiscard);
+        const newlyDiscardedOpponent = findNewCards(prevOpponentDiscard, currentOpponentDiscard);
+
+        const newlyDiscarded = [...newlyDiscardedPlayer, ...newlyDiscardedOpponent];
+
+        // Prefer the last added action card if multiple
+        const lastAction = [...newlyDiscarded].reverse().find((c) => c.type === 'action' || c.printedType === 'action' || (c.types ?? []).includes('action'));
+
+        if (lastAction) {
+            setActionCardToAnimate(lastAction);
+            if (animationTimeoutRef.current) {
+                window.clearTimeout(animationTimeoutRef.current);
+            }
+            animationTimeoutRef.current = window.setTimeout(() => {
+                setActionCardToAnimate(null);
+                animationTimeoutRef.current = null;
+            }, 3000);
+        }
+
+        // Update refs after processing
+        prevPlayerDiscardRef.current = currentPlayerDiscard;
+        prevOpponentDiscardRef.current = currentOpponentDiscard;
+
+        return () => {
+            // no-op
+        };
+    }, [gameState, connectedPlayer, opponentPlayer]);
 
     // Portrait mode grid configuration -- far less here as we are dealing with
     // one set of breakpoints (we don't have landscape ones.. yet)
@@ -57,12 +109,44 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({ isChatFocused }) => {
     // Use appropriate grid template based on orientation
     // const responsiveGridTemplateColumns = isPortrait ? portraitGridTemplateColumns : landscapeGridTemplateColumns;
 
+    const actionPop = keyframes({
+        '0%': { opacity: 0, transform: 'scale(0.9)' },
+        '10%': { opacity: 1, transform: 'scale(1.05)' },
+        '20%': { transform: 'scale(1)' },
+        '80%': { opacity: 1 },
+        '100%': { opacity: 0, transform: 'scale(0.98)' },
+    });
+
     const styles = {
         mainBoxStyle: {
             position: 'relative',
             height: '100%',
             width: '100%',
             overflow: 'hidden',
+        },
+        actionOverlay: {
+            position: 'absolute' as const,
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            pointerEvents: 'none',
+            zIndex: 1000,
+        },
+        actionCard: {
+            width: '18%',
+            aspectRatio: '1 / 1.4',
+            backgroundPosition: 'center',
+            backgroundSize: 'cover',
+            backgroundRepeat: 'no-repeat',
+            borderRadius: '0.75rem',
+            boxShadow: '0 10px 40px rgba(0,0,0,0.6)',
+            opacity: 1,
+            transform: 'scale(1)',
+            animation: `${actionPop} 3s ease-in-out both`,
         },
         containerStyle: {
             ...debugBorder('green'),
@@ -99,6 +183,16 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({ isChatFocused }) => {
 
     return (
         <Box sx={styles.mainBoxStyle} ref={boardRef}>
+            {actionCardToAnimate && (
+                <Box sx={styles.actionOverlay}>
+                    <Box
+                        sx={{
+                            ...styles.actionCard,
+                            backgroundImage: `url(${s3CardImageURL(actionCardToAnimate)})`,
+                        }}
+                    />
+                </Box>
+            )}
             <Grid direction="column" sx={styles.containerStyle}>
                 <Box sx={styles.playerContainerStyle}>
                     <Box sx={styles.leftSide}>
