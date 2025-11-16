@@ -23,7 +23,7 @@ const styles = {
     selectableCardsContainer: {
         display: 'grid',
         gap: '10px',
-        marginTop: '1rem',
+        padding: '1rem 0.5rem',
         gridTemplateColumns: {
             xs: 'repeat(auto-fit, minmax(4rem, 5rem))',
             lg: 'repeat(auto-fit, minmax(5rem, 6rem))',
@@ -47,9 +47,9 @@ const styles = {
         }
     },
     selectableCard: {
-        alignItems: 'center', 
-        display: 'flex', 
-        flexDirection: 'column', 
+        alignItems: 'center',
+        display: 'flex',
+        flexDirection: 'column',
         gap: '1rem',
     },
     invalidCard: {
@@ -61,9 +61,6 @@ export const SelectCardsPopupModal = ({ data }: ButtonProps) => {
     const { sendGameMessage } = useGame();
     const [isMinimized, setIsMinimized] = useState(false);
 
-    const selectingCards = data.cards.some((card) => card.selectionState === 'selectable' || card.selectionState === 'selected') && 
-                           !data.cards.every((card) => card.selectionState === 'viewOnly') &&
-                           !data.perCardButtons.length;
 
     const selectableCards = data.cards.filter((card) => card.selectionState !== 'invalid');
     const invalidCards = data.cards.filter((card) => card.selectionState === 'invalid');
@@ -89,7 +86,7 @@ export const SelectCardsPopupModal = ({ data }: ButtonProps) => {
                     {selectableCards.map((card) => {
                         return (
                             <Box key={card.uuid} sx={{ ...styles.selectableCard, filter: card.selectionState === 'unselectable' ? 'brightness(0.75)' : '' }}>
-                                <GameCard 
+                                <GameCard
                                     key={card.uuid}
                                     cardStyle={CardStyle.Prompt}
                                     card={{ ...card, selectable: card.selectionState === 'selectable' || card.selectionState === 'selected', selected: card.selectionState === 'selected' }}
@@ -97,7 +94,7 @@ export const SelectCardsPopupModal = ({ data }: ButtonProps) => {
                                     disabled={clickDisabled()}
                                 />
                                 <Typography>{card.displayText}</Typography>
-                                {selectingCards && (
+                                {/* {selectingCards && (
                                     <Box
                                         sx={{
                                             ...styles.selectionDot,
@@ -106,8 +103,20 @@ export const SelectCardsPopupModal = ({ data }: ButtonProps) => {
                                             }
                                         }}
                                     />
-                                )}
-                                {renderButtons(card.uuid, data.perCardButtons)}
+                                )} */}
+                                {/* <Box sx={{ gap: '1rem', flexDirection: 'column', display: 'flex' }}>
+                                    {data.perCardButtons.map((button, index) =>
+                                        <Button
+                                            key={`${button.arg}:${index}`}
+                                            sx={perCardButtonStyle}
+                                            variant="contained"
+                                            onClick={() => {
+                                                sendGameMessage([button.command, button.arg, card.uuid, data.uuid]);
+                                            }}
+                                        >
+                                            {button.text}
+                                        </Button>
+                                    )}</Box> */}
                             </Box>
                         )
                     })}
@@ -120,7 +129,7 @@ export const SelectCardsPopupModal = ({ data }: ButtonProps) => {
                     })}
                 </Box>
                 <Box>
-                    {data.buttons.map((button, index) => 
+                    {data.buttons.map((button, index) =>
                         <Button
                             key={`${button.arg}:${index}`}
                             sx={perCardButtonStyle}
@@ -143,23 +152,6 @@ export const SelectCardsPopupModal = ({ data }: ButtonProps) => {
         setIsMinimized(!isMinimized);
     };
 
-    const renderButtons = (cardUuid: string, buttons: PerCardButton[]) => {
-        return (
-            <Box sx={{ gap: '1rem', flexDirection: 'column', display: 'flex' }}>
-                {buttons.map((button, index) =>
-                    <Button
-                        key={`${button.arg}:${index}`}
-                        sx={perCardButtonStyle}
-                        variant="contained"
-                        onClick={() => {
-                            sendGameMessage([button.command, button.arg, cardUuid, data.uuid]);
-                        }}
-                    >
-                        {button.text}
-                    </Button>
-                )}</Box>
-        )
-    }
 
 
     return (
