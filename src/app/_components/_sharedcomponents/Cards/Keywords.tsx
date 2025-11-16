@@ -63,6 +63,7 @@ const styles = {
         zIndex: 4,
     },
     keywordBox: {
+        containerType: 'size',
         display: 'flex',
         alignItems: 'center',
         backgroundColor: 'rgba(0, 0, 0, 0.6)',
@@ -88,7 +89,7 @@ const styles = {
     },
     keywordText: {
         width: '30%',
-        fontSize: '0.75rem',
+        fontSize: '45cqh',
         lineHeight: '100%',
         fontWeight: 600,
         color: 'white',
