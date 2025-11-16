@@ -40,10 +40,14 @@ export const s3CardImageURL = (card: ICardData | IServerCardData | ISetCode | IP
     // if (cardType === 'leader' && 'onStartingSide' in card && !card.onStartingSide) {
     //     cardNumber += '2';
     // }
-    const format = cardStyle === CardStyle.InPlay ? '_crop' : '';
 
-    return `/cards/${setId.set}/${setId.number+'_'+setId.set}/${'small' + format}.webp`;
+    return s3SimpleCardImageURL(setId.set, setId.number, cardStyle);
     // return s3ImageURL(`cards/${setId.set}/${format}/large/${cardNumber}.webp?v=2`);
+};
+
+export const s3SimpleCardImageURL = (set: string, number: number, cardStyle: CardStyle = CardStyle.Plain ) => {
+    const format = cardStyle === CardStyle.InPlay ? '_crop' : '';
+    return `/cards/${set}/${number+'_'+set}/${'small' + format}.webp`;
 };
 
 

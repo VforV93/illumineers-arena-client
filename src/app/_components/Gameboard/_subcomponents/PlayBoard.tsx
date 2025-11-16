@@ -9,9 +9,19 @@ import DeckDiscard from './PlayerTray/DeckDiscard';
 import LoreCounter from './LoreCounter/LoreCounter';
 import PlayerGrid from '../PlayerGrid';
 import useHandleCards from './useHandleCards';
-import { s3CardImageURL } from '@/app/_utils/s3Utils';
-import { ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
+import { s3SimpleCardImageURL } from '@/app/_utils/s3Utils';
 import { keyframes } from '@mui/system';
+import MusicalNotesAnimation from './MusicalNotesAnimation';
+
+interface ILastPlayedCard {
+    setId: {
+        set: string;
+        number: number;
+    };
+    cardType: string;
+    id: string;
+    playType: string;
+}
 
 const PlayBoard: React.FC<IPlayBoardProps> = ({ isChatFocused }) => {
     // const { isPortrait } = useScreenOrientation();
@@ -37,36 +47,27 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({ isChatFocused }) => {
     });
 
     // Action card animation state
-    const [actionCardToAnimate, setActionCardToAnimate] = React.useState<ICardData | null>(null);
+    const [actionCardToAnimate, setActionCardToAnimate] = React.useState<ILastPlayedCard | null>(null);
     const animationTimeoutRef = React.useRef<number | null>(null);
 
     // Track previous discard piles to detect changes
-    const prevPlayerDiscardRef = React.useRef<ICardData[]>([]);
-    const prevOpponentDiscardRef = React.useRef<ICardData[]>([]);
+    const prevLastplayedCardRef = React.useRef<ILastPlayedCard | undefined>(undefined);
 
     React.useEffect(() => {
-        const currentPlayerDiscard = gameState?.players[connectedPlayer]?.cardPiles['discard'] ?? [];
-        const currentOpponentDiscard = gameState?.players[opponentPlayer]?.cardPiles['discard'] ?? [];
+        const currentLastPlayed: ILastPlayedCard | undefined = gameState?.clientUIProperties.lastPlayedCard;
 
-        const prevPlayerDiscard = prevPlayerDiscardRef.current;
-        const prevOpponentDiscard = prevOpponentDiscardRef.current;
+        const prevLastPlayed: ILastPlayedCard | undefined = prevLastplayedCardRef.current;
 
         // Helper to find newly added cards by uuid
-        const findNewCards = (prevArr: ICardData[], currArr: ICardData[]) => {
-            const prevIds = new Set((prevArr ?? []).map((c) => c.uuid));
-            return (currArr ?? []).filter((c) => !prevIds.has(c.uuid));
+        const isNewCard = (prevArr: ILastPlayedCard | undefined, currArr: ILastPlayedCard | undefined) => {
+            const newId = prevArr?.id !== currArr?.id;
+            return newId ? currArr : undefined;
         };
 
-        const newlyDiscardedPlayer = findNewCards(prevPlayerDiscard, currentPlayerDiscard);
-        const newlyDiscardedOpponent = findNewCards(prevOpponentDiscard, currentOpponentDiscard);
+        const newLastPlayed = isNewCard(prevLastPlayed, currentLastPlayed);
 
-        const newlyDiscarded = [...newlyDiscardedPlayer, ...newlyDiscardedOpponent];
-
-        // Prefer the last added action card if multiple
-        const lastAction = [...newlyDiscarded].reverse().find((c) => c.type === 'action' || c.printedType === 'action' || (c.types ?? []).includes('action'));
-
-        if (lastAction) {
-            setActionCardToAnimate(lastAction);
+        if (newLastPlayed) {
+            setActionCardToAnimate(newLastPlayed);
             if (animationTimeoutRef.current) {
                 window.clearTimeout(animationTimeoutRef.current);
             }
@@ -76,9 +77,23 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({ isChatFocused }) => {
             }, 3000);
         }
 
+
+        // Prefer the last added action card if multiple
+        // const lastAction = [...newLastPlayed].reverse().find((c) => c.type === 'action' || c.printedType === 'action' || (c.types ?? []).includes('action'));
+
+        // if (lastAction) {
+        //     setActionCardToAnimate(lastAction);
+        //     if (animationTimeoutRef.current) {
+        //         window.clearTimeout(animationTimeoutRef.current);
+        //     }
+        //     animationTimeoutRef.current = window.setTimeout(() => {
+        //         setActionCardToAnimate(null);
+        //         animationTimeoutRef.current = null;
+        //     }, 3000);
+        // }
+
         // Update refs after processing
-        prevPlayerDiscardRef.current = currentPlayerDiscard;
-        prevOpponentDiscardRef.current = currentOpponentDiscard;
+        prevLastplayedCardRef.current = currentLastPlayed;
 
         return () => {
             // no-op
@@ -147,6 +162,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({ isChatFocused }) => {
             opacity: 1,
             transform: 'scale(1)',
             animation: `${actionPop} 3s ease-in-out both`,
+            position: 'relative' as const,
         },
         containerStyle: {
             ...debugBorder('green'),
@@ -184,14 +200,19 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({ isChatFocused }) => {
     return (
         <Box sx={styles.mainBoxStyle} ref={boardRef}>
             {actionCardToAnimate && (
-                <Box sx={styles.actionOverlay}>
-                    <Box
-                        sx={{
-                            ...styles.actionCard,
-                            backgroundImage: `url(${s3CardImageURL(actionCardToAnimate)})`,
-                        }}
-                    />
-                </Box>
+                <>
+                    <Box sx={styles.actionOverlay}>
+                        <Box
+                            sx={{
+                                ...styles.actionCard,
+                                backgroundImage: `url(${s3SimpleCardImageURL(actionCardToAnimate.setId.set, actionCardToAnimate.setId.number)})`,
+                            }}
+                        >
+
+                        </Box>
+                    </Box>
+                    {actionCardToAnimate.playType === 'playFromHandSing' && <MusicalNotesAnimation />}
+                </>
             )}
             <Grid direction="column" sx={styles.containerStyle}>
                 <Box sx={styles.playerContainerStyle}>
