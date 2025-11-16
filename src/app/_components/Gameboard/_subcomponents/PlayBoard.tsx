@@ -9,6 +9,7 @@ import DeckDiscard from './PlayerTray/DeckDiscard';
 import LoreCounter from './LoreCounter/LoreCounter';
 import PlayerGrid from '../PlayerGrid';
 import useHandleCards from './useHandleCards';
+import ActionAnimation from './Animation/ActionAnimation';
 
 const PlayBoard: React.FC<IPlayBoardProps> = ({ isChatFocused }) => {
     // const { isPortrait } = useScreenOrientation();
@@ -32,6 +33,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({ isChatFocused }) => {
         connectedPlayer,
         opponentPlayer,
     });
+
 
     // Portrait mode grid configuration -- far less here as we are dealing with
     // one set of breakpoints (we don't have landscape ones.. yet)
@@ -99,6 +101,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({ isChatFocused }) => {
 
     return (
         <Box sx={styles.mainBoxStyle} ref={boardRef}>
+            <ActionAnimation/>
             <Grid direction="column" sx={styles.containerStyle}>
                 <Box sx={styles.playerContainerStyle}>
                     <Box sx={styles.leftSide}>
