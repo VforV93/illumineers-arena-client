@@ -9,19 +9,7 @@ import DeckDiscard from './PlayerTray/DeckDiscard';
 import LoreCounter from './LoreCounter/LoreCounter';
 import PlayerGrid from '../PlayerGrid';
 import useHandleCards from './useHandleCards';
-import { s3SimpleCardImageURL } from '@/app/_utils/s3Utils';
-import { keyframes } from '@mui/system';
-import MusicalNotesAnimation from './MusicalNotesAnimation';
-
-interface ILastPlayedCard {
-    setId: {
-        set: string;
-        number: number;
-    };
-    cardType: string;
-    id: string;
-    playType: string;
-}
+import ActionAnimation from './Animation/ActionAnimation';
 
 const PlayBoard: React.FC<IPlayBoardProps> = ({ isChatFocused }) => {
     // const { isPortrait } = useScreenOrientation();
@@ -46,59 +34,6 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({ isChatFocused }) => {
         opponentPlayer,
     });
 
-    // Action card animation state
-    const [actionCardToAnimate, setActionCardToAnimate] = React.useState<ILastPlayedCard | null>(null);
-    const animationTimeoutRef = React.useRef<number | null>(null);
-
-    // Track previous discard piles to detect changes
-    const prevLastplayedCardRef = React.useRef<ILastPlayedCard | undefined>(undefined);
-
-    React.useEffect(() => {
-        const currentLastPlayed: ILastPlayedCard | undefined = gameState?.clientUIProperties.lastPlayedCard;
-
-        const prevLastPlayed: ILastPlayedCard | undefined = prevLastplayedCardRef.current;
-
-        // Helper to find newly added cards by uuid
-        const isNewCard = (prevArr: ILastPlayedCard | undefined, currArr: ILastPlayedCard | undefined) => {
-            const newId = prevArr?.id !== currArr?.id;
-            return newId ? currArr : undefined;
-        };
-
-        const newLastPlayed = isNewCard(prevLastPlayed, currentLastPlayed);
-
-        if (newLastPlayed) {
-            setActionCardToAnimate(newLastPlayed);
-            if (animationTimeoutRef.current) {
-                window.clearTimeout(animationTimeoutRef.current);
-            }
-            animationTimeoutRef.current = window.setTimeout(() => {
-                setActionCardToAnimate(null);
-                animationTimeoutRef.current = null;
-            }, 3000);
-        }
-
-
-        // Prefer the last added action card if multiple
-        // const lastAction = [...newLastPlayed].reverse().find((c) => c.type === 'action' || c.printedType === 'action' || (c.types ?? []).includes('action'));
-
-        // if (lastAction) {
-        //     setActionCardToAnimate(lastAction);
-        //     if (animationTimeoutRef.current) {
-        //         window.clearTimeout(animationTimeoutRef.current);
-        //     }
-        //     animationTimeoutRef.current = window.setTimeout(() => {
-        //         setActionCardToAnimate(null);
-        //         animationTimeoutRef.current = null;
-        //     }, 3000);
-        // }
-
-        // Update refs after processing
-        prevLastplayedCardRef.current = currentLastPlayed;
-
-        return () => {
-            // no-op
-        };
-    }, [gameState, connectedPlayer, opponentPlayer]);
 
     // Portrait mode grid configuration -- far less here as we are dealing with
     // one set of breakpoints (we don't have landscape ones.. yet)
@@ -124,45 +59,12 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({ isChatFocused }) => {
     // Use appropriate grid template based on orientation
     // const responsiveGridTemplateColumns = isPortrait ? portraitGridTemplateColumns : landscapeGridTemplateColumns;
 
-    const actionPop = keyframes({
-        '0%': { opacity: 0, transform: 'scale(0.9)' },
-        '10%': { opacity: 1, transform: 'scale(1.05)' },
-        '20%': { transform: 'scale(1)' },
-        '80%': { opacity: 1 },
-        '100%': { opacity: 0, transform: 'scale(0.98)' },
-    });
-
     const styles = {
         mainBoxStyle: {
             position: 'relative',
             height: '100%',
             width: '100%',
             overflow: 'hidden',
-        },
-        actionOverlay: {
-            position: 'absolute' as const,
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            pointerEvents: 'none',
-            zIndex: 1000,
-        },
-        actionCard: {
-            width: '18%',
-            aspectRatio: '1 / 1.4',
-            backgroundPosition: 'center',
-            backgroundSize: 'cover',
-            backgroundRepeat: 'no-repeat',
-            borderRadius: '0.75rem',
-            boxShadow: '0 10px 40px rgba(0,0,0,0.6)',
-            opacity: 1,
-            transform: 'scale(1)',
-            animation: `${actionPop} 3s ease-in-out both`,
-            position: 'relative' as const,
         },
         containerStyle: {
             ...debugBorder('green'),
@@ -199,21 +101,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({ isChatFocused }) => {
 
     return (
         <Box sx={styles.mainBoxStyle} ref={boardRef}>
-            {actionCardToAnimate && (
-                <>
-                    <Box sx={styles.actionOverlay}>
-                        <Box
-                            sx={{
-                                ...styles.actionCard,
-                                backgroundImage: `url(${s3SimpleCardImageURL(actionCardToAnimate.setId.set, actionCardToAnimate.setId.number)})`,
-                            }}
-                        >
-
-                        </Box>
-                    </Box>
-                    {actionCardToAnimate.playType === 'playFromHandSing' && <MusicalNotesAnimation />}
-                </>
-            )}
+            <ActionAnimation/>
             <Grid direction="column" sx={styles.containerStyle}>
                 <Box sx={styles.playerContainerStyle}>
                     <Box sx={styles.leftSide}>

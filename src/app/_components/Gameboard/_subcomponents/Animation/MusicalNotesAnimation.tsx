@@ -87,16 +87,16 @@ const musicalNoteFloat6 = keyframes({
 });
 
 const styles = {
-    musicalNotesContainer: {
+    musicalNotesContainer: (left: boolean) => ({
         position: 'absolute' as const,
         top: '50%',
-        left: '50%',
-        transform: 'translate(-50%, -50%)',
+        left: left ? '20%' : '50%',
+        transform: left ? 'translate(-20%, -50%)' : 'translate(-50%, -50%)',
         width: '100%',
         height: '100%',
         pointerEvents: 'none' as const,
         zIndex: 1001,
-    },
+    }),
     musicalNote1: {
         position: 'absolute' as const,
         fontSize: '2rem',
@@ -159,9 +159,9 @@ const styles = {
     },
 };
 
-const MusicalNotesAnimation: React.FC = () => {
+const MusicalNotesAnimation: React.FC<{ left: boolean }> = ({ left }) => {
     return (
-        <Box sx={styles.musicalNotesContainer}>
+        <Box sx={styles.musicalNotesContainer(left)}>
             <Box sx={styles.musicalNote1}>♪</Box>
             <Box sx={styles.musicalNote2}>♫</Box>
             <Box sx={styles.musicalNote3}>♪</Box>
