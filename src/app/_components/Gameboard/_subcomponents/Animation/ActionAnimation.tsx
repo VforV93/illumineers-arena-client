@@ -4,6 +4,7 @@ import { keyframes } from '@mui/system';
 import { s3SimpleCardImageURL } from '@/app/_utils/s3Utils';
 import MusicalNotesAnimation from './MusicalNotesAnimation';
 import { useGame } from '@/app/_contexts/Game.context';
+import { IInkColor } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 
 interface ILastPlayedCard {
     setId: {
@@ -13,6 +14,7 @@ interface ILastPlayedCard {
     cardType: string;
     id: string;
     playType: string;
+    inkColors: string[];
 }
 
 interface IActionCardAnimation {
@@ -89,7 +91,7 @@ const ActionAnimation: React.FC = () => {
             }
             // Reset animation state to null first to force remount
             setActionCardAnimation(null);
-            
+
             // Use requestAnimationFrame to ensure state reset happens before setting new animation
             requestAnimationFrame(() => {
                 // Capture the promptType at the moment the card is set to animate
@@ -123,7 +125,7 @@ const ActionAnimation: React.FC = () => {
 
     return (
         <>
-            <Box 
+            <Box
                 key={actionCardAnimation.card.id}
                 sx={styles.actionOverlay(actionCardAnimation.cardOnLeft)}
             >
@@ -136,7 +138,11 @@ const ActionAnimation: React.FC = () => {
                 </Box>
             </Box>
             {(actionCardAnimation.card.playType === 'playFromHandSing' || actionCardAnimation.card.playType === 'playFromHandSingTogether') && (
-                <MusicalNotesAnimation key={`notes-${actionCardAnimation.card.id}`} left={actionCardAnimation.cardOnLeft} />
+                <MusicalNotesAnimation
+                    key={`notes-${actionCardAnimation.card.id}`}
+                    left={actionCardAnimation.cardOnLeft}
+                    inkColor={actionCardAnimation.card.inkColors[0] as IInkColor}
+                />
             )}
         </>
     );

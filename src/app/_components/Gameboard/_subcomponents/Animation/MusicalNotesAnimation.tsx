@@ -1,6 +1,36 @@
 import React from 'react';
 import { Box } from '@mui/material';
 import { keyframes } from '@mui/system';
+import { IInkColor } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
+
+const inkColors = {
+    amber: {
+        textShadow: '0 0 10px rgba(255, 215, 0, 0.8), 0 0 20px rgba(255, 215, 0, 0.6)',
+        color: ' #f3b413',
+    },
+    emerald: {
+        textShadow: '0 0 10px rgba(94, 156, 59, 0.8), 0 0 20px rgba(94, 156, 59, 0.6)',
+        color: ' #689f4a',
+    },
+    amethyst: {
+        textShadow: '0 0 10px rgba(155, 34, 199, 0.8), 0 0 20px rgba(146, 122, 155, 0.6)',
+        color: 'rgb(142, 26, 231)',
+    },
+    ruby: {
+        textShadow: '0 0 10px rgba(210, 33, 56, 0.8), 0 0 20px rgba(210, 33, 56, 0.6)',
+        color: ' #d22138',
+    },
+    sapphire: {
+        textShadow: '0 0 10px rgba(5, 173, 221, 0.8), 0 0 20px rgba(5, 173, 221, 0.6)',
+        color: ' #05addd',
+    },
+    steel: {
+        textShadow: '0 0 10px rgba(157, 170, 173, 0.8), 0 0 20px rgba(157, 170, 173, 0.6)',
+        color: ' #9daaad',
+    }
+};
+
+
 
 const musicalNoteFloat1 = keyframes({
     '0%': {
@@ -86,7 +116,7 @@ const musicalNoteFloat6 = keyframes({
     },
 });
 
-const styles = {
+const useStyles = (inkColor: IInkColor) => ({
     musicalNotesContainer: (left: boolean) => ({
         position: 'absolute' as const,
         top: '50%',
@@ -100,8 +130,8 @@ const styles = {
     musicalNote1: {
         position: 'absolute' as const,
         fontSize: '2rem',
-        color: '#FFD700',
-        textShadow: '0 0 10px rgba(255, 215, 0, 0.8), 0 0 20px rgba(255, 215, 0, 0.6)',
+        color: inkColors[inkColor].color,
+        textShadow: inkColors[inkColor].textShadow,
         animation: `${musicalNoteFloat1} 3s ease-out forwards`,
         top: '40%',
         left: '20%',
@@ -110,8 +140,8 @@ const styles = {
     musicalNote2: {
         position: 'absolute' as const,
         fontSize: '2rem',
-        color: '#FFD700',
-        textShadow: '0 0 10px rgba(255, 215, 0, 0.8), 0 0 20px rgba(255, 215, 0, 0.6)',
+        color: inkColors[inkColor].color,
+        textShadow: inkColors[inkColor].textShadow,
         animation: `${musicalNoteFloat2} 3s ease-out forwards`,
         top: '50%',
         left: '30%',
@@ -120,8 +150,8 @@ const styles = {
     musicalNote3: {
         position: 'absolute' as const,
         fontSize: '2rem',
-        color: '#FFD700',
-        textShadow: '0 0 10px rgba(255, 215, 0, 0.8), 0 0 20px rgba(255, 215, 0, 0.6)',
+        color: inkColors[inkColor].color,
+        textShadow: inkColors[inkColor].textShadow,
         animation: `${musicalNoteFloat3} 3s ease-out forwards`,
         top: '45%',
         left: '50%',
@@ -130,8 +160,8 @@ const styles = {
     musicalNote4: {
         position: 'absolute' as const,
         fontSize: '2rem',
-        color: '#FFD700',
-        textShadow: '0 0 10px rgba(255, 215, 0, 0.8), 0 0 20px rgba(255, 215, 0, 0.6)',
+        color: inkColors[inkColor].color,
+        textShadow: inkColors[inkColor].textShadow,
         animation: `${musicalNoteFloat4} 3s ease-out forwards`,
         top: '55%',
         left: '70%',
@@ -140,8 +170,8 @@ const styles = {
     musicalNote5: {
         position: 'absolute' as const,
         fontSize: '2rem',
-        color: '#FFD700',
-        textShadow: '0 0 10px rgba(255, 215, 0, 0.8), 0 0 20px rgba(255, 215, 0, 0.6)',
+        color: inkColors[inkColor].color,
+        textShadow: inkColors[inkColor].textShadow,
         animation: `${musicalNoteFloat5} 3s ease-out forwards`,
         top: '60%',
         left: '50%',
@@ -150,16 +180,17 @@ const styles = {
     musicalNote6: {
         position: 'absolute' as const,
         fontSize: '2rem',
-        color: '#FFD700',
-        textShadow: '0 0 10px rgba(255, 215, 0, 0.8), 0 0 20px rgba(255, 215, 0, 0.6)',
+        color: inkColors[inkColor].color,
+        textShadow: inkColors[inkColor].textShadow,
         animation: `${musicalNoteFloat6} 3s ease-out forwards`,
         top: '35%',
         left: '60%',
         animationDelay: '1s',
     },
-};
+});
 
-const MusicalNotesAnimation: React.FC<{ left: boolean }> = ({ left }) => {
+const MusicalNotesAnimation: React.FC<{ left: boolean, inkColor: IInkColor }> = ({ left, inkColor }) => {
+    const styles = useStyles(inkColor);
     return (
         <Box sx={styles.musicalNotesContainer(left)}>
             <Box sx={styles.musicalNote1}>♪</Box>
