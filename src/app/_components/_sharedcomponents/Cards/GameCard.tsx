@@ -36,6 +36,8 @@ const GameCard: React.FC<IGameCardProps> = ({
     const cardInOpponentsHand = card.controllerId !== connectedPlayer && card.zone === 'hand';
     const cardInOpponentsInkwellNotVisible = card.zone === 'inkwell' && !card.id;
 
+    const isHolo = card.alternativeArtId !== undefined;
+
 
     const {
         anchorElement,
@@ -710,8 +712,6 @@ const GameCard: React.FC<IGameCardProps> = ({
     //     setTimeout(() => setIsShaking(false), 300);
     // };
 
-    console.log('card.alternativeArtId', card);
-
     return (
         <Box sx={{ ...styles.cardContainer, ...(isFading && styles.fadeOutEffect) }}>
             <Box
@@ -719,7 +719,7 @@ const GameCard: React.FC<IGameCardProps> = ({
                     ...styles.card,
                     ...(isHit && styles.hitEffect),
                     ...(isShaking && styles.shakeEffect),
-                    ...(card.isHolo && cardInPlay && styles.cardHolo),
+                    ...(isHolo && cardInPlay && styles.cardHolo),
                 }}
                 onClick={handleClick}
                 className={`game-card ${isHit ? 'hit' : ''} ${isShaking ? 'shake' : ''} ${isFading ? 'fading' : ''}`}
@@ -813,12 +813,12 @@ const GameCard: React.FC<IGameCardProps> = ({
                         <Keywords keywords={card.keywords || []} />
 
                         {card.willpower !== undefined && <Box sx={styles.willpowerIcon}>
-                            <WillpowerIcon variant={card.inkColors[0]} number={card.willpower || 0} holo={card.isHolo} />
+                            <WillpowerIcon variant={card.inkColors[0]} number={card.willpower || 0} holo={isHolo} />
                         </Box>
                         }
                         {card.strength !== undefined &&
                             <Box sx={styles.strengthIcon}>
-                                <StrengthIcon variant={card.inkColors[0]} number={card.strength || 0} holo={card.isHolo} additionalNumber={getAdditionalStrength(card.keywords || [], card.additionalStrength, card.isAttacker ?? false)} />
+                                <StrengthIcon variant={card.inkColors[0]} number={card.strength || 0} holo={isHolo} additionalNumber={getAdditionalStrength(card.keywords || [], card.additionalStrength, card.isAttacker ?? false)} />
                             </Box>
                         }
 
