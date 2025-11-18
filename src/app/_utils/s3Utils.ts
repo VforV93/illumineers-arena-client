@@ -18,6 +18,14 @@ export const s3ImageURL = (path: string) => {
     return path;
 };
 
+export const s3URLByCardId = (cardId?: string, cardStyle: CardStyle = CardStyle.Plain ) => {
+    if (!cardId) return s3ImageURL('/lorcana/card-back.webp');
+    const format = cardStyle === CardStyle.InPlay ? '_crop' : '';
+    const number = cardId.split('_')[0];
+    const set = cardId.split('_')[1];
+    return `/cards/${set}/${number+'_'+set}/small${format}.webp`;
+};
+
 export const s3CardImageURL = (card: ICardData | IServerCardData | ISetCode | IPreviewCard, cardStyle: CardStyle = CardStyle.Plain ) => {
     if (((isGameCard(card) || isSetCodeCard(card) || isPreviewCard(card)) && !card?.setId) && !card?.id) return s3ImageURL('/lorcana/card-back.webp');
 

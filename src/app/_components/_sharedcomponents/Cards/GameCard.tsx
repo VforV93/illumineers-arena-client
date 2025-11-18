@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { CardStyle, ICardData, IGameCardProps, Keyword, KeywordName } from './CardTypes';
 import { useGame } from '@/app/_contexts/Game.context';
 import { usePopup } from '@/app/_contexts/Popup.context';
-import { s3CardImageURL } from '@/app/_utils/s3Utils';
+import { s3URLByCardId } from '@/app/_utils/s3Utils';
 import { getBorderColor } from './cardUtils';
 import { DistributionEntry } from '@/app/_hooks/useDistributionPrompt';
 import { lorcanaNumberFont } from '@/app/fonts';
@@ -710,6 +710,7 @@ const GameCard: React.FC<IGameCardProps> = ({
     //     setTimeout(() => setIsShaking(false), 300);
     // };
 
+    console.log('card.alternativeArtId', card);
 
     return (
         <Box sx={{ ...styles.cardContainer, ...(isFading && styles.fadeOutEffect) }}>
@@ -729,7 +730,7 @@ const GameCard: React.FC<IGameCardProps> = ({
                 <Box sx={styles.imageWrapper}>
                     <span style={{ backgroundColor: 'rgba(0, 0, 0, 0.3)', borderRadius: '0 0 0.5rem 0.5rem' }}>
                         <Image
-                            src={s3CardImageURL(card, cardStyle)}
+                            src={s3URLByCardId(card.alternativeArtId ?? card.id, cardStyle)}
                             alt={`${card.printedType || 'Card'} image`}
                             width={367}
                             height={376}
@@ -852,7 +853,7 @@ const GameCard: React.FC<IGameCardProps> = ({
                                 setPreviewImage(`url(${imageUrl})`);
                             }
                         }}
-                        data-card-url={s3CardImageURL(card)}
+                        data-card-url={s3URLByCardId(card.alternativeArtId ?? card.id)}
                     >
                         <Typography sx={{
                             color: 'white',
@@ -895,7 +896,7 @@ const GameCard: React.FC<IGameCardProps> = ({
                                 onClick={() => subcardClick(capturedCard)}
                                 onMouseEnter={guardedHandlePreviewOpen}
                                 onMouseLeave={handlePreviewClose}
-                                data-card-url={s3CardImageURL({ ...capturedCard, setId: capturedCard.setId })}
+                                data-card-url={s3URLByCardId(capturedCard.alternativeArtId ?? capturedCard.id, cardStyle)}
                                 data-card-type={capturedCard.printedType}
                                 data-card-id={capturedCard.setId ? capturedCard.setId.set + '_' + capturedCard.setId.number : capturedCard.id}
                             >

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Card, Box, Typography, Popover, PopoverOrigin } from '@mui/material';
-import { s3CardImageURL } from '@/app/_utils/s3Utils';
+import { s3CardImageURL, s3URLByCardId } from '@/app/_utils/s3Utils';
 // import { IDeckData } from '@/app/_utils/fetchDeckData';
 import { IDeckDetailedData } from '../../_sharedcomponents/Cards/CardTypes';
 import { IDeckCard } from '@/app/_utils/fetchDeckData';
@@ -211,10 +211,10 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
                                 <Box sx={styles.cardContainer} key={card.id}>
                                     <Box
                                         key={card.id}
-                                        sx={{ ...styles.styleCard, backgroundImage: `url(${s3CardImageURL(card)})` }}
+                                        sx={{ ...styles.styleCard, backgroundImage: `url(${s3URLByCardId(card.alternative_art ?? card.id)})` }}
                                         onMouseEnter={handlePreviewOpen}
                                         onMouseLeave={handlePreviewClose}
-                                        data-card-url={s3CardImageURL(card)}
+                                        data-card-url={s3URLByCardId(card.alternative_art ?? card.id)}
                                     />
                                     <Box sx={styles.counterIcon}>
                                         <Typography sx={styles.numberFont}>

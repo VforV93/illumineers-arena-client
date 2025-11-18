@@ -40,13 +40,13 @@ export interface ICardData {
     parentCardId?: string;
     count?: number;
     id?: string;
+    alternativeArtId?: string;
     name?: string;  
     subtitle?: string;
     unimplemented?: boolean;
     selected?: boolean;
     selectable: boolean;
     disabled?: boolean;
-    unitType?: 'ground' | 'space';
     handleSelect?: () => void;
     path?: string;
     deckSize?: number;
