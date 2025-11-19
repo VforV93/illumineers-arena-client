@@ -18,7 +18,25 @@ export const s3ImageURL = (path: string) => {
     return path;
 };
 
-export const s3CardImageURL = (card: ICardData | IServerCardData | ISetCode | IPreviewCard, cardStyle: CardStyle = CardStyle.Plain ) => {
+export const s3URLByCardId = (
+    card: ICardData | ISetCode | IPreviewCard,
+    cardStyle: CardStyle = CardStyle.Plain) => {
+    const id = isGameCard(card) && card.alternativeArtId ? card.alternativeArtId : card.id;
+
+    if (id) {
+        const format = cardStyle === CardStyle.InPlay ? '_crop' : '';
+        const number = id.split('_')[0];
+        const set = id.split('_')[1];
+        return `/cards/${set}/${number + '_' + set}/small${format}.webp`;
+    }
+
+    if (isSetCodeCard(card)) {
+        return s3SimpleCardImageURL(card.setId.set, card.setId.number, cardStyle);
+    }
+    return s3ImageURL('/lorcana/card-back.webp');
+};
+
+export const s3CardImageURL = (card: ICardData | IServerCardData | ISetCode | IPreviewCard, cardStyle: CardStyle = CardStyle.Plain) => {
     if (((isGameCard(card) || isSetCodeCard(card) || isPreviewCard(card)) && !card?.setId) && !card?.id) return s3ImageURL('/lorcana/card-back.webp');
 
     // we check which type it is
@@ -31,28 +49,18 @@ export const s3CardImageURL = (card: ICardData | IServerCardData | ISetCode | IP
         return s3ImageURL(`/cards/_tokens/${card.id}.webp`);
     }
 
-    // let cardNumber = setId.number.toString().padStart(3, '0')
-
-    // if ((isGameCard(card) && cardType === 'leader' && (card.zone === 'base')) ||
-    //     (cardStyle === CardStyle.PlainLeader)) {
-    //     cardNumber += '-base';
-    // }
-    // if (cardType === 'leader' && 'onStartingSide' in card && !card.onStartingSide) {
-    //     cardNumber += '2';
-    // }
-
     return s3SimpleCardImageURL(setId.set, setId.number, cardStyle);
     // return s3ImageURL(`cards/${setId.set}/${format}/large/${cardNumber}.webp?v=2`);
 };
 
-export const s3SimpleCardImageURL = (set: string, number: number, cardStyle: CardStyle = CardStyle.Plain ) => {
+export const s3SimpleCardImageURL = (set: string, number: number, cardStyle: CardStyle = CardStyle.Plain) => {
     const format = cardStyle === CardStyle.InPlay ? '_crop' : '';
-    return `/cards/${set}/${number+'_'+set}/${'small' + format}.webp`;
+    return `/cards/${set}/${number + '_' + set}/${'small' + format}.webp`;
 };
 
 
 
-export const s3TokenImageURL = (token_name: string) =>{
+export const s3TokenImageURL = (token_name: string) => {
     return `/lorcana/game/${token_name}.png`;
     // return s3ImageURL(`game/${token_name}.webp`);
 }

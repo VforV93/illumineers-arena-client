@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { CardStyle, ICardData, IGameCardProps, Keyword, KeywordName } from './CardTypes';
 import { useGame } from '@/app/_contexts/Game.context';
 import { usePopup } from '@/app/_contexts/Popup.context';
-import { s3CardImageURL } from '@/app/_utils/s3Utils';
+import { s3URLByCardId } from '@/app/_utils/s3Utils';
 import { getBorderColor } from './cardUtils';
 import { DistributionEntry } from '@/app/_hooks/useDistributionPrompt';
 import { lorcanaNumberFont } from '@/app/fonts';
@@ -35,6 +35,11 @@ const GameCard: React.FC<IGameCardProps> = ({
     const cardInPlayersHand = card.controllerId === connectedPlayer && card.zone === 'hand';
     const cardInOpponentsHand = card.controllerId !== connectedPlayer && card.zone === 'hand';
     const cardInOpponentsInkwellNotVisible = card.zone === 'inkwell' && !card.id;
+
+    const isHolo = card.alternativeArtId !== undefined;
+
+    const cardUrl = s3URLByCardId(card, cardStyle);
+    const fullCardUrl = s3URLByCardId(card);
 
 
     const {
@@ -75,6 +80,7 @@ const GameCard: React.FC<IGameCardProps> = ({
             const shakeTimer = setTimeout(() => setIsShaking(false), 300);
 
             return () => {
+                prevDamageRef.current = currentDamage;
                 clearTimeout(hitTimer);
                 clearTimeout(shakeTimer);
             };
@@ -594,6 +600,7 @@ const GameCard: React.FC<IGameCardProps> = ({
         shiftIcon: {
             width: '100%',
             aspectRatio: '1',
+            backgroundImage: 'url(/lorcana/game/shift.svg)',
             backgroundSize: 'contain',
             backgroundRepeat: 'no-repeat',
             backgroundPosition: 'center',
@@ -710,7 +717,6 @@ const GameCard: React.FC<IGameCardProps> = ({
     //     setTimeout(() => setIsShaking(false), 300);
     // };
 
-
     return (
         <Box sx={{ ...styles.cardContainer, ...(isFading && styles.fadeOutEffect) }}>
             <Box
@@ -718,7 +724,7 @@ const GameCard: React.FC<IGameCardProps> = ({
                     ...styles.card,
                     ...(isHit && styles.hitEffect),
                     ...(isShaking && styles.shakeEffect),
-                    ...(card.isHolo && cardInPlay && styles.cardHolo),
+                    ...(isHolo && cardInPlay && styles.cardHolo),
                 }}
                 onClick={handleClick}
                 className={`game-card ${isHit ? 'hit' : ''} ${isShaking ? 'shake' : ''} ${isFading ? 'fading' : ''}`}
@@ -729,7 +735,7 @@ const GameCard: React.FC<IGameCardProps> = ({
                 <Box sx={styles.imageWrapper}>
                     <span style={{ backgroundColor: 'rgba(0, 0, 0, 0.3)', borderRadius: '0 0 0.5rem 0.5rem' }}>
                         <Image
-                            src={s3CardImageURL(card, cardStyle)}
+                            src={cardUrl}
                             alt={`${card.printedType || 'Card'} image`}
                             width={367}
                             height={376}
@@ -812,12 +818,12 @@ const GameCard: React.FC<IGameCardProps> = ({
                         <Keywords keywords={card.keywords || []} />
 
                         {card.willpower !== undefined && <Box sx={styles.willpowerIcon}>
-                            <WillpowerIcon variant={card.inkColors[0]} number={card.willpower || 0} holo={card.isHolo} />
+                            <WillpowerIcon variant={card.inkColors[0]} number={card.willpower || 0} holo={isHolo} />
                         </Box>
                         }
                         {card.strength !== undefined &&
                             <Box sx={styles.strengthIcon}>
-                                <StrengthIcon variant={card.inkColors[0]} number={card.strength || 0} holo={card.isHolo} additionalNumber={getAdditionalStrength(card.keywords || [], card.additionalStrength, card.isAttacker ?? false)} />
+                                <StrengthIcon variant={card.inkColors[0]} number={card.strength || 0} holo={isHolo} additionalNumber={getAdditionalStrength(card.keywords || [], card.additionalStrength, card.isAttacker ?? false)} />
                             </Box>
                         }
 
@@ -852,7 +858,7 @@ const GameCard: React.FC<IGameCardProps> = ({
                                 setPreviewImage(`url(${imageUrl})`);
                             }
                         }}
-                        data-card-url={s3CardImageURL(card)}
+                        data-card-url={fullCardUrl}
                     >
                         <Typography sx={{
                             color: 'white',
@@ -883,23 +889,23 @@ const GameCard: React.FC<IGameCardProps> = ({
             {card.shiftedCards && card.shiftedCards.length > 0 && (
                 <>
 
-                    {card.shiftedCards.map((capturedCard: ICardData) => {
+                    {card.shiftedCards.map((shiftedCard: ICardData) => {
                         return (
                             <Box
-                                key={`captured-${capturedCard.uuid}`}
+                                key={`shifted-${shiftedCard.uuid}`}
                                 sx={{
                                     ...styles.shiftBox,
-                                    // backgroundImage: `url(${cardUpgradebackground(capturedCard)})`,
-                                    cursor: capturedCard.selectable ? 'pointer' : 'normal'
+                                    // backgroundImage: `url(${cardUpgradebackground(shiftedCard)})`,
+                                    cursor: shiftedCard.selectable ? 'pointer' : 'normal'
                                 }}
-                                onClick={() => subcardClick(capturedCard)}
+                                onClick={() => subcardClick(shiftedCard)}
                                 onMouseEnter={guardedHandlePreviewOpen}
                                 onMouseLeave={handlePreviewClose}
-                                data-card-url={s3CardImageURL({ ...capturedCard, setId: capturedCard.setId })}
-                                data-card-type={capturedCard.printedType}
-                                data-card-id={capturedCard.setId ? capturedCard.setId.set + '_' + capturedCard.setId.number : capturedCard.id}
+                                data-card-url={s3URLByCardId(shiftedCard)}
+                                data-card-type={shiftedCard.printedType}
+                                data-card-id={shiftedCard.setId ? shiftedCard.setId.set + '_' + shiftedCard.setId.number : shiftedCard.id}
                             >
-                                <Box sx={styles.shiftIcon} style={{ backgroundImage: 'url(/lorcana/game/shift.svg)' }} />
+                                <Box sx={styles.shiftIcon} />
                             </Box>
                         );
                     })}

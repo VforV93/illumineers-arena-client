@@ -11,6 +11,7 @@ export interface IDeckCard {
     internal_name: string;
     ink_colors: string[];
     type: string;
+    alternative_art?: string;
 }
 
 export interface ICardMapEntry {

@@ -7,7 +7,7 @@ RUN apk --no-check-certificate update && \
     apk --no-check-certificate add ca-certificates
 
 # Copy ZScaler certificate - comment out if you don't have it
-COPY ./zscaler.pem /usr/local/share/ca-certificates/zscaler.crt
+# COPY ./zscaler.pem /usr/local/share/ca-certificates/zscaler.crt
 
 # Update certificate store
 RUN update-ca-certificates

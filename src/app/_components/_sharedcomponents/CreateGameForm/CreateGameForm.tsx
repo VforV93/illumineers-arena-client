@@ -106,11 +106,12 @@ const CreateGameForm = () => {
             //     }
             // }else 
             if(parsedInput.type === 'json') {
-                deckData = { deck: parsedInput.data?.deck.map((card: { id: string; internal_name: string; count: number; type: string }) => ({
+                deckData = { deck: parsedInput.data?.deck.map((card: { id: string; internal_name: string; count: number; type: string; alternative_art?: string }) => ({
                     id: card.id,
                     internalName: card.internal_name,
                     count: card.count,
                     type: card.type,
+                    alternativeArtId: card.alternative_art,
                 })) };
             }else{
                 setErrorTitle('Deck Validation Error');
