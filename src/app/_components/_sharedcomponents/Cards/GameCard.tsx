@@ -80,6 +80,7 @@ const GameCard: React.FC<IGameCardProps> = ({
             const shakeTimer = setTimeout(() => setIsShaking(false), 300);
 
             return () => {
+                prevDamageRef.current = currentDamage;
                 clearTimeout(hitTimer);
                 clearTimeout(shakeTimer);
             };
