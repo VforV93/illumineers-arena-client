@@ -209,7 +209,7 @@ const CardActionTray: React.FC<ICardActionTrayProps> = ({ isChatFocused, danger,
 
     const showTrayButtons = useCallback(() => {
         if (playerState.promptState.promptType === 'actionWindow' ||
-            playerState.promptState.promptType === 'resource' ||
+            playerState.promptState.promptType === 'ink' ||
             playerState.promptState.promptType === 'distributeAmongTargets' ||
             !!playerState.promptState.selectCardMode === true) {
             return true;
@@ -217,33 +217,33 @@ const CardActionTray: React.FC<ICardActionTrayProps> = ({ isChatFocused, danger,
         return false;
     }, [playerState.promptState]);
 
-    const buttonDisabled = useCallback((button: IButtonsProps) => {
-        if (button.arg === 'done') {
-            const distributeValues = playerState.promptState.distributeAmongTargets;
-            if (distributeValues) {
-                const damageSpent = distributionPromptData?.valueDistribution.reduce((acc: number, curr: DistributionEntry) => acc + curr.amount, 0) ?? 0;
-                if ((!distributeValues.canChooseNoTargets && damageSpent === 0) || (!distributeValues.canDistributeLess && damageSpent > 0 && damageSpent < distributeValues.amount)) {
-                    return true;
-                }
-            }
+    // const buttonDisabled = useCallback((button: IButtonsProps) => {
+    //     if (button.arg === 'done') {
+    //         const distributeValues = playerState.promptState.distributeAmongTargets;
+    //         if (distributeValues) {
+    //             const damageSpent = distributionPromptData?.valueDistribution.reduce((acc: number, curr: DistributionEntry) => acc + curr.amount, 0) ?? 0;
+    //             if ((!distributeValues.canChooseNoTargets && damageSpent === 0) || (!distributeValues.canDistributeLess && damageSpent > 0 && damageSpent < distributeValues.amount)) {
+    //                 return true;
+    //             }
+    //         }
 
-            // for a resource prompt, we disable the "done" button briefly to avoid double clicks
-            if (getConnectedPlayerPrompt()?.promptType === 'resource') {
-                if (resourcePromptDoneButtonOverride == null) {
-                    setResourcePromptDoneButtonOverride(true);
-                    setTimeout(() => {
-                        setResourcePromptDoneButtonOverride(false);
-                    }, 500);
+    //         // for a resource prompt, we disable the "done" button briefly to avoid double clicks
+    //         if (getConnectedPlayerPrompt()?.promptType === 'ink') {
+    //             if (resourcePromptDoneButtonOverride == null) {
+    //                 setResourcePromptDoneButtonOverride(true);
+    //                 setTimeout(() => {
+    //                     setResourcePromptDoneButtonOverride(false);
+    //                 }, 500);
 
-                    return true;
-                }
+    //                 return true;
+    //             }
 
-                return resourcePromptDoneButtonOverride;
-            }
-        }
+    //             return resourcePromptDoneButtonOverride;
+    //         }
+    //     }
 
-        return !!button.disabled;
-    }, [playerState.promptState, distributionPromptData, getConnectedPlayerPrompt, resourcePromptDoneButtonOverride]);
+    //     return !!button.disabled;
+    // }, [playerState.promptState, distributionPromptData, getConnectedPlayerPrompt, resourcePromptDoneButtonOverride]);
 
     // Handle keyboard events for pass button
     useEffect(() => {
@@ -257,7 +257,7 @@ const CardActionTray: React.FC<ICardActionTrayProps> = ({ isChatFocused, danger,
                     button.arg === 'pass' || button.arg === 'passAbility'
                 );
 
-                if (passButton && !buttonDisabled(passButton)) {
+                if (passButton && !passButton.disabled) {
                     event.preventDefault();
                     sendGameMessage([passButton.command, passButton.arg, passButton.uuid]);
                 }
@@ -268,7 +268,7 @@ const CardActionTray: React.FC<ICardActionTrayProps> = ({ isChatFocused, danger,
                     button.arg === 'done'
                 );
 
-                if (doneButton && !buttonDisabled(doneButton)) {
+                if (doneButton && !doneButton.disabled) {
                     event.preventDefault();
                     sendGameMessage([doneButton.command, doneButton.arg, doneButton.uuid]);
                 }
@@ -278,7 +278,7 @@ const CardActionTray: React.FC<ICardActionTrayProps> = ({ isChatFocused, danger,
                     button.arg === 'cancel'
                 );
 
-                if (cancelButton && !buttonDisabled(cancelButton)) {
+                if (cancelButton && !cancelButton.disabled) {
                     event.preventDefault();
                     sendGameMessage([cancelButton.command, cancelButton.arg, cancelButton.uuid]);
                 }
@@ -289,13 +289,13 @@ const CardActionTray: React.FC<ICardActionTrayProps> = ({ isChatFocused, danger,
         return () => {
             document.removeEventListener('keydown', handleKeyDown);
         };
-    }, [playerState.promptState, sendGameMessage, buttonDisabled, showTrayButtons, isChatFocused]);
+    }, [playerState.promptState, sendGameMessage, showTrayButtons, isChatFocused]);
 
-    useEffect(() => {
-        if (getConnectedPlayerPrompt()?.promptType !== 'resource') {
-            setResourcePromptDoneButtonOverride(null);
-        }
-    }, [gameState]);
+    // useEffect(() => {
+    //     if (getConnectedPlayerPrompt()?.promptType !== 'resource') {
+    //         setResourcePromptDoneButtonOverride(null);
+    //     }
+    // }, [gameState]);
 
 
     // Reset countdown when timeRemaining prop changes
@@ -339,7 +339,7 @@ const CardActionTray: React.FC<ICardActionTrayProps> = ({ isChatFocused, danger,
                             key={button.arg}
                             button={button}
                             sendGameMessage={sendGameMessage}
-                            disabled={buttonDisabled(button)}
+                            disabled={button.disabled}
                         />
                     ))}
             </Box>
