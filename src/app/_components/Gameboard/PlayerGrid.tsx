@@ -40,11 +40,11 @@ const PlayerGrid: React.FC<PlayerGridProps> = ({
     const columnsnumberLandscape = {
         xs: { item: 1, character: 6, total: 7 },
         sm: { item: 1, character: 6, total: 8 },
-        md: { item: 1, character: 8, total: 10 },
-        lg: { item: 2, character: 8, total: 10 },
-        xl: { item: 3, character: 10, total: 14 },
-        xxl: { item: 3, character: 10, total: 14 },
-        xxxl: { item: 3, character: 10, total: 14 },
+        md: { item: 1, character: 6, total: 8 },
+        lg: { item: 1, character: 6, total: 8 },
+        xl: { item: 3, character: 6, total: 9 },
+        xxl: { item: 3, character: 6, total: 9 },
+        xxxl: { item: 3, character: 6, total: 9 },
     };
 
     const columnsnumberPortrait = {
