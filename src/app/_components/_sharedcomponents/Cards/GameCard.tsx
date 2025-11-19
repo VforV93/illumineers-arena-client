@@ -38,6 +38,9 @@ const GameCard: React.FC<IGameCardProps> = ({
 
     const isHolo = card.alternativeArtId !== undefined;
 
+    const cardUrl = s3URLByCardId(card, cardStyle);
+    const fullCardUrl = s3URLByCardId(card);
+
 
     const {
         anchorElement,
@@ -596,6 +599,7 @@ const GameCard: React.FC<IGameCardProps> = ({
         shiftIcon: {
             width: '100%',
             aspectRatio: '1',
+            backgroundImage: 'url(/lorcana/game/shift.svg)',
             backgroundSize: 'contain',
             backgroundRepeat: 'no-repeat',
             backgroundPosition: 'center',
@@ -730,7 +734,7 @@ const GameCard: React.FC<IGameCardProps> = ({
                 <Box sx={styles.imageWrapper}>
                     <span style={{ backgroundColor: 'rgba(0, 0, 0, 0.3)', borderRadius: '0 0 0.5rem 0.5rem' }}>
                         <Image
-                            src={s3URLByCardId(card.alternativeArtId ?? card.id, cardStyle)}
+                            src={cardUrl}
                             alt={`${card.printedType || 'Card'} image`}
                             width={367}
                             height={376}
@@ -853,7 +857,7 @@ const GameCard: React.FC<IGameCardProps> = ({
                                 setPreviewImage(`url(${imageUrl})`);
                             }
                         }}
-                        data-card-url={s3URLByCardId(card.alternativeArtId ?? card.id)}
+                        data-card-url={fullCardUrl}
                     >
                         <Typography sx={{
                             color: 'white',
@@ -884,23 +888,23 @@ const GameCard: React.FC<IGameCardProps> = ({
             {card.shiftedCards && card.shiftedCards.length > 0 && (
                 <>
 
-                    {card.shiftedCards.map((capturedCard: ICardData) => {
+                    {card.shiftedCards.map((shiftedCard: ICardData) => {
                         return (
                             <Box
-                                key={`captured-${capturedCard.uuid}`}
+                                key={`shifted-${shiftedCard.uuid}`}
                                 sx={{
                                     ...styles.shiftBox,
-                                    // backgroundImage: `url(${cardUpgradebackground(capturedCard)})`,
-                                    cursor: capturedCard.selectable ? 'pointer' : 'normal'
+                                    // backgroundImage: `url(${cardUpgradebackground(shiftedCard)})`,
+                                    cursor: shiftedCard.selectable ? 'pointer' : 'normal'
                                 }}
-                                onClick={() => subcardClick(capturedCard)}
+                                onClick={() => subcardClick(shiftedCard)}
                                 onMouseEnter={guardedHandlePreviewOpen}
                                 onMouseLeave={handlePreviewClose}
-                                data-card-url={s3URLByCardId(capturedCard.alternativeArtId ?? capturedCard.id, cardStyle)}
-                                data-card-type={capturedCard.printedType}
-                                data-card-id={capturedCard.setId ? capturedCard.setId.set + '_' + capturedCard.setId.number : capturedCard.id}
+                                data-card-url={s3URLByCardId(shiftedCard)}
+                                data-card-type={shiftedCard.printedType}
+                                data-card-id={shiftedCard.setId ? shiftedCard.setId.set + '_' + shiftedCard.setId.number : shiftedCard.id}
                             >
-                                <Box sx={styles.shiftIcon} style={{ backgroundImage: 'url(/lorcana/game/shift.svg)' }} />
+                                <Box sx={styles.shiftIcon} />
                             </Box>
                         );
                     })}
