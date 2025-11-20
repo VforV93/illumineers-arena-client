@@ -18,16 +18,19 @@ export const s3ImageURL = (path: string) => {
     return path;
 };
 
-export const s3URLByCardId = (
-    card: ICardData | ISetCode | IPreviewCard,
+
+export const s3URLByServerCardData = (card: IServerCardData) => {
+    const id = card.alternative_art ? card.alternative_art : card.id;
+    return s3URLByCardId(id);
+}
+
+export const s3URLByCard = (
+    card: ICardData | ISetCode | IPreviewCard | IServerCardData,
     cardStyle: CardStyle = CardStyle.Plain) => {
-    const id = isGameCard(card) && card.alternativeArtId ? card.alternativeArtId : card.id;
+    const id = (card as ICardData).alternativeArtId ? (card as ICardData).alternativeArtId : (card as ICardData).id;
 
     if (id) {
-        const format = cardStyle === CardStyle.InPlay ? '_crop' : '';
-        const number = id.split('_')[0];
-        const set = id.split('_')[1];
-        return `/cards/${set}/${number + '_' + set}/small${format}.webp`;
+        return s3URLByCardId(id, cardStyle);
     }
 
     if (isSetCodeCard(card)) {
@@ -36,6 +39,12 @@ export const s3URLByCardId = (
     return s3ImageURL('/lorcana/card-back.webp');
 };
 
+const s3URLByCardId = (id: string, cardStyle: CardStyle = CardStyle.Plain) => {
+    const number = parseInt(id.split('_')[0], 10);
+    const set = id.split('_')[1];
+    return s3SimpleCardImageURL(set, number, cardStyle);
+}
+
 export const s3CardImageURL = (card: ICardData | IServerCardData | ISetCode | IPreviewCard, cardStyle: CardStyle = CardStyle.Plain) => {
     if (((isGameCard(card) || isSetCodeCard(card) || isPreviewCard(card)) && !card?.setId) && !card?.id) return s3ImageURL('/lorcana/card-back.webp');
 
@@ -43,11 +52,11 @@ export const s3CardImageURL = (card: ICardData | IServerCardData | ISetCode | IP
     const isGameOrSetCard = isGameCard(card) || isSetCodeCard(card) || isPreviewCard(card);
     const setId = isGameOrSetCard ? card.setId : parseSetId(card.id);
     // check if the card has a type
-    const cardType = 'type' in card ? card.type || (Array.isArray(card.types) ? card.types.join() : card.types) : undefined;
-    const tokenIds = ['3941784506', '3463348370', '7268926664', '9415311381', '8752877738', '2007868442']
-    if (cardType?.includes('token') || (card.id && tokenIds.includes(card.id))) {
-        return s3ImageURL(`/cards/_tokens/${card.id}.webp`);
-    }
+    // const cardType = 'type' in card ? card.type || (Array.isArray(card.types) ? card.types.join() : card.types) : undefined;
+    // const tokenIds = ['3941784506', '3463348370', '7268926664', '9415311381', '8752877738', '2007868442']
+    // if (cardType?.includes('token') || (card.id && tokenIds.includes(card.id))) {
+    //     return s3ImageURL(`/cards/_tokens/${card.id}.webp`);
+    // }
 
     return s3SimpleCardImageURL(setId.set, setId.number, cardStyle);
     // return s3ImageURL(`cards/${setId.set}/${format}/large/${cardNumber}.webp?v=2`);

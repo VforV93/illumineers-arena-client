@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { CardStyle, ICardData, IGameCardProps, Keyword, KeywordName } from './CardTypes';
 import { useGame } from '@/app/_contexts/Game.context';
 import { usePopup } from '@/app/_contexts/Popup.context';
-import { s3URLByCardId } from '@/app/_utils/s3Utils';
+import { s3URLByCard } from '@/app/_utils/s3Utils';
 import { getBorderColor } from './cardUtils';
 import { DistributionEntry } from '@/app/_hooks/useDistributionPrompt';
 import { lorcanaNumberFont } from '@/app/fonts';
@@ -38,8 +38,8 @@ const GameCard: React.FC<IGameCardProps> = ({
 
     const isHolo = card.alternativeArtId !== undefined;
 
-    const cardUrl = s3URLByCardId(card, cardStyle);
-    const fullCardUrl = s3URLByCardId(card);
+    const cardUrl = s3URLByCard(card, cardStyle);
+    const fullCardUrl = s3URLByCard(card);
 
 
     const {
@@ -247,7 +247,7 @@ const GameCard: React.FC<IGameCardProps> = ({
                 content: '""',
                 position: 'absolute',
                 width: '100%',
-                aspectRatio: '367 / 376',
+                // aspectRatio: '367 / 376',
                 top: 0,
                 left: 0,
                 right: 0,
@@ -271,41 +271,6 @@ const GameCard: React.FC<IGameCardProps> = ({
             display: 'flex',
             justifyContent: 'center',
             alignItems: 'center',
-        },
-        numberFont: {
-            fontSize: '1.2em',
-            fontWeight: '700',
-            textShadow: '0px 0px 3px black',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            height: '100%',
-            fontFamily: `${lorcanaNumberFont.style.fontFamily} !important`,
-        },
-        counterIcon: {
-            position: 'absolute',
-            width: '2.2rem',
-            aspectRatio: '1 / 1',
-            display: 'flex',
-            bottom: '-5px',
-            left: '50%',
-            transform: 'translateX(-50%)',
-            backgroundColor: 'white',
-            clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 2,
-            '&::before': {
-                content: '""',
-                position: 'absolute',
-                top: '2px',
-                left: '2px',
-                right: '2px',
-                bottom: '2px',
-                backgroundColor: 'black',
-                clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)',
-                zIndex: -1,
-            },
         },
         strengthIcon: {
             position: 'absolute',
@@ -747,11 +712,6 @@ const GameCard: React.FC<IGameCardProps> = ({
                 {/* track subcards to avoid linter complaining about unused prop */}
                 <Box sx={{ display: 'none' }} data-subcards-count={_subcards.length} />
                 <Box sx={styles.unimplementedAlert}></Box>
-                {cardStyle === CardStyle.Lobby && (
-                    <Box sx={styles.counterIcon}>
-                        <Typography sx={styles.numberFont}>{cardCounter}</Typography>
-                    </Box>
-                )}
 
                 {card.freshInk && (
                     <Box sx={styles.freshInkIcon} />
@@ -901,7 +861,7 @@ const GameCard: React.FC<IGameCardProps> = ({
                                 onClick={() => subcardClick(shiftedCard)}
                                 onMouseEnter={guardedHandlePreviewOpen}
                                 onMouseLeave={handlePreviewClose}
-                                data-card-url={s3URLByCardId(shiftedCard)}
+                                data-card-url={s3URLByCard(shiftedCard)}
                                 data-card-type={shiftedCard.printedType}
                                 data-card-id={shiftedCard.setId ? shiftedCard.setId.set + '_' + shiftedCard.setId.number : shiftedCard.id}
                             >
