@@ -1,5 +1,7 @@
-import React from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Box, keyframes, useMediaQuery, useTheme } from '@mui/material';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import { debugBorder } from '@/app/_utils/debug';
 import useScreenOrientation from '@/app/_utils/useScreenOrientation';
 import GameCard from '../_sharedcomponents/Cards/GameCard';
@@ -42,9 +44,9 @@ const PlayerGrid: React.FC<PlayerGridProps> = ({
         sm: { item: 1, character: 6, total: 8 },
         md: { item: 1, character: 6, total: 8 },
         lg: { item: 1, character: 6, total: 8 },
-        xl: { item: 3, character: 6, total: 9 },
-        xxl: { item: 3, character: 6, total: 9 },
-        xxxl: { item: 3, character: 6, total: 9 },
+        xl: { item: 2, character: 6, total: 9 },
+        xxl: { item: 2, character: 6, total: 9 },
+        xxxl: { item: 2, character: 6, total: 9 },
     };
 
     const columnsnumberPortrait = {
@@ -131,8 +133,8 @@ const PlayerGrid: React.FC<PlayerGridProps> = ({
             border: '2px solid rgba(0, 0, 0, 0.1)',
             backgroundColor: 'rgba(0, 0, 0, 0.1)',
             '& > .location': {
-                gridColumn: characters.length > 0 ? 'auto' : 'span 2',
-                height: characters.length > 0 ? '80%' : '100%',
+                gridColumn: 'span 2',
+                height: '100%',
             },
         },
         playerItemsGridStyle: {
@@ -273,19 +275,11 @@ const PlayerGrid: React.FC<PlayerGridProps> = ({
                     {locationsGrouped.map(({ location, characters }) => (
                         <Box key={location.uuid} sx={styles.locationGroupBox}>
                             {characters.length > 0 && (
-                                <Box sx={styles.locationCharactersRow}>
-                                    {characters.map((card: ICardDataWithFade) => (
-                                        <Box key={card.uuid} sx={newShiftedParentIds.has(card.uuid) ? styles.shiftedCardAnimation : { pointerEvents: 'auto', marginBottom: '0.5rem' }}>
-                                            <GameCard
-                                                key={card.uuid}
-                                                card={card}
-                                                subcards={card.subcards}
-                                                cardStyle={CardStyle.InPlay}
-                                                isFading={card.isFading}
-                                            />
-                                        </Box>
-                                    ))}
-                                </Box>
+                                <LocationCharacterRow
+                                    shiftedCardAnimationStyle={styles.shiftedCardAnimation}
+                                    characters={characters}
+                                    newShiftedParentIds={newShiftedParentIds}
+                                />
                             )}
                             <Box>
                                 <GameCard
@@ -305,3 +299,186 @@ const PlayerGrid: React.FC<PlayerGridProps> = ({
 };
 
 export default PlayerGrid;
+
+
+// Component to handle scroll tracking for location character rows
+const LocationCharacterRow: React.FC<{
+    shiftedCardAnimationStyle: object;
+    characters: ICardDataWithFade[];
+    newShiftedParentIds: Set<string>;
+}> = ({ shiftedCardAnimationStyle, characters, newShiftedParentIds }) => {
+    const scrollRef = useRef<HTMLDivElement>(null);
+    const [hiddenLeft, setHiddenLeft] = useState(0);
+    const [hiddenRight, setHiddenRight] = useState(0);
+
+    const styles = {
+        moreCharactersIndicator: {
+            position: 'absolute',
+            top: 'calc(-25% + 0.2rem)',
+            zIndex: 15,
+            pointerEvents: 'none',
+            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+            color: 'white',
+            borderRadius: '0.5rem',
+            padding: '0.2rem 0.4rem',
+            fontWeight: 'bold',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            minWidth: '2rem',
+            gap: '0.1rem',
+        },
+        moreCharactersIndicatorLeft: {
+            left: '0.2rem',
+        },
+        moreCharactersIndicatorRight: {
+            right: '0.2rem',
+        },
+    }
+
+    useEffect(() => {
+        const scrollElement = scrollRef.current;
+        if (!scrollElement) {
+            return;
+        }
+
+        const updateScrollInfo = () => {
+            if (!scrollElement) return;
+
+            const children = Array.from(scrollElement.children) as HTMLElement[];
+
+            if (children.length === 0) {
+                setHiddenLeft(0);
+                setHiddenRight(0);
+                return;
+            }
+
+            const containerRect = scrollElement.getBoundingClientRect();
+            const containerLeft = containerRect.left;
+            const containerRight = containerRect.right;
+
+            // Count cards hidden on the left (completely or mostly outside viewport)
+            let hiddenOnLeft = 0;
+            for (let i = 0; i < children.length; i++) {
+                const cardRect = children[i].getBoundingClientRect();
+                // Card is considered hidden if its right edge is before the container's left edge
+                // Use a larger threshold (50px) so indicator shows even when card is partially visible
+                if (cardRect.right < containerLeft + 50) {
+                    hiddenOnLeft++;
+                } else {
+                    break;
+                }
+            }
+
+            // Count cards hidden on the right (completely or mostly outside viewport)
+            let hiddenOnRight = 0;
+            for (let i = children.length - 1; i >= 0; i--) {
+                const cardRect = children[i].getBoundingClientRect();
+                // Card is considered hidden if its left edge is after the container's right edge
+                // Use a larger threshold (50px) so indicator shows even when card is partially visible
+                if (cardRect.left > containerRight - 50) {
+                    hiddenOnRight++;
+                } else {
+                    break;
+                }
+            }
+
+            setHiddenLeft(hiddenOnLeft);
+            setHiddenRight(hiddenOnRight);
+        };
+
+        // Use requestAnimationFrame for smoother updates
+        let rafId: number;
+        const handleScroll = () => {
+            if (rafId) cancelAnimationFrame(rafId);
+            rafId = requestAnimationFrame(updateScrollInfo);
+        };
+
+        // Initial update after a small delay to ensure DOM is ready
+        const timeoutId = setTimeout(() => {
+            updateScrollInfo();
+        }, 100);
+
+        // Also update when characters change
+        const observer = new MutationObserver(() => {
+            updateScrollInfo();
+        });
+
+        if (scrollElement) {
+            observer.observe(scrollElement, {
+                childList: true,
+                subtree: true,
+            });
+        }
+
+        scrollElement.addEventListener('scroll', handleScroll, { passive: true });
+        window.addEventListener('resize', updateScrollInfo);
+
+        return () => {
+            clearTimeout(timeoutId);
+            observer.disconnect();
+            if (rafId) cancelAnimationFrame(rafId);
+            scrollElement.removeEventListener('scroll', handleScroll);
+            window.removeEventListener('resize', updateScrollInfo);
+        };
+    }, [characters]);
+
+    return (
+        <>
+            <div
+                ref={scrollRef}
+                style={{
+                    display: 'grid',
+                    position: 'absolute',
+                    top: '-25%',
+                    left: '0',
+                    right: '0',
+                    zIndex: 10,
+                    pointerEvents: 'none',
+                    gridAutoFlow: 'column',
+                    gridAutoColumns: '40%',
+                    gridTemplateRows: '1fr',
+                    columnGap: '0.3rem',
+                    overflowX: 'auto',
+                    overflowY: 'hidden',
+                    padding: '0.2rem 0',
+                    msOverflowStyle: 'none',
+                    scrollbarWidth: 'thin',
+                }}
+            >
+                {characters.map((card: ICardDataWithFade) => (
+                    <Box key={card.uuid} sx={newShiftedParentIds.has(card.uuid) ? shiftedCardAnimationStyle : { pointerEvents: 'auto', marginBottom: '0.5rem' }}>
+                        <GameCard
+                            key={card.uuid}
+                            card={card}
+                            subcards={card.subcards}
+                            cardStyle={CardStyle.InPlay}
+                            isFading={card.isFading}
+                        />
+                    </Box>
+                ))}
+            </div>
+            {hiddenLeft > 0 && (
+                <Box sx={{ ...styles.moreCharactersIndicator, ...styles.moreCharactersIndicatorLeft }}>
+                    <Box sx={{ fontSize: '1.5cqh' }}>
+                        +{hiddenLeft}
+                    </Box>
+                    <Box sx={{ display: 'flex', gap: '0.1rem' }}>
+                        <ArrowBackIcon sx={{ fontSize: '0.8rem' }} />
+                    </Box>
+                </Box>
+            )}
+            {hiddenRight > 0 && (
+                <Box sx={{ ...styles.moreCharactersIndicator, ...styles.moreCharactersIndicatorRight }}>
+                    <Box sx={{ fontSize: '1.5cqh' }}>
+                        +{hiddenRight}
+                    </Box>
+                    <Box sx={{ display: 'flex', gap: '0.1rem' }}>
+                        <ArrowForwardIcon sx={{ fontSize: '0.8rem' }} />
+                    </Box>
+                </Box>
+            )}
+        </>
+    );
+};
