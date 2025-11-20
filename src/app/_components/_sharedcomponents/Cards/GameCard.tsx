@@ -247,7 +247,7 @@ const GameCard: React.FC<IGameCardProps> = ({
                 content: '""',
                 position: 'absolute',
                 width: '100%',
-                aspectRatio: '367 / 376',
+                // aspectRatio: '367 / 376',
                 top: 0,
                 left: 0,
                 right: 0,

@@ -21,7 +21,7 @@ export const s3ImageURL = (path: string) => {
 export const s3URLByCardId = (
     card: ICardData | ISetCode | IPreviewCard,
     cardStyle: CardStyle = CardStyle.Plain) => {
-    const id = isGameCard(card) && card.alternativeArtId ? card.alternativeArtId : card.id;
+    const id = (card as ICardData).alternativeArtId ? (card as ICardData).alternativeArtId : (card as ICardData).id;
 
     if (id) {
         const format = cardStyle === CardStyle.InPlay ? '_crop' : '';
