@@ -1,10 +1,11 @@
 import React from 'react';
-import { Card, Box, Typography, Popover, PopoverOrigin } from '@mui/material';
-import { s3CardImageURL, s3URLByCard, s3URLByServerCardData } from '@/app/_utils/s3Utils';
+import { Card, Box, Typography } from '@mui/material';
 // import { IDeckData } from '@/app/_utils/fetchDeckData';
 import { IDeckDetailedData } from '../../_sharedcomponents/Cards/CardTypes';
 import { IDeckCard } from '@/app/_utils/fetchDeckData';
 import DeckScrollableBox from './DeckScrollableBox';
+import PreviewCard from '../../_sharedcomponents/Cards/PreviewCard';
+import { s3URLByServerCardData } from '@/app/_utils/s3Utils';
 
 interface DeckComponentProps {
     mainDeck: IDeckDetailedData | undefined
@@ -13,43 +14,6 @@ interface DeckComponentProps {
 const DeckComponent: React.FC<DeckComponentProps> = ({
     mainDeck
 }) => {
-    const [anchorElement, setAnchorElement] = React.useState<HTMLElement | null>(null);
-    const [previewImage, setPreviewImage] = React.useState<string | null>(null);
-    const hoverTimeout = React.useRef<number | undefined>(undefined);
-    const open = Boolean(anchorElement);
-
-    const handlePreviewOpen = (event: React.MouseEvent<HTMLElement>) => {
-        const target = event.currentTarget;
-        const imageUrl = target.getAttribute('data-card-url');
-
-        if (!imageUrl) return;
-
-        hoverTimeout.current = window.setTimeout(() => {
-            setAnchorElement(target);
-            setPreviewImage(`url(${imageUrl})`);
-        }, 500);
-    };
-
-    const handlePreviewClose = () => {
-        clearTimeout(hoverTimeout.current);
-        setAnchorElement(null);
-        setPreviewImage(null);
-    };
-
-
-    const popoverConfig = (): { anchorOrigin: PopoverOrigin, transformOrigin: PopoverOrigin } => {
-        return {
-            anchorOrigin: {
-                vertical: 'center',
-                horizontal: -5,
-            },
-            transformOrigin: {
-                vertical: 'center',
-                horizontal: 'right',
-            }
-        };
-    }
-
     // ------------------------STYLES------------------------//
     const styles = {
         cardStyle: {
@@ -93,67 +57,6 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
             gap: '1em',
             p: '1em',
             textWrap: 'wrap',
-        },
-        cardPreview: {
-            borderRadius: '.38em',
-            backgroundSize: 'cover',
-            backgroundRepeat: 'no-repeat',
-            aspectRatio: '1 / 1.4',
-            width: '16rem',
-        },
-        styleCard: {
-            borderRadius: '0.5rem',
-            position: 'relative',
-            backgroundSize: 'cover',
-            backgroundRepeat: 'no-repeat',
-            aspectRatio: '.718',
-            width: '100%',
-            border: '2px solid transparent',
-            boxSizing: 'border-box',
-        },
-        cardContainer: {
-            backgroundColor: 'black',
-            borderRadius: '0.5rem',
-            width: '8rem',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            position: 'relative',
-        },
-        counterIcon: {
-            position: 'absolute',
-            width: '2.2rem',
-            aspectRatio: '1 / 1',
-            display: 'flex',
-            bottom: '-5px',
-            left: '50%',
-            transform: 'translateX(-50%)',
-            backgroundColor: 'white',
-            clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 2,
-            '&::before': {
-                content: '""',
-                position: 'absolute',
-                top: '2px',
-                left: '2px',
-                right: '2px',
-                bottom: '2px',
-                backgroundColor: 'black',
-                clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)',
-                zIndex: -1,
-            },
-        },
-        numberFont: {
-            fontSize: '1.5em',
-            fontWeight: '700',
-            textShadow: '0px 0px 3px black',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            height: '100%',
-            color: 'white',
         },
     }
 
@@ -208,54 +111,16 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
                     renderContent={(type: string) => (
                         <>
                             {groupedCards[type].map((card) => (
-                                <Box sx={styles.cardContainer} key={card.id}>
-                                    <Box
-                                        key={card.id}
-                                        sx={{ ...styles.styleCard, backgroundImage: `url(${s3URLByServerCardData(card)})` }}
-                                        onMouseEnter={handlePreviewOpen}
-                                        onMouseLeave={handlePreviewClose}
-                                        data-card-url={s3URLByServerCardData(card)}
-                                    />
-                                    <Box sx={styles.counterIcon}>
-                                        <Typography sx={styles.numberFont}>
-                                            {card.count}
-                                        </Typography>
-                                    </Box>
-                                </Box>
+                                <PreviewCard
+                                    type={card.type}
+                                    key={card.id}
+                                    count={card.count}
+                                    url={s3URLByServerCardData(card)}
+                                />
                             ))}
                         </>
                     )}
                 />
-                <Popover
-                    id="mouse-over-popover"
-                    sx={{ pointerEvents: 'none' }}
-                    open={open}
-                    anchorEl={anchorElement}
-                    onClose={handlePreviewClose}
-                    disableRestoreFocus
-                    slotProps={{ paper: { sx: { backgroundColor: 'transparent' } } }}
-                    {...popoverConfig()}
-                >
-                    <Box sx={{ ...styles.cardPreview, backgroundImage: previewImage }} />
-                </Popover>
-                {mainDeck && (
-                    <>
-                        <Box sx={{ overflow: 'auto', height: '100%', width: '100%' }}>
-                            <Popover
-                                id="mouse-over-popover"
-                                sx={{ pointerEvents: 'none' }}
-                                open={open}
-                                anchorEl={anchorElement}
-                                onClose={handlePreviewClose}
-                                disableRestoreFocus
-                                slotProps={{ paper: { sx: { backgroundColor: 'transparent' } } }}
-                                {...popoverConfig()}
-                            >
-                                <Box sx={{ ...styles.cardPreview, backgroundImage: previewImage }} />
-                            </Popover>
-                        </Box>
-                    </>
-                )}
             </Card>
         </Box>
     );

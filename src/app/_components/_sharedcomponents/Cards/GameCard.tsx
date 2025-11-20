@@ -272,41 +272,6 @@ const GameCard: React.FC<IGameCardProps> = ({
             justifyContent: 'center',
             alignItems: 'center',
         },
-        numberFont: {
-            fontSize: '1.2em',
-            fontWeight: '700',
-            textShadow: '0px 0px 3px black',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            height: '100%',
-            fontFamily: `${lorcanaNumberFont.style.fontFamily} !important`,
-        },
-        counterIcon: {
-            position: 'absolute',
-            width: '2.2rem',
-            aspectRatio: '1 / 1',
-            display: 'flex',
-            bottom: '-5px',
-            left: '50%',
-            transform: 'translateX(-50%)',
-            backgroundColor: 'white',
-            clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 2,
-            '&::before': {
-                content: '""',
-                position: 'absolute',
-                top: '2px',
-                left: '2px',
-                right: '2px',
-                bottom: '2px',
-                backgroundColor: 'black',
-                clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)',
-                zIndex: -1,
-            },
-        },
         strengthIcon: {
             position: 'absolute',
             zIndex: 10,
@@ -747,11 +712,6 @@ const GameCard: React.FC<IGameCardProps> = ({
                 {/* track subcards to avoid linter complaining about unused prop */}
                 <Box sx={{ display: 'none' }} data-subcards-count={_subcards.length} />
                 <Box sx={styles.unimplementedAlert}></Box>
-                {cardStyle === CardStyle.Lobby && (
-                    <Box sx={styles.counterIcon}>
-                        <Typography sx={styles.numberFont}>{cardCounter}</Typography>
-                    </Box>
-                )}
 
                 {card.freshInk && (
                     <Box sx={styles.freshInkIcon} />

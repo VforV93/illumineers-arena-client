@@ -1,6 +1,5 @@
 import React from 'react';
 import { Box, Popover, PopoverOrigin } from '@mui/material';
-import type { SxProps, Theme } from '@mui/material/styles';
 
 interface CardPreviewPopoverProps {
     open: boolean;
@@ -10,7 +9,6 @@ interface CardPreviewPopoverProps {
     cardType: string;
     anchorOrigin?: PopoverOrigin;
     transformOrigin?: PopoverOrigin;
-    children?: React.ReactNode;
 }
 
 const CardPreviewPopover: React.FC<CardPreviewPopoverProps> = ({
@@ -21,7 +19,6 @@ const CardPreviewPopover: React.FC<CardPreviewPopoverProps> = ({
     cardType,
     anchorOrigin = { vertical: 'bottom', horizontal: 'right' },
     transformOrigin = { vertical: 'top', horizontal: 'left' },
-    children
 }) => {
     const styles = {
         cardPreview: {
@@ -45,8 +42,6 @@ const CardPreviewPopover: React.FC<CardPreviewPopoverProps> = ({
             backgroundSize: 'cover',
             backgroundRepeat: 'no-repeat',
             backgroundPosition: 'center center',
-            backgroundImage: previewImage,
-            // backgroundImage set dynamically when rendering
         },
     }
 
@@ -60,12 +55,27 @@ const CardPreviewPopover: React.FC<CardPreviewPopoverProps> = ({
             anchorEl={anchorElement}
             onClose={onClose}
             disableRestoreFocus
-            slotProps={{ paper: { sx: { backgroundColor: 'transparent' } } }}
+            disableAutoFocus
+            disableEnforceFocus
+            slotProps={{ 
+                paper: { 
+                    sx: { 
+                        backgroundColor: 'transparent',
+                        tabIndex: -1
+                    } 
+                } 
+            }}
             anchorOrigin={anchorOrigin}
             transformOrigin={transformOrigin}
         >
-            <Box sx={styles.cardPreview} >
-                <Box sx={styles.cardImagePreview} />
+            <Box sx={styles.cardPreview} tabIndex={-1}>
+                <Box 
+                    sx={{
+                        ...styles.cardImagePreview,
+                        backgroundImage: previewImage ? previewImage : 'none'
+                    }} 
+                    tabIndex={-1}
+                />
             </Box>
         </Popover>
     );
