@@ -217,20 +217,20 @@ const GameCard: React.FC<IGameCardProps> = ({
         cardImage: {
             height: '100%',
             maxWidth: '100%',
-            objectFit: 'cover' as const,
+            objectFit: 'fill' as const,
             borderRadius: '0.5rem',
             objectPosition: 'bottom',
-            aspectRatio: cardInPlay && card.type === 'location' ? '16 / 9' : cardInPlay ? '367 / 376' : '1 / 1.4',
+            aspectRatio: cardInPlay && card.type === 'location' ? '748 / 376' : cardInPlay ? '367 / 376' : '1 / 1.4',
             filter: `${card.freshInk ? 'saturate(1.5) ' : ''} ${card.exerted && (card.zone !== 'inkwell' && card.zone !== 'location') ? 'grayscale(70%)' : ''}`,
         },
         imageWrapper: {
             height: '100%',
             overflow: cardInPlay ? 'visible' : 'hidden',
-            aspectRatio: cardInPlay && card.type === 'location' ? '16 / 9' : cardInPlay ? '367 / 376' : '1 / 1.4',
+            // aspectRatio: cardInPlay && card.type === 'location' ? '734 / 376' : cardInPlay ? '367 / 376' : '1 / 1.4',
         },
         card: {
             borderRadius: '0.5rem',
-            height: '100%',
+            // height: '100%',
             border: borderColor && card.selected && card.zone !== 'hand' ? `2px solid ${borderColor}` : isOpponentEffect && card.selectable ? '2px solid rgba(198, 4, 198, 1)' : borderColor ? `2px solid ${borderColor}` : '0px solid transparent',
             boxShadow: borderColor && card.selected && card.zone !== 'hand' ? `0 0 7px 3px ${borderColor}` : 'none',
             boxSizing: 'border-box',
@@ -737,8 +737,8 @@ const GameCard: React.FC<IGameCardProps> = ({
                         <Image
                             src={cardUrl}
                             alt={`${card.printedType || 'Card'} image`}
-                            width={367}
-                            height={376}
+                            width={667}
+                            height={676}
                             // sizes="100vw"
                             style={styles.cardImage}
                         />
