@@ -91,6 +91,10 @@ export interface ICardData {
 export interface IServerCardData {
     count: number;
     id: string;
+    internal_name: string;
+    ink_colors: string[];
+    type: string;
+    alternative_art?: string;
 }
 export type ISetCode = {
     setId: {

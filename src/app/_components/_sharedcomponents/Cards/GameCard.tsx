@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { CardStyle, ICardData, IGameCardProps, Keyword, KeywordName } from './CardTypes';
 import { useGame } from '@/app/_contexts/Game.context';
 import { usePopup } from '@/app/_contexts/Popup.context';
-import { s3URLByCardId } from '@/app/_utils/s3Utils';
+import { s3URLByCard } from '@/app/_utils/s3Utils';
 import { getBorderColor } from './cardUtils';
 import { DistributionEntry } from '@/app/_hooks/useDistributionPrompt';
 import { lorcanaNumberFont } from '@/app/fonts';
@@ -38,8 +38,8 @@ const GameCard: React.FC<IGameCardProps> = ({
 
     const isHolo = card.alternativeArtId !== undefined;
 
-    const cardUrl = s3URLByCardId(card, cardStyle);
-    const fullCardUrl = s3URLByCardId(card);
+    const cardUrl = s3URLByCard(card, cardStyle);
+    const fullCardUrl = s3URLByCard(card);
 
 
     const {
@@ -901,7 +901,7 @@ const GameCard: React.FC<IGameCardProps> = ({
                                 onClick={() => subcardClick(shiftedCard)}
                                 onMouseEnter={guardedHandlePreviewOpen}
                                 onMouseLeave={handlePreviewClose}
-                                data-card-url={s3URLByCardId(shiftedCard)}
+                                data-card-url={s3URLByCard(shiftedCard)}
                                 data-card-type={shiftedCard.printedType}
                                 data-card-id={shiftedCard.setId ? shiftedCard.setId.set + '_' + shiftedCard.setId.number : shiftedCard.id}
                             >
