@@ -4,8 +4,8 @@ import { Box, Popover, Typography, useMediaQuery } from '@mui/material';
 import Grid from '@mui/material/Grid2';
 import DeckComponent from '@/app/_components/DeckPage/DeckComponent/DeckComponent';
 import { useParams, useRouter } from 'next/navigation';
-import PercentageCircle from '@/app/_components/DeckPage/DeckComponent/PercentageCircle';
-import AnimatedStatsTable from '@/app/_components/DeckPage/DeckComponent/AnimatedStatsTable';
+// import PercentageCircle from '@/app/_components/DeckPage/DeckComponent/PercentageCircle';
+// import AnimatedStatsTable from '@/app/_components/DeckPage/DeckComponent/AnimatedStatsTable';
 import PreferenceButton from '@/app/_components/_sharedcomponents/Preferences/_subComponents/PreferenceButton';
 import ConfirmationDialog from '@/app/_components/_sharedcomponents/DeckPage/ConfirmationDialog';
 import { ErrorModal } from '@/app/_components/_sharedcomponents/Error/ErrorModal';
@@ -21,7 +21,7 @@ import {
     IDeckDetailedData,
     IDeckPageStats,
     IDeckStats,
-    IMatchTableStats,
+    // IMatchTableStats,
     IMatchupStatEntity,
 } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import { useUser } from '@/app/_contexts/User.context';
@@ -32,8 +32,8 @@ const DeckDetails: React.FC = () => {
     const { user } = useUser();
     const [deckData, setDeckData] = useState<IDeckDetailedData | undefined>(undefined);
     const [previewImage, setPreviewImage] = React.useState<string | null>(null);
-    const [deckStats, setDeckStats] = React.useState<IDeckPageStats>({ wins: 0, winPercentage: 0, draws: 0, losses: 0, totalGames: 0 });
-    const [opponentStats, setOpponentStats] = React.useState<IMatchTableStats[] | null>(null);
+    // const [deckStats, setDeckStats] = React.useState<IDeckPageStats>({ wins: 0, winPercentage: 0, draws: 0, losses: 0, totalGames: 0 });
+    // const [opponentStats, setOpponentStats] = React.useState<IMatchTableStats[] | null>(null);
     const params = useParams();
     const deckId = params?.DeckId;
     const [leaderSecondSide, setLeaderSecondSide] = useState<boolean>(false)
@@ -68,18 +68,18 @@ const DeckDetails: React.FC = () => {
         setAnchorElement(null);
     };
 
-    const calculateStats = (deckDataStats: IDeckStats | undefined) => {
-        const totalGames = deckDataStats ? deckDataStats.wins + deckDataStats.losses + deckDataStats.draws : 0;
-        const winPercentage = totalGames > 0 && deckDataStats ? Math.round((deckDataStats?.wins / totalGames) * 100) : 0;
-        const calculatedStats: IDeckPageStats = {
-            wins: deckDataStats?.wins ?? 0,
-            losses: deckDataStats?.losses ?? 0,
-            draws: deckDataStats?.draws ?? 0,
-            totalGames,
-            winPercentage
-        }
-        setDeckStats(calculatedStats);
-    }
+    // const calculateStats = (deckDataStats: IDeckStats | undefined) => {
+    //     const totalGames = deckDataStats ? deckDataStats.wins + deckDataStats.losses + deckDataStats.draws : 0;
+    //     const winPercentage = totalGames > 0 && deckDataStats ? Math.round((deckDataStats?.wins / totalGames) * 100) : 0;
+    //     const calculatedStats: IDeckPageStats = {
+    //         wins: deckDataStats?.wins ?? 0,
+    //         losses: deckDataStats?.losses ?? 0,
+    //         draws: deckDataStats?.draws ?? 0,
+    //         totalGames,
+    //         winPercentage
+    //     }
+    //     setDeckStats(calculatedStats);
+    // }
 
     /**
      * Formats opponent statistics with additional calculated fields
@@ -91,24 +91,24 @@ const DeckDetails: React.FC = () => {
             return [];
         }
 
-        const oppStats = opponentStats.map(stat => {
-            const wins = stat.wins || 0;
-            const losses = stat.losses || 0;
-            const draws = stat.draws || 0;
-            const total = wins + losses + draws;
-            const winPercentage = total > 0 ? Math.round((wins / total) * 100) : 0;
+        // const oppStats = opponentStats.map(stat => {
+        //     const wins = stat.wins || 0;
+        //     const losses = stat.losses || 0;
+        //     const draws = stat.draws || 0;
+        //     const total = wins + losses + draws;
+        //     const winPercentage = total > 0 ? Math.round((wins / total) * 100) : 0;
 
-            return {
-                leaderId: stat.leaderId,
-                baseId: stat.baseId,
-                wins,
-                losses,
-                draws,
-                total,
-                winPercentage
-            };
-        });
-        setOpponentStats(oppStats);
+        //     return {
+        //         leaderId: stat.leaderId,
+        //         baseId: stat.baseId,
+        //         wins,
+        //         losses,
+        //         draws,
+        //         total,
+        //         winPercentage
+        //     };
+        // });
+        // setOpponentStats(oppStats);
     };
 
     useEffect(() => {
@@ -124,7 +124,7 @@ const DeckDetails: React.FC = () => {
 
                 setDeckData(deckDataServerDetailed);
                 setDisplayDeck(deckDataServerDetailed);
-                calculateStats(deckDataServerDetailed.stats);
+                // calculateStats(deckDataServerDetailed.stats);
                 getFormattedOpponentStats(deckDataServerDetailed.stats?.statsByMatchup);
             } catch (error) {
                 if (error instanceof Error) {
