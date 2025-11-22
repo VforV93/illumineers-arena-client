@@ -48,7 +48,7 @@ const ChatDrawer: React.FC<IChatDrawerProps> = ({ sidebarOpen, toggleSidebar, se
             sx={styles.drawerStyle}
         >
             <Box sx={styles.headerBoxStyle}>
-                <ChevronRightIcon onClick={toggleSidebar} />
+                <ChevronRightIcon onClick={toggleSidebar} style={{ cursor: 'pointer' }} />
                 <Typography sx={{
                     fontWeight: 'bold',
                     color: '#fff',

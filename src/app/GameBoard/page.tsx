@@ -143,6 +143,7 @@ export default function GameBoardNewLayout() {
                     <Box sx={styles.bottomSection}>
                         <PlayerCardTray
                             trayPlayer={connectedPlayer}
+                            sidebarOpen={sidebarOpen}
                             toggleSidebar={toggleSidebar}
                         />
                     </Box>
