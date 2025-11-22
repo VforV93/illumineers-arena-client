@@ -1,17 +1,64 @@
 'use client';
 
-import { Box, IconButton } from '@mui/material';
+import { Box, IconButton, keyframes } from '@mui/material';
 import { ChatBubbleOutline } from '@mui/icons-material';
+import { useRef, useEffect, useState } from 'react';
 import Inkwell from '../_subcomponents/PlayerTray/Inkwell';
 import { useGame } from '@/app/_contexts/Game.context';
+import { IChatEntry } from '../../_sharedcomponents/Chat/ChatTypes';
 
 interface PlayerCardTrayProps {
     trayPlayer: string;
+    sidebarOpen: boolean;
     toggleSidebar: () => void;
 }
 
-export function PlayerCardTray({ trayPlayer, toggleSidebar }: PlayerCardTrayProps) {
+const pulseBlue = keyframes`
+0% {
+  background: transparent;
+}
+50% {
+  background: rgba(43, 0, 255, 0.6);
+  box-shadow: 0 0 16px rgba(0, 70, 220, 0.7);
+}
+100% {
+  background: transparent;
+}
+`;
+
+export function PlayerCardTray({ trayPlayer, sidebarOpen, toggleSidebar }: PlayerCardTrayProps) {
     const { gameState, connectedPlayer } = useGame();
+    const prevLastMessageDateRef = useRef<string | undefined>();
+    const sidebarOpenRef = useRef(sidebarOpen);
+    const [shouldAnimate, setShouldAnimate] = useState(false);
+
+    // Keep ref in sync with current sidebarOpen value
+    sidebarOpenRef.current = sidebarOpen;
+
+    const opponentMessages = gameState?.messages?.filter((message: IChatEntry) => {
+        if (Array.isArray(message.message) && message.message.length > 0) {
+            const firstElement = message.message[0] as { type?: string, id?: string };
+            return firstElement.type === 'playerChat' && firstElement.id !== trayPlayer;
+        }
+        return false;
+    }) || [];
+
+    const lastMessageDate = opponentMessages[opponentMessages.length - 1]?.date;
+
+    // Track when lastMessageDate changes (only triggers when sidebar is closed)
+    useEffect(() => {
+        if ((lastMessageDate && lastMessageDate !== prevLastMessageDateRef.current) && !sidebarOpenRef.current) {
+            prevLastMessageDateRef.current = lastMessageDate;
+            setShouldAnimate(true);
+        }
+    }, [lastMessageDate]);
+
+    // Stop animation when sidebar opens
+    useEffect(() => {
+        if (sidebarOpen) {
+            setShouldAnimate(false);
+        }
+    }, [sidebarOpen]);
 
     if (!gameState || !gameState.players || !gameState.players[trayPlayer]) return null;
 
@@ -22,7 +69,7 @@ export function PlayerCardTray({ trayPlayer, toggleSidebar }: PlayerCardTrayProp
         container: {
             display: 'flex',
             width: '100%',
-            height: '100%',
+            height: '100%', 
             position: 'relative',
             overflow: 'hidden',
             padding: '0.0 0.3rem',
@@ -73,6 +120,8 @@ export function PlayerCardTray({ trayPlayer, toggleSidebar }: PlayerCardTrayProp
         },
         controlButton: {
             color: '#9ca3af',
+            animation: !sidebarOpen && shouldAnimate ? `${pulseBlue} 3s infinite ease-in-out` : 'none',
+
             '&:hover': {
                 color: '#d1d5db',
                 backgroundColor: 'rgba(255, 255, 255, 0.1)',
