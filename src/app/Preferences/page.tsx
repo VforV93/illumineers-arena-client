@@ -48,7 +48,7 @@ const Preferences: React.FC = () => {
             <PreferencesComponent
                 sidebarOpen={false}
                 isPreferenceOpen={true}
-                tabs={['general']}
+                tabs={['general','keyboardShortcuts','cardSleeves','gameOptions','blockList']}
                 variant={'homePage'}
             />
             <Typography variant="body1" sx={styles.disclaimer}>

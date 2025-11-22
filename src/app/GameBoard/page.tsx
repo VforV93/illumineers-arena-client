@@ -1,6 +1,6 @@
 'use client';
 
-import { Box } from '@mui/material';
+import { Avatar, Box, Typography } from '@mui/material';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { OpponentCardTray } from '../_components/Gameboard/OpponentCardTray/OpponentCardTray';
@@ -56,6 +56,11 @@ export default function GameBoardNewLayout() {
 
     const opponentPlayer = getOpponent(connectedPlayer);
 
+    const opponentName = gameState.players[opponentPlayer]?.name || 'Opponent';
+    const opponentAvatar = gameState.players[opponentPlayer]?.avatar;
+    const playerName = gameState.players[connectedPlayer]?.name || 'Player';
+    const playerAvatar = gameState.players[connectedPlayer]?.avatar;
+
     const styles = {
         container: {
             display: 'flex',
@@ -86,6 +91,15 @@ export default function GameBoardNewLayout() {
             marginTop: '4px',
             transition: 'duration 500ms ease-in-out',
         },
+        playerNames: {
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            pointerEvents: 'none',
+            zIndex: 10,
+        },
 
     };
 
@@ -114,10 +128,13 @@ export default function GameBoardNewLayout() {
 
                     {/* Center Section - Game Board */}
                     <Box sx={styles.centerSection}>
+                        {/* Player Names */}
+                        <Box sx={styles.playerNames}>
+                            <PlayerAvatar name={opponentName} avatar={opponentAvatar} position="top" />
+                            <PlayerAvatar name={playerName} avatar={playerAvatar} position="bottom" />
+                        </Box>
                         <Board
                             sidebarOpen={sidebarOpen}
-                            opponentPlayer={opponentPlayer}
-                            connectedPlayer={connectedPlayer}
                             isChatFocused={isChatFocused}
                         />
                     </Box>
@@ -189,6 +206,77 @@ export default function GameBoardNewLayout() {
                 title={winners ? 'Game ended' : 'PREFERENCES'}
                 subtitle={winners ? winners.length > 1 ? 'Game ended in a draw' : `Winner is ${winners[0]}` : undefined}
             />
+        </Box>
+    );
+}
+
+
+interface PlayerAvatarProps {
+    name: string;
+    avatar?: string;
+    position: 'top' | 'bottom';
+}
+
+function PlayerAvatar({ name, avatar, position }: PlayerAvatarProps) {
+    const styles = {
+        container: {
+            position: 'absolute',
+            [position]: '-2rem',
+            right: '0.5rem',
+            display: 'flex',
+            flexDirection: 'row-reverse',
+            alignItems: 'center',
+            overflow: 'hidden',
+            borderRadius: '50px',
+            backgroundColor: 'rgba(0, 0, 0, 0.4)',
+            width: '3.5rem',
+            height: '3.5rem',
+            transition: 'width 0.3s ease-in-out, padding-left 0.3s ease-in-out',
+            cursor: 'pointer',
+            pointerEvents: 'auto',
+            '&:hover': {
+                width: 'auto',
+                paddingLeft: '1rem',
+            },
+        },
+        avatar: {
+            width: '3rem',
+            height: '3rem',
+            margin: '0.25rem',
+            flexShrink: 0,
+        },
+        nameContainer: {
+            display: 'flex',
+            alignItems: 'center',
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            maxWidth: '0',
+            opacity: 0,
+            transition: 'max-width 0.3s ease-in-out, opacity 0.3s ease-in-out, margin-right 0.3s ease-in-out',
+            marginRight: '0',
+        },
+        name: {
+            color: 'white',
+            fontSize: '0.9rem',
+            fontWeight: 'bold',
+            paddingRight: '0.5rem',
+        },
+    };
+
+    return (
+        <Box
+            sx={{
+                ...styles.container,
+                '&:hover .name-content': {
+                    maxWidth: '200px',
+                    opacity: 1,
+                },
+            }}
+        >
+            <Avatar src={`/lorcana/avatar/profile-${avatar ?? 'empty'}.webp`} sx={styles.avatar} />
+            <Box className="name-content" sx={styles.nameContainer}>
+                <Typography sx={styles.name}>{name}</Typography>
+            </Box>
         </Box>
     );
 }
