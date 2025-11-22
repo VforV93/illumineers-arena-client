@@ -61,13 +61,14 @@ export function PlayerCardTray({ trayPlayer, toggleSidebar }: PlayerCardTrayProp
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
-            justifyContent: 'space-between',
+            justifyContent: 'center',
             padding: '4px',
         },
         controlsBox: {
             display: 'flex',
             flexDirection: 'column',
             gap: '8px',
+            paddingRight: '2rem',
             alignItems: 'center',
         },
         controlButton: {
