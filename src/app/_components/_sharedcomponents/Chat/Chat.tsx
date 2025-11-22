@@ -1,15 +1,29 @@
 import React, { useEffect, useRef } from 'react';
 import {
     Box,
-    TextField,
+    Select,
+    MenuItem,
     IconButton,
-    InputAdornment,
     Divider,
     Typography,
 } from '@mui/material';
 import { Send } from '@mui/icons-material';
 import { IChatProps, IChatEntry, IChatObject } from './ChatTypes';
 import { useGame } from '@/app/_contexts/Game.context';
+
+// Predefined chat messages
+const PREDEFINED_MESSAGES = [
+    'Good luck!',
+    'Well played!',
+    'Good game!',
+    'Nice move!',
+    'Thanks!',
+    'Oops!',
+    'Thinking...',
+    'Sorry!',
+    'That was close!',
+    'Amazing!',
+];
 
 const Chat: React.FC<IChatProps> = ({
     chatHistory,
@@ -120,7 +134,7 @@ const Chat: React.FC<IChatProps> = ({
         },
         notificationText: {
             fontSize: { xs: '0.85em', md: '1em' },
-            color: '#d500f9',
+            color: 'rgb(134, 97, 228)',
             fontWeight: 'bold',
             lineHeight: { xs: '0.85rem', md: '1em' },
         },
@@ -149,7 +163,7 @@ const Chat: React.FC<IChatProps> = ({
             mb: 2,
             minHeight: { xs: '1.5rem', md: '2.6rem' },
         },
-        textField: {
+        selectField: {
             backgroundColor: '#28282800',
             color: '#fff',
             borderRadius: '4px',
@@ -157,26 +171,33 @@ const Chat: React.FC<IChatProps> = ({
             flex: 1,
             maxWidth: '100%',
             minWidth: 0,
+            mb: 0,
             width: '100%',
             fontSize: { xs: '0.75em', md: '1em' },
             height: { xs: '1.8rem', md: '2.2rem' },
-            input: { color: '#fff', padding: '0.3em 0.5em' },
-            '& .MuiOutlinedInput-root': {
-                // base border style
+            // '& .MuiOutlinedInput-root': {
+            //     color: '#fff',
+            //     padding: '0.3em 0.5em',
+            //     '& fieldset': {
+            //         borderColor: '#fff',
+            //     },
+            // },
+            '& .MuiOutlinedInput-root.Mui-focused': {
                 '& fieldset': {
                     borderColor: '#fff',
                 },
             },
-            '& .MuiOutlinedInput-root.Mui-focused': {
-                // when container is focused
-                '& fieldset': {
-                    borderColor: '#fff',
-                },
+            '& .MuiSelect-select': {
+                color: '#fff',
+                padding: '0.3em 0.5em',
+            },
+            '& .MuiSelect-icon': {
+                color: '#fff',
             },
         }
     }
 
-    
+
 
     return (
         <>
@@ -191,36 +212,39 @@ const Chat: React.FC<IChatProps> = ({
 
             <Box sx={styles.inputContainer}>
                 {!isSpectator && (
-                    <TextField
-                        variant="outlined"
-                        placeholder="Chat"
-                        autoComplete="off"
-                        value={chatMessage}
+                    <>
+                        <Select
+                            variant="outlined"
+                            displayEmpty
+                            value={chatMessage}
+                            onBlur={() => { if (setIsFocused) setIsFocused(false); }}
+                            onFocus={() => { if (setIsFocused) setIsFocused(true); }}
+                            onChange={(e) => setChatMessage(e.target.value as string)}
+                            sx={styles.selectField}
+                            // IconComponent={undefined}
+                            renderValue={(selected) => {
+                                if (!selected) {
+                                    return <span style={{ color: '#999' }}>Select a message...</span>;
+                                }
+                                return selected;
+                            }}
+                        >
 
-                        onBlur={() => { if (setIsFocused) setIsFocused(false); }}
-                        onFocus={() => { if (setIsFocused) setIsFocused(true); }}
-                        onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                            setChatMessage(e.target.value)
-                        }
-                        onKeyDown={(e: React.KeyboardEvent<HTMLDivElement>) => {
-                            if (e.key === 'Enter') {
-                                handleChatSubmit();
-                            }
-                        }}
-                        sx={styles.textField}
-                        slotProps={{
-                            input: {
-                                style: { fontSize: '1em' },
-                                endAdornment: (
-                                    <InputAdornment position="end" sx={{ ml: 0, p: 0 }}>
-                                        <IconButton size="small" onClick={handleChatSubmit}>
-                                            <Send sx={{ color: '#fff', fontSize: '1.1em' }} />
-                                        </IconButton>
-                                    </InputAdornment>
-                                ),
-                            },
-                        }}
-                    />
+                            {PREDEFINED_MESSAGES.map((message) => (
+                                <MenuItem key={message} value={message}>
+                                    {message}
+                                </MenuItem>
+                            ))}
+                        </Select>
+                        <IconButton
+                            sx={{ ml: 1 }}
+                            size="small"
+                            onClick={handleChatSubmit}
+                            disabled={!chatMessage}
+                        >
+                            <Send sx={{ color: chatMessage ? '#fff' : '#666', fontSize: '1.1em' }} />
+                        </IconButton>
+                    </>
                 )}
             </Box>
         </>
