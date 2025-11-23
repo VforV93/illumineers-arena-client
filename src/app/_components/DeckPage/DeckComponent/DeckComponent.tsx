@@ -5,14 +5,25 @@ import { IDeckDetailedData } from '../../_sharedcomponents/Cards/CardTypes';
 import { IDeckCard } from '@/app/_utils/fetchDeckData';
 import DeckScrollableBox from './DeckScrollableBox';
 import PreviewCard from '../../_sharedcomponents/Cards/PreviewCard';
+import PreviewCardWithRarity from '../../_sharedcomponents/Cards/PreviewCardWithRarity';
 import { s3URLByServerCardData } from '@/app/_utils/s3Utils';
+import { ICardRarityMap } from '@/app/_utils/fetchCardRarityMap';
+import { IHoloPreferencesResponse, getPreferredHoloCardId } from '@/app/_utils/holoPreferencesApi';
 
 interface DeckComponentProps {
-    mainDeck: IDeckDetailedData | undefined
+    mainDeck: IDeckDetailedData | undefined;
+    rarityMap?: ICardRarityMap;
+    rarityMapLoading?: boolean;
+    userHoloPreferences?: IHoloPreferencesResponse | null;
+    onRarityChange?: (cardId: string, newRarityId: string) => void;
 }
 
 const DeckComponent: React.FC<DeckComponentProps> = ({
-    mainDeck
+    mainDeck,
+    rarityMap = [],
+    rarityMapLoading = false,
+    userHoloPreferences = null,
+    onRarityChange,
 }) => {
     // ------------------------STYLES------------------------//
     const styles = {
@@ -110,14 +121,30 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
                     groupCount={(group: string) => groupedCards[group].reduce((sum, card) => sum + card.count, 0)}
                     renderContent={(type: string) => (
                         <>
-                            {groupedCards[type].map((card) => (
-                                <PreviewCard
-                                    type={card.type}
-                                    key={card.id}
-                                    count={card.count}
-                                    url={s3URLByServerCardData(card)}
-                                />
-                            ))}
+                            {groupedCards[type].map((card) => {
+                                // Get the preferred holo card ID from user preferences
+                                const preferredHoloId = getPreferredHoloCardId(card.id, userHoloPreferences);
+
+                                return rarityMap.length > 0 ? (
+                                    <PreviewCardWithRarity
+                                        type={card.type}
+                                        key={card.id}
+                                        count={card.count}
+                                        url={s3URLByServerCardData({ ...card, alternative_art: preferredHoloId })}
+                                        cardId={card.id}
+                                        rarityMap={rarityMap}
+                                        selectedRarityId={preferredHoloId}
+                                        onRarityChange={onRarityChange}
+                                    />
+                                ) : (
+                                    <PreviewCard
+                                        type={card.type}
+                                        key={card.id}
+                                        count={card.count}
+                                        url={s3URLByServerCardData({ ...card, alternative_art: preferredHoloId })}
+                                    />
+                                );
+                            })}
                         </>
                     )}
                 />
