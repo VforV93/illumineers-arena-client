@@ -4,7 +4,7 @@
 
 export interface IHoloPreference {
     cardId: string;
-    holoCardId: string;
+    variantCardId: string;
 }
 
 export interface IHoloPreferencesResponse {
@@ -17,12 +17,12 @@ export interface IHoloPreferencesResponse {
 /**
  * Save a card rarity preference for the authenticated user
  * @param cardId The original card ID
- * @param holoCardId The selected holographic/rarity card ID
+ * @param variantCardId The selected variant card ID
  * @returns Success response
  */
 export const saveCardRarityPreference = async (
     cardId: string,
-    holoCardId: string
+    variantCardId: string
 ): Promise<{ success: boolean; message: string }> => {
     try {
         const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/api/save-card-rarity`, {
@@ -30,7 +30,7 @@ export const saveCardRarityPreference = async (
             headers: {
                 'Content-Type': 'application/json',
             },
-            body: JSON.stringify({ cardId, holoCardId }),
+            body: JSON.stringify({ cardId, variantCardId }),
             credentials: 'include'
         });
 
@@ -79,13 +79,13 @@ export const getUserHoloPreferences = async (): Promise<IHoloPreferencesResponse
  * @param preferences User's holo preferences
  * @returns The preferred holo card ID, or undefined if not set
  */
-export const getPreferredHoloCardId = (
+export const getPreferredVariantCardId = (
     cardId: string,
     preferences: IHoloPreferencesResponse | null
 ): string | undefined => {
     if (!preferences) return undefined;
     const preference = preferences.list.find((p) => p.cardId === cardId);
-    return preference?.holoCardId;
+    return preference?.variantCardId;
 };
 
 /**

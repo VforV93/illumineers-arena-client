@@ -221,7 +221,7 @@ const DeckDetails: React.FC = () => {
                 return {
                     id: '',
                     userId: user?.id || '',
-                    list: [{ cardId, holoCardId: newRarityId }]
+                    list: [{ cardId, variantCardId: newRarityId }]
                 };
             }
 
@@ -230,9 +230,9 @@ const DeckDetails: React.FC = () => {
             const newList = [...prev.list];
             
             if (existingIndex >= 0) {
-                newList[existingIndex] = { cardId, holoCardId: newRarityId };
+                newList[existingIndex] = { cardId, variantCardId: newRarityId };
             } else {
-                newList.push({ cardId, holoCardId: newRarityId });
+                newList.push({ cardId, variantCardId: newRarityId });
             }
 
             return {

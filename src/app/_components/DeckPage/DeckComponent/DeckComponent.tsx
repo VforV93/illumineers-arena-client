@@ -8,7 +8,7 @@ import PreviewCard from '../../_sharedcomponents/Cards/PreviewCard';
 import PreviewCardWithRarity from '../../_sharedcomponents/Cards/PreviewCardWithRarity';
 import { s3URLByServerCardData } from '@/app/_utils/s3Utils';
 import { ICardRarityMap } from '@/app/_utils/fetchCardRarityMap';
-import { IHoloPreferencesResponse, getPreferredHoloCardId } from '@/app/_utils/holoPreferencesApi';
+import { IHoloPreferencesResponse, getPreferredVariantCardId } from '@/app/_utils/holoPreferencesApi';
 
 interface DeckComponentProps {
     mainDeck: IDeckDetailedData | undefined;
@@ -123,17 +123,17 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
                         <>
                             {groupedCards[type].map((card) => {
                                 // Get the preferred holo card ID from user preferences
-                                const preferredHoloId = getPreferredHoloCardId(card.id, userHoloPreferences);
+                                const preferredVariantCardId = getPreferredVariantCardId(card.id, userHoloPreferences);
 
                                 return rarityMap.length > 0 ? (
                                     <PreviewCardWithRarity
                                         type={card.type}
                                         key={card.id}
                                         count={card.count}
-                                        url={s3URLByServerCardData({ ...card, alternative_art: preferredHoloId })}
+                                        url={s3URLByServerCardData({ ...card, alternative_art: preferredVariantCardId })}
                                         cardId={card.id}
                                         rarityMap={rarityMap}
-                                        selectedRarityId={preferredHoloId}
+                                        selectedRarityId={preferredVariantCardId}
                                         onRarityChange={onRarityChange}
                                     />
                                 ) : (
@@ -141,7 +141,7 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
                                         type={card.type}
                                         key={card.id}
                                         count={card.count}
-                                        url={s3URLByServerCardData({ ...card, alternative_art: preferredHoloId })}
+                                        url={s3URLByServerCardData({ ...card, alternative_art: preferredVariantCardId })}
                                     />
                                 );
                             })}
