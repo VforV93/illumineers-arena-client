@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Box, Typography, PopoverOrigin, Dialog, DialogTitle, DialogContent, IconButton } from '@mui/material';
+import { Box, Typography, PopoverOrigin, IconButton } from '@mui/material';
 import { lorcanaNumberFont } from '@/app/fonts';
 import CardPreviewPopover from '../CardPreviewPopover';
 import { ICardRarityMap, hasAlternativeArts, getAlternativeArtsForCard } from '@/app/_utils/fetchCardRarityMap';
@@ -43,6 +43,13 @@ const PreviewCardWithRarity: React.FC<PreviewCardWithRarityProps> = ({
 
     const hasRarityOptions = hasAlternativeArts(cardId, rarityMap);
     const alternatives = hasRarityOptions ? getAlternativeArtsForCard(cardId, rarityMap) : [];
+
+    // Helper function to generate card image URL from card ID
+    const getCardImageUrl = (cardId: string): string => {
+        const number = parseInt(cardId.split('_')[0], 10);
+        const set = cardId.split('_')[1];
+        return `/cards/${set}/${number}_${set}/small.webp`;
+    };
 
     const handlePreviewOpen = (event: React.MouseEvent<HTMLElement>) => {
         const target = event.currentTarget;
@@ -172,29 +179,88 @@ const PreviewCardWithRarity: React.FC<PreviewCardWithRarityProps> = ({
             width: '50%',
             height: '50%',
         },
+        dialogOverlayStyle: {
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: 'rgba(0, 0, 0, 0.5)',
+            zIndex: 1300,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+        },
+        dialogStyle: {
+            padding: '2rem',
+            borderRadius: '15px',
+            border: '2px solid transparent',
+            background: 'linear-gradient(#0F1F27, #030C13) padding-box, linear-gradient(to top, #30434B, #50717D) border-box',
+            width: '600px',
+            maxWidth: '90%',
+            maxHeight: '90vh',
+            position: 'relative',
+            display: 'flex',
+            flexDirection: 'column',
+        },
+        dialogTitleStyle: {
+            color: 'white',
+            fontSize: '1.25rem',
+            fontWeight: 'bold',
+            textAlign: 'center',
+            marginBottom: '1.5rem',
+        },
+        closeButtonStyle: {
+            position: 'absolute',
+            top: '1rem',
+            right: '1rem',
+            color: 'white',
+        },
         dialogContent: {
-            minWidth: '300px',
-            maxHeight: '400px',
             overflowY: 'auto',
+            flex: 1,
         },
         artOption: {
-            padding: '12px',
+            padding: '16px',
             margin: '8px 0',
             border: '2px solid',
-            borderRadius: '8px',
+            borderRadius: '12px',
             cursor: 'pointer',
             transition: 'all 0.2s',
+            display: 'flex',
+            gap: '16px',
+            alignItems: 'center',
         },
         artOptionSelected: {
-            borderColor: '#1976d2',
-            backgroundColor: 'rgba(25, 118, 210, 0.08)',
+            borderColor: '#4FABD2',
+            backgroundColor: 'rgba(79, 171, 210, 0.15)',
         },
         artOptionDefault: {
-            borderColor: '#e0e0e0',
+            borderColor: 'rgba(79, 171, 210, 0.3)',
             '&:hover': {
-                borderColor: '#bdbdbd',
-                backgroundColor: 'rgba(0, 0, 0, 0.04)',
+                borderColor: 'rgba(79, 171, 210, 0.6)',
+                backgroundColor: 'rgba(79, 171, 210, 0.08)',
             },
+        },
+        cardImagePreview: {
+            width: '80px',
+            aspectRatio: '1 / 1.4',
+            borderRadius: '6px',
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+            flexShrink: 0,
+        },
+        artOptionContent: {
+            flex: 1,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '4px',
+        },
+        footerText: {
+            color: 'rgba(255, 255, 255, 0.6)',
+            fontSize: '0.875rem',
+            textAlign: 'center',
+            marginTop: '16px',
         },
     };
 
@@ -237,59 +303,78 @@ const PreviewCardWithRarity: React.FC<PreviewCardWithRarityProps> = ({
             />
 
             {/* Rarity Selector Dialog */}
-            <Dialog
-                open={rarityDialogOpen}
-                onClose={() => setRarityDialogOpen(false)}
-                maxWidth="sm"
-                fullWidth
-            >
-                <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    Select Card Rarity
-                    <IconButton onClick={() => setRarityDialogOpen(false)} size="small">
-                        <CloseIcon />
-                    </IconButton>
-                </DialogTitle>
-                <DialogContent sx={styles.dialogContent}>
-                    {/* Original card */}
-                    <Box
-                        sx={{
-                            ...styles.artOption,
-                            ...(selectedArt === cardId ? styles.artOptionSelected : styles.artOptionDefault),
-                        }}
-                        onClick={() => handleSelectArt(cardId)}
-                    >
-                        <Typography variant="subtitle1" fontWeight="bold">
-                            Original
-                        </Typography>
-                        <Typography variant="body2" color="text.secondary">
-                            Card ID: {cardId}
-                        </Typography>
-                    </Box>
-
-                    {/* Alternative arts */}
-                    {alternatives.map((art) => (
-                        <Box
-                            key={art.id}
-                            sx={{
-                                ...styles.artOption,
-                                ...(selectedArt === art.id ? styles.artOptionSelected : styles.artOptionDefault),
-                            }}
-                            onClick={() => handleSelectArt(art.id)}
+            {rarityDialogOpen && (
+                <Box sx={styles.dialogOverlayStyle} onClick={() => setRarityDialogOpen(false)}>
+                    <Box sx={styles.dialogStyle} onClick={(e) => e.stopPropagation()}>
+                        <IconButton
+                            sx={styles.closeButtonStyle}
+                            onClick={() => setRarityDialogOpen(false)}
+                            aria-label="close"
                         >
-                            <Typography variant="subtitle1" fontWeight="bold" sx={{ textTransform: 'capitalize' }}>
-                                {art.rarity} Version
-                            </Typography>
-                            <Typography variant="body2" color="text.secondary">
-                                Card ID: {art.id}
+                            <CloseIcon />
+                        </IconButton>
+
+                        <Typography sx={styles.dialogTitleStyle}>Select Card Rarity</Typography>
+
+                        <Box sx={styles.dialogContent}>
+                            {/* Original card
+                            <Box
+                                sx={{
+                                    ...styles.artOption,
+                                    ...(selectedArt === cardId ? styles.artOptionSelected : styles.artOptionDefault),
+                                }}
+                                onClick={() => handleSelectArt(cardId)}
+                            >
+                                <Box
+                                    sx={{
+                                        ...styles.cardImagePreview,
+                                        backgroundImage: `url(${getCardImageUrl(cardId)})`,
+                                    }}
+                                />
+                                <Box sx={styles.artOptionContent}>
+                                    <Typography variant="subtitle1" fontWeight="bold" sx={{ color: 'white' }}>
+                                        Original
+                                    </Typography>
+                                    <Typography variant="body2" sx={{ color: 'rgba(255, 255, 255, 0.7)' }}>
+                                        Card ID: {cardId}
+                                    </Typography>
+                                </Box>
+                            </Box> */}
+
+                            {/* Alternative arts */}
+                            {alternatives.map((art) => (
+                                <Box
+                                    key={art.id}
+                                    sx={{
+                                        ...styles.artOption,
+                                        ...(selectedArt === art.id ? styles.artOptionSelected : styles.artOptionDefault),
+                                    }}
+                                    onClick={() => handleSelectArt(art.id)}
+                                >
+                                    <Box
+                                        sx={{
+                                            ...styles.cardImagePreview,
+                                            backgroundImage: `url(${getCardImageUrl(art.id)})`,
+                                        }}
+                                    />
+                                    <Box sx={styles.artOptionContent}>
+                                        <Typography variant="subtitle1" fontWeight="bold" sx={{ color: 'white', textTransform: 'capitalize' }}>
+                                            {art.rarity} Version
+                                        </Typography>
+                                        <Typography variant="body2" sx={{ color: 'rgba(255, 255, 255, 0.7)' }}>
+                                            Card ID: {art.id}
+                                        </Typography>
+                                    </Box>
+                                </Box>
+                            ))}
+
+                            <Typography sx={styles.footerText}>
+                                Total versions: {alternatives.length}
                             </Typography>
                         </Box>
-                    ))}
-
-                    <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 2, textAlign: 'center' }}>
-                        Total versions: {alternatives.length + 1} (including original)
-                    </Typography>
-                </DialogContent>
-            </Dialog>
+                    </Box>
+                </Box>
+            )}
         </>
     );
 };
