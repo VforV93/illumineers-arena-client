@@ -40,7 +40,7 @@ export interface ICardData {
     parentCardId?: string;
     count?: number;
     id?: string;
-    alternativeArtId?: string;
+    variantCardId?: string;
     name?: string;  
     subtitle?: string;
     unimplemented?: boolean;

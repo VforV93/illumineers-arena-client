@@ -111,7 +111,7 @@ const CreateGameForm = () => {
                     internalName: card.internal_name,
                     count: card.count,
                     type: card.type,
-                    alternativeArtId: card.alternative_art,
+                    variantCardId: card.alternative_art,
                 })) };
             }else{
                 setErrorTitle('Deck Validation Error');

@@ -101,7 +101,7 @@ const SetUpCard: React.FC<ISetUpProps> = ({
                     internalName: card.internal_name,
                     count: card.count,
                     type: card.type,
-                    alternativeArtId: card.alternative_art,
+                    variantCardId: card.alternative_art,
                 })) };
             }else{
                 setDeckErrorSummary('Couldn\'t import. Deck is invalid or unsupported deckbuilder');

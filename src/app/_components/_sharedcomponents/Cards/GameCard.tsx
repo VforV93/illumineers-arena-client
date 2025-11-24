@@ -36,7 +36,7 @@ const GameCard: React.FC<IGameCardProps> = ({
     const cardInOpponentsHand = card.controllerId !== connectedPlayer && card.zone === 'hand';
     const cardInOpponentsInkwellNotVisible = card.zone === 'inkwell' && !card.id;
 
-    const isHolo = card.alternativeArtId !== undefined;
+    const isHolo = card.variantCardId !== undefined;
 
     const cardUrl = s3URLByCard(card, cardStyle);
     const fullCardUrl = s3URLByCard(card);

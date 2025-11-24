@@ -27,7 +27,7 @@ export const s3URLByServerCardData = (card: IServerCardData) => {
 export const s3URLByCard = (
     card: ICardData | ISetCode | IPreviewCard | IServerCardData,
     cardStyle: CardStyle = CardStyle.Plain) => {
-    const id = (card as ICardData).alternativeArtId ? (card as ICardData).alternativeArtId : (card as ICardData).id;
+    const id = (card as ICardData).variantCardId ? (card as ICardData).variantCardId : (card as ICardData).id;
 
     if (id) {
         return s3URLByCardId(id, cardStyle);
