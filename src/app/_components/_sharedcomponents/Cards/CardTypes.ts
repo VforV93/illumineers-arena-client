@@ -94,7 +94,7 @@ export interface IServerCardData {
     internal_name: string;
     ink_colors: string[];
     type: string;
-    alternative_art?: string;
+    variant_card_id?: string;
 }
 export type ISetCode = {
     setId: {

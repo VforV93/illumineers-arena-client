@@ -130,7 +130,7 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
                                         type={card.type}
                                         key={card.id}
                                         count={card.count}
-                                        url={s3URLByServerCardData({ ...card, alternative_art: preferredVariantCardId })}
+                                        url={s3URLByServerCardData({ ...card, variant_card_id: preferredVariantCardId })}
                                         cardId={card.id}
                                         rarityMap={rarityMap}
                                         selectedRarityId={preferredVariantCardId}
@@ -141,7 +141,7 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
                                         type={card.type}
                                         key={card.id}
                                         count={card.count}
-                                        url={s3URLByServerCardData({ ...card, alternative_art: preferredVariantCardId })}
+                                        url={s3URLByServerCardData({ ...card, variant_card_id: preferredVariantCardId })}
                                     />
                                 );
                             })}

@@ -20,14 +20,16 @@ export const s3ImageURL = (path: string) => {
 
 
 export const s3URLByServerCardData = (card: IServerCardData) => {
-    const id = card.alternative_art ? card.alternative_art : card.id;
+    const id = card.variant_card_id ? card.variant_card_id : card.id;
     return s3URLByCardId(id);
 }
 
 export const s3URLByCard = (
     card: ICardData | ISetCode | IPreviewCard | IServerCardData,
     cardStyle: CardStyle = CardStyle.Plain) => {
-    const id = (card as ICardData).variantCardId ? (card as ICardData).variantCardId : (card as ICardData).id;
+    // Check for both camelCase (ICardData) and snake_case (IServerCardData)
+    const variantId = (card as ICardData).variantCardId || (card as IServerCardData).variant_card_id;
+    const id = variantId || (card as ICardData).id;
 
     if (id) {
         return s3URLByCardId(id, cardStyle);

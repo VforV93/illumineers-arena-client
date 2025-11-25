@@ -96,12 +96,12 @@ const SetUpCard: React.FC<ISetUpProps> = ({
             //     }
             // }else 
             if(parsedInput.type === 'json') {
-                deckData = { deck: parsedInput.data?.deck.map((card: { id: string; internal_name: string; count: number, type: string, alternative_art?: string }) => ({
+                deckData = { deck: parsedInput.data?.deck.map((card: { id: string; internal_name: string; count: number, type: string, variant_card_id?: string }) => ({
                     id: card.id,
                     internalName: card.internal_name,
                     count: card.count,
                     type: card.type,
-                    variantCardId: card.alternative_art,
+                    variant_card_id: card.variant_card_id,
                 })) };
             }else{
                 setDeckErrorSummary('Couldn\'t import. Deck is invalid or unsupported deckbuilder');
