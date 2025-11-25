@@ -10,8 +10,8 @@ interface PreviewCardWithVariantProps {
     type: string;
     count: number;
     url: string;
-    cardId: string;
-    variantMap: ICardVariantMap;
+    cardId?: string;
+    variantMap?: ICardVariantMap;
     selectedVariantId?: string;
     onVariantChange?: (cardId: string, newVariantId: string) => void;
     notImplemented?: boolean;
@@ -31,18 +31,18 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
     const [previewImage, setPreviewImage] = React.useState<string | null>(null);
     const hoverTimeout = React.useRef<number | undefined>(undefined);
     const open = Boolean(anchorElement);
-    
+
     // variant selector state
     const [variantDialogOpen, setVariantDialogOpen] = useState(false);
-    const [selectedVariant, setSelectedVariant] = useState<string>(selectedVariantId || cardId);
+    const [selectedVariant, setSelectedVariant] = useState<string>(selectedVariantId || cardId || '');
 
     // Update selected variant when selectedVariantId changes
     React.useEffect(() => {
-        setSelectedVariant(selectedVariantId || cardId);
+        setSelectedVariant(selectedVariantId || cardId || '');
     }, [selectedVariantId, cardId]);
 
-    const hasVariantOptions = hasVariants(cardId, variantMap);
-    const variants = hasVariantOptions ? getVariantsForCard(cardId, variantMap) : [];
+    const hasVariantOptions = cardId && variantMap ? hasVariants(cardId, variantMap) : false;
+    const variants = hasVariantOptions && cardId && variantMap ? getVariantsForCard(cardId, variantMap) : [];
 
     // Helper function to generate card image URL from card ID
     const getCardImageUrl = (cardId: string): string => {
@@ -76,7 +76,9 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
 
     const handleSelectVariant = (variantId: string) => {
         setSelectedVariant(variantId);
-        onVariantChange?.(cardId, variantId);
+        if (cardId) {
+            onVariantChange?.(cardId, variantId);
+        }
         setVariantDialogOpen(false);
     };
 
@@ -148,7 +150,7 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
             alignItems: 'center',
             justifyContent: 'center',
             cursor: 'pointer',
-            zIndex: 3,
+            zIndex: 2,
             border: '2px solid rgba(255, 255, 255, 0.8)',
             transition: 'all 0.2s',
             '&:hover': {
@@ -273,16 +275,16 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
                     onMouseLeave={handlePreviewClose}
                     data-card-url={url}
                 >
-                    {hasVariantOptions && (
-                        <Box
-                            sx={styles.variantButton}
-                            onClick={handleVariantButtonClick}
-                            title="Change card variant"
-                        >
-                            <AutoAwesomeIcon sx={{ fontSize: '18px', color: '#000' }} />
-                        </Box>
-                    )}
                 </Box>
+                {hasVariantOptions && (
+                    <Box
+                        sx={styles.variantButton}
+                        onClick={handleVariantButtonClick}
+                        title="Change card variant"
+                    >
+                        <AutoAwesomeIcon sx={{ fontSize: '18px', color: '#000' }} />
+                    </Box>
+                )}
                 <Box sx={styles.unimplementedAlert} />
 
                 <Box sx={styles.counterIcon}>
@@ -317,56 +319,33 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
                         <Typography sx={styles.dialogTitleStyle}>Select Card Variant Art</Typography>
 
                         <Box sx={styles.dialogContent}>
-                            {/* Original card
-                            <Box
-                                sx={{
-                                    ...styles.artOption,
-                                    ...(selectedArt === cardId ? styles.artOptionSelected : styles.artOptionDefault),
-                                }}
-                                onClick={() => handleSelectArt(cardId)}
-                            >
-                                <Box
-                                    sx={{
-                                        ...styles.cardImagePreview,
-                                        backgroundImage: `url(${getCardImageUrl(cardId)})`,
-                                    }}
-                                />
-                                <Box sx={styles.artOptionContent}>
-                                    <Typography variant="subtitle1" fontWeight="bold" sx={{ color: 'white' }}>
-                                        Original
-                                    </Typography>
-                                    <Typography variant="body2" sx={{ color: 'rgba(255, 255, 255, 0.7)' }}>
-                                        Card ID: {cardId}
-                                    </Typography>
-                                </Box>
-                            </Box> */}
-
-                            {/* Alternative arts */}
-                            {variants.map((variant) => (
-                                <Box
-                                    key={variant.id}
-                                    sx={{
-                                        ...styles.artOption,
-                                        ...(selectedVariant === variant.id ? styles.artOptionSelected : styles.artOptionDefault),
-                                    }}
-                                    onClick={() => handleSelectVariant(variant.id)}
-                                >
+                            {variants.map((variant) => {
+                                const { number, set } = extractInfoFromCardId(variant.id);
+                                return (
                                     <Box
+                                        key={variant.id}
                                         sx={{
-                                            ...styles.cardImagePreview,
-                                            backgroundImage: `url(${getCardImageUrl(variant.id)})`,
+                                            ...styles.artOption,
+                                            ...(selectedVariant === variant.id ? styles.artOptionSelected : styles.artOptionDefault),
                                         }}
-                                    />
-                                    <Box sx={styles.artOptionContent}>
-                                        <Typography variant="subtitle1" fontWeight="bold" sx={{ color: 'white', textTransform: 'capitalize' }}>
-                                            {variant.rarity} Version
-                                        </Typography>
-                                        <Typography variant="body2" sx={{ color: 'rgba(255, 255, 255, 0.7)' }}>
-                                            Card ID: {variant.id}
-                                        </Typography>
+                                        onClick={() => handleSelectVariant(variant.id)}
+                                    >
+                                        <Box
+                                            sx={{
+                                                ...styles.cardImagePreview,
+                                                backgroundImage: `url(${getCardImageUrl(variant.id)})`,
+                                            }} />
+                                        <Box sx={styles.artOptionContent}>
+                                            <Typography variant="subtitle1" fontWeight="bold" sx={{ color: 'white', textTransform: 'capitalize' }}>
+                                                {variant.rarity} Version
+                                            </Typography>
+                                            <Typography variant="body2" sx={{ color: 'rgba(255, 255, 255, 0.7)' }}>
+                                                Card #{number} - {set}
+                                            </Typography>
+                                        </Box>
                                     </Box>
-                                </Box>
-                            ))}
+                                );
+                            })}
 
                             <Typography sx={styles.footerText}>
                                 Total versions: {variants.length}
@@ -380,4 +359,26 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
 };
 
 export default PreviewCardWithVariant;
+
+
+const extractInfoFromCardId = (cardId: string): { number: number, set: string } => {
+    const SET_CODES = {
+        TFC: 'The First Chapter',
+        ROF: 'Rise of Floodborn',
+        INK: 'Into The Inklands',
+        URS: 'Ursulas Return',
+        SSK: 'Shimmering Skies',
+        AZS: 'Azurite Sea',
+        ARI: 'Archazia\'s Island',
+        JAF: 'Reign of Jafar',
+        FAB: 'Fabled',
+        WHI: 'Whispers in the Well'
+    };
+
+    const number = parseInt(cardId.split('_')[0], 10);
+    const set = cardId.split('_')[1];
+    return { number, set: SET_CODES[set as keyof typeof SET_CODES] };
+};
+
+
 
