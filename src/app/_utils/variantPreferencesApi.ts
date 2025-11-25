@@ -2,30 +2,30 @@
  * API utilities for managing user holographic card preferences
  */
 
-export interface IHoloPreference {
+interface IVariantPreference {
     cardId: string;
     variantCardId: string;
 }
 
-export interface IHoloPreferencesResponse {
+export interface IVariantPreferencesResponse {
     id: string;
     userId: string;
-    list: IHoloPreference[];
+    list: IVariantPreference[];
     updatedAt?: string;
 }
 
 /**
- * Save a card rarity preference for the authenticated user
+ * Save a card variant preference for the authenticated user
  * @param cardId The original card ID
  * @param variantCardId The selected variant card ID
  * @returns Success response
  */
-export const saveCardRarityPreference = async (
+export const saveCardVariantPreference = async (
     cardId: string,
     variantCardId: string
 ): Promise<{ success: boolean; message: string }> => {
     try {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/api/save-card-rarity`, {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/api/save-card-variant`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -36,12 +36,12 @@ export const saveCardRarityPreference = async (
 
         if (!response.ok) {
             const error = await response.json();
-            throw new Error(error.message || `Failed to save card rarity: ${response.status}`);
+            throw new Error(error.message || `Failed to save card variant: ${response.status}`);
         }
 
         return await response.json();
     } catch (error) {
-        console.error('Error saving card rarity preference:', error);
+        console.error('Error saving card variant preference:', error);
         throw error;
     }
 };
@@ -50,9 +50,9 @@ export const saveCardRarityPreference = async (
  * Get all holographic preferences for the authenticated user
  * @returns User's holo preferences
  */
-export const getUserHoloPreferences = async (): Promise<IHoloPreferencesResponse> => {
+export const getUserVariantPreferences = async (): Promise<IVariantPreferencesResponse> => {
     try {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/api/get-user-holo-preferences`, {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/api/get-user-variants-preferences`, {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json',
@@ -62,7 +62,7 @@ export const getUserHoloPreferences = async (): Promise<IHoloPreferencesResponse
 
         if (!response.ok) {
             const error = await response.json();
-            throw new Error(error.message || `Failed to fetch holo preferences: ${response.status}`);
+            throw new Error(error.message || `Failed to fetch variants preferences: ${response.status}`);
         }
 
         const data = await response.json();
@@ -81,7 +81,7 @@ export const getUserHoloPreferences = async (): Promise<IHoloPreferencesResponse
  */
 export const getPreferredVariantCardId = (
     cardId: string,
-    preferences: IHoloPreferencesResponse | null
+    preferences: IVariantPreferencesResponse | null
 ): string | undefined => {
     if (!preferences) return undefined;
     const preference = preferences.list.find((p) => p.cardId === cardId);
@@ -94,9 +94,9 @@ export const getPreferredVariantCardId = (
  * @param preferences User's holo preferences
  * @returns True if the card has a saved preference
  */
-export const hasHoloPreference = (
+export const hasVariantPreference = (
     cardId: string,
-    preferences: IHoloPreferencesResponse | null
+    preferences: IVariantPreferencesResponse | null
 ): boolean => {
     if (!preferences) return false;
     return preferences.list.some((p) => p.cardId === cardId);

@@ -5,25 +5,25 @@ import { IDeckDetailedData } from '../../_sharedcomponents/Cards/CardTypes';
 import { IDeckCard } from '@/app/_utils/fetchDeckData';
 import DeckScrollableBox from './DeckScrollableBox';
 import PreviewCard from '../../_sharedcomponents/Cards/PreviewCard';
-import PreviewCardWithRarity from '../../_sharedcomponents/Cards/PreviewCardWithRarity';
+import PreviewCardWithVariant from '../../_sharedcomponents/Cards/PreviewCardWithVariant';
 import { s3URLByServerCardData } from '@/app/_utils/s3Utils';
-import { ICardRarityMap } from '@/app/_utils/fetchCardRarityMap';
-import { IHoloPreferencesResponse, getPreferredVariantCardId } from '@/app/_utils/holoPreferencesApi';
+import { ICardVariantMap } from '@/app/_utils/fetchCardVariantMap';
+import { IVariantPreferencesResponse, getPreferredVariantCardId } from '@/app/_utils/variantPreferencesApi';
 
 interface DeckComponentProps {
     mainDeck: IDeckDetailedData | undefined;
-    rarityMap?: ICardRarityMap;
-    rarityMapLoading?: boolean;
-    userHoloPreferences?: IHoloPreferencesResponse | null;
-    onRarityChange?: (cardId: string, newRarityId: string) => void;
+    variantMap?: ICardVariantMap;
+    variantMapLoading?: boolean;
+    userVariantPreferences?: IVariantPreferencesResponse | null;
+    onVariantChange?: (cardId: string, newVariantId: string) => void;
 }
 
 const DeckComponent: React.FC<DeckComponentProps> = ({
     mainDeck,
-    rarityMap = [],
-    rarityMapLoading = false,
-    userHoloPreferences = null,
-    onRarityChange,
+    variantMap = [],
+    variantMapLoading = false,
+    userVariantPreferences = null,
+    onVariantChange,
 }) => {
     // ------------------------STYLES------------------------//
     const styles = {
@@ -122,19 +122,19 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
                     renderContent={(type: string) => (
                         <>
                             {groupedCards[type].map((card) => {
-                                // Get the preferred holo card ID from user preferences
-                                const preferredVariantCardId = getPreferredVariantCardId(card.id, userHoloPreferences);
+                                // Get the preferred variant card ID from user preferences
+                                const preferredVariantCardId = getPreferredVariantCardId(card.id, userVariantPreferences);
 
-                                return rarityMap.length > 0 ? (
-                                    <PreviewCardWithRarity
+                                return variantMap.length > 0 ? (
+                                    <PreviewCardWithVariant
                                         type={card.type}
                                         key={card.id}
                                         count={card.count}
                                         url={s3URLByServerCardData({ ...card, variant_card_id: preferredVariantCardId })}
                                         cardId={card.id}
-                                        rarityMap={rarityMap}
-                                        selectedRarityId={preferredVariantCardId}
-                                        onRarityChange={onRarityChange}
+                                        variantMap={variantMap}
+                                        selectedVariantId={preferredVariantCardId}
+                                        onVariantChange={onVariantChange}
                                     />
                                 ) : (
                                     <PreviewCard

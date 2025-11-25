@@ -2,29 +2,29 @@ import React, { useState } from 'react';
 import { Box, Typography, PopoverOrigin, IconButton } from '@mui/material';
 import { lorcanaNumberFont } from '@/app/fonts';
 import CardPreviewPopover from '../CardPreviewPopover';
-import { ICardRarityMap, hasAlternativeArts, getAlternativeArtsForCard } from '@/app/_utils/fetchCardRarityMap';
+import { ICardVariantMap, hasVariants, getVariantsForCard } from '@/app/_utils/fetchCardVariantMap';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import CloseIcon from '@mui/icons-material/Close';
 
-interface PreviewCardWithRarityProps {
+interface PreviewCardWithVariantProps {
     type: string;
     count: number;
     url: string;
     cardId: string;
-    rarityMap: ICardRarityMap;
-    selectedRarityId?: string;
-    onRarityChange?: (cardId: string, newRarityId: string) => void;
+    variantMap: ICardVariantMap;
+    selectedVariantId?: string;
+    onVariantChange?: (cardId: string, newVariantId: string) => void;
     notImplemented?: boolean;
 }
 
-const PreviewCardWithRarity: React.FC<PreviewCardWithRarityProps> = ({
+const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
     type,
     count,
     url,
     cardId,
-    rarityMap,
-    selectedRarityId,
-    onRarityChange,
+    variantMap,
+    selectedVariantId,
+    onVariantChange,
     notImplemented = false,
 }) => {
     const [anchorElement, setAnchorElement] = React.useState<HTMLElement | null>(null);
@@ -32,17 +32,17 @@ const PreviewCardWithRarity: React.FC<PreviewCardWithRarityProps> = ({
     const hoverTimeout = React.useRef<number | undefined>(undefined);
     const open = Boolean(anchorElement);
     
-    // Rarity selector state
-    const [rarityDialogOpen, setRarityDialogOpen] = useState(false);
-    const [selectedArt, setSelectedArt] = useState<string>(selectedRarityId || cardId);
+    // variant selector state
+    const [variantDialogOpen, setVariantDialogOpen] = useState(false);
+    const [selectedVariant, setSelectedVariant] = useState<string>(selectedVariantId || cardId);
 
-    // Update selected art when selectedRarityId changes
+    // Update selected variant when selectedVariantId changes
     React.useEffect(() => {
-        setSelectedArt(selectedRarityId || cardId);
-    }, [selectedRarityId, cardId]);
+        setSelectedVariant(selectedVariantId || cardId);
+    }, [selectedVariantId, cardId]);
 
-    const hasRarityOptions = hasAlternativeArts(cardId, rarityMap);
-    const alternatives = hasRarityOptions ? getAlternativeArtsForCard(cardId, rarityMap) : [];
+    const hasVariantOptions = hasVariants(cardId, variantMap);
+    const variants = hasVariantOptions ? getVariantsForCard(cardId, variantMap) : [];
 
     // Helper function to generate card image URL from card ID
     const getCardImageUrl = (cardId: string): string => {
@@ -69,15 +69,15 @@ const PreviewCardWithRarity: React.FC<PreviewCardWithRarityProps> = ({
         setPreviewImage(null);
     };
 
-    const handleRarityButtonClick = (e: React.MouseEvent) => {
+    const handleVariantButtonClick = (e: React.MouseEvent) => {
         e.stopPropagation();
-        setRarityDialogOpen(true);
+        setVariantDialogOpen(true);
     };
 
-    const handleSelectArt = (artId: string) => {
-        setSelectedArt(artId);
-        onRarityChange?.(cardId, artId);
-        setRarityDialogOpen(false);
+    const handleSelectVariant = (variantId: string) => {
+        setSelectedVariant(variantId);
+        onVariantChange?.(cardId, variantId);
+        setVariantDialogOpen(false);
     };
 
     const popoverConfig = (): { anchorOrigin: PopoverOrigin, transformOrigin: PopoverOrigin } => {
@@ -136,7 +136,7 @@ const PreviewCardWithRarity: React.FC<PreviewCardWithRarityProps> = ({
                 zIndex: -1,
             },
         },
-        rarityButton: {
+        variantButton: {
             position: 'absolute',
             top: '5px',
             right: '5px',
@@ -273,11 +273,11 @@ const PreviewCardWithRarity: React.FC<PreviewCardWithRarityProps> = ({
                     onMouseLeave={handlePreviewClose}
                     data-card-url={url}
                 >
-                    {hasRarityOptions && (
+                    {hasVariantOptions && (
                         <Box
-                            sx={styles.rarityButton}
-                            onClick={handleRarityButtonClick}
-                            title="Change card rarity"
+                            sx={styles.variantButton}
+                            onClick={handleVariantButtonClick}
+                            title="Change card variant"
                         >
                             <AutoAwesomeIcon sx={{ fontSize: '18px', color: '#000' }} />
                         </Box>
@@ -302,19 +302,19 @@ const PreviewCardWithRarity: React.FC<PreviewCardWithRarityProps> = ({
                 transformOrigin={popoverConfig().transformOrigin}
             />
 
-            {/* Rarity Selector Dialog */}
-            {rarityDialogOpen && (
-                <Box sx={styles.dialogOverlayStyle} onClick={() => setRarityDialogOpen(false)}>
+            {/* Variant Selector Dialog */}
+            {variantDialogOpen && (
+                <Box sx={styles.dialogOverlayStyle} onClick={() => setVariantDialogOpen(false)}>
                     <Box sx={styles.dialogStyle} onClick={(e) => e.stopPropagation()}>
                         <IconButton
                             sx={styles.closeButtonStyle}
-                            onClick={() => setRarityDialogOpen(false)}
+                            onClick={() => setVariantDialogOpen(false)}
                             aria-label="close"
                         >
                             <CloseIcon />
                         </IconButton>
 
-                        <Typography sx={styles.dialogTitleStyle}>Select Card Rarity</Typography>
+                        <Typography sx={styles.dialogTitleStyle}>Select Card Variant Art</Typography>
 
                         <Box sx={styles.dialogContent}>
                             {/* Original card
@@ -342,34 +342,34 @@ const PreviewCardWithRarity: React.FC<PreviewCardWithRarityProps> = ({
                             </Box> */}
 
                             {/* Alternative arts */}
-                            {alternatives.map((art) => (
+                            {variants.map((variant) => (
                                 <Box
-                                    key={art.id}
+                                    key={variant.id}
                                     sx={{
                                         ...styles.artOption,
-                                        ...(selectedArt === art.id ? styles.artOptionSelected : styles.artOptionDefault),
+                                        ...(selectedVariant === variant.id ? styles.artOptionSelected : styles.artOptionDefault),
                                     }}
-                                    onClick={() => handleSelectArt(art.id)}
+                                    onClick={() => handleSelectVariant(variant.id)}
                                 >
                                     <Box
                                         sx={{
                                             ...styles.cardImagePreview,
-                                            backgroundImage: `url(${getCardImageUrl(art.id)})`,
+                                            backgroundImage: `url(${getCardImageUrl(variant.id)})`,
                                         }}
                                     />
                                     <Box sx={styles.artOptionContent}>
                                         <Typography variant="subtitle1" fontWeight="bold" sx={{ color: 'white', textTransform: 'capitalize' }}>
-                                            {art.rarity} Version
+                                            {variant.rarity} Version
                                         </Typography>
                                         <Typography variant="body2" sx={{ color: 'rgba(255, 255, 255, 0.7)' }}>
-                                            Card ID: {art.id}
+                                            Card ID: {variant.id}
                                         </Typography>
                                     </Box>
                                 </Box>
                             ))}
 
                             <Typography sx={styles.footerText}>
-                                Total versions: {alternatives.length}
+                                Total versions: {variants.length}
                             </Typography>
                         </Box>
                     </Box>
@@ -379,5 +379,5 @@ const PreviewCardWithRarity: React.FC<PreviewCardWithRarityProps> = ({
     );
 };
 
-export default PreviewCardWithRarity;
+export default PreviewCardWithVariant;
 

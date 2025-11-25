@@ -26,8 +26,8 @@ import {
 } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import { useUser } from '@/app/_contexts/User.context';
 import { IUser } from '@/app/_contexts/UserTypes';
-import { fetchCardRarityMap, ICardRarityMap } from '@/app/_utils/fetchCardRarityMap';
-import { saveCardRarityPreference, getUserHoloPreferences, IHoloPreferencesResponse } from '@/app/_utils/holoPreferencesApi';
+import { fetchCardVariantMap, ICardVariantMap } from '@/app/_utils/fetchCardVariantMap';
+import { saveCardVariantPreference, getUserVariantPreferences, IVariantPreferencesResponse } from '@/app/_utils/variantPreferencesApi';
 
 const DeckDetails: React.FC = () => {
     const router = useRouter();
@@ -40,12 +40,12 @@ const DeckDetails: React.FC = () => {
     const deckId = params?.DeckId;
     const [leaderSecondSide, setLeaderSecondSide] = useState<boolean>(false)
 
-    // Rarity map state
-    const [rarityMap, setRarityMap] = useState<ICardRarityMap>([]);
-    const [rarityMapLoading, setRarityMapLoading] = useState(true);
+    // Variant map state
+    const [variantMap, setVariantMap] = useState<ICardVariantMap>([]);
+    const [variantMapLoading, setVariantMapLoading] = useState(true);
     
-    // User's holo preferences
-    const [userHoloPreferences, setUserHoloPreferences] = useState<IHoloPreferencesResponse | null>(null);
+    // User's variant preferences
+    const [userVariantPreferences, setUserVariantPreferences] = useState<IVariantPreferencesResponse | null>(null);
 
     // error handling
     const [errorModalOpen, setErrorModalOpen] = useState(false);
@@ -122,8 +122,8 @@ const DeckDetails: React.FC = () => {
 
     useEffect(() => {
         fetchDeckFromServer(deckId);
-        fetchRarityMapFromServer();
-        fetchUserHoloPreferencesFromServer();
+        fetchVariantMapFromServer();
+        fetchUserVariantPreferencesFromServer();
     }, [deckId, user]);
 
     const fetchDeckFromServer = async (rawDeckId: string | string[]) => {
@@ -157,27 +157,27 @@ const DeckDetails: React.FC = () => {
         }
     }
 
-    const fetchRarityMapFromServer = async () => {
+    const fetchVariantMapFromServer = async () => {
         try {
-            const rarityMapData = await fetchCardRarityMap();
-            setRarityMap(rarityMapData);
+            const variantMapData = await fetchCardVariantMap();
+            setVariantMap(variantMapData);
         } catch (error) {
-            console.error('Failed to load rarity map:', error);
-            // Silently fail - rarity features just won't be available
-            setRarityMap([]);
+            console.error('Failed to load variant map:', error);
+            // Silently fail - variant features just won't be available
+            setVariantMap([]);
         } finally {
-            setRarityMapLoading(false);
+            setVariantMapLoading(false);
         }
     }
 
-    const fetchUserHoloPreferencesFromServer = async () => {
+    const fetchUserVariantPreferencesFromServer = async () => {
         try {
-            const preferences = await getUserHoloPreferences();
-            setUserHoloPreferences(preferences);
+            const preferences = await getUserVariantPreferences();
+            setUserVariantPreferences(preferences);
         } catch (error) {
-            console.error('Failed to load user holo preferences:', error);
+            console.error('Failed to load user variant preferences:', error);
             // Silently fail - user can still select preferences
-            setUserHoloPreferences(null);
+            setUserVariantPreferences(null);
         }
     }
 
@@ -214,14 +214,14 @@ const DeckDetails: React.FC = () => {
         router.push('/DeckPage');
     }
 
-    const handleRarityChange = async (cardId: string, newRarityId: string) => {
+    const handleVariantChange = async (cardId: string, newVariantId: string) => {
         // Optimistically update the UI
-        setUserHoloPreferences((prev) => {
+        setUserVariantPreferences((prev) => {
             if (!prev) {
                 return {
                     id: '',
                     userId: user?.id || '',
-                    list: [{ cardId, variantCardId: newRarityId }]
+                    list: [{ cardId, variantCardId: newVariantId }]
                 };
             }
 
@@ -230,9 +230,9 @@ const DeckDetails: React.FC = () => {
             const newList = [...prev.list];
             
             if (existingIndex >= 0) {
-                newList[existingIndex] = { cardId, variantCardId: newRarityId };
+                newList[existingIndex] = { cardId, variantCardId: newVariantId };
             } else {
-                newList.push({ cardId, variantCardId: newRarityId });
+                newList.push({ cardId, variantCardId: newVariantId });
             }
 
             return {
@@ -243,15 +243,15 @@ const DeckDetails: React.FC = () => {
 
         // Save to backend
         try {
-            const result = await saveCardRarityPreference(cardId, newRarityId);
-            console.log(`Successfully saved rarity preference: ${cardId} -> ${newRarityId}`, result);
+            const result = await saveCardVariantPreference(cardId, newVariantId);
+            console.log(`Successfully saved variant preference: ${cardId} -> ${newVariantId}`, result);
         } catch (error) {
-            console.error('Failed to save rarity preference:', error);
+            console.error('Failed to save variant preference:', error);
             // Revert optimistic update on error
-            getUserHoloPreferences()
+            getUserVariantPreferences()
                 .then((prefs) => {
                     console.log('Reverted to server preferences:', prefs);
-                    setUserHoloPreferences(prefs);
+                    setUserVariantPreferences(prefs);
                 })
                 .catch(console.error);
         }
@@ -481,10 +481,10 @@ const DeckDetails: React.FC = () => {
                     <Grid sx={styles.deckGridStyle}>
                         <DeckComponent 
                             mainDeck={deckData} 
-                            rarityMap={rarityMap}
-                            rarityMapLoading={rarityMapLoading}
-                            userHoloPreferences={userHoloPreferences}
-                            onRarityChange={handleRarityChange}
+                            variantMap={variantMap}
+                            variantMapLoading={variantMapLoading}
+                            userVariantPreferences={userVariantPreferences}
+                            onVariantChange={handleVariantChange}
                         />
                     </Grid>
                 </Box>
