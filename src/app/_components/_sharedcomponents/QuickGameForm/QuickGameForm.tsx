@@ -1,4 +1,4 @@
-import React, { ChangeEvent, FormEvent, useEffect, useState } from 'react';
+import React, { ChangeEvent, FormEvent, useState } from 'react';
 import {
     Box,
     Button,
@@ -19,60 +19,51 @@ import { DeckJSON, parseInputAsDeckData } from '@/app/_utils/checkJson';
 import { StoredDeck } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import {
     getUserPayload,
-    retrieveDecksForUser,
 } from '@/app/_utils/DeckStorageUtils';
-import { useSession } from 'next-auth/react';
 import { TITLE_LOWER } from '@/app/_utils/commonStrings';
 
-interface ICreateGameFormProps {
+interface IQuickGameFormProps {
     format?: string | null;
     setFormat?: (format: string) => void;
+    savedDecks?: StoredDeck[];
+    favouriteDeck?: string;
+    setFavouriteDeck?: (deckId: string) => void;
 }
 
-const QuickGameForm: React.FC<ICreateGameFormProps> = () => {
+const QuickGameForm: React.FC<IQuickGameFormProps> = ({ 
+    savedDecks: externalSavedDecks, 
+    favouriteDeck: externalFavouriteDeck,
+    setFavouriteDeck: externalSetFavouriteDeck 
+}) => {
     const router = useRouter();
     const { user } = useUser();
 
+    // Use external props if provided, otherwise use internal state
+    const savedDecks = externalSavedDecks || [];
+    const [internalFavouriteDeck, setInternalFavouriteDeck] = useState<string>('');
+    const favouriteDeck = externalFavouriteDeck !== undefined ? externalFavouriteDeck : internalFavouriteDeck;
+    const setFavouriteDeck = externalSetFavouriteDeck || setInternalFavouriteDeck;
+
     // Common State
-    const [favouriteDeck, setFavouriteDeck] = useState<string>('');
-    const [deckList, setDeckList] = useState<string>('');
-    const [saveDeck, setSaveDeck] = useState<boolean>(false);
+    const [deckList] = useState<string>('');
     const [queueState, setQueueState] = useState<boolean>(false)
-    const [savedDecks, setSavedDecks] = useState<StoredDeck[]>([]);
 
     const formatOptions = Object.values(LorcanaGameFormat);    
     const savedFormat = localStorage.getItem('format') || LorcanaGameFormat.Constructed;
     const [format, setFormat] = useState<string>(savedFormat);
-    const { data: session } = useSession(); // Get session from next-auth
 
     // error states
     const [errorModalOpen, setErrorModalOpen] = useState(false);
     // For a short, user-friendly error message
-    const [deckErrorSummary, setDeckErrorSummary] = useState<string | null>(null);
+    const [, setDeckErrorSummary] = useState<string | null>(null);
     // For the raw/technical error details
     const [deckErrorDetails, setDeckErrorDetails] = useState<IDeckValidationFailures | string | undefined>(undefined);
     const [errorTitle, setErrorTitle] = useState<string>('Deck Validation Error');
     // Timer ref for clearing the inline text after 5s
 
-    // Load saved decks when component mounts
-    // Also depend on session?.user?.userId to ensure it's set before fetching
-    useEffect(() => {
-        fetchDecks();
-    }, [user, session?.user?.userId]);
-
     const handleDeckManagement = () => {
         router.push('/DeckPage');
     }
-
-    // Load saved decks from localStorage
-    const fetchDecks = async () => {
-        try {
-            await retrieveDecksForUser(session?.user, user,{ setDecks: setSavedDecks, setFirstDeck: setFavouriteDeck });
-        }catch (err) {
-            console.log(err);
-            alert('Server error when fetching decks');
-        }
-    };
 
     const handleChangeFormat = (format: LorcanaGameFormat) => {
         localStorage.setItem('format', format);
@@ -186,7 +177,7 @@ const QuickGameForm: React.FC<ICreateGameFormProps> = () => {
             setDeckErrorDetails(undefined);
             setErrorTitle('Deck Validation Error');
             router.push('/quickGame');
-        } catch (error) {
+        } catch {
             setQueueState(false);
             setDeckErrorSummary('Error creating game.');
             setDeckErrorDetails(undefined);

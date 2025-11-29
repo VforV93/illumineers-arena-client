@@ -7,6 +7,7 @@ import QuickGameForm from '@/app/_components/_sharedcomponents/QuickGameForm/Qui
 import WelcomePopup from '@/app/_components/_sharedcomponents/HomescreenWelcome/WelcomePopup';
 // import UpdatePopup from '@/app/_components/_sharedcomponents/HomescreenWelcome/UpdatePopup';
 import { TITLE_LOWER } from '@/app/_utils/commonStrings';
+import { useDeckFetcher } from '@/app/_hooks/useDeckFetcher';
 
 const HomePagePlayMode: React.FC = () => {
     const router = useRouter();
@@ -15,6 +16,9 @@ const HomePagePlayMode: React.FC = () => {
     const [showWelcomePopup, setShowWelcomePopup] = useState(false);
     const [showUpdatePopup, setShowUpdatePopup] = useState(false);
     const { user, updateWelcomeMessage } = useUser();
+    
+    // Fetch decks once at parent level to share between both forms
+    const { savedDecks, favouriteDeck, setFavouriteDeck } = useDeckFetcher();
 
 
     const closeWelcomePopup = () => {
@@ -125,10 +129,18 @@ const HomePagePlayMode: React.FC = () => {
                         </Box>
                         {showQuickMatch && 
                         <TabPanel index={0} value={value}>
-                            <QuickGameForm/>
+                            <QuickGameForm
+                                savedDecks={savedDecks}
+                                favouriteDeck={favouriteDeck}
+                                setFavouriteDeck={setFavouriteDeck}
+                            />
                         </TabPanel>}
                         <TabPanel index={showQuickMatch ? 1 : 0} value={value}>
-                            <CreateGameForm />
+                            <CreateGameForm 
+                                savedDecks={savedDecks}
+                                favouriteDeck={favouriteDeck}
+                                setFavouriteDeck={setFavouriteDeck}
+                            />
                         </TabPanel>
                         {showTestGames &&
                         <TabPanel index={showQuickMatch ? 2 : 1} value={value}>

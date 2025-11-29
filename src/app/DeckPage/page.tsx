@@ -1,6 +1,6 @@
 'use client';
 import { Box, MenuItem, Typography } from '@mui/material';
-import React, { ChangeEvent, useState, useEffect } from 'react';
+import React, { ChangeEvent, useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation'
 import Grid from '@mui/material/Grid2';
 import StyledTextField from '@/app/_components/_sharedcomponents/_styledcomponents/StyledTextField';
@@ -13,13 +13,12 @@ import { CardStyle, DisplayDeck } from '@/app/_components/_sharedcomponents/Card
 import Image from 'next/image';
 import {
     deleteDecks,
-    retrieveDecksForUser,
     toggleFavouriteDeck,
 } from '@/app/_utils/DeckStorageUtils';
 import { useUser } from '@/app/_contexts/User.context';
-import { useSession } from 'next-auth/react';
 import DeckScrollableBox from '../_components/DeckPage/DeckComponent/DeckScrollableBox';
 import { IUser } from '../_contexts/UserTypes';
+import { useDeckFetcher } from '@/app/_hooks/useDeckFetcher';
 
 
 const sortByOptions: string[] = [
@@ -51,29 +50,25 @@ const DeckPage: React.FC = () => {
     const [deleteDialogOpen, setDeleteDialogOpen] = useState<boolean>(false);
     const [ConfirmationDialogMessage, setConfirmationDialogMessage] = useState<string>('');
     const router = useRouter();
-    const { data: session } = useSession(); // Get session from next-auth
     const { user } = useUser();
 
-    // Load decks from localStorage on component mount
-    // Also depend on session?.user?.userId to ensure it's set before fetching
-    useEffect(() => {
-        fetchDecks();
-    }, [user, session?.user?.userId]);
-
-    const setDecks = (decks: DisplayDeck[]) => {
+    const setDecks = useCallback((decks: DisplayDeck[]) => {
         setUserDecks(decks.filter(deck => !deck.isBuiltInDeck));
         setStructuredDecks(decks.filter(deck => deck.isBuiltInDeck));
-    }
-    // Function to load decks from localStorage and server
-    const fetchDecks = async () => {
-        try {
-            // Call the loadDecks function and await the result
-            await retrieveDecksForUser(session?.user, user, { format: 'display', setDecks: setDecks });
-        } catch (error) {
+    }, []);
+
+    // Use the deck fetcher hook with display format and custom setDecks
+    const { error } = useDeckFetcher({ 
+        format: 'display' as const, 
+        customSetDecks: setDecks 
+    });
+
+    // Handle fetch errors
+    useEffect(() => {
+        if (error) {
             alert('Server error when fetching decks');
-            console.error('Error fetching decks:', error);
         }
-    };
+    }, [error]);
 
     // sort function
     const sortDecks = (sort: string) => {

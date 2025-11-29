@@ -1,17 +1,14 @@
-import React, { useState, FormEvent, ChangeEvent, useEffect } from 'react';
+import React, { useState, FormEvent, ChangeEvent } from 'react';
 import {
     Box,
     Button,
-    Checkbox,
     FormControl,
     FormControlLabel,
     MenuItem,
     Typography,
     Radio,
     RadioGroup,
-    Link, IconButton,
 } from '@mui/material';
-import SettingsIcon from '@mui/icons-material/Settings';
 import StyledTextField from '../_styledcomponents/StyledTextField';
 import { usePathname, useRouter } from 'next/navigation';
 import { useUser } from '@/app/_contexts/User.context';
@@ -25,31 +22,40 @@ import { DeckJSON, parseInputAsDeckData } from '@/app/_utils/checkJson';
 import { StoredDeck } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import {
     getUserPayload,
-    retrieveDecksForUser,
 } from '@/app/_utils/DeckStorageUtils';
-import { useSession } from 'next-auth/react';
 
-const CreateGameForm = () => {
+interface ICreateGameFormProps {
+    savedDecks?: StoredDeck[];
+    favouriteDeck?: string;
+    setFavouriteDeck?: (deckId: string) => void;
+}
+
+const CreateGameForm: React.FC<ICreateGameFormProps> = ({ 
+    savedDecks: externalSavedDecks, 
+    favouriteDeck: externalFavouriteDeck,
+    setFavouriteDeck: externalSetFavouriteDeck 
+}) => {
     const pathname = usePathname();
     const router = useRouter();
     const isCreateGamePath = pathname === '/creategame';
     const { user } = useUser();
 
+    // Use external props if provided, otherwise use internal state
+    const savedDecks = externalSavedDecks || [];
+    const [internalFavouriteDeck, setInternalFavouriteDeck] = useState<string>('');
+    const favouriteDeck = externalFavouriteDeck !== undefined ? externalFavouriteDeck : internalFavouriteDeck;
+    const setFavouriteDeck = externalSetFavouriteDeck || setInternalFavouriteDeck;
+
     // Common State
-    const [favouriteDeck, setFavouriteDeck] = useState<string>('');
-    const [deckList, setDeckList] = useState<string>('');
-    const [saveDeck, setSaveDeck] = useState<boolean>(false);
-    const [savedDecks, setSavedDecks] = useState<StoredDeck[]>([]);
+    const [deckList] = useState<string>('');
     const [errorModalOpen, setErrorModalOpen] = useState(false);
     const [errorTitle, setErrorTitle] = useState<string>('Deck Validation Error');
-    const { data: session } = useSession(); // Get session from next-auth
     const formatOptions = Object.values(LorcanaGameFormat);
     const savedFormat = localStorage.getItem('format') || LorcanaGameFormat.Constructed;
     const [format, setFormat] = useState<string>(savedFormat);
 
-
     // For a short, user-friendly error message
-    const [deckErrorSummary, setDeckErrorSummary] = useState<string | null>(null);
+    const [, setDeckErrorSummary] = useState<string | null>(null);
 
     // For the raw/technical error details
     const [deckErrorDetails, setDeckErrorDetails] = useState<IDeckValidationFailures | string | undefined>(undefined);
@@ -58,22 +64,8 @@ const CreateGameForm = () => {
     const [lobbyName, setLobbyName] = useState<string>('');
     const [privacy, setPrivacy] = useState<string>('Public');
 
-    useEffect(() => {
-        fetchDecks();
-    }, [user, session?.user?.userId]);
-
     const handleDeckManagement = () => {
         router.push('/DeckPage');
-    }
-
-    // Load saved decks from localStorage
-    const fetchDecks = async() => {
-        try {
-            await retrieveDecksForUser(session?.user, user, { setDecks: setSavedDecks, setFirstDeck: setFavouriteDeck });
-        }catch (err){
-            console.log(err);
-            alert('Server error when fetching decks');
-        }
     }
     const handleChangeFormat = (format: LorcanaGameFormat) => {
         localStorage.setItem('format', format);
@@ -191,7 +183,7 @@ const CreateGameForm = () => {
             setDeckErrorDetails(undefined);
             setErrorTitle('Deck Validation Error');
             router.push('/lobby');
-        } catch (error) {
+        } catch {
             setDeckErrorSummary('Error creating game.');
             setDeckErrorDetails(undefined);
             setErrorTitle('Server error');
