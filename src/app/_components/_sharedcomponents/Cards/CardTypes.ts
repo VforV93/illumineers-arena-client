@@ -58,8 +58,7 @@ export interface ICardData {
     keywords?: Keyword[];
     questValue?: number;
     freshInk?: boolean;
-
-    isHolo?: boolean;
+    rarity?: string;
     cost?: number;
     exerted?: boolean;
     damage?: number;

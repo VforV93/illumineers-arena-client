@@ -13,7 +13,7 @@ interface PreviewCardWithVariantProps {
     cardId?: string;
     variantMap?: ICardVariantMap;
     selectedVariantId?: string;
-    onVariantChange?: (cardId: string, newVariantId: string) => void;
+    onVariantChange?: (cardId: string, newVariantId: string, rarity: string) => void;
     notImplemented?: boolean;
 }
 
@@ -74,10 +74,10 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
         setVariantDialogOpen(true);
     };
 
-    const handleSelectVariant = (variantId: string) => {
+    const handleSelectVariant = (variantId: string, rarity: string) => {
         setSelectedVariant(variantId);
         if (cardId) {
-            onVariantChange?.(cardId, variantId);
+            onVariantChange?.(cardId, variantId, rarity);
         }
         setVariantDialogOpen(false);
     };
@@ -328,7 +328,7 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
                                             ...styles.artOption,
                                             ...(selectedVariant === variant.id ? styles.artOptionSelected : styles.artOptionDefault),
                                         }}
-                                        onClick={() => handleSelectVariant(variant.id)}
+                                        onClick={() => handleSelectVariant(variant.id, variant.rarity)}
                                     >
                                         <Box
                                             sx={{

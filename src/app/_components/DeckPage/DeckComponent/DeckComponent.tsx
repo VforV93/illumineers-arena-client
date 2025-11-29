@@ -15,7 +15,7 @@ interface DeckComponentProps {
     variantMap?: ICardVariantMap;
     variantMapLoading?: boolean;
     userVariantPreferences?: IVariantPreferencesResponse | null;
-    onVariantChange?: (cardId: string, newVariantId: string) => void;
+    onVariantChange?: (cardId: string, newVariantId: string, rarity: string) => void;
 }
 
 const DeckComponent: React.FC<DeckComponentProps> = ({

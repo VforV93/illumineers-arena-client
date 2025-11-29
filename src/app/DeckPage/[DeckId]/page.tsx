@@ -214,14 +214,14 @@ const DeckDetails: React.FC = () => {
         router.push('/DeckPage');
     }
 
-    const handleVariantChange = async (cardId: string, newVariantId: string) => {
+    const handleVariantChange = async (cardId: string, newVariantId: string, rarity: string) => {
         // Optimistically update the UI
         setUserVariantPreferences((prev) => {
             if (!prev) {
                 return {
                     id: '',
                     userId: user?.id || '',
-                    list: [{ cardId, variantCardId: newVariantId }]
+                    list: [{ cardId, variantCardId: newVariantId, rarity }]
                 };
             }
 
@@ -230,9 +230,9 @@ const DeckDetails: React.FC = () => {
             const newList = [...prev.list];
             
             if (existingIndex >= 0) {
-                newList[existingIndex] = { cardId, variantCardId: newVariantId };
+                newList[existingIndex] = { cardId, variantCardId: newVariantId, rarity };
             } else {
-                newList.push({ cardId, variantCardId: newVariantId });
+                newList.push({ cardId, variantCardId: newVariantId, rarity });
             }
 
             return {
@@ -243,14 +243,12 @@ const DeckDetails: React.FC = () => {
 
         // Save to backend
         try {
-            const result = await saveCardVariantPreference(cardId, newVariantId);
-            console.log(`Successfully saved variant preference: ${cardId} -> ${newVariantId}`, result);
+            const result = await saveCardVariantPreference(cardId, newVariantId, rarity);
         } catch (error) {
             console.error('Failed to save variant preference:', error);
             // Revert optimistic update on error
             getUserVariantPreferences()
                 .then((prefs) => {
-                    console.log('Reverted to server preferences:', prefs);
                     setUserVariantPreferences(prefs);
                 })
                 .catch(console.error);

@@ -5,6 +5,7 @@
 interface IVariantPreference {
     cardId: string;
     variantCardId: string;
+    rarity: string;
 }
 
 export interface IVariantPreferencesResponse {
@@ -22,7 +23,8 @@ export interface IVariantPreferencesResponse {
  */
 export const saveCardVariantPreference = async (
     cardId: string,
-    variantCardId: string
+    variantCardId: string,
+    rarity: string
 ): Promise<{ success: boolean; message: string }> => {
     try {
         const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/api/save-card-variant`, {
@@ -30,7 +32,7 @@ export const saveCardVariantPreference = async (
             headers: {
                 'Content-Type': 'application/json',
             },
-            body: JSON.stringify({ cardId, variantCardId }),
+            body: JSON.stringify({ cardId, variantCardId, rarity }),
             credentials: 'include'
         });
 
