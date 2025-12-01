@@ -176,8 +176,7 @@ const SetUpCard: React.FC<ISetUpProps> = ({
             setDeckErrorDetails(temporaryErrors);
             setErrorModalOpen(true);
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [connectedUser]);
+    }, [connectedUser, deckImportErrorsSeen]);
 
     const handleCopyLink = () => {
         navigator.clipboard.writeText(lobbyState.connectionLink)

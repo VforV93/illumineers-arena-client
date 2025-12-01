@@ -54,9 +54,6 @@ const CreateGameForm: React.FC<ICreateGameFormProps> = ({
     const savedFormat = localStorage.getItem('format') || LorcanaGameFormat.Constructed;
     const [format, setFormat] = useState<string>(savedFormat);
 
-    // For a short, user-friendly error message
-    const [, setDeckErrorSummary] = useState<string | null>(null);
-
     // For the raw/technical error details
     const [deckErrorDetails, setDeckErrorDetails] = useState<IDeckValidationFailures | string | undefined>(undefined);
 
@@ -108,14 +105,12 @@ const CreateGameForm: React.FC<ICreateGameFormProps> = ({
             }else{
                 setErrorTitle('Deck Validation Error');
                 setDeckErrorDetails('Incorrect deck format or unsupported deckbuilder.');
-                setDeckErrorSummary('Couldn\'t import. Deck is invalid or unsupported deckbuilder');
                 setErrorModalOpen(true);
             }
         }catch (error){
             setDeckErrorDetails(undefined);
             if(error instanceof Error){
                 if(error.message.includes('403')) {
-                    setDeckErrorSummary('Couldn\'t import. The deck is set to private');
                     setErrorTitle('Deck Validation Error');
                     setDeckErrorDetails({
                         [DeckValidationFailureReason.DeckSetToPrivate]: true,
@@ -123,13 +118,11 @@ const CreateGameForm: React.FC<ICreateGameFormProps> = ({
                     setErrorModalOpen(true);
                 } else if(error.message.includes('Deck not found')) {
                     // Handle the specific 404 error messages from any deck source
-                    setDeckErrorSummary(error.message);
                     setErrorTitle('Deck Not Found');
                     setDeckErrorDetails(error.message);
                     setErrorModalOpen(true);
                 } else {
                     setErrorTitle('Deck Validation Error');
-                    setDeckErrorSummary('Couldn\'t import. Deck is invalid.');
                     setErrorModalOpen(true);
                 }
             }
@@ -157,12 +150,10 @@ const CreateGameForm: React.FC<ICreateGameFormProps> = ({
             if (!response.ok) {
                 const errors = result.errors || {};
                 if(response.status === 403){
-                    setDeckErrorSummary('You must wait at least 20s before creating a new game.');
                     setErrorTitle('Creation not allowed')
                     setDeckErrorDetails('You left the previous game/lobby abruptly, you can reconnect or wait 20s before starting a new game/lobby. Please use the game/lobby exit buts in the UI and avoid using the back button or closing the browser to leave games.');
                     setErrorModalOpen(true);
                 }else {
-                    setDeckErrorSummary('Couldn\'t import. Deck is invalid.');
                     setErrorTitle('Deck Validation Error');
                     setDeckErrorDetails(errors);
                     setErrorModalOpen(true);
@@ -179,12 +170,10 @@ const CreateGameForm: React.FC<ICreateGameFormProps> = ({
             //     //   }
             // }
 
-            setDeckErrorSummary(null);
             setDeckErrorDetails(undefined);
             setErrorTitle('Deck Validation Error');
             router.push('/lobby');
         } catch {
-            setDeckErrorSummary('Error creating game.');
             setDeckErrorDetails(undefined);
             setErrorTitle('Server error');
             setErrorModalOpen(true);

@@ -1,5 +1,5 @@
 /**
- * API utilities for managing user holographic card preferences
+ * API utilities for managing user variant card preferences
  */
 
 import { apiClient } from '@/app/_utils/apiClient';
