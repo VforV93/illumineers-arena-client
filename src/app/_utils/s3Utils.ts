@@ -28,7 +28,7 @@ export const s3URLByCard = (
     card: ICardData | ISetCode | IPreviewCard | IServerCardData,
     cardStyle: CardStyle = CardStyle.Plain) => {
     // Check for both camelCase (ICardData) and snake_case (IServerCardData)
-    const variantId = (card as ICardData).variantCardId || (card as IServerCardData).variant_card_id;
+    const variantId = (card as ICardData).variant?.variantCardId ?? (card as IServerCardData).variant_card_id;
     const id = variantId || (card as ICardData).id;
 
     if (id) {

@@ -36,11 +36,10 @@ const GameCard: React.FC<IGameCardProps> = ({
     const cardInOpponentsHand = card.controllerId !== connectedPlayer && card.zone === 'hand';
     const cardInOpponentsInkwellNotVisible = card.zone === 'inkwell' && !card.id;
 
-    const isHolo = card.variantCardId !== undefined && card.rarity === 'enchanted';
+    const isHolo = card.variant && card.variant.rarity === 'enchanted';
 
     const cardUrl = s3URLByCard(card, cardStyle);
     const fullCardUrl = s3URLByCard(card);
-
 
     const {
         anchorElement,
@@ -183,7 +182,6 @@ const GameCard: React.FC<IGameCardProps> = ({
     // const shieldCards = subcards.filter((subcard) => subcard.name === 'Shield');
     // const otherUpgradeCards = subcards.filter((subcard) => subcard.name !== 'Shield');
     const borderColor = getBorderColor(card, connectedPlayer, getConnectedPlayerPrompt()?.promptType, cardStyle);
-    const cardCounter = card.count || 0;
     const distributionAmount = distributionPromptData?.valueDistribution.find((item: DistributionEntry) => item.uuid === card.uuid)?.amount || 0;
     // const isIndirectDamage = getConnectedPlayerPrompt()?.distributeAmongTargets?.isIndirectDamage;
     // Styles

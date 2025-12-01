@@ -40,7 +40,7 @@ export interface ICardData {
     parentCardId?: string;
     count?: number;
     id?: string;
-    variantCardId?: string;
+    variant?: { variantCardId: string; rarity: string };
     name?: string;  
     subtitle?: string;
     unimplemented?: boolean;
@@ -58,7 +58,6 @@ export interface ICardData {
     keywords?: Keyword[];
     questValue?: number;
     freshInk?: boolean;
-    rarity?: string;
     cost?: number;
     exerted?: boolean;
     damage?: number;
