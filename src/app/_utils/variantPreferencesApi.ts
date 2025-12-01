@@ -2,6 +2,8 @@
  * API utilities for managing user holographic card preferences
  */
 
+import { apiClient } from '@/app/_utils/apiClient';
+
 interface IVariantPreference {
     cardId: string;
     variantCardId: string;
@@ -9,7 +11,6 @@ interface IVariantPreference {
 }
 
 export interface IVariantPreferencesResponse {
-    id: string;
     userId: string;
     list: IVariantPreference[];
     updatedAt?: string;
@@ -27,21 +28,12 @@ export const saveCardVariantPreference = async (
     rarity: string
 ): Promise<{ success: boolean; message: string }> => {
     try {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/api/save-card-variant`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ cardId, variantCardId, rarity }),
-            credentials: 'include'
+        const response = await apiClient.post<{ success: boolean; message: string }>('/api/save-card-variant', {
+            cardId,
+            variantCardId,
+            rarity
         });
-
-        if (!response.ok) {
-            const error = await response.json();
-            throw new Error(error.message || `Failed to save card variant: ${response.status}`);
-        }
-
-        return await response.json();
+        return response;
     } catch (error) {
         console.error('Error saving card variant preference:', error);
         throw error;
@@ -49,37 +41,24 @@ export const saveCardVariantPreference = async (
 };
 
 /**
- * Get all holographic preferences for the authenticated user
- * @returns User's holo preferences
+ * Get all variant preferences for the authenticated user
+ * @returns User's variant preferences
  */
 export const getUserVariantPreferences = async (): Promise<IVariantPreferencesResponse> => {
     try {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/api/get-user-variants-preferences`, {
-            method: 'GET',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            credentials: 'include'
-        });
-
-        if (!response.ok) {
-            const error = await response.json();
-            throw new Error(error.message || `Failed to fetch variants preferences: ${response.status}`);
-        }
-
-        const data = await response.json();
-        return data.preferences;
+        const response = await apiClient.get<{ preferences: IVariantPreferencesResponse }>('/api/get-user-variants-preferences');
+        return response.preferences;
     } catch (error) {
-        console.error('Error fetching holo preferences:', error);
+        console.error('Error fetching variant preferences:', error);
         throw error;
     }
 };
 
 /**
- * Get the preferred holo card ID for a specific card
+ * Get the preferred variant card ID for a specific card
  * @param cardId The card ID to look up
- * @param preferences User's holo preferences
- * @returns The preferred holo card ID, or undefined if not set
+ * @param preferences User's variant preferences
+ * @returns The preferred variant card ID, or undefined if not set
  */
 export const getPreferredVariantCardId = (
     cardId: string,
@@ -93,7 +72,7 @@ export const getPreferredVariantCardId = (
 /**
  * Check if a card has a saved preference
  * @param cardId The card ID to check
- * @param preferences User's holo preferences
+ * @param preferences User's variant preferences
  * @returns True if the card has a saved preference
  */
 export const hasVariantPreference = (

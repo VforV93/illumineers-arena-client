@@ -1,5 +1,7 @@
 // app/_utils/fetchDeckData.ts
 
+import { apiClient } from '@/app/_utils/apiClient';
+
 export interface IDeckMetadata {
     name: string;
     author?: string;
@@ -44,12 +46,8 @@ export interface IDeckData {
 
 const fetchCardMap = async (): Promise<ICardMapEntry[]> => {
     try {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/api/get-card-map`);
-
-        if (!response.ok) {
-            throw new Error(`Failed to fetch card map: ${response.status}`);
-        }
-        return await response.json();
+        const response = await apiClient.get<ICardMapEntry[]>('/api/get-card-map');
+        return response;
     } catch (error) {
         console.error('Error fetching card map:', error);
         throw error;

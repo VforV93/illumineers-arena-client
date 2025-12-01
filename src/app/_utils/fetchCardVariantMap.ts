@@ -2,6 +2,8 @@
  * Fetch card variant mappings from the backend API
  */
 
+import { apiClient } from '@/app/_utils/apiClient';
+
 interface IVariantArt {
     id: string;
     rarity: string;
@@ -20,13 +22,8 @@ export type ICardVariantMap = ICardVariantMapEntry[];
  */
 export const fetchCardVariantMap = async (): Promise<ICardVariantMap> => {
     try {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/api/get-card-variant-map`);
-
-        if (!response.ok) {
-            throw new Error(`Failed to fetch card variant map: ${response.status}`);
-        }
-        
-        return await response.json();
+        const response = await apiClient.get<ICardVariantMap>('/api/get-card-variant-map');
+        return response;
     } catch (error) {
         console.error('Error fetching card variant map:', error);
         throw error;
