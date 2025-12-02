@@ -15,6 +15,7 @@ import WillpowerIcon from './WillpowerIcon';
 import LocationMoveCostIcon from './LocationMoveCostIcon';
 import Keywords from './Keywords';
 import CardValueAdjuster from './CardValueAdjuster';
+import { BlackTooltip } from './BlackTooltip';
 
 const GameCard: React.FC<IGameCardProps> = ({
     card,
@@ -430,6 +431,30 @@ const GameCard: React.FC<IGameCardProps> = ({
             backgroundRepeat: 'no-repeat',
             backgroundImage: 'url(/lorcana/game/castle.svg)',
         },
+        underCardIcon: {
+            position: 'absolute',
+            width: '35%',
+            bottom: '-5%',
+            left: '-4%',
+            aspectRatio: '41 / 30',
+            backgroundSize: 'contain',
+            backgroundRepeat: 'no-repeat',
+            backgroundImage: 'url(/lorcana/game/under.svg)',
+            zIndex: 5,
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            containerType: 'size',
+        },
+        underCardNumber: {
+            fontSize: '30cqw',
+            height: '50%',
+            fontWeight: '700',
+            color: 'black',
+            textShadow: '0px 0px 3px white',
+            fontFamily: `${lorcanaNumberFont.style.fontFamily} !important`,
+        },
 
         loreIcon: {
             height: '25%',
@@ -717,6 +742,16 @@ const GameCard: React.FC<IGameCardProps> = ({
 
                 {card.hidden && (
                     <Box sx={styles.isHidden} />
+                )}
+
+                {card.underCardIds && card.underCardIds.length > 0 && (
+                    <BlackTooltip title={`${card.underCardIds.length} card${card.underCardIds.length > 1 ? 's' : ''} under`} placement='right-start'>
+                        <Box sx={styles.underCardIcon}>
+                            <Typography sx={styles.underCardNumber}>
+                                {card.underCardIds.length}
+                            </Typography>
+                        </Box>
+                    </BlackTooltip>
                 )}
 
                 {/* {card.parentLocationId && card.zone === 'character' && (

@@ -219,7 +219,6 @@ const DeckDetails: React.FC = () => {
         setUserVariantPreferences((prev) => {
             if (!prev) {
                 return {
-                    id: '',
                     userId: user?.id || '',
                     list: [{ cardId, variantCardId: newVariantId, rarity }]
                 };
