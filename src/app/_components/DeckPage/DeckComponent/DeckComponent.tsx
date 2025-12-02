@@ -5,14 +5,25 @@ import { IDeckDetailedData } from '../../_sharedcomponents/Cards/CardTypes';
 import { IDeckCard } from '@/app/_utils/fetchDeckData';
 import DeckScrollableBox from './DeckScrollableBox';
 import PreviewCard from '../../_sharedcomponents/Cards/PreviewCard';
+import PreviewCardWithVariant from '../../_sharedcomponents/Cards/PreviewCardWithVariant';
 import { s3URLByServerCardData } from '@/app/_utils/s3Utils';
+import { ICardVariantMap } from '@/app/_utils/fetchCardVariantMap';
+import { IVariantPreferencesResponse, getPreferredVariantCardId } from '@/app/_utils/variantPreferencesApi';
 
 interface DeckComponentProps {
-    mainDeck: IDeckDetailedData | undefined
+    mainDeck: IDeckDetailedData | undefined;
+    variantMap?: ICardVariantMap;
+    variantMapLoading?: boolean;
+    userVariantPreferences?: IVariantPreferencesResponse | null;
+    onVariantChange?: (cardId: string, newVariantId: string, rarity: string) => void;
 }
 
 const DeckComponent: React.FC<DeckComponentProps> = ({
-    mainDeck
+    mainDeck,
+    variantMap = [],
+    variantMapLoading = false,
+    userVariantPreferences = null,
+    onVariantChange,
 }) => {
     // ------------------------STYLES------------------------//
     const styles = {
@@ -110,14 +121,30 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
                     groupCount={(group: string) => groupedCards[group].reduce((sum, card) => sum + card.count, 0)}
                     renderContent={(type: string) => (
                         <>
-                            {groupedCards[type].map((card) => (
-                                <PreviewCard
-                                    type={card.type}
-                                    key={card.id}
-                                    count={card.count}
-                                    url={s3URLByServerCardData(card)}
-                                />
-                            ))}
+                            {groupedCards[type].map((card) => {
+                                // Get the preferred variant card ID from user preferences
+                                const preferredVariantCardId = getPreferredVariantCardId(card.id, userVariantPreferences);
+
+                                return variantMap.length > 0 ? (
+                                    <PreviewCardWithVariant
+                                        type={card.type}
+                                        key={card.id}
+                                        count={card.count}
+                                        url={s3URLByServerCardData({ ...card, variant_card_id: preferredVariantCardId })}
+                                        cardId={card.id}
+                                        variantMap={variantMap}
+                                        selectedVariantId={preferredVariantCardId}
+                                        onVariantChange={onVariantChange}
+                                    />
+                                ) : (
+                                    <PreviewCard
+                                        type={card.type}
+                                        key={card.id}
+                                        count={card.count}
+                                        url={s3URLByServerCardData({ ...card, variant_card_id: preferredVariantCardId })}
+                                    />
+                                );
+                            })}
                         </>
                     )}
                 />

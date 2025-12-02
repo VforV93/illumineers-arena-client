@@ -26,6 +26,8 @@ import {
 } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import { useUser } from '@/app/_contexts/User.context';
 import { IUser } from '@/app/_contexts/UserTypes';
+import { fetchCardVariantMap, ICardVariantMap } from '@/app/_utils/fetchCardVariantMap';
+import { saveCardVariantPreference, getUserVariantPreferences, IVariantPreferencesResponse } from '@/app/_utils/variantPreferencesApi';
 
 const DeckDetails: React.FC = () => {
     const router = useRouter();
@@ -37,6 +39,13 @@ const DeckDetails: React.FC = () => {
     const params = useParams();
     const deckId = params?.DeckId;
     const [leaderSecondSide, setLeaderSecondSide] = useState<boolean>(false)
+
+    // Variant map state
+    const [variantMap, setVariantMap] = useState<ICardVariantMap>([]);
+    const [variantMapLoading, setVariantMapLoading] = useState(true);
+    
+    // User's variant preferences
+    const [userVariantPreferences, setUserVariantPreferences] = useState<IVariantPreferencesResponse | null>(null);
 
     // error handling
     const [errorModalOpen, setErrorModalOpen] = useState(false);
@@ -112,8 +121,10 @@ const DeckDetails: React.FC = () => {
     };
 
     useEffect(() => {
-        fetchDeckFromServer(deckId)
-    }, [deckId]);
+        fetchDeckFromServer(deckId);
+        fetchVariantMapFromServer();
+        fetchUserVariantPreferencesFromServer();
+    }, [deckId, user]);
 
     const fetchDeckFromServer = async (rawDeckId: string | string[]) => {
         if (rawDeckId) {
@@ -143,6 +154,30 @@ const DeckDetails: React.FC = () => {
                     setDeckErrorDetails('Server error when attempting to retrieve deck: ' + error);
                 }
             }
+        }
+    }
+
+    const fetchVariantMapFromServer = async () => {
+        try {
+            const variantMapData = await fetchCardVariantMap();
+            setVariantMap(variantMapData);
+        } catch (error) {
+            console.error('Failed to load variant map:', error);
+            // Silently fail - variant features just won't be available
+            setVariantMap([]);
+        } finally {
+            setVariantMapLoading(false);
+        }
+    }
+
+    const fetchUserVariantPreferencesFromServer = async () => {
+        try {
+            const preferences = await getUserVariantPreferences();
+            setUserVariantPreferences(preferences);
+        } catch (error) {
+            console.error('Failed to load user variant preferences:', error);
+            // Silently fail - user can still select preferences
+            setUserVariantPreferences(null);
         }
     }
 
@@ -177,6 +212,47 @@ const DeckDetails: React.FC = () => {
     const onCloseError = () => {
         setErrorModalOpen(false);
         router.push('/DeckPage');
+    }
+
+    const handleVariantChange = async (cardId: string, newVariantId: string, rarity: string) => {
+        // Optimistically update the UI
+        setUserVariantPreferences((prev) => {
+            if (!prev) {
+                return {
+                    id: '',
+                    userId: user?.id || '',
+                    list: [{ cardId, variantCardId: newVariantId, rarity }]
+                };
+            }
+
+            // Update existing or add new preference
+            const existingIndex = prev.list.findIndex((p) => p.cardId === cardId);
+            const newList = [...prev.list];
+            
+            if (existingIndex >= 0) {
+                newList[existingIndex] = { cardId, variantCardId: newVariantId, rarity };
+            } else {
+                newList.push({ cardId, variantCardId: newVariantId, rarity });
+            }
+
+            return {
+                ...prev,
+                list: newList
+            };
+        });
+
+        // Save to backend
+        try {
+            const result = await saveCardVariantPreference(cardId, newVariantId, rarity);
+        } catch (error) {
+            console.error('Failed to save variant preference:', error);
+            // Revert optimistic update on error
+            getUserVariantPreferences()
+                .then((prefs) => {
+                    setUserVariantPreferences(prefs);
+                })
+                .catch(console.error);
+        }
     }
 
     const isSmallScreen = useMediaQuery('(max-width: 1280px)');
@@ -401,7 +477,13 @@ const DeckDetails: React.FC = () => {
                         </Box>
                     </Box> */}
                     <Grid sx={styles.deckGridStyle}>
-                        <DeckComponent mainDeck={deckData} />
+                        <DeckComponent 
+                            mainDeck={deckData} 
+                            variantMap={variantMap}
+                            variantMapLoading={variantMapLoading}
+                            userVariantPreferences={userVariantPreferences}
+                            onVariantChange={handleVariantChange}
+                        />
                     </Grid>
                 </Box>
                 <ConfirmationDialog

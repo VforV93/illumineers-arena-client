@@ -40,7 +40,7 @@ export interface ICardData {
     parentCardId?: string;
     count?: number;
     id?: string;
-    alternativeArtId?: string;
+    variant?: { variantCardId: string; rarity: string };
     name?: string;  
     subtitle?: string;
     unimplemented?: boolean;
@@ -58,8 +58,6 @@ export interface ICardData {
     keywords?: Keyword[];
     questValue?: number;
     freshInk?: boolean;
-
-    isHolo?: boolean;
     cost?: number;
     exerted?: boolean;
     damage?: number;
@@ -94,7 +92,7 @@ export interface IServerCardData {
     internal_name: string;
     ink_colors: string[];
     type: string;
-    alternative_art?: string;
+    variant_card_id?: string;
 }
 export type ISetCode = {
     setId: {

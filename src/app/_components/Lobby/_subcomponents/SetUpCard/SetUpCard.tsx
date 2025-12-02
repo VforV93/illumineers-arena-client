@@ -5,7 +5,7 @@ import {
     Typography,
     TextField,
     Button,
-    Box, CardActions, Link, Tooltip, MenuItem, Checkbox, FormControlLabel, Divider
+    Box, CardActions, Link, Tooltip, MenuItem, Checkbox, FormControlLabel
 } from '@mui/material';
 import { useGame } from '@/app/_contexts/Game.context';
 import { ILobbyUserProps, ISetUpProps } from '@/app/_components/Lobby/LobbyTypes';
@@ -16,20 +16,13 @@ import {
 } from '@/app/_validators/DeckValidation/DeckValidationTypes';
 import { ErrorModal } from '@/app/_components/_sharedcomponents/Error/ErrorModal';
 import { DeckJSON, parseInputAsDeckData } from '@/app/_utils/checkJson';
-import { StoredDeck } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
-import {
-    retrieveDecksForUser,
-} from '@/app/_utils/DeckStorageUtils';
-import { useUser } from '@/app/_contexts/User.context';
-import { useSession } from 'next-auth/react';
+import { useDeckFetcher } from '@/app/_hooks/useDeckFetcher';
 
 const SetUpCard: React.FC<ISetUpProps> = ({
     readyStatus,
     owner,
 }) => {
     const { lobbyState, connectedPlayer, sendLobbyMessage } = useGame();
-    const { user } = useUser();
-    const [favouriteDeck, setFavouriteDeck] = useState<string>('');
     const [deckList, setDeckList] = useState<string>('');
     const [showTooltip, setShowTooltip] = useState(false);
     const [showLink, setshowLink] = useState(false)
@@ -38,9 +31,8 @@ const SetUpCard: React.FC<ISetUpProps> = ({
     const connectedUser = lobbyState ? lobbyState.users.find((u: ILobbyUserProps) => u.id === connectedPlayer) : null;
     const lobbyFormat = lobbyState ? lobbyState.gameFormat : null;
 
-    const [savedDecks, setSavedDecks] = useState<StoredDeck[]>([]);
+    const { savedDecks, favouriteDeck, setFavouriteDeck } = useDeckFetcher();
     const [saveDeck, setSaveDeck] = useState<boolean>(false);
-    const { data: session } = useSession(); // Get session from next-auth
 
     // For deck error display
     const [deckErrorSummary, setDeckErrorSummary] = useState<string | null>(null);
@@ -52,20 +44,6 @@ const SetUpCard: React.FC<ISetUpProps> = ({
     // ------------------------Additional functions------------------------//
     const handleStartGame = async () => {
         sendLobbyMessage(['onStartGameAsync']);
-    };
-
-    useEffect(() => {
-        fetchDecks();
-    }, [user, session?.user?.userId]);
-
-    // Load saved decks from localStorage
-    const fetchDecks = async () => {
-        try {
-            await retrieveDecksForUser(session?.user,user,{ setDecks: setSavedDecks, setFirstDeck: setFavouriteDeck });
-        } catch (err){
-            console.log(err);
-            alert('Server error when fetching decks');
-        }
     };
 
     const handleLinkToggle = () =>{
@@ -96,12 +74,12 @@ const SetUpCard: React.FC<ISetUpProps> = ({
             //     }
             // }else 
             if(parsedInput.type === 'json') {
-                deckData = { deck: parsedInput.data?.deck.map((card: { id: string; internal_name: string; count: number, type: string, alternative_art?: string }) => ({
+                deckData = { deck: parsedInput.data?.deck.map((card: { id: string; internal_name: string; count: number, type: string, variant_card_id?: string }) => ({
                     id: card.id,
                     internalName: card.internal_name,
                     count: card.count,
                     type: card.type,
-                    alternativeArtId: card.alternative_art,
+                    variant_card_id: card.variant_card_id,
                 })) };
             }else{
                 setDeckErrorSummary('Couldn\'t import. Deck is invalid or unsupported deckbuilder');
@@ -198,7 +176,7 @@ const SetUpCard: React.FC<ISetUpProps> = ({
             setDeckErrorDetails(temporaryErrors);
             setErrorModalOpen(true);
         }
-    }, [connectedUser]);
+    }, [connectedUser, deckImportErrorsSeen]);
 
     const handleCopyLink = () => {
         navigator.clipboard.writeText(lobbyState.connectionLink)
