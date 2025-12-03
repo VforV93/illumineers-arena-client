@@ -46,7 +46,7 @@ const SetUpCard: React.FC<ISetUpProps> = ({
         sendLobbyMessage(['onStartGameAsync']);
     };
 
-    const handleLinkToggle = () =>{
+    const handleLinkToggle = () => {
         setshowLink(!showLink);
     }
 
@@ -54,14 +54,14 @@ const SetUpCard: React.FC<ISetUpProps> = ({
         if ((!favouriteDeck && !deckList) || readyStatus) return;
         let userDeck;
         setDeckImportErrorsSeen(false);
-        if(favouriteDeck) {
+        if (favouriteDeck) {
             const selectedDeck = savedDecks.find(deck => deck.deckID === favouriteDeck);
             if (selectedDeck?.deckJSON && !deckList) {
                 userDeck = selectedDeck?.deckJSON as unknown as DeckJSON;
-            }else{
+            } else {
                 userDeck = deckList;
             }
-        }else{
+        } else {
             userDeck = deckList;
         }
         try {
@@ -73,15 +73,17 @@ const SetUpCard: React.FC<ISetUpProps> = ({
             //         deckData.deckID = favouriteDeck
             //     }
             // }else 
-            if(parsedInput.type === 'json') {
-                deckData = { deck: parsedInput.data?.deck.map((card: { id: string; internal_name: string; count: number, type: string, variant_card_id?: string }) => ({
-                    id: card.id,
-                    internalName: card.internal_name,
-                    count: card.count,
-                    type: card.type,
-                    variant_card_id: card.variant_card_id,
-                })) };
-            }else{
+            if (parsedInput.type === 'json') {
+                deckData = {
+                    deck: parsedInput.data?.deck.map((card: { id: string; internal_name: string; count: number, type: string, variant_card_id?: string }) => ({
+                        id: card.id,
+                        internalName: card.internal_name,
+                        count: card.count,
+                        type: card.type,
+                        variant_card_id: card.variant_card_id,
+                    }))
+                };
+            } else {
                 setDeckErrorSummary('Couldn\'t import. Deck is invalid or unsupported deckbuilder');
                 setDeckErrorDetails('Incorrect deck format or unsupported deckbuilder.');
                 setErrorModalOpen(true);
@@ -106,17 +108,17 @@ const SetUpCard: React.FC<ISetUpProps> = ({
             // }
 
             sendLobbyMessage(['changeDeck', deckData])
-        }catch (error){
+        } catch (error) {
             setDisplayerror(true);
             setDeckErrorDetails(undefined);
             setErrorModalOpen(true)
-            if(error instanceof Error){
-                if(error.message.includes('403')) {
+            if (error instanceof Error) {
+                if (error.message.includes('403')) {
                     setDeckErrorSummary('Couldn\'t import. The deck is set to private');
                     setDeckErrorDetails({
                         [DeckValidationFailureReason.DeckSetToPrivate]: true,
                     });
-                }else{
+                } else {
                     setDeckErrorSummary('Couldn\'t import. Deck is invalid.');
                 }
             }
@@ -162,7 +164,7 @@ const SetUpCard: React.FC<ISetUpProps> = ({
             } else {
                 setErrorModalOpen(false);
             }
-        }else{
+        } else {
             setDeckErrorSummary(null);
             setDeckErrorDetails(undefined);
             setErrorModalOpen(false);
@@ -248,7 +250,7 @@ const SetUpCard: React.FC<ISetUpProps> = ({
             alignSelf: 'flex-start',
         },
         labelTextStyle: {
-            mt:'1em',
+            mt: '1em',
             mb: '.5em',
             color: 'white',
         },
@@ -267,7 +269,7 @@ const SetUpCard: React.FC<ISetUpProps> = ({
             mt: '0.5rem',
             mb: '0px'
         },
-        errorMessageLink:{
+        errorMessageLink: {
             cursor: 'pointer',
             color: 'var(--selection-red);',
             textDecorationColor: 'var(--initiative-red);',
@@ -365,14 +367,9 @@ const SetUpCard: React.FC<ISetUpProps> = ({
                 <>
                     {savedDecks && !showLink ? (
                         <Box>
-                            <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                                <Typography variant="body1" sx={styles.labelTextStyle}>
-                                    Favorite Decks
-                                </Typography>
-                                <Typography onClick={handleLinkToggle} sx={{ ...styles.labelTextStyle, color: 'lightblue', cursor:'pointer', textDecoration:'underline' }} >
-                                    Import New Deck
-                                </Typography>
-                            </Box>
+                            <Typography variant="body1" sx={styles.labelTextStyle}>
+                                Favorite Decks
+                            </Typography>
                             <StyledTextField
                                 select
                                 value={favouriteDeck}
@@ -398,7 +395,7 @@ const SetUpCard: React.FC<ISetUpProps> = ({
                         <>
                             {savedDecks && (
                                 <Box sx={{ display: 'flex', justifyContent: 'end', mt: '1em' }}>
-                                    <Typography onClick={handleLinkToggle} sx={{ color: 'lightblue', cursor:'pointer', textDecoration:'underline' }} >
+                                    <Typography onClick={handleLinkToggle} sx={{ color: 'lightblue', cursor: 'pointer', textDecoration: 'underline' }} >
                                         Use Favorites Deck
                                     </Typography>
                                 </Box>
@@ -461,7 +458,7 @@ const SetUpCard: React.FC<ISetUpProps> = ({
                             {deckErrorDetails && (
                                 <Link
                                     sx={styles.errorMessageLink}
-                                    onClick={() => setErrorModalOpen(true) }
+                                    onClick={() => setErrorModalOpen(true)}
                                 >
                                     Details
                                 </Link>
