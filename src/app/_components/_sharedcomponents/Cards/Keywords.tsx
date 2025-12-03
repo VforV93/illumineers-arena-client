@@ -1,24 +1,11 @@
 import React from 'react';
-import { Box, styled, TooltipProps, tooltipClasses } from '@mui/material';
-import { Tooltip } from '@mui/material';
+import { Box } from '@mui/material';
 import { Keyword } from './CardTypes';
+import { BlackTooltip } from './BlackTooltip';
 
 export interface KeywordsProps {
     keywords: Keyword[];
 }
-
-// Styled BootstrapTooltip component
-const BootstrapTooltip = styled(({ className, ...props }: TooltipProps) => (
-    <Tooltip {...props} classes={{ popper: className }} disableInteractive />
-))(() => ({
-    [`& .${tooltipClasses.tooltip}`]: {
-        backgroundColor: 'rgba(0, 0, 0, 0.8)',
-        color: 'white',
-        fontSize: '0.75rem',
-        fontWeight: 500,
-        borderRadius: '0.375rem',
-    },
-}));
 
 // Keyword component
 interface KeywordComponentProps {
@@ -31,7 +18,7 @@ interface KeywordComponentProps {
 
 const KeywordItem: React.FC<KeywordComponentProps> = ({ title, description, icon, number, fullWidth = false }) => {
     return (
-        <BootstrapTooltip placement='top' title={<><b>{title}</b>: {description}</>}>
+        <BlackTooltip placement='top' title={<><b>{title}</b>: {description}</>}>
             <Box sx={{ ...styles.keywordBox, width: fullWidth ? '100%' : '85%' }}>
                 <Box
                     sx={{
@@ -43,7 +30,7 @@ const KeywordItem: React.FC<KeywordComponentProps> = ({ title, description, icon
                     <Box sx={styles.keywordText}>+{number}</Box>
                 )}
             </Box>
-        </BootstrapTooltip>
+        </BlackTooltip>
     );
 };
 
