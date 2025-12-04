@@ -42,8 +42,7 @@ export const s3URLByCard = (
 };
 
 const s3URLByCardId = (id: string, cardStyle: CardStyle = CardStyle.Plain) => {
-    const number = parseInt(id.split('_')[0], 10);
-    const set = id.split('_')[1];
+    const { set, number } = parseSetId(id);
     return s3SimpleCardImageURL(set, number, cardStyle);
 }
 
@@ -64,9 +63,9 @@ export const s3CardImageURL = (card: ICardData | IServerCardData | ISetCode | IP
     // return s3ImageURL(`cards/${setId.set}/${format}/large/${cardNumber}.webp?v=2`);
 };
 
-export const s3SimpleCardImageURL = (set: string, number: number, cardStyle: CardStyle = CardStyle.Plain) => {
+export const s3SimpleCardImageURL = (set: string, number: string, cardStyle: CardStyle = CardStyle.Plain) => {
     const format = cardStyle === CardStyle.InPlay ? '_crop' : '';
-    return `/cards/${set}/${number + '_' + set}/${'small' + format}.webp`;
+    return `/cards/${set}/${number}_${set}/${'small' + format}.webp`;
 };
 
 

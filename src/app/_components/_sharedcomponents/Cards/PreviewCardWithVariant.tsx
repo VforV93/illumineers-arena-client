@@ -5,6 +5,7 @@ import CardPreviewPopover from '../CardPreviewPopover';
 import { ICardVariantMap, hasVariants, getVariantsForCard } from '@/app/_utils/fetchCardVariantMap';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import CloseIcon from '@mui/icons-material/Close';
+import { parseSetId } from './cardUtils';
 
 interface PreviewCardWithVariantProps {
     type: string;
@@ -46,8 +47,7 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
 
     // Helper function to generate card image URL from card ID
     const getCardImageUrl = (cardId: string): string => {
-        const number = parseInt(cardId.split('_')[0], 10);
-        const set = cardId.split('_')[1];
+        const { set, number } = parseSetId(cardId);
         return `/cards/${set}/${number}_${set}/small.webp`;
     };
 
@@ -361,23 +361,22 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
 export default PreviewCardWithVariant;
 
 
-const extractInfoFromCardId = (cardId: string): { number: number, set: string } => {
-    const SET_CODES = {
-        TFC: 'The First Chapter',
-        ROF: 'Rise of Floodborn',
-        INK: 'Into The Inklands',
-        URS: 'Ursulas Return',
-        SSK: 'Shimmering Skies',
-        AZS: 'Azurite Sea',
-        ARI: 'Archazia\'s Island',
-        JAF: 'Reign of Jafar',
-        FAB: 'Fabled',
-        WHI: 'Whispers in the Well'
-    };
+const SET_CODES = {
+    TFC: 'The First Chapter',
+    ROF: 'Rise of Floodborn',
+    INK: 'Into The Inklands',
+    URS: 'Ursulas Return',
+    SSK: 'Shimmering Skies',
+    AZS: 'Azurite Sea',
+    ARI: 'Archazia\'s Island',
+    JAF: 'Reign of Jafar',
+    FAB: 'Fabled',
+    WHI: 'Whispers in the Well'
+};
 
-    const number = parseInt(cardId.split('_')[0], 10);
-    const set = cardId.split('_')[1];
-    return { number, set: SET_CODES[set as keyof typeof SET_CODES] };
+const extractInfoFromCardId = (cardId: string): { number: string, set: string } => {
+    const { set: setCode, number } = parseSetId(cardId);
+    return { number, set: SET_CODES[setCode as keyof typeof SET_CODES] };
 };
 
 

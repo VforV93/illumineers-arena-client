@@ -98,7 +98,7 @@ export interface IServerCardData {
 export type ISetCode = {
     setId: {
         set: string;
-        number: number;
+        number: string;
     }
     type: string;
     types?: string[];
@@ -114,7 +114,7 @@ export interface IOpponentHiddenCardData {
 
 interface ICardSetId {
     set: string;
-    number: number;
+    number: string;
 }
 
 export type IInkColor = 'amber' | 'emerald' | 'amethyst' | 'ruby' | 'sapphire' | 'steel';
@@ -238,7 +238,7 @@ export interface IGameState {
     clientUIProperties: {
         lastPlayedCard: {
             set: string;
-            number: number;
+            number: string;
         }
     };
     players: {

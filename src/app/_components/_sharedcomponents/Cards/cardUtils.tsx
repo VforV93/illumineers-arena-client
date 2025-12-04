@@ -17,11 +17,13 @@ export const isPreviewCard = (card:ICardData | IServerCardData | ISetCode | IPre
     return (card as IPreviewCard).nameAndSubtitle !== undefined;
 }
 
-export const parseSetId = (fullCardId: string) => {
-    const [numStr, setStr] = fullCardId.split('_');
+export const parseSetId = (fullCardId: string): { set: string; number: string } => {
+    const parts = fullCardId.split('_');
+    const set = parts.pop() || ''; // The set is always the last part
+    const id = parts.join('_'); // Everything before the set (handles formats like "6_P3_SSK")
     return {
-        set: setStr || '',
-        number: parseInt(numStr, 10) || 0,
+        set,
+        number: id, // Return as string to preserve IDs like "6P3" or "11_P3"
     };
 };
 
