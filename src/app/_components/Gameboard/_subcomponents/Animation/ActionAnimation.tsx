@@ -9,7 +9,7 @@ import { IInkColor } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 interface ILastPlayedCard {
     setId: {
         set: string;
-        number: number;
+        number: string;
     };
     cardType: string;
     id: string;

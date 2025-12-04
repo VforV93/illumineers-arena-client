@@ -7,6 +7,7 @@ import { s3CardImageURL } from '@/app/_utils/s3Utils';
 import { CardStyle, ISetCode } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import { ILobbyCardData } from '../../HomePageTypes';
 import { getUserPayload } from '@/app/_utils/DeckStorageUtils';
+import { parseSetId } from '@/app/_components/_sharedcomponents/Cards/cardUtils';
 
 const JoinableGame: React.FC<IJoinableGameProps> = ({ lobby }) => {
     const router = useRouter();
@@ -127,14 +128,13 @@ const JoinableGame: React.FC<IJoinableGameProps> = ({ lobby }) => {
     };
 
     const createCardObject = (cardData: ILobbyCardData): ISetCode => {
-        const setCode = cardData.id.split('_')[0];
-        const cardNumber = parseInt(cardData.id.split('_')[1], 10);
+        const { set, number } = parseSetId(cardData.id);
         
         return {
             id: cardData.id,
             setId: {
-                set: setCode,
-                number: cardNumber
+                set,
+                number
             },
             type: 'unit',
             types: ['unit']

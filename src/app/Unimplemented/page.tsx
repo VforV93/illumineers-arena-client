@@ -44,7 +44,7 @@ const UnimplementedPage = () => {
                         id: card.id,
                         setId: {
                             set: card.set_id.set,
-                            number: parseInt(card.set_id.number)
+                            number: card.set_id.number
                         },
                         types: card.types,
                         nameAndSubtitle: card.name_and_subtitle
@@ -53,7 +53,7 @@ const UnimplementedPage = () => {
 
                 const sortedData = previewCards.sort((a: IPreviewCard, b: IPreviewCard) => {
                     if (a.setId && b.setId) {
-                        return a.setId.number - b.setId.number;
+                        return a.setId.number.localeCompare(b.setId.number, undefined, { numeric: true });
                     }
                     return 0;
                 });
