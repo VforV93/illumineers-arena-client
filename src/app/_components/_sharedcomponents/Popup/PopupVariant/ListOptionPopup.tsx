@@ -2,8 +2,8 @@ import { useGame } from '@/app/_contexts/Game.context';
 import { Menu, MenuItem } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { DefaultPopup, PopupButton } from '../Popup.types';
-import Image from 'next/image';
 import FormattedText from '../../FormattedText';
+import { Co2Sharp } from '@mui/icons-material';
 
 // Track last click position globally so we can open on the first click
 let __lastClickPosition: { top: number; left: number } = { top: 0, left: 0 };
@@ -37,6 +37,16 @@ export const ListOptionPopupModal = ({ data }: ButtonProps) => {
         setAnchorPosition(__lastClickPosition);
     }, []);
 
+    const styles = {
+        menuItem: {
+            padding: '10px',
+            margin: '0',
+            borderBottomLeftRadius: '0px !important',
+            borderBottomRightRadius: '0px !important',
+            borderTopLeftRadius: '0px !important',
+            borderTopRightRadius: '0px !important',
+        }
+    };
 
     const getButtonShortcut = (buttons: PopupButton[]): ButtonShortcut[] => {
         return buttons.map((button: PopupButton, index: number) => {
@@ -113,6 +123,7 @@ export const ListOptionPopupModal = ({ data }: ButtonProps) => {
 
                     return (
                         <MenuItem
+                            sx={styles.menuItem}
                             key={`${button.uuid}:${index}`}
                             selected={Boolean(button.selected)}
                             onClick={() => {
