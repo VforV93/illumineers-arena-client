@@ -94,7 +94,7 @@ const PopupShell: React.FC<IPopupShellProps> = ({
                 sx={popup.type === 'list' ? undefined : focusHandlerStyle(popup.type, popup, index, connectedPlayer, isPilePopup(popup) && popup.cards.length > 0)}
                 onClick={() => focusPopup(popup.uuid)}
             >
-                <Box sx={contentStyle(index)}>{renderPopupContent(popup.type, popup)}</Box>
+                <Box sx={popup.type === 'list' ? undefined : contentStyle(index)}>{renderPopupContent(popup.type, popup)}</Box>
             </Box>
         )
     }
