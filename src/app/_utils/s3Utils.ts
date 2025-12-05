@@ -79,5 +79,5 @@ export const s3TokenImageURL = (token_name: string) => {
 export const s3LorcanaBackgroundURL = () => {
     // return s3ImageURL('lorcana/default-background.webp');
     // return s3ImageURL('ui/board-background-1.webp')
-    return 'lorcana/default-background.webp';
+    return '/lorcana/default-background.webp';
 }

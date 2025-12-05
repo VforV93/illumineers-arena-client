@@ -86,7 +86,7 @@ const PlayerHand: React.FC<IPlayerHandProps> = ({ clickDisabled = false, cards =
             zIndex: 100,
             width: 'auto',
             borderRadius: '0.5rem',
-            height: isOpponent ? '100%' : '80%',
+            height: isOpponent ? '90%' : '80%',
             cursor: (!card.selectable) ? 'not-allowed' : 'default',
             aspectRatio: '1 / 1.4',
             transition: 'transform 0.1s ease-in-out',

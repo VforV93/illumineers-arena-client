@@ -62,17 +62,26 @@ const LoreCounter: React.FC<ILoreCounterProps> = ({
             height: '100%',
             width: '100%',
         },
+        numberContainer: {
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.5rem',
+            position: 'absolute',
+            height: '100%',
+            aspectRatio: '18/25',
+            bottom: '0',
+            containerType: 'size',
+        },
         number: {
-            fontSize: '2rem',
+            fontSize: '60cqw',
             fontWeight: 'bold',
             color: 'white',
-            width: '3rem',
-            borderRadius: '0.5rem',
+            width: '100%',
             textAlign: 'center',
             textShadow: '0 0 8px rgba(0, 0, 0, 0.6)',
             // lineHeight: '3rem',
             position: 'relative',
-            bottom: '-0.5rem',
+            bottom: '-15cqw',
             zIndex: 2,
         },
         loreLayerContent: {
@@ -120,7 +129,7 @@ const LoreCounter: React.FC<ILoreCounterProps> = ({
             position: 'absolute',
             top: '-0.5rem',
             left: '100%',
-            fontSize: '1.5rem',
+            fontSize: '35cqw',
             fontWeight: 'bold',
             opacity: 0,
             animation: `${floatUp} 1.5s ease-out forwards`,
@@ -141,7 +150,7 @@ const LoreCounter: React.FC<ILoreCounterProps> = ({
         <>
             <Box sx={styles.container}>
                 <Box sx={styles.loreLayerContent}>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: '0.5rem', position: 'relative' }}>
+                    <Box sx={styles.numberContainer}>
                         <Box key={`player-${playerLore}`} sx={styles.number}>
                             {playerLore ?? 0}
                         </Box>
@@ -149,7 +158,7 @@ const LoreCounter: React.FC<ILoreCounterProps> = ({
                             <Box
                                 key={animation.id}
                                 sx={{ ...styles.scoreChange, ...styles.scoreChange[animation.type] }}
-                                style={{ top: '-20px' }}
+                                style={{ top: '-10cqw' }}
                             >
                                 {animation.value > 0 ? `+${animation.value}` : animation.value}
                             </Box>
