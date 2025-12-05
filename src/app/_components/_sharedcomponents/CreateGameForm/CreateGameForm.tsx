@@ -43,7 +43,9 @@ const CreateGameForm: React.FC<ICreateGameFormProps> = ({
     // Use external props if provided, otherwise use internal state
     const savedDecks = externalSavedDecks || [];
     const [internalFavouriteDeck, setInternalFavouriteDeck] = useState<string>('');
-    const favouriteDeck = externalFavouriteDeck !== undefined ? externalFavouriteDeck : internalFavouriteDeck;
+    const rawFavouriteDeck = externalFavouriteDeck !== undefined ? externalFavouriteDeck : internalFavouriteDeck;
+    // Only use the favouriteDeck value if it exists in savedDecks to avoid MUI Select out-of-range warning
+    const favouriteDeck = savedDecks.some(deck => deck.deckID === rawFavouriteDeck) ? rawFavouriteDeck : '';
     const setFavouriteDeck = externalSetFavouriteDeck || setInternalFavouriteDeck;
 
     // Common State

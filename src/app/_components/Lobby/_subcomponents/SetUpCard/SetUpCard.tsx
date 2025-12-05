@@ -31,7 +31,9 @@ const SetUpCard: React.FC<ISetUpProps> = ({
     const connectedUser = lobbyState ? lobbyState.users.find((u: ILobbyUserProps) => u.id === connectedPlayer) : null;
     const lobbyFormat = lobbyState ? lobbyState.gameFormat : null;
 
-    const { savedDecks, favouriteDeck, setFavouriteDeck } = useDeckFetcher();
+    const { savedDecks, favouriteDeck: rawFavouriteDeck, setFavouriteDeck } = useDeckFetcher();
+    // Only use the favouriteDeck value if it exists in savedDecks to avoid MUI Select out-of-range warning
+    const favouriteDeck = savedDecks.some(deck => deck.deckID === rawFavouriteDeck) ? rawFavouriteDeck : '';
     const [saveDeck, setSaveDeck] = useState<boolean>(false);
 
     // For deck error display
