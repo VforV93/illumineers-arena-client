@@ -336,8 +336,8 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
                                                 backgroundImage: `url(${getCardImageUrl(variant.id)})`,
                                             }} />
                                         <Box sx={styles.artOptionContent}>
-                                            <Typography variant="subtitle1" fontWeight="bold" sx={{ color: 'white', textTransform: 'capitalize' }}>
-                                                {variant.rarity} Version
+                                            <Typography variant="subtitle1" fontWeight="bold" sx={{ color: 'white' }}>
+                                                {rarityName(variant.rarity)} Version
                                             </Typography>
                                             <Typography variant="body2" sx={{ color: 'rgba(255, 255, 255, 0.7)' }}>
                                                 Card #{number} - {set}
@@ -379,5 +379,7 @@ const extractInfoFromCardId = (cardId: string): { number: string, set: string } 
     return { number, set: SET_CODES[setCode as keyof typeof SET_CODES] };
 };
 
-
+const rarityName = (rarity: string): string => {
+    return rarity.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+};
 
