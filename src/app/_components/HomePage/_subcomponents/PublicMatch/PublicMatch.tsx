@@ -2,7 +2,6 @@ import React from 'react';
 import { Box, Button, Typography, Popover, PopoverOrigin } from '@mui/material';
 import GameInProgressPlayer from '../GameInProgressPlayer/GameInProgressPlayer';
 import { IPublicGameInProgressProps } from '../../HomePageTypes';
-import { s3CardImageURL } from '@/app/_utils/s3Utils';
 import { useRouter } from 'next/navigation';
 import { useUser } from '@/app/_contexts/User.context';
 import { getUserPayload } from '@/app/_utils/DeckStorageUtils';

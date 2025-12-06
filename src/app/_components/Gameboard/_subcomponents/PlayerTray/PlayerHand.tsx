@@ -5,7 +5,7 @@ import GameCard from '@/app/_components/_sharedcomponents/Cards/GameCard';
 import { IPlayerHandProps } from '@/app/_components/Gameboard/GameboardTypes';
 import { ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 
-const PlayerHand: React.FC<IPlayerHandProps> = ({ clickDisabled = false, cards = [], allowHover = false, isOpponent = false }) => {
+const PlayerHand: React.FC<IPlayerHandProps> = ({ clickDisabled = false, cards = [], isOpponent = false }) => {
     const { connectedPlayer } = useGame();
 
     // 1. Track the container width via ResizeObserver
