@@ -9,7 +9,7 @@ import { getBorderColor } from './cardUtils';
 import { DistributionEntry } from '@/app/_hooks/useDistributionPrompt';
 import { lorcanaNumberFont } from '@/app/fonts';
 import { useCardPreview } from '@/app/_hooks/useCardPreview';
-import CardPreviewPopover from '@/app/_components/_sharedcomponents/CardPreviewPopover';
+import CardPreviewPopover from '@/app/_components/_sharedcomponents/Cards/CardPreviewPopover';
 import StrengthIcon from './StrengthIcon';
 import WillpowerIcon from './WillpowerIcon';
 import LocationMoveCostIcon from './LocationMoveCostIcon';

@@ -8,7 +8,7 @@ import { PopupSource } from '@/app/_components/_sharedcomponents/Popup/Popup.typ
 import { debugBorder } from '@/app/_utils/debug';
 import useScreenOrientation from '@/app/_utils/useScreenOrientation';
 import { useCardPreview } from '@/app/_hooks/useCardPreview';
-import CardPreviewPopover from '@/app/_components/_sharedcomponents/CardPreviewPopover';
+import CardPreviewPopover from '@/app/_components/_sharedcomponents/Cards/CardPreviewPopover';
 
 const DeckDiscard: React.FC<IDeckDiscardProps> = ({ trayPlayer, isOpponent = false }) => {
     const { gameState, connectedPlayer } = useGame();

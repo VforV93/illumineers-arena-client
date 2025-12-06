@@ -1,6 +1,5 @@
 import React from 'react';
 import { Card, Box, Typography } from '@mui/material';
-// import { IDeckData } from '@/app/_utils/fetchDeckData';
 import { IDeckDetailedData } from '../../_sharedcomponents/Cards/CardTypes';
 import { IDeckCard } from '@/app/_utils/fetchDeckData';
 import DeckScrollableBox from './DeckScrollableBox';

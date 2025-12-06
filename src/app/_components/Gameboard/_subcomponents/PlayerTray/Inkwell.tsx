@@ -10,7 +10,7 @@ import { PopupSource } from '@/app/_components/_sharedcomponents/Popup/Popup.typ
 
 import { CardStyle, ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import { useCardPreview } from '@/app/_hooks/useCardPreview';
-import CardPreviewPopover from '@/app/_components/_sharedcomponents/CardPreviewPopover';
+import CardPreviewPopover from '@/app/_components/_sharedcomponents/Cards/CardPreviewPopover';
 
 /**
  * Determines if resources should use column style based on screen size and orientation
