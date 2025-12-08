@@ -1,18 +1,23 @@
 import React from 'react';
 import { Box } from '@mui/material';
 import { keyframes } from '@mui/system';
-import { s3SimpleCardImageURL } from '@/app/_utils/s3Utils';
+import { s3URLByCard } from '@/app/_utils/s3Utils';
 import MusicalNotesAnimation from './MusicalNotesAnimation';
 import { useGame } from '@/app/_contexts/Game.context';
-import { IInkColor } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
+import { ICardData, IInkColor } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
+import { cardHoloStyle } from '@/app/_components/_sharedcomponents/Cards/HoloStyle';
 
 interface ILastPlayedCard {
     setId: {
         set: string;
         number: string;
     };
+    variant?: {
+        variantCardId: string;
+        rarity: string;
+    };
     cardType: string;
-    id: string;
+    actionId: string;
     playType: string;
     inkColors: string[];
 }
@@ -31,6 +36,7 @@ const actionPop = keyframes({
 });
 
 const styles = {
+    holoStyle: cardHoloStyle,
     actionOverlay: (left: boolean) => ({
         position: 'absolute' as const,
         top: 0,
@@ -77,7 +83,7 @@ const ActionAnimation: React.FC = () => {
         // Helper to find newly added cards by uuid
         const isNewCard = (prevArr: ILastPlayedCard | undefined, currArr: ILastPlayedCard | undefined) => {
             if (!currArr) return undefined;
-            const newId = prevArr?.id !== currArr?.id;
+            const newId = prevArr?.actionId !== currArr?.actionId;
             return newId ? currArr : undefined;
         };
 
@@ -122,24 +128,26 @@ const ActionAnimation: React.FC = () => {
     if (!actionCardAnimation) {
         return null;
     }
+    console.log('actionCardAnimation', actionCardAnimation.card);
 
     return (
         <>
             <Box
-                key={actionCardAnimation.card.id}
+                key={actionCardAnimation.card.actionId}
                 sx={styles.actionOverlay(actionCardAnimation.cardOnLeft)}
             >
                 <Box
                     sx={{
                         ...styles.actionCard(actionCardAnimation.cardOnLeft),
-                        backgroundImage: `url(${s3SimpleCardImageURL(actionCardAnimation.card.setId.set, actionCardAnimation.card.setId.number)})`,
+                        ...(actionCardAnimation.card.variant?.rarity === 'enchanted' ? styles.holoStyle : {}),
+                        backgroundImage: `url(${s3URLByCard(actionCardAnimation.card as unknown as ICardData)})`,
                     }}
                 >
                 </Box>
             </Box>
             {(actionCardAnimation.card.playType === 'playFromHandSing' || actionCardAnimation.card.playType === 'playFromHandSingTogether') && (
                 <MusicalNotesAnimation
-                    key={`notes-${actionCardAnimation.card.id}`}
+                    key={`notes-${actionCardAnimation.card.actionId}`}
                     left={actionCardAnimation.cardOnLeft}
                     inkColor={actionCardAnimation.card.inkColors[0] as IInkColor}
                 />
