@@ -3,12 +3,12 @@ import { Box, Typography } from '@mui/material';
 import { IDeckDiscardProps } from '@/app/_components/Gameboard/GameboardTypes';
 import { useGame } from '@/app/_contexts/Game.context';
 import { usePopup } from '@/app/_contexts/Popup.context';
-import { s3CardImageURL } from '@/app/_utils/s3Utils';
+import { s3URLByCard } from '@/app/_utils/s3Utils';
 import { PopupSource } from '@/app/_components/_sharedcomponents/Popup/Popup.types';
 import { debugBorder } from '@/app/_utils/debug';
 import useScreenOrientation from '@/app/_utils/useScreenOrientation';
 import { useCardPreview } from '@/app/_hooks/useCardPreview';
-import CardPreviewPopover from '@/app/_components/_sharedcomponents/CardPreviewPopover';
+import CardPreviewPopover from '@/app/_components/_sharedcomponents/Cards/CardPreviewPopover';
 
 const DeckDiscard: React.FC<IDeckDiscardProps> = ({ trayPlayer, isOpponent = false }) => {
     const { gameState, connectedPlayer } = useGame();
@@ -68,7 +68,7 @@ const DeckDiscard: React.FC<IDeckDiscardProps> = ({ trayPlayer, isOpponent = fal
     }, [isPortrait]); // Re-run when portrait mode changes
 
     const topDiscardCard = gameState?.players[trayPlayer]?.cardPiles['discard'].at(-1);
-    const topDiscardCardUrlFull = topDiscardCard && typeof topDiscardCard === 'object' ? `url(${s3CardImageURL(topDiscardCard)})` : 'none';
+    const topDiscardCardUrlFull = topDiscardCard && typeof topDiscardCard === 'object' ? `url(${s3URLByCard(topDiscardCard)})` : 'none';
     const topDiscardCardType = topDiscardCard && typeof topDiscardCard === 'object' ? topDiscardCard.type : 'character';
     const selectableDiscardCard = gameState.players[trayPlayer].cardPiles.discard.some((item: { selectable: boolean }) => item.selectable === true);
 

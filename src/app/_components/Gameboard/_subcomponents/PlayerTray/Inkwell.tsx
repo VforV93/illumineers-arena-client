@@ -1,7 +1,7 @@
 import React, { useRef } from 'react';
 import { Card, Box, Typography } from '@mui/material';
 import Image from 'next/image';
-import { s3TokenImageURL, s3CardImageURL } from '@/app/_utils/s3Utils';
+import { s3TokenImageURL, s3URLByCard } from '@/app/_utils/s3Utils';
 import { debugBorder } from '@/app/_utils/debug';
 import { IResourcesProps } from '@/app/_components/Gameboard/GameboardTypes';
 import { useGame } from '@/app/_contexts/Game.context';
@@ -10,7 +10,7 @@ import { PopupSource } from '@/app/_components/_sharedcomponents/Popup/Popup.typ
 
 import { CardStyle, ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import { useCardPreview } from '@/app/_hooks/useCardPreview';
-import CardPreviewPopover from '@/app/_components/_sharedcomponents/CardPreviewPopover';
+import CardPreviewPopover from '@/app/_components/_sharedcomponents/Cards/CardPreviewPopover';
 
 /**
  * Determines if resources should use column style based on screen size and orientation
@@ -198,9 +198,9 @@ const Inkwell: React.FC<IResourcesProps> = ({
                                 key={card.id}
                                 sx={{
                                     ...styles.visibleCardThumb,
-                                    backgroundImage: `url(${s3CardImageURL(card, CardStyle.InPlay)})`
+                                    backgroundImage: `url(${s3URLByCard(card, CardStyle.InPlay)})`
                                 }}
-                                onMouseEnter={(event) => handlePreviewOpen(event, `url(${s3CardImageURL(card)})`)}
+                                onMouseEnter={(event) => handlePreviewOpen(event, `url(${s3URLByCard(card)})`)}
                                 onMouseLeave={handlePreviewClose}
                             />
 

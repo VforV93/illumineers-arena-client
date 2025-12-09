@@ -1,6 +1,6 @@
 'use client';
 
-import { Box, IconButton, keyframes } from '@mui/material';
+import { Box, IconButton } from '@mui/material';
 import { SettingsOutlined, CloseOutlined } from '@mui/icons-material';
 import { IOpponentCardTrayProps } from '@/app/_components/Gameboard/GameboardTypes';
 

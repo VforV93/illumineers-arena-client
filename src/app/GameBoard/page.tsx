@@ -172,7 +172,6 @@ export default function GameBoardNewLayout() {
                         <PlayerHand
                             clickDisabled={false}
                             cards={gameState.players[connectedPlayer]?.cardPiles?.hand || []}
-                            allowHover={true}
                             isOpponent={false}
                         />
                     </Box>

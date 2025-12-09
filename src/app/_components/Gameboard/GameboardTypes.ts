@@ -50,6 +50,5 @@ export interface IPlayBoardProps {
 export interface IPlayerHandProps {
     cards: ICardData[];
     clickDisabled?: boolean;
-    allowHover?: boolean;
     isOpponent?: boolean;
 }
