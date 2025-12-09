@@ -192,11 +192,9 @@ function GeneralTab() {
             mt: '1rem',
             display: 'flex',
             flexDirection: 'row',
+            flexWrap: 'wrap',
             gap: '12px',
-            overflowX: 'auto',
-            overflowY: 'hidden',
             paddingBottom: '6px',
-            '::-webkit-scrollbar': { height: '4px' },
         },
         avatarItem: {
             display: 'flex',
@@ -227,7 +225,7 @@ function GeneralTab() {
                         <Box sx={{ mb: '30px' }}>
                             <Typography variant={'h3'}>Avatar</Typography>
                             <Box sx={styles.avatarRow}>
-                                {Array.from({ length: 7 }, (_, index) => index + 1).map((index) => {
+                                {Array.from({ length: 12 }, (_, index) => index + 1).map((index) => {
                                     const src = `/lorcana/avatar/profile-${index}.webp`;
                                     const isSelected = user?.preferences?.avatar === index;
                                     return (
