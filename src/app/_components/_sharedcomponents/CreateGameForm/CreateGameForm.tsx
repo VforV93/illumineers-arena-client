@@ -75,7 +75,6 @@ const CreateGameForm: React.FC<ICreateGameFormProps> = ({
     const handleCreateGameSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         let userDeck;
-        // check whether the favourite deck was selected or a decklink was used. The decklink always has precedence
         if(favouriteDeck) {
             const selectedDeck = savedDecks.find(deck => deck.deckID === favouriteDeck);
             if (selectedDeck?.deckJSON && !deckList) {
@@ -90,12 +89,7 @@ const CreateGameForm: React.FC<ICreateGameFormProps> = ({
         let deckData = null
         try {
             const parsedInput = parseInputAsDeckData(userDeck);
-            // if(parsedInput.type === 'url') {
-            //     deckData = userDeck ? await fetchDeckData(userDeck, false) : null;
-            //     if(favouriteDeck && deckData && !deckList) {
-            //         deckData.deckID = favouriteDeck
-            //     }
-            // }else 
+
             if(parsedInput.type === 'json') {
                 deckData = { deck: parsedInput.data?.deck.map((card: { id: string; internal_name: string; count: number; type: string; variant_card_id?: string }) => ({
                     id: card.id,

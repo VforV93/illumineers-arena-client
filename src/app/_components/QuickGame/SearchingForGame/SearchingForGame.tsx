@@ -6,7 +6,7 @@ import { useUser } from '@/app/_contexts/User.context';
 import styles from './SearchingForGame.module.css';
 import Image from 'next/image';
 
-const SearchingForGame: React.FC = () => {
+const SearchingForGame: React.FC<{ leaveQueue: () => void }> = ({ leaveQueue }) => {
     const timerRef = useRef<NodeJS.Timeout | null>(null);
     const { lastQueueHeartbeat } = useGame();
     const router = useRouter();
@@ -58,14 +58,15 @@ const SearchingForGame: React.FC = () => {
         }, 1000); // 1s per image
         return () => clearInterval(interval);
     }, []);
-    
+
     const inlineStyles = {
         searchBox: {
             width: '35rem',
             // height: '15rem',
             minHeight: '15rem',
-            backgroundColor: '#000000',
-            border: '3px solid #d3ba84',
+            backdropFilter: 'blur(20px)',
+            backgroundColor: '#00000080',
+            border: '2px solid #d3ba84',
             borderRadius: '15px',
             padding: '30px',
             display: 'flex',
@@ -84,11 +85,27 @@ const SearchingForGame: React.FC = () => {
             fontWeight: '400',
             fontSize: '1.5em',
             textAlign: 'center',
-        }
+        },
+        leaveQueueLink: {
+            position: 'absolute',
+            top: '1rem',
+            right: '1rem',
+            fontWeight: '600',
+            fontSize: '1em',
+            textDecoration: 'none',
+            cursor: 'pointer',
+            color: '#fff',
+            '&:hover': {
+                color: '#e3caa8',
+            },
+        },
     };
 
     return (
         <Card sx={inlineStyles.searchBox}>
+            <Box onClick={leaveQueue} sx={inlineStyles.leaveQueueLink}>
+                Leave queue
+            </Box>
             <Box>
                 <div className={styles.loaderContainer}>
                     {loaderImages.map((src, idx) => (
