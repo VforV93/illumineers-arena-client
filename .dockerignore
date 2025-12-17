@@ -62,3 +62,6 @@ deploy-frontend.sh
 # Development files
 OLD_README.md
 API_CLIENT_MIGRATION.md
+
+# Exclude card images (served from S3)
+public/cards
