@@ -3,7 +3,7 @@ import React, { CSSProperties } from 'react';
 import Image from 'next/image';
 
 const FormattedText: React.FC<{ text: string, style?: CSSProperties }> = ({ text, style }) => {
-    const parts = text.split(/(\[[^\]]+\]|<EXERT>|<INK_COST>|\n)/g);
+    const parts = text.split(/(\[[^\]]+\]|<EXERT>|<INK_COST>|<STRENGTH>|<LORE>|<WILLPOWER>|\n)/g);
 
     return (
         <>
@@ -31,6 +31,42 @@ const FormattedText: React.FC<{ text: string, style?: CSSProperties }> = ({ text
                             key={index}
                             src="/lorcana/ability/InkCost.svg"
                             alt="Ink Cost"
+                            width={20}
+                            height={20}
+                            style={{ verticalAlign: 'middle', margin: '0 2px', ...style }}
+                        />
+                    );
+                } else if (part === '<STRENGTH>') {
+                    // Replace with Strength image
+                    return (
+                        <Image
+                            key={index}
+                            src="/lorcana/ability/Strength.svg"
+                            alt="Strength"
+                            width={20}
+                            height={20}
+                            style={{ verticalAlign: 'middle', margin: '0 2px', ...style }}
+                        />
+                    );
+                } else if (part === '<LORE>') {
+                    // Replace with Lore image
+                    return (
+                        <Image
+                            key={index}
+                            src="/lorcana/ability/Lore.svg"
+                            alt="Lore"
+                            width={20}
+                            height={20}
+                            style={{ verticalAlign: 'middle', margin: '0 2px', ...style }}
+                        />
+                    );
+                } else if (part === '<WILLPOWER>') {
+                    // Replace with Willpower image
+                    return (
+                        <Image
+                            key={index}
+                            src="/lorcana/ability/Willpower.svg"
+                            alt="Willpower"
                             width={20}
                             height={20}
                             style={{ verticalAlign: 'middle', margin: '0 2px', ...style }}
