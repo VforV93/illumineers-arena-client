@@ -76,12 +76,11 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
     const handleJoinGameQueue = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         setQueueState(true);
-        // Get the deck link - either from selected favorite or direct input
-        let userDeck: string | DeckJSON[] = '';
+        let userDeck;
         if(favouriteDeck) {
             const selectedDeck = savedDecks.find(deck => deck.deckID === favouriteDeck);
             if (selectedDeck?.deckJSON && !deckList) {
-                userDeck = selectedDeck.deckJSON as unknown as DeckJSON[];
+                userDeck = selectedDeck.deckJSON as unknown as DeckJSON;
             } else {
                 userDeck = deckList;
             }
@@ -90,13 +89,7 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
         }
         let deckData = null
         try {
-            const parsedInput = parseInputAsDeckData(userDeck as string); // TODO: check cast
-            // if(parsedInput.type === 'url') {
-            //     deckData = userDeck ? await fetchDeckData(userDeck, false) : null;
-            //     if(favouriteDeck && deckData && !deckList) {
-            //         deckData.deckID = favouriteDeck
-            //     }
-            // }else 
+            const parsedInput = parseInputAsDeckData(userDeck);
 
             if(parsedInput.type === 'json') {
                 deckData = parsedInput.data

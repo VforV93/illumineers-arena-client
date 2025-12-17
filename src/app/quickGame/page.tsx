@@ -12,7 +12,7 @@ import { DISCLAIMER } from '../_utils/commonStrings';
 const QuickGame: React.FC = () => {
     const router = useRouter();
     const { lobbyState, gameState, sendMessage } = useGame();
-    
+
     const handleExit = () => {
         sendMessage('manualDisconnect');
         router.push('/');
@@ -45,33 +45,12 @@ const QuickGame: React.FC = () => {
             fontSize: '0.75rem',
         },
         searchBoxContainer: {
+            margin: '0 auto',
             display: 'flex',
+            flexDirection: 'column',
             alignItems: 'center',
             justifyContent: 'center',
             height: '100%',
-        },
-        leaveQueueLink: {
-            fontWeight: '600',
-            fontSize: '1.2em',
-            p: '0.5rem',
-            textDecoration: 'none',
-            cursor: 'pointer',
-            color: '#fff',
-            '&:hover': {
-                color: '#e3caa8',
-            },
-        },
-        leaveQueueContainer: {
-            position: 'absolute',
-            right: '0',
-            top: '16px',
-            display: 'flex',
-            height: '48px',
-            borderRadius: '50px 0 0 50px',
-            backgroundColor: 'rgb(0, 0, 0, 0.40)',
-            backdropFilter: 'blur(20px)',
-            alignItems: 'center',
-            p: '1rem',
         },
     };
     return (
@@ -81,17 +60,10 @@ const QuickGame: React.FC = () => {
                     {lobbyState ? (
                         <FoundGame />
                     ) : (
-                        <SearchingForGame />
+                        <SearchingForGame leaveQueue={handleExit} />
                     )}
                 </Box>
             </Grid>
-            {!lobbyState && (
-                <Box sx={styles.leaveQueueContainer}>
-                    <Box onClick={handleExit} sx={styles.leaveQueueLink}>
-                        Leave queue
-                    </Box>
-                </Box>
-            )}
             <Typography variant="body1" sx={styles.disclaimer}>
                 {DISCLAIMER}
             </Typography>

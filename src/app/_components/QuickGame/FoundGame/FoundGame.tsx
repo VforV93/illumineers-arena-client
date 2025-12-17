@@ -1,6 +1,6 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { Box, Card, Typography } from '@mui/material';
+import { Avatar, Box, Card, Typography } from '@mui/material';
 import { useGame } from '@/app/_contexts/Game.context';
 import { ILobbyUserProps } from '@/app/_components/Lobby/LobbyTypes';
 import { useRouter } from 'next/navigation'
@@ -29,8 +29,7 @@ const FoundGame: React.FC = () => {
 
     const styles = {
         searchBox: {
-            width: '41.875rem',
-            height: '30.375rem',
+            width: '42rem',
             backgroundColor: '#122237',
             border: '3px solid #122237',
             borderRadius: '15px',
@@ -74,9 +73,14 @@ const FoundGame: React.FC = () => {
         CardSetContainerStyle:{
             display: 'flex',
             flexDirection: 'column',
+            alignItems: 'center',
             position: 'relative',
             width: '14.2rem',
             height: '12.1rem',
+        },
+        avatar: {
+            width: '100px',
+            height: '100px',
         },
         playersContainer:{
             display: 'flex',
@@ -103,16 +107,24 @@ const FoundGame: React.FC = () => {
             </Box>
             <Box sx={styles.playersContainer}>
                 <Box sx={styles.CardSetContainerStyle}>
-                    <Typography sx={{ ...styles.playerText, marginTop:'24px' }}>
-                        {connectedUser.username}
+                    <Avatar 
+                        src={`/lorcana/avatar/profile-${connectedUser?.avatar}.webp`} 
+                        sx={styles.avatar} 
+                    />
+                    <Typography sx={{ ...styles.playerText, marginTop:'12px' }}>
+                        {connectedUser?.username}
                     </Typography>
                 </Box>
                 <Typography sx={{ ...styles.connectingText, display:'flex',alignItems:'center' }}>
                     Vs
                 </Typography>
                 <Box sx={styles.CardSetContainerStyle}>
-                    <Typography sx={{ ...styles.playerText, marginTop:'24px' }}>
-                        {titleOpponent}
+                    <Avatar 
+                        src={`/lorcana/avatar/profile-${opponentUser?.avatar ?? 'empty'}.webp`} 
+                        sx={styles.avatar} 
+                    />
+                    <Typography sx={{ ...styles.playerText, marginTop:'12px' }}>
+                        {titleOpponent ?? 'Opponent'}
                     </Typography>
                 </Box>
             </Box>
