@@ -13,11 +13,10 @@ import {
 } from '@/app/_components/_sharedcomponents/Cards/cardUtils';
 
 export const s3ImageURL = (path: string) => {
-    // const s3Bucket = 'https://karabast-data.s3.amazonaws.com/';
-    // return s3Bucket + path;
     return path;
 };
 
+const CDN_ENDPOINT = 'https://illumineers-arena-cards.ams3.digitaloceanspaces.com';
 
 export const s3URLByServerCardData = (card: IServerCardData) => {
     const id = card.variant_card_id ? card.variant_card_id : card.id;
@@ -41,7 +40,7 @@ export const s3URLByCard = (
     return s3ImageURL('/lorcana/card-back.webp');
 };
 
-const s3URLByCardId = (id: string, cardStyle: CardStyle = CardStyle.Plain) => {
+export const s3URLByCardId = (id: string, cardStyle: CardStyle = CardStyle.Plain) => {
     const { set, number } = parseSetId(id);
     return s3SimpleCardImageURL(set, number, cardStyle);
 }
@@ -52,22 +51,16 @@ export const s3CardImageURL = (card: ICardData | IServerCardData | ISetCode | IP
     // we check which type it is
     const isGameOrSetCard = isGameCard(card) || isSetCodeCard(card) || isPreviewCard(card);
     const setId = isGameOrSetCard ? card.setId : parseSetId(card.id);
-    // check if the card has a type
-    // const cardType = 'type' in card ? card.type || (Array.isArray(card.types) ? card.types.join() : card.types) : undefined;
-    // const tokenIds = ['3941784506', '3463348370', '7268926664', '9415311381', '8752877738', '2007868442']
-    // if (cardType?.includes('token') || (card.id && tokenIds.includes(card.id))) {
-    //     return s3ImageURL(`/cards/_tokens/${card.id}.webp`);
-    // }
 
     return s3SimpleCardImageURL(setId.set, setId.number, cardStyle);
-    // return s3ImageURL(`cards/${setId.set}/${format}/large/${cardNumber}.webp?v=2`);
 };
 
 export const s3SimpleCardImageURL = (set: string, number: string, cardStyle: CardStyle = CardStyle.Plain) => {
     const format = cardStyle === CardStyle.InPlay ? '_crop' : '';
-    return `/cards/${set}/${number}_${set}/${'small' + format}.webp`;
+    const imagePath = `cards/${set}/${number}_${set}/${'small' + format}.webp`;
+    
+    return `${CDN_ENDPOINT}/${imagePath}`;
 };
-
 
 
 export const s3TokenImageURL = (token_name: string) => {

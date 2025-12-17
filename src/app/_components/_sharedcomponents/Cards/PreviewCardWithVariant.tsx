@@ -6,6 +6,7 @@ import { ICardVariantMap, hasVariants, getVariantsForCard } from '@/app/_utils/f
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import CloseIcon from '@mui/icons-material/Close';
 import { parseSetId } from './cardUtils';
+import { s3URLByCardId } from '@/app/_utils/s3Utils';
 
 interface PreviewCardWithVariantProps {
     type: string;
@@ -44,12 +45,6 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
 
     const hasVariantOptions = cardId && variantMap ? hasVariants(cardId, variantMap) : false;
     const variants = hasVariantOptions && cardId && variantMap ? getVariantsForCard(cardId, variantMap) : [];
-
-    // Helper function to generate card image URL from card ID
-    const getCardImageUrl = (cardId: string): string => {
-        const { set, number } = parseSetId(cardId);
-        return `/cards/${set}/${number}_${set}/small.webp`;
-    };
 
     const handlePreviewOpen = (event: React.MouseEvent<HTMLElement>) => {
         const target = event.currentTarget;
@@ -333,7 +328,7 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
                                         <Box
                                             sx={{
                                                 ...styles.cardImagePreview,
-                                                backgroundImage: `url(${getCardImageUrl(variant.id)})`,
+                                                backgroundImage: `url(${s3URLByCardId(variant.id)})`,
                                             }} />
                                         <Box sx={styles.artOptionContent}>
                                             <Typography variant="subtitle1" fontWeight="bold" sx={{ color: 'white' }}>

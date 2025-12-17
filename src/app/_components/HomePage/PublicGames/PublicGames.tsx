@@ -71,7 +71,7 @@ const PublicGames: React.FC = () => {
                 { lobbies.filter((lobby) => lobby.format === LorcanaGameFormat.Constructed).map((lobby) => (
                     <JoinableGame key={lobby.id} lobby={lobby} />
                 ))}
-                <Typography variant="h3">Next Set Preview</Typography>
+                {/* <Typography variant="h3">Next Set Preview</Typography>
                 <Divider sx={styles.divider} />
                 { lobbies.filter((lobby) => lobby.format === LorcanaGameFormat.NextSetPreview).map((lobby) => (
                     <JoinableGame key={lobby.id} lobby={lobby} />
@@ -80,7 +80,7 @@ const PublicGames: React.FC = () => {
                 <Divider sx={styles.divider} />
                 { lobbies.filter((lobby) => lobby.format === LorcanaGameFormat.Infinity).map((lobby) => (
                     <JoinableGame key={lobby.id} lobby={lobby} />
-                ))}
+                ))} */}
                 <GamesInProgress />
             </CardContent>
         </Card>
