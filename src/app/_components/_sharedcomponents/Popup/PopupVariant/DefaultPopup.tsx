@@ -41,7 +41,7 @@ export const DefaultPopupModal = ({ data }: ButtonProps) => {
                                 sendGameMessage([button.command, button.arg, button.uuid]);
                             }}
                         >
-                            {button.text}
+                            <FormattedText text={button.text}/>
                         </GradientBorderButton>
                     ))}
                 </Box>

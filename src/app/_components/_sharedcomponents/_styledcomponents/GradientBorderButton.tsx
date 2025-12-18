@@ -11,6 +11,7 @@ const GradientBorderButton: React.FC<IGradientBorderButtonProps> = ({ fillColor 
     return (
         <Button
             sx={{
+                display: 'inline-block',
                 borderRadius: '15px',
                 backgroundColor: '#1E2D32',
                 padding: '1rem 1.5rem',

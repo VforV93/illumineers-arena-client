@@ -83,7 +83,7 @@ export const theme: Theme = createTheme({
                     '--selection-yellow': '#FFFE50',
                     '--selection-blue': '#66E5FF',
                     '--selection-grey': '#9DB4A0',
-                    '--initiative-blue': '#00BAFF',
+                    '--initiative-blue': '#008aff', // '#00BAFF',
                     '--initiative-red': '#FF3231',
                     '--font-size-xs': '10px',
                     '--font-size-sm': '12px',

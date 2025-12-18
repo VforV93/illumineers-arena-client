@@ -23,6 +23,7 @@ import { StoredDeck } from '@/app/_components/_sharedcomponents/Cards/CardTypes'
 import {
     getUserPayload,
 } from '@/app/_utils/DeckStorageUtils';
+import FavoriteDeckSelector from '../FavoriteDeckSelector';
 
 interface ICreateGameFormProps {
     savedDecks?: StoredDeck[];
@@ -222,6 +223,7 @@ const CreateGameForm: React.FC<ICreateGameFormProps> = ({
             display: 'flex',
             justifyContent: 'start',
             width: '100%',
+            mb: '1rem',
         }
     }
     return (
@@ -231,37 +233,24 @@ const CreateGameForm: React.FC<ICreateGameFormProps> = ({
             </Typography>
             <form onSubmit={handleCreateGameSubmit}>
                 {/* Favourite Decks Input */}
-                <FormControl fullWidth sx={styles.formControlStyle}>
-                    <Typography variant="body1" sx={styles.labelTextStyle}>Favorite Decks</Typography>
-                    <StyledTextField
-                        select
-                        value={favouriteDeck}
-                        onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                            setFavouriteDeck(e.target.value)
-                        }
-                        placeholder="Favorite Decks"
+                <FavoriteDeckSelector
+                    savedDecks={savedDecks}
+                    favouriteDeck={favouriteDeck}
+                    setFavouriteDeck={setFavouriteDeck}
+                    labelTextStyle={styles.labelTextStyle}
+                    formControlStyle={{
+                        ...styles.formControlStyle,
+                        mb: 0
+                    }}
+                />
+                <Box sx={styles.manageDecksContainer}>
+                    <Button
+                        onClick={handleDeckManagement}
+                        sx={styles.manageDecks}
                     >
-                        {savedDecks.length === 0 ? (
-                            <MenuItem value="" disabled>
-                                No saved decks found
-                            </MenuItem>
-                        ) : (
-                            savedDecks.map((deck) => (
-                                <MenuItem key={deck.deckID} value={deck.deckID}>
-                                    {deck.favourite ? '★ ' : ''}{deck.name}
-                                </MenuItem>
-                            ))
-                        )}
-                    </StyledTextField>
-                    <Box sx={styles.manageDecksContainer}>
-                        <Button
-                            onClick={handleDeckManagement}
-                            sx={styles.manageDecks}
-                        >
-                            Manage&nbsp;Decks
-                        </Button>
-                    </Box>
-                </FormControl>
+                        Manage&nbsp;Decks
+                    </Button>
+                </Box>
                 {/* Deck Link Input */}
                 {/* <FormControl fullWidth sx={styles.formControlStyle}>
                     <Box sx={styles.labelTextStyle}>

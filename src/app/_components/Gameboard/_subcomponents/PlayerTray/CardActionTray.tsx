@@ -4,7 +4,6 @@ import { useGame } from '@/app/_contexts/Game.context';
 import { keyframes } from '@mui/system';
 import { debugBorder } from '@/app/_utils/debug';
 import useScreenOrientation from '@/app/_utils/useScreenOrientation';
-import { DistributionEntry } from '@/app/_hooks/useDistributionPrompt';
 
 // const pulseBorder = keyframes`
 //   0% {
@@ -190,8 +189,7 @@ interface ICardActionTrayProps {
 
 const CardActionTray: React.FC<ICardActionTrayProps> = ({ isChatFocused, danger, warning }) => {
     const { isPortrait } = useScreenOrientation();
-    const [resourcePromptDoneButtonOverride, setResourcePromptDoneButtonOverride] = useState<boolean | null>(null);
-    const { sendGameMessage, gameState, connectedPlayer, distributionPromptData, getConnectedPlayerPrompt } = useGame();
+    const { sendGameMessage, gameState, connectedPlayer } = useGame();
     const playerState = gameState.players[connectedPlayer];
 
 
@@ -216,34 +214,6 @@ const CardActionTray: React.FC<ICardActionTrayProps> = ({ isChatFocused, danger,
         }
         return false;
     }, [playerState.promptState]);
-
-    // const buttonDisabled = useCallback((button: IButtonsProps) => {
-    //     if (button.arg === 'done') {
-    //         const distributeValues = playerState.promptState.distributeAmongTargets;
-    //         if (distributeValues) {
-    //             const damageSpent = distributionPromptData?.valueDistribution.reduce((acc: number, curr: DistributionEntry) => acc + curr.amount, 0) ?? 0;
-    //             if ((!distributeValues.canChooseNoTargets && damageSpent === 0) || (!distributeValues.canDistributeLess && damageSpent > 0 && damageSpent < distributeValues.amount)) {
-    //                 return true;
-    //             }
-    //         }
-
-    //         // for a resource prompt, we disable the "done" button briefly to avoid double clicks
-    //         if (getConnectedPlayerPrompt()?.promptType === 'ink') {
-    //             if (resourcePromptDoneButtonOverride == null) {
-    //                 setResourcePromptDoneButtonOverride(true);
-    //                 setTimeout(() => {
-    //                     setResourcePromptDoneButtonOverride(false);
-    //                 }, 500);
-
-    //                 return true;
-    //             }
-
-    //             return resourcePromptDoneButtonOverride;
-    //         }
-    //     }
-
-    //     return !!button.disabled;
-    // }, [playerState.promptState, distributionPromptData, getConnectedPlayerPrompt, resourcePromptDoneButtonOverride]);
 
     // Handle keyboard events for pass button
     useEffect(() => {

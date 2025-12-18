@@ -97,7 +97,7 @@ export const minimizeButtonStyle = {
 export const titleStyle = {
     color: 'white',
     fontSize: '1.25rem',
-    fontWeight: 'bold',
+    // fontWeight: 'bold',
     textAlign: 'center',
     width: '80%'
 };

@@ -17,6 +17,7 @@ import {
 import { ErrorModal } from '@/app/_components/_sharedcomponents/Error/ErrorModal';
 import { DeckJSON, parseInputAsDeckData } from '@/app/_utils/checkJson';
 import { useDeckFetcher } from '@/app/_hooks/useDeckFetcher';
+import FavoriteDeckSelector from '@/app/_components/_sharedcomponents/FavoriteDeckSelector';
 
 const SetUpCard: React.FC<ISetUpProps> = ({
     readyStatus,
@@ -368,31 +369,15 @@ const SetUpCard: React.FC<ISetUpProps> = ({
             {lobbyState && (
                 <>
                     {savedDecks && !showLink ? (
-                        <Box>
-                            <Typography variant="body1" sx={styles.labelTextStyle}>
-                                Favorite Decks
-                            </Typography>
-                            <StyledTextField
-                                select
-                                value={favouriteDeck}
-                                onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                                    setFavouriteDeck(e.target.value)
-                                }
-                                placeholder="Favorite Decks"
-                            >
-                                {savedDecks.length === 0 ? (
-                                    <MenuItem value="" disabled>
-                                        No saved decks found
-                                    </MenuItem>
-                                ) : (
-                                    savedDecks.map((deck) => (
-                                        <MenuItem key={deck.deckID} value={deck.deckID}>
-                                            {deck.favourite ? '★ ' : ''}{deck.name}
-                                        </MenuItem>
-                                    ))
-                                )}
-                            </StyledTextField>
-                        </Box>
+                        <FavoriteDeckSelector
+                            savedDecks={savedDecks}
+                            favouriteDeck={favouriteDeck}
+                            setFavouriteDeck={setFavouriteDeck}
+                            labelTextStyle={styles.labelTextStyle}
+                            formControlStyle={{
+                                mb: 0
+                            }}
+                        />
                     ) : (
                         <>
                             {savedDecks && (

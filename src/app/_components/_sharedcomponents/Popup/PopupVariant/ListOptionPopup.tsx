@@ -3,7 +3,16 @@ import { Menu, MenuItem } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { DefaultPopup, PopupButton } from '../Popup.types';
 import FormattedText from '../../FormattedText';
-import { Co2Sharp } from '@mui/icons-material';
+import { BlackTooltip } from '../../Cards/BlackTooltip';
+
+const MAX_TEXT_LENGTH = 50;
+
+const truncateText = (text: string, maxLength: number): { truncated: string; isTruncated: boolean } => {
+    if (text.length <= maxLength) {
+        return { truncated: text, isTruncated: false };
+    }
+    return { truncated: text.slice(0, maxLength) + '...', isTruncated: true };
+};
 
 // Track last click position globally so we can open on the first click
 let __lastClickPosition: { top: number; left: number } = { top: 0, left: 0 };
@@ -131,9 +140,28 @@ export const ListOptionPopupModal = ({ data }: ButtonProps) => {
                                 setAnchorPosition(null);
                             }}
                         >
-                            <span style={{ marginRight: '10px' }}>
-                                <FormattedText text={button.text} />
-                            </span>
+                            {(() => {
+                                const { truncated, isTruncated } = truncateText(button.text, MAX_TEXT_LENGTH);
+                                const textContent = (
+                                    <span style={{ marginRight: '20px' }}>
+                                        <FormattedText text={truncated} />
+                                    </span>
+                                );
+                                
+                                return isTruncated ? (
+                                    <BlackTooltip
+                                        sx={{ left: '20px' }}
+                                        title={
+                                            <span style={{ whiteSpace: 'pre-wrap', display: 'block', maxWidth: '300px' }}>
+                                                <FormattedText text={button.text} />
+                                            </span>
+                                        }
+                                        placement="right"
+                                    >
+                                        {textContent}
+                                    </BlackTooltip>
+                                ) : textContent;
+                            })()}
                             {shortcut && (
                                 <span style={{ marginLeft: 'auto', opacity: 0.6 }}>
                                     {shortcut}
