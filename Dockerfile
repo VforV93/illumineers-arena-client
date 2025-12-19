@@ -43,6 +43,7 @@ ARG NEXTAUTH_SECRET
 
 # Environment variables for build time
 ENV NEXT_TELEMETRY_DISABLED=1
+ENV ENABLE_STANDALONE=true
 
 # Make NEXT_PUBLIC_* variables available during build
 ENV NEXT_PUBLIC_ROOT_URL=$NEXT_PUBLIC_ROOT_URL

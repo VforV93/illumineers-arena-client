@@ -6,7 +6,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 /** @type {import('next').NextConfig} */
 const nextConfig = {
     devIndicators: false,
-    output: 'standalone',
+    // Enable standalone only in Docker builds to avoid macOS EPERM issues
+    ...(process.env.ENABLE_STANDALONE === 'true' && { output: 'standalone' }),
     images: {
         remotePatterns: [
             {
