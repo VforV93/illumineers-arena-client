@@ -1,6 +1,6 @@
 # Production Dockerfile for Frontend (without corporate network certificates)
-# Use the official Node.js 18 Alpine image as base
-FROM node:18-alpine AS base
+# Use a Node.js version compatible with Next.js 16 (requires >= 20.9.0)
+FROM node:22-alpine AS base
 
 # Temporarily disable SSL verification to install ca-certificates in corporate networks
 RUN apk --no-check-certificate update && \

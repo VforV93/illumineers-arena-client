@@ -37,7 +37,7 @@ const DeckDetails: React.FC = () => {
     // const [deckStats, setDeckStats] = React.useState<IDeckPageStats>({ wins: 0, winPercentage: 0, draws: 0, losses: 0, totalGames: 0 });
     // const [opponentStats, setOpponentStats] = React.useState<IMatchTableStats[] | null>(null);
     const params = useParams();
-    const deckId = params?.DeckId;
+    const deckId = params?.DeckId as string;
     const [leaderSecondSide, setLeaderSecondSide] = useState<boolean>(false)
 
     // Variant map state
@@ -121,6 +121,11 @@ const DeckDetails: React.FC = () => {
     };
 
     useEffect(() => {
+        // If there is no deckId yet, don't attempt to fetch
+        if (!deckId) {
+            return;
+        }
+
         fetchDeckFromServer(deckId);
         fetchVariantMapFromServer();
         fetchUserVariantPreferencesFromServer();
