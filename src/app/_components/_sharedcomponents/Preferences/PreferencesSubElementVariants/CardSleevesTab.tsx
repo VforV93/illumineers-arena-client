@@ -1,5 +1,5 @@
 import * as React from 'react';
-import Grid from '@mui/material/Grid2';
+import Grid from '@mui/material/Grid';
 import CardSleeve from '@/app/_components/_sharedcomponents/Preferences/_subComponents/CardSleeve';
 
 function CardSleevesTab() {

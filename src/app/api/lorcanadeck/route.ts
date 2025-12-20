@@ -15,6 +15,15 @@ interface ILorcanaDeckData {
     cards: ILorcanaCard[];
 }
 
+// Temporary stub handler to keep the route type-compatible with Next 16.
+// If/when this endpoint is re-enabled, replace this with the real implementation.
+export async function GET(_req: Request) {
+    return NextResponse.json(
+        { error: 'Lorcana deck import route is currently disabled' },
+        { status: 501 },
+    );
+}
+
 // export async function GET(req: Request) {
 //     try {
 //         const { searchParams } = new URL(req.url);

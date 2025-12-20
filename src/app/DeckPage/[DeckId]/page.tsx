@@ -1,7 +1,7 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import { Box, Popover, Typography, useMediaQuery } from '@mui/material';
-import Grid from '@mui/material/Grid2';
+import Grid from '@mui/material/Grid';
 import DeckComponent from '@/app/_components/DeckPage/DeckComponent/DeckComponent';
 import { useParams, useRouter } from 'next/navigation';
 // import PercentageCircle from '@/app/_components/DeckPage/DeckComponent/PercentageCircle';
@@ -37,7 +37,7 @@ const DeckDetails: React.FC = () => {
     // const [deckStats, setDeckStats] = React.useState<IDeckPageStats>({ wins: 0, winPercentage: 0, draws: 0, losses: 0, totalGames: 0 });
     // const [opponentStats, setOpponentStats] = React.useState<IMatchTableStats[] | null>(null);
     const params = useParams();
-    const deckId = params?.DeckId;
+    const deckId = params?.DeckId as string;
     const [leaderSecondSide, setLeaderSecondSide] = useState<boolean>(false)
 
     // Variant map state
@@ -121,6 +121,11 @@ const DeckDetails: React.FC = () => {
     };
 
     useEffect(() => {
+        // If there is no deckId yet, don't attempt to fetch
+        if (!deckId) {
+            return;
+        }
+
         fetchDeckFromServer(deckId);
         fetchVariantMapFromServer();
         fetchUserVariantPreferencesFromServer();

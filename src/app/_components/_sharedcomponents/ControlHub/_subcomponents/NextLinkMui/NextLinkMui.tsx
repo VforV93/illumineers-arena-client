@@ -6,16 +6,18 @@ type CombinedLinkProps = NextLinkProps & MuiLinkProps;
 
 /**
  * A combined Next.js and Material-UI Link component.
- * This component leverages Next.js's Link for client-side navigation
- * and Material-UI's Link for styling.
+ * Renders a single <a> element by using MUI's Link with Next.js Link as the component,
+ * avoiding nested anchors which are not allowed in React/Next.js.
  */
 const NextLinkMui = forwardRef<HTMLAnchorElement, CombinedLinkProps>(
     ({ href, ...props }, ref) => (
-        <NextLink href={href} passHref legacyBehavior>
-            <MuiLink ref={ref} {...props} />
-        </NextLink>
-    )
-);
+        <MuiLink
+            component={NextLink}
+            href={href}
+            ref={ref}
+            {...props}
+        />
+    ));
 
 NextLinkMui.displayName = 'NextLinkMui';
 

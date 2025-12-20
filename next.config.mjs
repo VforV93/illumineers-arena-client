@@ -5,25 +5,17 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-    output: 'standalone',
+    devIndicators: false,
+    // Enable standalone only in Docker builds to avoid macOS EPERM issues
+    ...(process.env.ENABLE_STANDALONE === 'true' && { output: 'standalone' }),
     images: {
-        domains: ['illumineers-arena-cards.ams3.digitaloceanspaces.com'],
-        // remotePatterns: [
-        //     {
-        //         protocol: 'https',
-        //         hostname: '*.digitaloceanspaces.com',
-        //         pathname: '/**',
-        //     },
-        //     {
-        //         protocol: 'https',
-        //         hostname: 'illumineers-arena-cards.ams3.digitaloceanspaces.com',
-        //         pathname: '/**',
-        //     },
-        // ],
-    },
-    eslint: {
-        // TODO: re-enable linting if we can get vscode to do auto-fixes like with the BE repo setup
-        ignoreDuringBuilds: true,
+        remotePatterns: [
+            {
+                protocol: 'https',
+                hostname: 'illumineers-arena-cards.ams3.digitaloceanspaces.com',
+                pathname: '/**',
+            },
+        ],
     },
     experimental: {
         // Force module resolution to work in Docker

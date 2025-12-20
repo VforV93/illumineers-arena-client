@@ -28,7 +28,7 @@ const pulseBlue = keyframes`
 
 export function PlayerCardTray({ trayPlayer, sidebarOpen, toggleSidebar }: PlayerCardTrayProps) {
     const { gameState, connectedPlayer } = useGame();
-    const prevLastMessageDateRef = useRef<string | undefined>();
+    const prevLastMessageDateRef = useRef<string | undefined>(undefined);
     const sidebarOpenRef = useRef(sidebarOpen);
     const [shouldAnimate, setShouldAnimate] = useState(false);
 

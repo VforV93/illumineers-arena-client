@@ -1,7 +1,7 @@
 // Players.tsx
 import React from 'react';
 import { Card, Box, Typography, Avatar } from '@mui/material';
-import Grid from '@mui/material/Grid2';
+import Grid from '@mui/material/Grid';
 import { ILobbyUserProps, IPlayersProps } from '../LobbyTypes';
 import { useGame } from '@/app/_contexts/Game.context';
 import { ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
