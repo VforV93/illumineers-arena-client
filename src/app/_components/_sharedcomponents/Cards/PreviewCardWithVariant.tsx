@@ -7,6 +7,7 @@ import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import CloseIcon from '@mui/icons-material/Close';
 import { parseSetId } from './cardUtils';
 import { s3URLByCardId } from '@/app/_utils/s3Utils';
+import { cardHoloStyle } from './HoloStyle';
 
 interface PreviewCardWithVariantProps {
     type: string;
@@ -259,6 +260,32 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
             textAlign: 'center',
             marginTop: '16px',
         },
+        holographicTag: {
+            ...cardHoloStyle,
+            position: 'relative',
+            display: 'inline-block',
+            padding: '2px 8px',
+            borderRadius: '8px',
+            fontSize: '0.625rem',
+            fontWeight: 'bold',
+            color: 'white',
+            textTransform: 'uppercase',
+            letterSpacing: '0.5px',
+            marginBottom: '4px',
+            alignSelf: 'flex-start',
+            overflow: 'hidden',
+            background: 'linear-gradient(135deg, rgba(255, 0, 0, 0.3), rgba(0, 255, 255, 0.3))',
+            border: '1px solid rgba(255, 255, 255, 0.3)',
+            boxShadow: '0 0 8px rgba(0, 255, 255, 0.3)',
+            '&::before': {
+                ...cardHoloStyle['&::before'],
+                borderRadius: 'inherit',
+            },
+            '& > *': {
+                position: 'relative',
+                zIndex: 2,
+            },
+        },
     };
 
     return (
@@ -331,6 +358,13 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
                                                 backgroundImage: `url(${s3URLByCardId(variant.id)})`,
                                             }} />
                                         <Box sx={styles.artOptionContent}>
+                                            {variant.rarity === 'enchanted' && (
+                                                <Box sx={styles.holographicTag}>
+                                                    <Typography sx={{ position: 'relative', zIndex: 2, fontSize: '0.625rem', fontWeight: 'bold' }}>
+                                                        ✨ Holographic ✨
+                                                    </Typography>
+                                                </Box>
+                                            )}
                                             <Typography variant="subtitle1" fontWeight="bold" sx={{ color: 'white' }}>
                                                 {rarityName(variant.rarity)} Version
                                             </Typography>
