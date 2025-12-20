@@ -4,7 +4,6 @@ import {
     Box,
     Card,
     Typography,
-    Popover,
     PopoverOrigin,
     MenuItem, Divider
 } from '@mui/material';
@@ -13,6 +12,7 @@ import StyledTextField from '@/app/_components/_sharedcomponents/_styledcomponen
 import { IPreviewCard, IPreviewServerCard } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import PreferenceButton from '@/app/_components/_sharedcomponents/Preferences/_subComponents/PreferenceButton';
 import { useRouter } from 'next/navigation';
+import CardPreviewPopover from '@/app/_components/_sharedcomponents/Cards/CardPreviewPopover';
 
 const UnimplementedPage = () => {
     const [anchorElement, setAnchorElement] = React.useState<HTMLElement | null>(null);
@@ -116,7 +116,7 @@ const UnimplementedPage = () => {
             setAnchorElement(target);
             setPreviewImage(`url(${imageUrl})`);
             setPreviewCardType(cardType);
-        }, 500);
+        }, 200);
     };
 
     const handlePreviewClose = () => {
@@ -217,20 +217,6 @@ const UnimplementedPage = () => {
             boxSizing: 'border-box',
             cursor: 'pointer'
         },
-        cardPreview: {
-            borderRadius: '.38em',
-            backgroundSize: 'cover',
-            backgroundRepeat: 'no-repeat',
-            aspectRatio: '1 / 1.4',
-            width: '16rem',
-        },
-        cardBasePreview: {
-            borderRadius: '.38em',
-            backgroundSize: 'cover',
-            backgroundRepeat: 'no-repeat',
-            aspectRatio: '1.4 / 1',
-            width: '21rem',
-        },
         filterBox: {
             display: 'flex',
             alignItems: 'center',
@@ -319,33 +305,15 @@ const UnimplementedPage = () => {
             </Box>
 
             {/* Card preview popover */}
-            <Popover
-                id="mouse-over-popover"
-                sx={{ pointerEvents: 'none' }}
+            <CardPreviewPopover
                 open={open}
-                anchorEl={anchorElement}
+                anchorElement={anchorElement}
                 onClose={handlePreviewClose}
-                disableRestoreFocus
-                disableAutoFocus={true}
-                disableEnforceFocus={true}
-                keepMounted
-                slotProps={{
-                    paper: {
-                        sx: { backgroundColor: 'transparent' },
-                    },
-                }}
-                {...popoverConfig()}
-            >
-                <Box
-                    sx={
-                        previewCardType === 'base'
-                            ? { ...styles.cardBasePreview, backgroundImage: previewImage }
-                            : { ...styles.cardPreview, backgroundImage: previewImage }
-                    }
-                    tabIndex={-1}
-                    aria-hidden="true"
-                />
-            </Popover>
+                previewImage={previewImage}
+                cardType={previewCardType || ''}
+                anchorOrigin={popoverConfig().anchorOrigin}
+                transformOrigin={popoverConfig().transformOrigin}
+            />
         </Box>
     );
 }
