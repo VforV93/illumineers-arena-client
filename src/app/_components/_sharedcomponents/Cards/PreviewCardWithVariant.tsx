@@ -8,6 +8,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import { parseSetId } from './cardUtils';
 import { s3URLByCardId } from '@/app/_utils/s3Utils';
 import { cardHoloStyle } from './HoloStyle';
+import { BlackTooltip } from './BlackTooltip';
 
 interface PreviewCardWithVariantProps {
     type: string;
@@ -359,11 +360,13 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
                                             }} />
                                         <Box sx={styles.artOptionContent}>
                                             {variant.rarity === 'enchanted' && (
-                                                <Box sx={styles.holographicTag}>
-                                                    <Typography sx={{ position: 'relative', zIndex: 2, fontSize: '0.625rem', fontWeight: 'bold' }}>
-                                                        ✨ Holographic ✨
-                                                    </Typography>
-                                                </Box>
+                                                <BlackTooltip title="holo effect in game" placement="right">
+                                                    <Box sx={styles.holographicTag}>
+                                                        <Typography sx={{ position: 'relative', zIndex: 2, fontSize: '0.625rem', fontWeight: 'bold' }}>
+                                                            ✨ Holographic ✨
+                                                        </Typography>
+                                                    </Box>
+                                                </BlackTooltip>
                                             )}
                                             <Typography variant="subtitle1" fontWeight="bold" sx={{ color: 'white' }}>
                                                 {rarityName(variant.rarity)} Version
