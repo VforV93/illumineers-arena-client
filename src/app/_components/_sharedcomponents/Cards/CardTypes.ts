@@ -8,6 +8,7 @@ export interface IPreviewCard {
     setId: ICardSetId;
     types: string;
     nameAndSubtitle: string;
+    inkColors: IInkColor[];
 }
 
 interface ICardServerSetId {
@@ -20,6 +21,7 @@ export interface IPreviewServerCard {
     set_id: ICardServerSetId;
     types: string;
     name_and_subtitle: string;
+    ink_colors: string[];
 }
 
 export interface Keyword {

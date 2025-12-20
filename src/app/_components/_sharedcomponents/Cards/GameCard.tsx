@@ -566,6 +566,7 @@ const GameCard: React.FC<IGameCardProps> = ({
                             width={667}
                             height={676}
                             style={styles.cardImage}
+                            unoptimized
                         />
                     </span>
                 </Box>
