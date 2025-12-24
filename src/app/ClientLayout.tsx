@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
 import { GameProvider } from '@/app/_contexts/Game.context';
 import AuthGuard from '@/app/_components/Auth/AuthGuard';
+import TermsGuard from '@/app/_components/Terms/TermsGuard';
 
 const ClientProviders = dynamic(
     () => import('@/app/_components/ClientProviders/ClientProviders'),
@@ -23,16 +24,18 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
         <>
             <ClientProviders>
                 <AuthGuard>
-                    {isPageWithWebsocket ? (
-                        <GameProvider>
-                            {children}
-                        </GameProvider>
-                    ) : (
-                        <>
-                            {!isAuthPage && <Navbar />}
-                            {children}
-                        </>
-                    )}
+                    <TermsGuard>
+                        {isPageWithWebsocket ? (
+                            <GameProvider>
+                                {children}
+                            </GameProvider>
+                        ) : (
+                            <>
+                                {!isAuthPage && <Navbar />}
+                                {children}
+                            </>
+                        )}
+                    </TermsGuard>
                 </AuthGuard>
             </ClientProviders>
         </>
