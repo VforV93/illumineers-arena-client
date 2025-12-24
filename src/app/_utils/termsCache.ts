@@ -1,5 +1,5 @@
 const TERMS_ACCEPTANCE_KEY = 'illumineers_arena_terms_acceptance';
-const TERMS_EXPIRATION_DAYS = 7;
+const TERMS_EXPIRATION_DAYS = 4;
 
 interface TermsAcceptanceData {
     accepted: boolean;
