@@ -40,3 +40,6 @@ images-scripts/**/*.png
 images-scripts/**/*.webp
 
 public/cards/**/*.webp
+
+# custom dev script as workaround of ZScaler certificate
+dev.sh
