@@ -5,12 +5,19 @@ import { Button, Divider, Link, TextField, Tooltip } from '@mui/material';
 import { useUser } from '@/app/_contexts/User.context';
 import { useEffect, useState } from 'react';
 import { ErrorModal } from '@/app/_components/_sharedcomponents/Error/ErrorModal';
-import { setAvatarOnServer, setUsernameOnServer } from '@/app/_hooks/data/users';
-import { getUsernameChangeInfoFromServer } from '@/app/_hooks/data/users';
+import {
+    useChangeAvatarMutation,
+    useChangeUsernameMutation,
+    useUsernameChangeInfoQuery,
+} from '@/app/_hooks/queries/useUserQuery';
 import { validateDiscordUsername } from '@/app/_validators/UsernameValidation/UserValidation';
 
 function GeneralTab() {
     const { user, updateUsername, updateAvatar } = useUser();
+
+    const { mutateAsync: changeUsername } = useChangeUsernameMutation();
+    const { mutateAsync: changeAvatar } = useChangeAvatarMutation();
+    const usernameChangeInfoQuery = useUsernameChangeInfoQuery(user);
 
     const [username, setUsername] = useState<string>('');
     const [errorModalOpen, setErrorModalOpen] = useState(false);
@@ -57,7 +64,10 @@ function GeneralTab() {
         setUserErrorSummary(null);
 
         try {
-            const newUsernameFromServer = await setUsernameOnServer(user, username.trim());
+            const newUsernameFromServer = await changeUsername({
+                user,
+                username: username.trim(),
+            });
             setSuccesfulUsernameChange(true);
             setUserUsernameInfo('Username successfully changed!');
             setMessageColor('green');
@@ -65,7 +75,7 @@ function GeneralTab() {
                 setSuccesfulUsernameChange(false);
             }, 2000);
             updateUsername(newUsernameFromServer);
-            getUsernameChangeInfo();
+            usernameChangeInfoQuery.refetch();
         } catch (error) {
             console.error('Error changing username:', error);
             setErrorTitle('Profile error');
@@ -82,7 +92,7 @@ function GeneralTab() {
 
     const handleChangeAvatar = async (avatar: number) => {
         try {
-            const newAvatarFromServer = await setAvatarOnServer(user, avatar);
+            const newAvatarFromServer = await changeAvatar({ user, avatar });
             updateAvatar(newAvatarFromServer);
         } catch (error) {
             console.error('Error changing avatar:', error);
@@ -96,29 +106,35 @@ function GeneralTab() {
         }
     };
 
-    const getUsernameChangeInfo = async () => {
-        if (user) {
-            try {
-                const result = await getUsernameChangeInfoFromServer(user);
-                setUsernameChangeable(result.canChange);
-                setMessageColor(result.typeOfMessage); // e.g., 'yellow', 'green', 'red'
-                setUserUsernameInfo(result.message);
-            } catch (err) {
-                console.error('Failed to get username change info:', err);
-                setUserUsernameInfo('Could not retrieve username change policy at this time.');
-                setMessageColor('red');
-            }
-        }
-    };
-
     useEffect(() => {
         const currentUsername = user?.username || '';
         setUsername(currentUsername);
-        getUsernameChangeInfo();
+
         const validationError = validateDiscordUsername(currentUsername);
         setUserErrorSummary(validationError); // Show initial validation state if any
-        setCanSubmitClientSide(validationError === null && currentUsername.trim() !== '');
+        setCanSubmitClientSide(
+            validationError === null && currentUsername.trim() !== '',
+        );
     }, [user]); // Rerun when user object changes
+
+    useEffect(() => {
+        if (usernameChangeInfoQuery.data) {
+            setUsernameChangeable(usernameChangeInfoQuery.data.canChange);
+            setMessageColor(usernameChangeInfoQuery.data.typeOfMessage);
+            setUserUsernameInfo(usernameChangeInfoQuery.data.message);
+        }
+
+        if (usernameChangeInfoQuery.error) {
+            console.error(
+                'Failed to get username change info:',
+                usernameChangeInfoQuery.error,
+            );
+            setUserUsernameInfo(
+                'Could not retrieve username change policy at this time.',
+            );
+            setMessageColor('red');
+        }
+    }, [usernameChangeInfoQuery.data, usernameChangeInfoQuery.error]);
 
     const isSubmitDisabled = !usernameChangeable || !canSubmitClientSide || username.trim() === (user?.username || '').trim();
 

@@ -56,8 +56,6 @@ DISCORD_CLIENT_ID=your_discord_client_id
 DISCORD_CLIENT_SECRET=your_discord_client_secret
 NEXTAUTH_SECRET=your_nextauth_secret_key
 
-# Optional: Hide login page for development
-NEXT_PUBLIC_HIDE_LOGIN=false
 ```
 
 ### Environment Variable Details
@@ -66,7 +64,6 @@ NEXT_PUBLIC_HIDE_LOGIN=false
 - `DISCORD_CLIENT_ID`: Your Discord application client ID for OAuth
 - `DISCORD_CLIENT_SECRET`: Your Discord application client secret
 - `NEXTAUTH_SECRET`: Secret key for NextAuth.js session encryption (generate with `openssl rand -base64 32`)
-- `NEXT_PUBLIC_HIDE_LOGIN`: Set to `true` to bypass login page during development
 
 ## Docker Development
 

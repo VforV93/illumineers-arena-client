@@ -51,7 +51,7 @@ export const useDecksQuery = (options: UseDecksQueryOptions = {}): {
             });
         },
         enabled: options.enabled ?? (!!isAuthenticated),
-        staleTime: 30 * 1000, // 30 seconds
+        staleTime: 300 * 1000, // 300 seconds
     });
 
     // Convert to display format if requested

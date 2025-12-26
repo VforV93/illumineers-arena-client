@@ -32,7 +32,6 @@ docker buildx build \
   --sbom=false \
   -f Dockerfile \
   --build-arg NEXT_PUBLIC_ROOT_URL=${NEXT_PUBLIC_ROOT_URL} \
-  --build-arg NEXT_PUBLIC_HIDE_LOGIN=${NEXT_PUBLIC_HIDE_LOGIN} \
   --build-arg DISCORD_CLIENT_ID=${DISCORD_CLIENT_ID} \
   --build-arg DISCORD_CLIENT_SECRET=${DISCORD_CLIENT_SECRET} \
   --build-arg NEXTAUTH_SECRET=${NEXTAUTH_SECRET} \
