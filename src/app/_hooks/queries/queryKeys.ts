@@ -30,6 +30,7 @@ export const CARD_QUERY_KEYS = {
   MAP: ['cards', 'map'] as const,
   VARIANT_MAP: ['cards', 'variantMap'] as const,
   UNIMPLEMENTED: ['cards', 'unimplemented'] as const,
+  DECK_LIST: (title: string, list: string) => ['cards', 'deckList', title, list] as const,
 } as const;
 
 // Preferences-related query keys
@@ -37,4 +38,5 @@ export const PREFERENCES_QUERY_KEYS = {
   ALL: ['preferences'] as const,
   VARIANTS: ['preferences', 'variants'] as const,
 } as const;
+
 

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Box, Typography, PopoverOrigin, IconButton } from '@mui/material';
 import { lorcanaNumberFont } from '@/app/fonts';
 import CardPreviewPopover from './CardPreviewPopover';
-import { ICardVariantMap, hasVariants, getVariantsForCard } from '@/app/_utils/fetchCardVariantMap';
+import { ICardVariantMap, hasVariants, getVariantsForCard } from '@/app/_hooks/data/variants';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import CloseIcon from '@mui/icons-material/Close';
 import { parseSetId } from './cardUtils';

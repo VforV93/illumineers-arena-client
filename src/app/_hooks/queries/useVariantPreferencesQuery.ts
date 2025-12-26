@@ -1,10 +1,10 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { PREFERENCES_QUERY_KEYS } from '@/app/_utils/queryKeys';
+import { PREFERENCES_QUERY_KEYS } from '@/app/_hooks/queries/queryKeys';
 import {
     getUserVariantPreferences,
     saveCardVariantPreference,
     IVariantPreferencesResponse,
-} from '@/app/_utils/variantPreferencesApi';
+} from '@/app/_hooks/data/variants';
 
 /**
  * Hook to fetch user variant preferences
@@ -41,4 +41,5 @@ export const useSaveVariantPreferenceMutation = () => {
         },
     });
 };
+
 

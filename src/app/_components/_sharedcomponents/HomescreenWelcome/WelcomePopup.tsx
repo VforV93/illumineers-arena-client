@@ -6,7 +6,7 @@ import {
 
 import { useUser } from '@/app/_contexts/User.context';
 import PreferenceButton from '@/app/_components/_sharedcomponents/Preferences/_subComponents/PreferenceButton';
-import { setUsernameOnServer, setWelcomeUpdateMessage } from '@/app/_utils/DeckStorageUtils';
+import { setUsernameOnServer, setWelcomeUpdateMessage } from '@/app/_hooks/data/users';
 import { validateDiscordUsername } from '@/app/_validators/UsernameValidation/UserValidation';
 import { TITLE_LOWER } from '@/app/_utils/commonStrings';
 

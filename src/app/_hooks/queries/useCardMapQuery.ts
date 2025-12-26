@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
-import { CARD_QUERY_KEYS } from '@/app/_utils/queryKeys';
-import { apiClient } from '@/app/_utils/apiClient';
-import { ICardMapEntry } from '@/app/_utils/fetchDeckData';
+import { CARD_QUERY_KEYS } from '@/app/_hooks/queries/queryKeys';
+import { apiClient } from '@/app/_hooks/data/apiClient';
+import { ICardMapEntry } from '@/app/_hooks/data/cards';
 
 const fetchCardMap = async (): Promise<ICardMapEntry[]> => {
     const response = await apiClient.get<ICardMapEntry[]>('/api/get-card-map');
@@ -20,4 +20,5 @@ export const useCardMapQuery = () => {
         gcTime: 2 * 60 * 60 * 1000, // 2 hours
     });
 };
+
 

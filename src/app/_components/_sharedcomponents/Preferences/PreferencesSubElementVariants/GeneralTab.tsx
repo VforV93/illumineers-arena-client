@@ -5,7 +5,8 @@ import { Button, Divider, Link, TextField, Tooltip } from '@mui/material';
 import { useUser } from '@/app/_contexts/User.context';
 import { useEffect, useState } from 'react';
 import { ErrorModal } from '@/app/_components/_sharedcomponents/Error/ErrorModal';
-import { getUsernameChangeInfoFromServer, setAvatarOnServer, setUsernameOnServer } from '@/app/_utils/DeckStorageUtils';
+import { setAvatarOnServer, setUsernameOnServer } from '@/app/_hooks/data/users';
+import { getUsernameChangeInfoFromServer } from '@/app/_hooks/data/users';
 import { validateDiscordUsername } from '@/app/_validators/UsernameValidation/UserValidation';
 
 function GeneralTab() {

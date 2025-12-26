@@ -1,0 +1,95 @@
+// User-related API helpers, grouped under the data layer
+
+import { IUser, Preferences } from '@/app/_contexts/UserTypes';
+import { apiClient } from './apiClient';
+
+export const getUserFromServer = async (): Promise<{ id: string, username: string, showWelcomeMessage: boolean, preferences: Preferences }> => {
+    try {
+        const result = await apiClient.post<{ user: { id: string, username: string, showWelcomeMessage: boolean, preferences: Preferences } }>('/api/get-user');
+
+        return result.user;
+    } catch (error) {
+        console.log(error);
+        throw error;
+    }
+};
+
+export const getUsernameChangeInfoFromServer = async (user: IUser): Promise<{
+    canChange: boolean;
+    message: string;
+    typeOfMessage: string;
+}> => {
+    try {
+        const payload = {
+            user
+        };
+
+        const data = await apiClient.post<{ result: { canChange: boolean, message: string, typeOfMessage: string, nextChangeAllowedAt?: string } }>('/api/get-change-username-info', payload);
+
+        // Format a detailed message with the date if available
+        let formattedMessage = data.result.message || '';
+        if (data.result.nextChangeAllowedAt) {
+            const date = new Date(data.result.nextChangeAllowedAt);
+            const formattedDate = date.toLocaleDateString(undefined, {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            formattedMessage += ` (on ${formattedDate})`;
+        }
+
+        return {
+            canChange: data.result.canChange,
+            message: formattedMessage,
+            typeOfMessage: data.result.typeOfMessage
+        };
+    } catch (error) {
+        console.error('Error getting username change information:', error);
+        throw error;
+    }
+};
+
+export const setUsernameOnServer = async (user: IUser | null, username: string): Promise<string> => {
+    try {
+        const payload = {
+            newUsername: username,
+            user
+        };
+
+        const result = await apiClient.post<{ username: string }>('/api/change-username', payload);
+        return result.username;
+    } catch (error) {
+        console.error(error);
+        throw error;
+    }
+};
+
+export const setAvatarOnServer = async (user: IUser | null, avatar: number): Promise<number> => {
+    try {
+        const payload = {
+            newAvatar: avatar,
+            user
+        };
+
+        const result = await apiClient.post<{ avatar: number }>('/api/change-avatar', payload);
+        return result.avatar;
+    } catch (error) {
+        console.error(error);
+        throw error;
+    }
+};
+
+export const setWelcomeUpdateMessage = async (user: IUser | null): Promise<boolean> => {
+    try {
+        const payload = {
+            user
+        };
+
+        const result = await apiClient.post<boolean>('/api/toggle-welcome-message', payload);
+        return result;
+    } catch (error) {
+        console.error(error);
+        throw error;
+    }
+};
+

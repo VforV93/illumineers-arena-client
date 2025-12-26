@@ -2,14 +2,8 @@
  * Central export file for all query hooks
  */
 
-export { useDecksQuery } from './useDecksQuery';
+export { useDecksQuery } from './deck/useDecksQuery';
 export { useUserQuery } from './useUserQuery';
-export {
-    useDeleteDecksMutation,
-    useToggleFavoriteDeckMutation,
-    useSaveDeckMutation,
-    useDeckQuery,
-} from './useDeckMutations';
 export { useOngoingGamesQuery } from './useOngoingGamesQuery';
 export { useAvailableLobbiesQuery } from './useAvailableLobbiesQuery';
 export { useUnimplementedCardsQuery } from './useUnimplementedCardsQuery';

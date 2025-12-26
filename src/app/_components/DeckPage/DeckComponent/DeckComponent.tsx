@@ -1,13 +1,12 @@
 import React from 'react';
 import { Card, Box, Typography } from '@mui/material';
 import { IDeckDetailedData } from '../../_sharedcomponents/Cards/CardTypes';
-import { IDeckCard } from '@/app/_utils/fetchDeckData';
+import { IDeckCard } from '@/app/_hooks/data/cards';
 import DeckScrollableBox from './DeckScrollableBox';
 import PreviewCard from '../../_sharedcomponents/Cards/PreviewCard';
 import PreviewCardWithVariant from '../../_sharedcomponents/Cards/PreviewCardWithVariant';
 import { s3URLByServerCardData } from '@/app/_utils/s3Utils';
-import { ICardVariantMap } from '@/app/_utils/fetchCardVariantMap';
-import { IVariantPreferencesResponse, getPreferredVariantCardId } from '@/app/_utils/variantPreferencesApi';
+import { ICardVariantMap, getPreferredVariantCardId, IVariantPreferencesResponse } from '@/app/_hooks/data/variants';
 
 interface DeckComponentProps {
     mainDeck: IDeckDetailedData | undefined;
