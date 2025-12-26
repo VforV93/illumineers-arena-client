@@ -42,7 +42,7 @@ const AddDeckDialog: React.FC<AddDeckDialogProps> = ({
             const { data } = await checkCardMap();
             const [deckData, notFoundCards] = data || [];
 
-            if (notFoundCards && notFoundCards.length > 0) {
+            if ((notFoundCards && notFoundCards.length > 0) || (deckData && deckData.deck.length === 0)) {
                 setDeckErrorSummary('Some cards were not found in the card map.');
                 setErrorTitle('Card Not Found');
                 setDeckErrorDetails({
