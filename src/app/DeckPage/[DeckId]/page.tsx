@@ -12,8 +12,8 @@ import {
 } from '@/app/_validators/DeckValidation/DeckValidationTypes';
 import { useDeckQuery } from '@/app/_hooks/queries/deck/useDeckQuery';
 import { useUser } from '@/app/_contexts/User.context';
-import { fetchCardVariantMap, ICardVariantMap } from '@/app/_hooks/data/variants';
-import { saveCardVariantPreference, getUserVariantPreferences, IVariantPreferencesResponse } from '@/app/_hooks/data/variants';
+import { useCardVariantMapQuery } from '@/app/_hooks/queries/useCardVariantMapQuery';
+import useVariantPreferences from '@/app/_hooks/queries/useVariantPreferencesQuery';
 
 const DeckDetails: React.FC = () => {
     const router = useRouter();
@@ -23,12 +23,11 @@ const DeckDetails: React.FC = () => {
     const deckId = params?.DeckId as string;
     const [leaderSecondSide, setLeaderSecondSide] = useState<boolean>(false)
 
-    // Variant map state
-    const [variantMap, setVariantMap] = useState<ICardVariantMap>([]);
-    const [variantMapLoading, setVariantMapLoading] = useState(true);
+    // Variant map query
+    const { data: variantMap = [], isLoading: variantMapLoading } = useCardVariantMapQuery();
     
-    // User's variant preferences
-    const [userVariantPreferences, setUserVariantPreferences] = useState<IVariantPreferencesResponse | null>(null);
+    // User's variant preferences (query + mutation)
+    const { data: userVariantPreferences, saveVariantPreference: saveVariantPreferenceMutation } = useVariantPreferences();
 
     // error handling
     const [errorModalOpen, setErrorModalOpen] = useState(false);
@@ -68,37 +67,6 @@ const DeckDetails: React.FC = () => {
         setAnchorElement(null);
     };
 
-    // Load variant map once
-    const fetchVariantMapFromServer = async () => {
-        try {
-            const variantMapData = await fetchCardVariantMap();
-            setVariantMap(variantMapData);
-        } catch (error) {
-            console.error('Failed to load variant map:', error);
-            // Silently fail - variant features just won't be available
-            setVariantMap([]);
-        } finally {
-            setVariantMapLoading(false);
-        }
-    }
-
-    // Load user variant preferences once
-    const fetchUserVariantPreferencesFromServer = async () => {
-        try {
-            const preferences = await getUserVariantPreferences();
-            setUserVariantPreferences(preferences);
-        } catch (error) {
-            console.error('Failed to load user variant preferences:', error);
-            // Silently fail - user can still select preferences
-            setUserVariantPreferences(null);
-        }
-    }
-
-    // Kick off variant and preferences fetches on mount
-    useEffect(() => {
-        fetchVariantMapFromServer();
-        fetchUserVariantPreferencesFromServer();
-    }, []);
 
     // Handle errors from the single-deck hook
     useEffect(() => {
@@ -125,42 +93,15 @@ const DeckDetails: React.FC = () => {
     }
 
     const handleVariantChange = async (cardId: string, newVariantId: string, rarity: string) => {
-        // Optimistically update the UI
-        setUserVariantPreferences((prev) => {
-            if (!prev) {
-                return {
-                    userId: user?.id || '',
-                    list: [{ cardId, variantCardId: newVariantId, rarity }]
-                };
-            }
-
-            // Update existing or add new preference
-            const existingIndex = prev.list.findIndex((p) => p.cardId === cardId);
-            const newList = [...prev.list];
-            
-            if (existingIndex >= 0) {
-                newList[existingIndex] = { cardId, variantCardId: newVariantId, rarity };
-            } else {
-                newList.push({ cardId, variantCardId: newVariantId, rarity });
-            }
-
-            return {
-                ...prev,
-                list: newList
-            };
-        });
-
-        // Save to backend
         try {
-            const result = await saveCardVariantPreference(cardId, newVariantId, rarity);
+            await saveVariantPreferenceMutation.mutateAsync({
+                cardId,
+                variantCardId: newVariantId,
+                rarity,
+            });
+            // The mutation will automatically invalidate and refetch preferences
         } catch (error) {
             console.error('Failed to save variant preference:', error);
-            // Revert optimistic update on error
-            getUserVariantPreferences()
-                .then((prefs) => {
-                    setUserVariantPreferences(prefs);
-                })
-                .catch(console.error);
         }
     }
 

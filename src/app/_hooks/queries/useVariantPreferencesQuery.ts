@@ -9,7 +9,7 @@ import {
 /**
  * Hook to fetch user variant preferences
  */
-export const useVariantPreferencesQuery = () => {
+const _useVariantPreferencesQuery = () => {
     return useQuery<IVariantPreferencesResponse>({
         queryKey: PREFERENCES_QUERY_KEYS.VARIANTS,
         queryFn: getUserVariantPreferences,
@@ -20,7 +20,7 @@ export const useVariantPreferencesQuery = () => {
 /**
  * Hook to save a card variant preference
  */
-export const useSaveVariantPreferenceMutation = () => {
+const _useSaveVariantPreferenceMutation = () => {
     const queryClient = useQueryClient();
 
     return useMutation({
@@ -42,4 +42,18 @@ export const useSaveVariantPreferenceMutation = () => {
     });
 };
 
+/**
+ * Unified hook for variant preferences that combines query and mutation
+ */
+const useVariantPreferences = () => {
+    const query = _useVariantPreferencesQuery();
+    const mutation = _useSaveVariantPreferenceMutation();
 
+    return {
+        ...query,
+        data: query.data ?? null,
+        saveVariantPreference: mutation,
+    };
+};
+
+export default useVariantPreferences;
