@@ -10,8 +10,7 @@ import {
 import PreferenceButton from '@/app/_components/_sharedcomponents/Preferences/_subComponents/PreferenceButton';
 import StyledTextarea from '@/app/_components/_sharedcomponents/_styledcomponents/StyledTextarea';
 import StyledTextField from '../_styledcomponents/StyledTextField';
-import { useCardMapCheckQuery } from '@/app/_hooks/queries/useCardMapCheckQuery';
-import { useDecksQuery } from '@/app/_hooks/queries/deck/useDecksQuery';
+import { useCardMapCheckQuery, useDecksQuery } from '@/app/_hooks/queries';
 
 interface AddDeckDialogProps {
     open: boolean;

@@ -10,8 +10,7 @@ import {
     DeckValidationFailureReason,
     IDeckValidationFailures
 } from '@/app/_validators/DeckValidation/DeckValidationTypes';
-import { useDeckQuery } from '@/app/_hooks/queries/deck/useDeckQuery';
-import { useCardVariantMapQuery, useVariantPreferences } from '@/app/_hooks/queries';
+import { useCardVariantMapQuery, useVariantPreferences, useDeckQuery } from '@/app/_hooks/queries';
 
 const DeckDetails: React.FC = () => {
     const router = useRouter();

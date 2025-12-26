@@ -9,7 +9,7 @@ import PreferenceButton from '@/app/_components/_sharedcomponents/Preferences/_s
 import {
     useChangeUsernameMutation,
     useWelcomeMessageMutation,
-} from '@/app/_hooks/queries/useUserQuery';
+} from '@/app/_hooks/queries';
 import { validateDiscordUsername } from '@/app/_validators/UsernameValidation/UserValidation';
 import { TITLE_LOWER } from '@/app/_utils/commonStrings';
 

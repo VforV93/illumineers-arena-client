@@ -1,11 +1,11 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSession } from 'next-auth/react';
 import { useUser } from '@/app/_contexts/User.context';
-import { StoredDeck, DisplayDeck, IDeckDetailedData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
+import { StoredDeck, DisplayDeck } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import { convertToDisplayDecks } from '@/app/_utils/DeckStorageUtils';
-import { loadDecks, deleteDecks, toggleFavouriteDeck, saveDeckToServer, getDeckFromServer } from '@/app/_hooks/data/decks';
+import { loadDecks, deleteDecks, toggleFavouriteDeck, saveDeckToServer } from '@/app/_hooks/data/decks';
 import { IDeckData } from '@/app/_hooks/data/cards';
-import { DECK_QUERY_KEYS } from '@/app/_hooks/queries/queryKeys';
+import { DECK_QUERY_KEYS } from '../queryKeys';
 
 interface UseDecksQueryOptions {
     format?: 'stored' | 'display';

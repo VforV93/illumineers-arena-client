@@ -1,6 +1,6 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { CARD_QUERY_KEYS, PREFERENCES_QUERY_KEYS } from '@/app/_hooks/queries/queryKeys';
-import { fetchCardVariantMap, saveCardVariantPreference, ICardVariantMap } from '@/app/_hooks/data/variants';
+import { useQuery } from '@tanstack/react-query';
+import { CARD_QUERY_KEYS } from './queryKeys';
+import { fetchCardVariantMap, ICardVariantMap } from '@/app/_hooks/data/variants';
 
 /**
  * Hook to fetch the card variant map

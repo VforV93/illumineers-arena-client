@@ -9,7 +9,7 @@ import {
     setWelcomeUpdateMessage,
 } from '@/app/_hooks/data/users';
 import { IUser, IUserContextType, Preferences } from '@/app/_contexts/UserTypes';
-import { USER_QUERY_KEYS } from '@/app/_hooks/queries/queryKeys';
+import { USER_QUERY_KEYS } from './queryKeys';
 
 interface UserData {
     id: string;

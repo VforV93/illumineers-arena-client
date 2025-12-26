@@ -1,16 +1,22 @@
 /**
  * Central export file for all query hooks
  */
-
-export { useDecksQuery } from './deck/useDecksQuery';
 export { useUserQuery } from './useUserQuery';
 export { useOngoingGamesQuery } from './useOngoingGamesQuery';
 export { useAvailableLobbiesQuery } from './useAvailableLobbiesQuery';
 export { useUnimplementedCardsQuery } from './useUnimplementedCardsQuery';
 export { useCardMapQuery } from './useCardMapQuery';
 export { useCardVariantMapQuery } from './useCardVariantMapQuery';
-export {
-    useVariantPreferencesQuery,
-    useSaveVariantPreferenceMutation,
-} from './useVariantPreferencesQuery';
+export { useVariantPreferences } from './useVariantPreferencesQuery';
+export { useCardMapCheckQuery } from './useCardMapCheckQuery';
 
+export { useChangeUsernameMutation } from './useUserQuery';
+export { useWelcomeMessageMutation } from './useUserQuery';
+
+export { useChangeAvatarMutation } from './useUserQuery';
+export { useUsernameChangeInfoQuery } from './useUserQuery';
+
+/* Deck-related queries */
+export { useDeckQuery } from './deck/useDeckQuery';
+export { useFavouriteDeck } from './deck/useFavouriteDeck';
+export { useDecksQuery } from './deck/useDecksQuery';

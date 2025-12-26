@@ -9,7 +9,7 @@ import React, {
 import { useSession, signIn, signOut } from 'next-auth/react';
 import { usePathname } from 'next/navigation';
 import { IUserContextType } from './UserTypes';
-import { useUserQuery } from '@/app/_hooks/queries/useUserQuery';
+import { useUserQuery } from '@/app/_hooks/queries';
 
 const UserContext = createContext<IUserContextType>({
     user: null,

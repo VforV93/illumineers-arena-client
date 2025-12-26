@@ -4,8 +4,7 @@ import React from 'react';
 import { Box } from '@mui/material';
 import LorcanaBanner from '../_components/_sharedcomponents/Banner/Banner';
 import CreateGameForm from '../_components/_sharedcomponents/CreateGameForm/CreateGameForm';
-import { useDecksQuery } from '@/app/_hooks/queries';
-import { useFavouriteDeck } from '@/app/_hooks/queries/deck/useFavouriteDeck';
+import { useDecksQuery, useFavouriteDeck} from '@/app/_hooks/queries';
 
 const CreateGame: React.FC = () => {
     const { savedDecks } = useDecksQuery();

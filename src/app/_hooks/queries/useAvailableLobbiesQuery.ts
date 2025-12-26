@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { GAME_QUERY_KEYS } from '@/app/_utils/queryKeys';
+import { GAME_QUERY_KEYS } from './queryKeys';
 import { ILobby } from '@/app/_components/HomePage/HomePageTypes';
 
 const fetchLobbies = async (): Promise<ILobby[]> => {
@@ -24,4 +24,5 @@ export const useAvailableLobbiesQuery = (options?: { enabled?: boolean }) => {
         staleTime: 5 * 1000, // 5 seconds - data is very dynamic
     });
 };
+
 

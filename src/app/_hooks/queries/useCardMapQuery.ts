@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { CARD_QUERY_KEYS } from '@/app/_hooks/queries/queryKeys';
+import { CARD_QUERY_KEYS } from './queryKeys';
 import { apiClient } from '@/app/_hooks/data/apiClient';
 import { ICardMapEntry } from '@/app/_hooks/data/cards';
 

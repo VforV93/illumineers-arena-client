@@ -9,7 +9,7 @@ import {
     useChangeAvatarMutation,
     useChangeUsernameMutation,
     useUsernameChangeInfoQuery,
-} from '@/app/_hooks/queries/useUserQuery';
+} from '@/app/_hooks/queries';
 import { validateDiscordUsername } from '@/app/_validators/UsernameValidation/UserValidation';
 
 function GeneralTab() {

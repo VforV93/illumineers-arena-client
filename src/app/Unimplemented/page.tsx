@@ -14,7 +14,7 @@ import { IPreviewCard, IInkColor } from '@/app/_components/_sharedcomponents/Car
 import PreferenceButton from '@/app/_components/_sharedcomponents/Preferences/_subComponents/PreferenceButton';
 import { useRouter } from 'next/navigation';
 import CardPreviewPopover from '@/app/_components/_sharedcomponents/Cards/CardPreviewPopover';
-import { useUnimplementedCardsQuery } from '@/app/_hooks/queries/useUnimplementedCardsQuery';
+import { useUnimplementedCardsQuery } from '@/app/_hooks/queries';
 
 const UnimplementedPage = () => {
     const [anchorElement, setAnchorElement] = React.useState<HTMLElement | null>(null);

@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { GAME_QUERY_KEYS } from '@/app/_utils/queryKeys';
+import { GAME_QUERY_KEYS } from './queryKeys';
 import { ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 
 interface GameCardData {

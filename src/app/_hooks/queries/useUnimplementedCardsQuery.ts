@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { CARD_QUERY_KEYS } from '@/app/_hooks/queries/queryKeys';
+import { CARD_QUERY_KEYS } from './queryKeys';
 import { IPreviewCard, IPreviewServerCard, IInkColor } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 
 const fetchUnimplementedCards = async (): Promise<IPreviewCard[]> => {

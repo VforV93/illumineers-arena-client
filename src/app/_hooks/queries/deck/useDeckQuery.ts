@@ -3,7 +3,7 @@ import { useSession } from 'next-auth/react';
 import { useUser } from '@/app/_contexts/User.context';
 import { IDeckDetailedData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import { getDeckFromServer } from '@/app/_hooks/data/decks';
-import { DECK_QUERY_KEYS } from '@/app/_hooks/queries/queryKeys';
+import { DECK_QUERY_KEYS } from '../queryKeys';
 /**
  * Hook to fetch a **single deck** by ID using TanStack Query.
  * Uses the `getDeckFromServer` helper under the hood.
