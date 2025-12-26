@@ -1,23 +1,17 @@
 'use client';
 import { Box, MenuItem, Typography } from '@mui/material';
-import React, { ChangeEvent, useState, useEffect, useCallback } from 'react';
+import React, { ChangeEvent, useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation'
 import Grid from '@mui/material/Grid';
-import StyledTextField from '@/app/_components/_sharedcomponents/_styledcomponents/StyledTextField';
+import StyledextField from '@/app/_components/_sharedcomponents/_styledcomponents/StyledTextField';
 import PreferenceButton from '@/app/_components/_sharedcomponents/Preferences/_subComponents/PreferenceButton';
-import { IDeckData } from '@/app/_utils/fetchDeckData';
+import { IDeckData } from '@/app/_hooks/data/cards';
 import AddDeckDialog from '@/app/_components/_sharedcomponents/DeckPage/AddDeckDialog';
 import ConfirmationDialog from '@/app/_components/_sharedcomponents/DeckPage/ConfirmationDialog';
 import { CardStyle, DisplayDeck } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
-import Image from 'next/image';
-import {
-    deleteDecks,
-    toggleFavouriteDeck,
-} from '@/app/_utils/DeckStorageUtils';
 import { useUser } from '@/app/_contexts/User.context';
 import DeckScrollableBox from '../_components/DeckPage/DeckComponent/DeckScrollableBox';
-import { IUser } from '../_contexts/UserTypes';
-import { useDeckFetcher } from '@/app/_hooks/useDeckFetcher';
+import { useDecksQuery } from '@/app/_hooks/queries';
 
 
 const sortByOptions: string[] = [
@@ -42,8 +36,8 @@ type DeckGroup = typeof CUSTOM_DECK_GROUP | typeof STRUCTURED_DECK_GROUP;
 
 const DeckPage: React.FC = () => {
     const [sortBy, setSortBy] = useState<string>('Favourites');
-    const [userDecks, setUserDecks] = useState<DisplayDeck[]>([]);
-    const [structuredDecks, setStructuredDecks] = useState<DisplayDeck[]>([]);
+    // const [userDecks, setUserDecks] = useState<DisplayDeck[]>([]);
+    // const [structuredDecks, setStructuredDecks] = useState<DisplayDeck[]>([]);
     const [addDeckDialogOpen, setAddDeckDialogOpen] = useState<boolean>(false);
     const [selectedDecks, setSelectedDecks] = useState<string[]>([]); // Track selected decks
     const [deleteDialogOpen, setDeleteDialogOpen] = useState<boolean>(false);
@@ -51,85 +45,30 @@ const DeckPage: React.FC = () => {
     const router = useRouter();
     const { user } = useUser();
 
-    const setDecks = useCallback((decks: DisplayDeck[]) => {
-        setUserDecks(decks.filter(deck => !deck.isBuiltInDeck));
-        setStructuredDecks(decks.filter(deck => deck.isBuiltInDeck));
-    }, []);
-
-    // Use the deck fetcher hook with display format and custom setDecks
-    const { error } = useDeckFetcher({ 
-        format: 'display' as const, 
-        customSetDecks: setDecks 
-    });
+    // Use TanStack Query to fetch decks and deck mutations
+    const {
+        userDecks,
+        structuredDecks,
+        deleteDecks,
+        toggleFavorite,
+        error: decksError,
+    } = useDecksQuery({ format: 'display', sortBy });
 
     // Handle fetch errors
     useEffect(() => {
-        if (error) {
+        if (decksError) {
             alert('Server error when fetching decks');
         }
-    }, [error]);
+    }, [decksError]);
 
-    // sort function
-    const sortDecks = (sort: string) => {
-        const sortedDecks = [...userDecks, ...structuredDecks];
-
-        switch (sort) {
-            case 'Favourites':
-                sortedDecks.sort((a, b) => {
-                    // Favourite decks first
-                    if (a.favourite && !b.favourite) return -1;
-                    if (!a.favourite && b.favourite) return 1;
-                    // Then sort by name
-                    return a.metadata.name.localeCompare(b.metadata.name);
-                });
-                break;
-
-            case 'Name':
-                sortedDecks.sort((a, b) => {
-                    // Alphabetically by name
-                    return a.metadata.name.localeCompare(b.metadata.name);
-                });
-                break;
-
-            default:
-                // Default to favourites first if sort option is unrecognized
-                sortedDecks.sort((a, b) => {
-                    if (a.favourite && !b.favourite) return -1;
-                    if (!a.favourite && b.favourite) return 1;
-                    return 0;
-                });
-        }
-        setDecks(sortedDecks);
-    };
 
     const handleBackButton = () => {
         router.push('/');
     };
 
     // Handle successful deck addition
-    const handleAddDeckSuccess = (deckData: IDeckData) => {
-        const newDeck: DisplayDeck = {
-            deckID: deckData.deckID,
-            metadata: { name: deckData.metadata?.name || 'Untitled Deck' },
-            favourite: false,
-            source: deckData.deckSource,
-            deckJSON: deckData.deck,
-            isBuiltInDeck: false,
-            // deckList: deckData.deckList,
-            ink_colors: [...new Set(deckData.deck.map(card => card.ink_colors).flat())]
-        };
-
-        // Add the new deck and re-sort to maintain favorites first
-        setUserDecks(prevDecks => {
-            if (prevDecks.some(deck => deck.deckID === newDeck.deckID)) return prevDecks;
-
-            const updatedDecks = [...prevDecks, newDeck];
-            return updatedDecks.sort((a, b) => {
-                if (a.favourite && !b.favourite) return -1;
-                if (!a.favourite && b.favourite) return 1;
-                return 0;
-            });
-        });
+    const handleAddDeckSuccess = (_deckData: IDeckData) => {
+        // Deck is already saved by AddDeckDialog; decks will be refreshed via query mechanisms
     };
 
     // Handler to navigate to the deck subpage using the deck's id
@@ -159,28 +98,12 @@ const DeckPage: React.FC = () => {
     };
 
     // Toggle favorite status for a deck
-    const toggleFavorite = async (deckId: string, e: React.MouseEvent) => {
+    const handleToggleFavoriteClick = async (deckId: string, e: React.MouseEvent) => {
         e.stopPropagation();
         // we call the response
         const deckFav = !userDecks.find((deck) => deck.deckID === deckId)?.favourite;
         try {
-            await toggleFavouriteDeck(deckId, deckFav, user as IUser)
-
-            // Update in state and resort
-            const updatedDecks = userDecks.map(deck =>
-                deck.deckID === deckId
-                    ? { ...deck, favourite: deckFav }
-                    : deck
-            );
-
-            // Re-sort to ensure favorites appear first
-            const sortedDecks = [...updatedDecks].sort((a, b) => {
-                if (a.favourite && !b.favourite) return -1;
-                if (!a.favourite && b.favourite) return 1;
-                return 0;
-            });
-
-            setUserDecks(sortedDecks);
+            await toggleFavorite(deckId, deckFav);
         } catch (error) {
             alert('There was an error when toggling favorite.');
             console.log(error)
@@ -197,11 +120,8 @@ const DeckPage: React.FC = () => {
 
     // Delete selected decks
     const handleDeleteSelectedDecks = async () => {
-        // Delete each selected deck from localStorage
         try {
-            const deckLinks = await deleteDecks(selectedDecks, user as IUser);
-            // Update deck list in state
-            setUserDecks(prevDecks => prevDecks.filter(deck => !selectedDecks.includes(deck.deckID)));
+            await deleteDecks(selectedDecks);
             // Reset selection
             setSelectedDecks([]);
         } catch (error) {
@@ -215,7 +135,8 @@ const DeckPage: React.FC = () => {
     // Handle sort option change
     const handleSortChange = (e: ChangeEvent<HTMLInputElement>) => {
         setSortBy(e.target.value);
-        sortDecks(e.target.value);
+        // Sorting is now handled by the hook, so we just update the state
+        // The hook will automatically re-sort when sortBy changes
     };
 
     // ----------------------Styles-----------------------------//
@@ -419,7 +340,7 @@ const DeckPage: React.FC = () => {
                         ))}
                     </StyledTextField> */}
                     <Box sx={styles.addNewDeck}>
-                        <PreferenceButton variant={'standard'} text={'Add New Deck'} buttonFnc={() => setAddDeckDialogOpen(true)}/>
+                        <PreferenceButton variant={'standard'} text={'Add New Deck'} buttonFnc={() => setAddDeckDialogOpen(true)} />
                     </Box>
                 </Box>
                 <Box>
@@ -485,13 +406,13 @@ const DeckPage: React.FC = () => {
                                                                 <span style={{ marginRight: '4px' }}>{deck.deckJSON.reduce((sum: number, card: { count: number }) => sum + (card.count || 0), 0)}</span>
                                                             </Box>
                                                             {/* Favorite button */}
-                                                            {/* <Box
-                                                component="span"
-                                                sx={styles.favoriteIcon}
-                                                onClick={(e) => toggleFavorite(deck.deckID, e)}
-                                            >
-                                                {deck.favourite ? '★' : '☆'}
-                                            </Box> */}
+                                                            <Box
+                                                                component="span"
+                                                                sx={styles.favoriteIcon}
+                                                                onClick={(e) => handleToggleFavoriteClick(deck.deckID, e)}
+                                                            >
+                                                                {deck.favourite ? '★' : '☆'}
+                                                            </Box>
                                                         </Box>
                                                     </Box>
 

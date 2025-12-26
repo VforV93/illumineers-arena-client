@@ -4,38 +4,21 @@ import { Box, Popover, Typography, useMediaQuery } from '@mui/material';
 import Grid from '@mui/material/Grid';
 import DeckComponent from '@/app/_components/DeckPage/DeckComponent/DeckComponent';
 import { useParams, useRouter } from 'next/navigation';
-// import PercentageCircle from '@/app/_components/DeckPage/DeckComponent/PercentageCircle';
-// import AnimatedStatsTable from '@/app/_components/DeckPage/DeckComponent/AnimatedStatsTable';
 import PreferenceButton from '@/app/_components/_sharedcomponents/Preferences/_subComponents/PreferenceButton';
-import ConfirmationDialog from '@/app/_components/_sharedcomponents/DeckPage/ConfirmationDialog';
 import { ErrorModal } from '@/app/_components/_sharedcomponents/Error/ErrorModal';
 import {
     DeckValidationFailureReason,
     IDeckValidationFailures
 } from '@/app/_validators/DeckValidation/DeckValidationTypes';
-import {
-    deleteDecks,
-    getDeckFromServer,
-} from '@/app/_utils/DeckStorageUtils';
-import {
-    IDeckDetailedData,
-    IDeckPageStats,
-    IDeckStats,
-    // IMatchTableStats,
-    IMatchupStatEntity,
-} from '@/app/_components/_sharedcomponents/Cards/CardTypes';
+import { useDeckQuery } from '@/app/_hooks/queries/deck/useDeckQuery';
 import { useUser } from '@/app/_contexts/User.context';
-import { IUser } from '@/app/_contexts/UserTypes';
-import { fetchCardVariantMap, ICardVariantMap } from '@/app/_utils/fetchCardVariantMap';
-import { saveCardVariantPreference, getUserVariantPreferences, IVariantPreferencesResponse } from '@/app/_utils/variantPreferencesApi';
+import { fetchCardVariantMap, ICardVariantMap } from '@/app/_hooks/data/variants';
+import { saveCardVariantPreference, getUserVariantPreferences, IVariantPreferencesResponse } from '@/app/_hooks/data/variants';
 
 const DeckDetails: React.FC = () => {
     const router = useRouter();
     const { user } = useUser();
-    const [deckData, setDeckData] = useState<IDeckDetailedData | undefined>(undefined);
     const [previewImage, setPreviewImage] = React.useState<string | null>(null);
-    // const [deckStats, setDeckStats] = React.useState<IDeckPageStats>({ wins: 0, winPercentage: 0, draws: 0, losses: 0, totalGames: 0 });
-    // const [opponentStats, setOpponentStats] = React.useState<IMatchTableStats[] | null>(null);
     const params = useParams();
     const deckId = params?.DeckId as string;
     const [leaderSecondSide, setLeaderSecondSide] = useState<boolean>(false)
@@ -57,10 +40,18 @@ const DeckDetails: React.FC = () => {
     const [anchorElement, setAnchorElement] = React.useState<HTMLElement | null>(null);
     const hoverTimeout = React.useRef<number | undefined>(undefined);
     const open = Boolean(anchorElement);
-    const [displayDeck, setDisplayDeck] = useState<IDeckDetailedData | null>(null);
+    const [displayDeck, setDisplayDeck] = useState(null);
 
     // State for delete confirmation dialog
     const [deleteDialogOpen, setDeleteDialogOpen] = useState<boolean>(false);
+
+    // Single-deck query for this page
+    const {
+        deck,
+        isLoading: deckLoading,
+        error: deckError,
+    } = useDeckQuery(deckId);
+
 
     const handlePreviewOpen = (event: React.MouseEvent<HTMLElement>) => {
         const target = event.currentTarget;
@@ -77,91 +68,7 @@ const DeckDetails: React.FC = () => {
         setAnchorElement(null);
     };
 
-    // const calculateStats = (deckDataStats: IDeckStats | undefined) => {
-    //     const totalGames = deckDataStats ? deckDataStats.wins + deckDataStats.losses + deckDataStats.draws : 0;
-    //     const winPercentage = totalGames > 0 && deckDataStats ? Math.round((deckDataStats?.wins / totalGames) * 100) : 0;
-    //     const calculatedStats: IDeckPageStats = {
-    //         wins: deckDataStats?.wins ?? 0,
-    //         losses: deckDataStats?.losses ?? 0,
-    //         draws: deckDataStats?.draws ?? 0,
-    //         totalGames,
-    //         winPercentage
-    //     }
-    //     setDeckStats(calculatedStats);
-    // }
-
-    /**
-     * Formats opponent statistics with additional calculated fields
-     * @param opponentStats Array of opponent stats from the database
-     * @returns Formatted stats with added total and winPercentage fields
-     */
-    const getFormattedOpponentStats = (opponentStats: IMatchupStatEntity[] | undefined) => {
-        if (!opponentStats || !Array.isArray(opponentStats)) {
-            return [];
-        }
-
-        // const oppStats = opponentStats.map(stat => {
-        //     const wins = stat.wins || 0;
-        //     const losses = stat.losses || 0;
-        //     const draws = stat.draws || 0;
-        //     const total = wins + losses + draws;
-        //     const winPercentage = total > 0 ? Math.round((wins / total) * 100) : 0;
-
-        //     return {
-        //         leaderId: stat.leaderId,
-        //         baseId: stat.baseId,
-        //         wins,
-        //         losses,
-        //         draws,
-        //         total,
-        //         winPercentage
-        //     };
-        // });
-        // setOpponentStats(oppStats);
-    };
-
-    useEffect(() => {
-        // If there is no deckId yet, don't attempt to fetch
-        if (!deckId) {
-            return;
-        }
-
-        fetchDeckFromServer(deckId);
-        fetchVariantMapFromServer();
-        fetchUserVariantPreferencesFromServer();
-    }, [deckId, user]);
-
-    const fetchDeckFromServer = async (rawDeckId: string | string[]) => {
-        if (rawDeckId) {
-            // we need to check if the deck is still available
-            const deckId = Array.isArray(rawDeckId) ? rawDeckId[0] : rawDeckId;
-            try {
-                const deckDataServerDetailed: IDeckDetailedData = await getDeckFromServer(deckId, user as IUser);
-
-                setDeckData(deckDataServerDetailed);
-                setDisplayDeck(deckDataServerDetailed);
-                // calculateStats(deckDataServerDetailed.stats);
-                getFormattedOpponentStats(deckDataServerDetailed.stats?.statsByMatchup);
-            } catch (error) {
-                if (error instanceof Error) {
-                    setErrorModalOpen(true);
-                    if (error.message.includes('403')) {
-                        setDeckErrorDetails({
-                            [DeckValidationFailureReason.DeckSetToPrivate]: true,
-                        });
-                    } else {
-                        setDeckErrorDetails('Couldn\'t import. Deck is invalid.');
-                    }
-
-                    return;
-                } else {
-                    setErrorModalOpen(true);
-                    setDeckErrorDetails('Server error when attempting to retrieve deck: ' + error);
-                }
-            }
-        }
-    }
-
+    // Load variant map once
     const fetchVariantMapFromServer = async () => {
         try {
             const variantMapData = await fetchCardVariantMap();
@@ -175,6 +82,7 @@ const DeckDetails: React.FC = () => {
         }
     }
 
+    // Load user variant preferences once
     const fetchUserVariantPreferencesFromServer = async () => {
         try {
             const preferences = await getUserVariantPreferences();
@@ -186,33 +94,30 @@ const DeckDetails: React.FC = () => {
         }
     }
 
+    // Kick off variant and preferences fetches on mount
+    useEffect(() => {
+        fetchVariantMapFromServer();
+        fetchUserVariantPreferencesFromServer();
+    }, []);
+
+    // Handle errors from the single-deck hook
+    useEffect(() => {
+        if (deckError) {
+            setErrorModalOpen(true);
+            if (deckError.includes('403')) {
+                setDeckErrorDetails({
+                    [DeckValidationFailureReason.DeckSetToPrivate]: true,
+                });
+            } else {
+                setDeckErrorDetails('Couldn\'t import. Deck is invalid.');
+            }
+        }
+    }, [deckError]);
+
     const handleBackButton = () => {
         router.push('/DeckPage');
     };
 
-    // Open delete confirmation dialog
-    const handleDeleteClick = () => {
-        setDeleteDialogOpen(true);
-    };
-
-    // handle confirm delete
-    const handleConfirmDelete = async () => {
-        try {
-            if (deckId) {
-                await deleteDecks([...deckId], user as IUser);
-            }
-            setDeleteDialogOpen(false);
-            router.push('/DeckPage');
-        } catch (err) {
-            setErrorModalOpen(true);
-            setDeckErrorDetails('Error deleting deck/decks: ' + err);
-        }
-    };
-
-    // Cancel delete operation
-    const handleCancelDelete = () => {
-        setDeleteDialogOpen(false);
-    };
 
     const onCloseError = () => {
         setErrorModalOpen(false);
@@ -419,12 +324,12 @@ const DeckDetails: React.FC = () => {
                     </Popover>
                     <Box sx={styles.titleTextContainer}>
                         <Typography variant="h3" sx={styles.titleText}>
-                            {deckData?.deck.name}
+                            {deck?.deck.name}
                         </Typography>
                         {/* <Box sx={styles.editBox} />*/}
                     </Box>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, ml: '10px' }}>
-                        {deckData?.deck.ink_colors.map((color, index) => (
+                        {deck?.deck.ink_colors.map((color, index) => (
                             <Box
                                 key={color}
                                 sx={{
@@ -439,50 +344,13 @@ const DeckDetails: React.FC = () => {
                             />
                         ))}
                     </Box>
-                    {/* Stats go here */}
-                    {/* {(user && displayDeck) ? (
-                        <Box sx={styles.statsContainer}>
-                            <Box sx={styles.overallStatsBox}>
-                                <PercentageCircle percentage={deckStats.winPercentage} size={70} strokeWidth={12} fillColor={'#6CF3D3'} trackColor={'#367684'} textColor="#FFF" />
-                                <Box>
-                                    <Box sx={styles.gamesRow}>
-                                        <Box sx={{ ...styles.gamesCircle, backgroundColor: '#367684' }} />
-                                        <Typography variant={'h5'} sx={{ color: '#fff' }}>Games Played: {deckStats.totalGames}</Typography>
-                                    </Box>
-                                    <Box sx={styles.gamesRow}>
-                                        <Box sx={{ ...styles.gamesCircle, backgroundColor: '#6CF3D3' }} />
-                                        <Typography variant={'h5'}>Games Won: {deckStats.wins}</Typography>
-                                    </Box>
-                                </Box>
-                            </Box>
-                            {opponentStats && (
-                                <AnimatedStatsTable
-                                    data={opponentStats}
-                                    animationDuration={2000}
-                                    staggerDelay={100}
-                                />
-                            )}
-                        </Box>
-                    ) : (
-                        <Box sx={styles.statsContainer}>
-                            <Typography variant="h5" sx={{ color: '#fff', textAlign: 'center', padding: 2 }}>
-                                Deck statistics are only available to logged-in users.
-                            </Typography>
-                        </Box>
-                    )} */}
-
                 </Box>
 
                 {/* Right side: Sort dropdown & deck cards */}
                 <Box sx={styles.deckContainer}>
-                    {/* <Box sx={styles.deckButtons}>
-                        <Box sx={styles.editButtons}>
-                            <PreferenceButton variant={'concede'} text={'Delete'} buttonFnc={handleDeleteClick} />
-                        </Box>
-                    </Box> */}
                     <Grid sx={styles.deckGridStyle}>
                         <DeckComponent 
-                            mainDeck={deckData} 
+                            mainDeck={deck || undefined} 
                             variantMap={variantMap}
                             variantMapLoading={variantMapLoading}
                             userVariantPreferences={userVariantPreferences}
@@ -490,13 +358,6 @@ const DeckDetails: React.FC = () => {
                         />
                     </Grid>
                 </Box>
-                <ConfirmationDialog
-                    open={deleteDialogOpen}
-                    title="Delete"
-                    message="Do you want to delete this deck?"
-                    onCancel={handleCancelDelete}
-                    onConfirm={handleConfirmDelete}
-                />
                 <ErrorModal
                     open={errorModalOpen}
                     onClose={onCloseError}
