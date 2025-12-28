@@ -1,6 +1,6 @@
 export const dynamic = 'force-dynamic';
 
-import { DeckSource, IDeckData } from '@/app/_utils/fetchDeckData';
+import { DeckSource, IDeckData } from '@/app/_hooks/data/cards';
 import { NextResponse } from 'next/server';
 
 interface ILorcanaCard {

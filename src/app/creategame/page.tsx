@@ -4,10 +4,11 @@ import React from 'react';
 import { Box } from '@mui/material';
 import LorcanaBanner from '../_components/_sharedcomponents/Banner/Banner';
 import CreateGameForm from '../_components/_sharedcomponents/CreateGameForm/CreateGameForm';
-import { useDeckFetcher } from '@/app/_hooks/useDeckFetcher';
+import { useDecksQuery, useFavouriteDeck} from '@/app/_hooks/queries';
 
 const CreateGame: React.FC = () => {
-    const { savedDecks, favouriteDeck, setFavouriteDeck } = useDeckFetcher();
+    const { savedDecks } = useDecksQuery();
+    const { favouriteDeck, setFavouriteDeck } = useFavouriteDeck(savedDecks as { deckID: string }[]);
     // ------------------------STYLES------------------------//
 
     const containerStyle = {

@@ -5,7 +5,7 @@ import {
     Typography,
     TextField,
     Button,
-    Box, CardActions, Link, Tooltip, MenuItem, Checkbox, FormControlLabel
+    Box, CardActions, Link, Tooltip, Checkbox, FormControlLabel
 } from '@mui/material';
 import { useGame } from '@/app/_contexts/Game.context';
 import { ILobbyUserProps, ISetUpProps } from '@/app/_components/Lobby/LobbyTypes';
@@ -16,7 +16,7 @@ import {
 } from '@/app/_validators/DeckValidation/DeckValidationTypes';
 import { ErrorModal } from '@/app/_components/_sharedcomponents/Error/ErrorModal';
 import { DeckJSON, parseInputAsDeckData } from '@/app/_utils/checkJson';
-import { useDeckFetcher } from '@/app/_hooks/useDeckFetcher';
+import { useDecksQuery, useFavouriteDeck } from '@/app/_hooks/queries';
 import FavoriteDeckSelector from '@/app/_components/_sharedcomponents/FavoriteDeckSelector';
 
 const SetUpCard: React.FC<ISetUpProps> = ({
@@ -32,9 +32,8 @@ const SetUpCard: React.FC<ISetUpProps> = ({
     const connectedUser = lobbyState ? lobbyState.users.find((u: ILobbyUserProps) => u.id === connectedPlayer) : null;
     const lobbyFormat = lobbyState ? lobbyState.gameFormat : null;
 
-    const { savedDecks, favouriteDeck: rawFavouriteDeck, setFavouriteDeck } = useDeckFetcher();
-    // Only use the favouriteDeck value if it exists in savedDecks to avoid MUI Select out-of-range warning
-    const favouriteDeck = savedDecks.some(deck => deck.deckID === rawFavouriteDeck) ? rawFavouriteDeck : '';
+    const { savedDecks } = useDecksQuery();
+    const { favouriteDeck, setFavouriteDeck } = useFavouriteDeck(savedDecks as { deckID: string }[]);
     const [saveDeck, setSaveDeck] = useState<boolean>(false);
 
     // For deck error display
@@ -58,7 +57,7 @@ const SetUpCard: React.FC<ISetUpProps> = ({
         let userDeck;
         setDeckImportErrorsSeen(false);
         if (favouriteDeck) {
-            const selectedDeck = savedDecks.find(deck => deck.deckID === favouriteDeck);
+            const selectedDeck = (savedDecks as { deckID: string; deckJSON?: unknown }[]).find(deck => deck.deckID === favouriteDeck);
             if (selectedDeck?.deckJSON && !deckList) {
                 userDeck = selectedDeck?.deckJSON as unknown as DeckJSON;
             } else {
@@ -370,7 +369,7 @@ const SetUpCard: React.FC<ISetUpProps> = ({
                 <>
                     {savedDecks && !showLink ? (
                         <FavoriteDeckSelector
-                            savedDecks={savedDecks}
+                            savedDecks={savedDecks as any}
                             favouriteDeck={favouriteDeck}
                             setFavouriteDeck={setFavouriteDeck}
                             labelTextStyle={styles.labelTextStyle}

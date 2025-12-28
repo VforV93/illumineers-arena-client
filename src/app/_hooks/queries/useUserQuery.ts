@@ -1,0 +1,149 @@
+import { useEffect, useState } from 'react';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { useSession, signOut } from 'next-auth/react';
+import {
+    getUserFromServer,
+    getUsernameChangeInfoFromServer,
+    setAvatarOnServer,
+    setUsernameOnServer,
+    setWelcomeUpdateMessage,
+} from '@/app/_hooks/data/users';
+import { IUser, IUserContextType, Preferences } from '@/app/_contexts/UserTypes';
+import { USER_QUERY_KEYS } from './queryKeys';
+
+interface UserData {
+    id: string;
+    username: string;
+    showWelcomeMessage: boolean;
+    preferences: Preferences;
+}
+
+/**
+ * Hook to fetch user data from the server
+ */
+export const useUserQuery = () => {
+    const { data: session, status, update } = useSession();
+    const [user, setUser] = useState<IUserContextType['user']>(null);
+
+    const query = useQuery<UserData>({
+        queryKey: USER_QUERY_KEYS.DETAIL,
+        queryFn: async () => {
+            const result = await getUserFromServer();
+            return result;
+        },
+        // Run whenever the user is authenticated; we will sync userId into the
+        // session once we have data, so we can't depend on it being present yet.
+        enabled: status === 'authenticated',
+        staleTime: 60 * 1000, // 1 minute - user data doesn't change often
+    });
+
+    useEffect(() => {
+        // Only run when authenticated to avoid race conditions during login/logout
+        if (status !== 'authenticated') {
+            setUser(null);
+            return;
+        }
+
+        let needsLogout = false;
+
+        if (query.error) {
+            const message =
+                (query.error as Error).message ||
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                ((query.error as any)?.message ?? '');
+            if (message && message.includes('Authentication failed')) {
+                console.log(
+                    'Server returned 401 - token expired, logging out user (useUserQuery)',
+                );
+                needsLogout = true;
+            } else {
+                console.error(
+                    'Error fetching user with useUserQuery:',
+                    query.error,
+                );
+                // we need to logout the user when an error with getting the user happens
+                needsLogout = true;
+            }
+        }
+
+        // Sync userId into the NextAuth session and local user state when data is available
+        if (session?.user && query.data) {
+            if (session.user.userId !== query.data.id) {
+                update({ userId: query.data.id });
+            }
+
+            setUser({
+                id: query.data.id,
+                username: query.data.username,
+                email: session.user.email || null,
+                provider: session.user.provider || null,
+                providerId: session.user.id || null,
+                showWelcomeMessage: query.data.showWelcomeMessage,
+                authenticated: true,
+                preferences: query.data.preferences,
+            });
+        }
+
+        if (needsLogout) {
+            // Use NextAuth signOut directly here so callers don't need to
+            // replicate auth error handling logic.
+            signOut({ callbackUrl: '/', redirect: true });
+        }
+    }, [status, session, query.data, query.error, update]);
+
+    return {
+        ...query,
+        user,
+        setUser,
+    };
+};
+
+// ----------------------------
+// React Query mutations / queries for user updates
+// ----------------------------
+
+export const useChangeUsernameMutation = () => {
+    return useMutation({
+        mutationFn: ({
+            user,
+            username,
+        }: {
+            user: IUser | null;
+            username: string;
+        }) => setUsernameOnServer(user, username),
+    });
+};
+
+export const useChangeAvatarMutation = () => {
+    return useMutation({
+        mutationFn: ({
+            user,
+            avatar,
+        }: {
+            user: IUser | null;
+            avatar: number;
+        }) => setAvatarOnServer(user, avatar),
+    });
+};
+
+export const useWelcomeMessageMutation = () => {
+    return useMutation({
+        mutationFn: ({ user }: { user: IUser | null }) =>
+            setWelcomeUpdateMessage(user),
+    });
+};
+
+export const useUsernameChangeInfoQuery = (user: IUser | null) => {
+    return useQuery({
+        queryKey: ['username-change-info', user?.id],
+        queryFn: () => {
+            if (!user) {
+                throw new Error('User is required to fetch username change info');
+            }
+            return getUsernameChangeInfoFromServer(user);
+        },
+        enabled: !!user,
+        staleTime: 60 * 1000,
+    });
+};
+

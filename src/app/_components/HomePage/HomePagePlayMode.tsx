@@ -7,7 +7,9 @@ import QuickGameForm from '@/app/_components/_sharedcomponents/QuickGameForm/Qui
 import WelcomePopup from '@/app/_components/_sharedcomponents/HomescreenWelcome/WelcomePopup';
 // import UpdatePopup from '@/app/_components/_sharedcomponents/HomescreenWelcome/UpdatePopup';
 import { TITLE_LOWER } from '@/app/_utils/commonStrings';
-import { useDeckFetcher } from '@/app/_hooks/useDeckFetcher';
+import { useDecksQuery } from '@/app/_hooks/queries';
+import { useFavouriteDeck } from '@/app/_hooks/queries';
+// import UpdatePopup from '../_sharedcomponents/HomescreenWelcome/UpdatePopup';
 
 const HomePagePlayMode: React.FC = () => {
     const router = useRouter();
@@ -18,7 +20,8 @@ const HomePagePlayMode: React.FC = () => {
     const { user, updateWelcomeMessage } = useUser();
     
     // Fetch decks once at parent level to share between both forms
-    const { savedDecks, favouriteDeck, setFavouriteDeck } = useDeckFetcher();
+    const { savedDecks } = useDecksQuery();
+    const { favouriteDeck, setFavouriteDeck } = useFavouriteDeck(savedDecks as { deckID: string }[]);
 
 
     const closeWelcomePopup = () => {
@@ -27,10 +30,10 @@ const HomePagePlayMode: React.FC = () => {
         updateWelcomeMessage();
     };
 
-    const closeUpdatePopup = () => {
-        setShowUpdatePopup(false);
-        // updateWelcomeMessage();
-    }
+    // const closeUpdatePopup = () => {
+    //     setShowUpdatePopup(false);
+    //     // updateWelcomeMessage();
+    // }
 
     const showTestGames = process.env.NODE_ENV === 'development' && (user?.id === 'exe66' || user?.id === 'th3w4y');
     const showQuickMatch = process.env.NEXT_PUBLIC_DISABLE_LOCAL_QUICK_MATCH !== 'true';

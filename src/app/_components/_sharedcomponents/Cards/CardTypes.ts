@@ -1,4 +1,4 @@
-import { DeckSource, IDeckCard } from '@/app/_utils/fetchDeckData';
+import { DeckSource, IDeckCard } from '@/app/_hooks/data/cards';
 import { ValueOf } from 'next/dist/shared/lib/constants';
 
 export type GameCardData = ICardData | IServerCardData | IOpponentHiddenCardData | IPromptDisplayCardData;

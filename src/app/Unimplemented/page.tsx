@@ -1,132 +1,42 @@
 'use client';
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import {
     Box,
     Card,
     Typography,
     PopoverOrigin,
-    MenuItem, Divider
+    MenuItem,
+    Divider,
 } from '@mui/material';
 import { s3CardImageURL } from '@/app/_utils/s3Utils';
 import StyledTextField from '@/app/_components/_sharedcomponents/_styledcomponents/StyledTextField';
-import { IPreviewCard, IPreviewServerCard, IInkColor } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
+import { IPreviewCard, IInkColor } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import PreferenceButton from '@/app/_components/_sharedcomponents/Preferences/_subComponents/PreferenceButton';
 import { useRouter } from 'next/navigation';
 import CardPreviewPopover from '@/app/_components/_sharedcomponents/Cards/CardPreviewPopover';
+import { useUnimplementedCardsQuery } from '@/app/_hooks/queries';
 
 const UnimplementedPage = () => {
     const [anchorElement, setAnchorElement] = React.useState<HTMLElement | null>(null);
     const [previewImage, setPreviewImage] = React.useState<string | null>(null);
     const [previewCardType, setPreviewCardType] = React.useState<string | null>(null);
-    const [unimplementedCards, setUnimplementedCards] = React.useState<IPreviewCard[]>([]);
-    const [filteredCards, setFilteredCards] = React.useState<IPreviewCard[]>([]);
-    const [availableSets, setAvailableSets] = React.useState<string[]>([]);
     const hoverTimeout = React.useRef<number | undefined>(undefined);
     const open = Boolean(anchorElement);
     const router = useRouter();
 
-    // Filter states
-    const [setFilter, setSetFilter] = useState('All');
-    const [searchQuery, setSearchQuery] = useState('');
-    const [selectedInkColors, setSelectedInkColors] = useState<IInkColor[]>([]);
-
-    useEffect(() => {
-        // Fetch unimplemented cards
-        const fetchUnimplementedCards = async () => {
-            try {
-                const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/api/get-unimplemented`);
-                if (!response.ok) {
-                    throw new Error(`Error fetching cards: ${response.statusText}`);
-                }
-                const data = await response.json() as IPreviewServerCard[];
-
-                const previewCards = data.map((card: IPreviewServerCard) => {
-                    return ({
-                        id: card.id,
-                        setId: {
-                            set: card.set_id.set,
-                            number: card.set_id.number
-                        },
-                        types: card.types,
-                        nameAndSubtitle: card.name_and_subtitle,
-                        inkColors: (card.ink_colors || []) as IInkColor[]
-                    }) as IPreviewCard;
-                });
-
-                const sortedData = previewCards.sort((a: IPreviewCard, b: IPreviewCard) => {
-                    if (a.setId && b.setId) {
-                        return a.setId.number.localeCompare(b.setId.number, undefined, { numeric: true });
-                    }
-                    return 0;
-                });
-                setUnimplementedCards(sortedData);
-                setFilteredCards(sortedData);
-
-                // Extract unique sets for the filter dropdown
-                const sets = previewCards.reduce((acc: string[], card: IPreviewCard) => {
-                    if (card.setId && card.setId.set && !acc.includes(card.setId.set)) {
-                        acc.push(card.setId.set.toUpperCase());
-                    }
-                    return acc;
-                }, []);
-
-                setAvailableSets(sets);
-            } catch (error) {
-                console.error('Error fetching cards:', error);
-            }
-        };
-
-        fetchUnimplementedCards();
-    }, []);
-
-    // Apply filters whenever filter criteria change
-    useEffect(() => {
-        let results = unimplementedCards;
-
-        // Apply set filter if not "All"
-        if (setFilter !== 'All') {
-            results = results.filter((card: IPreviewCard) =>
-                card.setId && card.setId.set.toUpperCase() === setFilter
-            );
-        }
-
-        // Apply search query filter if not empty
-        if (searchQuery.trim() !== '') {
-            const query = searchQuery.toLowerCase();
-            results = results.filter((card: IPreviewCard) => {
-                const nameAndSubtitle = card.nameAndSubtitle?.toLowerCase() || '';
-                return nameAndSubtitle.includes(query);
-            });
-        }
-
-        // Apply ink color filter if any colors are selected
-        if (selectedInkColors.length > 0) {
-            results = results.filter((card: IPreviewCard) => {
-                if (!card.inkColors || card.inkColors.length === 0) return false;
-                
-                if (selectedInkColors.length === 2) {
-                    // If 2 colors selected:
-                    // - Card with 1 color: include if that color is one of the 2 selected
-                    // - Card with 2 colors: include only if it has exactly those 2 colors
-                    if (card.inkColors.length === 1) {
-                        return selectedInkColors.includes(card.inkColors[0]);
-                    } else if (card.inkColors.length === 2) {
-                        const cardColorsSet = new Set(card.inkColors);
-                        const selectedColorsSet = new Set(selectedInkColors);
-                        return cardColorsSet.size === selectedColorsSet.size && 
-                               card.inkColors.every(color => selectedColorsSet.has(color));
-                    } else {
-                        return false; // Cards with 3+ colors are excluded when 2 colors are selected
-                    }
-                } else {
-                    // If 1 color or 3+ colors selected: card must include at least one of the selected colors
-                    return card.inkColors.some(color => selectedInkColors.includes(color));
-                }
-            });
-        }
-
-        setFilteredCards(results);
-    }, [unimplementedCards, setFilter, searchQuery, selectedInkColors]);
+    const {
+        unimplementedCards,
+        filteredCards,
+        availableSets,
+        setFilter,
+        setSetFilter,
+        searchQuery,
+        setSearchQuery,
+        selectedInkColors,
+        setSelectedInkColors,
+        isLoading,
+        isError,
+    } = useUnimplementedCardsQuery();
 
     // Handle back button click
     const handleBackClick = () => {
@@ -359,9 +269,12 @@ const UnimplementedPage = () => {
 
             <Divider sx={{ width: '100%' }} />
 
-            {/* Results count */}
+            {/* Results / loading state */}
             <Typography variant="body1" sx={styles.resultsCount}>
-                Showing {filteredCards.length} of {unimplementedCards.length} cards
+                {isLoading && 'Loading cards...'}
+                {isError && 'Error loading cards.'}
+                {!isLoading && !isError &&
+                    `Showing ${filteredCards.length} of ${unimplementedCards.length} cards`}
             </Typography>
 
             {/* Main card area */}

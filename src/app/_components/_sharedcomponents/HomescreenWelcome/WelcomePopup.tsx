@@ -6,7 +6,10 @@ import {
 
 import { useUser } from '@/app/_contexts/User.context';
 import PreferenceButton from '@/app/_components/_sharedcomponents/Preferences/_subComponents/PreferenceButton';
-import { setUsernameOnServer, setWelcomeUpdateMessage } from '@/app/_utils/DeckStorageUtils';
+import {
+    useChangeUsernameMutation,
+    useWelcomeMessageMutation,
+} from '@/app/_hooks/queries';
 import { validateDiscordUsername } from '@/app/_validators/UsernameValidation/UserValidation';
 import { TITLE_LOWER } from '@/app/_utils/commonStrings';
 
@@ -16,7 +19,9 @@ interface WelcomePopupProps {
 }
 
 const WelcomePopup: React.FC<WelcomePopupProps> = ({ open, onClose }) => {
-    const { user, updateUsername } = useUser();
+    const { user, updateUsername, updateWelcomeMessage } = useUser();
+    const { mutateAsync: changeUsername } = useChangeUsernameMutation();
+    const { mutateAsync: toggleWelcomeMessage } = useWelcomeMessageMutation();
     // Initialize username from user context or empty string
     const [username, setUsername] = useState<string>('');
     const [userErrorSummary, setUserErrorSummary] = useState<string | null>(null);
@@ -24,9 +29,10 @@ const WelcomePopup: React.FC<WelcomePopupProps> = ({ open, onClose }) => {
 
 
     const handleClose = async () => {
-        await setWelcomeUpdateMessage(user);
+        await toggleWelcomeMessage({ user });
+        updateWelcomeMessage();
         onClose();
-    }
+    };
 
     useEffect(() => {
         if (open) {
@@ -56,9 +62,12 @@ const WelcomePopup: React.FC<WelcomePopupProps> = ({ open, onClose }) => {
         setUserErrorSummary(null);
 
         try {
-            const newUsernameFromServer = await setUsernameOnServer(user, username.trim());
+            const newUsernameFromServer = await changeUsername({
+                user,
+                username: username.trim(),
+            });
             updateUsername(newUsernameFromServer);
-            handleClose();
+            await handleClose();
         } catch (error) {
             console.log(error);
             if (error instanceof Error) {

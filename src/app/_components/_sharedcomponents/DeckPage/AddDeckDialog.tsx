@@ -1,18 +1,16 @@
 import React, { useState, ChangeEvent } from 'react';
 import { Box, Typography, IconButton } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
-import { fetchDeckListData, IDeckData } from '@/app/_utils/fetchDeckData';
+import { IDeckData } from '@/app/_hooks/data/cards';
 import { ErrorModal } from '@/app/_components/_sharedcomponents/Error/ErrorModal';
 import {
     DeckValidationFailureReason,
     IDeckValidationFailures
 } from '@/app/_validators/DeckValidation/DeckValidationTypes';
 import PreferenceButton from '@/app/_components/_sharedcomponents/Preferences/_subComponents/PreferenceButton';
-import { v4 as uuid } from 'uuid';
-import { useUser } from '@/app/_contexts/User.context';
-import { saveDeckToServer } from '@/app/_utils/DeckStorageUtils';
 import StyledTextarea from '@/app/_components/_sharedcomponents/_styledcomponents/StyledTextarea';
 import StyledTextField from '../_styledcomponents/StyledTextField';
+import { useCardMapCheckQuery, useDecksQuery } from '@/app/_hooks/queries';
 
 interface AddDeckDialogProps {
     open: boolean;
@@ -30,54 +28,31 @@ const AddDeckDialog: React.FC<AddDeckDialogProps> = ({
     const [errorTitle, setErrorTitle] = useState<string>('Deck Validation Error');
     const [deckErrorSummary, setDeckErrorSummary] = useState<string | null>(null);
     const [deckErrorDetails, setDeckErrorDetails] = useState<IDeckValidationFailures | string | undefined>(undefined);
-    const { user } = useUser();
-
-    // const handleSubmit = async () => {
-    //     if (!deckLink) return;
-    //     try {
-    //         const deckData = await fetchDeckData(deckLink, false);
-    //         if (deckData) {
-    //             deckData.deckID = user ? await saveDeckToServer(deckData, deckLink, user) : saveDeckToLocalStorage(deckData,deckLink);
-    //             if(!deckData.deckID){
-    //                 throw new Error('There was an error when saving the deck to the server.');
-    //             }
-    //             onSuccess(deckData, deckLink);
-    //             // Reset form
-    //             setDeckLink('');
-    //             onClose();
-    //         }
-    //     } catch (error) {
-    //         setDeckErrorDetails(undefined);
-    //         if (error instanceof Error) {
-    //             if (error.message.includes('403')) {
-    //                 setDeckErrorSummary('Couldn\'t import. The deck is set to private');
-    //                 setErrorTitle('Deck Validation Error');
-    //                 setDeckErrorDetails({
-    //                     [DeckValidationFailureReason.DeckSetToPrivate]: true,
-    //                 });
-    //                 setErrorModalOpen(true);
-    //             } else {
-    //                 setErrorTitle('Deck Validation Error');
-    //                 setDeckErrorSummary('Couldn\'t import. Deck is invalid.');
-    //                 setErrorModalOpen(true);
-    //             }
-    //         }else{
-    //             setErrorTitle('Server error');
-    //             setDeckErrorSummary('Server error when saving deck to server.');
-    //             setDeckErrorDetails('There was an error when saving deck to the server. Please contact the developer team on discord.');
-    //             setErrorModalOpen(true);
-    //         }
-    //     }
-    // };
+    const { saveDeck } = useDecksQuery({ enabled: false });
+    const { refetch: checkCardMap } = useCardMapCheckQuery({
+        deckList,
+        deckTitle,
+    });
 
 
     const handleListSubmit = async () => {
         if (!deckList) return;
         try {
-            const deckData = await fetchDeckListData(deckList, deckTitle, false);
-            if (deckData) {
-                const deckID = await saveDeckToServer(deckData, deckList, user);
-                if(!deckID){
+            const { data } = await checkCardMap();
+            const [deckData, notFoundCards] = data || [];
+
+            if ((notFoundCards && notFoundCards.length > 0) || (deckData && deckData.deck.length === 0)) {
+                setDeckErrorSummary('Some cards were not found in the card map.');
+                setErrorTitle('Card Not Found');
+                setDeckErrorDetails({
+                    [DeckValidationFailureReason.InvalidDeckData]: true,
+                });
+                setErrorModalOpen(true);
+                return;
+            }
+            else if (deckData) {
+                const deckID = await saveDeck(deckData, deckList);
+                if (!deckID) {
                     throw new Error('There was an error when saving the deck to the server.');
                 }
                 deckData.deckID = deckID;
@@ -102,7 +77,7 @@ const AddDeckDialog: React.FC<AddDeckDialogProps> = ({
                     setDeckErrorSummary('Couldn\'t import. Deck is invalid.');
                     setErrorModalOpen(true);
                 }
-            }else{
+            } else {
                 setErrorTitle('Server error');
                 setDeckErrorSummary('Server error when saving deck to server.');
                 setDeckErrorDetails('There was an error when saving deck to the server. Please contact the developer team on discord.');
@@ -181,7 +156,7 @@ const AddDeckDialog: React.FC<AddDeckDialogProps> = ({
                     <Typography sx={styles.titleStyle}>Add New Deck</Typography>
 
                     <Typography sx={{ color: 'white', marginBottom: '0.75rem' }}>
-                        Copy paste link deck from <b>Dreamborn.ink</b> deck.
+                        Copy paste list of cards from <b>Dreamborn.ink</b> deck.
                     </Typography>
 
                     <Box sx={styles.inputContainerStyle}>
@@ -208,16 +183,6 @@ const AddDeckDialog: React.FC<AddDeckDialogProps> = ({
                                 placeholder="4 Belle - Accomplished Mystic ..."
                                 fullWidth
                             />
-                         
-                            {/* <StyledTextField
-                                value={deckLink}
-                                onChange={(e: ChangeEvent<HTMLInputElement>) => {
-                                    setDeckLink(e.target.value);
-                                    setDeckErrorSummary(null);
-                                }}
-                                placeholder="https://dreamborn.ink/decks/xxxxxx"
-                                fullWidth
-                            /> */}
 
                             {deckErrorSummary && (
                                 <Typography sx={styles.errorTextStyle}>

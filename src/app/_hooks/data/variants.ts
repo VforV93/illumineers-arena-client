@@ -1,10 +1,22 @@
-/**
- * API utilities for managing user variant card preferences
- */
+// Variant preference and card variant map API helpers
 
-import { apiClient } from '@/app/_utils/apiClient';
+import { apiClient } from './apiClient';
 
-interface IVariantPreference {
+// ---------- Card variant map ----------
+
+export interface IVariantArt {
+    id: string;
+    rarity: string;
+}
+
+export interface ICardVariantMapEntry {
+    id: string;
+    variants: IVariantArt[];
+}
+
+export type ICardVariantMap = ICardVariantMapEntry[];
+
+export interface IVariantPreference {
     cardId: string;
     variantCardId: string;
     rarity: string;
@@ -15,6 +27,21 @@ export interface IVariantPreferencesResponse {
     list: IVariantPreference[];
     updatedAt?: string;
 }
+
+
+/**
+ * Fetch the complete card variant mapping
+ * @returns Array of card variant mappings
+ */
+export const fetchCardVariantMap = async (): Promise<ICardVariantMap> => {
+    try {
+        const response = await apiClient.get<ICardVariantMap>('/api/get-card-variant-map');
+        return response;
+    } catch (error) {
+        console.error('Error fetching card variant map:', error);
+        throw error;
+    }
+};
 
 /**
  * Save a card variant preference for the authenticated user
@@ -53,33 +80,3 @@ export const getUserVariantPreferences = async (): Promise<IVariantPreferencesRe
         throw error;
     }
 };
-
-/**
- * Get the preferred variant card ID for a specific card
- * @param cardId The card ID to look up
- * @param preferences User's variant preferences
- * @returns The preferred variant card ID, or undefined if not set
- */
-export const getPreferredVariantCardId = (
-    cardId: string,
-    preferences: IVariantPreferencesResponse | null
-): string | undefined => {
-    if (!preferences) return undefined;
-    const preference = preferences.list.find((p) => p.cardId === cardId);
-    return preference?.variantCardId;
-};
-
-/**
- * Check if a card has a saved preference
- * @param cardId The card ID to check
- * @param preferences User's variant preferences
- * @returns True if the card has a saved preference
- */
-export const hasVariantPreference = (
-    cardId: string,
-    preferences: IVariantPreferencesResponse | null
-): boolean => {
-    if (!preferences) return false;
-    return preferences.list.some((p) => p.cardId === cardId);
-};
-

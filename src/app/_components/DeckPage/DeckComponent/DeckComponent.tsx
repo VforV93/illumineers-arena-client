@@ -1,13 +1,12 @@
 import React from 'react';
 import { Card, Box, Typography } from '@mui/material';
 import { IDeckDetailedData } from '../../_sharedcomponents/Cards/CardTypes';
-import { IDeckCard } from '@/app/_utils/fetchDeckData';
+import { IDeckCard } from '@/app/_hooks/data/cards';
 import DeckScrollableBox from './DeckScrollableBox';
 import PreviewCard from '../../_sharedcomponents/Cards/PreviewCard';
 import PreviewCardWithVariant from '../../_sharedcomponents/Cards/PreviewCardWithVariant';
 import { s3URLByServerCardData } from '@/app/_utils/s3Utils';
-import { ICardVariantMap } from '@/app/_utils/fetchCardVariantMap';
-import { IVariantPreferencesResponse, getPreferredVariantCardId } from '@/app/_utils/variantPreferencesApi';
+import { ICardVariantMap, IVariantPreferencesResponse } from '@/app/_hooks/data/variants';
 
 interface DeckComponentProps {
     mainDeck: IDeckDetailedData | undefined;
@@ -122,7 +121,7 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
                         <>
                             {groupedCards[type].map((card) => {
                                 // Get the preferred variant card ID from user preferences
-                                const preferredVariantCardId = getPreferredVariantCardId(card.id, userVariantPreferences);
+                                const preferredVariantCardId = _getPreferredVariantCardId(card.id, userVariantPreferences);
 
                                 return variantMap.length > 0 ? (
                                     <PreviewCardWithVariant
@@ -151,5 +150,21 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
         </Box>
     );
 };
+
+/**
+ * Get the preferred variant card ID for a specific card
+ * @param cardId The card ID to look up
+ * @param preferences User's variant preferences
+ * @returns The preferred variant card ID, or undefined if not set
+ */
+const _getPreferredVariantCardId = (
+    cardId: string,
+    preferences: IVariantPreferencesResponse | null
+): string | undefined => {
+    if (!preferences) return undefined;
+    const preference = preferences.list.find((p) => p.cardId === cardId);
+    return preference?.variantCardId;
+};
+
 
 export default DeckComponent;

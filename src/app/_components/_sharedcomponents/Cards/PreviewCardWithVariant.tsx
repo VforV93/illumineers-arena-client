@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Box, Typography, PopoverOrigin, IconButton } from '@mui/material';
 import { lorcanaNumberFont } from '@/app/fonts';
 import CardPreviewPopover from './CardPreviewPopover';
-import { ICardVariantMap, hasVariants, getVariantsForCard } from '@/app/_utils/fetchCardVariantMap';
+import { ICardVariantMap, IVariantArt } from '@/app/_hooks/data/variants';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import CloseIcon from '@mui/icons-material/Close';
 import { parseSetId } from './cardUtils';
@@ -45,8 +45,8 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
         setSelectedVariant(selectedVariantId || cardId || '');
     }, [selectedVariantId, cardId]);
 
-    const hasVariantOptions = cardId && variantMap ? hasVariants(cardId, variantMap) : false;
-    const variants = hasVariantOptions && cardId && variantMap ? getVariantsForCard(cardId, variantMap) : [];
+    const hasVariantOptions = cardId && variantMap ? _hasVariants(cardId, variantMap) : false;
+    const variants = hasVariantOptions && cardId && variantMap ? _getVariantsForCard(cardId, variantMap) : [];
 
     const handlePreviewOpen = (event: React.MouseEvent<HTMLElement>) => {
         const target = event.currentTarget;
@@ -415,3 +415,25 @@ const rarityName = (rarity: string): string => {
     return rarity.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
 };
 
+
+/**
+ * Get alternative arts for a specific card
+ * @param cardId The card ID to look up
+ * @param variantMap The variant map to search in
+ * @returns Array of alternative arts or empty array
+ */
+const _getVariantsForCard = (cardId: string, variantMap: ICardVariantMap): IVariantArt[] => {
+    const entry = variantMap.find((item) => item.id === cardId);
+    return entry?.variants || [];
+};
+
+/**
+ * Check if a card has alternative arts
+ * @param cardId The card ID to check
+ * @param variantMap The variant map to search in
+ * @returns True if the card has alternative arts
+ */
+const _hasVariants = (cardId: string, variantMap: ICardVariantMap): boolean => {
+    const arts = _getVariantsForCard(cardId, variantMap);
+    return arts.length > 0;
+};
