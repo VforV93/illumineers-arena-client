@@ -125,6 +125,9 @@ const ControlHub: React.FC<IControlHubProps> = ({
                     <NextLinkMui href="/DeckPage" sx={styles.profileLink}>
                         Decks
                     </NextLinkMui>
+                    <NextLinkMui href="/Terms" sx={styles.profileLink}>
+                        Terms
+                    </NextLinkMui>
                     {(user) ? (
                         <>
                             <Divider
