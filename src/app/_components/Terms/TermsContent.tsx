@@ -5,7 +5,7 @@ import { Box, Typography, Divider, List, ListItem, ListItemText } from '@mui/mat
 export const tosBlocks = [
     { type: 'title', text: 'Illumineers Arena – Terms of Service' },
     { type: 'heading', text: 'Introduction' },
-    { type: 'p', text: 'By accessing or using Illumineers Arena(IA), you agree to these Terms of Service. If you do not agree, you may not use IA.' },
+    { type: 'p', text: 'By accessing or using Illumineers Arena (IA), you agree to these Terms of Service. If you do not agree, you may not use IA.' },
 
     { type: 'heading', text: 'Unofficial Fan Project - Intellectual Property' },
     { type: 'p', text: 'Illumineers Arena is a passion project made by fans, for fans. We are not affiliated with Disney, Ravensburger, or any official Lorcana entity. All trademarks and copyrights remain their property. Our goal is simply to give the community a space to enjoy the game informally.' },
