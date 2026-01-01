@@ -98,17 +98,17 @@ const DeckPage: React.FC = () => {
     };
 
     // Toggle favorite status for a deck
-    const handleToggleFavoriteClick = async (deckId: string, e: React.MouseEvent) => {
-        e.stopPropagation();
-        // we call the response
-        const deckFav = !userDecks.find((deck) => deck.deckID === deckId)?.favourite;
-        try {
-            await toggleFavorite(deckId, deckFav);
-        } catch (error) {
-            alert('There was an error when toggling favorite.');
-            console.log(error)
-        }
-    };
+    // const handleToggleFavoriteClick = async (deckId: string, e: React.MouseEvent) => {
+    //     e.stopPropagation();
+    //     // we call the response
+    //     const deckFav = !userDecks.find((deck) => deck.deckID === deckId)?.favourite;
+    //     try {
+    //         await toggleFavorite(deckId, deckFav);
+    //     } catch (error) {
+    //         alert('There was an error when toggling favorite.');
+    //         console.log(error)
+    //     }
+    // };
 
     // Open delete confirmation dialog
     const openDeleteDialog = () => {
@@ -406,13 +406,13 @@ const DeckPage: React.FC = () => {
                                                                 <span style={{ marginRight: '4px' }}>{deck.deckJSON.reduce((sum: number, card: { count: number }) => sum + (card.count || 0), 0)}</span>
                                                             </Box>
                                                             {/* Favorite button */}
-                                                            <Box
+                                                            {/* <Box
                                                                 component="span"
                                                                 sx={styles.favoriteIcon}
                                                                 onClick={(e) => handleToggleFavoriteClick(deck.deckID, e)}
                                                             >
                                                                 {deck.favourite ? '★' : '☆'}
-                                                            </Box>
+                                                            </Box> */}
                                                         </Box>
                                                     </Box>
 
