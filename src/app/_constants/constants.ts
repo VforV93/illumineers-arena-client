@@ -27,3 +27,61 @@ export enum ZoneName {
     Resource = 'resource',
     SpaceArena = 'spaceArena',
 }
+
+export interface ISetCodeMap {
+    number: string;
+    name: string;
+    label: string;
+}
+export const  SetCodeMap: Record<string, ISetCodeMap> = {
+    TFC: {
+        number: '1',
+        name: 'The First Chapter',
+        label: 'TFC',
+    },
+    ROF: {
+        number: '2',
+        name: 'Rise of Floodborn',
+        label: 'ROF',
+    },
+    INK: {
+        number: '3',
+        name: 'Into The Inklands',
+        label: 'INK',
+    },
+    URS: {
+        number: '4',
+        name: 'Ursulas Return',
+        label: 'URS',
+    },
+    SSK: {
+        number: '5',
+        name: 'Shimmering Skies',
+        label: 'SSK',
+    },
+    AZS: {
+        number: '6',
+        name: 'Azurite Sea',
+        label: 'AZS',
+    },
+    ARI: {
+        number: '7',
+        name: 'Archazia\'s Island',
+        label: 'ARI',
+    },
+    JAF: {
+        number: '8',
+        name: 'Reign of Jafar',
+        label: 'JAF',
+    },
+    FAB: {
+        number: '9',
+        name: 'Fabled',
+        label: 'FAB',
+    },
+    WHI: {
+        number: '10',
+        name: 'Whispers in the Well',
+        label: 'WHI',
+    }
+}

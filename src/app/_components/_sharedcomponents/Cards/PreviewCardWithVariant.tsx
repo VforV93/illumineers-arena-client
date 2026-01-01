@@ -9,6 +9,7 @@ import { parseSetId } from './cardUtils';
 import { s3URLByCardId } from '@/app/_utils/s3Utils';
 import { cardHoloStyle } from './HoloStyle';
 import { BlackTooltip } from './BlackTooltip';
+import { SetCodeMap } from '@/app/_constants/constants';
 
 interface PreviewCardWithVariantProps {
     type: string;
@@ -393,22 +394,9 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
 export default PreviewCardWithVariant;
 
 
-const SET_CODES = {
-    TFC: 'The First Chapter',
-    ROF: 'Rise of Floodborn',
-    INK: 'Into The Inklands',
-    URS: 'Ursulas Return',
-    SSK: 'Shimmering Skies',
-    AZS: 'Azurite Sea',
-    ARI: 'Archazia\'s Island',
-    JAF: 'Reign of Jafar',
-    FAB: 'Fabled',
-    WHI: 'Whispers in the Well'
-};
-
 const extractInfoFromCardId = (cardId: string): { number: string, set: string } => {
     const { set: setCode, number } = parseSetId(cardId);
-    return { number, set: SET_CODES[setCode as keyof typeof SET_CODES] };
+    return { number, set: SetCodeMap[setCode as keyof typeof SetCodeMap].name };
 };
 
 const rarityName = (rarity: string): string => {
