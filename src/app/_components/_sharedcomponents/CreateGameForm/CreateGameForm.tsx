@@ -61,8 +61,10 @@ const CreateGameForm: React.FC<ICreateGameFormProps> = ({
     const [deckErrorDetails, setDeckErrorDetails] = useState<IDeckValidationFailures | string | undefined>(undefined);
 
     // Additional State for Non-Creategame Path
-    const [lobbyName, setLobbyName] = useState<string>('');
-    const [privacy, setPrivacy] = useState<string>('Public');
+    const lobbyName = '';
+    // const [lobbyName, setLobbyName] = useState<string>(''); // todo: add this back in when we show public game on homepage
+    const privacy = 'Private';
+    // const [privacy, setPrivacy] = useState<string>('Public'); // todo: add this back in when we show public game on homepage
 
     const handleDeckManagement = () => {
         router.push('/DeckPage');
@@ -313,7 +315,7 @@ const CreateGameForm: React.FC<ICreateGameFormProps> = ({
                 {/* Additional Fields for Non-Creategame Path */}
                 {!isCreateGamePath && (
                     <>
-                        <FormControl fullWidth sx={styles.formControlStyle}>
+                        {/* <FormControl fullWidth sx={styles.formControlStyle}>
                             <Typography variant="body1" sx={styles.labelTextStyle}>
                                 Game Name
                             </Typography>
@@ -325,7 +327,7 @@ const CreateGameForm: React.FC<ICreateGameFormProps> = ({
                                 }
                                 placeholder="Game #"
                             />
-                        </FormControl>
+                        </FormControl> */}
 
                         {/* Format Selection */}
                         <FormControl fullWidth sx={styles.formControlStyle}>
@@ -349,7 +351,7 @@ const CreateGameForm: React.FC<ICreateGameFormProps> = ({
                             {/* Log In to be able to create public games or join a quick game. */}
                         </Typography>
                         {/* Privacy Selection */}
-                        <FormControl component="fieldset" sx={styles.formControlStyle}>
+                        {/* <FormControl component="fieldset" sx={styles.formControlStyle}>
                             <RadioGroup
                                 row
                                 value={privacy}
@@ -377,7 +379,7 @@ const CreateGameForm: React.FC<ICreateGameFormProps> = ({
                                     }
                                 />
                             </RadioGroup>
-                        </FormControl>
+                        </FormControl> */}
                     </>
                 )}
 
