@@ -5,11 +5,10 @@ import React, {
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import { Divider } from '@mui/material';
-// import MuiLink from '@mui/material/Link';
 import PreferenceButton from '@/app/_components/_sharedcomponents/Preferences/_subComponents/PreferenceButton';
 import { useGame } from '@/app/_contexts/Game.context';
 import { useRouter } from 'next/navigation';
-import BugReportDialog from '@/app/_components/_sharedcomponents/Preferences/_subComponents/BugReportDialog';
+import BugReport from '@/app/_components/_sharedcomponents/Preferences/_subComponents/BugReport';
 
 function CurrentGameTab() {
     const { sendGameMessage, connectedPlayer, gameState, isSpectator } = useGame();
@@ -17,7 +16,6 @@ function CurrentGameTab() {
     const router = useRouter();
     const currentPlayerName = gameState.players[connectedPlayer]?.name
     const [confirmConcede, setConfirmConcede] = useState<boolean>(false);
-    const [bugReportOpen, setBugReportOpen] = useState<boolean>(false);
 
     useEffect(() => {
         if(confirmConcede){
@@ -36,16 +34,6 @@ function CurrentGameTab() {
             // Reset the confirmation
             setConfirmConcede(false);
         }
-    };
-
-    // Handler for opening the bug report dialog
-    const handleOpenBugReport = () => {
-        setBugReportOpen(true);
-    };
-
-    // Handler for closing the bug report dialog
-    const handleCloseBugReport = () => {
-        setBugReportOpen(false);
     };
 
     // Handler for spectators to leave the game
@@ -115,32 +103,7 @@ function CurrentGameTab() {
                     </Typography>
                 </Box>
             </Box> */}
-            {/* <Box sx={{ ...styles.functionContainer, mb:'0px' }}>
-                <Typography sx={styles.typographyContainer} variant={'h3'}>Thanks for playing</Typography>
-                <Divider sx={{ mb: '20px' }}/>
-                <Typography sx={styles.typeographyStyle}>
-                    If you run into any issues, please let us know in
-                    <MuiLink
-                        href="https://discord.gg/hKRaqHND4v"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        sx={{ ml: '4px' }}
-                    >
-                        Discord
-                    </MuiLink>. Thanks!
-                </Typography>
-                <Box sx={{ ...styles.contentContainer, mb:'20px' }}>
-                    <PreferenceButton variant={'standard'} text={'Report Bug'} buttonFnc={handleOpenBugReport} />
-                    <Typography sx={styles.typeographyStyle}>
-                        Report a bug to the developer team.
-                    </Typography>
-                </Box>
-            </Box> */}
-            {/* Bug Report Dialog */}
-            <BugReportDialog
-                open={bugReportOpen}
-                onClose={handleCloseBugReport}
-            />
+            <BugReport />
         </>
     );
 }

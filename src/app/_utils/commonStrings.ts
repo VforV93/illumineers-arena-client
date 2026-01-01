@@ -4,4 +4,5 @@ export const TITLE = 'ILLUMINEERS ARENA';
 export const TITLE_LOWER = 'Illumineers Arena';
 export const SUBTITLE = ''; // 'The Fan-Made, Open-Source';
 export const SUBTITLE2 = 'Lorcana fan-made card game Simulator';
-export const DISCORD_LINK = 'https://discord.gg/123';
+export const DISCORD_LINK = 'https://discord.com/channels/1441407472601399328';
+export const BUG_REPORT_LINK = 'https://discord.com/channels/1441407472601399328/1444024841987686482';

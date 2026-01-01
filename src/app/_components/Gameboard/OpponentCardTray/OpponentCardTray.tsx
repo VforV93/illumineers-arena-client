@@ -1,7 +1,7 @@
 'use client';
 
 import { Box, IconButton } from '@mui/material';
-import { SettingsOutlined, CloseOutlined } from '@mui/icons-material';
+import { SettingsOutlined, CloseOutlined, BugReport } from '@mui/icons-material';
 import { IOpponentCardTrayProps } from '@/app/_components/Gameboard/GameboardTypes';
 
 import { useGame } from '@/app/_contexts/Game.context';
@@ -19,7 +19,7 @@ export function OpponentCardTray({ trayPlayer, preferenceToggle }: IOpponentCard
     // const { isPortrait } = useScreenOrientation();
     const router = useRouter();
     const handleExitButton = () => {
-        if (isSpectator){
+        if (isSpectator) {
             router.push('/');
         } else {
             const popupId = `${uuidv4()}`;
@@ -118,11 +118,14 @@ export function OpponentCardTray({ trayPlayer, preferenceToggle }: IOpponentCard
                 <Box sx={styles.rightSection}>
 
                     <Box sx={styles.controlsBox}>
+                        {/* <IconButton sx={styles.controlButton}>
+                            <BugReport onClick={() => { }} sx={{ cursor: 'pointer' }} />
+                        </IconButton> */}
                         <IconButton sx={styles.controlButton}>
-                            <SettingsOutlined onClick={preferenceToggle} sx={{ cursor:'pointer' }}/>
+                            <SettingsOutlined onClick={preferenceToggle} sx={{ cursor: 'pointer' }} />
                         </IconButton>
                         <IconButton sx={styles.controlButton}>
-                            <CloseOutlined onClick={handleExitButton} sx={{ cursor:'pointer' }}/>
+                            <CloseOutlined onClick={handleExitButton} sx={{ cursor: 'pointer' }} />
                         </IconButton>
                     </Box>
                 </Box>

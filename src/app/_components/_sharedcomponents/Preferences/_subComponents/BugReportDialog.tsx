@@ -12,6 +12,7 @@ import {
 import { useGame } from '@/app/_contexts/Game.context';
 import PreferenceButton from '@/app/_components/_sharedcomponents/Preferences/_subComponents/PreferenceButton';
 import { ILobbyUserProps } from '@/app/_components/Lobby/LobbyTypes';
+import { DISCORD_LINK, BUG_REPORT_LINK } from '@/app/_utils/commonStrings';
 
 interface BugReportDialogProps {
     open: boolean;
@@ -196,7 +197,7 @@ const BugReportDialog: React.FC<BugReportDialogProps> = ({ open, onClose }) => {
                 {isSpectator ? (
                     <StyledInfoAlert severity="info" sx={{ my: 1 }}>
                         Bug reporting is disabled for spectators, feel free to report at our <Link
-                            href="https://discord.com/channels/1220057752961814568/1345468050568380568"
+                            href={DISCORD_LINK}
                             target="_blank"
                             rel="noopener noreferrer"
                             sx={{ color: 'inherit', textDecoration: 'underline' }}
@@ -212,7 +213,7 @@ const BugReportDialog: React.FC<BugReportDialogProps> = ({ open, onClose }) => {
                     <StyledInfoAlert severity="info" sx={{ my: 1 }}>
                         You&#39;ve sent the maximum number of bug reports for this game session.
                         Please report any additional bugs to our <Link
-                            href="https://discord.com/channels/1220057752961814568/1345468050568380568"
+                            href={BUG_REPORT_LINK}
                             target="_blank"
                             rel="noopener noreferrer"
                             sx={{ color: 'inherit', textDecoration: 'underline' }}
@@ -239,7 +240,7 @@ const BugReportDialog: React.FC<BugReportDialogProps> = ({ open, onClose }) => {
                                     <span>
                                         {error} Please contact us via our{' '}
                                         <Link
-                                            href="https://discord.com/channels/1220057752961814568/1345468050568380568"
+                                            href={DISCORD_LINK}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             sx={{ color: 'inherit', textDecoration: 'underline' }}
