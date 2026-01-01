@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
-import { Box, Divider, Menu, MenuItem, Button } from '@mui/material';
+import { Box, Divider, Menu, MenuItem, Button, IconButton } from '@mui/material';
 import { ArrowDropDown } from '@mui/icons-material';
 import NextLinkMui from './_subcomponents/NextLinkMui/NextLinkMui';
 import { IControlHubProps } from './ControlHubTypes';
+import { FaDiscord } from 'react-icons/fa';
+import { DISCORD_LINK, KOFI_LINK } from '@/app/_utils/commonStrings';
 
 const ControlHub: React.FC<IControlHubProps> = ({
     user,
@@ -182,15 +184,24 @@ const ControlHub: React.FC<IControlHubProps> = ({
                     ): null}
                 </Box>
                 <Box sx={styles.socialIconsBox}>
-                    {/* <NextLinkMui
-                        href="#" // TODO: change to discord link
+                    <NextLinkMui
+                        href={DISCORD_LINK}
                         target="_blank"
                         rel="noopener noreferrer"
                     >
                         <IconButton sx={styles.iconButton}>
                             <FaDiscord />
                         </IconButton>
-                    </NextLinkMui> */}
+                    </NextLinkMui>
+                    <NextLinkMui
+                        href={KOFI_LINK}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        <IconButton sx={styles.iconButton}>
+                            <img src="/kofi_icon.svg" alt="Kofi" width={24} height={24} />
+                        </IconButton>
+                    </NextLinkMui>
                     {/* <NextLinkMui
                         href="#" // TODO: change to github link
                         target="_blank"
