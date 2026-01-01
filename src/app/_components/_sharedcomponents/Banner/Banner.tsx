@@ -1,6 +1,6 @@
 import React from 'react';
 import { Box, Typography } from '@mui/material';
-import { TITLE, SUBTITLE, SUBTITLE2 } from '@/app/_utils/commonStrings';
+import { TITLE, SUBTITLE } from '@/app/_utils/commonStrings';
 // import { s3ImageURL } from '@/app/_utils/s3Utils';
 
 const LorcanaBanner: React.FC = () => {
@@ -77,8 +77,7 @@ const LorcanaBanner: React.FC = () => {
         <Box sx={styles.bannerContainerStyle}>
             <Box sx={styles.textBoxStyle}>
                 <Typography variant="h1" sx={styles.titleheader}>{TITLE}</Typography>
-                <Typography variant="body1" sx={styles.subheader}>{SUBTITLE}</Typography>
-                <Typography variant="body1">{SUBTITLE2}</Typography>
+                <Typography variant="body1">{SUBTITLE}</Typography>
             </Box>
             <Box sx={styles.homeBanner}>
                 <Box sx={[styles.banner, styles.block1]} />
