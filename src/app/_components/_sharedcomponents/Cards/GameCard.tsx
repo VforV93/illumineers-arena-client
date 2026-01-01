@@ -633,7 +633,7 @@ const GameCard: React.FC<IGameCardProps> = ({
                         <Keywords keywords={card.keywords || []} />
 
                         {card.willpower !== undefined && <Box sx={styles.willpowerIcon}>
-                            <WillpowerIcon variant={card.inkColors[0]} number={card.willpower || 0} holo={isHolo} />
+                            <WillpowerIcon variant={card.inkColors[0]} number={card.willpower || 0} holo={isHolo} additionalNumber={card.additionalWillpower ?? 0} />
                         </Box>
                         }
                         {card.strength !== undefined &&
