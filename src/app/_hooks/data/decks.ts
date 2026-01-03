@@ -80,24 +80,20 @@ export const saveDeckToServer = async (deckData: IDeckData, deckLink: string, us
             }
         };
 
-        const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/api/save-deck`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(payload),
-            credentials: 'include'
-        });
-        const returnedData = await response.json();
-        if (!response.ok) {
-            const error = await response.json();
-            console.error('Error saving deck to server:', error);
-            throw new Error('Error when attempting to save deck. '+ error);
+        const data = await apiClient.post<{ success: boolean, message?: string, error?: string, deck?: IDeckDetailedData }>(`/api/save-deck`, payload);
+        if (!data.success) {
+            // Handle both 'error' and 'message' fields for backward compatibility
+            const errorMessage = data.error || data.message || 'Unknown error';
+            console.error('Error saving deck to server:', errorMessage);
+            throw new Error('Error when attempting to save deck. ' + errorMessage);
         }
-        return returnedData.deck.id;
+        if (!data.deck) {
+            throw new Error('Deck data not returned from server');
+        }
+        return data.deck.id;
     } catch (error) {
-        console.log(error);
-        return null;
+        console.error('Error saving deck to server:', error);
+        throw new Error(error as string);
     }
 };
 

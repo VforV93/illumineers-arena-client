@@ -72,6 +72,11 @@ const AddDeckDialog: React.FC<AddDeckDialogProps> = ({
                         [DeckValidationFailureReason.DeckSetToPrivate]: true,
                     });
                     setErrorModalOpen(true);
+                } else if (error.message.includes('Deck already exists')) {
+                    setErrorTitle('Deck Saving Error');
+                    setDeckErrorSummary('Deck already exists');
+                    setDeckErrorDetails('Deck already exists');
+                    setErrorModalOpen(true);
                 } else {
                     setErrorTitle('Deck Validation Error');
                     setDeckErrorSummary('Couldn\'t import. Deck is invalid.');
