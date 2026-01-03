@@ -48,7 +48,7 @@ const findCardByNames = (cardMap: ICardMapEntry[], cardName: string, cardSubtitl
 
 const parseDeckList = (deckList: string): Array<{ count: number; name: string; subtitle: string }> => {
     const lines = deckList.trim().split('\n');
-    const cards: Array<{ count: number; name: string; subtitle: string }> = [];
+    const cardMap = new Map<string, { count: number; name: string; subtitle: string }>();
 
     for (const line of lines) {
         const trimmedLine = line.trim();
@@ -61,11 +61,22 @@ const parseDeckList = (deckList: string): Array<{ count: number; name: string; s
             const count = parseInt(match[1], 10);
             const name = match[2].trim();
             const subtitle = match[3]?.trim() || '';
-            cards.push({ count, name, subtitle });
+            
+            // Create a unique key for the card (name + subtitle)
+            const cardKey = `${name}|${subtitle}`;
+            
+            // If card already exists, add to its count; otherwise, create new entry
+            if (cardMap.has(cardKey)) {
+                const existingCard = cardMap.get(cardKey)!;
+                existingCard.count += count;
+            } else {
+                cardMap.set(cardKey, { count, name, subtitle });
+            }
         }
     }
 
-    return cards;
+    // Convert Map values back to array
+    return Array.from(cardMap.values());
 };
 
 export const useCardMapCheckQuery = ({
