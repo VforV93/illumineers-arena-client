@@ -82,9 +82,11 @@ const parseDeckList = (deckList: string): Array<{ count: number; name: string; s
 export const useCardMapCheckQuery = ({
     deckList,
     deckTitle,
+    enabled = false,
 }: UseDeckListDataOptions) => {
     return useQuery<[IDeckData, string[]]>({
         queryKey: CARD_QUERY_KEYS.DECK_LIST(deckTitle, deckList),
+        enabled,
         queryFn: async () => {
             // Fetch the card map
             const cardMap = await fetchCardMap();

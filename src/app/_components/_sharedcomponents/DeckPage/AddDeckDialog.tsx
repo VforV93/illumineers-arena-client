@@ -32,6 +32,7 @@ const AddDeckDialog: React.FC<AddDeckDialogProps> = ({
     const { refetch: checkCardMap } = useCardMapCheckQuery({
         deckList,
         deckTitle,
+        enabled: false,
     });
 
 
