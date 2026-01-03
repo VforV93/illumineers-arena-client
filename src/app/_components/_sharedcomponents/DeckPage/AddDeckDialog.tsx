@@ -32,6 +32,7 @@ const AddDeckDialog: React.FC<AddDeckDialogProps> = ({
     const { refetch: checkCardMap } = useCardMapCheckQuery({
         deckList,
         deckTitle,
+        enabled: false,
     });
 
 
@@ -71,6 +72,11 @@ const AddDeckDialog: React.FC<AddDeckDialogProps> = ({
                     setDeckErrorDetails({
                         [DeckValidationFailureReason.DeckSetToPrivate]: true,
                     });
+                    setErrorModalOpen(true);
+                } else if (error.message.includes('Deck already exists') || error.message.includes('409')) {
+                    setErrorTitle('Deck Saving Error');
+                    setDeckErrorSummary('Deck already exists');
+                    setDeckErrorDetails('Deck already exists');
                     setErrorModalOpen(true);
                 } else {
                     setErrorTitle('Deck Validation Error');

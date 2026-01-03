@@ -36,7 +36,8 @@ class ApiClient {
                     throw new Error('Authentication failed. Please sign in again.');
                 }
 
-                const errorMessage = (data && (data.message || data.errors)) || 'Unknown error';
+                // Check for error message in various possible fields
+                const errorMessage = (data && (data.error || data.message || data.errors)) || 'Unknown error';
                 throw new Error(errorMessage);
             }
 
