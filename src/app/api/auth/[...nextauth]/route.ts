@@ -106,7 +106,9 @@ const handler = NextAuth({
     },
     pages: {
         signIn: '/auth',
+        error: '/auth', // Redirect OAuth errors back to auth page
     },
+    debug: process.env.NODE_ENV === 'development', // Enable debug logging in development
 });
 
 export { handler as GET, handler as POST };

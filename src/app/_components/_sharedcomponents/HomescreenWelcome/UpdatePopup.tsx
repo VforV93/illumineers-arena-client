@@ -6,9 +6,7 @@ import {
     Dialog,
     DialogContent,
     DialogActions,
-    Button,
 } from '@mui/material';
-import Image from 'next/image';
 import PreferenceButton from '@/app/_components/_sharedcomponents/Preferences/_subComponents/PreferenceButton';
 import { setWelcomeUpdateMessage } from '@/app/_hooks/data/users';
 import { useUser } from '@/app/_contexts/User.context';
@@ -61,11 +59,6 @@ const WhatsNewPopup: React.FC<WhatsNewPopupProps> = ({ open, onClose }) => {
             fontSize: '0.9rem',
             marginBottom: '6px',
         },
-        screenshotWrapper: {
-            mt: '12px',
-            display: 'flex',
-            justifyContent: 'center',
-        },
         actions: {
             justifyContent: 'center',
             padding: '16px 0',
@@ -92,41 +85,52 @@ const WhatsNewPopup: React.FC<WhatsNewPopupProps> = ({ open, onClose }) => {
         >
             <DialogContent>
                 <Typography variant="h4" sx={styles.title} id="whats-new-dialog-title">
-                    ✨ Deck Management
+                    👋 Welcome, Beta Tester!
                 </Typography>
 
+                <Typography component="p" variant="body2" sx={{ ...styles.whatsNewItem, mb: '16px', fontSize: '1rem' }}>
+                    Thank you for joining us in beta! Your feedback and testing will help us improve the platform and create the best experience possible. Here's a quick virtual tour to get you started:
+                </Typography>
+
+                <Typography variant="h5" sx={styles.subtitle}>
+                    🏠 Home Page
+                </Typography>
                 <Box component="ul" sx={styles.whatsNewList}>
                     <li>
                         <Typography component="span" variant="body2" sx={styles.whatsNewItem}>
-                            <strong>Decks Anywhere</strong> – Build, save, and favorite decks in the new <em>Decks</em> tab. When logged in all of your
-                            creations are saved to the server, so they automatically appear on any device where you log in.
+                            <strong>Quick Match</strong> – Jump into random matchmaking to play against other players instantly.
                         </Typography>
                     </li>
                     <li>
                         <Typography component="span" variant="body2" sx={styles.whatsNewItem}>
-                            <strong>Player Stats</strong> – Track your wins, losses, and match‑up win‑rates! A new statistics panel lives in the bottom-left of the
-                            deck screen and updates automatically after every game.
+                            <strong>Lobby</strong> – Want to play with a specific person? Use the lobby to create or join a game with friends.
                         </Typography>
                     </li>
-                </Box>
-
-                <Box sx={styles.screenshotWrapper}>
-                    <Image
-                        src="/statsExample.png"
-                        alt="Highlighted Stats Panel"
-                        width={200}
-                        height={240}
-                        style={{ borderRadius: '8px', width: '12em', height: '14em' }}
-                    />
                 </Box>
 
                 <Typography variant="h5" sx={styles.subtitle}>
-                    🔨 In progress
+                    🃏 Deck Page
                 </Typography>
                 <Box component="ul" sx={styles.whatsNewList}>
                     <li>
                         <Typography component="span" variant="body2" sx={styles.whatsNewItem}>
-                            <strong>SWUSTATS integration</strong> – We are actively working on bringing you SwuStats compatibility.
+                            <strong>Built-in Decks</strong> – Explore pre-built decks to get started quickly and see what's possible.
+                        </Typography>
+                    </li>
+                    <li>
+                        <Typography component="span" variant="body2" sx={styles.whatsNewItem}>
+                            <strong>Create New Decks</strong> – Build your own custom decks from available cards. <em>Note: Not all cards are implemented yet, but we're working on it!</em>
+                        </Typography>
+                    </li>
+                </Box>
+
+                <Typography variant="h5" sx={styles.subtitle}>
+                    📋 Unimplemented Page
+                </Typography>
+                <Box component="ul" sx={styles.whatsNewList}>
+                    <li>
+                        <Typography component="span" variant="body2" sx={styles.whatsNewItem}>
+                            Check out the cards that will be implemented in the near future. We're constantly expanding the card library!
                         </Typography>
                     </li>
                 </Box>

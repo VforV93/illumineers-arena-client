@@ -5,11 +5,10 @@ import CreateGameForm from '../_sharedcomponents/CreateGameForm/CreateGameForm';
 import { useUser } from '@/app/_contexts/User.context';
 import QuickGameForm from '@/app/_components/_sharedcomponents/QuickGameForm/QuickGameForm';
 import WelcomePopup from '@/app/_components/_sharedcomponents/HomescreenWelcome/WelcomePopup';
-// import UpdatePopup from '@/app/_components/_sharedcomponents/HomescreenWelcome/UpdatePopup';
+import UpdatePopup from '@/app/_components/_sharedcomponents/HomescreenWelcome/UpdatePopup';
 import { TITLE_LOWER } from '@/app/_utils/commonStrings';
 import { useDecksQuery } from '@/app/_hooks/queries';
 import { useFavouriteDeck } from '@/app/_hooks/queries';
-// import UpdatePopup from '../_sharedcomponents/HomescreenWelcome/UpdatePopup';
 
 const HomePagePlayMode: React.FC = () => {
     const router = useRouter();
@@ -30,10 +29,10 @@ const HomePagePlayMode: React.FC = () => {
         updateWelcomeMessage();
     };
 
-    // const closeUpdatePopup = () => {
-    //     setShowUpdatePopup(false);
-    //     // updateWelcomeMessage();
-    // }
+    const closeUpdatePopup = () => {
+        setShowUpdatePopup(false);
+        updateWelcomeMessage();
+    }
 
     const showTestGames = process.env.NODE_ENV === 'development' && (user?.id === 'exe66' || user?.id === 'th3w4y');
     const showQuickMatch = process.env.NEXT_PUBLIC_DISABLE_LOCAL_QUICK_MATCH !== 'true';
@@ -166,7 +165,7 @@ const HomePagePlayMode: React.FC = () => {
                 }
             </Card>
             <WelcomePopup open={showWelcomePopup} onClose={closeWelcomePopup} />
-            {/* <UpdatePopup open={showUpdatePopup} onClose={closeUpdatePopup} /> */}
+            <UpdatePopup open={showUpdatePopup} onClose={closeUpdatePopup} />
         </>
     );
 };

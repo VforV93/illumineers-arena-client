@@ -233,11 +233,11 @@ const UnimplementedPage = () => {
                         select
                         value={setFilter}
                         onChange={(e) => setSetFilter(e.target.value)}
-                        sx={{ width: 150, ml: '10px' }}
+                        sx={{ width: 180, ml: '10px' }}
                     >
                         <MenuItem value="All">All</MenuItem>
-                        {availableSets.map((set) => (
-                            <MenuItem key={set} value={set}>{set}</MenuItem>
+                        {availableSets.sort((a, b) => a.number.localeCompare(b.number, undefined, { numeric: true })).map((set) => (
+                            <MenuItem key={set.label} value={set.label}>{set.name}</MenuItem>
                         ))}
                     </StyledTextField>
                 </Box>

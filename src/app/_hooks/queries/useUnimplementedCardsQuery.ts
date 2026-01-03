@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { CARD_QUERY_KEYS } from './queryKeys';
 import { IPreviewCard, IPreviewServerCard, IInkColor } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
+import { ISetCodeMap, SetCodeMap } from '@/app/_constants/constants';
 
 const fetchUnimplementedCards = async (): Promise<IPreviewCard[]> => {
     const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/api/get-unimplemented`);
@@ -37,7 +38,7 @@ const fetchUnimplementedCards = async (): Promise<IPreviewCard[]> => {
 export const useUnimplementedCardsQuery = () => {
     const [unimplementedCards, setUnimplementedCards] = useState<IPreviewCard[]>([]);
     const [filteredCards, setFilteredCards] = useState<IPreviewCard[]>([]);
-    const [availableSets, setAvailableSets] = useState<string[]>([]);
+    const [availableSets, setAvailableSets] = useState<ISetCodeMap[]>([]);
 
     // Filter state
     const [setFilter, setSetFilter] = useState('All');
@@ -69,7 +70,9 @@ export const useUnimplementedCardsQuery = () => {
             return acc;
         }, []);
 
-        setAvailableSets(sets);
+        const setNames = sets.map((set: string) => SetCodeMap[set as keyof typeof SetCodeMap]);
+
+        setAvailableSets(setNames);
     }, [data]);
 
     // Apply filters whenever filter criteria change

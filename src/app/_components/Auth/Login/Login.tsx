@@ -10,6 +10,7 @@ const Login: React.FC = () => {
     const { login, devLogin } = useUser();
     const searchParams = useSearchParams();
     const callbackUrl = searchParams.get('callbackUrl') || '/';
+    const error = searchParams.get('error');
     
     // ------------------------STYLES------------------------//
     const loginStyles = {
@@ -51,6 +52,22 @@ const Login: React.FC = () => {
                     <Typography variant="h3" sx={loginStyles.heading}>
                         Login
                     </Typography>
+                    {error && (
+                        <Box sx={{ 
+                            mb: 2, 
+                            p: 2, 
+                            backgroundColor: 'rgba(255, 0, 0, 0.1)', 
+                            borderRadius: '0.5em',
+                            border: '1px solid rgba(255, 0, 0, 0.3)'
+                        }}>
+                            <Typography variant="body2" sx={{ color: '#ff6b6b', mb: 1 }}>
+                                Login failed. This might be due to a timeout connecting to Discord.
+                            </Typography>
+                            <Typography variant="body2" sx={{ color: '#fff', fontSize: '0.9em' }}>
+                                Please try again. If the problem persists, check your internet connection.
+                            </Typography>
+                        </Box>
+                    )}
                     {/* Login with Google */}
                     {/* <Button
                         variant="contained"

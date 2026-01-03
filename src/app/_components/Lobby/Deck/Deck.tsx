@@ -1,16 +1,15 @@
 import React from 'react';
-import { Card, Box, Typography, IconButton } from '@mui/material';
-import { ExpandMore, ExpandLess } from '@mui/icons-material';
+import { Card, Box, Typography } from '@mui/material';
 import { ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import { useGame } from '@/app/_contexts/Game.context';
 import { ILobbyUserProps } from '@/app/_components/Lobby/LobbyTypes';
 import PreviewCard from '../../_sharedcomponents/Cards/PreviewCard';
 import { s3URLByCard } from '@/app/_utils/s3Utils';
+import DeckScrollableBox from '../../DeckPage/DeckComponent/DeckScrollableBox';
 
 const Deck: React.FC = () => {
     const { connectedPlayer, lobbyState } = useGame();
     const connectedUser = lobbyState ? lobbyState.users.find((u: ILobbyUserProps) => u.id === connectedPlayer) : null;
-    const [minimizedSections, setMinimizedSections] = React.useState<Record<string, boolean>>({});
 
     const notImplementedList = connectedUser?.unimplementedCards ?? [];
     const isCardNotImplemented = (cardId: string | undefined) =>
@@ -56,13 +55,6 @@ const Deck: React.FC = () => {
     // Add any unknown types that aren't in our predefined list
     const unknownTypes = Object.keys(groupedCards).filter(type => !cardTypeOrder.includes(type) && groupedCards[type].length > 0);
     const allOrderedTypes = [...orderedTypes, ...unknownTypes];
-
-    const toggleSection = (type: string) => {
-        setMinimizedSections(prev => ({
-            ...prev,
-            [type]: !prev[type]
-        }));
-    };
 
     // Calculate the total counts
     const deckCount = userMain.reduce(
@@ -132,36 +124,10 @@ const Deck: React.FC = () => {
             color: 'white',
             mt: '0.3rem'
         },
-        typeHeader: {
-            fontSize: '1em',
-            fontWeight: 'bold',
-            color: 'white',
-            textTransform: 'capitalize',
-            marginBottom: '0.5em',
-            marginTop: '1em',
-            paddingLeft: '0.5em',
-            borderLeft: '4px solid #fff',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            cursor: 'pointer',
-            '&:hover': {
-                backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                borderRadius: '4px',
-            },
-        },
-        typeHeaderContent: {
-            display: 'flex',
-            alignItems: 'center',
-            flex: 1,
-        },
-        typeSection: {
-            marginBottom: '2em',
-        },
     };
 
     return (
-        <Box sx={{ width: '100%', height: '100%', overflowY: 'scroll' }}>
+        <Box sx={{ width: '100%', height: '100%' }}>
             <Card sx={styles.cardStyle}>
                 <Box sx={styles.headerBoxStyle}>
                     <Typography sx={styles.titleTextStyle}>Your Deck</Typography>
@@ -182,48 +148,31 @@ const Deck: React.FC = () => {
                         </Box>
                     </Box>
                 </Box>
-                <Box sx={styles.mainContainerStyle}>
-                    {allOrderedTypes.length > 0 ? (
-                        allOrderedTypes.map((type) => (
-                            <Box key={type} sx={styles.typeSection}>
-                                <Box
-                                    sx={styles.typeHeader}
-                                    onClick={() => toggleSection(type)}
-                                >
-                                    <Box sx={styles.typeHeaderContent}>
-                                        <Typography>
-                                            {type}s ({groupedCards[type].reduce((sum, card) => sum + (card.count || 1), 0)})
-                                        </Typography>
-                                    </Box>
-                                    <IconButton
-                                        size="small"
-                                        sx={{ color: 'white', padding: '4px' }}
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            toggleSection(type);
-                                        }}
-                                    >
-                                        {minimizedSections[type] ? <ExpandMore /> : <ExpandLess />}
-                                    </IconButton>
-                                </Box>
-                                {!minimizedSections[type] && (
-                                    <Box sx={styles.mainContainerStyle}>
-                                        {groupedCards[type].map((card: ICardData) => (
-                                            <PreviewCard
-                                                type={card.type}
-                                                key={card.id}
-                                                count={card.count ?? 0}
-                                                notImplemented={isCardNotImplemented(card.id)}
-                                                url={s3URLByCard(card)}
-                                            />
-                                        ))}
-                                    </Box>
-                                )}
-                            </Box>
-                        ))
-                    ) : (
-                        // Fallback: show all cards without grouping if no types match
-                        sortedUserMain.map((card: ICardData) => (
+                {allOrderedTypes.length > 0 ? (
+                    <DeckScrollableBox
+                        groups={allOrderedTypes}
+                        styles={{
+                            mainContainerStyle: styles.mainContainerStyle,
+                        }}
+                        groupCount={(group: string) => groupedCards[group].reduce((sum, card) => sum + (card.count || 1), 0)}
+                        renderContent={(type: string) => (
+                            <>
+                                {groupedCards[type].map((card: ICardData) => (
+                                    <PreviewCard
+                                        type={card.type}
+                                        key={card.id}
+                                        count={card.count ?? 0}
+                                        notImplemented={isCardNotImplemented(card.id)}
+                                        url={s3URLByCard(card)}
+                                    />
+                                ))}
+                            </>
+                        )}
+                    />
+                ) : (
+                    // Fallback: show all cards without grouping if no types match
+                    <Box sx={styles.mainContainerStyle}>
+                        {sortedUserMain.map((card: ICardData) => (
                             <PreviewCard
                                 type={card.type}
                                 key={card.id}
@@ -231,9 +180,9 @@ const Deck: React.FC = () => {
                                 notImplemented={isCardNotImplemented(card.id)}
                                 url={s3URLByCard(card)}
                             />
-                        ))
-                    )}
-                </Box>
+                        ))}
+                    </Box>
+                )}
             </Card>
         </Box>
     );

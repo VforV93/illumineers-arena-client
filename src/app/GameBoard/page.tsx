@@ -76,7 +76,7 @@ export default function GameBoardNewLayout() {
         topSection: {
             height: '10%',
             width: '100%',
-            marginBottom: '4px',
+            // marginBottom: '4px',
             transition: 'duration 500ms ease-in-out',
         },
         centerSection: {

@@ -48,7 +48,8 @@ const FavoriteDeckSelector: React.FC<IFavoriteDeckSelectorProps> = ({
                         <MenuItem key={deck.deckID} value={deck.deckID}>
                             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flex: 1 }}>
                                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                                    {deck.favourite ? '★ ' : ''}{deck.name}
+                                    {/* {deck.favourite ? '★ ' : ''} */}
+                                    {deck.name}
                                 </Box>
                                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                                     {deck.ink_colors?.map((color, index) => (

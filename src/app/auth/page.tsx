@@ -27,7 +27,7 @@ const Auth: React.FC = () => {
         overflow: 'hidden',
         display: 'flex',
         flexDirection: 'column',
-        paddingTop: '4.5rem',
+        // paddingTop: '4.5rem',
     };
 
     // Show nothing while checking authentication status or if already authenticated
