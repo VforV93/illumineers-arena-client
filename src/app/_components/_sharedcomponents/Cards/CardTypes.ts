@@ -207,7 +207,7 @@ export interface IDeckDetailedData {
         ink_colors: string[];
     };
     stats?: IDeckStats;
-    isDeleted?: boolean;
+    unimplementedCards?: ICardData[];
 }
 
 // Define interfaces for deck data

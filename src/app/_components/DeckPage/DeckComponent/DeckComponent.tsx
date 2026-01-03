@@ -1,6 +1,6 @@
 import React from 'react';
 import { Card, Box, Typography } from '@mui/material';
-import { IDeckDetailedData } from '../../_sharedcomponents/Cards/CardTypes';
+import { ICardData, IDeckDetailedData } from '../../_sharedcomponents/Cards/CardTypes';
 import { IDeckCard } from '@/app/_hooks/data/cards';
 import DeckScrollableBox from './DeckScrollableBox';
 import PreviewCard from '../../_sharedcomponents/Cards/PreviewCard';
@@ -69,6 +69,9 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
         },
     }
 
+    const isCardNotImplemented = (cardId: string | undefined) =>
+        mainDeck?.unimplementedCards?.some((item: ICardData) => item.id === cardId);
+
     // Calculate the total counts from the decks.
     const deckCount = mainDeck?.deck.deckJSON.reduce(
         (sum: number, item: { count: number }) => sum + (item.count || 0),
@@ -133,6 +136,7 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
                                         variantMap={variantMap}
                                         selectedVariantId={preferredVariantCardId}
                                         onVariantChange={onVariantChange}
+                                        notImplemented={isCardNotImplemented(card.id)}
                                     />
                                 ) : (
                                     <PreviewCard
@@ -140,6 +144,7 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
                                         key={card.id}
                                         count={card.count}
                                         url={s3URLByServerCardData({ ...card, variant_card_id: preferredVariantCardId })}
+                                        notImplemented={isCardNotImplemented(card.id)}
                                     />
                                 );
                             })}
