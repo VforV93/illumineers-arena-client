@@ -2,7 +2,7 @@ export const DISCLAIMER = 'Illumineers Arena is in no way affiliated with Disney
 
 export const TITLE = 'ILLUMINEERS ARENA';
 export const TITLE_LOWER = 'Illumineers Arena';
-export const SUBTITLE = 'Lorcanas Fan-Made, card game Simulator';
+export const SUBTITLE = 'Lorcana Fan-Made, card game Simulator';
 export const DISCORD_LINK = 'https://discord.com/channels/1441407472601399328';
 export const BUG_REPORT_LINK = 'https://discord.com/channels/1441407472601399328/1444024841987686482';
 export const KOFI_LINK = 'https://ko-fi.com/illumineersarena';
