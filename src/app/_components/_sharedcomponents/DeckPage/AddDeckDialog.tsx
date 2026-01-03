@@ -73,7 +73,7 @@ const AddDeckDialog: React.FC<AddDeckDialogProps> = ({
                         [DeckValidationFailureReason.DeckSetToPrivate]: true,
                     });
                     setErrorModalOpen(true);
-                } else if (error.message.includes('Deck already exists')) {
+                } else if (error.message.includes('Deck already exists') || error.message.includes('409')) {
                     setErrorTitle('Deck Saving Error');
                     setDeckErrorSummary('Deck already exists');
                     setDeckErrorDetails('Deck already exists');

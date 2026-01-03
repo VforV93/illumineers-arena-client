@@ -84,7 +84,6 @@ export const saveDeckToServer = async (deckData: IDeckData, deckLink: string, us
         if (!data.success) {
             // Handle both 'error' and 'message' fields for backward compatibility
             const errorMessage = data.error || data.message || 'Unknown error';
-            console.error('Error saving deck to server:', errorMessage);
             throw new Error('Error when attempting to save deck. ' + errorMessage);
         }
         if (!data.deck) {
@@ -92,7 +91,6 @@ export const saveDeckToServer = async (deckData: IDeckData, deckLink: string, us
         }
         return data.deck.id;
     } catch (error) {
-        console.error('Error saving deck to server:', error);
         throw new Error(error as string);
     }
 };
