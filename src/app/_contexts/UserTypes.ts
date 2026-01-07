@@ -9,9 +9,21 @@ export interface IUser {
     preferences: Preferences,
 }
 
+export interface ISoundPreferences {
+    muteAllSound?: boolean;
+    muteCardAndButtonClickSound?: boolean;
+    muteYourTurn?: boolean;
+    muteChatSound?: boolean;
+    muteOpponentFoundSound?: boolean;
+}
+
 export interface Preferences {
     cardback?: string;
-    avatar?: number; // relative path under public, e.g., "/lorcana/avatar/profile-1.webp"
+    avatar?: number;
+}
+
+export interface LocalStoragePreferences {
+    sound?: ISoundPreferences;
 }
 
 export interface IUserContextType {

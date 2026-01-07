@@ -1,9 +1,10 @@
 'use client';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Avatar, Box, Card, Typography } from '@mui/material';
 import { useGame } from '@/app/_contexts/Game.context';
 import { ILobbyUserProps } from '@/app/_components/Lobby/LobbyTypes';
 import { useRouter } from 'next/navigation'
+import { useSoundHandler } from '@/app/_hooks/useSoundHandler';
 
 
 const FoundGame: React.FC = () => {
@@ -16,6 +17,9 @@ const FoundGame: React.FC = () => {
     const router = useRouter();
     const [countdownText, setCountdownText] = useState('Connecting...');
 
+    const hasPlayedSoundRef = useRef(false);
+    const { playFoundOpponentSound } = useSoundHandler();
+
     useEffect(() => {
         if (gameState) {
             router.push('/GameBoard');
@@ -24,6 +28,13 @@ const FoundGame: React.FC = () => {
             router.push('/quickGame');
         }
     }, [router, gameState, lobbyState]);
+
+    useEffect(() => {
+        if (!hasPlayedSoundRef.current) {
+            playFoundOpponentSound();
+            hasPlayedSoundRef.current = true;
+        }
+    }, [playFoundOpponentSound]);
 
     // ------------------------STYLES------------------------//
 

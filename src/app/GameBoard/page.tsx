@@ -48,7 +48,7 @@ export default function GameBoardNewLayout() {
 
     // check if game ended already.
     const winners = gameState?.winner ? gameState.winner : undefined;
-    const preferenceTabs = winners ? ['endGame'] : ['currentGame']
+    const preferenceTabs = winners ? ['endGame', 'soundOptions'] : ['currentGame', 'soundOptions']
 
     if (!gameState || !connectedPlayer) {
         return <div>Loading...</div>;
