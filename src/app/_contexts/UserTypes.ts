@@ -15,6 +15,7 @@ export interface ISoundPreferences {
     muteYourTurn?: boolean;
     muteChatSound?: boolean;
     muteOpponentFoundSound?: boolean;
+    muteWinSound?: boolean;
 }
 
 export interface Preferences {

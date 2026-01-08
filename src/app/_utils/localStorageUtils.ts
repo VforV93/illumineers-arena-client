@@ -17,6 +17,7 @@ export const loadPreferencesFromLocalStorage = (): LocalStoragePreferences => {
                     muteYourTurn: preferences.sound?.muteYourTurn ?? false,
                     muteChatSound: preferences.sound?.muteChatSound ?? false,
                     muteOpponentFoundSound: preferences.sound?.muteOpponentFoundSound ?? false,
+                    muteWinSound: preferences.sound?.muteWinSound ?? false,
                 }
             };
         }
@@ -32,6 +33,7 @@ export const loadPreferencesFromLocalStorage = (): LocalStoragePreferences => {
             muteYourTurn: false,
             muteChatSound: false,
             muteOpponentFoundSound: false,
+            muteWinSound: false,
         }
     };
 };

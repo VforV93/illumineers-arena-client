@@ -13,6 +13,7 @@ import PreferencesComponent from '../_components/_sharedcomponents/Preferences/P
 import PlayerHand from '../_components/Gameboard/_subcomponents/PlayerTray/PlayerHand';
 import { MatchType } from '../_constants/constants';
 import Confetti from 'react-confetti';
+import { useSoundHandler } from '../_hooks/useSoundHandler';
 
 
 export default function GameBoardNewLayout() {
@@ -22,6 +23,12 @@ export default function GameBoardNewLayout() {
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const [isPreferenceOpen, setPreferenceOpen] = useState(false);
     const [isChatFocused, setIsChatFocused] = useState(false);
+
+    const { playWinSound } = useSoundHandler();
+
+    // check if game ended already.
+    const winners = gameState?.winner ? gameState.winner : undefined;
+    const preferenceTabs = winners ? ['endGame', 'soundOptions'] : ['currentGame', 'soundOptions']
 
     const toggleSidebar = () => {
         localStorage.setItem('sidebarState', !sidebarOpen ? 'true' : 'false');
@@ -42,13 +49,15 @@ export default function GameBoardNewLayout() {
         }
     }, [gameState?.winner]);
 
+    useEffect(() => {
+        if (winners && winners[0] === gameState.players[connectedPlayer]?.name) {
+            playWinSound();
+        }
+    }, [gameState?.winner, playWinSound]);
+
     const handlePreferenceToggle = () => {
         setPreferenceOpen(!isPreferenceOpen);
     }
-
-    // check if game ended already.
-    const winners = gameState?.winner ? gameState.winner : undefined;
-    const preferenceTabs = winners ? ['endGame', 'soundOptions'] : ['currentGame', 'soundOptions']
 
     if (!gameState || !connectedPlayer) {
         return <div>Loading...</div>;

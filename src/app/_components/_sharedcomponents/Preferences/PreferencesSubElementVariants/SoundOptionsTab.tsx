@@ -232,6 +232,16 @@ function SoundOptionsTab({ setHasNewChanges }: SoundOptionsTabProps) {
                         disabled={soundPreferences?.muteAllSound}
                     />
                 </Box>
+
+                <Box sx={styles.optionContainer}>
+                    <PreferenceOption
+                        option={'Win'}
+                        optionDescription={'Sound when you win the game.'}
+                        iconType="mute"
+                        onChange={(muted) => handlePreferenceChange('muteWinSound', muted)}
+                        defaultChecked={soundPreferences?.muteWinSound}
+                    />
+                </Box>
             </Box>
 
             {/* Save Button and Status */}
