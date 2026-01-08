@@ -2,35 +2,39 @@ import React, { useEffect, useState } from 'react';
 import { Box, Typography, Slider } from '@mui/material';
 import { styled } from '@mui/material/styles';
 
-// Custom styled slider with Star Wars theme
+// Custom styled slider matching preference button gold theme
 const StarWarsSlider = styled(Slider)(({ theme }) => ({
-    color: '#00D4FF', // Bright blue like lightsaber
-    height: 8,
+    color: '#ae904c',
+    height: 10,
     padding: '13px 0',
     '& .MuiSlider-track': {
-        border: 'none',
-        background: 'linear-gradient(90deg, #00D4FF 0%, #0099CC 100%)',
-        boxShadow: '0 0 8px rgba(0, 212, 255, 0.5)',
+        border: '1px solid transparent',
+        background:
+            'linear-gradient(#ae904c, rgb(211, 204, 25)) padding-box, linear-gradient(#404040,rgb(234, 247, 90)) border-box',
+        boxShadow: '0 0 6px rgb(211, 204, 25)',
     },
     '& .MuiSlider-rail': {
         color: '#2A2A2A',
         opacity: 1,
-        height: 8,
-        borderRadius: 4,
+        height: 10,
+        borderRadius: 5,
         background: '#1A1A1A',
         border: '1px solid #444',
     },
     '& .MuiSlider-thumb': {
-        height: 20,
-        width: 20,
-        backgroundColor: '#00D4FF',
-        border: '2px solid #0099CC',
-        boxShadow: '0 0 12px rgba(0, 212, 255, 0.8)',
+        height: 22,
+        width: 22,
+        background:
+            'linear-gradient(#ae904c, rgb(211, 204, 25)) padding-box, linear-gradient(#404040,rgb(234, 247, 90)) border-box',
+        border: '1px solid transparent',
+        boxShadow: '0 0 10px rgb(211, 204, 25)',
         '&:before': {
             display: 'none',
         },
+        '&:hover, &.Mui-focusVisible': {
+            boxShadow: '0 0 12px rgb(234, 247, 90)',
+        },
     },
-
 }));
 
 interface VolumeSliderProps {
@@ -95,7 +99,7 @@ function VolumeSlider({ label, description, defaultValue = 75, onChange, onChang
         },
         volumeDisplay: {
             minWidth: '40px',
-            color: '#00D4FF',
+            color: ' rgb(211, 204, 25)',
             fontSize: '1rem',
             fontWeight: '600',
             textAlign: 'center',

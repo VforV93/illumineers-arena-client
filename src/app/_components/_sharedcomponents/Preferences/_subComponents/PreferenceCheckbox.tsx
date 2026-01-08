@@ -24,6 +24,22 @@ function PreferenceCheckbox({ onChange, defaultChecked = false, disabled = false
         onChange?.(newChecked);
     };
 
+    const baseBoxStyle = {
+        p: '0px',
+        width: '1.5rem',
+        height: '1.5rem',
+        borderRadius: 1,
+        border: '1px solid transparent',
+        background: disabled
+            ? '#404040'
+            : 'linear-gradient(#ae904c, #ae904c) padding-box, linear-gradient(#404040,rgb(234, 247, 90)) border-box',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        opacity: disabled ? 0.7 : 1,
+        transition: 'background 0.15s ease-in-out, opacity 0.15s ease-in-out',
+    } as const;
+
     return (
         <Checkbox
             sx={{ pl: '0px' }}
@@ -32,35 +48,16 @@ function PreferenceCheckbox({ onChange, defaultChecked = false, disabled = false
             disabled={disabled}
             // Unchecked icon
             icon={
-                <Box
-                    sx={{
-                        p: '0px',
-                        width: '1.5rem',
-                        height: '1.5rem',
-                        borderRadius: 1,         // square with slight rounding
-                        backgroundColor: disabled ? '#999' : '#ccc', // darker gray when disabled
-                        opacity: disabled ? 0.5 : 1,
-                    }}
-                />
+                <Box sx={baseBoxStyle} />
             }
             // Checked icon
             checkedIcon={
                 <Box
-                    sx={{
-                        p: '0px',
-                        width: '1.5rem',
-                        height: '1.5rem',
-                        borderRadius: 1,
-                        backgroundColor: disabled ? '#999' : '#ccc',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        opacity: disabled ? 0.5 : 1,
-                    }}
+                    sx={baseBoxStyle}
                 >
                     <CheckIcon sx={{
                         fontSize: 18,
-                        color: disabled ? '#666' : '#000'
+                        color: disabled ? '#A0A0A0' : '#FFFFFF'
                     }} />
                 </Box>
             }

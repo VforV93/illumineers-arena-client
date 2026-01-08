@@ -7,24 +7,22 @@ const StyledMuteButton = styled(IconButton)<{ disabled?: boolean }>(({ disabled 
     height: 32,
     padding: 0,
     borderRadius: 4,
-    border: '2px solid #00D4FF',
-    backgroundColor: 'transparent',
-    transition: 'all 0.2s ease-in-out',
-    opacity: disabled ? 0.5 : 1,
+    border: '1px solid transparent',
+    background: disabled
+        ? '#404040'
+        : 'linear-gradient(#ae904c, #ae904c) padding-box, linear-gradient(#404040,rgb(234, 247, 90)) border-box',
+    transition: 'background 0.15s ease-in-out, box-shadow 0.15s ease-in-out, opacity 0.15s ease-in-out',
+    opacity: disabled ? 0.7 : 1,
     cursor: disabled ? 'not-allowed' : 'pointer',
+    boxShadow: disabled ? 'none' : '0px 0px 8px rgba(0,0,0,0.35)',
     '&:hover': {
-        backgroundColor: disabled ? 'transparent' : 'rgba(0, 212, 255, 0.1)',
-        borderColor: '#00D4FF',
-        boxShadow: disabled ? 'none' : '0 0 8px rgba(0, 212, 255, 0.3)',
+        background: disabled
+            ? '#404040'
+            : 'linear-gradient(#ae904c,rgb(210, 175, 93)) padding-box, linear-gradient(#404040,rgb(234, 247, 90)) border-box',
+        boxShadow: disabled ? 'none' : '0px 0px 10px rgba(0,0,0,0.5)',
     },
     '&.muted': {
-        backgroundColor: '#00D4FF',
-        borderColor: '#00D4FF',
-        boxShadow: disabled ? 'none' : '0 0 8px rgba(0, 212, 255, 0.5)',
-        '&:hover': {
-            backgroundColor: disabled ? '#00D4FF' : '#0099CC',
-            borderColor: disabled ? '#00D4FF' : '#0099CC',
-        },
+        boxShadow: disabled ? 'none' : '0px 0px 12px rgba(0,0,0,0.7)',
     },
 }));
 
@@ -61,7 +59,7 @@ function MuteIcon({ defaultChecked = false, disabled = false, onChange }: MuteIc
         >
             <path
                 d="M11 5L6 9H2V15H6L11 19V5Z"
-                stroke={disabled ? '#888' : '#00D4FF'}
+                stroke={disabled ? '#888' : '#FFFFFF'}
                 strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -69,14 +67,14 @@ function MuteIcon({ defaultChecked = false, disabled = false, onChange }: MuteIc
             />
             <path
                 d="M19.07 4.93C20.9463 6.80629 21.9999 9.34809 21.9999 12C21.9999 14.6519 20.9463 17.1937 19.07 19.07"
-                stroke={disabled ? '#888' : '#00D4FF'}
+                stroke={disabled ? '#888' : '#FFFFFF'}
                 strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
             />
             <path
                 d="M15.54 8.46C16.4774 9.39764 17.0039 10.6692 17.0039 12C17.0039 13.3308 16.4774 14.6024 15.54 15.54"
-                stroke={disabled ? '#888' : '#00D4FF'}
+                stroke={disabled ? '#888' : '#FFFFFF'}
                 strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
