@@ -76,6 +76,7 @@ function SoundOptionsTab({ setHasNewChanges }: SoundOptionsTabProps) {
             gap: '1rem',
             mt: '2rem',
             mb: '2rem',
+            pb: '2rem',
         },
         saveButton: {
             minWidth: '120px',
@@ -251,7 +252,6 @@ function SoundOptionsTab({ setHasNewChanges }: SoundOptionsTabProps) {
                     buttonFnc={handleSavePreferences}
                     disabled={!hasChanges || isSaving}
                     text={'Save Changes'}
-                    // sx={styles.saveButton}
                 />
                 {saveStatus === 'Success' && (
                     <Alert severity="success" sx={{ flexGrow: 1, background: 'none', color: 'green' }}>

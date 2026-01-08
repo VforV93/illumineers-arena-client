@@ -2,7 +2,7 @@
 
 import { Avatar, Box, Typography } from '@mui/material';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { OpponentCardTray } from '../_components/Gameboard/OpponentCardTray/OpponentCardTray';
 import { Board } from '@/app/_components/Gameboard/Board/Board';
 import { PlayerCardTray } from '@/app/_components/Gameboard/PlayerCardTray/PlayerCardTray';
@@ -25,6 +25,7 @@ export default function GameBoardNewLayout() {
     const [isChatFocused, setIsChatFocused] = useState(false);
 
     const { playWinSound } = useSoundHandler();
+    const hasPlayedWinSound = useRef(false);
 
     // check if game ended already.
     const winners = gameState?.winner ? gameState.winner : undefined;
@@ -50,10 +51,15 @@ export default function GameBoardNewLayout() {
     }, [gameState?.winner]);
 
     useEffect(() => {
-        if (winners && winners[0] === gameState.players[connectedPlayer]?.name) {
+        if (winners && winners[0] === gameState.players[connectedPlayer]?.name && !hasPlayedWinSound.current) {
             playWinSound();
+            hasPlayedWinSound.current = true;
         }
-    }, [gameState?.winner, playWinSound]);
+        // Reset when there's no winner (new game)
+        if (!winners) {
+            hasPlayedWinSound.current = false;
+        }
+    }, [gameState?.winner, playWinSound, winners, connectedPlayer, gameState?.players]);
 
     const handlePreferenceToggle = () => {
         setPreferenceOpen(!isPreferenceOpen);

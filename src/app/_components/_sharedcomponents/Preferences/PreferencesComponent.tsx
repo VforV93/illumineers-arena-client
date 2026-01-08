@@ -52,6 +52,7 @@ const PreferencesComponent: React.FC<IPreferenceProps> = ({
                 borderColor: '#30434B',
                 height: '100%',
                 width: '100%',
+                overflow: 'hidden',
             })
         },
         headerBox:{
