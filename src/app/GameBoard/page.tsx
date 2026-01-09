@@ -19,22 +19,14 @@ import { useSoundHandler } from '../_hooks/useSoundHandler';
 export default function GameBoardNewLayout() {
     // const theme = useTheme();
     const router = useRouter();
-    const { gameState, connectedPlayer, getOpponent, lobbyState } = useGame();
+    const { gameState, connectedPlayer, getOpponent, lobbyState, isSpectator } = useGame();
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const [isPreferenceOpen, setPreferenceOpen] = useState(false);
     const [isChatFocused, setIsChatFocused] = useState(false);
+    const [userClosedWinScreen, setUserClosedWinScreen] = useState(false);
 
     const { playWinSound } = useSoundHandler();
     const hasPlayedWinSound = useRef(false);
-
-    // check if game ended already.
-    const winners = gameState?.winner ? gameState.winner : undefined;
-    const preferenceTabs = winners ? ['endGame', 'soundOptions'] : ['currentGame', 'soundOptions']
-
-    const toggleSidebar = () => {
-        localStorage.setItem('sidebarState', !sidebarOpen ? 'true' : 'false');
-        setSidebarOpen(!sidebarOpen);
-    }
 
     useEffect(() => {
         if (lobbyState && !lobbyState.gameOngoing && lobbyState.gameType !== MatchType.Quick) {
@@ -43,12 +35,30 @@ export default function GameBoardNewLayout() {
     }, [lobbyState, router]);
 
     useEffect(() => {
-        if (gameState?.winner) {
+        const hasWinners = !!gameState?.winners.length;
+        // open preferences automatically if game ended and user hasn't closed it themselves yet.
+        if (hasWinners && !userClosedWinScreen) {
             setPreferenceOpen(true);
-        } else {
-            setPreferenceOpen(false);
+        } else if (!hasWinners && userClosedWinScreen) {
+            setUserClosedWinScreen(false);
         }
-    }, [gameState?.winner]);
+    }, [gameState?.winners, userClosedWinScreen]);
+
+    const toggleSidebar = () => {
+        localStorage.setItem('sidebarState', !sidebarOpen ? 'true' : 'false');
+        setSidebarOpen(!sidebarOpen);
+    }
+
+    const handlePreferenceToggle = () => {
+        if (!!gameState?.winners.length) {
+            setUserClosedWinScreen(true);
+        }
+        setPreferenceOpen(!isPreferenceOpen);
+    };
+
+    // check if game ended already.
+    const winners = !!gameState?.winners.length ? gameState.winners : undefined;
+    const preferenceTabs = winners ? ['endGame', 'soundOptions'] : ['currentGame', 'soundOptions']
 
     useEffect(() => {
         if (winners && winners[0] === gameState.players[connectedPlayer]?.name && !hasPlayedWinSound.current) {
@@ -59,14 +69,23 @@ export default function GameBoardNewLayout() {
         if (!winners) {
             hasPlayedWinSound.current = false;
         }
-    }, [gameState?.winner, playWinSound, winners, connectedPlayer, gameState?.players]);
+    }, [gameState?.winners, playWinSound, winners, connectedPlayer, gameState?.players]);
 
-    const handlePreferenceToggle = () => {
-        setPreferenceOpen(!isPreferenceOpen);
-    }
+    // Get display name for winner (spectator-aware)
+    const getWinnerDisplayName = (winnerName: string): string => {
+        if (isSpectator && gameState?.players) {
+            const player1Name = gameState.players[connectedPlayer]?.user?.username;
+            const opponentId = getOpponent(connectedPlayer);
+            const player2Name = gameState.players[opponentId]?.user?.username;
 
-    if (!gameState || !connectedPlayer) {
-        return <div>Loading...</div>;
+            if (winnerName === player1Name) return 'Player 1';
+            if (winnerName === player2Name) return 'Player 2';
+        }
+        return winnerName;
+    };
+
+    if (!gameState || !connectedPlayer || (!(connectedPlayer in gameState?.players) && !(connectedPlayer in gameState?.spectators))) {
+        return null;
     }
 
     const opponentPlayer = getOpponent(connectedPlayer);
@@ -219,7 +238,7 @@ export default function GameBoardNewLayout() {
                 preferenceToggle={handlePreferenceToggle}
                 tabs={preferenceTabs}
                 title={winners ? 'Game ended' : 'PREFERENCES'}
-                subtitle={winners ? winners.length > 1 ? 'Game ended in a draw' : `Winner is ${winners[0]}` : undefined}
+                subtitle={winners ? winners.length > 1 ? 'Game ended in a draw' : `Winner is ${getWinnerDisplayName(winners[0])}` : undefined}
             />
         </Box>
     );

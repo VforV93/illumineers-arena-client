@@ -19,7 +19,7 @@ export const LeaveGamePopupModule = ({ uuid }: LeaveGamePopupProps) => {
     const { sendMessage, gameState } = useGame();
     const { closePopup } = usePopup();
     const router = useRouter();
-    const hasWinner = !!gameState?.winner;
+    const hasWinner = !!gameState?.winners.length;
     const handleConfirm = () => {
         sendMessage('manualDisconnect');
         closePopup(uuid);
@@ -36,7 +36,7 @@ export const LeaveGamePopupModule = ({ uuid }: LeaveGamePopupProps) => {
                 <Typography sx={titleStyle}>Leave Game</Typography>
             </Box>
             <Typography sx={textStyle}>
-                {hasWinner ? 'Leave the game and return to homescreen?' : 'Leaving the game will concede.' }
+                {hasWinner ? 'Leave the game and return to homescreen?' : 'Leaving the game will concede.'}
             </Typography>
             <Box sx={footerStyle}>
                 <PreferenceButton

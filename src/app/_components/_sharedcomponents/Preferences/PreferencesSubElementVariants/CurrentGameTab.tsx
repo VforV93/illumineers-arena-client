@@ -18,7 +18,7 @@ function CurrentGameTab() {
     const [confirmConcede, setConfirmConcede] = useState<boolean>(false);
 
     useEffect(() => {
-        if(confirmConcede){
+        if (confirmConcede) {
             const timer = setTimeout(() => setConfirmConcede(false), 5000);
             return () => clearTimeout(timer);
         }
@@ -45,19 +45,19 @@ function CurrentGameTab() {
         typographyContainer: {
             mb: '0.5rem',
         },
-        functionContainer:{
-            mb:'3.5rem',
+        functionContainer: {
+            mb: '3.5rem',
         },
-        typeographyStyle:{
+        typeographyStyle: {
             ml: '2rem',
             color: '#878787',
             lineHeight: '15.6px',
             size: '13px',
             weight: '500',
         },
-        contentContainer:{
-            display:'flex',
-            flexDirection:'row',
+        contentContainer: {
+            display: 'flex',
+            flexDirection: 'row',
             alignItems: 'center'
         }
     }
@@ -67,20 +67,20 @@ function CurrentGameTab() {
             {isSpectator ? (
                 <Box sx={styles.functionContainer}>
                     <Typography sx={styles.typographyContainer} variant={'h3'}>Leave</Typography>
-                    <Divider sx={{ mb: '20px' }}/>
+                    <Divider sx={{ mb: '20px' }} />
                     <Box sx={styles.contentContainer}>
-                        <PreferenceButton variant={'concede'} text={'Leave game'} buttonFnc={handleLeaveSpectatorMode}/>
+                        <PreferenceButton variant={'concede'} text={'Leave game'} buttonFnc={handleLeaveSpectatorMode} />
                         <Typography sx={styles.typeographyStyle}>
                             Stop spectating the game and return to the homepage.
                         </Typography>
                     </Box>
                 </Box>
-            ):(
+            ) : (
                 <Box sx={styles.functionContainer}>
                     <Typography sx={styles.typographyContainer} variant={'h3'}>Concede</Typography>
-                    <Divider sx={{ mb: '20px' }}/>
+                    <Divider sx={{ mb: '20px' }} />
                     <Box sx={styles.contentContainer}>
-                        <PreferenceButton variant={'concede'} text={confirmConcede ? 'Are you sure?' : 'Concede Game'} buttonFnc={handleConcede}/>
+                        <PreferenceButton variant={'concede'} text={confirmConcede ? 'Are you sure?' : 'Concede Game'} buttonFnc={handleConcede} />
                         <Typography sx={styles.typeographyStyle}>
                             Yield  current game and abandon. This match will count as a loss.
                         </Typography>
