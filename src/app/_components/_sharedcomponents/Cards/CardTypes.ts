@@ -43,7 +43,7 @@ export interface ICardData {
     count?: number;
     id?: string;
     variant?: { variantCardId: string; rarity: string };
-    name?: string;  
+    name?: string;
     subtitle?: string;
     unimplemented?: boolean;
     selected?: boolean;
@@ -216,7 +216,7 @@ export interface IDeckDetailedData {
 export interface StoredDeck {
     name: string;
     favourite: boolean;
-    deckID:string;
+    deckID: string;
     isBuiltInDeck: boolean;
     source: DeckSource;
     deckJSON: IDeckCard[];
@@ -267,5 +267,5 @@ export interface IGameState {
         };
     };
     gameOngoing: boolean;
-    winner?: string;
+    winners?: string[];
 }
