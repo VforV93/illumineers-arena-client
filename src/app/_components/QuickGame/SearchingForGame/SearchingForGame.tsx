@@ -8,7 +8,8 @@ import Image from 'next/image';
 
 const SearchingForGame: React.FC<{ leaveQueue: () => void }> = ({ leaveQueue }) => {
     const timerRef = useRef<NodeJS.Timeout | null>(null);
-    const { lastQueueHeartbeat } = useGame();
+    const reconnectingRef = useRef(false);
+    const { lastQueueHeartbeat, createNewSocket } = useGame();
     const router = useRouter();
     const lastQueueHeartbeatState = useRef<number>(0);
     const { user } = useUser();
@@ -24,27 +25,28 @@ const SearchingForGame: React.FC<{ leaveQueue: () => void }> = ({ leaveQueue }) 
 
     const [current, setCurrent] = useState(0);
 
-    const checkTimeout = () => {
-        timerRef.current = setTimeout(() => {
+    useEffect(() => {
+        timerRef.current = setInterval(() => {
             const secondsSinceLastHeartbeat = Math.floor((Date.now() - lastQueueHeartbeatState.current) / 1000);
 
-            if (secondsSinceLastHeartbeat > 3) {
+            if (secondsSinceLastHeartbeat > 15) {
                 alert(`Connection lost. Please try again.\nUser ID: ${user?.id}`);
                 router.push('/');
-            } else {
-                checkTimeout();
+                return;
+            }
+
+            if (secondsSinceLastHeartbeat >= 5 && !reconnectingRef.current) {
+                reconnectingRef.current = true;
+                createNewSocket();
+
+                setTimeout(() => {
+                    reconnectingRef.current = false;
+                }, 2000);
             }
         }, 1000);
-    }
 
-    useEffect(() => {
-        checkTimeout();
-
-        // Cleanup the timer when the component unmounts
         return () => {
-            if (timerRef.current) {
-                clearInterval(timerRef.current);
-            }
+            if (timerRef.current) clearInterval(timerRef.current);
         };
     }, []);
 

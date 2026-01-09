@@ -34,6 +34,7 @@ interface IGameContextType {
     distributionPromptData: IDistributionPromptData | null;
     isSpectator: boolean;
     lastQueueHeartbeat: number;
+    createNewSocket: () => Socket | undefined;
 }
 
 const GameContext = createContext<IGameContextType | undefined>(undefined);
@@ -56,20 +57,24 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
 
     const { playSound } = useSoundHandler();
 
-    useEffect(() => {
+    const createNewSocket = () => {
         // Only proceed when session is loaded (either authenticated or unauthenticated)
         if (status === 'loading') {
             return;
         }
-        const lobbyId = searchParams.get('lobbyId');
-        const connectedPlayerId = user?.id || '';
-        // Wait for user to be set AND session.user.userId to be available (for authenticated users)
-        // This ensures the JWT token has userId before creating websocket connection
-        if (!user) return;
-        if (user.authenticated && !session?.user?.userId) {
-            // User is authenticated but userId not yet in session, wait for it
+
+        // For production, wait for JWT token if user is authenticated
+        if (
+            process.env.NODE_ENV !== 'development' &&
+            (status === 'authenticated' || user?.authenticated) && !session?.jwtToken
+        ) {
             return;
         }
+
+        const lobbyId = searchParams.get('lobbyId');
+        const connectedPlayerId = user?.id || '';
+        if (!connectedPlayerId) return;
+
         setConnectedPlayer(connectedPlayerId);
         clearPopups();
         const spectatorParam = searchParams.get('spectator');
@@ -83,7 +88,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
             path: socketPath,
             query: {
                 user: JSON.stringify(user),
-                lobby: JSON.stringify({ lobbyId:lobbyId ? lobbyId : null }),
+                lobby: JSON.stringify({ lobbyId: lobbyId ? lobbyId : null }),
                 spectator: isSpectatorMode ? 'true' : 'false'
             },
             auth: token ? { token } : undefined,
@@ -105,7 +110,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
             if (gameState.players?.[connectedPlayerId]?.promptState) {
                 const promptState = gameState.players?.[connectedPlayerId].promptState;
 
-                if(promptState.playerIsNewlyActive){
+                if (promptState.playerIsNewlyActive) {
                     playSound('yourTurn');
                 }
 
@@ -199,13 +204,13 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
             resetStates();
         });
 
-        newSocket.on('inactiveDisconnect', () => {            
+        newSocket.on('inactiveDisconnect', () => {
             alert('You have been disconnected due to inactivity');
             newSocket.disconnect();
         });
 
         newSocket.on('gamestate', (gameState: any) => {
-            if(isSpectatorMode){
+            if (isSpectatorMode) {
                 setConnectedPlayer(Object.keys(gameState.players)[0])
             }
             if (gameState?.id && gameState.id !== lastGameIdRef.current) {
@@ -226,7 +231,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
                 console.log('Lobby state received:', lobbyState);
             }
         })
-        
+
         newSocket.on('queueHeartbeat', (timestamp) => {
             setLastQueueHeartbeat(timestamp);
         });
@@ -238,12 +243,19 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         if (socket) {
             socket.disconnect();
         }
+
         setSocket(newSocket);
+
+        return newSocket;
+    };
+
+    useEffect(() => {
+        const newSocket = createNewSocket();
 
         return () => {
             newSocket?.disconnect();
         };
-    }, [user, openPopup, clearPopups, prunePromptStatePopups, status, session?.user?.userId, searchParams]);
+    }, [user, openPopup, clearPopups, prunePromptStatePopups, status, session?.jwtToken]);
 
     const sendMessage = (message: string, args: any[] = []) => {
         socket?.emit(message, ...args);
@@ -307,7 +319,8 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
                 updateDistributionPrompt,
                 distributionPromptData,
                 isSpectator,
-                lastQueueHeartbeat
+                lastQueueHeartbeat,
+                createNewSocket
             }}
         >
             {children}
