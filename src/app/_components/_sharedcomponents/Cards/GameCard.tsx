@@ -250,6 +250,7 @@ const GameCard: React.FC<IGameCardProps> = ({
         damageIcon: {
             containerType: 'size',
             position: 'absolute',
+            zIndex: 1,
             width: '21%',
             height: '50%',
             display: 'flex',
