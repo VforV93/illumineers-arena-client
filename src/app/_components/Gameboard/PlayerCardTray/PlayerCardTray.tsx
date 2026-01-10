@@ -17,13 +17,16 @@ interface PlayerCardTrayProps {
 const pulseBlue = keyframes`
 0% {
   background: transparent;
+  color: white;
 }
 50% {
-  background: rgba(43, 0, 255, 0.6);
-  box-shadow: 0 0 16px rgba(0, 70, 220, 0.7);
+  background: rgba(189, 198, 17, 0.6);
+  box-shadow: 0 0 16px rgba(172, 220, 0, 0.7);
+  color: white;
 }
 100% {
   background: transparent;
+  color: white;
 }
 `;
 
