@@ -69,8 +69,8 @@ export const ListOptionPopupModal = ({ data }: ButtonProps) => {
                 shortcut = 'Q';
             } else if (lower.includes('move to location')) {
                 shortcut = 'L';
-            } else if (lower.includes('attack')) {
-                shortcut = 'A';
+            } else if (lower.includes('challenge')) {
+                shortcut = 'C';
             } else if (lower.includes('with shift')) {
                 shortcut = 'S';
             } else if (lower.startsWith('play')) {
