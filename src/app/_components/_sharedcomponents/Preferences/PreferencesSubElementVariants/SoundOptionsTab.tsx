@@ -9,7 +9,7 @@ import { useUser } from '@/app/_contexts/User.context';
 import {
     loadPreferencesFromLocalStorage,
 } from '@/app/_utils/localStorageUtils';
-import { Preferences, ISoundPreferences, LocalStoragePreferences } from '@/app/_contexts/UserTypes';
+import { ISoundPreferences, LocalStoragePreferences } from '@/app/_contexts/UserTypes';
 import PreferenceButton from '@/app/_components/_sharedcomponents/Preferences/_subComponents/PreferenceButton';
 import { keyframes } from '@mui/system';
 import { savePreferencesGeneric } from '@/app/_utils/genericPreferenceFunctions';
@@ -132,7 +132,7 @@ function SoundOptionsTab({ setHasNewChanges }: SoundOptionsTabProps) {
         }
     }, [soundPreferences, originalPreferences, volume]);
 
-    const handlePreferenceChange = <T extends keyof ISoundPreferences>(key: T, value: ISoundPreferences[T]) => {
+    const handlePreferenceChange = <T extends keyof ISoundPreferences>(key: T, value: ISoundPreferences[T]): void => {
         setSoundPreferences(prev => ({
             ...prev,
             [key]: value
@@ -241,6 +241,7 @@ function SoundOptionsTab({ setHasNewChanges }: SoundOptionsTabProps) {
                         iconType="mute"
                         onChange={(muted) => handlePreferenceChange('muteWinSound', muted)}
                         defaultChecked={soundPreferences?.muteWinSound}
+                        disabled={soundPreferences?.muteAllSound}
                     />
                 </Box>
             </Box>
