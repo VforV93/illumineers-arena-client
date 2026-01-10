@@ -14,6 +14,8 @@ import EndGameTab from '@/app/_components/_sharedcomponents/Preferences/Preferen
 import BlockListTab from '@/app/_components/_sharedcomponents/Preferences/PreferencesSubElementVariants/BlockListTab';
 import { useUser } from '@/app/_contexts/User.context';
 import GeneralTab from '@/app/_components/_sharedcomponents/Preferences/PreferencesSubElementVariants/GeneralTab';
+import SoundOptionsTab from '../PreferencesSubElementVariants/SoundOptionsTab';
+import { useState } from 'react';
 
 function tabProps(index: number) {
     return {
@@ -28,6 +30,8 @@ function VerticalTabs({
     variant = 'gameBoard'
 }:IVerticalTabsProps) {
     const [value, setValue] = React.useState(0);
+    const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+
     const { logout } = useUser();
 
     const handleChange = (event: React.SyntheticEvent, newValue: number) => {
@@ -40,6 +44,8 @@ function VerticalTabs({
                 return <CurrentGameTab/>;
             case 'keyboardShortcuts':
                 return <KeyboardShortcutsTab/>;
+                case 'soundOptions':
+                    return <SoundOptionsTab setHasNewChanges={setHasUnsavedChanges}/>;
             case 'cardSleeves':
                 return <CardSleevesTab/>;
             case 'gameOptions':
@@ -60,6 +66,8 @@ function VerticalTabs({
                 return 'Current Game';
             case 'keyboardShortcuts':
                 return 'Keyboard Shortcuts';
+            case 'soundOptions':
+                return 'Sound';
             case 'cardSleeves':
                 return 'Card Sleeves';
             case 'gameOptions':

@@ -2,7 +2,7 @@
 
 import { Avatar, Box, Typography } from '@mui/material';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { OpponentCardTray } from '../_components/Gameboard/OpponentCardTray/OpponentCardTray';
 import { Board } from '@/app/_components/Gameboard/Board/Board';
 import { PlayerCardTray } from '@/app/_components/Gameboard/PlayerCardTray/PlayerCardTray';
@@ -13,6 +13,7 @@ import PreferencesComponent from '../_components/_sharedcomponents/Preferences/P
 import PlayerHand from '../_components/Gameboard/_subcomponents/PlayerTray/PlayerHand';
 import { MatchType } from '../_constants/constants';
 import Confetti from 'react-confetti';
+import { useSoundHandler } from '../_hooks/useSoundHandler';
 
 
 export default function GameBoardNewLayout() {
@@ -22,6 +23,13 @@ export default function GameBoardNewLayout() {
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const [isPreferenceOpen, setPreferenceOpen] = useState(false);
     const [isChatFocused, setIsChatFocused] = useState(false);
+
+    const { playWinSound } = useSoundHandler();
+    const hasPlayedWinSound = useRef(false);
+
+    // check if game ended already.
+    const winners = gameState?.winner ? gameState.winner : undefined;
+    const preferenceTabs = winners ? ['endGame', 'soundOptions'] : ['currentGame', 'soundOptions']
 
     const toggleSidebar = () => {
         localStorage.setItem('sidebarState', !sidebarOpen ? 'true' : 'false');
@@ -42,13 +50,20 @@ export default function GameBoardNewLayout() {
         }
     }, [gameState?.winner]);
 
+    useEffect(() => {
+        if (winners && winners[0] === gameState.players[connectedPlayer]?.name && !hasPlayedWinSound.current) {
+            playWinSound();
+            hasPlayedWinSound.current = true;
+        }
+        // Reset when there's no winner (new game)
+        if (!winners) {
+            hasPlayedWinSound.current = false;
+        }
+    }, [gameState?.winner, playWinSound, winners, connectedPlayer, gameState?.players]);
+
     const handlePreferenceToggle = () => {
         setPreferenceOpen(!isPreferenceOpen);
     }
-
-    // check if game ended already.
-    const winners = gameState?.winner ? gameState.winner : undefined;
-    const preferenceTabs = winners ? ['endGame'] : ['currentGame']
 
     if (!gameState || !connectedPlayer) {
         return <div>Loading...</div>;

@@ -1,10 +1,12 @@
 // Players.tsx
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Card, Box, Typography, Avatar } from '@mui/material';
 import Grid from '@mui/material/Grid';
 import { ILobbyUserProps, IPlayersProps } from '../LobbyTypes';
 import { useGame } from '@/app/_contexts/Game.context';
 import { ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
+import { useUser } from '@/app/_contexts/User.context';
+import { useSoundHandler } from '@/app/_hooks/useSoundHandler';
 
 const Players: React.FC<IPlayersProps> = ({ isLobbyView }) => {
     // ------------------------STYLES------------------------//
@@ -12,21 +14,40 @@ const Players: React.FC<IPlayersProps> = ({ isLobbyView }) => {
     const connectedUser = lobbyState ? lobbyState.users.find((u: ILobbyUserProps) => u.id === connectedPlayer) : null;
     const opponentUser = lobbyState ? lobbyState.users.find((u: ILobbyUserProps) => u.id !== connectedPlayer) : null;
 
+    const previousOpponentIdRef = useRef<string | null | undefined>(undefined);
+    const { playFoundOpponentSound } = useSoundHandler();
+
+
+    useEffect(() => {
+        const currentOpponentId = opponentUser?.id ?? null;
+        const previousOpponentId = previousOpponentIdRef.current;
+
+        const isInitialized = previousOpponentId !== undefined;
+        const opponentJustJoined = previousOpponentId === null && currentOpponentId !== null;
+
+        if (isInitialized && opponentJustJoined && connectedUser?.id === lobbyState?.lobbyOwnerId) {
+            console.log('playing found opponent sound');
+            playFoundOpponentSound();
+        }
+
+        // Update the ref for next render
+        previousOpponentIdRef.current = currentOpponentId;
+    }, [opponentUser, playFoundOpponentSound, connectedUser?.id, lobbyState?.lobbyOwnerId]);
 
     // check unimplemeneted list for players cards
     const notImplementedList = connectedUser?.unimplementedCards ?? [];
     const isCardNotImplemented = (cardId: number | undefined) =>
-        notImplementedList.some((item:ICardData) => item.id === cardId);
+        notImplementedList.some((item: ICardData) => item.id === cardId);
 
     // check unimplemeneted list for opponents cards
     const opponentNotImplementedList = opponentUser?.unimplementedCards ?? [];
     const isOpponentCardNotImplemented = (cardId: number | undefined) =>
-        opponentNotImplementedList.some((item:ICardData) => item.id === cardId);
+        opponentNotImplementedList.some((item: ICardData) => item.id === cardId);
 
     const cardStyle = {
         borderRadius: '1.1em',
         borderColor: '#FFFFFF00',
-        height:'100%',
+        height: '100%',
         width: '100%',
         display: 'flex',
         flexDirection: isLobbyView ? 'column' : 'row',

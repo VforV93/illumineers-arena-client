@@ -6,6 +6,7 @@ import { useRef, useEffect, useState } from 'react';
 import Inkwell from '../_subcomponents/PlayerTray/Inkwell';
 import { useGame } from '@/app/_contexts/Game.context';
 import { IChatEntry } from '../../_sharedcomponents/Chat/ChatTypes';
+import { useSoundHandler } from '@/app/_hooks/useSoundHandler';
 
 interface PlayerCardTrayProps {
     trayPlayer: string;
@@ -32,6 +33,8 @@ export function PlayerCardTray({ trayPlayer, sidebarOpen, toggleSidebar }: Playe
     const sidebarOpenRef = useRef(sidebarOpen);
     const [shouldAnimate, setShouldAnimate] = useState(false);
 
+    const { playIncomingMessageSound } = useSoundHandler();
+
     // Keep ref in sync with current sidebarOpen value
     sidebarOpenRef.current = sidebarOpen;
 
@@ -50,6 +53,7 @@ export function PlayerCardTray({ trayPlayer, sidebarOpen, toggleSidebar }: Playe
         if ((lastMessageDate && lastMessageDate !== prevLastMessageDateRef.current) && !sidebarOpenRef.current) {
             prevLastMessageDateRef.current = lastMessageDate;
             setShouldAnimate(true);
+            playIncomingMessageSound();
         }
     }, [lastMessageDate]);
 
