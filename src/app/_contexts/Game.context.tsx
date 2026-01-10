@@ -258,7 +258,6 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         const newSocket = createNewSocket();
 
         return () => {
-            console.log('disconnecting socket');
             newSocket?.disconnect();
         };
         // Only depend on values that should trigger socket recreation:

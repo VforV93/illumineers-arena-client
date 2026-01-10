@@ -50,6 +50,28 @@ const handler = NextAuth({
                 path: '/',
                 secure: isHttps
             }
+        },
+        state: {
+            name: 'next-auth.state',
+            options: {
+                ...(domain ? { domain: domain } : {}),
+                httpOnly: true,
+                sameSite: 'lax',
+                path: '/',
+                secure: isHttps,
+                maxAge: 60 * 15 // 15 minutes - OAuth state should be validated quickly
+            }
+        },
+        pkceCodeVerifier: {
+            name: 'next-auth.pkce.code_verifier',
+            options: {
+                ...(domain ? { domain: domain } : {}),
+                httpOnly: true,
+                sameSite: 'lax',
+                path: '/',
+                secure: isHttps,
+                maxAge: 60 * 15 // 15 minutes
+            }
         }
     },
     jwt: {
