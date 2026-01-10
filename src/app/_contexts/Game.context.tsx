@@ -8,6 +8,7 @@ import React, {
     ReactNode,
     useEffect,
     useRef,
+    useMemo,
 } from 'react';
 import io, { Socket } from 'socket.io-client';
 import { useUser } from './User.context';
@@ -56,6 +57,9 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     const { data: session, status } = useSession();
 
     const { playSound } = useSoundHandler();
+
+    // Extract lobbyId to track when it changes (triggers socket recreation)
+    const lobbyId = useMemo(() => searchParams.get('lobbyId'), [searchParams]);
 
     const createNewSocket = () => {
         // Only proceed when session is loaded (either authenticated or unauthenticated)
@@ -250,12 +254,22 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     };
 
     useEffect(() => {
+        // Only recreate socket when essential auth/user data changes, not during game
         const newSocket = createNewSocket();
 
         return () => {
+            console.log('disconnecting socket');
             newSocket?.disconnect();
         };
-    }, [user, openPopup, clearPopups, prunePromptStatePopups, status, session?.jwtToken]);
+        // Only depend on values that should trigger socket recreation:
+        // - user?.id: when user logs in/out
+        // - status: when auth status changes
+        // - session?.jwtToken: when auth token changes
+        // - lobbyId: when joining a different lobby
+        // Note: popup functions (openPopup, clearPopups, prunePromptStatePopups) are stable
+        // and don't need to be dependencies - they're used inside createNewSocket but don't
+        // require socket recreation when they change
+    }, [user?.id, status, session?.jwtToken, lobbyId]);
 
     const sendMessage = (message: string, args: any[] = []) => {
         socket?.emit(message, ...args);
