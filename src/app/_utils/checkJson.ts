@@ -16,7 +16,7 @@ export interface DeckJSON {
 // const ALLOWED_ROOT_KEYS = ['metadata', 'deck', 'deckID', 'deckSource', 'deckList'];
 // const ALLOWED_METADATA_KEYS = ['name', 'author'];
 const ALLOWED_CARD_KEYS = ['id', 'count', 'internal_name', 'ink_colors', 'type', 'variant_card_id'];
-const CARD_ID_REGEX = /^\d{1,3}_[A-Z]{3}$/;
+const CARD_ID_REGEX = /^\d{1,3}[a-z]?_[A-Z]{3}$/;
 const MAX_JSON_SIZE = 5000;
 
 /**
@@ -99,7 +99,6 @@ export const validateDeckJSON = (jsonString: string): DeckJSON | null => {
         if (!Array.isArray(deckData) || deckData.length === 0) {
             return null;
         }
-
         // Ensure all deck entries have id and count, and follow the format
         const normalizedDeck = [];
         for (const card of deckData) {
