@@ -5,7 +5,7 @@ import { IPreviewCard, IPreviewServerCard, IInkColor } from '@/app/_components/_
 import { ISetCodeMap, SetCodeMap } from '@/app/_constants/constants';
 
 const fetchUnimplementedCards = async (): Promise<IPreviewCard[]> => {
-    const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/api/get-unimplemented`);
+    const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/get-unimplemented`);
     if (!response.ok) {
         throw new Error(`Error fetching cards: ${response.statusText}`);
     }

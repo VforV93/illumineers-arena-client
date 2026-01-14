@@ -47,7 +47,7 @@ const HomePagePlayMode: React.FC = () => {
             // 	user: user,
             // 	deck: deckData
             // };
-            const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/api/start-test-game`,
+            const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/start-test-game`,
                 {
                     method: 'POST',
                     headers: {
@@ -74,7 +74,7 @@ const HomePagePlayMode: React.FC = () => {
         if (process.env.NODE_ENV !== 'development') return;
         const fetchGameList = async () => {
             try {
-                const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/api/test-game-setups`,
+                const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/test-game-setups`,
                     {
                         method: 'GET',
                         headers: {

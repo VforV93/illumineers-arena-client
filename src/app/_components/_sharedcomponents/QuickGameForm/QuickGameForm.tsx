@@ -126,7 +126,7 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
                 deck: deckData,
                 format: format,
             };
-            const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/api/enter-queue`,
+            const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/enter-queue`,
                 {
                     method: 'POST',
                     headers: {

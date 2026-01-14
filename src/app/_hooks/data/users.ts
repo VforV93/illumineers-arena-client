@@ -5,7 +5,7 @@ import { apiClient } from './apiClient';
 
 export const getUserFromServer = async (): Promise<{ id: string, username: string, showWelcomeMessage: boolean, preferences: Preferences }> => {
     try {
-        const result = await apiClient.post<{ user: { id: string, username: string, showWelcomeMessage: boolean, preferences: Preferences } }>('/api/get-user');
+        const result = await apiClient.post<{ user: { id: string, username: string, showWelcomeMessage: boolean, preferences: Preferences } }>('/get-user');
 
         return result.user;
     } catch (error) {
@@ -24,7 +24,7 @@ export const getUsernameChangeInfoFromServer = async (user: IUser): Promise<{
             user
         };
 
-        const data = await apiClient.post<{ result: { canChange: boolean, message: string, typeOfMessage: string, nextChangeAllowedAt?: string } }>('/api/get-change-username-info', payload);
+        const data = await apiClient.post<{ result: { canChange: boolean, message: string, typeOfMessage: string, nextChangeAllowedAt?: string } }>('/get-change-username-info', payload);
 
         // Format a detailed message with the date if available
         let formattedMessage = data.result.message || '';
@@ -56,7 +56,7 @@ export const setUsernameOnServer = async (user: IUser | null, username: string):
             user
         };
 
-        const result = await apiClient.post<{ username: string }>('/api/change-username', payload);
+        const result = await apiClient.post<{ username: string }>('/change-username', payload);
         return result.username;
     } catch (error) {
         console.error(error);
@@ -71,7 +71,7 @@ export const setAvatarOnServer = async (user: IUser | null, avatar: number): Pro
             user
         };
 
-        const result = await apiClient.post<{ avatar: number }>('/api/change-avatar', payload);
+        const result = await apiClient.post<{ avatar: number }>('/change-avatar', payload);
         return result.avatar;
     } catch (error) {
         console.error(error);
@@ -85,7 +85,7 @@ export const setWelcomeUpdateMessage = async (user: IUser | null): Promise<boole
             user
         };
 
-        const result = await apiClient.post<boolean>('/api/toggle-welcome-message', payload);
+        const result = await apiClient.post<boolean>('/toggle-welcome-message', payload);
         return result;
     } catch (error) {
         console.error(error);

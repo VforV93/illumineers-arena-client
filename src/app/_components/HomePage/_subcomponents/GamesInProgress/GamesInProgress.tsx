@@ -19,7 +19,7 @@ interface OngoingGamesData {
 
 const fetchOngoingGames = async (setGamesData: (games: OngoingGamesData | null) => void) => {
     try {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/api/ongoing-games`);
+        const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/ongoing-games`);
 
         if (!response.ok) {
             throw new Error(`Failed to fetch ongoing games: ${response.status} ${response.statusText}`);
