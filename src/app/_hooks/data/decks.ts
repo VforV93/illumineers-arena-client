@@ -19,7 +19,7 @@ export const loadDecks = async (user: IUser): Promise<StoredDeck[]> => {
             user,
         };
 
-        const result = await apiClient.post<StoredDeck[]>('/api/get-decks', payload);
+        const result = await apiClient.post<StoredDeck[]>('/get-decks', payload);
         return result;
     } catch (error: unknown) {
         console.error('Error loading decks:', error);
@@ -34,7 +34,7 @@ export const deleteDecks = async (deckIds: string[], user: IUser): Promise<strin
             deckIds: deckIds
         };
 
-        const result = await apiClient.post<{ removedDeckId: string[] }>('/api/delete-decks', payload);
+        const result = await apiClient.post<{ removedDeckId: string[] }>('/delete-decks', payload);
         return result.removedDeckId;
     } catch (error) {
         console.error('Error deleting decks:', error);
@@ -80,7 +80,7 @@ export const saveDeckToServer = async (deckData: IDeckData, deckLink: string, us
             }
         };
 
-        const data = await apiClient.post<{ success: boolean, message?: string, error?: string, deck?: IDeckDetailedData }>(`/api/save-deck`, payload);
+        const data = await apiClient.post<{ success: boolean, message?: string, error?: string, deck?: IDeckDetailedData }>(`/save-deck`, payload);
         if (!data.success) {
             // Handle both 'error' and 'message' fields for backward compatibility
             const errorMessage = data.error || data.message || 'Unknown error';
@@ -106,7 +106,7 @@ export const getDeckFromServer = async (deckId: string, user: IUser): Promise<ID
         const payload = {
             user
         };
-        const data = await apiClient.post<{ deck: IDeckDetailedData }>(`/api/get-deck/${deckId}`, payload);
+        const data = await apiClient.post<{ deck: IDeckDetailedData }>(`/get-deck/${deckId}`, payload);
         return data.deck;
     } catch (error) {
         console.error('Error getting deck:', error);

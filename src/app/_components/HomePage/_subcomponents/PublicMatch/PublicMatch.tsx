@@ -48,7 +48,7 @@ const PublicMatch: React.FC<IPublicGameInProgressProps> = ({ match }) => {
     const handleSpectate = async () => {
         try {
             // Register as a spectator with the server
-            const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/api/spectate-game`, {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/spectate-game`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

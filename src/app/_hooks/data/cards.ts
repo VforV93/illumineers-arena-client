@@ -45,7 +45,7 @@ export interface IDeckData {
 
 export const fetchCardMap = async (): Promise<ICardMapEntry[]> => {
     try {
-        const response = await apiClient.get<ICardMapEntry[]>('/api/get-card-map');
+        const response = await apiClient.get<ICardMapEntry[]>('/get-card-map');
         return response;
     } catch (error) {
         console.error('Error fetching card map:', error);

@@ -135,7 +135,7 @@ const CreateGameForm: React.FC<ICreateGameFormProps> = ({
                 format: format,
                 lobbyName: lobbyName,
             };
-            const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/api/create-lobby`,
+            const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/create-lobby`,
                 {
                     method: 'POST',
                     headers: {

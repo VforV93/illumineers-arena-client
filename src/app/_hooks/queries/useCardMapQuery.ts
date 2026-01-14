@@ -4,7 +4,7 @@ import { apiClient } from '@/app/_hooks/data/apiClient';
 import { ICardMapEntry } from '@/app/_hooks/data/cards';
 
 const fetchCardMap = async (): Promise<ICardMapEntry[]> => {
-    const response = await apiClient.get<ICardMapEntry[]>('/api/get-card-map');
+    const response = await apiClient.get<ICardMapEntry[]>('/get-card-map');
     return response;
 };
 

@@ -3,7 +3,7 @@ import { GAME_QUERY_KEYS } from './queryKeys';
 import { ILobby } from '@/app/_components/HomePage/HomePageTypes';
 
 const fetchLobbies = async (): Promise<ILobby[]> => {
-    const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/api/available-lobbies`);
+    const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/available-lobbies`);
     if (!response.ok) {
         throw new Error(`Error fetching lobbies: ${response.statusText}`);
     }

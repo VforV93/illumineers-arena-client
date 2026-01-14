@@ -35,7 +35,7 @@ export interface IVariantPreferencesResponse {
  */
 export const fetchCardVariantMap = async (): Promise<ICardVariantMap> => {
     try {
-        const response = await apiClient.get<ICardVariantMap>('/api/get-card-variant-map');
+        const response = await apiClient.get<ICardVariantMap>('/get-card-variant-map');
         return response;
     } catch (error) {
         console.error('Error fetching card variant map:', error);
@@ -55,7 +55,7 @@ export const saveCardVariantPreference = async (
     rarity: string
 ): Promise<{ success: boolean; message: string }> => {
     try {
-        const response = await apiClient.post<{ success: boolean; message: string }>('/api/save-card-variant', {
+        const response = await apiClient.post<{ success: boolean; message: string }>('/save-card-variant', {
             cardId,
             variantCardId,
             rarity
@@ -73,7 +73,7 @@ export const saveCardVariantPreference = async (
  */
 export const getUserVariantPreferences = async (): Promise<IVariantPreferencesResponse> => {
     try {
-        const response = await apiClient.get<{ preferences: IVariantPreferencesResponse }>('/api/get-user-variants-preferences');
+        const response = await apiClient.get<{ preferences: IVariantPreferencesResponse }>('/get-user-variants-preferences');
         return response.preferences;
     } catch (error) {
         console.error('Error fetching variant preferences:', error);

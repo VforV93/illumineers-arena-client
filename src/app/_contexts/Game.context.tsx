@@ -86,10 +86,10 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         setIsSpectator(isSpectatorMode);
         const token = session?.jwtToken;
         // Build Socket.IO base URL and path to work with or without /game-api prefix
-        const baseUrl = process.env.NEXT_PUBLIC_ROOT_URL?.replace(/\/game-api$/, '') || '';
-        const socketPath = process.env.NEXT_PUBLIC_ROOT_URL?.includes('/game-api') ? '/game-api/ws' : '/ws';
-        const newSocket = io(baseUrl, {
-            path: socketPath,
+        // const baseUrl = process.env.NEXT_PUBLIC_ROOT_URL?.replace(/\/game-api$/, '') || '';
+        // const socketPath = process.env.NEXT_PUBLIC_ROOT_URL?.includes('/game-api') ? '/game-api/ws' : '/ws';
+        const newSocket = io(`${process.env.NEXT_PUBLIC_ROOT_URL}`, {
+            path: '/ws',
             query: {
                 user: JSON.stringify(user),
                 lobby: JSON.stringify({ lobbyId: lobbyId ? lobbyId : null }),

@@ -53,7 +53,7 @@ const JoinableGame: React.FC<IJoinableGameProps> = ({ lobby }) => {
                 lobbyId: lobbyId,
                 user: getUserPayload(user)
             };
-            const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/api/join-lobby`, {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/join-lobby`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
