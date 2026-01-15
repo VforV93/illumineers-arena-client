@@ -10,7 +10,6 @@ const ControlHub: React.FC<IControlHubProps> = ({
     user,
     logout,
 }) => {
-    const isDev = process.env.NODE_ENV === 'development';
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
     const open = Boolean(anchorEl);
 
@@ -27,7 +26,7 @@ const ControlHub: React.FC<IControlHubProps> = ({
         logout?.();
     };
     const styles = {
-        wrapperContainer:{
+        wrapperContainer: {
             position: 'absolute',
             top: 10,
             right: 0,
@@ -130,7 +129,7 @@ const ControlHub: React.FC<IControlHubProps> = ({
                     <NextLinkMui href="/Terms" sx={styles.profileLink}>
                         Terms
                     </NextLinkMui>
-                    {(user) ? (
+                    {(user) && (
                         <>
                             <Divider
                                 orientation="vertical"
@@ -166,22 +165,15 @@ const ControlHub: React.FC<IControlHubProps> = ({
                                 onClose={handleClose}
                                 sx={styles.menu}
                             >
-                                <MenuItem onClick={handleClose} sx={styles.menuItem}>
-                                    <NextLinkMui href="/Preferences" sx={{ color: 'inherit', textDecoration: 'none' }}>
-                                        Preferences
-                                    </NextLinkMui>
+                                <MenuItem onClick={handleClose} sx={styles.menuItem} component={NextLinkMui} href="/Preferences">
+                                    Preferences
                                 </MenuItem>
                                 <MenuItem onClick={handleLogout} sx={styles.menuItem}>
                                     Log Out
                                 </MenuItem>
                             </Menu>
                         </>
-                    ) : (isDev) ? (
-                        // Disable login on Prod for now
-                        <NextLinkMui href="/auth" sx={styles.profileLink}>
-                            Log In
-                        </NextLinkMui>
-                    ): null}
+                    )}
                 </Box>
                 <Box sx={styles.socialIconsBox}>
                     <NextLinkMui
@@ -202,24 +194,8 @@ const ControlHub: React.FC<IControlHubProps> = ({
                             <img src="/kofi_icon.svg" alt="Kofi" width={24} height={24} />
                         </IconButton>
                     </NextLinkMui>
-                    {/* <NextLinkMui
-                        href="#" // TODO: change to github link
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
-                        <IconButton sx={styles.iconButton}>
-                            <GitHub />
-                        </IconButton>
-                    </NextLinkMui> */}
                 </Box>
             </Box>
-            {/* <Box sx={{ mt: 1 }}>
-                <Box sx={styles.socialIconsBox}>
-                    <Typography>
-                        Looking for <NextLinkMui sx={{ color: 'white', textDecorationColor: 'white' }} href="https://petranaki.net/Arena/MainMenu.php">original Illumineers Arena</NextLinkMui>?
-                    </Typography>
-                </Box>
-            </Box> */}
         </Box>
     );
 };
