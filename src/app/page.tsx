@@ -1,6 +1,7 @@
 'use client';
+import React from 'react';
 import Grid from '@mui/material/Grid';
-import { Typography } from '@mui/material';
+import { Typography, Box } from '@mui/material';
 import LorcanaBanner from './_components/_sharedcomponents/Banner/Banner';
 // import PublicGames from './_components/HomePage/PublicGames/PublicGames';
 import HomePagePlayMode from './_components/HomePage/HomePagePlayMode';
@@ -8,20 +9,30 @@ import HomePagePlayMode from './_components/HomePage/HomePagePlayMode';
 import { DISCLAIMER } from './_utils/commonStrings';
 
 const Home: React.FC = () => {
+    // Define content for each column
+
     const styles = {
         gridContainer: {
             position: 'relative',
             overflow: 'hidden',
         },
         columnContainer: {
+            display: 'flex',
             height: '100vh',
+            margin: '0 auto',
             padding: '1rem 0.75rem 3rem',
         },
         column: {
             justifyContent: 'center',
-            height: 'calc(100% - 10.5rem)',
+            height: 'calc(100% - 8.5rem)',
             alignSelf: 'end',
             padding: '0 0.75rem',
+        },
+        columnEdge: {
+            flex: '0 0 25%',
+        },
+        columnCenter: {
+            flex: '1 1 100%',
         },
         disclaimer: {
             position: 'absolute',
@@ -37,17 +48,17 @@ const Home: React.FC = () => {
 
             <LorcanaBanner />
 
-            <Grid container size={12} sx={styles.columnContainer}>
-                <Grid size={3} sx={styles.column}>
-                    {/* <PublicGames /> */}
-                </Grid>
-                <Grid size={6} sx={styles.column}>
+            <Box sx={styles.columnContainer}>
+                {/* <Box sx={{ ...styles.column, ...styles.columnEdge }}>
+                    <PublicGames />
+                </Box> */}
+                <Box sx={{ ...styles.column, ...styles.columnCenter }}>
                     <HomePagePlayMode />
-                </Grid>
-                <Grid size={3} sx={styles.column}>
-                    {/* <NewsColumn /> */}
-                </Grid>
-            </Grid>
+                </Box>
+                {/* <Box sx={{ ...styles.column, ...styles.columnEdge }}>
+                    <NewsColumn />
+                </Box> */}
+            </Box>
 
             <Grid size={12}>
                 <Typography variant="body1" sx={styles.disclaimer}>
