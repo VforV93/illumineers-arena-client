@@ -1,6 +1,6 @@
 'use client';
 import { Box, MenuItem, Typography } from '@mui/material';
-import React, { ChangeEvent, useState, useEffect } from 'react';
+import React, { ChangeEvent, useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation'
 import Grid from '@mui/material/Grid';
 import StyledextField from '@/app/_components/_sharedcomponents/_styledcomponents/StyledTextField';
@@ -33,6 +33,81 @@ const CUSTOM_DECK_GROUP = 'Custom deck';
 const STRUCTURED_DECK_GROUP = 'built-in deck';
 
 type DeckGroup = typeof CUSTOM_DECK_GROUP | typeof STRUCTURED_DECK_GROUP;
+
+// Simple component with CSS-based scrolling (no animations, just transform)
+const ScrollableTitle: React.FC<{ children: string }> = ({ children }) => {
+    const textRef = useRef<HTMLDivElement>(null);
+    const containerRef = useRef<HTMLDivElement>(null);
+
+    const handleMouseEnter = () => {
+        if (textRef.current && containerRef.current) {
+            // First, set width to max-content to get the actual text width
+            textRef.current.style.width = 'max-content';
+            const textWidth = textRef.current.offsetWidth;
+            const containerWidth = containerRef.current.offsetWidth;
+            
+            // Only scroll if text is wider than container
+            if (textWidth > containerWidth) {
+                // Calculate exact pixel value: move left by (textWidth - containerWidth)
+                const scrollAmount = containerWidth - textWidth;
+                const scrollDistance = Math.abs(scrollAmount); // Distance to travel
+                
+                // Constant speed: 30 pixels per second
+                const speedPixelsPerSecond = 30;
+                const duration = scrollDistance / speedPixelsPerSecond;
+                
+                textRef.current.style.transition = `transform ${duration}s linear`;
+                textRef.current.style.transform = `translateX(${scrollAmount}px)`;
+                textRef.current.style.textOverflow = 'clip';
+            } else {
+                // Reset width if text doesn't overflow
+                textRef.current.style.width = '';
+            }
+        }
+    };
+
+    const handleMouseLeave = () => {
+        if (textRef.current) {
+            textRef.current.style.transition = 'none';
+            textRef.current.style.transform = 'translateX(0)';
+            textRef.current.style.width = '';
+            textRef.current.style.textOverflow = 'ellipsis';
+        }
+    };
+
+    return (
+        <Box
+            ref={containerRef}
+            onMouseEnter={handleMouseEnter}
+            onMouseLeave={handleMouseLeave}
+            sx={{
+                flex: 1,
+                mr: 1,
+                ml: 1,
+                position: 'relative',
+                maxWidth: '400px',
+                overflow: 'hidden',
+            }}
+        >
+            <Typography
+                ref={textRef}
+                variant="h6"
+                sx={{
+                    fontWeight: 'bold',
+                    color: 'white',
+                    fontSize: '1.5rem',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                    display: 'block',
+                    transform: 'translateX(0)',
+                }}
+            >
+                {children}
+            </Typography>
+        </Box>
+    );
+};
 
 const DeckPage: React.FC = () => {
     const [sortBy, setSortBy] = useState<string>('Favourites');
@@ -376,19 +451,9 @@ const DeckPage: React.FC = () => {
                                                 <Box sx={styles.innerContainer(isSelected)}>
                                                     {/* Header with deck name and stats */}
                                                     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
-                                                        <Typography
-                                                            variant="h6"
-                                                            sx={{
-                                                                fontWeight: 'bold',
-                                                                color: 'white',
-                                                                flex: 1,
-                                                                mr: 1,
-                                                                ml: 1,
-                                                                fontSize: '1.5rem',
-                                                            }}
-                                                        >
+                                                        <ScrollableTitle>
                                                             {deck.metadata.name}
-                                                        </Typography>
+                                                        </ScrollableTitle>
                                                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                                                             {/* Card count icon */}
                                                             <Box sx={{ display: 'flex', alignItems: 'center', color: 'white', fontSize: '0.875rem' }}>
