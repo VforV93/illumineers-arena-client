@@ -1,9 +1,11 @@
 'use client';
 
 import React, { useEffect } from 'react';
+import { Box, CircularProgress } from '@mui/material';
 import { useSession } from 'next-auth/react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useUser } from '@/app/_contexts/User.context';
+import { useUserQuery } from '@/app/_hooks/queries';
 
 interface AuthGuardProps {
     children: React.ReactNode;
@@ -15,8 +17,24 @@ const AuthGuard: React.FC<AuthGuardProps> = ({ children }) => {
     const router = useRouter();
     const searchParams = useSearchParams();
     const { user } = useUser();
+    const { isLoading: isUserLoading } = useUserQuery();
     const isDev = process.env.NODE_ENV === 'development';
 
+    const loadingSpinner = (
+        <Box sx={{ 
+            display: 'flex', 
+            justifyContent: 'center', 
+            alignItems: 'center', 
+            width: '100vw', 
+            height: '100vh',
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            zIndex: 9999
+        }}>
+            <CircularProgress sx={{ color: 'white' }} />
+        </Box>
+    );
 
     // Redirect side-effect to avoid navigation during render
     useEffect(() => {
@@ -37,13 +55,19 @@ const AuthGuard: React.FC<AuthGuardProps> = ({ children }) => {
         return <>{children}</>;
     }
 
+    // Show loading spinner while checking authentication status
     if (status === 'loading') {
-        return null;
+        return loadingSpinner;
+    }
+
+    // Show loading spinner while fetching user data after authentication
+    if (status === 'authenticated' && !user && isUserLoading) {
+        return loadingSpinner;
     }
 
     // Avoid rendering protected content until the app-level user is available
     if (status === 'authenticated' && !user) {
-        return null;
+        return loadingSpinner;
     }
 
     if (status === 'unauthenticated' && !(user?.authenticated && isDev)) {

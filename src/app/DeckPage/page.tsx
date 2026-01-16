@@ -1,6 +1,6 @@
 'use client';
-import { Box, MenuItem, Typography } from '@mui/material';
-import React, { ChangeEvent, useState, useEffect } from 'react';
+import { Box, MenuItem, Typography, CircularProgress } from '@mui/material';
+import React, { ChangeEvent, useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation'
 import Grid from '@mui/material/Grid';
 import StyledextField from '@/app/_components/_sharedcomponents/_styledcomponents/StyledTextField';
@@ -9,7 +9,7 @@ import { IDeckData } from '@/app/_hooks/data/cards';
 import AddDeckDialog from '@/app/_components/_sharedcomponents/DeckPage/AddDeckDialog';
 import ConfirmationDialog from '@/app/_components/_sharedcomponents/DeckPage/ConfirmationDialog';
 import { CardStyle, DisplayDeck } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
-import { useUser } from '@/app/_contexts/User.context';
+// import { useUser } from '@/app/_contexts/User.context';
 import DeckScrollableBox from '../_components/DeckPage/DeckComponent/DeckScrollableBox';
 import { useDecksQuery } from '@/app/_hooks/queries';
 
@@ -34,6 +34,81 @@ const STRUCTURED_DECK_GROUP = 'built-in deck';
 
 type DeckGroup = typeof CUSTOM_DECK_GROUP | typeof STRUCTURED_DECK_GROUP;
 
+// Simple component with CSS-based scrolling (no animations, just transform)
+const ScrollableTitle: React.FC<{ children: string }> = ({ children }) => {
+    const textRef = useRef<HTMLDivElement>(null);
+    const containerRef = useRef<HTMLDivElement>(null);
+
+    const handleMouseEnter = () => {
+        if (textRef.current && containerRef.current) {
+            // First, set width to max-content to get the actual text width
+            textRef.current.style.width = 'max-content';
+            const textWidth = textRef.current.offsetWidth;
+            const containerWidth = containerRef.current.offsetWidth;
+            
+            // Only scroll if text is wider than container
+            if (textWidth > containerWidth) {
+                // Calculate exact pixel value: move left by (textWidth - containerWidth)
+                const scrollAmount = containerWidth - textWidth;
+                const scrollDistance = Math.abs(scrollAmount); // Distance to travel
+                
+                // Constant speed: 30 pixels per second
+                const speedPixelsPerSecond = 30;
+                const duration = scrollDistance / speedPixelsPerSecond;
+                
+                textRef.current.style.transition = `transform ${duration}s linear`;
+                textRef.current.style.transform = `translateX(${scrollAmount}px)`;
+                textRef.current.style.textOverflow = 'clip';
+            } else {
+                // Reset width if text doesn't overflow
+                textRef.current.style.width = '';
+            }
+        }
+    };
+
+    const handleMouseLeave = () => {
+        if (textRef.current) {
+            textRef.current.style.transition = 'none';
+            textRef.current.style.transform = 'translateX(0)';
+            textRef.current.style.width = '';
+            textRef.current.style.textOverflow = 'ellipsis';
+        }
+    };
+
+    return (
+        <Box
+            ref={containerRef}
+            onMouseEnter={handleMouseEnter}
+            onMouseLeave={handleMouseLeave}
+            sx={{
+                flex: 1,
+                mr: 1,
+                ml: 1,
+                position: 'relative',
+                maxWidth: '400px',
+                overflow: 'hidden',
+            }}
+        >
+            <Typography
+                ref={textRef}
+                variant="h6"
+                sx={{
+                    fontWeight: 'bold',
+                    color: 'white',
+                    fontSize: '1.5rem',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                    display: 'block',
+                    transform: 'translateX(0)',
+                }}
+            >
+                {children}
+            </Typography>
+        </Box>
+    );
+};
+
 const DeckPage: React.FC = () => {
     const [sortBy, setSortBy] = useState<string>('Favourites');
     // const [userDecks, setUserDecks] = useState<DisplayDeck[]>([]);
@@ -43,12 +118,13 @@ const DeckPage: React.FC = () => {
     const [deleteDialogOpen, setDeleteDialogOpen] = useState<boolean>(false);
     const [ConfirmationDialogMessage, setConfirmationDialogMessage] = useState<string>('');
     const router = useRouter();
-    const { user } = useUser();
+    // const { user } = useUser();
 
     // Use TanStack Query to fetch decks and deck mutations
     const {
         userDecks,
         structuredDecks,
+        isLoading,
         deleteDecks,
         toggleFavorite,
         error: decksError,
@@ -364,7 +440,11 @@ const DeckPage: React.FC = () => {
                     return (
                         <>
                             <Grid container key={type} alignItems="center" spacing={1} sx={styles.gridContainer}>
-                                {decks.length > 0 ? (
+                                {isLoading ? (
+                                    <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', width: '100%', minHeight: '110px' }}>
+                                        <CircularProgress sx={{ color: 'white' }} />
+                                    </Box>
+                                ) : decks.length > 0 ? (
                                     decks.map((deck: DisplayDeck) => {
                                         const isSelected = selectedDecks.includes(deck.deckID);
                                         return (
@@ -376,19 +456,9 @@ const DeckPage: React.FC = () => {
                                                 <Box sx={styles.innerContainer(isSelected)}>
                                                     {/* Header with deck name and stats */}
                                                     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
-                                                        <Typography
-                                                            variant="h6"
-                                                            sx={{
-                                                                fontWeight: 'bold',
-                                                                color: 'white',
-                                                                flex: 1,
-                                                                mr: 1,
-                                                                ml: 1,
-                                                                fontSize: '1.5rem',
-                                                            }}
-                                                        >
+                                                        <ScrollableTitle>
                                                             {deck.metadata.name}
-                                                        </Typography>
+                                                        </ScrollableTitle>
                                                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                                                             {/* Card count icon */}
                                                             <Box sx={{ display: 'flex', alignItems: 'center', color: 'white', fontSize: '0.875rem' }}>
