@@ -1,5 +1,5 @@
 'use client';
-import { Box, MenuItem, Typography } from '@mui/material';
+import { Box, MenuItem, Typography, CircularProgress } from '@mui/material';
 import React, { ChangeEvent, useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation'
 import Grid from '@mui/material/Grid';
@@ -9,7 +9,7 @@ import { IDeckData } from '@/app/_hooks/data/cards';
 import AddDeckDialog from '@/app/_components/_sharedcomponents/DeckPage/AddDeckDialog';
 import ConfirmationDialog from '@/app/_components/_sharedcomponents/DeckPage/ConfirmationDialog';
 import { CardStyle, DisplayDeck } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
-import { useUser } from '@/app/_contexts/User.context';
+// import { useUser } from '@/app/_contexts/User.context';
 import DeckScrollableBox from '../_components/DeckPage/DeckComponent/DeckScrollableBox';
 import { useDecksQuery } from '@/app/_hooks/queries';
 
@@ -118,12 +118,13 @@ const DeckPage: React.FC = () => {
     const [deleteDialogOpen, setDeleteDialogOpen] = useState<boolean>(false);
     const [ConfirmationDialogMessage, setConfirmationDialogMessage] = useState<string>('');
     const router = useRouter();
-    const { user } = useUser();
+    // const { user } = useUser();
 
     // Use TanStack Query to fetch decks and deck mutations
     const {
         userDecks,
         structuredDecks,
+        isLoading,
         deleteDecks,
         toggleFavorite,
         error: decksError,
@@ -439,7 +440,11 @@ const DeckPage: React.FC = () => {
                     return (
                         <>
                             <Grid container key={type} alignItems="center" spacing={1} sx={styles.gridContainer}>
-                                {decks.length > 0 ? (
+                                {isLoading ? (
+                                    <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', width: '100%', minHeight: '110px' }}>
+                                        <CircularProgress sx={{ color: 'white' }} />
+                                    </Box>
+                                ) : decks.length > 0 ? (
                                     decks.map((deck: DisplayDeck) => {
                                         const isSelected = selectedDecks.includes(deck.deckID);
                                         return (

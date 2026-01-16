@@ -1,7 +1,7 @@
 'use client';
 
-import React from 'react';
-import { Box, Button, Card, CardContent, Typography } from '@mui/material';
+import React, { useState } from 'react';
+import { Box, Button, Card, CardContent, Typography, CircularProgress } from '@mui/material';
 import { useUser } from '@/app/_contexts/User.context';
 import { useSearchParams } from 'next/navigation';
 
@@ -11,6 +11,7 @@ const Login: React.FC = () => {
     const searchParams = useSearchParams();
     const callbackUrl = searchParams.get('callbackUrl') || '/';
     const error = searchParams.get('error');
+    const [isLoggingIn, setIsLoggingIn] = useState(false);
     
     // ------------------------STYLES------------------------//
     const loginStyles = {
@@ -80,9 +81,20 @@ const Login: React.FC = () => {
                     <Button
                         variant="contained"
                         sx={{ ...loginStyles.button, backgroundColor: '#7289da' }}
-                        onClick={() => login('discord', callbackUrl)}
+                        onClick={() => {
+                            setIsLoggingIn(true);
+                            login('discord', callbackUrl);
+                        }}
+                        disabled={isLoggingIn}
                     >
-                        Login with Discord
+                        {isLoggingIn ? (
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                <CircularProgress size={20} sx={{ color: 'white' }} />
+                                Logging in...
+                            </Box>
+                        ) : (
+                            'Login with Discord'
+                        )}
                     </Button>
                     {/* <Button
                         variant="contained"
@@ -96,16 +108,38 @@ const Login: React.FC = () => {
 						    <Button
 						        variant="contained"
 						        sx={{ ...loginStyles.button, backgroundColor: 'Grey' }}
-						        onClick={() => devLogin('Order66', callbackUrl)}
+						        onClick={() => {
+                                    setIsLoggingIn(true);
+                                    devLogin('Order66', callbackUrl);
+                                }}
+						        disabled={isLoggingIn}
 						    >
-    Login as Order66
+                                {isLoggingIn ? (
+                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                        <CircularProgress size={20} sx={{ color: 'white' }} />
+                                        Logging in...
+                                    </Box>
+                                ) : (
+                                    'Login as Order66'
+                                )}
 						    </Button>
 						    <Button
 						        variant="contained"
 						        sx={{ ...loginStyles.button, backgroundColor: 'Grey' }}
-						        onClick={() => devLogin('ThisIsTheWay', callbackUrl)}
+						        onClick={() => {
+                                    setIsLoggingIn(true);
+                                    devLogin('ThisIsTheWay', callbackUrl);
+                                }}
+						        disabled={isLoggingIn}
 						    >
-    Login as ThisIsTheWay
+                                {isLoggingIn ? (
+                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                        <CircularProgress size={20} sx={{ color: 'white' }} />
+                                        Logging in...
+                                    </Box>
+                                ) : (
+                                    'Login as ThisIsTheWay'
+                                )}
 						    </Button>
 						</>
                     }

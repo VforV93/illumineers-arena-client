@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect } from 'react';
-import { Box } from '@mui/material';
+import { Box, CircularProgress } from '@mui/material';
 import { useSession } from 'next-auth/react';
 import { useSearchParams, useRouter } from 'next/navigation';
 // import LorcanaBanner from '../_components/_sharedcomponents/Banner/Banner';
@@ -30,9 +30,17 @@ const Auth: React.FC = () => {
         // paddingTop: '4.5rem',
     };
 
-    // Show nothing while checking authentication status or if already authenticated
+    // Show loading spinner while checking authentication status or if already authenticated (before redirect)
     if (status === 'loading' || (status === 'authenticated' && session)) {
-        return null;
+        return (
+            <Box sx={{ 
+                ...mainContainerStyle, 
+                justifyContent: 'center', 
+                alignItems: 'center' 
+            }}>
+                <CircularProgress sx={{ color: 'white' }} />
+            </Box>
+        );
     }
 
     return (
