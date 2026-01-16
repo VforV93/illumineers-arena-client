@@ -5,47 +5,47 @@ import GamesInProgress from '../_subcomponents/GamesInProgress/GamesInProgress';
 import { ILobby } from '../HomePageTypes';
 import { LorcanaGameFormat } from '@/app/_constants/constants';
 
-const fetchLobbies = async (setLobbies: (lobbies: ILobby[]) => void) => {
-    try {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/available-lobbies`);
-        if (!response.ok) {
-            throw new Error(`Error fetching lobbies: ${response.statusText}`);
-        }
-        const data: ILobby[] = await response.json();
-        setLobbies(data);
-    } catch (error) {
-        console.error('Error fetching lobbies:', error);
-    }
-};
+// const fetchLobbies = async (setLobbies: (lobbies: ILobby[]) => void) => {
+//     try {
+//         const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/available-lobbies`);
+//         if (!response.ok) {
+//             throw new Error(`Error fetching lobbies: ${response.statusText}`);
+//         }
+//         const data: ILobby[] = await response.json();
+//         setLobbies(data);
+//     } catch (error) {
+//         console.error('Error fetching lobbies:', error);
+//     }
+// };
 
 const PublicGames: React.FC = () => {
-    const [lobbies, setLobbies] = useState<ILobby[]>([]);
+    // const [lobbies, setLobbies] = useState<ILobby[]>([]);
 
-    useEffect(() => {
-        let count = 0;
-        let intervalId: NodeJS.Timeout;
+    // useEffect(() => {
+    //     let count = 0;
+    //     let intervalId: NodeJS.Timeout;
 
-        const fetchData = () => {
-            fetchLobbies(setLobbies);
-            count++;
+    //     const fetchData = () => {
+    //         fetchLobbies(setLobbies);
+    //         count++;
 
-            if (count === 6) { 
-                clearInterval(intervalId);
-                intervalId = setInterval(() => {
-                    fetchLobbies(setLobbies);
-                    count++;
-                    if (count === 15) {
-                        clearInterval(intervalId); 
-                    }
-                }, 60000); 
-            }
-        };
+    //         if (count === 6) { 
+    //             clearInterval(intervalId);
+    //             intervalId = setInterval(() => {
+    //                 fetchLobbies(setLobbies);
+    //                 count++;
+    //                 if (count === 15) {
+    //                     clearInterval(intervalId); 
+    //                 }
+    //             }, 60000); 
+    //         }
+    //     };
 
-        fetchData();
-        intervalId = setInterval(fetchData, 10000); 
+    //     fetchData();
+    //     intervalId = setInterval(fetchData, 10000); 
 
-        return () => clearInterval(intervalId);
-    }, []);
+    //     return () => clearInterval(intervalId);
+    // }, []);
 
     const styles = {
         publicGamesWrapper: {
@@ -68,9 +68,9 @@ const PublicGames: React.FC = () => {
                 <Typography variant="h2">Public Games</Typography>
                 <Typography variant="h3">Constructed</Typography>
                 <Divider sx={styles.divider} />
-                { lobbies.filter((lobby) => lobby.format === LorcanaGameFormat.Constructed).map((lobby) => (
+                {/* { lobbies.filter((lobby) => lobby.format === LorcanaGameFormat.Constructed).map((lobby) => (
                     <JoinableGame key={lobby.id} lobby={lobby} />
-                ))}
+                ))} */}
                 {/* <Typography variant="h3">Next Set Preview</Typography>
                 <Divider sx={styles.divider} />
                 { lobbies.filter((lobby) => lobby.format === LorcanaGameFormat.NextSetPreview).map((lobby) => (

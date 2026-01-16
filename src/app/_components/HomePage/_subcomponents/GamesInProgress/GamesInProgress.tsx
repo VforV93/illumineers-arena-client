@@ -73,8 +73,8 @@ const GamesInProgress: React.FC = () => {
             mt: 1,
         },
         divider: {
-            mt: '.5vh',
-            mb: '1vh',
+            my: '.7em',
+
         },
         activeGamesNumber: {
             fontWeight: 400,
@@ -87,12 +87,12 @@ const GamesInProgress: React.FC = () => {
                 <Typography variant="h3">Games in Progress</Typography>
                 <Typography variant="h3" sx={styles.activeGamesNumber}>{gamesData?.numberOfOngoingGames || 0}</Typography>
             </Box>
-            <Divider sx={styles.divider} />
+            {/* <Divider sx={styles.divider} />
             <Box>
                 {gamesData?.ongoingGames.map((match, index) => (
                     <PublicMatch key={index} match={match} />
                 ))}
-            </Box>
+            </Box> */}
         </>
     );
 };
