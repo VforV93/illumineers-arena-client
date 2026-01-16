@@ -48,8 +48,8 @@ export type IArticle = {
     title: string;
     content: string;
     date: string;
-    image: string;
-    imageAlt: string;
+    image?: string;
+    imageAlt?: string;
 };
 
 export interface INewsItemProps {
