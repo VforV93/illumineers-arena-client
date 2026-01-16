@@ -47,7 +47,14 @@ const findCardByNames = (cardMap: ICardMapEntry[], cardName: string, cardSubtitl
 };
 
 const parseDeckList = (deckList: string): Array<{ count: number; name: string; subtitle: string }> => {
-    const lines = deckList.trim().split('\n');
+    // Normalize fancy apostrophes to standard apostrophes to match backend card map
+    // Replace various apostrophe-like characters:
+    // U+2018 ('), U+2019 ('), U+201B (‛), U+0060 (`), U+00B4 (´)
+    const normalizedDeckList = deckList
+        .replace(/[\u2018\u2019\u201B\u0060\u00B4]/g, "'")  // Curly quotes and accents
+        .replace(/\u2019/g, "'");  // Extra safety for U+2019 (')
+    
+    const lines = normalizedDeckList.trim().split('\n');
     const cardMap = new Map<string, { count: number; name: string; subtitle: string }>();
 
     for (const line of lines) {
