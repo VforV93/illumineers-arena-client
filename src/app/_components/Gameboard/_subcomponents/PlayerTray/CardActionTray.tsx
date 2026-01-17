@@ -90,7 +90,7 @@ const pulseRedBorder = keyframes`
     box-shadow: 0 0 4px rgba(230, 0, 60, 0.4);
   }
 `;
-    
+
 
 const getTimerStyles = (warning: boolean, danger: boolean) => ({
     timeRemaining: {
@@ -341,22 +341,6 @@ const PromptButton: React.FC<IPromptButtonProps> = ({ button, sendGameMessage, d
     const styles = createStyles(isPortrait);
 
     const actionTrayStyles = (button: IButtonsProps, disabled = false) => {
-        // if (button.arg === 'claimInitiative') {
-        //     return disabled ? {} : {
-        //         background: `linear-gradient(rgb(29, 29, 29), #0a3b4d) padding-box, 
-        //             linear-gradient(to top, #038FC3, #0a3b4d) border-box`,
-        //         '&:hover': {
-        //             background: `linear-gradient(rgb(29, 29, 29),rgb(20, 65, 81)) padding-box, 
-        //             linear-gradient(to top, #038FC3, #0a3b4d) border-box`,
-        //         },
-        //         '&:not(:disabled)': {
-        //             animation: `${pulseBorder} 4s infinite ease-in-out`,
-        //             boxShadow: '0 0 6px rgba(0, 140, 255, 0.5)',
-        //             border: '1px solid rgba(0, 140, 255, 0.5)',
-        //         },
-        //     };
-        // }
-
 
         if (button.arg === 'pass') {
             return disabled ? {} : {
