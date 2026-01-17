@@ -3,7 +3,7 @@ import { Theme } from '@mui/material/styles';
 
 export type IButtonType = {
     variant: 'concede' | 'standard',
-    text?: string,
+    text?: string | React.ReactNode,
     buttonFnc?: () => void,
     disabled?: boolean,
     sx?: SxProps<Theme>,

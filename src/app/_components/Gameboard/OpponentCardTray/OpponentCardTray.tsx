@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { Box, IconButton } from '@mui/material';
 import { SettingsOutlined, CloseOutlined, BugReport } from '@mui/icons-material';
 import { IOpponentCardTrayProps } from '@/app/_components/Gameboard/GameboardTypes';
@@ -11,10 +12,12 @@ import { PopupSource } from '@/app/_components/_sharedcomponents/Popup/Popup.typ
 import { useRouter } from 'next/navigation';
 import { usePopup } from '@/app/_contexts/Popup.context';
 import { v4 as uuidv4 } from 'uuid';
-
+import BugReportDialog from '@/app/_components/_sharedcomponents/Preferences/_subComponents/BugReportDialog';
 
 export function OpponentCardTray({ trayPlayer, preferenceToggle }: IOpponentCardTrayProps) {
     const { gameState, connectedPlayer, isSpectator } = useGame();
+    const [bugReportOpen, setBugReportOpen] = useState<boolean>(false);
+
     const { openPopup } = usePopup();
     // const { isPortrait } = useScreenOrientation();
     const router = useRouter();
@@ -29,6 +32,15 @@ export function OpponentCardTray({ trayPlayer, preferenceToggle }: IOpponentCard
             });
         }
     };
+
+    const handleOpenBugReport = () => {
+        setBugReportOpen(true);
+    };
+
+    const handleCloseBugReport = () => {
+        setBugReportOpen(false);
+    };
+
     const activePlayer = gameState.players[connectedPlayer].isActionPhaseActivePlayer;
     const phase = gameState.phase;
 
@@ -72,7 +84,7 @@ export function OpponentCardTray({ trayPlayer, preferenceToggle }: IOpponentCard
             // marginTop: '-3.2px', // As seen in the HTML
         },
         rightSection: {
-            width: '128px', // 32 * 4 = 128px (w-32)
+            width: '160px', // 32 * 4 = 128px (w-32)
             minWidth: '128px',
             flexShrink: 0,
             display: 'flex',
@@ -118,9 +130,9 @@ export function OpponentCardTray({ trayPlayer, preferenceToggle }: IOpponentCard
                 <Box sx={styles.rightSection}>
 
                     <Box sx={styles.controlsBox}>
-                        {/* <IconButton sx={styles.controlButton}>
-                            <BugReport onClick={() => { }} sx={{ cursor: 'pointer' }} />
-                        </IconButton> */}
+                        <IconButton sx={styles.controlButton}>
+                            <BugReport onClick={handleOpenBugReport} sx={{ cursor: 'pointer' }} />
+                        </IconButton>
                         <IconButton sx={styles.controlButton}>
                             <SettingsOutlined onClick={preferenceToggle} sx={{ cursor: 'pointer' }} />
                         </IconButton>
@@ -130,6 +142,7 @@ export function OpponentCardTray({ trayPlayer, preferenceToggle }: IOpponentCard
                     </Box>
                 </Box>
             </Box>
+            <BugReportDialog open={bugReportOpen} onClose={handleCloseBugReport} />
         </>
     );
 }

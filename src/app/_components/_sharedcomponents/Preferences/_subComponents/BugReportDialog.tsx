@@ -7,7 +7,9 @@ import {
     TextField,
     Typography,
     Alert,
-    styled, Link
+    styled, Link,
+    CircularProgress,
+    Box
 } from '@mui/material';
 import { useGame } from '@/app/_contexts/Game.context';
 import PreferenceButton from '@/app/_components/_sharedcomponents/Preferences/_subComponents/PreferenceButton';
@@ -104,6 +106,7 @@ const BugReportDialog: React.FC<BugReportDialogProps> = ({ open, onClose }) => {
     const [description, setDescription] = useState('');
     const [error, setError] = useState('');
     const [success, setSuccess] = useState(bugReportState?.success);
+    const [loading, setLoading] = useState(false);
     const [screenResolution, setScreenResolution] = useState<{ width: number; height: number } | null>(null);
     const [viewport, setViewport] = useState<{ width: number; height: number } | null>(null);
     const connectedUser = lobbyState ? lobbyState.users.find((u: ILobbyUserProps) => u.id === connectedPlayer) : null;
@@ -139,10 +142,13 @@ const BugReportDialog: React.FC<BugReportDialogProps> = ({ open, onClose }) => {
     // Clear form error if server error changes
     useEffect(() => {
         setSuccess(bugReportState?.success);
+        if (bugReportState?.success !== undefined) {
+            setLoading(false); // Stop loading when we get a response
+        }
         if (!success) {
             setError(bugReportState?.message);
         }
-    }, [bugReportState?.id]);
+    }, [bugReportState?.id, bugReportState?.success]);
 
     const handleDescriptionChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const value = e.target.value;
@@ -164,6 +170,7 @@ const BugReportDialog: React.FC<BugReportDialogProps> = ({ open, onClose }) => {
             return;
         }
         setError('');
+        setLoading(true);
 
         try {
             // Format bug report as JSON with description, screen resolution, and viewport
@@ -176,6 +183,7 @@ const BugReportDialog: React.FC<BugReportDialogProps> = ({ open, onClose }) => {
             // Send the bug report to the server
             sendLobbyMessage(['reportBug', bugReportMessage]);
         } catch (err) {
+            setLoading(false);
             setError('An error occurred while submitting the bug report');
             console.error('Error submitting bug report:', err);
         }
@@ -188,6 +196,7 @@ const BugReportDialog: React.FC<BugReportDialogProps> = ({ open, onClose }) => {
             setDescription('');
             setError('');
             setSuccess('');
+            setLoading(false);
         }, 300);
     };
     return (
@@ -280,8 +289,15 @@ const BugReportDialog: React.FC<BugReportDialogProps> = ({ open, onClose }) => {
                         <PreferenceButton
                             buttonFnc={handleSubmit}
                             variant="standard"
-                            disabled={!description.trim() || description.length > MAX_DESCRIPTION_LENGTH || success}
-                            text={'Submit Report'}
+                            disabled={!description.trim() || description.length > MAX_DESCRIPTION_LENGTH || success || loading}
+                            text={
+                                loading ? (
+                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                        <CircularProgress size={16} sx={{ color: 'white' }} />
+                                        <span>Sending...</span>
+                                    </Box>
+                                ) : 'Submit Report'
+                            }
                         />
                     </>
                 )}
