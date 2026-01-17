@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Button, Box } from '@mui/material';
+import { Button, Box, Dialog, DialogTitle, DialogContent, DialogActions, Typography, styled } from '@mui/material';
 import { useGame } from '@/app/_contexts/Game.context';
 import { keyframes } from '@mui/system';
 import { debugBorder } from '@/app/_utils/debug';
@@ -91,6 +91,38 @@ const pulseRedBorder = keyframes`
   }
 `;
 
+const StyledDialog = styled(Dialog)(() => ({
+    '& .MuiDialog-paper': {
+        backgroundColor: '#1A2331', // Dark blue-black background
+        color: 'white',
+        borderRadius: '12px',
+        border: '1px solid rgba(79, 171, 210, 0.3)', // Subtle blue border
+        boxShadow: '0 0 15px rgba(79, 171, 210, 0.2)', // Blue glow effect
+        overflow: 'hidden',
+        maxWidth: '500px',
+        width: '100%'
+    },
+    '& .MuiBackdrop-root': {
+        backgroundColor: 'rgba(0, 0, 0, 0.7)' // Darker backdrop
+    }
+}));
+
+const StyledDialogTitle = styled(DialogTitle)(() => ({
+    fontSize: '1.5rem',
+    fontWeight: 500,
+    padding: '20px 24px',
+    color: 'white'
+}));
+
+const StyledDialogContent = styled(DialogContent)(() => ({
+    padding: '24px',
+    color: 'rgba(255, 255, 255, 0.9)'
+}));
+
+const StyledDialogActions = styled(DialogActions)(() => ({
+    padding: '16px 24px',
+    justifyContent: 'center'
+}));
 
 const getTimerStyles = (warning: boolean, danger: boolean) => ({
     timeRemaining: {
@@ -198,6 +230,8 @@ const CardActionTray: React.FC<ICardActionTrayProps> = ({ isChatFocused, danger,
     }, [playerState]);
 
     const [countdown, setCountdown] = useState<number | undefined>(timeRemaining);
+    const [passConfirmationOpen, setPassConfirmationOpen] = useState(false);
+    const [pendingPassButton, setPendingPassButton] = useState<IButtonsProps | null>(null);
 
 
     const styles = createStyles(isPortrait);
@@ -215,6 +249,24 @@ const CardActionTray: React.FC<ICardActionTrayProps> = ({ isChatFocused, danger,
         return false;
     }, [playerState.promptState]);
 
+    const handlePassClick = useCallback((button: IButtonsProps) => {
+        setPendingPassButton(button);
+        setPassConfirmationOpen(true);
+    }, []);
+
+    const confirmPass = useCallback(() => {
+        if (pendingPassButton) {
+            sendGameMessage([pendingPassButton.command, pendingPassButton.arg, pendingPassButton.uuid]);
+            setPassConfirmationOpen(false);
+            setPendingPassButton(null);
+        }
+    }, [pendingPassButton, sendGameMessage]);
+
+    const cancelPass = useCallback(() => {
+        setPassConfirmationOpen(false);
+        setPendingPassButton(null);
+    }, []);
+
     // Handle keyboard events for pass button
     useEffect(() => {
         const handleKeyDown = (event: KeyboardEvent) => {
@@ -224,12 +276,23 @@ const CardActionTray: React.FC<ICardActionTrayProps> = ({ isChatFocused, danger,
 
             if (event.code === 'Space' && showTrayButtons()) {
                 const passButton = playerState.promptState.buttons.find((button: IButtonsProps) =>
-                    button.arg === 'pass' || button.arg === 'passAbility'
+                    button.arg === 'pass'
                 );
 
                 if (passButton && !passButton.disabled) {
                     event.preventDefault();
-                    sendGameMessage([passButton.command, passButton.arg, passButton.uuid]);
+                    handlePassClick(passButton);
+                }
+            }
+
+            if (event.code === 'Space' && showTrayButtons()) {
+                const passAbilityButton = playerState.promptState.buttons.find((button: IButtonsProps) =>
+                    button.arg === 'passAbility'
+                );
+
+                if (passAbilityButton && !passAbilityButton.disabled) {
+                    event.preventDefault();
+                    sendGameMessage([passAbilityButton.command, passAbilityButton.arg, passAbilityButton.uuid]);
                 }
             }
 
@@ -259,7 +322,7 @@ const CardActionTray: React.FC<ICardActionTrayProps> = ({ isChatFocused, danger,
         return () => {
             document.removeEventListener('keydown', handleKeyDown);
         };
-    }, [playerState.promptState, sendGameMessage, showTrayButtons, isChatFocused]);
+    }, [playerState.promptState, sendGameMessage, showTrayButtons, isChatFocused, handlePassClick]);
 
     // useEffect(() => {
     //     if (getConnectedPlayerPrompt()?.promptType !== 'resource') {
@@ -293,41 +356,105 @@ const CardActionTray: React.FC<ICardActionTrayProps> = ({ isChatFocused, danger,
     }, [countdown]);
 
 
-    return (
-        <Box
-            display="flex"
-            justifyContent="center"
-            alignItems="center"
-            gap={2}
-            sx={styles.actionContainer}
-        >
+    // Handle Escape key to close pass confirmation dialog and Space to confirm
+    useEffect(() => {
+        if (!passConfirmationOpen) {
+            return;
+        }
 
-            <Box sx={styles.buttonsContainer}>
-                {showTrayButtons() &&
-                    playerState.promptState.buttons.map((button: IButtonsProps) => (
-                        <PromptButton
-                            key={button.arg}
-                            button={button}
-                            sendGameMessage={sendGameMessage}
-                            disabled={button.disabled}
-                        />
-                    ))}
-            </Box>
-            {timeRemaining !== undefined && countdown !== undefined && countdown >= 0 && (
-                <Box sx={timerStyles.timeRemaining}>
-                    {formatTime(countdown)}
+        const handleKeyDown = (event: KeyboardEvent) => {
+            if (event.code === 'Escape') {
+                event.preventDefault();
+                cancelPass();
+            } else if (event.code === 'Space' && pendingPassButton) {
+                event.preventDefault();
+                confirmPass();
+            }
+        };
+
+        document.addEventListener('keydown', handleKeyDown);
+        return () => {
+            document.removeEventListener('keydown', handleKeyDown);
+        };
+    }, [passConfirmationOpen, cancelPass, confirmPass, pendingPassButton]);
+
+    return (
+        <>
+            <Box
+                display="flex"
+                justifyContent="center"
+                alignItems="center"
+                gap={2}
+                sx={styles.actionContainer}
+            >
+
+                <Box sx={styles.buttonsContainer}>
+                    {showTrayButtons() &&
+                        playerState.promptState.buttons.map((button: IButtonsProps) => (
+                            <PromptButton
+                                key={button.arg}
+                                button={button}
+                                sendGameMessage={sendGameMessage}
+                                disabled={button.disabled}
+                                onPassClick={handlePassClick}
+                            />
+                        ))}
                 </Box>
-            )}
-        </Box>
+                {timeRemaining !== undefined && countdown !== undefined && countdown >= 0 && (
+                    <Box sx={timerStyles.timeRemaining}>
+                        {formatTime(countdown)}
+                    </Box>
+                )}
+            </Box>
+
+            <StyledDialog
+                open={passConfirmationOpen}
+                onClose={cancelPass}
+                maxWidth="sm"
+                fullWidth
+            >
+                <StyledDialogTitle sx={{ textAlign: 'center' }}>
+                    Confirm Pass
+                </StyledDialogTitle>
+                <StyledDialogContent>
+                    <Typography sx={{ textAlign: 'center' }}>
+                        Are you sure you want to pass?
+                    </Typography>
+                </StyledDialogContent>
+                <StyledDialogActions sx={{ gap: 2 }}>
+                    {pendingPassButton && (
+                        <Button
+                            variant="contained"
+                            onClick={confirmPass}
+                            sx={{
+                                ...styles.promptButton,
+                                ...actionTrayStyles(pendingPassButton, false),
+                                minWidth: '120px',
+                            }}
+                        >
+                            <Box sx={styles.promptButtonText}>
+                                {pendingPassButton.text} (␣)
+                            </Box>
+                        </Button>
+                    )}
+                    <Button
+                        variant="contained"
+                        onClick={cancelPass}
+                        sx={{
+                            ...styles.promptButton,
+                            minWidth: '120px',
+                        }}
+                    >
+                        <Box sx={styles.promptButtonText}>
+                            Cancel (Esc)
+                        </Box>
+                    </Button>
+                </StyledDialogActions>
+            </StyledDialog>
+        </>
     );
 };
 
-
-interface IPromptButtonProps {
-    button: IButtonsProps;
-    sendGameMessage: (args: [string, string, string]) => void;
-    disabled?: boolean;
-}
 
 const formatTime = (seconds: number): string => {
     const mins = Math.floor(seconds / 60);
@@ -335,12 +462,7 @@ const formatTime = (seconds: number): string => {
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
 };
 
-
-const PromptButton: React.FC<IPromptButtonProps> = ({ button, sendGameMessage, disabled }) => {
-    const { isPortrait } = useScreenOrientation();
-    const styles = createStyles(isPortrait);
-
-    const actionTrayStyles = (button: IButtonsProps, disabled = false) => {
+const actionTrayStyles = (button: IButtonsProps, disabled = false) => {
 
         if (button.arg === 'pass') {
             return disabled ? {} : {
@@ -396,8 +518,19 @@ const PromptButton: React.FC<IPromptButtonProps> = ({ button, sendGameMessage, d
             };
         }
 
-        return {};
-    }
+    return {};
+};
+
+interface IPromptButtonProps {
+    button: IButtonsProps;
+    sendGameMessage: (args: [string, string, string]) => void;
+    disabled?: boolean;
+    onPassClick?: (button: IButtonsProps) => void;
+}
+
+const PromptButton: React.FC<IPromptButtonProps> = ({ button, sendGameMessage, disabled, onPassClick }) => {
+    const { isPortrait } = useScreenOrientation();
+    const styles = createStyles(isPortrait);
 
     return (
         <Button
@@ -408,7 +541,7 @@ const PromptButton: React.FC<IPromptButtonProps> = ({ button, sendGameMessage, d
         >
             <Box sx={styles.promptButtonText}>
                 {button.text}
-                {button.arg === 'pass' && ' (␣)'}
+                {(button.arg === 'pass' || button.arg === 'passAbility') && ' (␣)'}
                 {button.arg === 'done' && ' (↵)'}
                 {button.arg === 'cancel' && ' (esc)'}
             </Box>
