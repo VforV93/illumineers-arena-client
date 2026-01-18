@@ -43,7 +43,7 @@ const ScrollableTitle: React.FC<{ children: string }> = ({ children }) => {
         if (textRef.current && containerRef.current) {
             // First, set width to max-content to get the actual text width
             textRef.current.style.width = 'max-content';
-            const textWidth = textRef.current.offsetWidth;
+            const textWidth = textRef.current.offsetWidth+10;
             const containerWidth = containerRef.current.offsetWidth;
             
             // Only scroll if text is wider than container
