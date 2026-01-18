@@ -5,6 +5,7 @@ import NextLinkMui from './_subcomponents/NextLinkMui/NextLinkMui';
 import { IControlHubProps } from './ControlHubTypes';
 import { FaDiscord } from 'react-icons/fa';
 import { DISCORD_LINK, KOFI_LINK } from '@/app/_utils/commonStrings';
+import PlayerAvatar from '@/app/_components/_sharedcomponents/PlayerAvatar';
 
 const ControlHub: React.FC<IControlHubProps> = ({
     user,
@@ -138,17 +139,11 @@ const ControlHub: React.FC<IControlHubProps> = ({
                             />
                             {user.preferences?.avatar && (
                                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                                    <img
-                                        src={`/lorcana/avatar/profile-${user.preferences.avatar}.webp`}
-                                        alt="avatar"
-                                        style={{
-                                            width: 38,
-                                            height: 38,
-                                            borderRadius: '50%',
-                                            objectFit: 'cover',
-                                            border: '2px solid rgba(255,255,255,0.3)'
-                                        }}
+                                    <PlayerAvatar
+                                        avatar={user.preferences.avatar}
+                                        role={user.role}
+                                        size={38}
+                                        borderSize={2}
                                     />
                                 </Box>
                             )}

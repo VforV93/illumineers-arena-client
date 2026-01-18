@@ -1,6 +1,6 @@
 'use client';
 
-import { Avatar, Box, Typography } from '@mui/material';
+import { Box, Typography } from '@mui/material';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, useRef } from 'react';
 import { OpponentCardTray } from '../_components/Gameboard/OpponentCardTray/OpponentCardTray';
@@ -14,6 +14,7 @@ import PlayerHand from '../_components/Gameboard/_subcomponents/PlayerTray/Playe
 import { MatchType } from '../_constants/constants';
 import Confetti from 'react-confetti';
 import { useSoundHandler } from '../_hooks/useSoundHandler';
+import PlayerAvatar from '@/app/_components/_sharedcomponents/PlayerAvatar';
 
 
 export default function GameBoardNewLayout() {
@@ -164,8 +165,8 @@ export default function GameBoardNewLayout() {
                     <Box sx={styles.centerSection}>
                         {/* Player Names */}
                         <Box sx={styles.playerNames}>
-                            <PlayerAvatar name={opponentName} avatar={opponentAvatar} position="top" />
-                            <PlayerAvatar name={playerName} avatar={playerAvatar} position="bottom" />
+                            <PlayerAvatarWithName name={opponentName} avatar={opponentAvatar} position="top" />
+                            <PlayerAvatarWithName name={playerName} avatar={playerAvatar} position="bottom" />
                         </Box>
                         <Board
                             sidebarOpen={sidebarOpen}
@@ -245,13 +246,13 @@ export default function GameBoardNewLayout() {
 }
 
 
-interface PlayerAvatarProps {
+interface PlayerAvatarWithNameProps {
     name: string;
     avatar?: string;
     position: 'top' | 'bottom';
 }
 
-function PlayerAvatar({ name, avatar, position }: PlayerAvatarProps) {
+function PlayerAvatarWithName({ name, avatar, position }: PlayerAvatarWithNameProps) {
     const styles = {
         container: {
             position: 'absolute',
@@ -307,7 +308,7 @@ function PlayerAvatar({ name, avatar, position }: PlayerAvatarProps) {
                 },
             }}
         >
-            <Avatar src={`/lorcana/avatar/profile-${avatar ?? 'empty'}.webp`} sx={styles.avatar} />
+            <PlayerAvatar avatar={avatar ? Number(avatar) : undefined} size="3rem" sx={styles.avatar} />
             <Box className="name-content" sx={styles.nameContainer}>
                 <Typography sx={styles.name}>{name}</Typography>
             </Box>

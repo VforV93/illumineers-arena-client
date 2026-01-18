@@ -11,6 +11,7 @@ import {
     useUsernameChangeInfoQuery,
 } from '@/app/_hooks/queries';
 import { validateDiscordUsername } from '@/app/_validators/UsernameValidation/UserValidation';
+import PlayerAvatar from '@/app/_components/_sharedcomponents/PlayerAvatar';
 
 function GeneralTab() {
     const { user, updateUsername, updateAvatar } = useUser();
@@ -223,13 +224,6 @@ function GeneralTab() {
             transition: 'transform 0.1s ease',
             '&:hover': { transform: 'scale(1.03)', backgroundColor: 'rgba(255,255,255,0.08)' },
         },
-        avatarImg: (selected: boolean) => ({
-            width: 72,
-            height: 72,
-            borderRadius: '50%',
-            objectFit: 'cover',
-            border: selected ? '3px solid #2F7DB6' : '2px solid rgba(255,255,255,0.3)'
-        }),
     };
 
     return (
@@ -243,12 +237,17 @@ function GeneralTab() {
                             <Typography variant={'h3'}>Avatar</Typography>
                             <Box sx={styles.avatarRow}>
                                 {Array.from({ length: 12 }, (_, index) => index + 1).map((index) => {
-                                    const src = `/lorcana/avatar/profile-${index}.webp`;
                                     const isSelected = user?.preferences?.avatar === index;
                                     return (
-                                        <Box key={src} sx={styles.avatarItem} onClick={() => handleChangeAvatar(index)}>
-                                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                                            <img src={src} alt={src} style={styles.avatarImg(isSelected) as React.CSSProperties} />
+                                        <Box key={index} sx={styles.avatarItem} onClick={() => handleChangeAvatar(index)}>
+                                            <PlayerAvatar 
+                                                avatar={index} 
+                                                size={72}
+                                                sx={{
+                                                    border: isSelected ? '3px solid #2F7DB6' : '2px solid rgba(255,255,255,0.3)',
+                                                    borderRadius: '50%',
+                                                }}
+                                            />
                                         </Box>
                                     );
                                 })}

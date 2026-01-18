@@ -1,10 +1,11 @@
 'use client';
 import React, { useEffect, useRef, useState } from 'react';
-import { Avatar, Box, Card, Typography } from '@mui/material';
+import { Box, Card, Typography } from '@mui/material';
 import { useGame } from '@/app/_contexts/Game.context';
 import { ILobbyUserProps } from '@/app/_components/Lobby/LobbyTypes';
 import { useRouter } from 'next/navigation'
 import { useSoundHandler } from '@/app/_hooks/useSoundHandler';
+import PlayerAvatar from '@/app/_components/_sharedcomponents/PlayerAvatar';
 
 
 const FoundGame: React.FC = () => {
@@ -89,10 +90,6 @@ const FoundGame: React.FC = () => {
             width: '14.2rem',
             height: '12.1rem',
         },
-        avatar: {
-            width: '100px',
-            height: '100px',
-        },
         playersContainer:{
             display: 'flex',
             flexDirection: 'row',
@@ -118,9 +115,9 @@ const FoundGame: React.FC = () => {
             </Box>
             <Box sx={styles.playersContainer}>
                 <Box sx={styles.CardSetContainerStyle}>
-                    <Avatar 
-                        src={`/lorcana/avatar/profile-${connectedUser?.avatar}.webp`} 
-                        sx={styles.avatar} 
+                    <PlayerAvatar 
+                        avatar={connectedUser?.avatar} 
+                        size={100}
                     />
                     <Typography sx={{ ...styles.playerText, marginTop:'12px' }}>
                         {connectedUser?.username}
@@ -130,9 +127,9 @@ const FoundGame: React.FC = () => {
                     Vs
                 </Typography>
                 <Box sx={styles.CardSetContainerStyle}>
-                    <Avatar 
-                        src={`/lorcana/avatar/profile-${opponentUser?.avatar ?? 'empty'}.webp`} 
-                        sx={styles.avatar} 
+                    <PlayerAvatar 
+                        avatar={opponentUser?.avatar} 
+                        size={100}
                     />
                     <Typography sx={{ ...styles.playerText, marginTop:'12px' }}>
                         {titleOpponent ?? 'Opponent'}
