@@ -2,11 +2,12 @@ export interface IUser {
     id?: string;
     username?: string;
     email: string | null;
-    provider: string | null;
-    providerId: string | null;
-    showWelcomeMessage?: boolean,
-    authenticated: boolean,
-    preferences: Preferences,
+    // provider: string | null;
+    // providerId: string | null;
+    showWelcomeMessage?: boolean;
+    authenticated: boolean;
+    preferences: Preferences;
+    role: string;
 }
 
 export interface ISoundPreferences {
@@ -46,7 +47,7 @@ declare module 'next-auth' {
     }
 
     interface Session {
-        jwtToken: string;
+        jwtToken?: string;
         user: {
             id: string | null;
             name?: string | null;

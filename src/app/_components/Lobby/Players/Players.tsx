@@ -26,7 +26,6 @@ const Players: React.FC<IPlayersProps> = ({ isLobbyView }) => {
         const opponentJustJoined = previousOpponentId === null && currentOpponentId !== null;
 
         if (isInitialized && opponentJustJoined && connectedUser?.id === lobbyState?.lobbyOwnerId) {
-            console.log('playing found opponent sound');
             playFoundOpponentSound();
         }
 

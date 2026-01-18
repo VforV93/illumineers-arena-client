@@ -16,6 +16,7 @@ interface UserData {
     username: string;
     showWelcomeMessage: boolean;
     preferences: Preferences;
+    role: string;
 }
 
 /**
@@ -27,7 +28,7 @@ export const useUserQuery = () => {
 
     const query = useQuery<UserData>({
         queryKey: USER_QUERY_KEYS.DETAIL,
-        queryFn: async () => {
+        queryFn: async (): Promise<UserData> => {
             const result = await getUserFromServer();
             return result;
         },
@@ -76,11 +77,12 @@ export const useUserQuery = () => {
                 id: query.data.id,
                 username: query.data.username,
                 email: session.user.email || null,
-                provider: session.user.provider || null,
-                providerId: session.user.id || null,
+                //provider: session.user.provider || null,
+                //providerId: session.user.id || null,
                 showWelcomeMessage: query.data.showWelcomeMessage,
                 authenticated: true,
                 preferences: query.data.preferences,
+                role: query.data.role,
             });
         }
 
