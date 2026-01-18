@@ -2,6 +2,7 @@ import NextAuth from 'next-auth';
 import DiscordProvider from 'next-auth/providers/discord';
 import type { JWT } from 'next-auth/jwt';
 import jwt from 'jsonwebtoken';
+import { getGuildMember } from '@/lib/discord';
 
 // Make cookie behavior configurable for local prod vs real domain
 const domain = process.env.NEXTAUTH_DOMAIN; // e.g. ".illumineers.net" in real prod; leave undefined locally
@@ -14,6 +15,7 @@ const handler = NextAuth({
         DiscordProvider({
             clientId: process.env.DISCORD_CLIENT_ID!,
             clientSecret: process.env.DISCORD_CLIENT_SECRET!,
+            authorization: 'https://discord.com/oauth2/authorize?scope=identify+guilds.members.read',
         }),
     ],
     session: {
@@ -97,19 +99,22 @@ const handler = NextAuth({
                 token.name = user?.name || token.name;
                 token.email = user?.email || token.email;
                 token.picture = user?.image || token.picture;
+                // Store Discord access token for API calls
+                token.accessToken = account.access_token;
             }
             return token;
         },
         async session({ session, token }) {
             const rawToken = jwt.sign(token as object, process.env.NEXTAUTH_SECRET!, { algorithm: 'HS256' });
             session.jwtToken = rawToken
+
             session.user = {
                 id: token.id as string || null,
                 name: token.name || session.user?.name || null,
                 email: token.email || session.user?.email || null,
                 image: token.picture || session.user?.image || null,
                 provider: token.provider as string || 'unknown',
-                userId: token.userId ?? null
+                userId: token.userId ?? null,
             };
             return session;
         },

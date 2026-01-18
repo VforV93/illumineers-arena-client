@@ -11,6 +11,8 @@ declare module 'next-auth' {
             userId?: string | null;
             provider: string;
         };
+        jwtToken?: string;
+        accessToken?: string;
     }
 
     interface User {
@@ -22,5 +24,6 @@ declare module 'next-auth/jwt' {
     interface JWT {
         sub?: string;
         provider?: string;
+        accessToken?: string;
     }
 }
