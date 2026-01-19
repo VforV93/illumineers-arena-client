@@ -118,6 +118,7 @@ const FoundGame: React.FC = () => {
                     <PlayerAvatar 
                         avatar={connectedUser?.avatar} 
                         size={100}
+                        role={connectedUser?.role}
                     />
                     <Typography sx={{ ...styles.playerText, marginTop:'12px' }}>
                         {connectedUser?.username}
@@ -130,6 +131,7 @@ const FoundGame: React.FC = () => {
                     <PlayerAvatar 
                         avatar={opponentUser?.avatar} 
                         size={100}
+                        role={opponentUser?.role}
                     />
                     <Typography sx={{ ...styles.playerText, marginTop:'12px' }}>
                         {titleOpponent ?? 'Opponent'}

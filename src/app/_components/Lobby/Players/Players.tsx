@@ -112,7 +112,7 @@ const Players: React.FC<IPlayersProps> = ({ isLobbyView }) => {
                 <Grid container direction="column" justifyContent="center" alignItems="center" sx={containerStyle}>
                     <Grid sx={rowStyle}>
                         <Box sx={lobbyLeaderBaseContainer}>
-                            <PlayerAvatar avatar={connectedUser?.avatar} size={80} />
+                            <PlayerAvatar avatar={connectedUser?.avatar} size={80} role={connectedUser?.role} />
                             <Typography
                                 variant="subtitle1"
                                 sx={{
@@ -127,7 +127,7 @@ const Players: React.FC<IPlayersProps> = ({ isLobbyView }) => {
                     <Typography sx={{ fontSize: '2.0em', fontWeight: 'bold', color: 'white', textAlign: 'center' }}>vs</Typography>
                     <Grid sx={rowStyle}>
                         <Box sx={lobbyLeaderBaseContainer}>
-                            <PlayerAvatar avatar={opponentUser?.avatar} size={80} />
+                            <PlayerAvatar avatar={opponentUser?.avatar} size={80} role={opponentUser?.role} />
                             <Typography
                                 variant="subtitle1"
                                 sx={{

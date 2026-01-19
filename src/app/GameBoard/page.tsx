@@ -93,9 +93,11 @@ export default function GameBoardNewLayout() {
 
     const opponentName = gameState.players[opponentPlayer]?.name || 'Opponent';
     const opponentAvatar = gameState.players[opponentPlayer]?.avatar;
+    const opponentRole = gameState.players[opponentPlayer]?.role;
+
     const playerName = gameState.players[connectedPlayer]?.name || 'Player';
     const playerAvatar = gameState.players[connectedPlayer]?.avatar;
-
+    const playerRole = gameState.players[connectedPlayer]?.role;
     const styles = {
         container: {
             display: 'flex',
@@ -165,8 +167,8 @@ export default function GameBoardNewLayout() {
                     <Box sx={styles.centerSection}>
                         {/* Player Names */}
                         <Box sx={styles.playerNames}>
-                            <PlayerAvatarWithName name={opponentName} avatar={opponentAvatar} position="top" />
-                            <PlayerAvatarWithName name={playerName} avatar={playerAvatar} position="bottom" />
+                            <PlayerAvatarWithName name={opponentName} avatar={opponentAvatar} position="top" role={opponentRole} />
+                            <PlayerAvatarWithName name={playerName} avatar={playerAvatar} position="bottom" role={playerRole} />
                         </Box>
                         <Board
                             sidebarOpen={sidebarOpen}
@@ -250,9 +252,10 @@ interface PlayerAvatarWithNameProps {
     name: string;
     avatar?: string;
     position: 'top' | 'bottom';
+    role?: string;
 }
 
-function PlayerAvatarWithName({ name, avatar, position }: PlayerAvatarWithNameProps) {
+function PlayerAvatarWithName({ name, avatar, position, role = 'Common' }: PlayerAvatarWithNameProps) {
     const styles = {
         container: {
             position: 'absolute',
@@ -308,7 +311,7 @@ function PlayerAvatarWithName({ name, avatar, position }: PlayerAvatarWithNamePr
                 },
             }}
         >
-            <PlayerAvatar avatar={avatar ? Number(avatar) : undefined} size="3rem" sx={styles.avatar} />
+            <PlayerAvatar avatar={avatar ? Number(avatar) : undefined} size="3rem" sx={styles.avatar} role={role} />
             <Box className="name-content" sx={styles.nameContainer}>
                 <Typography sx={styles.name}>{name}</Typography>
             </Box>
