@@ -1,13 +1,6 @@
 import React from 'react';
 import { Avatar, AvatarProps } from '@mui/material';
-
-const roles_colors = {
-    'Common': 'rgba(255, 255, 255, 0.5)',
-    'Enchanted': 'rgba(30, 143, 255, 0.7)',
-    'Legendary': 'rgba(255, 217, 0, 0.7)',
-    'Iconic': 'rgba(255, 20, 147, 0.7)',
-    'Super mod': 'rgba(255, 255, 255, 1)',
-}
+import { roles_colors } from '@/app/_constants/constants';
 
 export interface PlayerAvatarProps extends Omit<AvatarProps, 'src'> {
     /**

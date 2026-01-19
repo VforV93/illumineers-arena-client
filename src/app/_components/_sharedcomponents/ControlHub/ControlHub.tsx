@@ -143,7 +143,7 @@ const ControlHub: React.FC<IControlHubProps> = ({
                                         avatar={user.preferences.avatar}
                                         role={user.role}
                                         size={38}
-                                        borderSize={2}
+                                        borderSize={3}
                                     />
                                 </Box>
                             )}
