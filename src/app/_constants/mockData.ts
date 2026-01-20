@@ -2,6 +2,51 @@ import { IArticle } from '@/app/_components/HomePage/HomePageTypes';
 import { s3ImageURL } from '../_utils/s3Utils';
 import { DISCORD_LINK } from '../_utils/commonStrings';
 
+export interface IRoleBenefits {
+    role: string;
+    benefits: string[];
+}
+
+export const roleBenefits: Record<string, IRoleBenefits> = {
+    'Common': {
+        role: 'Common',
+        benefits: [
+            'Access to all basic game features',
+            'Standard deck building capabilities',
+            'Participate in public/private matches',
+        ],
+    },
+   'Legendary': {
+        role: 'Legendary',
+        benefits: [
+            'All Common benefits',
+            'Legendary role badge',
+            'More avatar profile images',
+            'Basic card cack (Sleeves)',
+            // 'Playmat',
+        ],
+    },
+    'Enchanted': {
+        role: 'Enchanted',
+        benefits: [
+            'All Legendary benefits',
+            'Promo/Epic/Enchanted/Iconic artwork',
+            'Enchanted avatar border',
+            // 'Playmat (Full Art)',
+            // ' Companion'
+        ],
+    },
+    'Iconic': {
+        role: 'Iconic',
+        benefits: [
+            'All Enchanted benefits',
+            'Iconic badge(forever)',
+            'Exclusive avatar profile image(forever)',
+            'Special recognition in community',
+        ],
+    },
+};
+
 export const articles: IArticle[] = [
     {
         title: '👋 Welcome, Beta Tester!',
