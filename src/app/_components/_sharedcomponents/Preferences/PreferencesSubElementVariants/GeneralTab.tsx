@@ -217,7 +217,7 @@ function GeneralTab() {
             flexDirection: 'row',
             flexWrap: 'wrap',
             gap: '12px',
-            paddingBottom: '6px',
+            paddingBottom: '24px',
         },
         avatarItem: {
             display: 'flex',
@@ -228,6 +228,11 @@ function GeneralTab() {
             padding: '6px',
             transition: 'transform 0.1s ease',
             '&:hover': { transform: 'scale(1.03)', backgroundColor: 'rgba(255,255,255,0.08)' },
+        },
+        avatarItemDisabled: {
+            cursor: 'not-allowed',
+            opacity: 0.5,
+            '&:hover': { transform: 'none', backgroundColor: 'transparent' },
         },
         roleHeaderContainer: {
             display: 'flex',
@@ -248,6 +253,19 @@ function GeneralTab() {
                 backgroundColor: '#2F7DB6',
             },
         },
+        helpIconButton: {
+            cursor: 'help',
+            color: '#B4DCEB',
+            backgroundColor: 'rgba(255,255,255,0.08)',
+            width: 18,
+            height: 18,
+            minWidth: 18,
+            padding: 0,
+            fontSize: '0.7rem',
+            fontWeight: 700,
+            mt: '2px',
+            '&:hover': { backgroundColor: 'rgba(255,255,255,0.15)' },
+        },
     };
 
     return (
@@ -266,18 +284,7 @@ function GeneralTab() {
                                             onClick={() => setBenefitsDialogOpen(true)}
                                             size="small"
                                             aria-label="View all role benefits"
-                                            sx={{
-                                                color: '#B4DCEB',
-                                                backgroundColor: 'rgba(255,255,255,0.08)',
-                                                width: 18,
-                                                height: 18,
-                                                minWidth: 18,
-                                                padding: 0,
-                                                fontSize: '0.7rem',
-                                                fontWeight: 700,
-                                                mt: '2px',
-                                                '&:hover': { backgroundColor: 'rgba(255,255,255,0.15)' },
-                                            }}
+                                            sx={{ ...styles.helpIconButton, cursor: 'pointer' }}
                                         >
                                             ?
                                         </IconButton>
@@ -309,7 +316,36 @@ function GeneralTab() {
                                                 size={72}
                                                 sx={{
                                                     border: isSelected ? '3px solid #2F7DB6' : '2px solid rgba(255,255,255,0.3)',
-                                                    borderRadius: '50%',
+                                                }}
+                                            />
+                                        </Box>
+                                    );
+                                })}
+                            </Box>
+                            <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: '4px' }}>
+                                <Typography variant={'h3'}>Legendary Avatar</Typography>
+                                {user?.role === 'Common' &&
+                                    <Tooltip title="Upgrade to Legendary to access more avatar profile images" arrow>
+                                        <IconButton
+                                            size="small"
+                                            aria-label="Upgrade to Legendary to access more avatar profile images"
+                                            sx={styles.helpIconButton}
+                                        >
+                                            ?
+                                        </IconButton>
+                                    </Tooltip>
+                                }
+                            </Box>
+                            <Box sx={styles.avatarRow}>
+                                {Array.from({ length: 12 }, (_, index) => index + 1).map((index) => {
+                                    const isSelected = user?.preferences?.avatar === `legendary/profile-${index}`;
+                                    return (
+                                        <Box key={index} sx={{ ...styles.avatarItem, ...(user?.role === 'Common' && { cursor: 'not-allowed', opacity: 0.5 } )}} onClick={() => user?.role !== 'Common' && handleChangeAvatar(`legendary/profile-${index}`)}>
+                                            <PlayerAvatar
+                                                avatar={`legendary/profile-${index}`}
+                                                size={72}
+                                                sx={{
+                                                    border: isSelected ? '3px solid #2F7DB6' : '2px solid rgba(255,255,255,0.3)',
                                                 }}
                                             />
                                         </Box>
