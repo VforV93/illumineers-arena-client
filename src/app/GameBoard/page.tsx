@@ -311,7 +311,7 @@ function PlayerAvatarWithName({ name, avatar, position, role = 'Common' }: Playe
                 },
             }}
         >
-            <PlayerAvatar avatar={avatar ? Number(avatar) : undefined} size="3rem" sx={styles.avatar} role={role} />
+            <PlayerAvatar avatar={avatar} size="3rem" sx={styles.avatar} role={role} />
             <Box className="name-content" sx={styles.nameContainer}>
                 <Typography sx={styles.name}>{name}</Typography>
             </Box>

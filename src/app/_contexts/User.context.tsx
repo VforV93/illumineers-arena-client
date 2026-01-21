@@ -66,7 +66,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({
         })
     }
 
-    const updateAvatar = (avatarPath: number) => {
+    const updateAvatar = (avatarPath: string) => {
         setUser((prevUser) => {
             if (!prevUser) return null;
             const updated = {

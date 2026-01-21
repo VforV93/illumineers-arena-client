@@ -21,7 +21,7 @@ export interface ISoundPreferences {
 
 export interface Preferences {
     cardback?: string;
-    avatar?: number;
+    avatar?: string;
 }
 
 export interface LocalStoragePreferences {
@@ -36,7 +36,7 @@ export interface IUserContextType {
     logout: () => void;
     updateUsername: (username: string) => void
     updateWelcomeMessage: () => void
-    updateAvatar: (avatarPath: number) => void
+    updateAvatar: (avatarPath: string) => void
 }
 
 // Extend Next-auth types

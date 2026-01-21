@@ -123,7 +123,7 @@ export const useChangeAvatarMutation = () => {
             avatar,
         }: {
             user: IUser | null;
-            avatar: number;
+            avatar: string;
         }) => setAvatarOnServer(user, avatar),
     });
 };

@@ -96,7 +96,7 @@ function GeneralTab() {
         }
     };
 
-    const handleChangeAvatar = async (avatar: number) => {
+    const handleChangeAvatar = async (avatar: string) => {
         try {
             const newAvatarFromServer = await changeAvatar({ user, avatar });
             updateAvatar(newAvatarFromServer);
@@ -298,14 +298,14 @@ function GeneralTab() {
                                     }
                                 </Link>
                             </Box>
-                            <Typography variant={'h3'}>Avatar</Typography>
+                            <Typography variant={'h3'}>Standard Avatar</Typography>
                             <Box sx={styles.avatarRow}>
                                 {Array.from({ length: 12 }, (_, index) => index + 1).map((index) => {
-                                    const isSelected = user?.preferences?.avatar === index;
+                                    const isSelected = user?.preferences?.avatar === `common/profile-${index}`;
                                     return (
-                                        <Box key={index} sx={styles.avatarItem} onClick={() => handleChangeAvatar(index)}>
+                                        <Box key={index} sx={styles.avatarItem} onClick={() => handleChangeAvatar(`common/profile-${index}`)}>
                                             <PlayerAvatar
-                                                avatar={index}
+                                                avatar={`common/profile-${index}`}
                                                 size={72}
                                                 sx={{
                                                     border: isSelected ? '3px solid #2F7DB6' : '2px solid rgba(255,255,255,0.3)',

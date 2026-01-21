@@ -4,9 +4,9 @@ import { roles_colors } from '@/app/_constants/constants';
 
 export interface PlayerAvatarProps extends Omit<AvatarProps, 'src'> {
     /**
-     * Avatar number (1-12) or undefined for empty/default avatar
+     * Avatar path (e.g., '/common/1') or undefined for empty image avatar
      */
-    avatar?: number;
+    avatar?: string;
     /**
      * Size of the avatar in pixels or CSS string (e.g., '3rem', '80px')
      * Defaults to 80px if not specified
@@ -29,14 +29,17 @@ export interface PlayerAvatarProps extends Omit<AvatarProps, 'src'> {
  * Handles avatar path generation and default/empty state.
  */
 const PlayerAvatar: React.FC<PlayerAvatarProps> = ({ 
-    avatar, 
+    avatar,
     size = 80,
     borderSize = 4,
     role = 'Common',
+
     sx,
     ...otherProps 
 }) => {
-    const avatarPath = `/lorcana/avatar/profile-${avatar ?? 'empty'}.webp`;
+    const avatarPath = avatar 
+    ? `/lorcana/avatar/${avatar}.webp`
+    : `/lorcana/avatar/profile-empty.webp`;
     
     const sizeValue = typeof size === 'number' ? `${size}px` : size;
     

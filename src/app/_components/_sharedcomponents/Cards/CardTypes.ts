@@ -252,7 +252,7 @@ export interface IGameState {
             label: string;
             uuid: string;
             availableInk: number;
-            avatar?: number;
+            avatar?: string;
             role?: string;
             cardPiles: {
                 play: ICardData[];

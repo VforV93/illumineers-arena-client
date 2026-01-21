@@ -64,14 +64,14 @@ export const setUsernameOnServer = async (user: IUser | null, username: string):
     }
 };
 
-export const setAvatarOnServer = async (user: IUser | null, avatar: number): Promise<number> => {
+export const setAvatarOnServer = async (user: IUser | null, avatar: string): Promise<string> => {
     try {
         const payload = {
             newAvatar: avatar,
             user
         };
 
-        const result = await apiClient.post<{ avatar: number }>('/change-avatar', payload);
+        const result = await apiClient.post<{ avatar: string }>('/change-avatar', payload);
         return result.avatar;
     } catch (error) {
         console.error(error);
