@@ -2,7 +2,6 @@ import NextAuth from 'next-auth';
 import DiscordProvider from 'next-auth/providers/discord';
 import type { JWT } from 'next-auth/jwt';
 import jwt from 'jsonwebtoken';
-import { getGuildMember } from '@/lib/discord';
 
 // Make cookie behavior configurable for local prod vs real domain
 const domain = process.env.NEXTAUTH_DOMAIN; // e.g. ".illumineers.net" in real prod; leave undefined locally

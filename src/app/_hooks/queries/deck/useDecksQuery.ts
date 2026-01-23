@@ -31,7 +31,7 @@ export const useDecksQuery = (options: UseDecksQueryOptions = {}) => {
             if (!isAuthenticated || !user) {
                 return [];
             }
-            const decks = await loadDecks(user);
+            const decks = await loadDecks();
             // Sort decks with favorites first
             return decks.sort((a, b) => {
                 if (a.favourite && !b.favourite) return -1;
@@ -102,7 +102,7 @@ export const useDecksQuery = (options: UseDecksQueryOptions = {}) => {
             if (!user?.authenticated) {
                 throw new Error('User must be authenticated to delete decks');
             }
-            return deleteDecks(deckIds, user);
+            return deleteDecks(deckIds);
         },
         onSuccess: () => {
             // Invalidate decks list to refetch
@@ -116,7 +116,7 @@ export const useDecksQuery = (options: UseDecksQueryOptions = {}) => {
             if (!user?.authenticated) {
                 throw new Error('User must be authenticated to toggle favorite');
             }
-            return toggleFavouriteDeck(deckId, isFavorite, user);
+            return toggleFavouriteDeck(deckId, isFavorite);
         },
         onSuccess: () => {
             // Invalidate decks list to refetch
@@ -126,11 +126,11 @@ export const useDecksQuery = (options: UseDecksQueryOptions = {}) => {
 
     // Save deck mutation
     const saveDeckMutation = useMutation({
-        mutationFn: async ({ deckData, deckLink }: { deckData: IDeckData; deckLink: string }) => {
+        mutationFn: async ({ deckData }: { deckData: IDeckData }) => {
             if (!user) {
                 throw new Error('User must be provided to save deck');
             }
-            return saveDeckToServer(deckData, deckLink, user);
+            return saveDeckToServer(deckData);
         },
         onSuccess: () => {
             // After saving, refresh decks
@@ -147,8 +147,8 @@ export const useDecksQuery = (options: UseDecksQueryOptions = {}) => {
         await toggleFavoriteMutation.mutateAsync({ deckId, isFavorite });
     };
 
-    const saveDeckHandler = async (deckData: IDeckData, deckLink: string): Promise<string | null> => {
-        return await saveDeckMutation.mutateAsync({ deckData, deckLink });
+    const saveDeckHandler = async (deckData: IDeckData): Promise<string | null> => {
+        return await saveDeckMutation.mutateAsync({ deckData });
     };
 
     return {

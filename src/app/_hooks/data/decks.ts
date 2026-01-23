@@ -13,13 +13,10 @@ import { v4 as uuid } from 'uuid';
  * Loads decks from the server
  * @returns Promise that resolves to the array of decks
  */
-export const loadDecks = async (user: IUser): Promise<StoredDeck[]> => {
+export const loadDecks = async (): Promise<StoredDeck[]> => {
     try {
-        const payload = {
-            user,
-        };
 
-        const result = await apiClient.post<StoredDeck[]>('/get-decks', payload);
+        const result = await apiClient.get<StoredDeck[]>('/get-decks');
         return result;
     } catch (error: unknown) {
         console.error('Error loading decks:', error);
@@ -27,10 +24,9 @@ export const loadDecks = async (user: IUser): Promise<StoredDeck[]> => {
     }
 };
 
-export const deleteDecks = async (deckIds: string[], user: IUser): Promise<string[]> => {
+export const deleteDecks = async (deckIds: string[]): Promise<string[]> => {
     try {
         const payload = {
-            user,
             deckIds: deckIds
         };
 
@@ -42,11 +38,10 @@ export const deleteDecks = async (deckIds: string[], user: IUser): Promise<strin
     }
 };
 
-export const toggleFavouriteDeck = async (deckId: string, isFavorite: boolean, user: IUser): Promise<void> => {
+export const toggleFavouriteDeck = async (deckId: string, isFavorite: boolean): Promise<void> => {
     try {
         const result = await apiClient.put<{ success: boolean, message: string }>(`/api/deck/${deckId}/favorite`, {
             isFavorite,
-            user
         });
 
         if (!result.success) {
@@ -61,13 +56,12 @@ export const toggleFavouriteDeck = async (deckId: string, isFavorite: boolean, u
     }
 };
 
-export const saveDeckToServer = async (deckData: IDeckData, deckLink: string, user: IUser | null) => {
+export const saveDeckToServer = async (deckData: IDeckData) => {
     try {
         const payload = {
-            user,
             deck: {
                 id: deckData.deckID || uuid(),
-                userId: user?.id,
+                // userId: userId,
                 deck: {
                     deckJSON: deckData.deck,
                     name: deckData.metadata?.name || 'Untitled Deck',
@@ -101,12 +95,9 @@ export const saveDeckToServer = async (deckData: IDeckData, deckLink: string, us
  * @param user
  * @returns Promise that resolves to the deck data
  */
-export const getDeckFromServer = async (deckId: string, user: IUser): Promise<IDeckDetailedData> => {
+export const getDeckFromServer = async (deckId: string): Promise<IDeckDetailedData> => {
     try {
-        const payload = {
-            user
-        };
-        const data = await apiClient.post<{ deck: IDeckDetailedData }>(`/get-deck/${deckId}`, payload);
+        const data = await apiClient.get<{ deck: IDeckDetailedData }>(`/get-deck/${deckId}`);
         return data.deck;
     } catch (error) {
         console.error('Error getting deck:', error);

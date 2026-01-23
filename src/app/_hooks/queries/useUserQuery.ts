@@ -107,44 +107,36 @@ export const useUserQuery = () => {
 export const useChangeUsernameMutation = () => {
     return useMutation({
         mutationFn: ({
-            user,
             username,
         }: {
-            user: IUser | null;
             username: string;
-        }) => setUsernameOnServer(user, username),
+        }) => setUsernameOnServer(username),
     });
 };
 
 export const useChangeAvatarMutation = () => {
     return useMutation({
         mutationFn: ({
-            user,
             avatar,
         }: {
-            user: IUser | null;
             avatar: string;
-        }) => setAvatarOnServer(user, avatar),
+        }) => setAvatarOnServer(avatar),
     });
 };
 
 export const useWelcomeMessageMutation = () => {
     return useMutation({
-        mutationFn: ({ user }: { user: IUser | null }) =>
-            setWelcomeUpdateMessage(user),
+        mutationFn: () =>
+            setWelcomeUpdateMessage(),
     });
 };
 
-export const useUsernameChangeInfoQuery = (user: IUser | null) => {
+export const useUsernameChangeInfoQuery = () => {
     return useQuery({
-        queryKey: ['username-change-info', user?.id],
+        queryKey: ['username-change-info'],
         queryFn: () => {
-            if (!user) {
-                throw new Error('User is required to fetch username change info');
-            }
-            return getUsernameChangeInfoFromServer(user);
+            return getUsernameChangeInfoFromServer();
         },
-        enabled: !!user,
         staleTime: 60 * 1000,
     });
 };

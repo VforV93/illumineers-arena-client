@@ -22,7 +22,7 @@ function GeneralTab() {
 
     const { mutateAsync: changeUsername } = useChangeUsernameMutation();
     const { mutateAsync: changeAvatar } = useChangeAvatarMutation();
-    const usernameChangeInfoQuery = useUsernameChangeInfoQuery(user);
+    const usernameChangeInfoQuery = useUsernameChangeInfoQuery();
 
     const [username, setUsername] = useState<string>('');
     const [errorModalOpen, setErrorModalOpen] = useState(false);
@@ -71,7 +71,6 @@ function GeneralTab() {
 
         try {
             const newUsernameFromServer = await changeUsername({
-                user,
                 username: username.trim(),
             });
             setSuccesfulUsernameChange(true);
@@ -98,7 +97,7 @@ function GeneralTab() {
 
     const handleChangeAvatar = async (avatar: string) => {
         try {
-            const newAvatarFromServer = await changeAvatar({ user, avatar });
+            const newAvatarFromServer = await changeAvatar({ avatar });
             updateAvatar(newAvatarFromServer);
         } catch (error) {
             console.error('Error changing avatar:', error);

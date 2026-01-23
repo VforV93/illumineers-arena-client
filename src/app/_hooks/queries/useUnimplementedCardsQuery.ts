@@ -3,13 +3,10 @@ import { useQuery } from '@tanstack/react-query';
 import { CARD_QUERY_KEYS } from './queryKeys';
 import { IPreviewCard, IPreviewServerCard, IInkColor } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import { ISetCodeMap, SetCodeMap } from '@/app/_constants/constants';
+import { apiClient } from '@/app/_hooks/data/apiClient';
 
 const fetchUnimplementedCards = async (): Promise<IPreviewCard[]> => {
-    const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/get-unimplemented`);
-    if (!response.ok) {
-        throw new Error(`Error fetching cards: ${response.statusText}`);
-    }
-    const data: IPreviewServerCard[] = await response.json();
+    const data: IPreviewServerCard[] = await apiClient.get<IPreviewServerCard[]>('/get-unimplemented');
 
     const previewCards = data.map((card: IPreviewServerCard) => ({
         id: card.id,
