@@ -20,9 +20,9 @@ export const roleBenefits: Record<string, IRoleBenefits> = {
         role: 'Legendary',
         benefits: [
             'All Common benefits',
-            'Legendary role badge',
             'More avatar profile images',
-            'Basic card cack (Sleeves)',
+            'Cardback (Sleeves)',
+            'Legendary avatar border',
             // 'Playmat',
         ],
     },
@@ -36,15 +36,15 @@ export const roleBenefits: Record<string, IRoleBenefits> = {
             // ' Companion'
         ],
     },
-    'Iconic': {
-        role: 'Iconic',
-        benefits: [
-            'All Enchanted benefits',
-            'Iconic badge(forever)',
-            'Exclusive avatar profile image(forever)',
-            'Special recognition in community',
-        ],
-    },
+    // 'Iconic': {
+    //     role: 'Iconic',
+    //     benefits: [
+    //         'All Enchanted benefits',
+    //         'Iconic badge(forever)',
+    //         'Exclusive avatar profile image(forever)',
+    //         'Special recognition in community',
+    //     ],
+    // },
 };
 
 export const articles: IArticle[] = [

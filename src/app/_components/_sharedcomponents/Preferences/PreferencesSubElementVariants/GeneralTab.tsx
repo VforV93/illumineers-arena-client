@@ -295,7 +295,7 @@ function GeneralTab() {
                                     rel="noopener noreferrer"
                                     sx={{ textDecoration: 'none' }}
                                 >
-                                    {user?.role !== 'Iconic' && <Button
+                                    {user?.role !== 'Enchanted' && <Button
                                         variant="contained"
                                         sx={styles.ctaButton}
                                     >
@@ -432,9 +432,9 @@ function GeneralTab() {
                 onClose={() => setBenefitsDialogOpen(false)}
                 maxWidth="sm"
                 fullWidth
-                PaperProps={{ sx: { backgroundColor: '#2E3440', color: '#fff' } }}
+                slotProps={{ paper: { sx: { backgroundColor: '#2E3440', color: '#fff' } } }}
             >
-                <DialogTitle sx={{ position: 'relative', pr: 5 }}>
+                <DialogTitle sx={{ position: 'relative', pr: 5, fontSize: '1.5rem', fontWeight: 600 }}>
                     Role benefits
                     <IconButton
                         aria-label="close"
