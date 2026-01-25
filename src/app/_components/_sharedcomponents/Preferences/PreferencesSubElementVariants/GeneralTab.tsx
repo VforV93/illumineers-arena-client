@@ -16,9 +16,12 @@ import { roles_colors } from '@/app/_constants/constants';
 import { KOFI_LINK } from '@/app/_utils/commonStrings';
 import { roleBenefits } from '@/app/_constants/mockData';
 import CloseIcon from '@mui/icons-material/Close';
+import { useQueryClient } from '@tanstack/react-query';
+import { USER_QUERY_KEYS } from '@/app/_hooks/queries/queryKeys';
 
 function GeneralTab() {
     const { user, updateUsername, updateAvatar } = useUser();
+    const queryClient = useQueryClient();
 
     const { mutateAsync: changeUsername } = useChangeUsernameMutation();
     const { mutateAsync: changeAvatar } = useChangeAvatarMutation();
@@ -80,6 +83,8 @@ function GeneralTab() {
                 setSuccesfulUsernameChange(false);
             }, 2000);
             updateUsername(newUsernameFromServer);
+            // Invalidate and refetch user query to ensure local state stays in sync with server
+            await queryClient.invalidateQueries({ queryKey: USER_QUERY_KEYS.DETAIL });
             usernameChangeInfoQuery.refetch();
         } catch (error) {
             console.error('Error changing username:', error);
@@ -99,6 +104,8 @@ function GeneralTab() {
         try {
             const newAvatarFromServer = await changeAvatar({ avatar });
             updateAvatar(newAvatarFromServer);
+            // Invalidate and refetch user query to ensure local state stays in sync with server
+            await queryClient.invalidateQueries({ queryKey: USER_QUERY_KEYS.DETAIL });
         } catch (error) {
             console.error('Error changing avatar:', error);
             setErrorTitle('Avatar error');
