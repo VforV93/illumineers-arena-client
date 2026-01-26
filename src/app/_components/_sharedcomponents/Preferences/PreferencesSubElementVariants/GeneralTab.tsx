@@ -306,7 +306,14 @@ function GeneralTab() {
                                         variant="contained"
                                         sx={styles.ctaButton}
                                     >
-                                        Upgrade
+                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                                            <img 
+                                                src="/kofi_icon.svg" 
+                                                alt="Ko-fi" 
+                                                style={{ width: '16px', height: '16px' }} 
+                                            />
+                                            Upgrade
+                                        </Box>
                                     </Button>
                                     }
                                 </Link>
@@ -343,7 +350,7 @@ function GeneralTab() {
                                 }
                             </Box>
                             <Box sx={styles.avatarRow}>
-                                {Array.from({ length: 12 }, (_, index) => index + 1).map((index) => {
+                                {Array.from({ length: 28 }, (_, index) => index + 1).map((index) => {
                                     const isSelected = user?.preferences?.avatar === `legendary/profile-${index}`;
                                     return (
                                         <Box key={index} sx={{ ...styles.avatarItem, ...(user?.role === 'Common' && { cursor: 'not-allowed', opacity: 0.5 } )}} onClick={() => user?.role !== 'Common' && handleChangeAvatar(`legendary/profile-${index}`)}>

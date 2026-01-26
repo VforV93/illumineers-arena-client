@@ -274,6 +274,8 @@ function PlayerAvatarWithName({ name, avatar, position, role = 'Common' }: Playe
             pointerEvents: 'auto',
             '&:hover': {
                 width: 'auto',
+                transition: 'scale 0.3s ease-in-out, padding-left 0.3s ease-in-out',
+                scale: '1.1',
                 paddingLeft: '1rem',
             },
         },
