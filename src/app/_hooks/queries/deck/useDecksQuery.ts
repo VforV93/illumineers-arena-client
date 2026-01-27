@@ -17,7 +17,7 @@ interface UseDecksQueryOptions {
  * Hook to fetch user decks using TanStack Query
  * Replaces the manual useState/useEffect pattern from useDeckFetcher
  */
-export const useDecksQuery = (options: UseDecksQueryOptions = {}) => {
+export const useDecksQuery = (options: UseDecksQueryOptions = {}, role: string | undefined) => {
     const { format = 'stored' } = options;
     const { user } = useUser();
     const { data: session } = useSession();
@@ -26,7 +26,7 @@ export const useDecksQuery = (options: UseDecksQueryOptions = {}) => {
     const isAuthenticated = session?.user?.userId && user?.authenticated;
 
     const query = useQuery<StoredDeck[]>({
-        queryKey: DECK_QUERY_KEYS.LISTS,
+        queryKey: DECK_QUERY_KEYS.LISTS(role),
         queryFn: async () => {
             if (!isAuthenticated || !user) {
                 return [];
@@ -106,7 +106,7 @@ export const useDecksQuery = (options: UseDecksQueryOptions = {}) => {
         },
         onSuccess: () => {
             // Invalidate decks list to refetch
-            queryClient.invalidateQueries({ queryKey: DECK_QUERY_KEYS.LISTS });
+            queryClient.invalidateQueries({ queryKey: DECK_QUERY_KEYS.LISTS(role) });
         },
     });
 
@@ -120,7 +120,7 @@ export const useDecksQuery = (options: UseDecksQueryOptions = {}) => {
         },
         onSuccess: () => {
             // Invalidate decks list to refetch
-            queryClient.invalidateQueries({ queryKey: DECK_QUERY_KEYS.LISTS });
+            queryClient.invalidateQueries({ queryKey: DECK_QUERY_KEYS.LISTS(role) });
         },
     });
 
@@ -134,7 +134,7 @@ export const useDecksQuery = (options: UseDecksQueryOptions = {}) => {
         },
         onSuccess: () => {
             // After saving, refresh decks
-            queryClient.invalidateQueries({ queryKey: DECK_QUERY_KEYS.LISTS });
+            queryClient.invalidateQueries({ queryKey: DECK_QUERY_KEYS.LISTS(role) });
         },
     });
 

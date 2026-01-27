@@ -13,7 +13,7 @@ export const USER_QUERY_KEYS = {
 // Deck-related query keys
 export const DECK_QUERY_KEYS = {
   ALL: ['decks'] as const,
-  LISTS: ['decks', 'list'] as const,
+  LISTS: (role: string | undefined) => ['decks', 'list', role] as const,
   DETAIL: (id: string) => ['decks', 'detail', id] as const,
 } as const;
 
@@ -28,7 +28,7 @@ export const GAME_QUERY_KEYS = {
 export const CARD_QUERY_KEYS = {
   ALL: ['cards'] as const,
   MAP: ['cards', 'map'] as const,
-  VARIANT_MAP: ['cards', 'variantMap'] as const,
+  VARIANT_MAP: (role: string | undefined) => ['cards', 'variantMap', role] as const,
   UNIMPLEMENTED: ['cards', 'unimplemented'] as const,
   DECK_LIST: (title: string, list: string) => ['cards', 'deckList', title, list] as const,
 } as const;
@@ -36,7 +36,7 @@ export const CARD_QUERY_KEYS = {
 // Preferences-related query keys
 export const PREFERENCES_QUERY_KEYS = {
   ALL: ['preferences'] as const,
-  VARIANTS: ['preferences', 'variants'] as const,
+  VARIANTS: (role: string | undefined) => ['preferences', 'variants', role] as const,
 } as const;
 
 

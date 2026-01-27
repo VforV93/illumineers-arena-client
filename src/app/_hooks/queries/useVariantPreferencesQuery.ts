@@ -9,18 +9,19 @@ import {
 /**
  * Hook to fetch user variant preferences
  */
-const _useVariantPreferencesQuery = () => {
+const _useVariantPreferencesQuery = (role: string | undefined) => {
     return useQuery<IVariantPreferencesResponse>({
-        queryKey: PREFERENCES_QUERY_KEYS.VARIANTS,
+        queryKey: PREFERENCES_QUERY_KEYS.VARIANTS(role),
         queryFn: getUserVariantPreferences,
         staleTime: 5 * 60 * 1000, // 5 minutes
+        enabled: role === 'Iconic' || role === 'Enchanted',
     });
 };
 
 /**
  * Hook to save a card variant preference
  */
-const _useSaveVariantPreferenceMutation = () => {
+const _useSaveVariantPreferenceMutation = (role: string | undefined) => {
     const queryClient = useQueryClient();
 
     return useMutation({
@@ -37,7 +38,7 @@ const _useSaveVariantPreferenceMutation = () => {
         },
         onSuccess: () => {
             // Invalidate variant preferences to refetch
-            queryClient.invalidateQueries({ queryKey: PREFERENCES_QUERY_KEYS.VARIANTS });
+            queryClient.invalidateQueries({ queryKey: PREFERENCES_QUERY_KEYS.VARIANTS(role) });
         },
     });
 };
@@ -45,9 +46,9 @@ const _useSaveVariantPreferenceMutation = () => {
 /**
  * Unified hook for variant preferences that combines query and mutation
  */
-export const useVariantPreferences = () => {
-    const query = _useVariantPreferencesQuery();
-    const mutation = _useSaveVariantPreferenceMutation();
+export const useVariantPreferences = (role: string | undefined) => {
+    const query = _useVariantPreferencesQuery(role);
+    const mutation = _useSaveVariantPreferenceMutation(role);
 
     return {
         ...query,

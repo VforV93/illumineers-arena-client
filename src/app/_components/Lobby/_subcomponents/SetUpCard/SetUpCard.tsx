@@ -32,7 +32,7 @@ const SetUpCard: React.FC<ISetUpProps> = ({
     const connectedUser = lobbyState ? lobbyState.users.find((u: ILobbyUserProps) => u.id === connectedPlayer) : null;
     const lobbyFormat = lobbyState ? lobbyState.gameFormat : null;
 
-    const { savedDecks } = useDecksQuery();
+    const { savedDecks } = useDecksQuery({}, connectedUser?.role);
     const { favouriteDeck, setFavouriteDeck } = useFavouriteDeck(savedDecks as { deckID: string }[]);
     const [saveDeck, setSaveDeck] = useState<boolean>(false);
 

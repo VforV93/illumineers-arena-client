@@ -5,9 +5,11 @@ import { Box } from '@mui/material';
 import LorcanaBanner from '../_components/_sharedcomponents/Banner/Banner';
 import CreateGameForm from '../_components/_sharedcomponents/CreateGameForm/CreateGameForm';
 import { useDecksQuery, useFavouriteDeck} from '@/app/_hooks/queries';
+import { useUser } from '@/app/_contexts/User.context';
 
 const CreateGame: React.FC = () => {
-    const { savedDecks } = useDecksQuery();
+    const { user } = useUser();
+    const { savedDecks } = useDecksQuery({}, user?.role);
     const { favouriteDeck, setFavouriteDeck } = useFavouriteDeck(savedDecks as { deckID: string }[]);
     // ------------------------STYLES------------------------//
 
