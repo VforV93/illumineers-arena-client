@@ -9,12 +9,6 @@ export type IButtonType = {
     sx?: SxProps<Theme>,
 }
 
-export type ISleeve = {
-    image: string,
-    source: string,
-    selected?: boolean,
-}
-
 export type IPreferenceOptions = {
     option: string,
     optionDescription: string,

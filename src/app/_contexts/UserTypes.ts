@@ -37,6 +37,7 @@ export interface IUserContextType {
     updateUsername: (username: string) => void
     updateWelcomeMessage: () => void
     updateAvatar: (avatarPath: string) => void
+    updateCardback: (cardbackPath: string) => void
 }
 
 // Extend Next-auth types

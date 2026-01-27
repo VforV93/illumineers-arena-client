@@ -19,6 +19,7 @@ const UserContext = createContext<IUserContextType>({
     updateUsername: () => {},
     updateWelcomeMessage: () => {},
     updateAvatar: () => {},
+    updateCardback: () => {},
 });
 
 export const UserProvider: React.FC<{ children: ReactNode }> = ({
@@ -80,6 +81,20 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({
         });
     };
 
+    const updateCardback = (cardbackPath: string) => {
+        setUser((prevUser) => {
+            if (!prevUser) return null;
+            const updated = {
+                ...prevUser,
+                preferences: {
+                    ...prevUser.preferences,
+                    cardback: cardbackPath,
+                },
+            };
+            return updated;
+        });
+    };
+
     const devLogin = (devUser: 'Order66' | 'ThisIsTheWay', callbackUrl: string = '/') => {
         const url = `/api/dev-login?user=${encodeURIComponent(devUser)}&callbackUrl=${encodeURIComponent(callbackUrl)}`;
         // Using location to ensure cookie is set by server and navigation occurs
@@ -95,7 +110,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({
     };
 
     return (
-        <UserContext.Provider value={{ user, login, devLogin, logout, updateUsername, updateWelcomeMessage, updateAvatar }}>
+        <UserContext.Provider value={{ user, login, devLogin, logout, updateUsername, updateWelcomeMessage, updateAvatar, updateCardback }}>
             {children}
         </UserContext.Provider>
     );

@@ -1,22 +1,29 @@
-import * as React from 'react';
 import { Box, Button, Typography } from '@mui/material';
-import { ISleeve } from '@/app/_components/_sharedcomponents/Preferences/Preferences.types';
 
 
-function CardSleeve(sleeve: ISleeve) {
+export type ICardBack = {
+    image: string,
+    source: string,
+    selected?: boolean,
+    onClick?: () => void,
+}
+
+function CardBack({ image, source, selected, onClick }: ICardBack) {
     const styles = {
         sleeveStyle:{
-            backgroundImage: `url(${sleeve.image})`,
+            backgroundImage: `url(${image})`,
             backgroundRepeat: 'no-repeat',
+            aspectRatio: '367/512',
             backgroundSize: 'contain',
             backgroundPosition: 'center',
-            width:'100%',
+            margin: '0 auto',
+            borderRadius: '0.5rem',
             height:'9.5rem'
         },
         buttonStyle:{
             border: '1px solid',
             borderColor: '#20344280',
-            backgroundColor: sleeve.selected ? '#32506680' : 'transparent',
+            backgroundColor: selected ? '#32506680' : 'transparent',
             display: 'flex',
             height: '13.5rem',
             width: '10.5rem',
@@ -39,14 +46,14 @@ function CardSleeve(sleeve: ISleeve) {
     }
 
     return (
-        <Button sx={styles.buttonStyle}>
+        <Button sx={styles.buttonStyle} onClick={onClick}>
             <Box sx={styles.sleeveContainer}>
                 <Box sx={styles.sleeveStyle}/>
             </Box>
             <Box sx={styles.sourceContainer}>
-                <Typography variant="h4" sx={{ mb:'0px' }}>{sleeve.source}</Typography>
+                <Typography variant="h4" sx={{ mb:'0px' }}>{source}</Typography>
             </Box>
         </Button>
     );
 }
-export default CardSleeve;
+export default CardBack;

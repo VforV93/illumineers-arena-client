@@ -74,6 +74,20 @@ export const setAvatarOnServer = async (avatar: string): Promise<string> => {
     }
 };
 
+export const setCardbackOnServer = async (cardback: string): Promise<string> => {
+    try {
+        const payload = {
+            newCardback: cardback,
+        };
+
+        const result = await apiClient.post<{ cardback: string }>('/change-cardback', payload);
+        return result.cardback;
+    } catch (error) {
+        console.error(error);
+        throw error;
+    }
+};
+
 export const setWelcomeUpdateMessage = async (): Promise<boolean> => {
     try {
 

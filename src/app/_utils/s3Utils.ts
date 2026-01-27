@@ -25,7 +25,7 @@ export const s3URLByServerCardData = (card: IServerCardData) => {
 
 export const s3URLByCard = (
     card: ICardData | ISetCode | IPreviewCard | IServerCardData,
-    cardStyle: CardStyle = CardStyle.Plain) => {
+    cardStyle: CardStyle = CardStyle.Plain, cardback: string = '1') => {
     // Check for both camelCase (ICardData) and snake_case (IServerCardData)
     const variantId = (card as ICardData).variant?.variantCardId ?? (card as IServerCardData).variant_card_id;
     const id = variantId || (card as ICardData).id;
@@ -37,7 +37,7 @@ export const s3URLByCard = (
     if (isSetCodeCard(card)) {
         return s3SimpleCardImageURL(card.setId.set, card.setId.number, cardStyle);
     }
-    return s3ImageURL('/lorcana/card-back.webp');
+    return s3ImageURL(`/lorcana/cardbacks/card-back-${cardback}.webp`);
 };
 
 export const s3URLByCardId = (id: string, cardStyle: CardStyle = CardStyle.Plain) => {
@@ -46,7 +46,7 @@ export const s3URLByCardId = (id: string, cardStyle: CardStyle = CardStyle.Plain
 }
 
 export const s3CardImageURL = (card: ICardData | IServerCardData | ISetCode | IPreviewCard, cardStyle: CardStyle = CardStyle.Plain) => {
-    if (((isGameCard(card) || isSetCodeCard(card) || isPreviewCard(card)) && !card?.setId) && !card?.id) return s3ImageURL('/lorcana/card-back.webp');
+    if (((isGameCard(card) || isSetCodeCard(card) || isPreviewCard(card)) && !card?.setId) && !card?.id) return s3ImageURL('/lorcana/cardbacks/card-back-1.webp');
 
     // we check which type it is
     const isGameOrSetCard = isGameCard(card) || isSetCodeCard(card) || isPreviewCard(card);

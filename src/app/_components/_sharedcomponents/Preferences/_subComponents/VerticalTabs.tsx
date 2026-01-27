@@ -7,7 +7,6 @@ import CurrentGameTab
     from '@/app/_components/_sharedcomponents/Preferences/PreferencesSubElementVariants/CurrentGameTab';
 import KeyboardShortcutsTab
     from '@/app/_components/_sharedcomponents/Preferences/PreferencesSubElementVariants/KeyboardShortcutsTab';
-import CardSleevesTab from '@/app/_components/_sharedcomponents/Preferences/PreferencesSubElementVariants/CardSleevesTab';
 import GameOptionsTab from '@/app/_components/_sharedcomponents/Preferences/PreferencesSubElementVariants/GameOptionsTab';
 import { IVerticalTabsProps } from '@/app/_components/_sharedcomponents/Preferences/Preferences.types';
 import EndGameTab from '@/app/_components/_sharedcomponents/Preferences/PreferencesSubElementVariants/EndGameTab';
@@ -16,6 +15,7 @@ import { useUser } from '@/app/_contexts/User.context';
 import GeneralTab from '@/app/_components/_sharedcomponents/Preferences/PreferencesSubElementVariants/GeneralTab';
 import SoundOptionsTab from '../PreferencesSubElementVariants/SoundOptionsTab';
 import { useState } from 'react';
+import CardBacksTab from '../PreferencesSubElementVariants/CardBacksTab';
 
 function tabProps(index: number) {
     return {
@@ -46,8 +46,8 @@ function VerticalTabs({
                 return <KeyboardShortcutsTab/>;
                 case 'soundOptions':
                     return <SoundOptionsTab setHasNewChanges={setHasUnsavedChanges}/>;
-            case 'cardSleeves':
-                return <CardSleevesTab/>;
+            case 'cardBacks':
+                return <CardBacksTab/>;
             case 'gameOptions':
                 return <GameOptionsTab/>;
             case 'endGame':
@@ -68,8 +68,8 @@ function VerticalTabs({
                 return 'Keyboard Shortcuts';
             case 'soundOptions':
                 return 'Sound';
-            case 'cardSleeves':
-                return 'Card Sleeves';
+            case 'cardBacks':
+                return 'Cardbacks';
             case 'gameOptions':
                 return 'Game Options';
             case 'endGame':

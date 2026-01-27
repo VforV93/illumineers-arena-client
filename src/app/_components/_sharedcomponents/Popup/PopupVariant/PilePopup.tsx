@@ -50,7 +50,7 @@ export const PilePopupModal = ({ data }: ButtonProps) => {
                 >
                     {data.cards.map((card, index) => (
                         <Box key={index}>
-                            <GameCard card={card} />
+                            <GameCard card={card} cardback={data.cardback} />
                         </Box>
                     ))}
                 </Box>

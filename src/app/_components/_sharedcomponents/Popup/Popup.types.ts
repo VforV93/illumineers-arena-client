@@ -53,6 +53,7 @@ export type PilePopup = {
     uuid: string;
     title: string;
     subtitle?: string;
+    cardback: string;
     cards: ICardData[];
     source: PopupSource;
     buttons: PopupButton[] | null;
