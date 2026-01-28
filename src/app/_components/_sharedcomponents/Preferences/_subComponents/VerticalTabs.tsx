@@ -25,10 +25,10 @@ function tabProps(index: number) {
 }
 
 
-function VerticalTabs({ 
+function VerticalTabs({
     tabs,
     variant = 'gameBoard'
-}:IVerticalTabsProps) {
+}: IVerticalTabsProps) {
     const [value, setValue] = React.useState(0);
     const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
 
@@ -41,21 +41,21 @@ function VerticalTabs({
     const renderPreferencesContent = (type: string) => {
         switch (type) {
             case 'currentGame':
-                return <CurrentGameTab/>;
+                return <CurrentGameTab />;
             case 'keyboardShortcuts':
-                return <KeyboardShortcutsTab/>;
-                case 'soundOptions':
-                    return <SoundOptionsTab setHasNewChanges={setHasUnsavedChanges}/>;
+                return <KeyboardShortcutsTab />;
+            case 'soundOptions':
+                return <SoundOptionsTab setHasNewChanges={setHasUnsavedChanges} />;
             case 'cardBacks':
-                return <CardBacksTab/>;
+                return <CardBacksTab />;
             case 'gameOptions':
-                return <GameOptionsTab/>;
+                return <GameOptionsTab />;
             case 'endGame':
-                return <EndGameTab/>;
+                return <EndGameTab />;
             case 'blockList':
-                return <BlockListTab/>;
+                return <BlockListTab />;
             case 'general':
-                return <GeneralTab/>;
+                return <GeneralTab />;
             default:
                 return <Typography>Not Implemented</Typography>;
         }
@@ -90,30 +90,30 @@ function VerticalTabs({
         tabContainer: {
             width: '20%',
             backgroundColor: 'transparent',
-            gap:'1rem',
+            gap: '1rem',
         },
-        tab:{
-            color:'white',
+        tab: {
+            color: 'white',
             alignItems: 'start',
             textTransform: 'none',
             fontSize: '1.2rem',
-            height:'4rem',
-            mb:'10px',
+            height: '4rem',
+            mb: '10px',
             '&.Mui-selected': {
                 backgroundColor: 'rgba(47, 125, 182, 0.5)',
-                borderRadius:'5px',
-                color:'white',
+                borderRadius: '5px',
+                color: 'white',
             },
             '&:hover': {
                 backgroundColor: 'rgba(47, 125, 182, 0.5)',
-                borderRadius:'5px',
-                color:'white',
+                borderRadius: '5px',
+                color: 'white',
             }
         },
-        tabPanelContainer:{
+        tabPanelContainer: {
             backgroundColor: 'transparent',
             width: '80%',
-            pl:9,
+            pl: 9,
             gap: '20px',
             height: '100%',
             overflowY: 'auto',
@@ -140,9 +140,7 @@ function VerticalTabs({
                 variant="scrollable"
                 value={value}
                 onChange={handleChange}
-                TabIndicatorProps={{
-                    style: { display: 'none' }
-                }}
+                slotProps={{ indicator: { sx: { display: 'none' } } }}
                 sx={styles.tabContainer}
             >
                 {tabs.map((tabName, idx) => {
