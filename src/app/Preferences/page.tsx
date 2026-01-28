@@ -9,13 +9,10 @@ import { useUser } from '../_contexts/User.context';
 
 const Preferences: React.FC = () => {
     const router = useRouter();
-    const { user } = useUser();
 
     const handleExit = () => {
         router.push('/');
     }
-
-    const tabs = ['general', 'soundOptions', ...(['Iconic', 'Enchanted', 'Legendary'].includes(user?.role ?? '') ? ['cardBacks'] : [])];
 
     // ----------------------Styles-----------------------------//
     const styles = {
@@ -53,7 +50,7 @@ const Preferences: React.FC = () => {
             <PreferencesComponent
                 sidebarOpen={false}
                 isPreferenceOpen={true}
-                tabs={tabs}
+                tabs={['general', 'soundOptions', 'cardBacks']}
                 variant={'homePage'}
             />
             <Typography variant="body1" sx={styles.disclaimer}>

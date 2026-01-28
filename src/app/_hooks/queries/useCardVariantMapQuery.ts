@@ -12,7 +12,6 @@ export const useCardVariantMapQuery = (role: string | undefined) => {
         queryFn: fetchCardVariantMap,
         staleTime: 60 * 60 * 1000, // 1 hour
         gcTime: 2 * 60 * 60 * 1000, // 2 hours
-        enabled: role === 'Iconic' || role === 'Enchanted',
     });
 };
 

@@ -19,6 +19,7 @@ function CardBackTab() {
         { id: '4', source: 'Azurite Sea' },
         { id: '5', source: 'Ursula returns' },
         { id: '6', source: 'Whispers in the Well' },
+        { id: '7', source: 'Winterspell' },
     ];
 
     const handleChangeCardback = async (cardbackPath: string) => {
@@ -50,18 +51,21 @@ function CardBackTab() {
         }
     }
 
+    const isCardBacksAvailable = user?.role === 'Iconic' || user?.role === 'Enchanted' || user?.role === 'Legendary';
+
     return (
         <>
             <Grid sx={styles.functionContainer}>
-                {cardbacks.map((cardback) => {
+                {cardbacks.map((cardback, index) => {
                     const isSelected = user?.preferences?.cardback === cardback.id;
                     return (
                         <CardBack
+                            disabled={index > 0 && !isCardBacksAvailable}
                             key={cardback.id}
                             image={`${CARDBACK_PREFIX}-${cardback.id}.webp`}
                             source={cardback.source}
                             selected={isSelected}
-                            onClick={() => handleChangeCardback(cardback.id)}
+                            onClick={() => isCardBacksAvailable && handleChangeCardback(cardback.id)}
                         />
                     );
                 })}

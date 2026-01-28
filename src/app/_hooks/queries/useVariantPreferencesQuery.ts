@@ -14,7 +14,6 @@ const _useVariantPreferencesQuery = (role: string | undefined) => {
         queryKey: PREFERENCES_QUERY_KEYS.VARIANTS(role),
         queryFn: getUserVariantPreferences,
         staleTime: 5 * 60 * 1000, // 5 minutes
-        enabled: role === 'Iconic' || role === 'Enchanted',
     });
 };
 

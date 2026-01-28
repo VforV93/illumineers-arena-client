@@ -6,9 +6,10 @@ export type ICardBack = {
     source: string,
     selected?: boolean,
     onClick?: () => void,
+    disabled?: boolean,
 }
 
-function CardBack({ image, source, selected, onClick }: ICardBack) {
+function CardBack({ image, source, selected, onClick, disabled }: ICardBack) {
     const styles = {
         sleeveStyle:{
             backgroundImage: `url(${image})`,
@@ -18,7 +19,8 @@ function CardBack({ image, source, selected, onClick }: ICardBack) {
             backgroundPosition: 'center',
             margin: '0 auto',
             borderRadius: '0.5rem',
-            height:'9.5rem'
+            height:'9.5rem',
+            opacity: disabled ? 0.5 : 1
         },
         buttonStyle:{
             border: '1px solid',
@@ -33,6 +35,12 @@ function CardBack({ image, source, selected, onClick }: ICardBack) {
                 backgroundColor: '#32506680', // slightly lighter/darker on hover
                 boxShadow: 'none',
             },
+            '&:disabled': {
+                backgroundColor: '#404040',
+                color: '#FFF',
+                cursor: 'not-allowed',
+                pointerEvents: 'auto',
+            },
         },
         sleeveContainer:{
             width:'100%',
@@ -46,7 +54,7 @@ function CardBack({ image, source, selected, onClick }: ICardBack) {
     }
 
     return (
-        <Button sx={styles.buttonStyle} onClick={onClick}>
+        <Button sx={styles.buttonStyle} onClick={onClick} disabled={disabled}>
             <Box sx={styles.sleeveContainer}>
                 <Box sx={styles.sleeveStyle}/>
             </Box>
