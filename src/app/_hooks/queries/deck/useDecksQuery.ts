@@ -17,11 +17,13 @@ interface UseDecksQueryOptions {
  * Hook to fetch user decks using TanStack Query
  * Replaces the manual useState/useEffect pattern from useDeckFetcher
  */
-export const useDecksQuery = (options: UseDecksQueryOptions = {}, role: string | undefined) => {
+export const useDecksQuery = (options: UseDecksQueryOptions = {}) => {
     const { format = 'stored' } = options;
     const { user } = useUser();
     const { data: session } = useSession();
     const queryClient = useQueryClient();
+
+    const role = user?.role;
 
     const isAuthenticated = session?.user?.userId && user?.authenticated;
 
