@@ -17,6 +17,7 @@ import { usePopup } from './Popup.context';
 import { PopupSource } from '@/app/_components/_sharedcomponents/Popup/Popup.types';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
+import { isAuthenticatedSession } from '@/lib/auth';
 import { useDistributionPrompt, IDistributionPromptData } from '@/app/_hooks/useDistributionPrompt';
 import { useSoundHandler } from '../_hooks/useSoundHandler';
 
@@ -84,7 +85,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         const spectatorParam = searchParams.get('spectator');
         const isSpectatorMode = spectatorParam === 'true';
         setIsSpectator(isSpectatorMode);
-        const token = session?.jwtToken;
+        const token = isAuthenticatedSession(session) ? session.jwtToken : undefined;
         // Build Socket.IO base URL and path to work with or without /game-api prefix
         // const baseUrl = process.env.NEXT_PUBLIC_ROOT_URL?.replace(/\/game-api$/, '') || '';
         // const socketPath = process.env.NEXT_PUBLIC_ROOT_URL?.includes('/game-api') ? '/game-api/ws' : '/ws';

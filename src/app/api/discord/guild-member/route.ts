@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { getGuildMember } from '@/lib/discord';
+import { isDiscordSession } from '@/lib/auth';
 
 /**
  * API endpoint to check guild membership
@@ -8,7 +9,6 @@ import { getGuildMember } from '@/lib/discord';
  */
 export async function GET(request: NextRequest) {
     try {
-        // Get the user's session
         const session = await getServerSession();
 
         if (!session) {
@@ -18,16 +18,15 @@ export async function GET(request: NextRequest) {
             );
         }
 
-        // Get the access token from the session
-        // Note: You may need to add accessToken to your session type
-        const accessToken = (session as unknown as { accessToken: string }).accessToken;
-
-        if (!accessToken) {
+        if (!isDiscordSession(session)) {
             return NextResponse.json(
                 { error: 'No Discord access token found' },
                 { status: 400 }
             );
         }
+
+        // session is now DiscordSession: jwtToken and accessToken are typed as string
+        const { accessToken } = session;
 
         // Get guildId from query params
         const { searchParams } = new URL(request.url);
