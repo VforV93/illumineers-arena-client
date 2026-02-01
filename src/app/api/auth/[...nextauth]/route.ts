@@ -105,7 +105,8 @@ const handler = NextAuth({
         },
         async session({ session, token }) {
             const rawToken = jwt.sign(token as object, process.env.NEXTAUTH_SECRET!, { algorithm: 'HS256' });
-            session.jwtToken = rawToken
+            session.jwtToken = rawToken;
+            session.accessToken = token.accessToken;
 
             session.user = {
                 id: token.id as string || null,
