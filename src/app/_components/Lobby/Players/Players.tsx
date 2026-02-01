@@ -1,12 +1,13 @@
 // Players.tsx
 import React, { useEffect, useRef } from 'react';
-import { Card, Box, Typography, Avatar } from '@mui/material';
+import { Card, Box, Typography } from '@mui/material';
 import Grid from '@mui/material/Grid';
 import { ILobbyUserProps, IPlayersProps } from '../LobbyTypes';
 import { useGame } from '@/app/_contexts/Game.context';
 import { ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import { useUser } from '@/app/_contexts/User.context';
 import { useSoundHandler } from '@/app/_hooks/useSoundHandler';
+import PlayerAvatar from '@/app/_components/_sharedcomponents/PlayerAvatar';
 
 const Players: React.FC<IPlayersProps> = ({ isLobbyView }) => {
     // ------------------------STYLES------------------------//
@@ -26,7 +27,6 @@ const Players: React.FC<IPlayersProps> = ({ isLobbyView }) => {
         const opponentJustJoined = previousOpponentId === null && currentOpponentId !== null;
 
         if (isInitialized && opponentJustJoined && connectedUser?.id === lobbyState?.lobbyOwnerId) {
-            console.log('playing found opponent sound');
             playFoundOpponentSound();
         }
 
@@ -112,7 +112,7 @@ const Players: React.FC<IPlayersProps> = ({ isLobbyView }) => {
                 <Grid container direction="column" justifyContent="center" alignItems="center" sx={containerStyle}>
                     <Grid sx={rowStyle}>
                         <Box sx={lobbyLeaderBaseContainer}>
-                            <Avatar src={`/lorcana/avatar/profile-${connectedUser?.avatar}.webp`} sx={{ width: '80px', height: '80px' }} />
+                            <PlayerAvatar avatar={connectedUser?.avatar} size={100} role={connectedUser?.role} />
                             <Typography
                                 variant="subtitle1"
                                 sx={{
@@ -127,7 +127,7 @@ const Players: React.FC<IPlayersProps> = ({ isLobbyView }) => {
                     <Typography sx={{ fontSize: '2.0em', fontWeight: 'bold', color: 'white', textAlign: 'center' }}>vs</Typography>
                     <Grid sx={rowStyle}>
                         <Box sx={lobbyLeaderBaseContainer}>
-                            <Avatar src={`/lorcana/avatar/profile-${opponentUser?.avatar ?? 'empty'}.webp`} sx={{ width: '80px', height: '80px' }} />
+                            <PlayerAvatar avatar={opponentUser?.avatar} size={100} role={opponentUser?.role} />
                             <Typography
                                 variant="subtitle1"
                                 sx={{

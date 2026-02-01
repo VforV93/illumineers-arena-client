@@ -252,6 +252,8 @@ export interface IGameState {
             label: string;
             uuid: string;
             availableInk: number;
+            avatar?: string;
+            role?: string;
             cardPiles: {
                 play: ICardData[];
                 character: ICardData[];

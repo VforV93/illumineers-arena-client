@@ -11,17 +11,18 @@ import {
     IDeckValidationFailures
 } from '@/app/_validators/DeckValidation/DeckValidationTypes';
 import { useCardVariantMapQuery, useVariantPreferences, useDeckQuery } from '@/app/_hooks/queries';
+import { useUser } from '@/app/_contexts/User.context';
 
 const DeckDetails: React.FC = () => {
     const router = useRouter();
     const params = useParams();
     const deckId = params?.DeckId as string;
-
+    const { user } = useUser();
     // Variant map query
-    const { data: variantMap = [], isLoading: variantMapLoading } = useCardVariantMapQuery();
+    const { data: variantMap = [], isLoading: variantMapLoading } = useCardVariantMapQuery(user?.role);
 
     // User's variant preferences (query + mutation)
-    const { data: userVariantPreferences, saveVariantPreference: saveVariantPreferenceMutation } = useVariantPreferences();
+    const { data: userVariantPreferences, saveVariantPreference: saveVariantPreferenceMutation } = useVariantPreferences(user?.role);
 
     // error handling
     const [errorModalOpen, setErrorModalOpen] = useState(false);

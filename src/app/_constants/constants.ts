@@ -33,7 +33,7 @@ export interface ISetCodeMap {
     name: string;
     label: string;
 }
-export const  SetCodeMap: Record<string, ISetCodeMap> = {
+export const SetCodeMap: Record<string, ISetCodeMap> = {
     TFC: {
         number: '1',
         name: 'The First Chapter',
@@ -84,4 +84,12 @@ export const  SetCodeMap: Record<string, ISetCodeMap> = {
         name: 'Whispers in the Well',
         label: 'WHI',
     }
+}
+
+export const roles_colors = {
+    'Common': 'rgba(255, 255, 255, 0.5)',
+    'Enchanted': 'rgba(30, 143, 255, 0.7)',
+    'Legendary': 'rgba(255, 217, 0, 0.7)',
+    'Iconic': 'rgba(30, 143, 255, 0.7)', // 'rgba(255, 20, 147, 0.7)',
+    'Super mod': 'rgba(30, 143, 255, 0.7)', // 'rgba(255, 255, 255, 1)',
 }

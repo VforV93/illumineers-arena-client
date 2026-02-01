@@ -1,7 +1,7 @@
 import * as React from 'react';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
-import { Button, Divider, Link, TextField, Tooltip } from '@mui/material';
+import { Button, Dialog, DialogContent, DialogTitle, Divider, IconButton, Link, TextField, Tooltip } from '@mui/material';
 import { useUser } from '@/app/_contexts/User.context';
 import { useEffect, useState } from 'react';
 import { ErrorModal } from '@/app/_components/_sharedcomponents/Error/ErrorModal';
@@ -11,13 +11,21 @@ import {
     useUsernameChangeInfoQuery,
 } from '@/app/_hooks/queries';
 import { validateDiscordUsername } from '@/app/_validators/UsernameValidation/UserValidation';
+import PlayerAvatar from '@/app/_components/_sharedcomponents/PlayerAvatar';
+import { roles_colors } from '@/app/_constants/constants';
+import { KOFI_LINK } from '@/app/_utils/commonStrings';
+import { roleBenefits } from '@/app/_constants/mockData';
+import CloseIcon from '@mui/icons-material/Close';
+import { useQueryClient } from '@tanstack/react-query';
+import { USER_QUERY_KEYS } from '@/app/_hooks/queries/queryKeys';
 
 function GeneralTab() {
     const { user, updateUsername, updateAvatar } = useUser();
+    const queryClient = useQueryClient();
 
     const { mutateAsync: changeUsername } = useChangeUsernameMutation();
     const { mutateAsync: changeAvatar } = useChangeAvatarMutation();
-    const usernameChangeInfoQuery = useUsernameChangeInfoQuery(user);
+    const usernameChangeInfoQuery = useUsernameChangeInfoQuery();
 
     const [username, setUsername] = useState<string>('');
     const [errorModalOpen, setErrorModalOpen] = useState(false);
@@ -30,6 +38,7 @@ function GeneralTab() {
     const [successfulUsernameChange, setSuccesfulUsernameChange] = useState(false);
     const [deckErrorDetails, setDeckErrorDetails] = useState<string | undefined>(undefined);
     const [showTooltip, setShowTooltip] = useState(false);
+    const [benefitsDialogOpen, setBenefitsDialogOpen] = useState(false);
 
     const usersId = user?.id ? user.id : '';
 
@@ -65,7 +74,6 @@ function GeneralTab() {
 
         try {
             const newUsernameFromServer = await changeUsername({
-                user,
                 username: username.trim(),
             });
             setSuccesfulUsernameChange(true);
@@ -75,6 +83,8 @@ function GeneralTab() {
                 setSuccesfulUsernameChange(false);
             }, 2000);
             updateUsername(newUsernameFromServer);
+            // Invalidate and refetch user query to ensure local state stays in sync with server
+            await queryClient.invalidateQueries({ queryKey: USER_QUERY_KEYS.DETAIL });
             usernameChangeInfoQuery.refetch();
         } catch (error) {
             console.error('Error changing username:', error);
@@ -90,10 +100,12 @@ function GeneralTab() {
         }
     };
 
-    const handleChangeAvatar = async (avatar: number) => {
+    const handleChangeAvatar = async (avatar: string) => {
         try {
-            const newAvatarFromServer = await changeAvatar({ user, avatar });
+            const newAvatarFromServer = await changeAvatar({ avatar });
             updateAvatar(newAvatarFromServer);
+            // Invalidate and refetch user query to ensure local state stays in sync with server
+            await queryClient.invalidateQueries({ queryKey: USER_QUERY_KEYS.DETAIL });
         } catch (error) {
             console.error('Error changing avatar:', error);
             setErrorTitle('Avatar error');
@@ -157,9 +169,9 @@ function GeneralTab() {
         },
         textFieldStyle: {
             backgroundColor: '#3B4252',
-            borderTopLeftRadius:'5px',
-            borderBottomLeftRadius:'5px',
-            width:'20rem',
+            borderTopLeftRadius: '5px',
+            borderBottomLeftRadius: '5px',
+            width: '20rem',
             '& .MuiInputBase-input': {
                 color: '#fff',
             },
@@ -167,16 +179,16 @@ function GeneralTab() {
                 color: '#fff',
             },
         },
-        buttonStyle:{
+        buttonStyle: {
             backgroundColor: '#2F7DB680',
-            ml:'2px',
-            borderTopLeftRadius:'0px',
-            borderBottomLeftRadius:'0px',
-            borderTopRightRadius:'5px',
-            borderBottomRightRadius:'5px',
+            ml: '2px',
+            borderTopLeftRadius: '0px',
+            borderBottomLeftRadius: '0px',
+            borderTopRightRadius: '5px',
+            borderBottomRightRadius: '5px',
             '&:disabled': {
                 backgroundColor: '#404040',
-                color:'#FFF'
+                color: '#FFF'
             },
         },
         messageContainer: {
@@ -211,7 +223,7 @@ function GeneralTab() {
             flexDirection: 'row',
             flexWrap: 'wrap',
             gap: '12px',
-            paddingBottom: '6px',
+            paddingBottom: '24px',
         },
         avatarItem: {
             display: 'flex',
@@ -223,13 +235,43 @@ function GeneralTab() {
             transition: 'transform 0.1s ease',
             '&:hover': { transform: 'scale(1.03)', backgroundColor: 'rgba(255,255,255,0.08)' },
         },
-        avatarImg: (selected: boolean) => ({
-            width: 72,
-            height: 72,
-            borderRadius: '50%',
-            objectFit: 'cover',
-            border: selected ? '3px solid #2F7DB6' : '2px solid rgba(255,255,255,0.3)'
-        }),
+        avatarItemDisabled: {
+            cursor: 'not-allowed',
+            opacity: 0.5,
+            '&:hover': { transform: 'none', backgroundColor: 'transparent' },
+        },
+        roleHeaderContainer: {
+            display: 'flex',
+            alignItems: 'center',
+            gap: '1rem',
+            mb: '1rem',
+        },
+        ctaButton: {
+            backgroundColor: '#2F7DB680',
+            color: '#fff',
+            textTransform: 'none',
+            borderRadius: '5px',
+            padding: '0.2rem 0.5rem',
+            fontSize: '0.875rem',
+            minWidth: 'auto',
+            height: 'fit-content',
+            '&:hover': {
+                backgroundColor: '#2F7DB6',
+            },
+        },
+        helpIconButton: {
+            cursor: 'help',
+            color: '#B4DCEB',
+            backgroundColor: 'rgba(255,255,255,0.08)',
+            width: 18,
+            height: 18,
+            minWidth: 18,
+            padding: 0,
+            fontSize: '0.7rem',
+            fontWeight: 700,
+            mt: '2px',
+            '&:hover': { backgroundColor: 'rgba(255,255,255,0.15)' },
+        },
     };
 
     return (
@@ -240,15 +282,85 @@ function GeneralTab() {
                 <Box sx={styles.contentContainer}>
                     {user && (
                         <Box sx={{ mb: '30px' }}>
-                            <Typography variant={'h3'}>Avatar</Typography>
+                            <Box sx={styles.roleHeaderContainer}>
+                                <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: '4px' }}>
+                                    <Typography variant={'h3'}>Role - <span style={{ color: roles_colors[user.role as keyof typeof roles_colors] }}>{user.role}</span></Typography>
+                                    <Tooltip title="View all role benefits" arrow>
+                                        <IconButton
+                                            onClick={() => setBenefitsDialogOpen(true)}
+                                            size="small"
+                                            aria-label="View all role benefits"
+                                            sx={{ ...styles.helpIconButton, cursor: 'pointer' }}
+                                        >
+                                            ?
+                                        </IconButton>
+                                    </Tooltip>
+                                </Box>
+                                <Link
+                                    href={KOFI_LINK}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    sx={{ textDecoration: 'none' }}
+                                >
+                                    {user.role !== 'Enchanted' && <Button
+                                        variant="contained"
+                                        sx={styles.ctaButton}
+                                    >
+                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                                            <img 
+                                                src="/kofi_icon.svg" 
+                                                alt="Ko-fi" 
+                                                style={{ width: '16px', height: '16px' }} 
+                                            />
+                                            Upgrade
+                                        </Box>
+                                    </Button>
+                                    }
+                                </Link>
+                            </Box>
+                            <Typography variant={'h3'}>Standard Avatar</Typography>
                             <Box sx={styles.avatarRow}>
                                 {Array.from({ length: 12 }, (_, index) => index + 1).map((index) => {
-                                    const src = `/lorcana/avatar/profile-${index}.webp`;
-                                    const isSelected = user?.preferences?.avatar === index;
+                                    const isSelected = user.preferences.avatar === `common/profile-${index}`;
                                     return (
-                                        <Box key={src} sx={styles.avatarItem} onClick={() => handleChangeAvatar(index)}>
-                                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                                            <img src={src} alt={src} style={styles.avatarImg(isSelected) as React.CSSProperties} />
+                                        <Box key={index} sx={styles.avatarItem} onClick={() => handleChangeAvatar(`common/profile-${index}`)}>
+                                            <PlayerAvatar
+                                                avatar={`common/profile-${index}`}
+                                                size={72}
+                                                sx={{
+                                                    border: isSelected ? '3px solid #2F7DB6' : '2px solid rgba(255,255,255,0.3)',
+                                                }}
+                                            />
+                                        </Box>
+                                    );
+                                })}
+                            </Box>
+                            <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: '4px' }}>
+                                <Typography variant={'h3'}>Legendary Avatar</Typography>
+                                {user.role === 'Common' &&
+                                    <Tooltip title="Upgrade to Legendary to access more avatar profile images" arrow>
+                                        <IconButton
+                                            size="small"
+                                            aria-label="Upgrade to Legendary to access more avatar profile images"
+                                            sx={styles.helpIconButton}
+                                        >
+                                            ?
+                                        </IconButton>
+                                    </Tooltip>
+                                }
+                            </Box>
+                            <Box sx={styles.avatarRow}>
+                                {Array.from({ length: 28 }, (_, index) => index + 1).map((index) => {
+                                    const isSelected = user.preferences.avatar === `legendary/profile-${index}`;
+                                    return (
+                                        <Box key={index} sx={{ ...styles.avatarItem, ...(user.role === 'Common' && { cursor: 'not-allowed', opacity: 0.5 } )}} onClick={() => user.role !== 'Common' && handleChangeAvatar(`legendary/profile-${index}`)}>
+                                            <PlayerAvatar
+                                                avatar={`legendary/profile-${index}`}
+                                                size={72}
+                                                sx={{
+                                                    border: isSelected ? '3px solid #2F7DB6' : '2px solid rgba(255,255,255,0.3)',
+                                                }}
+                                            />
                                         </Box>
                                     );
                                 })}
@@ -260,7 +372,7 @@ function GeneralTab() {
                             <Typography variant={'h3'}>Username</Typography>
                             <Box sx={styles.boxStyle}>
                                 <TextField
-                                    placeholder={user?.username || 'Enter new username'}
+                                    placeholder={user.username || 'Enter new username'}
                                     value={username}
                                     onChange={handleUsernameInputChange}
                                     sx={styles.textFieldStyle}
@@ -329,6 +441,48 @@ function GeneralTab() {
                 title={errorTitle}
                 errors={deckErrorDetails}
             />
+            <Dialog
+                open={benefitsDialogOpen}
+                onClose={() => setBenefitsDialogOpen(false)}
+                maxWidth="sm"
+                fullWidth
+                slotProps={{ paper: { sx: { backgroundColor: '#2E3440', color: '#fff' } } }}
+            >
+                <DialogTitle sx={{ position: 'relative', pr: 5, fontSize: '1.5rem', fontWeight: 600 }}>
+                    Role benefits
+                    <IconButton
+                        aria-label="close"
+                        onClick={() => setBenefitsDialogOpen(false)}
+                        sx={{
+                            position: 'absolute',
+                            right: 8,
+                            top: 8,
+                            color: 'rgba(255,255,255,0.7)',
+                            '&:hover': { color: '#fff', backgroundColor: 'rgba(255,255,255,0.08)' },
+                        }}
+                    >
+                        <CloseIcon />
+                    </IconButton>
+                </DialogTitle>
+                <DialogContent>
+                    {Object.entries(roleBenefits).map(([roleKey, data]) => (
+                        <Box key={roleKey} sx={{ mb: 2 }}>
+                            <Typography
+                                variant="subtitle1"
+                                fontWeight="bold"
+                                sx={{ color: roles_colors[roleKey as keyof typeof roles_colors] ?? '#fff', mb: 0.5 }}
+                            >
+                                {data.role}
+                            </Typography>
+                            <Box component="ul" sx={{ pl: 2, m: 0, '& li': { mb: 0.5, color: '#B4DCEB' } }}>
+                                {data.benefits.map((b, i) => (
+                                    <Typography component="li" variant="body2" key={i}>{b}</Typography>
+                                ))}
+                            </Box>
+                        </Box>
+                    ))}
+                </DialogContent>
+            </Dialog>
         </>
     );
 }

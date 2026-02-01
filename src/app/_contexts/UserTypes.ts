@@ -2,11 +2,12 @@ export interface IUser {
     id?: string;
     username?: string;
     email: string | null;
-    provider: string | null;
-    providerId: string | null;
-    showWelcomeMessage?: boolean,
-    authenticated: boolean,
-    preferences: Preferences,
+    // provider: string | null;
+    // providerId: string | null;
+    showWelcomeMessage?: boolean;
+    authenticated: boolean;
+    preferences: Preferences;
+    role: string;
 }
 
 export interface ISoundPreferences {
@@ -20,7 +21,7 @@ export interface ISoundPreferences {
 
 export interface Preferences {
     cardback?: string;
-    avatar?: number;
+    avatar: string;
 }
 
 export interface LocalStoragePreferences {
@@ -35,7 +36,7 @@ export interface IUserContextType {
     logout: () => void;
     updateUsername: (username: string) => void
     updateWelcomeMessage: () => void
-    updateAvatar: (avatarPath: number) => void
+    updateAvatar: (avatarPath: string) => void
 }
 
 // Extend Next-auth types
@@ -46,7 +47,7 @@ declare module 'next-auth' {
     }
 
     interface Session {
-        jwtToken: string;
+        jwtToken?: string;
         user: {
             id: string | null;
             name?: string | null;

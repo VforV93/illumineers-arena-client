@@ -17,7 +17,7 @@ interface UseDecksQueryOptions {
  * Hook to fetch user decks using TanStack Query
  * Replaces the manual useState/useEffect pattern from useDeckFetcher
  */
-export const useDecksQuery = (options: UseDecksQueryOptions = {}) => {
+export const useDecksQuery = (options: UseDecksQueryOptions = {}, role: string | undefined) => {
     const { format = 'stored' } = options;
     const { user } = useUser();
     const { data: session } = useSession();
@@ -26,12 +26,12 @@ export const useDecksQuery = (options: UseDecksQueryOptions = {}) => {
     const isAuthenticated = session?.user?.userId && user?.authenticated;
 
     const query = useQuery<StoredDeck[]>({
-        queryKey: DECK_QUERY_KEYS.LISTS,
+        queryKey: DECK_QUERY_KEYS.LISTS(role),
         queryFn: async () => {
             if (!isAuthenticated || !user) {
                 return [];
             }
-            const decks = await loadDecks(user);
+            const decks = await loadDecks();
             // Sort decks with favorites first
             return decks.sort((a, b) => {
                 if (a.favourite && !b.favourite) return -1;
@@ -102,11 +102,11 @@ export const useDecksQuery = (options: UseDecksQueryOptions = {}) => {
             if (!user?.authenticated) {
                 throw new Error('User must be authenticated to delete decks');
             }
-            return deleteDecks(deckIds, user);
+            return deleteDecks(deckIds);
         },
         onSuccess: () => {
             // Invalidate decks list to refetch
-            queryClient.invalidateQueries({ queryKey: DECK_QUERY_KEYS.LISTS });
+            queryClient.invalidateQueries({ queryKey: DECK_QUERY_KEYS.LISTS(role) });
         },
     });
 
@@ -116,25 +116,25 @@ export const useDecksQuery = (options: UseDecksQueryOptions = {}) => {
             if (!user?.authenticated) {
                 throw new Error('User must be authenticated to toggle favorite');
             }
-            return toggleFavouriteDeck(deckId, isFavorite, user);
+            return toggleFavouriteDeck(deckId, isFavorite);
         },
         onSuccess: () => {
             // Invalidate decks list to refetch
-            queryClient.invalidateQueries({ queryKey: DECK_QUERY_KEYS.LISTS });
+            queryClient.invalidateQueries({ queryKey: DECK_QUERY_KEYS.LISTS(role) });
         },
     });
 
     // Save deck mutation
     const saveDeckMutation = useMutation({
-        mutationFn: async ({ deckData, deckLink }: { deckData: IDeckData; deckLink: string }) => {
+        mutationFn: async ({ deckData }: { deckData: IDeckData }) => {
             if (!user) {
                 throw new Error('User must be provided to save deck');
             }
-            return saveDeckToServer(deckData, deckLink, user);
+            return saveDeckToServer(deckData);
         },
         onSuccess: () => {
             // After saving, refresh decks
-            queryClient.invalidateQueries({ queryKey: DECK_QUERY_KEYS.LISTS });
+            queryClient.invalidateQueries({ queryKey: DECK_QUERY_KEYS.LISTS(role) });
         },
     });
 
@@ -147,8 +147,8 @@ export const useDecksQuery = (options: UseDecksQueryOptions = {}) => {
         await toggleFavoriteMutation.mutateAsync({ deckId, isFavorite });
     };
 
-    const saveDeckHandler = async (deckData: IDeckData, deckLink: string): Promise<string | null> => {
-        return await saveDeckMutation.mutateAsync({ deckData, deckLink });
+    const saveDeckHandler = async (deckData: IDeckData): Promise<string | null> => {
+        return await saveDeckMutation.mutateAsync({ deckData });
     };
 
     return {

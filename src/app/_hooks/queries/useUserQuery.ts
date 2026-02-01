@@ -16,6 +16,7 @@ interface UserData {
     username: string;
     showWelcomeMessage: boolean;
     preferences: Preferences;
+    role: string;
 }
 
 /**
@@ -27,7 +28,7 @@ export const useUserQuery = () => {
 
     const query = useQuery<UserData>({
         queryKey: USER_QUERY_KEYS.DETAIL,
-        queryFn: async () => {
+        queryFn: async (): Promise<UserData> => {
             const result = await getUserFromServer();
             return result;
         },
@@ -76,11 +77,12 @@ export const useUserQuery = () => {
                 id: query.data.id,
                 username: query.data.username,
                 email: session.user.email || null,
-                provider: session.user.provider || null,
-                providerId: session.user.id || null,
+                //provider: session.user.provider || null,
+                //providerId: session.user.id || null,
                 showWelcomeMessage: query.data.showWelcomeMessage,
                 authenticated: true,
                 preferences: query.data.preferences,
+                role: query.data.role,
             });
         }
 
@@ -105,44 +107,36 @@ export const useUserQuery = () => {
 export const useChangeUsernameMutation = () => {
     return useMutation({
         mutationFn: ({
-            user,
             username,
         }: {
-            user: IUser | null;
             username: string;
-        }) => setUsernameOnServer(user, username),
+        }) => setUsernameOnServer(username),
     });
 };
 
 export const useChangeAvatarMutation = () => {
     return useMutation({
         mutationFn: ({
-            user,
             avatar,
         }: {
-            user: IUser | null;
-            avatar: number;
-        }) => setAvatarOnServer(user, avatar),
+            avatar: string;
+        }) => setAvatarOnServer(avatar),
     });
 };
 
 export const useWelcomeMessageMutation = () => {
     return useMutation({
-        mutationFn: ({ user }: { user: IUser | null }) =>
-            setWelcomeUpdateMessage(user),
+        mutationFn: () =>
+            setWelcomeUpdateMessage(),
     });
 };
 
-export const useUsernameChangeInfoQuery = (user: IUser | null) => {
+export const useUsernameChangeInfoQuery = () => {
     return useQuery({
-        queryKey: ['username-change-info', user?.id],
+        queryKey: ['username-change-info'],
         queryFn: () => {
-            if (!user) {
-                throw new Error('User is required to fetch username change info');
-            }
-            return getUsernameChangeInfoFromServer(user);
+            return getUsernameChangeInfoFromServer();
         },
-        enabled: !!user,
         staleTime: 60 * 1000,
     });
 };

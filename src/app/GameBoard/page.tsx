@@ -1,6 +1,6 @@
 'use client';
 
-import { Avatar, Box, Typography } from '@mui/material';
+import { Box, Typography } from '@mui/material';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, useRef } from 'react';
 import { OpponentCardTray } from '../_components/Gameboard/OpponentCardTray/OpponentCardTray';
@@ -14,6 +14,7 @@ import PlayerHand from '../_components/Gameboard/_subcomponents/PlayerTray/Playe
 import { MatchType } from '../_constants/constants';
 import Confetti from 'react-confetti';
 import { useSoundHandler } from '../_hooks/useSoundHandler';
+import PlayerAvatar from '@/app/_components/_sharedcomponents/PlayerAvatar';
 
 
 export default function GameBoardNewLayout() {
@@ -92,9 +93,11 @@ export default function GameBoardNewLayout() {
 
     const opponentName = gameState.players[opponentPlayer]?.name || 'Opponent';
     const opponentAvatar = gameState.players[opponentPlayer]?.avatar;
+    const opponentRole = gameState.players[opponentPlayer]?.role;
+
     const playerName = gameState.players[connectedPlayer]?.name || 'Player';
     const playerAvatar = gameState.players[connectedPlayer]?.avatar;
-
+    const playerRole = gameState.players[connectedPlayer]?.role;
     const styles = {
         container: {
             display: 'flex',
@@ -164,8 +167,8 @@ export default function GameBoardNewLayout() {
                     <Box sx={styles.centerSection}>
                         {/* Player Names */}
                         <Box sx={styles.playerNames}>
-                            <PlayerAvatar name={opponentName} avatar={opponentAvatar} position="top" />
-                            <PlayerAvatar name={playerName} avatar={playerAvatar} position="bottom" />
+                            <PlayerAvatarWithName name={opponentName} avatar={opponentAvatar} position="top" role={opponentRole} />
+                            <PlayerAvatarWithName name={playerName} avatar={playerAvatar} position="bottom" role={playerRole} />
                         </Box>
                         <Board
                             sidebarOpen={sidebarOpen}
@@ -245,13 +248,14 @@ export default function GameBoardNewLayout() {
 }
 
 
-interface PlayerAvatarProps {
+interface PlayerAvatarWithNameProps {
     name: string;
     avatar?: string;
     position: 'top' | 'bottom';
+    role?: string;
 }
 
-function PlayerAvatar({ name, avatar, position }: PlayerAvatarProps) {
+function PlayerAvatarWithName({ name, avatar, position, role = 'Common' }: PlayerAvatarWithNameProps) {
     const styles = {
         container: {
             position: 'absolute',
@@ -270,6 +274,8 @@ function PlayerAvatar({ name, avatar, position }: PlayerAvatarProps) {
             pointerEvents: 'auto',
             '&:hover': {
                 width: 'auto',
+                transition: 'scale 0.3s ease-in-out, padding-left 0.3s ease-in-out',
+                scale: '1.1',
                 paddingLeft: '1rem',
             },
         },
@@ -307,7 +313,7 @@ function PlayerAvatar({ name, avatar, position }: PlayerAvatarProps) {
                 },
             }}
         >
-            <Avatar src={`/lorcana/avatar/profile-${avatar ?? 'empty'}.webp`} sx={styles.avatar} />
+            <PlayerAvatar avatar={avatar} size="3rem" sx={styles.avatar} role={role} />
             <Box className="name-content" sx={styles.nameContainer}>
                 <Typography sx={styles.name}>{name}</Typography>
             </Box>

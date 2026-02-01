@@ -3,9 +3,9 @@
 import { IUser, Preferences } from '@/app/_contexts/UserTypes';
 import { apiClient } from './apiClient';
 
-export const getUserFromServer = async (): Promise<{ id: string, username: string, showWelcomeMessage: boolean, preferences: Preferences }> => {
+export const getUserFromServer = async (): Promise<{ id: string, username: string, showWelcomeMessage: boolean, preferences: Preferences, role: string }> => {
     try {
-        const result = await apiClient.post<{ user: { id: string, username: string, showWelcomeMessage: boolean, preferences: Preferences } }>('/get-user');
+        const result = await apiClient.post<{ user: { id: string, username: string, showWelcomeMessage: boolean, preferences: Preferences, role: string } }>('/get-user');
 
         return result.user;
     } catch (error) {
@@ -14,17 +14,14 @@ export const getUserFromServer = async (): Promise<{ id: string, username: strin
     }
 };
 
-export const getUsernameChangeInfoFromServer = async (user: IUser): Promise<{
+export const getUsernameChangeInfoFromServer = async (): Promise<{
     canChange: boolean;
     message: string;
     typeOfMessage: string;
 }> => {
     try {
-        const payload = {
-            user
-        };
 
-        const data = await apiClient.post<{ result: { canChange: boolean, message: string, typeOfMessage: string, nextChangeAllowedAt?: string } }>('/get-change-username-info', payload);
+        const data = await apiClient.get<{ result: { canChange: boolean, message: string, typeOfMessage: string, nextChangeAllowedAt?: string } }>('/get-change-username-info');
 
         // Format a detailed message with the date if available
         let formattedMessage = data.result.message || '';
@@ -49,11 +46,10 @@ export const getUsernameChangeInfoFromServer = async (user: IUser): Promise<{
     }
 };
 
-export const setUsernameOnServer = async (user: IUser | null, username: string): Promise<string> => {
+export const setUsernameOnServer = async (username: string): Promise<string> => {
     try {
         const payload = {
             newUsername: username,
-            user
         };
 
         const result = await apiClient.post<{ username: string }>('/change-username', payload);
@@ -64,14 +60,13 @@ export const setUsernameOnServer = async (user: IUser | null, username: string):
     }
 };
 
-export const setAvatarOnServer = async (user: IUser | null, avatar: number): Promise<number> => {
+export const setAvatarOnServer = async (avatar: string): Promise<string> => {
     try {
         const payload = {
             newAvatar: avatar,
-            user
         };
 
-        const result = await apiClient.post<{ avatar: number }>('/change-avatar', payload);
+        const result = await apiClient.post<{ avatar: string }>('/change-avatar', payload);
         return result.avatar;
     } catch (error) {
         console.error(error);
@@ -79,13 +74,10 @@ export const setAvatarOnServer = async (user: IUser | null, avatar: number): Pro
     }
 };
 
-export const setWelcomeUpdateMessage = async (user: IUser | null): Promise<boolean> => {
+export const setWelcomeUpdateMessage = async (): Promise<boolean> => {
     try {
-        const payload = {
-            user
-        };
 
-        const result = await apiClient.post<boolean>('/toggle-welcome-message', payload);
+        const result = await apiClient.post<boolean>('/toggle-welcome-message');
         return result;
     } catch (error) {
         console.error(error);

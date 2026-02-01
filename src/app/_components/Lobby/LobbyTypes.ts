@@ -20,4 +20,8 @@ export interface ILobbyUserProps {
     username: string;
     ready: boolean;
     deck: ILobbyDeckData;
+    avatar: string;
+    state?: 'connected' | 'disconnected';
+    reportedBugs?: number;
+    role: string;
 }

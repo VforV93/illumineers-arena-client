@@ -29,7 +29,7 @@ export const useDeckQuery = (deckId: string | undefined): {
                 throw new Error('User must be authenticated to fetch deck');
             }
 
-            return await getDeckFromServer(deckId, user);
+            return await getDeckFromServer(deckId);
         },
         enabled: !!deckId && !!isAuthenticated,
         staleTime: 300 * 1000, // 300 seconds
