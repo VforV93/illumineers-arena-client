@@ -51,12 +51,11 @@ const PlayerHand: React.FC<IPlayerHandProps> = ({ clickDisabled = false, cards =
         if (!container) return;
 
         const handleWheel = (e: WheelEvent) => {
-            // If there's horizontal scroll, use it directly
-            // Otherwise, convert vertical scroll to horizontal
-
-            // Horizontal scroll gesture - use it directly
-            container.scrollLeft += e.deltaX;
-            e.preventDefault(); // Prevent default horizontal scrolling
+            // Convert vertical scroll (mouse wheel) to horizontal scroll
+            // Also handle horizontal scroll gestures (trackpad)
+            const scrollAmount = e.deltaY !== 0 ? e.deltaY : e.deltaX;
+            container.scrollLeft += scrollAmount;
+            e.preventDefault(); // Prevent default scrolling behavior
         };
 
         container.addEventListener('wheel', handleWheel, { passive: false });
