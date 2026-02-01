@@ -83,6 +83,11 @@ export const SetCodeMap: Record<string, ISetCodeMap> = {
         number: '10',
         name: 'Whispers in the Well',
         label: 'WHI',
+    },
+    WSP: {
+        number: '11',
+        name: 'Winterspell',
+        label: 'WSP',
     }
 }
 
