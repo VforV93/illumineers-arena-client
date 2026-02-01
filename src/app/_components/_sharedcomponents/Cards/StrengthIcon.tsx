@@ -102,8 +102,8 @@ const StrengthIcon: React.FC<StrengthIconProps> = ({
     `, [additionalNumber, colors]);
 
     const numberFontStyle = {
-        color: additionalNumber > 0 ? colors.number : 'black',
-        fontSize: additionalNumber > 0 ? '45cqh' : '30cqh',
+        color: additionalNumber !== 0 ? colors.number : 'black',
+        fontSize: additionalNumber !== 0 ? '45cqh' : '30cqh',
         fontWeight: '700',
         textShadow: '0px 0px 3px white',
         display: 'flex',
@@ -166,7 +166,7 @@ const StrengthIcon: React.FC<StrengthIconProps> = ({
             {...boxProps}
         >
             <Typography sx={numberFontStyle}>
-                {number + additionalNumber}
+                {Math.max(number + additionalNumber, 0)}
             </Typography>
         </Box>
     );
