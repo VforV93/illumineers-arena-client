@@ -19,6 +19,7 @@ export interface IUIDistributionPromptData {
     canDistributeLess?: boolean;
     isIndirectDamage?: boolean;
     maxTargets?: number | null;
+    maxPerTarget?: number | null;
 }
 
 export function useDistributionPrompt() {
@@ -27,25 +28,34 @@ export function useDistributionPrompt() {
 
     const setDistributionPrompt = (uuid: string, amount: number, promptData: IUIDistributionPromptData): void => {
         const totalAmount = promptData.amount;
+        const maxPerTarget = promptData.maxPerTarget ?? null;
 
         setDistributionPromptData((prevData) => {
             if (!prevData) return null;
             const targets = prevData.valueDistribution;
             const currentTotal = targets.reduce((sum, item) => sum + item.amount, 0);
-            if (currentTotal + amount > totalAmount) return prevData;
-    
+            const currentTargetAmount = targets.find((item) => item.uuid === uuid)?.amount ?? 0;
+            const nextTargetAmount = currentTargetAmount + amount;
+
+            const exceedsTotal = amount > 0 && currentTotal + amount > totalAmount;
+            const exceedsPerTarget = amount > 0 && maxPerTarget != null && nextTargetAmount > maxPerTarget;
+            const belowZero = amount < 0 && currentTargetAmount <= 0;
+
+            if (exceedsTotal || exceedsPerTarget || belowZero) return prevData;
+
+            const clampedNextAmount = Math.max(0, nextTargetAmount);
 
             const newTargetData = targets.map(item =>
-                item.uuid === uuid ? { ...item, amount: item.amount + amount } : item
+                item.uuid === uuid ? { ...item, amount: clampedNextAmount } : item
             ).filter(item => item.amount > 0);
-    
-            if (!targets.some(item => item.uuid === uuid) && amount > 0) {
-                newTargetData.push({ uuid, amount });
+
+            if (!targets.some(item => item.uuid === uuid) && clampedNextAmount > 0) {
+                newTargetData.push({ uuid, amount: clampedNextAmount });
             }
 
             const updatedStateData = { ...prevData, valueDistribution: newTargetData }
             distributionPromptDataRef.current = updatedStateData;
-    
+
             return updatedStateData;
         });
     }

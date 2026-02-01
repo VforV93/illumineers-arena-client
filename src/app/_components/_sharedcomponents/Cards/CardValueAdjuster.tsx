@@ -11,17 +11,27 @@ interface ICardValueAdjusterProps {
 const CardValueAdjuster: React.FC<ICardValueAdjusterProps> = ({ card }) => {
     const { updateDistributionPrompt, distributionPromptData, gameState, connectedPlayer } = useGame();
 
-    const handleValueAdjusterClick = (amount: number) => {
-        updateDistributionPrompt(card.uuid, amount);
-    };
-
-    const currentAmount = distributionPromptData?.valueDistribution.find((entry: DistributionEntry) => entry.uuid === card.uuid)?.amount ?? 0;
-
-    // const atMaxAssignable = isIndirect && distributionPromptData && currentAmount === ((card.willpower ?? 0) - (card.damage ?? 0));
-
-    const type = gameState.players[connectedPlayer]?.promptState.distributeAmongTargets.type;
+    const prompt = gameState?.players?.[connectedPlayer]?.promptState?.distributeAmongTargets;
+    const type = prompt?.type;
     const distributeDamage = type === 'distributeDamage' || type === 'distributeIndirectDamage';
     const distributeHealing = type === 'distributeHealing';
+
+    const valueDistribution = distributionPromptData?.valueDistribution ?? [];
+    const currentAmount = valueDistribution.find((entry: DistributionEntry) => entry.uuid === card.uuid)?.amount ?? 0;
+    const totalDistributed = valueDistribution.reduce((sum, entry) => sum + entry.amount, 0);
+    const amountToDistribute = prompt?.amount ?? 0;
+    const remainingAmount = Math.max(0, amountToDistribute - totalDistributed);
+    const maxPerTarget = prompt?.maxPerTarget ?? null;
+    const atMaxPerTarget = maxPerTarget != null && currentAmount >= maxPerTarget;
+    const incrementDisabled = atMaxPerTarget || remainingAmount <= 0;
+    const decrementDisabled = currentAmount <= 0;
+
+    const handleValueAdjusterClick = (amount: number) => {
+        if (!distributionPromptData) return;
+        if (amount > 0 && incrementDisabled) return;
+        if (amount < 0 && decrementDisabled) return;
+        updateDistributionPrompt(card.uuid, amount);
+    };
 
     const styles = {
         valueAdjuster: {
@@ -42,6 +52,11 @@ const CardValueAdjuster: React.FC<ICardValueAdjusterProps> = ({ card }) => {
             '&:hover': {
                 background: distributeDamage ? 'rgba(219, 19, 29, 1)' : distributeHealing && 'rgba(0, 186, 255, 1)',
             },
+            '&:disabled': {
+                background: 'rgba(128, 128, 128, 0.5)',
+                color: 'rgba(255, 255, 255, 0.5)',
+                cursor: 'not-allowed',
+            },
             flex: 1,
             fontSize: '1rem',
             minWidth: '50%',
@@ -58,8 +73,24 @@ const CardValueAdjuster: React.FC<ICardValueAdjusterProps> = ({ card }) => {
 
     return (
         <Box sx={styles.valueAdjuster}>
-            <Button sx={styles.valueAdjusterButton} variant="contained" color="primary" onClick={() => handleValueAdjusterClick(-1)} >-1</Button>
-            <Button sx={styles.valueAdjusterButton} variant="contained" color="primary" onClick={() => handleValueAdjusterClick(+1)}>+1</Button>
+            <Button
+                sx={styles.valueAdjusterButton}
+                variant="contained"
+                color="primary"
+                disabled={decrementDisabled}
+                onClick={() => handleValueAdjusterClick(-1)}
+            >
+                -1
+            </Button>
+            <Button
+                sx={styles.valueAdjusterButton}
+                variant="contained"
+                color="primary"
+                disabled={incrementDisabled}
+                onClick={() => handleValueAdjusterClick(+1)}
+            >
+                +1
+            </Button>
         </Box>
     );
 }
