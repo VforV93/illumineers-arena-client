@@ -359,9 +359,10 @@ const GameCard: React.FC<IGameCardProps> = ({
         },
         underCardIcon: {
             position: 'absolute',
-            width: '35%',
+            width: card.zone === 'location' ? '18%' : '35%',
             bottom: '-5%',
-            left: '-4%',
+            right: card.zone === 'location' ? '8%' : 'auto',
+            left: card.zone === 'location' ? 'auto' : '-4%',
             aspectRatio: '41 / 30',
             backgroundSize: 'contain',
             backgroundRepeat: 'no-repeat',
