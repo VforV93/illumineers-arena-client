@@ -88,7 +88,8 @@ const DeckDiscard: React.FC<IDeckDiscardProps> = ({ trayPlayer, isOpponent = fal
                 title: `${playerName} discard`,
                 cards: gameState?.players[trayPlayer]?.cardPiles['discard'],
                 source: PopupSource.User,
-                buttons: null
+                buttons: null,
+                cardback: playerCardback
             })
         }
     }
@@ -111,6 +112,10 @@ const DeckDiscard: React.FC<IDeckDiscardProps> = ({ trayPlayer, isOpponent = fal
             horizontal: 'left',
         }
     });
+
+    // Get the cardback from the player's settings, fallback to default
+    const playerCardback = gameState?.players[trayPlayer]?.user?.settings?.cardback || '1';
+    const cardbackUrl = `/lorcana/cardbacks/card-back-${playerCardback}.webp`;
 
     const styles = {
         containerStyle: {
@@ -152,7 +157,7 @@ const DeckDiscard: React.FC<IDeckDiscardProps> = ({ trayPlayer, isOpponent = fal
             deckCardStyle: {
                 backgroundPosition: 'center center',
                 backgroundSize: 'cover',
-                backgroundImage: 'url(\'/lorcana/card-back.webp\')',
+                backgroundImage: `url('${cardbackUrl}')`,
                 backgroundRepeat: 'no-repeat',
                 display: 'flex',
                 alignItems: 'center',
@@ -162,7 +167,7 @@ const DeckDiscard: React.FC<IDeckDiscardProps> = ({ trayPlayer, isOpponent = fal
                 // aspectRatio: '1',
                 minHeight: '0',
                 borderRadius: '0.5rem',
-                border: '2px solid black',
+                border: '2px solid rgba(0, 0, 0, 0.5)',
             },
 
             deckContentStyle: {

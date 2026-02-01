@@ -1,7 +1,7 @@
 import React from 'react';
 import { Box, PopoverOrigin, Typography } from '@mui/material';
 import Image from 'next/image';
-import { CardStyle, ICardData, IGameCardProps, Keyword, KeywordName } from './CardTypes';
+import { CardStyle, ICardData, Keyword, KeywordName } from './CardTypes';
 import { useGame } from '@/app/_contexts/Game.context';
 import { usePopup } from '@/app/_contexts/Popup.context';
 import { s3URLByCard } from '@/app/_utils/s3Utils';
@@ -18,6 +18,16 @@ import CardValueAdjuster from './CardValueAdjuster';
 import { BlackTooltip } from './BlackTooltip';
 import { cardHoloStyle } from './HoloStyle';
 
+interface IGameCardProps {
+    card: ICardData;
+    onClick?: () => void;
+    disabled?: boolean;
+    subcards?: ICardData[];
+    cardStyle?: CardStyle;
+    isFading?: boolean;
+    cardback?: string;
+}
+
 const GameCard: React.FC<IGameCardProps> = ({
     card,
     onClick,
@@ -25,6 +35,7 @@ const GameCard: React.FC<IGameCardProps> = ({
     subcards: _subcards = [],
     disabled = false,
     isFading = false,
+    cardback = '1',
 }) => {
     const { sendGameMessage, connectedPlayer, getConnectedPlayerPrompt, distributionPromptData, gameState } = useGame();
     const { clearPopups } = usePopup();
@@ -38,8 +49,8 @@ const GameCard: React.FC<IGameCardProps> = ({
 
     const isHolo = card.variant && card.variant.rarity === 'enchanted';
 
-    const cardUrl = s3URLByCard(card, cardStyle);
-    const fullCardUrl = s3URLByCard(card);
+    const cardUrl = s3URLByCard(card, cardStyle, cardback);
+    const fullCardUrl = s3URLByCard(card, CardStyle.Plain, cardback);
 
     const {
         anchorElement,

@@ -64,6 +64,7 @@ const Inkwell: React.FC<IResourcesProps> = ({
 
     const handleResourceToggle = () => {
         const playerName = connectedPlayer != trayPlayer ? 'Your Opponent\'s' : 'Your';
+        const playerCardback = gameState?.players[trayPlayer]?.user?.settings?.cardback || '1';
         const existingPopup = popups.find(popup => popup.uuid === `${trayPlayer}-resources`);
 
         if (existingPopup && existingPopup.source === PopupSource.PromptState) {
@@ -78,7 +79,8 @@ const Inkwell: React.FC<IResourcesProps> = ({
                 title: `${playerName} Inkwell`,
                 cards: gameState?.players[trayPlayer]?.cardPiles['inkwell'],
                 source: PopupSource.User,
-                buttons: null
+                buttons: null,
+                cardback: playerCardback
             })
         }
     }

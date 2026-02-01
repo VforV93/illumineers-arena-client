@@ -14,6 +14,7 @@ export { useChangeUsernameMutation } from './useUserQuery';
 export { useWelcomeMessageMutation } from './useUserQuery';
 
 export { useChangeAvatarMutation } from './useUserQuery';
+export { useChangeCardbackMutation } from './useUserQuery';
 export { useUsernameChangeInfoQuery } from './useUserQuery';
 
 /* Deck-related queries */

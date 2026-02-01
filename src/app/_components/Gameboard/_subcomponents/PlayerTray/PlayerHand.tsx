@@ -6,7 +6,10 @@ import { IPlayerHandProps } from '@/app/_components/Gameboard/GameboardTypes';
 import { ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 
 const PlayerHand: React.FC<IPlayerHandProps> = ({ clickDisabled = false, cards = [], isOpponent = false }) => {
-    const { connectedPlayer } = useGame();
+    const { connectedPlayer, gameState, getOpponent } = useGame();
+
+    const trayPlayer = isOpponent ? getOpponent(connectedPlayer) : connectedPlayer;
+    const playerCardback = gameState?.players[trayPlayer]?.user?.settings?.cardback || '1';
 
     // 1. Track the container width via ResizeObserver
     const containerRef = React.useRef<HTMLDivElement>(null);
@@ -120,7 +123,7 @@ const PlayerHand: React.FC<IPlayerHandProps> = ({ clickDisabled = false, cards =
                     <Box
                         key={`${connectedPlayer}-hand-${i}`}
                         sx={styles.card(card)}>
-                        <GameCard card={card} disabled={clickDisabled} />
+                        <GameCard card={card} disabled={clickDisabled} cardback={playerCardback} />
                     </Box>
                 ))}
 

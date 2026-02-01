@@ -130,15 +130,6 @@ export interface IPromptDisplayCardData {
     selectionState: 'viewOnly' | 'selectable' | 'unselectable' | 'selected' | 'invalid';
     setId: ICardSetId;
 }
-export interface IGameCardProps {
-    card: ICardData;
-    onClick?: () => void;
-    disabled?: boolean;
-    subcards?: ICardData[];
-    cardStyle?: CardStyle;
-    isFading?: boolean;
-}
-
 
 // Used to handle the how the display of the card should be in the different scenarios
 // InPlay - when the card is on the gameboard
@@ -252,8 +243,9 @@ export interface IGameState {
             label: string;
             uuid: string;
             availableInk: number;
-            avatar?: string;
-            role?: string;
+            avatar: string;
+            cardback: string;
+            role: string;
             cardPiles: {
                 play: ICardData[];
                 character: ICardData[];

@@ -5,6 +5,7 @@ import {
     getUserFromServer,
     getUsernameChangeInfoFromServer,
     setAvatarOnServer,
+    setCardbackOnServer,
     setUsernameOnServer,
     setWelcomeUpdateMessage,
 } from '@/app/_hooks/data/users';
@@ -121,6 +122,16 @@ export const useChangeAvatarMutation = () => {
         }: {
             avatar: string;
         }) => setAvatarOnServer(avatar),
+    });
+};
+
+export const useChangeCardbackMutation = () => {
+    return useMutation({
+        mutationFn: ({
+            cardback,
+        }: {
+            cardback: string;
+        }) => setCardbackOnServer(cardback),
     });
 };
 
