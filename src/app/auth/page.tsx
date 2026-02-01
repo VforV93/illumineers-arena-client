@@ -4,7 +4,7 @@ import React, { useEffect } from 'react';
 import { Box, CircularProgress } from '@mui/material';
 import { useSession } from 'next-auth/react';
 import { useSearchParams, useRouter } from 'next/navigation';
-// import LorcanaBanner from '../_components/_sharedcomponents/Banner/Banner';
+import LorcanaBanner from '../_components/_sharedcomponents/Banner/Banner';
 import Login from '../_components/Auth/Login/Login';
 
 
@@ -45,7 +45,7 @@ const Auth: React.FC = () => {
 
     return (
         <Box sx={mainContainerStyle}>
-            {/* <LorcanaBanner /> */}
+            <LorcanaBanner />
             <Login />
         </Box>
     );
