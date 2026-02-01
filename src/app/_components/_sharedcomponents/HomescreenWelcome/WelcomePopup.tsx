@@ -29,7 +29,7 @@ const WelcomePopup: React.FC<WelcomePopupProps> = ({ open, onClose }) => {
 
 
     const handleClose = async () => {
-        await toggleWelcomeMessage({ user });
+        await toggleWelcomeMessage();
         updateWelcomeMessage();
         onClose();
     };
@@ -63,7 +63,6 @@ const WelcomePopup: React.FC<WelcomePopupProps> = ({ open, onClose }) => {
 
         try {
             const newUsernameFromServer = await changeUsername({
-                user,
                 username: username.trim(),
             });
             updateUsername(newUsernameFromServer);

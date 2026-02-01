@@ -9,7 +9,7 @@ import { useUser } from '@/app/_contexts/User.context';
 
 const CreateGame: React.FC = () => {
     const { user } = useUser();
-    const { savedDecks } = useDecksQuery({}, user?.role);
+    const { savedDecks } = useDecksQuery();
     const { favouriteDeck, setFavouriteDeck } = useFavouriteDeck(savedDecks as { deckID: string }[]);
     // ------------------------STYLES------------------------//
 

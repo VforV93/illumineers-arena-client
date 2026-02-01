@@ -68,11 +68,6 @@ const Inkwell: React.FC<IResourcesProps> = ({
         const existingPopup = popups.find(popup => popup.uuid === `${trayPlayer}-resources`);
 
         if (existingPopup && existingPopup.source === PopupSource.PromptState) {
-            // TODO: allow game propt to be toggled
-            // const { type, ...restData } = existingPopup
-            // togglePopup(type, {
-            //     ...restData
-            // });
         } else {
             togglePopup('pile', {
                 uuid: `${trayPlayer}-inkwell`,

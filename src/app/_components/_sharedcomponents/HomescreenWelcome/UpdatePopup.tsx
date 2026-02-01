@@ -17,10 +17,9 @@ interface WhatsNewPopupProps {
 }
 
 const WhatsNewPopup: React.FC<WhatsNewPopupProps> = ({ open, onClose }) => {
-    const { user } = useUser();
 
     const handleClose = async () => {
-        await setWelcomeUpdateMessage(user);
+        await setWelcomeUpdateMessage();
         onClose();
     };
 

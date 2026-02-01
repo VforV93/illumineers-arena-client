@@ -174,16 +174,17 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
             if (cardSelectionZones.length === 1) {
                 const { buttons, menuTitle } = gameState.players[connectedPlayerId].promptState;
                 switch (cardSelectionZones[0]) {
-                    case 'resources':
-                        openPopup('pile', {
-                            uuid: `${connectedPlayerId}-resources`,
-                            title: 'Your Resources',
-                            subtitle: menuTitle,
-                            cards: gameState?.players[connectedPlayerId]?.cardPiles['resources'],
-                            source: PopupSource.PromptState,
-                            buttons: buttons,
-                        });
-                        break;
+                    // case 'resources':
+                    //     openPopup('pile', {
+                    //         uuid: `${connectedPlayerId}-resources`,
+                    //         title: 'Your Resources',
+                    //         subtitle: menuTitle,
+                    //         cards: gameState?.players[connectedPlayerId]?.cardPiles['resources'],
+                    //         source: PopupSource.PromptState,
+                    //         buttons: buttons,
+                    //         cardback: user?.preferences?.cardback || '1'
+                    //     });
+                    //     break;
                     case 'discard':
                         openPopup('pile', {
                             uuid: `${connectedPlayerId}-discard`,
@@ -192,6 +193,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
                             cards: gameState?.players[connectedPlayerId]?.cardPiles['discard'],
                             source: PopupSource.PromptState,
                             buttons: buttons,
+                            cardback: user?.preferences?.cardback || '1'
                         });
                         break;
                 }
