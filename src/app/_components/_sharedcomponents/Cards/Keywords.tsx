@@ -5,6 +5,7 @@ import { BlackTooltip } from './BlackTooltip';
 
 export interface KeywordsProps {
     keywords: Keyword[];
+    isLocation?: boolean;
 }
 
 // Keyword component
@@ -14,12 +15,51 @@ interface KeywordComponentProps {
     icon: string;
     number?: number;
     fullWidth?: boolean;
+    isLocation?: boolean;
 }
 
-const KeywordItem: React.FC<KeywordComponentProps> = ({ title, description, icon, number, fullWidth = false }) => {
+const KeywordItem: React.FC<KeywordComponentProps> = ({ title, description, icon, number, fullWidth = false, isLocation = false }) => {
+    const styles = ({
+        keywordBox: {
+            containerType: 'size',
+            display: 'flex',
+            alignItems: 'center',
+            backgroundColor: 'rgba(0, 0, 0, 0.6)',
+            borderRadius: isLocation ? '0.375rem' : '0 0.375rem 0.375rem 0',
+            paddingRight: '0.2rem',
+            marginLeft: '0.2rem',
+            // width: isLocation ? '20%' : '85%',
+            height: isLocation ? '100%' : '25%',
+            '&:hover': {
+                backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                transform: 'scale(1.3)',
+            },
+        },
+        keywordIcon: {
+            width: '70%',
+            height: isLocation ? '100%' : 'auto',
+            flex: 1,
+            aspectRatio: '1',
+            backgroundSize: 'contain',
+            backgroundRepeat: 'no-repeat',
+            backgroundPosition: 'center',
+            flexShrink: 0,
+        },
+        keywordText: {
+            width: '30%',
+            fontSize: '45cqh',
+            lineHeight: '100%',
+            fontWeight: 600,
+            color: 'white',
+        },
+    });
+
+    const width = isLocation ? '20%' : '85%';
+    const full_Width = isLocation ? '25%' : '100%';
+
     return (
         <BlackTooltip placement='top' title={<><b>{title}</b>: {description}</>}>
-            <Box sx={{ ...styles.keywordBox, width: fullWidth ? '100%' : '85%' }}>
+            <Box sx={{ ...styles.keywordBox, width: fullWidth ? full_Width : width }}>
                 <Box
                     sx={{
                         ...styles.keywordIcon,
@@ -34,56 +74,24 @@ const KeywordItem: React.FC<KeywordComponentProps> = ({ title, description, icon
     );
 };
 
-// Styles for the Keywords component
-const styles = {
-    keywordContainer: {
-        position: 'absolute',
-        display: 'flex',
-        alignItems: 'flex-start',
-        justifyContent: 'flex-start',
-        flexDirection: 'column',
-        height: '80%',
-        width: '35%',
-        bottom: '0',
-        left: '0',
-        gap: '0.25rem',
-        zIndex: 4,
-    },
-    keywordBox: {
-        containerType: 'size',
-        display: 'flex',
-        alignItems: 'center',
-        backgroundColor: 'rgba(0, 0, 0, 0.6)',
-        borderRadius: '0 0.375rem 0.375rem 0',
-        paddingRight: '0.2rem',
-        marginLeft: '0.2rem',
-        width: '85%',
-        height: '25%',
-        '&:hover': {
-            backgroundColor: 'rgba(0, 0, 0, 0.8)',
-            transform: 'scale(1.3)',
-        },
-    },
-    keywordIcon: {
-        width: '70%',
-        // height: '100%',
-        flex: 1,
-        aspectRatio: '1',
-        backgroundSize: 'contain',
-        backgroundRepeat: 'no-repeat',
-        backgroundPosition: 'center',
-        flexShrink: 0,
-    },
-    keywordText: {
-        width: '30%',
-        fontSize: '45cqh',
-        lineHeight: '100%',
-        fontWeight: 600,
-        color: 'white',
-    },
-};
+const Keywords: React.FC<KeywordsProps> = ({ keywords, isLocation = false }) => {
 
-const Keywords: React.FC<KeywordsProps> = ({ keywords }) => {
+    const styles = {
+        keywordContainer: {
+            position: 'absolute',
+            display: 'flex',
+            alignItems: 'flex-start',
+            justifyContent: 'flex-start',
+            flexDirection: isLocation ? 'row' : 'column',
+            height: isLocation ? '20%' : '80%',
+            width: isLocation ? '80%' : '35%',
+            bottom: isLocation ? '34%' : '0',
+            left: isLocation ? '8%' : '0',
+            gap: '0.25rem',
+            zIndex: 4,
+        }
+    };
+
     if (!keywords || keywords.length === 0) {
         return null;
     }
@@ -117,6 +125,7 @@ const Keywords: React.FC<KeywordsProps> = ({ keywords }) => {
                                 icon="/lorcana/game/challenger.svg"
                                 number={number}
                                 fullWidth={true}
+                                isLocation={isLocation}
                             />
                         );
                     case 'bodyguard':
@@ -126,6 +135,7 @@ const Keywords: React.FC<KeywordsProps> = ({ keywords }) => {
                                 title="Bodyguard"
                                 description={<>An opposing character who challenges one of your characters must choose one with <b>Bodyguard</b> (if able)</>}
                                 icon="/lorcana/game/bodyguard.svg"
+                                isLocation={isLocation}
                             />
                         );
                     case 'evasive':
@@ -135,6 +145,7 @@ const Keywords: React.FC<KeywordsProps> = ({ keywords }) => {
                                 title="Evasive"
                                 description={<>Only characters with <b>Evasive</b> can challenge this character.</>}
                                 icon="/lorcana/game/evasive.svg"
+                                isLocation={isLocation}
                             />
                         );
                     case 'singer':
@@ -145,7 +156,8 @@ const Keywords: React.FC<KeywordsProps> = ({ keywords }) => {
                                 description={`This character counts as cost ${number} to sing songs.`}
                                 icon="/lorcana/game/singer.svg"
                                 number={number}
-                                fullWidth={true}
+                                fullWidth={true}    
+                                isLocation={isLocation}
                             />
                         );
                     case 'rush':
@@ -155,6 +167,7 @@ const Keywords: React.FC<KeywordsProps> = ({ keywords }) => {
                                 title="Rush"
                                 description="This character can challenge the turn he is played."
                                 icon="/lorcana/game/rush.svg"
+                                isLocation={isLocation}
                             />
                         );
                     case 'support':
@@ -164,6 +177,7 @@ const Keywords: React.FC<KeywordsProps> = ({ keywords }) => {
                                 title="Support"
                                 description="When this character quests, you may add its Strength value to another chosen character's Strength until the end of the turn."
                                 icon="/lorcana/game/support.svg"
+                                isLocation={isLocation}
                             />
                         );
                     case 'vanish':
@@ -173,6 +187,7 @@ const Keywords: React.FC<KeywordsProps> = ({ keywords }) => {
                                 title="Vanish"
                                 description="When an opponent chooses this character for an action, banish them."
                                 icon="/lorcana/game/vanish.svg"
+                                isLocation={isLocation}
                             />
                         );
                     case 'resist':
@@ -184,6 +199,7 @@ const Keywords: React.FC<KeywordsProps> = ({ keywords }) => {
                                 icon="/lorcana/game/resist2.svg"
                                 number={number}
                                 fullWidth={true}
+                                isLocation={isLocation}
                             />
                         );
                     case 'ward':
@@ -193,6 +209,7 @@ const Keywords: React.FC<KeywordsProps> = ({ keywords }) => {
                                 title="Ward"
                                 description="Opponents can't choose this character except to challenge."
                                 icon="/lorcana/game/ward.svg"
+                                isLocation={isLocation}
                             />
                         );
                     case 'reckless':
@@ -202,6 +219,7 @@ const Keywords: React.FC<KeywordsProps> = ({ keywords }) => {
                                 title="Reckless"
                                 description="This character can't quest and must challenge each turn if able."
                                 icon="/lorcana/game/reckless.svg"
+                                isLocation={isLocation}
                             />
                         );
                     case 'boost':
@@ -213,6 +231,7 @@ const Keywords: React.FC<KeywordsProps> = ({ keywords }) => {
                                 icon="/lorcana/game/boost.svg"
                                 number={number}  
                                 fullWidth={true}
+                                isLocation={isLocation}
                             />
                         );
                     case 'alert':
@@ -222,6 +241,7 @@ const Keywords: React.FC<KeywordsProps> = ({ keywords }) => {
                                 title="Alert"
                                 description={'This character can challenge as if they had Evasive.'}
                                 icon="/lorcana/game/alert.svg"
+                                isLocation={isLocation}
                             />
                         );
                     default:

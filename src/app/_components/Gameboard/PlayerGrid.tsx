@@ -158,9 +158,9 @@ const PlayerGrid: React.FC<PlayerGridProps> = ({
             display: 'flex',
             flexDirection: 'column',
             width: '100%',
-            gap: '25%',
+            gap: '35%',
             padding: '0.2rem',
-            paddingTop: '15%',
+            paddingTop: '25%',
             direction: 'ltr',
             gridRow: '1 / 5',
             gridColumn: '1',
@@ -179,25 +179,25 @@ const PlayerGrid: React.FC<PlayerGridProps> = ({
             margin: '0 auto',
             height: 'fit-content',
         },
-        locationCharactersRow: {
-            display: 'grid',
-            position: 'absolute',
-            top: '-25%',
-            left: '0',
-            right: '0',
-            zIndex: 10,
-            pointerEvents: 'none',
-            gridAutoFlow: 'column',
-            gridAutoColumns: '46%',
-            gridTemplateRows: '1fr',
-            columnGap: '0.3rem',
-            overflowX: 'auto',
-            overflowY: 'hidden',
-            padding: '0.2rem 0',
-            // Ensure nice scroll behavior without affecting parent height
-            msOverflowStyle: 'none',
-            scrollbarWidth: 'thin',
-        },
+        // locationCharactersRow: {
+        //     display: 'grid',
+        //     position: 'absolute',
+        //     top: '-30%',
+        //     left: '0',
+        //     right: '0',
+        //     zIndex: 10,
+        //     pointerEvents: 'none',
+        //     gridAutoFlow: 'column',
+        //     gridAutoColumns: '46%',
+        //     gridTemplateRows: '1fr',
+        //     columnGap: '0.3rem',
+        //     overflowX: 'auto',
+        //     overflowY: 'hidden',
+        //     padding: '0.2rem 0',
+        //     // Ensure nice scroll behavior without affecting parent height
+        //     msOverflowStyle: 'none',
+        //     scrollbarWidth: 'thin',
+        // },
         // Animation styles for shifted card entrance
         shiftedCardAnimation: {
             pointerEvents: 'auto',
@@ -426,12 +426,12 @@ const LocationCharacterRow: React.FC<{
 
     return (
         <>
-            <div
+            <Box
                 ref={scrollRef}
                 style={{
                     display: 'grid',
                     position: 'absolute',
-                    top: '-25%',
+                    top: '-40%',
                     left: '0',
                     right: '0',
                     zIndex: 10,
@@ -443,12 +443,10 @@ const LocationCharacterRow: React.FC<{
                     overflowX: 'auto',
                     overflowY: 'hidden',
                     padding: '0.2rem 0',
-                    msOverflowStyle: 'none',
-                    scrollbarWidth: 'thin',
                 }}
             >
                 {characters.map((card: ICardDataWithFade) => (
-                    <Box key={card.uuid} sx={newShiftedParentIds.has(card.uuid) ? shiftedCardAnimationStyle : { pointerEvents: 'auto', marginBottom: '0.5rem' }}>
+                    <Box key={card.uuid} sx={newShiftedParentIds.has(card.uuid) ? shiftedCardAnimationStyle : { pointerEvents: 'auto' /*, marginBottom: '0.5rem'*/ }}>
                         <GameCard
                             key={card.uuid}
                             card={card}
@@ -458,7 +456,7 @@ const LocationCharacterRow: React.FC<{
                         />
                     </Box>
                 ))}
-            </div>
+            </Box>
             {hiddenLeft > 0 && (
                 <Box sx={{ ...styles.moreCharactersIndicator, ...styles.moreCharactersIndicatorLeft }}>
                     <Box sx={{ fontSize: '1.5cqh' }}>

@@ -382,14 +382,13 @@ const GameCard: React.FC<IGameCardProps> = ({
             textShadow: '0px 0px 3px white',
             fontFamily: `${lorcanaNumberFont.style.fontFamily} !important`,
         },
-
         loreIcon: {
             height: '25%',
             aspectRatio: '25 / 36',
             boxSizing: 'content-box',
             backgroundSize: 'contain',
             backgroundRepeat: 'no-repeat',
-            backgroundImage: 'url(/lorcana/game/point.png)',
+            backgroundImage: card.zone === 'location' ? 'url(/lorcana/game/point_location.png)' : 'url(/lorcana/game/point.png)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: card.zone === 'location' ? 'center' : 'flex-end',
@@ -643,7 +642,7 @@ const GameCard: React.FC<IGameCardProps> = ({
                     <>
                         {showValueAdjuster() && <CardValueAdjuster card={card} />}
 
-                        <Keywords keywords={card.keywords || []} />
+                        <Keywords keywords={card.keywords || []} isLocation={card.zone === 'location'} />
 
                         {card.willpower !== undefined && <Box sx={styles.willpowerIcon}>
                             <WillpowerIcon variant={card.inkColors[0]} number={card.willpower || 0} holo={isHolo} additionalNumber={card.additionalWillpower ?? 0} />
