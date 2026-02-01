@@ -21,7 +21,7 @@ export interface ISoundPreferences {
 
 export interface Preferences {
     cardback?: string;
-    avatar?: string;
+    avatar: string;
 }
 
 export interface LocalStoragePreferences {

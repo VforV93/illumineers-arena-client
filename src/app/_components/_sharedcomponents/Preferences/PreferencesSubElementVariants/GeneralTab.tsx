@@ -284,7 +284,7 @@ function GeneralTab() {
                         <Box sx={{ mb: '30px' }}>
                             <Box sx={styles.roleHeaderContainer}>
                                 <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: '4px' }}>
-                                    <Typography variant={'h3'}>Role - <span style={{ color: roles_colors[user?.role as keyof typeof roles_colors] }}>{user?.role}</span></Typography>
+                                    <Typography variant={'h3'}>Role - <span style={{ color: roles_colors[user.role as keyof typeof roles_colors] }}>{user.role}</span></Typography>
                                     <Tooltip title="View all role benefits" arrow>
                                         <IconButton
                                             onClick={() => setBenefitsDialogOpen(true)}
@@ -302,7 +302,7 @@ function GeneralTab() {
                                     rel="noopener noreferrer"
                                     sx={{ textDecoration: 'none' }}
                                 >
-                                    {user?.role !== 'Enchanted' && <Button
+                                    {user.role !== 'Enchanted' && <Button
                                         variant="contained"
                                         sx={styles.ctaButton}
                                     >
@@ -321,7 +321,7 @@ function GeneralTab() {
                             <Typography variant={'h3'}>Standard Avatar</Typography>
                             <Box sx={styles.avatarRow}>
                                 {Array.from({ length: 12 }, (_, index) => index + 1).map((index) => {
-                                    const isSelected = user?.preferences?.avatar === `common/profile-${index}`;
+                                    const isSelected = user.preferences.avatar === `common/profile-${index}`;
                                     return (
                                         <Box key={index} sx={styles.avatarItem} onClick={() => handleChangeAvatar(`common/profile-${index}`)}>
                                             <PlayerAvatar
@@ -337,7 +337,7 @@ function GeneralTab() {
                             </Box>
                             <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: '4px' }}>
                                 <Typography variant={'h3'}>Legendary Avatar</Typography>
-                                {user?.role === 'Common' &&
+                                {user.role === 'Common' &&
                                     <Tooltip title="Upgrade to Legendary to access more avatar profile images" arrow>
                                         <IconButton
                                             size="small"
@@ -351,9 +351,9 @@ function GeneralTab() {
                             </Box>
                             <Box sx={styles.avatarRow}>
                                 {Array.from({ length: 28 }, (_, index) => index + 1).map((index) => {
-                                    const isSelected = user?.preferences?.avatar === `legendary/profile-${index}`;
+                                    const isSelected = user.preferences.avatar === `legendary/profile-${index}`;
                                     return (
-                                        <Box key={index} sx={{ ...styles.avatarItem, ...(user?.role === 'Common' && { cursor: 'not-allowed', opacity: 0.5 } )}} onClick={() => user?.role !== 'Common' && handleChangeAvatar(`legendary/profile-${index}`)}>
+                                        <Box key={index} sx={{ ...styles.avatarItem, ...(user.role === 'Common' && { cursor: 'not-allowed', opacity: 0.5 } )}} onClick={() => user.role !== 'Common' && handleChangeAvatar(`legendary/profile-${index}`)}>
                                             <PlayerAvatar
                                                 avatar={`legendary/profile-${index}`}
                                                 size={72}
@@ -372,7 +372,7 @@ function GeneralTab() {
                             <Typography variant={'h3'}>Username</Typography>
                             <Box sx={styles.boxStyle}>
                                 <TextField
-                                    placeholder={user?.username || 'Enter new username'}
+                                    placeholder={user.username || 'Enter new username'}
                                     value={username}
                                     onChange={handleUsernameInputChange}
                                     sx={styles.textFieldStyle}

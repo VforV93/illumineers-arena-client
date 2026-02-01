@@ -137,7 +137,7 @@ const ControlHub: React.FC<IControlHubProps> = ({
                                 flexItem
                                 sx={{ borderColor: '#ffffff4D', mx: 1 }}
                             />
-                            {user.preferences?.avatar && (
+                            {user.preferences.avatar && (
                                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
                                     <PlayerAvatar
                                         avatar={user.preferences.avatar}

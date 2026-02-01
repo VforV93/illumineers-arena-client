@@ -92,7 +92,6 @@ export const saveDeckToServer = async (deckData: IDeckData) => {
 /**
  * Retrieves a deck by its ID
  * @param deckId Deck ID to retrieve
- * @param user
  * @returns Promise that resolves to the deck data
  */
 export const getDeckFromServer = async (deckId: string): Promise<IDeckDetailedData> => {
