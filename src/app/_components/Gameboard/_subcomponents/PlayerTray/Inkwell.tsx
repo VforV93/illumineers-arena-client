@@ -200,7 +200,7 @@ const Inkwell: React.FC<IResourcesProps> = ({
                                 key={card.id}
                                 sx={{
                                     ...styles.visibleCardThumb,
-                                    backgroundImage: `url(${s3URLByCard(card, CardStyle.InPlay, '5')})`
+                                    backgroundImage: `url(${s3URLByCard(card, CardStyle.InPlay)})`
                                 }}
                                 onMouseEnter={(event) => handlePreviewOpen(event, `url(${s3URLByCard(card)})`)}
                                 onMouseLeave={handlePreviewClose}
