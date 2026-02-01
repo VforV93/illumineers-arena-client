@@ -61,6 +61,13 @@ export const SelectCardsPopupModal = ({ data }: ButtonProps) => {
     const { sendGameMessage } = useGame();
     const [isMinimized, setIsMinimized] = useState(false);
 
+    const selectingCards =
+        data.cards.some(
+            (card) => card.selectionState === 'selectable' || card.selectionState === 'selected'
+        ) &&
+        !data.cards.every((card) => card.selectionState === 'viewOnly') &&
+        !data.perCardButtons.length;
+
 
     const selectableCards = data.cards.filter((card) => card.selectionState !== 'invalid');
     const invalidCards = data.cards.filter((card) => card.selectionState === 'invalid');
@@ -94,7 +101,7 @@ export const SelectCardsPopupModal = ({ data }: ButtonProps) => {
                                     disabled={clickDisabled()}
                                 />
                                 <Typography>{card.displayText}</Typography>
-                                {/* {selectingCards && (
+                                {selectingCards && (
                                     <Box
                                         sx={{
                                             ...styles.selectionDot,
@@ -103,20 +110,8 @@ export const SelectCardsPopupModal = ({ data }: ButtonProps) => {
                                             }
                                         }}
                                     />
-                                )} */}
-                                {/* <Box sx={{ gap: '1rem', flexDirection: 'column', display: 'flex' }}>
-                                    {data.perCardButtons.map((button, index) =>
-                                        <Button
-                                            key={`${button.arg}:${index}`}
-                                            sx={perCardButtonStyle}
-                                            variant="contained"
-                                            onClick={() => {
-                                                sendGameMessage([button.command, button.arg, card.uuid, data.uuid]);
-                                            }}
-                                        >
-                                            {button.text}
-                                        </Button>
-                                    )}</Box> */}
+                                )}
+                                {renderButtons(card.uuid, data.perCardButtons)}
                             </Box>
                         )
                     })}
@@ -151,6 +146,24 @@ export const SelectCardsPopupModal = ({ data }: ButtonProps) => {
         e.stopPropagation();
         setIsMinimized(!isMinimized);
     };
+
+    const renderButtons = (cardUuid: string, buttons: PerCardButton[]) => {
+        return (
+            <Box sx={{ gap: '1rem', flexDirection: 'column', display: 'flex' }}>
+                {buttons.map((button, index) =>
+                    <Button
+                        key={`${button.arg}:${index}`}
+                        sx={perCardButtonStyle}
+                        variant="contained"
+                        onClick={() => {
+                            sendGameMessage([button.command, button.arg, cardUuid, data.uuid]);
+                        }}
+                    >
+                        {button.text}
+                    </Button>
+                )}</Box>
+        )
+    }
 
 
 
