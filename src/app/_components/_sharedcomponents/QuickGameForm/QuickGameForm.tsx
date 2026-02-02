@@ -139,7 +139,14 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
             const result = await response.json();
             if (!response.ok) {
                 const errors = result.errors || {};
-                if(response.status === 403) {
+                if(response.status === 403 && result.message === 'There are too many ongoing games, please wait for them to finish') {
+                    setQueueState(false);
+                    setDeckErrorSummary('There are too many ongoing games, please wait for them to finish.');
+                    setErrorTitle('Matchmaking not allowed');
+                    setDeckErrorDetails('There are too many ongoing games, please wait for them to finish.');
+                    setErrorModalOpen(true);
+                }else if(response.status === 403 && result.message === 'User is already in a lobby') {
+                    setQueueState(false);
                     setQueueState(false)
                     setDeckErrorSummary('You must wait at least 20s before creating a new game.');
                     setErrorTitle('Matchmaking not allowed')

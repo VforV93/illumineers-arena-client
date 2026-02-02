@@ -148,7 +148,15 @@ const CreateGameForm: React.FC<ICreateGameFormProps> = ({
             const result = await response.json();
             if (!response.ok) {
                 const errors = result.errors || {};
-                if(response.status === 403){
+                if(response.status === 403 && result.message === 'Too many ongoing games') {
+                    setErrorTitle('Creation not allowed');
+                    setDeckErrorDetails('There are too many ongoing games, please wait for them to finish.');
+                    setErrorModalOpen(true);
+                }else if(response.status === 403 && result.message === 'User is already in a lobby') {
+                    setErrorTitle('Creation not allowed');
+                    setDeckErrorDetails('You left the previous game/lobby abruptly, you can reconnect or wait 20s before starting a new game/lobby. Please use the game/lobby exit buts in the UI and avoid using the back button or closing the browser to leave games.');
+                    setErrorModalOpen(true);
+                }else if(response.status === 403){
                     setErrorTitle('Creation not allowed')
                     setDeckErrorDetails('You left the previous game/lobby abruptly, you can reconnect or wait 20s before starting a new game/lobby. Please use the game/lobby exit buts in the UI and avoid using the back button or closing the browser to leave games.');
                     setErrorModalOpen(true);
