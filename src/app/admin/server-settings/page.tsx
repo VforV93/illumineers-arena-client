@@ -103,7 +103,7 @@ export default function ServerSettingsPage() {
             }
 
             try {
-                const res = await apiClient.get<{ success: boolean; settings: RuntimeSettings }>('/admin/runtime-settings');
+                const res = await apiClient.get<{ success: boolean; settings: RuntimeSettings }>('/runtime-settings');
                 if (cancelled) return;
                 setSettings(res.settings);
                 setMaxOngoingGames(String(res.settings.maxOngoingGames));
@@ -138,7 +138,7 @@ export default function ServerSettingsPage() {
 
         try {
             setIsSaving(true);
-            const res = await apiClient.post<{ success: boolean; settings: RuntimeSettings }>('/admin/runtime-settings', {
+            const res = await apiClient.post<{ success: boolean; settings: RuntimeSettings }>('/runtime-settings', {
                 maxOngoingGames: parsed,
                 maintenanceAt: maintenanceAtIso, // null clears maintenance
             });

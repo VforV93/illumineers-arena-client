@@ -93,8 +93,8 @@ export const SetCodeMap: Record<string, ISetCodeMap> = {
 
 export const roles_colors = {
     'Common': 'rgba(255, 255, 255, 0.5)',
-    'Enchanted': 'rgba(30, 143, 255, 0.7)',
+    'Enchanted': 'rgba(175, 38, 213, 0.7)',
     'Legendary': 'rgba(255, 217, 0, 0.7)',
     'Iconic': 'rgba(30, 143, 255, 0.7)', // 'rgba(255, 20, 147, 0.7)',
-    'Super mod': 'rgba(30, 143, 255, 0.7)', // 'rgba(255, 255, 255, 1)',
+    'SuperMod': 'rgba(175, 38, 213, 0.7)',
 }
