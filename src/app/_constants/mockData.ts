@@ -1,6 +1,6 @@
 import { IArticle } from '@/app/_components/HomePage/HomePageTypes';
 import { s3ImageURL } from '../_utils/s3Utils';
-import { DISCORD_LINK } from '../_utils/commonStrings';
+import { DISCORD_LINK, REQUEST_CARD_LINK } from '../_utils/commonStrings';
 
 export interface IRoleBenefits {
     role: string;
@@ -21,7 +21,7 @@ export const roleBenefits: Record<string, IRoleBenefits> = {
         benefits: [
             'All Common benefits',
             'More avatar profile images',
-            'Cardback (Sleeves)',
+            'More Cardbacks (Sleeves)',
             'Legendary avatar border',
             // 'Playmat',
         ],
@@ -30,7 +30,7 @@ export const roleBenefits: Record<string, IRoleBenefits> = {
         role: 'Enchanted',
         benefits: [
             'All Legendary benefits',
-            'Promo/Epic/Enchanted/Iconic artwork',
+            'Promo/Epic/Enchanted/Iconic and variant artwork',
             'Enchanted avatar border',
             // 'Playmat (Full Art)',
             // ' Companion'
@@ -49,45 +49,36 @@ export const roleBenefits: Record<string, IRoleBenefits> = {
 
 export const articles: IArticle[] = [
     {
-        title: '👋 Welcome, Beta Tester!',
+        title: 'Winterspell Now Available!',
         content: `
-            <p>Thank you for joining us in beta! Your feedback and testing will help us improve the platform and create the best experience possible. Here's a quick virtual tour to get you started:</p>
+            <p>Get ready to chill out for the coolest adventure to storm into the realm of Lorcana! We're thrilled to announce that <strong>Winterspell</strong>, the 11th set of Disney Lorcana, is now <strong>fully implemented and playable</strong> on Illumineers Arena!</p>
             
-            <p style="font-size: 1.2rem; color: #fff; margin-top: 1rem; margin-bottom: 0.5rem;"><strong>🏠 Home Page</strong></p>
+            <p style="font-size: 1.2rem; color: #fff; margin-top: 1rem; margin-bottom: 0.5rem;"><strong>❄️ What's New in Winterspell</strong></p>
             <ul style="padding-left: 16px; margin-top: 4px; color: #B4DCEB;">
-                <li style="margin-bottom: 6px;"><strong>Quick Match</strong> – Jump into random matchmaking to play against other players instantly.</li>
-                <li style="margin-bottom: 6px;"><strong>Lobby</strong> – Want to play with a specific person? Use the lobby to create or join a game with friends.</li>
+                <li style="margin-bottom: 6px;"><strong>200+ New Cards</strong> – Experience winter magic with an extensive new card collection featuring beloved Disney characters.</li>
+                <li style="margin-bottom: 6px;"><strong>Mickey's Christmas Carol</strong> – Scrooge McDuck and festive glimmers bring holiday cheer to your decks.</li>
+                <li style="margin-bottom: 6px;"><strong>Lilo & Stitch: The Series</strong> – Experiment 626 meets sub-zero weather with Angel, Reuben, Slushy, and more experiments joining the fun.</li>
+                <li style="margin-bottom: 6px;"><strong>Pocahontas Debut</strong> – Making her realm debut alongside Flit, Meeko, and forest friends.</li>
+                <li style="margin-bottom: 6px;"><strong>Frozen Characters</strong> – Elsa as Ice Artisan attempts to stop the mysterious vine with her mystical powers, plus Anna, Olaf, and more.</li>
+                <li style="margin-bottom: 6px;"><strong>The Fox and the Hound</strong> – Tod and Copper embark on wintry adventures with Big Mama, Vixey, and friends.</li>
             </ul>
             
-            <p style="font-size: 1.2rem; color: #fff; margin-top: 1rem; margin-bottom: 0.5rem;"><strong>🃏 Deck Page</strong></p>
+            <p style="font-size: 1.2rem; color: #fff; margin-top: 1rem; margin-bottom: 0.5rem;"><strong>🎮 How to Play</strong></p>
             <ul style="padding-left: 16px; margin-top: 4px; color: #B4DCEB;">
-                <li style="margin-bottom: 6px;"><strong>Built-in Decks</strong> – Explore pre-built decks to get started quickly and see what's possible.</li>
-                <li style="margin-bottom: 6px;"><strong>Create New Decks</strong> – Build your own custom decks from available cards. <em>Note: Not all cards are implemented yet, but we're working on it!</em></li>
+                <li style="margin-bottom: 6px;">All Winterspell cards are available to all players immediately.</li>
+                <li style="margin-bottom: 6px;">Use the <strong>"Set Preview"</strong> format mode when starting a new match to explore and test Winterspell cards.</li>
+                <li style="margin-bottom: 6px;">Build new decks with Winterspell cards in the Deck Builder.</li>
             </ul>
             
-            <p style="font-size: 1.2rem; color: #fff; margin-top: 1rem; margin-bottom: 0.5rem;"><strong>📋 Unimplemented Page</strong></p>
-            <ul style="padding-left: 16px; margin-top: 4px; color: #B4DCEB;">
-                <li style="margin-bottom: 6px;">Check out the cards that will be implemented in the near future. We're constantly expanding the card library!</li>
-            </ul>
-            <p style="margin-bottom:0;"><a target="_blank" href="${DISCORD_LINK}" style="color:lightblue;">Join our Discord to see the full announcement and for the latest progress updates and timelines</a>. 
+            <p style="font-size: 1.2rem; color: #fff; margin-top: 1rem; margin-bottom: 0.5rem;"><strong>⚠️ Important Notice</strong></p>
+            <p style="color: #B4DCEB;">Since these cards are brand new to the platform, we appreciate your <strong>patience</strong> as we work through any issues. If you encounter any bugs or unexpected behavior while playing with Winterspell cards, please use the <strong>"Report Bug"</strong> button in the top corner during your match. Your reports help us tremendously in improving the game experience for everyone!</p>
+
+            <p style="color: #B4DCEB;">Although Winterspell is almost complete, we're well aware that many cards are still missing. If you're eager to try new decks with cards that aren't available yet, you can use the <a target="_blank" href="${REQUEST_CARD_LINK}" style="color:lightblue;">#request-card</a> channel on our Discord to help us decide which card to implement first. We'll do our best to release it as soon as possible.</p>
+
+            <p style="margin-bottom:0;"><a target="_blank" href="${DISCORD_LINK}" style="color:lightblue;">Join our Discord for discussions, deck building tips, and community events</a>!</p>
         `,
-        date: '16/01/2026'
-        // image: s3ImageURL('lorcana/ui/news1.webp'),
-        // imageAlt: 'Welcome, Beta Tester!',
+        date: '13/02/2026',
+        image: s3ImageURL('lorcana/ui/winterspell.webp'),
+        imageAlt: 'Winterspell - The 11th Set of Disney Lorcana',
     },
-    // {
-    //     title: 'First Chapter is here!',
-    //     content: `
-    //         <p>We are excited to announce the implementation of the very first set: <i>First Chapter</i>! This marks an important milestone as we begin bringing official cards into the game and expanding the available card pool for all players.</p>
-    //         <p>More cards and features will be added over time, so stay tuned for future updates as we continue to build and improve the platform.</p>
-    //         <p>We appreciate your support and patience as we work to make <i>Ilumineers Arena</i> the best it can be!</p>
-
-    //     <p style="margin-bottom:0;"><a target="_blank" href="${DISCORD_LINK}" style="color:lightblue;">Join our Discord to see the full announcement and for the latest progress updates and timelines</a>. 
-    //       `,
-    //     // If you have coding experience, we are always open to new contributors. Info on how to help out can also be found on <a target="_blank" href="${DISCORD_LINK}" style="color:lightblue;">Discord</a>.</p>
-
-    //     date: '7/14/25',
-    //     image: s3ImageURL('lorcana/ui/news1.webp'),
-    //     imageAlt: 'First Chapter is here!',
-    // },
 ];

@@ -66,8 +66,8 @@ const PublicGames: React.FC = () => {
         <Card variant="black" sx={styles.publicGamesWrapper}>
             <CardContent sx={styles.cardContent}>
                 <Typography variant="h2">Public Games</Typography>
-                <Typography variant="h3">Constructed</Typography>
-                <Divider sx={styles.divider} />
+                {/* <Typography variant="h3">Constructed</Typography>
+                <Divider sx={styles.divider} /> */}
                 {/* { lobbies.filter((lobby) => lobby.format === LorcanaGameFormat.Constructed).map((lobby) => (
                     <JoinableGame key={lobby.id} lobby={lobby} />
                 ))} */}
