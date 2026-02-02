@@ -8,6 +8,7 @@ import {
     useRuntimeSettings,
     useRuntimeSettingsMutation,
     isoToDateTimeLocal,
+    dateTimeLocalToIso,
 } from '@/app/_hooks/queries';
 import { s3LorcanaBackgroundURL } from '@/app/_utils/s3Utils';
 import { DISCLAIMER, TITLE } from '@/app/_utils/commonStrings';
@@ -32,13 +33,6 @@ export default function ServerSettingsPage() {
     } = useRuntimeSettings(!!isSuperMod);
 
     const { mutate: saveSettings, isPending: isSavingSettings, error: saveSettingsError } = useRuntimeSettingsMutation();
-
-    const dateTimeLocalToIso = (value: string): string | null => {
-        if (!value) return null;
-        const d = new Date(value);
-        if (!Number.isFinite(d.getTime())) return null;
-        return d.toISOString();
-    };
 
     const styles = {
         mainContainer: {

@@ -1,4 +1,4 @@
-import { format, parseISO } from 'date-fns';
+import { format, isValid, parse, parseISO } from 'date-fns';
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/app/_hooks/data/apiClient';
@@ -18,6 +18,14 @@ export function isoToDateTimeLocal(iso: string): string {
     const d = parseISO(iso);
     if (Number.isNaN(d.getTime())) return '';
     return format(d, "yyyy-MM-dd'T'HH:mm");
+}
+
+/** Converts a datetime-local string (YYYY-MM-DDTHH:mm) to ISO 8601. */
+export function dateTimeLocalToIso(value: string): string | null {
+    if (!value) return null;
+    const d = parse(value, "yyyy-MM-dd'T'HH:mm", new Date());
+    if (!isValid(d)) return null;
+    return d.toISOString();
 }
 
 async function fetchRuntimeSettings(): Promise<RuntimeSettings> {
