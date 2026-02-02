@@ -163,6 +163,16 @@ const ControlHub: React.FC<IControlHubProps> = ({
                                 <MenuItem onClick={handleClose} sx={styles.menuItem} component={NextLinkMui} href="/Preferences">
                                     Preferences
                                 </MenuItem>
+                                {user.role === 'SuperMod' && (
+                                    <MenuItem
+                                        onClick={handleClose}
+                                        sx={styles.menuItem}
+                                        component={NextLinkMui}
+                                        href="/admin/server-settings"
+                                    >
+                                        Server settings
+                                    </MenuItem>
+                                )}
                                 <MenuItem onClick={handleLogout} sx={styles.menuItem}>
                                     Log Out
                                 </MenuItem>
