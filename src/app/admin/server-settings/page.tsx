@@ -108,8 +108,8 @@ export default function ServerSettingsPage() {
         setInfo(null);
 
         const parsed = Number(maxOngoingGames);
-        if (!Number.isFinite(parsed) || !Number.isInteger(parsed) || parsed < 0) {
-            setError('maxOngoingGames must be a non-negative integer');
+        if (!Number.isFinite(parsed) || !Number.isInteger(parsed) || parsed < -1 || parsed > 500) {
+            setError('maxOngoingGames must be an integer between -1 and 500 (-1 = unlimited)');
             return;
         }
 
@@ -175,12 +175,12 @@ export default function ServerSettingsPage() {
                     {isSuperMod && (
                         <Box sx={styles.row}>
                             <TextField
-                                label="Max ongoing games"
+                                label="Max ongoing games (-1 = unlimited)"
                                 value={maxOngoingGames}
                                 onChange={(e) => setMaxOngoingGames(e.target.value)}
                                 size="small"
                                 type="number"
-                                inputProps={{ min: 0, step: 1 }}
+                                inputProps={{ min: -1, max: 500, step: 1 }}
                                 sx={{
                                     width: 220,
                                     '& .MuiInputBase-input': { color: 'white' },
