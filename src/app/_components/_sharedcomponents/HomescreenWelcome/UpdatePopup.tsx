@@ -9,7 +9,7 @@ import {
 } from '@mui/material';
 import PreferenceButton from '@/app/_components/_sharedcomponents/Preferences/_subComponents/PreferenceButton';
 import { setWelcomeUpdateMessage } from '@/app/_hooks/data/users';
-import { useUser } from '@/app/_contexts/User.context';
+import { DISCORD_LINK } from '@/app/_utils/commonStrings';
 
 interface WhatsNewPopupProps {
     open: boolean;
@@ -69,6 +69,12 @@ const WhatsNewPopup: React.FC<WhatsNewPopupProps> = ({ open, onClose }) => {
             '&:hover': { backgroundColor: '#3590D2' },
             minWidth: '120px',
         },
+        discordButton: {
+            backgroundColor: '#5865F2',
+            color: '#fff',
+            '&:hover': { backgroundColor: '#4752C4' },
+            minWidth: '140px',
+        },
     } as const;
 
     return (
@@ -84,11 +90,18 @@ const WhatsNewPopup: React.FC<WhatsNewPopupProps> = ({ open, onClose }) => {
         >
             <DialogContent>
                 <Typography variant="h4" sx={styles.title} id="whats-new-dialog-title">
-                    👋 Welcome, Beta Tester!
+                    👋 Welcome!
                 </Typography>
 
+                <Typography component="p" variant="body2" sx={{ ...styles.whatsNewItem, mb: '12px', fontSize: '1rem' }}>
+                    The site has just been released and there is still a lot of work to do—we ask for your patience. We are moving forward and doing our best to implement everything as quickly as we can.
+                </Typography>
+                <Typography component="p" variant="body2" sx={{ ...styles.whatsNewItem, mb: '12px', fontSize: '1rem' }}>
+                    The new ❄️<strong>Winterspell</strong> set has been almost fully implemented at the card level and is available to everyone right away through the <strong>Set preview</strong> format. Many cards across the game are still to be implemented, so please bear with us—we are prioritizing the most played cards, but you can also request cards through our Discord. <br />
+                    <Box component="a" href={DISCORD_LINK} target="_blank" rel="noopener noreferrer" sx={{ color: '#5DA9E9', textDecoration: 'underline', '&:hover': { color: '#7BB8ED' } }}>Join us on Discord</Box> to stay updated and share feedback.
+                </Typography>
                 <Typography component="p" variant="body2" sx={{ ...styles.whatsNewItem, mb: '16px', fontSize: '1rem' }}>
-                    Thank you for joining us in beta! Your feedback and testing will help us improve the platform and create the best experience possible. Here's a quick virtual tour to get you started:
+                    Here's a quick tour of the main parts of the site:
                 </Typography>
 
                 <Typography variant="h5" sx={styles.subtitle}>

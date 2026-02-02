@@ -1,6 +1,6 @@
 import { IArticle } from '@/app/_components/HomePage/HomePageTypes';
 import { s3ImageURL } from '../_utils/s3Utils';
-import { DISCORD_LINK } from '../_utils/commonStrings';
+import { DISCORD_LINK, REQUEST_CARD_LINK } from '../_utils/commonStrings';
 
 export interface IRoleBenefits {
     role: string;
@@ -21,7 +21,7 @@ export const roleBenefits: Record<string, IRoleBenefits> = {
         benefits: [
             'All Common benefits',
             'More avatar profile images',
-            'Cardback (Sleeves)',
+            'More Cardbacks (Sleeves)',
             'Legendary avatar border',
             // 'Playmat',
         ],
@@ -30,7 +30,7 @@ export const roleBenefits: Record<string, IRoleBenefits> = {
         role: 'Enchanted',
         benefits: [
             'All Legendary benefits',
-            'Promo/Epic/Enchanted/Iconic artwork',
+            'Promo/Epic/Enchanted/Iconic and variant artwork',
             'Enchanted avatar border',
             // 'Playmat (Full Art)',
             // ' Companion'
@@ -73,9 +73,11 @@ export const articles: IArticle[] = [
             <p style="font-size: 1.2rem; color: #fff; margin-top: 1rem; margin-bottom: 0.5rem;"><strong>⚠️ Important Notice</strong></p>
             <p style="color: #B4DCEB;">Since these cards are brand new to the platform, we appreciate your <strong>patience</strong> as we work through any issues. If you encounter any bugs or unexpected behavior while playing with Winterspell cards, please use the <strong>"Report Bug"</strong> button in the top corner during your match. Your reports help us tremendously in improving the game experience for everyone!</p>
 
+            <p style="color: #B4DCEB;">Although Winterspell is almost complete, we're well aware that many cards are still missing. If you're eager to try new decks with cards that aren't available yet, you can use the <a target="_blank" href="${REQUEST_CARD_LINK}" style="color:lightblue;">#request-card</a> channel on our Discord to help us decide which card to implement first. We'll do our best to release it as soon as possible.</p>
+
             <p style="margin-bottom:0;"><a target="_blank" href="${DISCORD_LINK}" style="color:lightblue;">Join our Discord for discussions, deck building tips, and community events</a>!</p>
         `,
-        date: '29/01/2026',
+        date: '13/02/2026',
         image: s3ImageURL('lorcana/ui/winterspell.webp'),
         imageAlt: 'Winterspell - The 11th Set of Disney Lorcana',
     },
