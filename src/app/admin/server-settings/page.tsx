@@ -1,17 +1,16 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Alert, Box, Button, Paper, TextField, Typography } from '@mui/material';
 import { useRouter } from 'next/navigation';
-import { apiClient } from '@/app/_hooks/data/apiClient';
-import { useUserQuery } from '@/app/_hooks/queries/useUserQuery';
+import {
+    useUserQuery,
+    useRuntimeSettings,
+    useRuntimeSettingsMutation,
+    isoToDateTimeLocal,
+} from '@/app/_hooks/queries';
 import { s3LorcanaBackgroundURL } from '@/app/_utils/s3Utils';
 import { DISCLAIMER, TITLE } from '@/app/_utils/commonStrings';
-
-type RuntimeSettings = {
-    maxOngoingGames: number;
-    maintenanceAt: string | null;
-};
 
 export default function ServerSettingsPage() {
     const router = useRouter();
@@ -19,19 +18,20 @@ export default function ServerSettingsPage() {
 
     const isSuperMod = useMemo(() => user?.role === 'SuperMod', [user?.role]);
 
-    const [settings, setSettings] = useState<RuntimeSettings | null>(null);
-    const [maxOngoingGames, setMaxOngoingGames] = useState<string>('');
-    const [maintenanceAtLocal, setMaintenanceAtLocal] = useState<string>(''); // `datetime-local` value
-    const [error, setError] = useState<string | null>(null);
+    const [validationError, setValidationError] = useState<string | null>(null);
     const [info, setInfo] = useState<string | null>(null);
-    const [isSaving, setIsSaving] = useState(false);
 
-    const isoToDateTimeLocal = (iso: string): string => {
-        const d = new Date(iso);
-        if (!Number.isFinite(d.getTime())) return '';
-        const pad = (n: number) => String(n).padStart(2, '0');
-        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-    };
+    const {
+        settings,
+        maxOngoingGames,
+        maintenanceAtLocal,
+        setMaxOngoingGames,
+        setMaintenanceAtLocal,
+        isLoading: isRuntimeSettingsLoading,
+        error: runtimeSettingsError,
+    } = useRuntimeSettings(!!isSuperMod);
+
+    const { mutate: saveSettings, isPending: isSavingSettings, error: saveSettingsError } = useRuntimeSettingsMutation();
 
     const dateTimeLocalToIso = (value: string): string | null => {
         if (!value) return null;
@@ -91,66 +91,25 @@ export default function ServerSettingsPage() {
         },
     };
 
-    useEffect(() => {
-        let cancelled = false;
-
-        async function load() {
-            setError(null);
-            setInfo(null);
-
-            if (!isSuperMod) {
-                return;
-            }
-
-            try {
-                const res = await apiClient.get<{ success: boolean; settings: RuntimeSettings }>('/runtime-settings');
-                if (cancelled) return;
-                setSettings(res.settings);
-                setMaxOngoingGames(String(res.settings.maxOngoingGames));
-                setMaintenanceAtLocal(res.settings.maintenanceAt ? isoToDateTimeLocal(res.settings.maintenanceAt) : '');
-            } catch (e) {
-                if (cancelled) return;
-                setError((e as Error).message || 'Failed to load settings');
-            }
-        }
-
-        load();
-        return () => {
-            cancelled = true;
-        };
-    }, [isSuperMod]);
-
-    const handleSave = async () => {
-        setError(null);
+    const handleSave = () => {
+        setValidationError(null);
         setInfo(null);
 
         const parsed = Number(maxOngoingGames);
         if (!Number.isFinite(parsed) || !Number.isInteger(parsed) || parsed < -1 || parsed > 500) {
-            setError('maxOngoingGames must be an integer between -1 and 500 (-1 = unlimited)');
+            setValidationError('maxOngoingGames must be an integer between -1 and 500 (-1 = unlimited)');
             return;
         }
 
         const maintenanceAtIso = dateTimeLocalToIso(maintenanceAtLocal);
         if (maintenanceAtLocal && !maintenanceAtIso) {
-            setError('maintenanceAt must be a valid date/time, or empty to clear');
+            setValidationError('maintenanceAt must be a valid date/time, or empty to clear');
             return;
         }
 
-        try {
-            setIsSaving(true);
-            const res = await apiClient.post<{ success: boolean; settings: RuntimeSettings }>('/runtime-settings', {
-                maxOngoingGames: parsed,
-                maintenanceAt: maintenanceAtIso, // null clears maintenance
-            });
-            setSettings(res.settings);
-            setMaxOngoingGames(String(res.settings.maxOngoingGames));
-            setMaintenanceAtLocal(res.settings.maintenanceAt ? isoToDateTimeLocal(res.settings.maintenanceAt) : '');
-            setInfo('Saved. New value is live immediately.');
-        } catch (e) {
-            setError((e as Error).message || 'Failed to save settings');
-        } finally {
-            setIsSaving(false);
-        }
+        saveSettings({ maxOngoingGames: parsed, maintenanceAt: maintenanceAtIso },
+            { onSuccess: () => setInfo('Saved. New value is live immediately.') }
+        );
     };
 
     return (
@@ -186,9 +145,18 @@ export default function ServerSettingsPage() {
                         </Alert>
                     )}
 
-                    {error && (
+                    {isSuperMod && isRuntimeSettingsLoading && (
+                        <Alert severity="info" sx={{ mt: 2 }}>
+                            Loading settings…
+                        </Alert>
+                    )}
+
+                    {(validationError || saveSettingsError || runtimeSettingsError) && (
                         <Alert severity="error" sx={{ mt: 2 }}>
-                            {error}
+                            {validationError ||
+                                saveSettingsError?.message ||
+                                (runtimeSettingsError as Error)?.message ||
+                                'Failed to load settings'}
                         </Alert>
                     )}
                     {info && (
@@ -205,7 +173,7 @@ export default function ServerSettingsPage() {
                                 onChange={(e) => setMaxOngoingGames(e.target.value)}
                                 size="small"
                                 type="number"
-                                inputProps={{ min: -1, max: 500, step: 1 }}
+                                slotProps={{ htmlInput: { min: -1, max: 500, step: 1 } }}
                                 sx={{
                                     width: 220,
                                     '& .MuiInputBase-input': { color: 'white' },
@@ -225,19 +193,19 @@ export default function ServerSettingsPage() {
                                     '& .MuiInputLabel-root': { color: 'rgba(255,255,255,0.7)' },
                                     '& .MuiOutlinedInput-notchedOutline': { borderColor: 'rgba(255,255,255,0.25)' },
                                 }}
-                                InputLabelProps={{ shrink: true }}
+                                slotProps={{ inputLabel: { shrink: true } }}
                             />
                             <Button
                                 variant="contained"
                                 onClick={handleSave}
-                                disabled={isSaving}
+                                disabled={isSavingSettings}
                             >
-                                {isSaving ? 'Saving…' : 'Save'}
+                                {isSavingSettings ? 'Saving…' : 'Save'}
                             </Button>
                             <Button
                                 variant="outlined"
                                 onClick={() => setMaintenanceAtLocal('')}
-                                disabled={isSaving}
+                                disabled={isSavingSettings}
                                 sx={{ borderColor: 'rgba(255,255,255,0.35)', color: 'white' }}
                             >
                                 Clear maintenance

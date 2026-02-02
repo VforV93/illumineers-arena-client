@@ -39,4 +39,9 @@ export const PREFERENCES_QUERY_KEYS = {
   VARIANTS: (role: string | undefined) => ['preferences', 'variants', role] as const,
 } as const;
 
+// Runtime settings (admin / SuperMod)
+export const RUNTIME_SETTINGS_QUERY_KEYS = {
+  ALL: ['runtime-settings'] as const,
+} as const;
+
 
