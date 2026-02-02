@@ -31,10 +31,10 @@ interface IQuickGameFormProps {
     setFavouriteDeck?: (deckId: string) => void;
 }
 
-const QuickGameForm: React.FC<IQuickGameFormProps> = ({ 
-    savedDecks: externalSavedDecks, 
+const QuickGameForm: React.FC<IQuickGameFormProps> = ({
+    savedDecks: externalSavedDecks,
     favouriteDeck: externalFavouriteDeck,
-    setFavouriteDeck: externalSetFavouriteDeck 
+    setFavouriteDeck: externalSetFavouriteDeck
 }) => {
     const router = useRouter();
     const { user } = useUser();
@@ -51,7 +51,7 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
     const [deckList] = useState<string>('');
     const [queueState, setQueueState] = useState<boolean>(false)
 
-    const formatOptions = Object.values(LorcanaGameFormat);    
+    const formatOptions = Object.values(LorcanaGameFormat);
     const savedFormat = localStorage.getItem('format') || LorcanaGameFormat.Constructed;
     const [format, setFormat] = useState<string>(savedFormat);
 
@@ -78,7 +78,7 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
         event.preventDefault();
         setQueueState(true);
         let userDeck;
-        if(favouriteDeck) {
+        if (favouriteDeck) {
             const selectedDeck = savedDecks.find(deck => deck.deckID === favouriteDeck);
             if (selectedDeck?.deckJSON && !deckList) {
                 userDeck = selectedDeck.deckJSON as unknown as DeckJSON;
@@ -92,27 +92,27 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
         try {
             const parsedInput = parseInputAsDeckData(userDeck);
 
-            if(parsedInput.type === 'json') {
+            if (parsedInput.type === 'json') {
                 deckData = parsedInput.data
-            }else{
+            } else {
                 setQueueState(false);
                 setDeckErrorSummary('Couldn\'t import. Deck is invalid or unsupported deckbuilder');
                 setDeckErrorDetails('Incorrect deck format or unsupported deckbuilder.');
                 setErrorModalOpen(true);
                 return;
             }
-        }catch (error){
+        } catch (error) {
             setQueueState(false);
             setDeckErrorDetails(undefined);
-            if(error instanceof Error){
-                if(error.message.includes('403')) {
+            if (error instanceof Error) {
+                if (error.message.includes('403')) {
                     setDeckErrorSummary('Couldn\'t import. The deck is set to private');
                     setDeckErrorDetails({
                         [DeckValidationFailureReason.DeckSetToPrivate]: true,
                     });
                     setErrorTitle('Deck Validation Error');
                     setErrorModalOpen(true);
-                }else{
+                } else {
                     setDeckErrorSummary('Couldn\'t import. Deck is invalid.');
                     setErrorTitle('Deck Validation Error');
                     setErrorModalOpen(true);
@@ -133,26 +133,20 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
                         'Content-Type': 'application/json',
                     },
                     body: JSON.stringify(payload),
-                    credentials:'include'
+                    credentials: 'include'
                 }
             );
             const result = await response.json();
             if (!response.ok) {
                 const errors = result.errors || {};
-                if(response.status === 403 && result.message === 'There are too many ongoing games, please wait for them to finish') {
+                if (response.status === 403 || response.status === 503) {
                     setQueueState(false);
-                    setDeckErrorSummary('There are too many ongoing games, please wait for them to finish.');
-                    setErrorTitle('Matchmaking not allowed');
-                    setDeckErrorDetails('There are too many ongoing games, please wait for them to finish.');
+                    setDeckErrorSummary(result.message || 'Matchmaking not allowed.');
+                    setErrorTitle(result.title || (response.status === 503 ? 'Maintenance scheduled' : 'Matchmaking not allowed'));
+                    setDeckErrorDetails(result.message || 'Matchmaking not allowed.');
                     setErrorModalOpen(true);
-                }else if(response.status === 403 && result.message === 'User is already in a lobby') {
-                    setQueueState(false);
-                    setQueueState(false)
-                    setDeckErrorSummary('You must wait at least 20s before creating a new game.');
-                    setErrorTitle('Matchmaking not allowed')
-                    setDeckErrorDetails('You left the previous game/lobby abruptly or are still in one. You can reconnect or wait 20s before starting a new game/lobby. Please use the game/lobby exit buttons in the UI and avoid using the back button or closing the browser to leave games.')
-                    setErrorModalOpen(true);
-                }else if(response.status === 400) {
+                    return;
+                } else if (response.status === 400) {
                     setQueueState(false);
                     setDeckErrorSummary('Couldn\'t import. Deck is invalid.');
                     setDeckErrorDetails(errors);
@@ -161,8 +155,8 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
                 } else {
                     setQueueState(false);
                     setDeckErrorSummary(`Server error, please try again. If the issue persists, please let us know in the ${TITLE_LOWER} discord.`);
-                    setDeckErrorDetails(errors);
-                    setErrorTitle('Matchmaking Error');
+                    setDeckErrorDetails(errors || result.message || 'Server error');
+                    setErrorTitle(result.title || 'Matchmaking Error');
                     setErrorModalOpen(true);
                 }
                 return
@@ -220,18 +214,18 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
             color: 'var(--initiative-red);',
             mt: '0.5rem'
         },
-        errorMessageLink:{
+        errorMessageLink: {
             cursor: 'pointer',
             color: 'var(--selection-red);',
             textDecorationColor: 'var(--initiative-red);',
         },
-        manageDecks:{
+        manageDecks: {
             mt: '1rem',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
         },
-        manageDecksContainer:{
+        manageDecksContainer: {
             display: 'flex',
             justifyContent: 'start',
             width: '100%',
@@ -341,7 +335,8 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
                 /> */}
 
                 {/* Submit Button */}
-                <Button type="submit" disabled={queueState} variant="contained" sx={{ ...styles.submitButtonStyle,
+                <Button type="submit" disabled={queueState} variant="contained" sx={{
+                    ...styles.submitButtonStyle,
                     '&.Mui-disabled': {
                         backgroundColor: '#404040',
                         color: 'var(--variant-containedColor)',

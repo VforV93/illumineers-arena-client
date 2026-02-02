@@ -10,6 +10,7 @@ import { DISCLAIMER, TITLE } from '@/app/_utils/commonStrings';
 
 type RuntimeSettings = {
     maxOngoingGames: number;
+    maintenanceAt: string | null;
 };
 
 export default function ServerSettingsPage() {
@@ -20,9 +21,24 @@ export default function ServerSettingsPage() {
 
     const [settings, setSettings] = useState<RuntimeSettings | null>(null);
     const [maxOngoingGames, setMaxOngoingGames] = useState<string>('');
+    const [maintenanceAtLocal, setMaintenanceAtLocal] = useState<string>(''); // `datetime-local` value
     const [error, setError] = useState<string | null>(null);
     const [info, setInfo] = useState<string | null>(null);
     const [isSaving, setIsSaving] = useState(false);
+
+    const isoToDateTimeLocal = (iso: string): string => {
+        const d = new Date(iso);
+        if (!Number.isFinite(d.getTime())) return '';
+        const pad = (n: number) => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    };
+
+    const dateTimeLocalToIso = (value: string): string | null => {
+        if (!value) return null;
+        const d = new Date(value);
+        if (!Number.isFinite(d.getTime())) return null;
+        return d.toISOString();
+    };
 
     const styles = {
         mainContainer: {
@@ -91,6 +107,7 @@ export default function ServerSettingsPage() {
                 if (cancelled) return;
                 setSettings(res.settings);
                 setMaxOngoingGames(String(res.settings.maxOngoingGames));
+                setMaintenanceAtLocal(res.settings.maintenanceAt ? isoToDateTimeLocal(res.settings.maintenanceAt) : '');
             } catch (e) {
                 if (cancelled) return;
                 setError((e as Error).message || 'Failed to load settings');
@@ -113,13 +130,21 @@ export default function ServerSettingsPage() {
             return;
         }
 
+        const maintenanceAtIso = dateTimeLocalToIso(maintenanceAtLocal);
+        if (maintenanceAtLocal && !maintenanceAtIso) {
+            setError('maintenanceAt must be a valid date/time, or empty to clear');
+            return;
+        }
+
         try {
             setIsSaving(true);
             const res = await apiClient.post<{ success: boolean; settings: RuntimeSettings }>('/admin/runtime-settings', {
                 maxOngoingGames: parsed,
+                maintenanceAt: maintenanceAtIso, // null clears maintenance
             });
             setSettings(res.settings);
             setMaxOngoingGames(String(res.settings.maxOngoingGames));
+            setMaintenanceAtLocal(res.settings.maintenanceAt ? isoToDateTimeLocal(res.settings.maintenanceAt) : '');
             setInfo('Saved. New value is live immediately.');
         } catch (e) {
             setError((e as Error).message || 'Failed to save settings');
@@ -188,6 +213,20 @@ export default function ServerSettingsPage() {
                                     '& .MuiOutlinedInput-notchedOutline': { borderColor: 'rgba(255,255,255,0.25)' },
                                 }}
                             />
+                            <TextField
+                                label="Maintenance at (local time)"
+                                value={maintenanceAtLocal}
+                                onChange={(e) => setMaintenanceAtLocal(e.target.value)}
+                                size="small"
+                                type="datetime-local"
+                                sx={{
+                                    width: 260,
+                                    '& .MuiInputBase-input': { color: 'white' },
+                                    '& .MuiInputLabel-root': { color: 'rgba(255,255,255,0.7)' },
+                                    '& .MuiOutlinedInput-notchedOutline': { borderColor: 'rgba(255,255,255,0.25)' },
+                                }}
+                                InputLabelProps={{ shrink: true }}
+                            />
                             <Button
                                 variant="contained"
                                 onClick={handleSave}
@@ -195,8 +234,16 @@ export default function ServerSettingsPage() {
                             >
                                 {isSaving ? 'Saving…' : 'Save'}
                             </Button>
+                            <Button
+                                variant="outlined"
+                                onClick={() => setMaintenanceAtLocal('')}
+                                disabled={isSaving}
+                                sx={{ borderColor: 'rgba(255,255,255,0.35)', color: 'white' }}
+                            >
+                                Clear maintenance
+                            </Button>
                             <Typography variant="body2" sx={{ opacity: 0.9 }}>
-                                Current: {settings?.maxOngoingGames ?? '—'}
+                                Current max: {settings?.maxOngoingGames ?? '—'} | Maintenance: {settings?.maintenanceAt ? isoToDateTimeLocal(settings.maintenanceAt) : 'none'}
                             </Typography>
                         </Box>
                     )}
