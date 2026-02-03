@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
-import { Box, Divider, Menu, MenuItem, Button, IconButton } from '@mui/material';
-import { ArrowDropDown } from '@mui/icons-material';
+import { Box, Divider, Menu, MenuItem, Button, IconButton, Typography, Alert } from '@mui/material';
+import { ArrowDropDown, Warning } from '@mui/icons-material';
+import { format, parseISO } from 'date-fns';
 import NextLinkMui from './_subcomponents/NextLinkMui/NextLinkMui';
 import { IControlHubProps } from './ControlHubTypes';
 import { FaDiscord } from 'react-icons/fa';
 import { DISCORD_LINK, KOFI_LINK } from '@/app/_utils/commonStrings';
 import PlayerAvatar from '@/app/_components/_sharedcomponents/PlayerAvatar';
 import { isSuperModRole } from '@/app/_utils/roleUtils';
+import { useRuntimeSettingsQuery } from '@/app/_hooks/queries/useRuntimeSettingsQuery';
 
 const ControlHub: React.FC<IControlHubProps> = ({
     user,
@@ -14,6 +16,14 @@ const ControlHub: React.FC<IControlHubProps> = ({
 }) => {
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
     const open = Boolean(anchorEl);
+
+    const { data: runtimeSettings } = useRuntimeSettingsQuery(!!user);
+    const maintenanceAt = runtimeSettings?.maintenanceAt ?? null;
+    const maintenanceDate = maintenanceAt ? parseISO(maintenanceAt) : null;
+    const hasValidMaintenanceDate =
+        maintenanceDate != null && !Number.isNaN(maintenanceDate.getTime());
+    const isMaintenanceUpcoming = hasValidMaintenanceDate && maintenanceDate.getTime() > Date.now();
+    const showMaintenanceAlert = hasValidMaintenanceDate;
 
     const handleClick = (event: React.MouseEvent<HTMLElement>) => {
         setAnchorEl(event.currentTarget);
@@ -113,8 +123,7 @@ const ControlHub: React.FC<IControlHubProps> = ({
         iconButton: {
             color: '#fff',
             '&:hover': { color: '#e3caa8' },
-        },
-
+        }
     }
 
 
@@ -202,6 +211,18 @@ const ControlHub: React.FC<IControlHubProps> = ({
                     </NextLinkMui>
                 </Box>
             </Box>
+            {showMaintenanceAlert && maintenanceDate && (
+                <Box sx={{ mt: 1 }}>
+                    <Box sx={styles.socialIconsBox}>
+                        <Typography variant="body2" sx={{ fontWeight: '600', display: 'flex', alignItems: 'center' }}>
+                            <Warning sx={{ fontSize: 20, mr: '0.5rem', color: '#ffe500', flexShrink: 0 }} />
+                            {isMaintenanceUpcoming
+                                ? `Scheduled maintenance: ${format(maintenanceDate, 'PPp')}`
+                                : `Games are suspended. Maintenance in progress`}
+                        </Typography>
+                    </Box>
+                </Box>
+            )}
         </Box>
     );
 };

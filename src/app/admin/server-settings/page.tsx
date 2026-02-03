@@ -7,7 +7,6 @@ import {
     useUserQuery,
     useRuntimeSettings,
     useRuntimeSettingsMutation,
-    isoToDateTimeLocal,
     dateTimeLocalToIso,
 } from '@/app/_hooks/queries';
 import { s3LorcanaBackgroundURL } from '@/app/_utils/s3Utils';
@@ -206,7 +205,7 @@ export default function ServerSettingsPage() {
                                 Clear maintenance
                             </Button>
                             <Typography variant="body2" sx={{ opacity: 0.9 }}>
-                                Current max: {settings?.maxOngoingGames ?? '—'} | Maintenance: {settings?.maintenanceAt ? isoToDateTimeLocal(settings.maintenanceAt) : 'none'}
+                                Current max: {settings?.maxOngoingGames ?? '—'} | Maintenance: {settings?.maintenanceAt ?? 'none'}
                             </Typography>
                         </Box>
                     )}

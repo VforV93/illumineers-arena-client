@@ -14,7 +14,7 @@ export type RuntimeSettingsPayload = RuntimeSettings;
 
 type RuntimeSettingsResponse = { success: boolean; settings: RuntimeSettings };
 
-export function isoToDateTimeLocal(iso: string): string {
+function isoToDateTimeLocal(iso: string): string {
     const d = parseISO(iso);
     if (Number.isNaN(d.getTime())) return '';
     return format(d, "yyyy-MM-dd'T'HH:mm");
