@@ -5,23 +5,24 @@ import {
     saveCardVariantPreference,
     IVariantPreferencesResponse,
 } from '@/app/_hooks/data/variants';
+import { isCardVariantMapAvailable, Role } from '@/app/_utils/roleUtils';
 
 /**
  * Hook to fetch user variant preferences
  */
-const _useVariantPreferencesQuery = (role: string | undefined) => {
+const _useVariantPreferencesQuery = (role: Role | undefined) => {
     return useQuery<IVariantPreferencesResponse>({
         queryKey: PREFERENCES_QUERY_KEYS.VARIANTS(role),
         queryFn: getUserVariantPreferences,
         staleTime: 5 * 60 * 1000, // 5 minutes
-        enabled: role ? role === 'Iconic' || role === 'Enchanted' : false,
+        enabled: isCardVariantMapAvailable(role),
     });
 };
 
 /**
  * Hook to save a card variant preference
  */
-const _useSaveVariantPreferenceMutation = (role: string | undefined) => {
+const _useSaveVariantPreferenceMutation = (role: Role | undefined) => {
     const queryClient = useQueryClient();
 
     return useMutation({
@@ -46,7 +47,7 @@ const _useSaveVariantPreferenceMutation = (role: string | undefined) => {
 /**
  * Unified hook for variant preferences that combines query and mutation
  */
-export const useVariantPreferences = (role: string | undefined) => {
+export const useVariantPreferences = (role: Role | undefined) => {
     const query = _useVariantPreferencesQuery(role);
     const mutation = _useSaveVariantPreferenceMutation(role);
 

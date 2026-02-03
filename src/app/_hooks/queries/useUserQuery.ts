@@ -11,13 +11,14 @@ import {
 } from '@/app/_hooks/data/users';
 import { IUser, IUserContextType, Preferences } from '@/app/_contexts/UserTypes';
 import { USER_QUERY_KEYS } from './queryKeys';
+import { Role } from '@/app/_utils/roleUtils';
 
 interface UserData {
     id: string;
     username: string;
     showWelcomeMessage: boolean;
     preferences: Preferences;
-    role: string;
+    role: Role;
 }
 
 /**

@@ -1,0 +1,221 @@
+'use client';
+
+import { useState } from 'react';
+import { Alert, Box, Button, Paper, TextField, Typography } from '@mui/material';
+import { useRouter } from 'next/navigation';
+import {
+    useUserQuery,
+    useRuntimeSettings,
+    useRuntimeSettingsMutation,
+    dateTimeLocalToIso,
+} from '@/app/_hooks/queries';
+import { s3LorcanaBackgroundURL } from '@/app/_utils/s3Utils';
+import { DISCLAIMER, TITLE } from '@/app/_utils/commonStrings';
+import { isSuperModRole } from '@/app/_utils/roleUtils';
+
+export default function ServerSettingsPage() {
+    const router = useRouter();
+    const { user, isLoading: isUserLoading } = useUserQuery();
+
+    const isSuperMod = isSuperModRole(user?.role);
+
+    const [validationError, setValidationError] = useState<string | null>(null);
+    const [info, setInfo] = useState<string | null>(null);
+
+    const {
+        settings,
+        maxOngoingGames,
+        maintenanceAtLocal,
+        setMaxOngoingGames,
+        setMaintenanceAtLocal,
+        isLoading: isRuntimeSettingsLoading,
+        error: runtimeSettingsError,
+    } = useRuntimeSettings(!!isSuperMod);
+
+    const { mutate: saveSettings, isPending: isSavingSettings, error: saveSettingsError } = useRuntimeSettingsMutation();
+
+    const styles = {
+        mainContainer: {
+            height: '100vh',
+            overflow: 'hidden',
+            backgroundImage: `url(${s3LorcanaBackgroundURL()})`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+            display: 'grid',
+        },
+        title: {
+            ml: '60px',
+            fontSize: '2.5em',
+            fontWeight: '600',
+            color: 'white',
+            alignSelf: 'flex-start',
+            mt: '10px',
+            cursor: 'pointer',
+            zIndex: 2,
+        },
+        content: {
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'flex-start',
+            mt: '40px',
+            px: 2,
+        },
+        panel: {
+            width: 'min(720px, 100%)',
+            p: 3,
+            backgroundColor: 'rgba(10, 10, 10, 0.75)',
+            color: 'white',
+            border: '1px solid rgba(255,255,255,0.12)',
+        },
+        row: {
+            display: 'flex',
+            gap: 2,
+            mt: 2,
+            flexWrap: 'wrap' as const,
+            alignItems: 'center',
+        },
+        disclaimer: {
+            position: 'absolute' as const,
+            bottom: 0,
+            width: '100%',
+            padding: '1rem',
+            textAlign: 'center' as const,
+            fontSize: '0.90rem',
+            color: 'white',
+        },
+    };
+
+    const handleSave = () => {
+        setValidationError(null);
+        setInfo(null);
+
+        const parsed = Number(maxOngoingGames);
+        if (!Number.isFinite(parsed) || !Number.isInteger(parsed) || parsed < -1 || parsed > 500) {
+            setValidationError('maxOngoingGames must be an integer between -1 and 500 (-1 = unlimited)');
+            return;
+        }
+
+        const maintenanceAtIso = dateTimeLocalToIso(maintenanceAtLocal);
+        if (maintenanceAtLocal && !maintenanceAtIso) {
+            setValidationError('maintenanceAt must be a valid date/time, or empty to clear');
+            return;
+        }
+
+        saveSettings({ maxOngoingGames: parsed, maintenanceAt: maintenanceAtIso },
+            { onSuccess: () => setInfo('Saved. New value is live immediately.') }
+        );
+    };
+
+    return (
+        <Box sx={styles.mainContainer}>
+            <Typography sx={styles.title} onClick={() => router.push('/')}>
+                {TITLE}
+            </Typography>
+
+            <Box sx={styles.content}>
+                <Paper sx={styles.panel}>
+                    <Typography variant="h5" sx={{ mb: 1 }}>
+                        Server settings
+                    </Typography>
+                    <Typography variant="body2" sx={{ opacity: 0.85 }}>
+                        Live runtime settings for this single server instance (SuperMod only).
+                    </Typography>
+
+                    {isUserLoading && (
+                        <Alert severity="info" sx={{ mt: 2 }}>
+                            Loading user…
+                        </Alert>
+                    )}
+
+                    {!isUserLoading && !user && (
+                        <Alert severity="warning" sx={{ mt: 2 }}>
+                            You must be signed in to access this page.
+                        </Alert>
+                    )}
+
+                    {!isUserLoading && user && !isSuperMod && (
+                        <Alert severity="error" sx={{ mt: 2 }}>
+                            Forbidden: SuperMod role required.
+                        </Alert>
+                    )}
+
+                    {isSuperMod && isRuntimeSettingsLoading && (
+                        <Alert severity="info" sx={{ mt: 2 }}>
+                            Loading settings…
+                        </Alert>
+                    )}
+
+                    {(validationError || saveSettingsError || runtimeSettingsError) && (
+                        <Alert severity="error" sx={{ mt: 2 }}>
+                            {validationError ||
+                                saveSettingsError?.message ||
+                                (runtimeSettingsError as Error)?.message ||
+                                'Failed to load settings'}
+                        </Alert>
+                    )}
+                    {info && (
+                        <Alert severity="success" sx={{ mt: 2 }}>
+                            {info}
+                        </Alert>
+                    )}
+
+                    {isSuperMod && (
+                        <Box sx={styles.row}>
+                            <TextField
+                                label="Max ongoing games (-1 = unlimited)"
+                                value={maxOngoingGames}
+                                onChange={(e) => setMaxOngoingGames(e.target.value)}
+                                size="small"
+                                type="number"
+                                slotProps={{ htmlInput: { min: -1, max: 500, step: 1 } }}
+                                sx={{
+                                    width: 220,
+                                    '& .MuiInputBase-input': { color: 'white' },
+                                    '& .MuiInputLabel-root': { color: 'rgba(255,255,255,0.7)' },
+                                    '& .MuiOutlinedInput-notchedOutline': { borderColor: 'rgba(255,255,255,0.25)' },
+                                }}
+                            />
+                            <TextField
+                                label="Maintenance at (local time)"
+                                value={maintenanceAtLocal}
+                                onChange={(e) => setMaintenanceAtLocal(e.target.value)}
+                                size="small"
+                                type="datetime-local"
+                                sx={{
+                                    width: 260,
+                                    '& .MuiInputBase-input': { color: 'white' },
+                                    '& .MuiInputLabel-root': { color: 'rgba(255,255,255,0.7)' },
+                                    '& .MuiOutlinedInput-notchedOutline': { borderColor: 'rgba(255,255,255,0.25)' },
+                                }}
+                                slotProps={{ inputLabel: { shrink: true } }}
+                            />
+                            <Button
+                                variant="contained"
+                                onClick={handleSave}
+                                disabled={isSavingSettings}
+                            >
+                                {isSavingSettings ? 'Saving…' : 'Save'}
+                            </Button>
+                            <Button
+                                variant="outlined"
+                                onClick={() => setMaintenanceAtLocal('')}
+                                disabled={isSavingSettings}
+                                sx={{ borderColor: 'rgba(255,255,255,0.35)', color: 'white' }}
+                            >
+                                Clear maintenance
+                            </Button>
+                            <Typography variant="body2" sx={{ opacity: 0.9 }}>
+                                Current max: {settings?.maxOngoingGames ?? '—'} | Maintenance: {settings?.maintenanceAt ?? 'none'}
+                            </Typography>
+                        </Box>
+                    )}
+                </Paper>
+            </Box>
+
+            <Typography variant="body1" sx={styles.disclaimer}>
+                {DISCLAIMER}
+            </Typography>
+        </Box>
+    );
+}
+

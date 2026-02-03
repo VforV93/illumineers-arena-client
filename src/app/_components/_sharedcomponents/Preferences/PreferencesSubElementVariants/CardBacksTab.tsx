@@ -4,6 +4,7 @@ import { useUser } from '@/app/_contexts/User.context';
 import { useChangeCardbackMutation } from '@/app/_hooks/queries';
 import { useQueryClient } from '@tanstack/react-query';
 import { USER_QUERY_KEYS } from '@/app/_hooks/queries/queryKeys';
+import { isCardBacksAvailable, Role } from '@/app/_utils/roleUtils';
 
 const CARDBACK_PREFIX = '/lorcana/cardbacks/card-back';
 
@@ -51,7 +52,7 @@ function CardBackTab() {
         }
     }
 
-    const isCardBacksAvailable = user?.role === 'Iconic' || user?.role === 'Enchanted' || user?.role === 'Legendary';
+    const cardBacksAvailable = isCardBacksAvailable(user?.role as Role | undefined);
 
     return (
         <>
@@ -60,12 +61,12 @@ function CardBackTab() {
                     const isSelected = user?.preferences?.cardback === cardback.id;
                     return (
                         <CardBack
-                            disabled={index > 0 && !isCardBacksAvailable}
+                            disabled={index > 0 && !cardBacksAvailable}
                             key={cardback.id}
                             image={`${CARDBACK_PREFIX}-${cardback.id}.webp`}
                             source={cardback.source}
                             selected={isSelected}
-                            onClick={() => isCardBacksAvailable && handleChangeCardback(cardback.id)}
+                            onClick={() => cardBacksAvailable && handleChangeCardback(cardback.id)}
                         />
                     );
                 })}

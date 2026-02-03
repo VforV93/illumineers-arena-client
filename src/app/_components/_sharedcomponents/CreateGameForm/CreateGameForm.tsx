@@ -31,10 +31,10 @@ interface ICreateGameFormProps {
     setFavouriteDeck?: (deckId: string) => void;
 }
 
-const CreateGameForm: React.FC<ICreateGameFormProps> = ({ 
-    savedDecks: externalSavedDecks, 
+const CreateGameForm: React.FC<ICreateGameFormProps> = ({
+    savedDecks: externalSavedDecks,
     favouriteDeck: externalFavouriteDeck,
-    setFavouriteDeck: externalSetFavouriteDeck 
+    setFavouriteDeck: externalSetFavouriteDeck
 }) => {
     const pathname = usePathname();
     const router = useRouter();
@@ -78,14 +78,14 @@ const CreateGameForm: React.FC<ICreateGameFormProps> = ({
     const handleCreateGameSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         let userDeck;
-        if(favouriteDeck) {
+        if (favouriteDeck) {
             const selectedDeck = savedDecks.find(deck => deck.deckID === favouriteDeck);
             if (selectedDeck?.deckJSON && !deckList) {
                 userDeck = selectedDeck.deckJSON as unknown as DeckJSON;
-            }else{
+            } else {
                 userDeck = deckList;
             }
-        }else{
+        } else {
             userDeck = deckList;
         }
 
@@ -93,29 +93,31 @@ const CreateGameForm: React.FC<ICreateGameFormProps> = ({
         try {
             const parsedInput = parseInputAsDeckData(userDeck);
 
-            if(parsedInput.type === 'json') {
-                deckData = { deck: parsedInput.data?.deck.map((card: { id: string; internal_name: string; count: number; type: string; variant_card_id?: string }) => ({
-                    id: card.id,
-                    internalName: card.internal_name,
-                    count: card.count,
-                    type: card.type,
-                    variant_card_id: card.variant_card_id,
-                })) };
-            }else{
+            if (parsedInput.type === 'json') {
+                deckData = {
+                    deck: parsedInput.data?.deck.map((card: { id: string; internal_name: string; count: number; type: string; variant_card_id?: string }) => ({
+                        id: card.id,
+                        internalName: card.internal_name,
+                        count: card.count,
+                        type: card.type,
+                        variant_card_id: card.variant_card_id,
+                    }))
+                };
+            } else {
                 setErrorTitle('Deck Validation Error');
                 setDeckErrorDetails('Incorrect deck format or unsupported deckbuilder.');
                 setErrorModalOpen(true);
             }
-        }catch (error){
+        } catch (error) {
             setDeckErrorDetails(undefined);
-            if(error instanceof Error){
-                if(error.message.includes('403')) {
+            if (error instanceof Error) {
+                if (error.message.includes('403')) {
                     setErrorTitle('Deck Validation Error');
                     setDeckErrorDetails({
                         [DeckValidationFailureReason.DeckSetToPrivate]: true,
                     });
                     setErrorModalOpen(true);
-                } else if(error.message.includes('Deck not found')) {
+                } else if (error.message.includes('Deck not found')) {
                     // Handle the specific 404 error messages from any deck source
                     setErrorTitle('Deck Not Found');
                     setDeckErrorDetails(error.message);
@@ -147,16 +149,17 @@ const CreateGameForm: React.FC<ICreateGameFormProps> = ({
             );
             const result = await response.json();
             if (!response.ok) {
-                const errors = result.errors || {};
-                if(response.status === 403){
-                    setErrorTitle('Creation not allowed')
-                    setDeckErrorDetails('You left the previous game/lobby abruptly, you can reconnect or wait 20s before starting a new game/lobby. Please use the game/lobby exit buts in the UI and avoid using the back button or closing the browser to leave games.');
+                if (response.status === 403 || response.status === 503) {
+                    setErrorTitle(result.title || (response.status === 503 ? 'Maintenance scheduled' : 'Creation not allowed'));
+                    setDeckErrorDetails(result.message || 'Action not allowed.');
                     setErrorModalOpen(true);
-                }else {
-                    setErrorTitle('Deck Validation Error');
-                    setDeckErrorDetails(errors);
-                    setErrorModalOpen(true);
+                    return;
                 }
+
+                const errors = result.errors || result.message || {};
+                setErrorTitle(result.title || 'Deck Validation Error');
+                setDeckErrorDetails(errors);
+                setErrorModalOpen(true);
                 return;
             }
 
@@ -210,18 +213,18 @@ const CreateGameForm: React.FC<ICreateGameFormProps> = ({
             color: 'var(--initiative-red);',
             mt: '0.5rem'
         },
-        errorMessageLink:{
+        errorMessageLink: {
             cursor: 'pointer',
             color: 'var(--selection-red);',
             textDecorationColor: 'var(--initiative-red);',
         },
-        manageDecks:{
+        manageDecks: {
             mt: '1rem',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
         },
-        manageDecksContainer:{
+        manageDecksContainer: {
             display: 'flex',
             justifyContent: 'start',
             width: '100%',

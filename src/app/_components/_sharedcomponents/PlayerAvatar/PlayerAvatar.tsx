@@ -1,6 +1,6 @@
 import React from 'react';
 import { Avatar, AvatarProps } from '@mui/material';
-import { roles_colors } from '@/app/_constants/constants';
+import { Role, roles_colors } from '@/app/_utils/roleUtils';
 
 const FALLBACK_AVATAR = '/lorcana/avatar/profile-empty.webp';
 
@@ -23,7 +23,7 @@ export interface PlayerAvatarProps extends Omit<AvatarProps, 'src' | 'children'>
      * Role of the player
      * Defaults to 'Common' if not specified
      */
-    role?: string;
+    role?: Role;
 }
 
 /**
@@ -39,7 +39,7 @@ const PlayerAvatar: React.FC<PlayerAvatarProps> = ({
     avatar,
     size = 80,
     borderSize = 4,
-    role = 'Common',
+    role = Role.Common,
     sx,
     ...otherProps 
 }) => {
@@ -52,7 +52,7 @@ const PlayerAvatar: React.FC<PlayerAvatarProps> = ({
     const combinedSx = {
         width: sizeValue,
         height: sizeValue,
-        border: `${borderSize}px solid ${roles_colors[role as keyof typeof roles_colors]}`,
+        border: `${borderSize}px solid ${roles_colors[role as Role]}`,
         ...sx,
     };
 

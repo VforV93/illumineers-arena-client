@@ -2,10 +2,11 @@
 
 import { IUser, Preferences } from '@/app/_contexts/UserTypes';
 import { apiClient } from './apiClient';
+import { Role } from '@/app/_utils/roleUtils';
 
-export const getUserFromServer = async (): Promise<{ id: string, username: string, showWelcomeMessage: boolean, preferences: Preferences, role: string }> => {
+export const getUserFromServer = async (): Promise<{ id: string, username: string, showWelcomeMessage: boolean, preferences: Preferences, role: Role }> => {
     try {
-        const result = await apiClient.post<{ user: { id: string, username: string, showWelcomeMessage: boolean, preferences: Preferences, role: string } }>('/get-user');
+        const result = await apiClient.post<{ user: { id: string, username: string, showWelcomeMessage: boolean, preferences: Preferences, role: Role } }>('/get-user');
 
         return result.user;
     } catch (error) {
