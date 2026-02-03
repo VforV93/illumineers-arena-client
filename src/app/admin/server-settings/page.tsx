@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Alert, Box, Button, Paper, TextField, Typography } from '@mui/material';
 import { useRouter } from 'next/navigation';
 import {
@@ -12,12 +12,13 @@ import {
 } from '@/app/_hooks/queries';
 import { s3LorcanaBackgroundURL } from '@/app/_utils/s3Utils';
 import { DISCLAIMER, TITLE } from '@/app/_utils/commonStrings';
+import { isSuperModRole } from '@/app/_utils/roleUtils';
 
 export default function ServerSettingsPage() {
     const router = useRouter();
     const { user, isLoading: isUserLoading } = useUserQuery();
 
-    const isSuperMod = useMemo(() => user?.role === 'SuperMod', [user?.role]);
+    const isSuperMod = isSuperModRole(user?.role);
 
     const [validationError, setValidationError] = useState<string | null>(null);
     const [info, setInfo] = useState<string | null>(null);

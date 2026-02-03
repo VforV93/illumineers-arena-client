@@ -15,6 +15,7 @@ import { MatchType } from '../_constants/constants';
 import Confetti from 'react-confetti';
 import { useSoundHandler } from '../_hooks/useSoundHandler';
 import PlayerAvatar from '@/app/_components/_sharedcomponents/PlayerAvatar';
+import { Role } from '../_utils/roleUtils';
 
 
 export default function GameBoardNewLayout() {
@@ -167,8 +168,8 @@ export default function GameBoardNewLayout() {
                     <Box sx={styles.centerSection}>
                         {/* Player Names */}
                         <Box sx={styles.playerNames}>
-                            <PlayerAvatarWithName name={opponentName} avatar={opponentAvatar} position="top" role={opponentRole} />
-                            <PlayerAvatarWithName name={playerName} avatar={playerAvatar} position="bottom" role={playerRole} />
+                            <PlayerAvatarWithName name={opponentName} avatar={opponentAvatar} position="top" role={opponentRole as Role} />
+                            <PlayerAvatarWithName name={playerName} avatar={playerAvatar} position="bottom" role={playerRole as Role} />
                         </Box>
                         <Board
                             sidebarOpen={sidebarOpen}
@@ -252,10 +253,10 @@ interface PlayerAvatarWithNameProps {
     name: string;
     avatar?: string;
     position: 'top' | 'bottom';
-    role?: string;
+    role?: Role;
 }
 
-function PlayerAvatarWithName({ name, avatar, position, role = 'Common' }: PlayerAvatarWithNameProps) {
+function PlayerAvatarWithName({ name, avatar, position, role = Role.Common }: PlayerAvatarWithNameProps) {
     const styles = {
         container: {
             position: 'absolute',

@@ -90,11 +90,3 @@ export const SetCodeMap: Record<string, ISetCodeMap> = {
         label: 'WSP',
     }
 }
-
-export const roles_colors = {
-    'Common': 'rgba(255, 255, 255, 0.5)',
-    'Enchanted': 'rgba(175, 38, 213, 0.7)',
-    'Legendary': 'rgba(255, 217, 0, 0.7)',
-    'Iconic': 'rgba(30, 143, 255, 0.7)', // 'rgba(255, 20, 147, 0.7)',
-    'SuperMod': 'rgba(175, 38, 213, 0.7)',
-}

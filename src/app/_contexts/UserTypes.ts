@@ -1,3 +1,5 @@
+import { Role } from "../_utils/roleUtils";
+
 export interface IUser {
     id?: string;
     username?: string;
@@ -7,7 +9,7 @@ export interface IUser {
     showWelcomeMessage?: boolean;
     authenticated: boolean;
     preferences: Preferences;
-    role: string;
+    role: Role;
 }
 
 export interface ISoundPreferences {

@@ -3,6 +3,8 @@
  * All query keys are stored as constant arrays for type safety and easy invalidation
  */
 
+import { Role } from "@/app/_utils/roleUtils";
+
 // User-related query keys
 export const USER_QUERY_KEYS = {
   ALL: ['user'] as const,
@@ -13,7 +15,7 @@ export const USER_QUERY_KEYS = {
 // Deck-related query keys
 export const DECK_QUERY_KEYS = {
   ALL: ['decks'] as const,
-  LISTS: (role: string | undefined) => ['decks', 'list', role] as const,
+  LISTS: (role: Role | undefined) => ['decks', 'list', role] as const,
   DETAIL: (id: string) => ['decks', 'detail', id] as const,
 } as const;
 
@@ -28,7 +30,7 @@ export const GAME_QUERY_KEYS = {
 export const CARD_QUERY_KEYS = {
   ALL: ['cards'] as const,
   MAP: ['cards', 'map'] as const,
-  VARIANT_MAP: (role: string | undefined) => ['cards', 'variantMap', role] as const,
+  VARIANT_MAP: (role: Role | undefined) => ['cards', 'variantMap', role] as const,
   UNIMPLEMENTED: ['cards', 'unimplemented'] as const,
   DECK_LIST: (title: string, list: string) => ['cards', 'deckList', title, list] as const,
 } as const;
@@ -36,7 +38,7 @@ export const CARD_QUERY_KEYS = {
 // Preferences-related query keys
 export const PREFERENCES_QUERY_KEYS = {
   ALL: ['preferences'] as const,
-  VARIANTS: (role: string | undefined) => ['preferences', 'variants', role] as const,
+  VARIANTS: (role: Role | undefined) => ['preferences', 'variants', role] as const,
 } as const;
 
 // Runtime settings (admin / SuperMod)

@@ -12,12 +12,12 @@ import {
 } from '@/app/_hooks/queries';
 import { validateDiscordUsername } from '@/app/_validators/UsernameValidation/UserValidation';
 import PlayerAvatar from '@/app/_components/_sharedcomponents/PlayerAvatar';
-import { roles_colors } from '@/app/_constants/constants';
 import { KOFI_LINK } from '@/app/_utils/commonStrings';
 import { roleBenefits } from '@/app/_constants/mockData';
 import CloseIcon from '@mui/icons-material/Close';
 import { useQueryClient } from '@tanstack/react-query';
 import { USER_QUERY_KEYS } from '@/app/_hooks/queries/queryKeys';
+import { Role, roles_colors } from '@/app/_utils/roleUtils';
 
 function GeneralTab() {
     const { user, updateUsername, updateAvatar } = useUser();
@@ -284,7 +284,7 @@ function GeneralTab() {
                         <Box sx={{ mb: '30px' }}>
                             <Box sx={styles.roleHeaderContainer}>
                                 <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: '4px' }}>
-                                    <Typography variant={'h3'}>Role - <span style={{ color: roles_colors[user.role as keyof typeof roles_colors] }}>{user.role}</span></Typography>
+                                    <Typography variant={'h3'}>Role - <span style={{ color: roles_colors[user.role as Role] }}>{user.role}</span></Typography>
                                     <Tooltip title="View all role benefits" arrow>
                                         <IconButton
                                             onClick={() => setBenefitsDialogOpen(true)}
@@ -302,7 +302,7 @@ function GeneralTab() {
                                     rel="noopener noreferrer"
                                     sx={{ textDecoration: 'none' }}
                                 >
-                                    {user.role !== 'Enchanted' && <Button
+                                    {user.role !== Role.Enchanted && <Button
                                         variant="contained"
                                         sx={styles.ctaButton}
                                     >
@@ -337,7 +337,7 @@ function GeneralTab() {
                             </Box>
                             <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: '4px' }}>
                                 <Typography variant={'h3'}>Legendary Avatar</Typography>
-                                {user.role === 'Common' &&
+                                {user.role === Role.Common &&
                                     <Tooltip title="Upgrade to Legendary to access more avatar profile images" arrow>
                                         <IconButton
                                             size="small"
@@ -353,7 +353,7 @@ function GeneralTab() {
                                 {Array.from({ length: 28 }, (_, index) => index + 1).map((index) => {
                                     const isSelected = user.preferences.avatar === `legendary/profile-${index}`;
                                     return (
-                                        <Box key={index} sx={{ ...styles.avatarItem, ...(user.role === 'Common' && { cursor: 'not-allowed', opacity: 0.5 } )}} onClick={() => user.role !== 'Common' && handleChangeAvatar(`legendary/profile-${index}`)}>
+                                        <Box key={index} sx={{ ...styles.avatarItem, ...(user.role === Role.Common && { cursor: 'not-allowed', opacity: 0.5 } )}} onClick={() => user.role !== Role.Common && handleChangeAvatar(`legendary/profile-${index}`)}>
                                             <PlayerAvatar
                                                 avatar={`legendary/profile-${index}`}
                                                 size={72}

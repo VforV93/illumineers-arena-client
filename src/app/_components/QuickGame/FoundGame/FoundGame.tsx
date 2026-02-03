@@ -6,6 +6,7 @@ import { ILobbyUserProps } from '@/app/_components/Lobby/LobbyTypes';
 import { useRouter } from 'next/navigation'
 import { useSoundHandler } from '@/app/_hooks/useSoundHandler';
 import PlayerAvatar from '@/app/_components/_sharedcomponents/PlayerAvatar';
+import { Role } from '@/app/_utils/roleUtils';
 
 
 const FoundGame: React.FC = () => {
@@ -118,7 +119,7 @@ const FoundGame: React.FC = () => {
                     <PlayerAvatar 
                         avatar={connectedUser?.avatar} 
                         size={100}
-                        role={connectedUser?.role}
+                        role={connectedUser?.role as Role}
                     />
                     <Typography sx={{ ...styles.playerText, marginTop:'12px' }}>
                         {connectedUser?.username}
@@ -131,7 +132,7 @@ const FoundGame: React.FC = () => {
                     <PlayerAvatar 
                         avatar={opponentUser?.avatar} 
                         size={100}
-                        role={opponentUser?.role}
+                        role={opponentUser?.role as Role}
                     />
                     <Typography sx={{ ...styles.playerText, marginTop:'12px' }}>
                         {titleOpponent ?? 'Opponent'}

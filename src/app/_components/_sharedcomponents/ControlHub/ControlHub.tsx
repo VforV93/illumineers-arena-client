@@ -6,6 +6,7 @@ import { IControlHubProps } from './ControlHubTypes';
 import { FaDiscord } from 'react-icons/fa';
 import { DISCORD_LINK, KOFI_LINK } from '@/app/_utils/commonStrings';
 import PlayerAvatar from '@/app/_components/_sharedcomponents/PlayerAvatar';
+import { isSuperModRole } from '@/app/_utils/roleUtils';
 
 const ControlHub: React.FC<IControlHubProps> = ({
     user,
@@ -163,7 +164,7 @@ const ControlHub: React.FC<IControlHubProps> = ({
                                 <MenuItem onClick={handleClose} sx={styles.menuItem} component={NextLinkMui} href="/Preferences">
                                     Preferences
                                 </MenuItem>
-                                {user.role === 'SuperMod' && (
+                                {isSuperModRole(user.role) && (
                                     <MenuItem
                                         onClick={handleClose}
                                         sx={styles.menuItem}

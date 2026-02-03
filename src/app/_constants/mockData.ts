@@ -1,15 +1,16 @@
 import { IArticle } from '@/app/_components/HomePage/HomePageTypes';
 import { s3ImageURL } from '../_utils/s3Utils';
 import { DISCORD_LINK, REQUEST_CARD_LINK } from '../_utils/commonStrings';
+import { Role } from '../_utils/roleUtils';
 
 export interface IRoleBenefits {
-    role: string;
+    role: Role;
     benefits: string[];
 }
 
 export const roleBenefits: Record<string, IRoleBenefits> = {
     'Common': {
-        role: 'Common',
+        role: Role.Common,
         benefits: [
             'Access to all basic game features',
             'Standard deck building capabilities',
@@ -17,7 +18,7 @@ export const roleBenefits: Record<string, IRoleBenefits> = {
         ],
     },
    'Legendary': {
-        role: 'Legendary',
+        role: Role.Legendary,
         benefits: [
             'All Common benefits',
             'More avatar profile images',
@@ -27,7 +28,7 @@ export const roleBenefits: Record<string, IRoleBenefits> = {
         ],
     },
     'Enchanted': {
-        role: 'Enchanted',
+        role: Role.Enchanted,
         benefits: [
             'All Legendary benefits',
             'Promo/Epic/Enchanted/Iconic and variant artwork',
@@ -37,7 +38,7 @@ export const roleBenefits: Record<string, IRoleBenefits> = {
         ],
     },
     // 'Iconic': {
-    //     role: 'Iconic',
+    //     role: Role.Iconic,
     //     benefits: [
     //         'All Enchanted benefits',
     //         'Iconic badge(forever)',
