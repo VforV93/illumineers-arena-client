@@ -88,7 +88,7 @@ const Login: React.FC = () => {
                         disabled={isLoggingIn}
                     >
                         {isLoggingIn ? (
-                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: 'white' }}>
                                 <CircularProgress size={20} sx={{ color: 'white' }} />
                                 Logging in...
                             </Box>
@@ -115,7 +115,7 @@ const Login: React.FC = () => {
 						        disabled={isLoggingIn}
 						    >
                                 {isLoggingIn ? (
-                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: 'white' }}>
                                         <CircularProgress size={20} sx={{ color: 'white' }} />
                                         Logging in...
                                     </Box>
@@ -133,7 +133,7 @@ const Login: React.FC = () => {
 						        disabled={isLoggingIn}
 						    >
                                 {isLoggingIn ? (
-                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: 'white' }}>
                                         <CircularProgress size={20} sx={{ color: 'white' }} />
                                         Logging in...
                                     </Box>

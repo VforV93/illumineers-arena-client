@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState, useCallback } from 'react';
 import {
     Box,
     Select,
@@ -8,8 +8,12 @@ import {
     Typography,
 } from '@mui/material';
 import { Send } from '@mui/icons-material';
-import { IChatProps, IChatEntry, IChatObject } from './ChatTypes';
+import { IChatProps, IChatEntry, IChatObject, ChatObjectType, IPlayerChatMessageArray, IChatMessageContent } from './ChatTypes';
 import { useGame } from '@/app/_contexts/Game.context';
+import { useCardPreview } from '@/app/_hooks/useCardPreview';
+import CardPreviewPopover from '@/app/_components/_sharedcomponents/Cards/CardPreviewPopover';
+import { s3URLByCard } from '@/app/_utils/s3Utils';
+import { ICardData } from '../Cards/CardTypes';
 
 // Predefined chat messages
 const PREDEFINED_MESSAGES = [
@@ -25,6 +29,21 @@ const PREDEFINED_MESSAGES = [
     'Amazing!',
 ];
 
+const getSpectatorDisplayName = (
+    playerId: string,
+    connectedPlayer: string,
+    getOpponent: (player: string) => string
+): string => {
+    if (playerId === connectedPlayer) return 'Player 1';
+    if (playerId === getOpponent(connectedPlayer)) return 'Player 2';
+    return 'Unknown Player';
+};
+
+const getPlayerColor = (playerId: string, connectedPlayer: string): string => {
+    return playerId === connectedPlayer ? 'var(--initiative-blue)' : 'var(--initiative-red)';
+};
+
+
 const Chat: React.FC<IChatProps> = ({
     chatHistory,
     chatMessage,
@@ -34,74 +53,150 @@ const Chat: React.FC<IChatProps> = ({
 }) => {
     const { connectedPlayer, isSpectator, getOpponent } = useGame();
     const chatEndRef = useRef<HTMLDivElement | null>(null);
+    const [previewCardType, setPreviewCardType] = useState<string>('');
 
-    // Function to format message items, handling spectator view
-    const formatMessageItem = (item: IChatObject | string | number) => {
-        if (typeof item === 'object') {
-            // If user is a spectator, show Player 1/Player 2 instead of names
-            if (isSpectator && item.id) {
-                return item.id === connectedPlayer ? 'Player 1' : item.id === getOpponent(connectedPlayer) ? 'Player 2' : item.name;
-            }
-            // Otherwise show the actual name
-            return item.name;
+    const {
+        anchorElement,
+        open,
+        handlePreviewOpen,
+        handlePreviewClose,
+        popoverConfig,
+        previewImage,
+    } = useCardPreview({
+        hoverDelay: 200,
+        defaultAnchorOrigin: { vertical: 'center', horizontal: 'left' },
+        defaultTransformOrigin: { vertical: 'center', horizontal: 'right' },
+    });
+
+    const formatMessageItem = (item: IChatObject | string | number, itemIndex: number) => {
+        if (item == null) {
+            return '[null]';
         }
-        // If not an object, just return the string
+        if (typeof item === 'object') {
+            if (item.type === ChatObjectType.Card) {
+                const displayName = item.name;
+
+                const card = item as any as ICardData;
+
+                return (
+                    <span
+                        key={`card-${itemIndex}`}
+                        style={{
+                            color: getPlayerColor(card.controllerId!, connectedPlayer),
+                            textDecoration: 'underline',
+                            textDecorationStyle: 'dotted',
+                            cursor: 'pointer',
+                        }}
+                        onMouseEnter={(event) => handlePreviewOpen(event, `url(${s3URLByCard(card)})`)}
+                        onMouseLeave={handlePreviewClose}
+                    >
+                        {displayName}
+                    </span>
+                );
+            }
+
+            if (item.type === ChatObjectType.Player) {
+                // Only players should use spectator display names
+                const displayName = isSpectator && item.id
+                    ? getSpectatorDisplayName(item.id, connectedPlayer, getOpponent)
+                    : item.name;
+
+                return (
+                    <span key={`player-${itemIndex}`} style={{
+                        color: getPlayerColor(item.id, connectedPlayer)
+                    }}>
+                        {displayName}
+                    </span>
+                );
+            }
+
+            // Fallback for unknown object types
+            const displayName = isSpectator && item.id
+                ? getSpectatorDisplayName(item.id, connectedPlayer, getOpponent)
+                : item.name;
+            return (
+                <span key={`unknown-${itemIndex}`} style={{ color: '#fff' }}>
+                    {displayName}
+                </span>
+            );
+        }
         if (typeof item === 'string' || typeof item === 'number') {
             return item;
         }
-        return '';
+        return '[invalid]';
     };
 
-    // TODO: Standardize these chat types
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const formatMessage = (message: any, index: number) => {
-        try {
-            let textStyle;
-            let messageText;
+    const formatSystemMessage = (
+        messageContent: (IChatObject | string | number)[], 
+        index: number, 
+        isAlert: boolean = false, 
+        alertType?: string
+    ) => {
+        const getAlertStyle = (type: string) => {
+            const alertColors = {
+                notification: '#08f6ff',
+                warning: 'yellow',
+                danger: 'red',
+                readyStatus: 'green'
+            };
 
-            if (message.hasOwnProperty('alert')) {
-                switch (message.alert.type) {
-                    case 'notification':
-                        textStyle = styles.notificationText;
-                        break;
-                    case 'warning':
-                        textStyle = styles.warningText;
-                        break;
-                    case 'danger':
-                        textStyle = styles.alertText;
-                        break;
-                    case 'readyStatus':
-                        textStyle = styles.readyStatusText;
-                        break;
-                    default:
-                        textStyle = styles.messageText;
-                }
+            const color = alertColors[type as keyof typeof alertColors];
+            return color ? { color } : styles.messageText;
+        };
 
-                messageText = message.alert.message;
-            } else if (message[0].type === 'playerChat') {
-                return (
-                    <Typography key={index} sx={styles.messageText}>
-                        <span style={{ color: connectedPlayer === message[0].id ? 'var(--initiative-blue)' : 'var(--initiative-red)' }}>
-                            {isSpectator ? connectedPlayer === message[0].id ? 'Player 1' : 'Player 2' : message[0].name}
-                        </span>
-                        : {message.slice(1).join('')}
-                    </Typography>
-                )
-            } else {
-                messageText = message;
-                textStyle = styles.messageText;
-            }
-            const stringMessage = messageText.map((item: IChatObject | string) => formatMessageItem(item)).join('');
-            return (
-                <Typography key={index} sx={textStyle}>
-                    {stringMessage}
+        const messageComponents = messageContent.map((item, itemIndex) => 
+            formatMessageItem(item, itemIndex)
+        );
+        
+        const textStyle = isAlert && alertType ? getAlertStyle(alertType) : styles.messageText;
+        
+        return (
+            <Box key={index} sx={styles.chatEntryBox}>
+                <Typography sx={textStyle as any} component="div">
+                    {messageComponents}
                 </Typography>
-            )
-        } catch (error) {
-            console.error('Error formatting message:', error);
-            return null;
+            </Box>
+        );
+    };
+
+    const formatPlayerChatMessage = (message: IPlayerChatMessageArray, index: number) => {
+        const [playerMessage, ...messageContent] = message;
+        const displayName = isSpectator 
+            ? getSpectatorDisplayName(playerMessage.id, connectedPlayer, getOpponent)
+            : playerMessage.name;
+        const playerColor = getPlayerColor(playerMessage.id, connectedPlayer);
+
+        return (
+            <Box key={index} sx={{ ...styles.chatEntryBox, backgroundColor: `color-mix(in srgb, ${playerColor} 13%, transparent)` }}>
+                <Typography sx={styles.messageText}>
+                    <span style={{ 
+                        color: playerColor,
+                        fontWeight: 'bold'
+                    }}>
+                        {displayName}
+                    </span>
+                    : {messageContent.join('')}
+                </Typography>
+            </Box>
+        );
+    };
+
+
+    const formatMessage = (message: IChatMessageContent, index: number) => {
+        if ('alert' in message) {
+            return formatSystemMessage(message.alert.message, index, true, message.alert.type);
         }
-    }
+        
+        if (Array.isArray(message)) {
+            if (message.length > 0 && 
+                typeof message[0] === 'object' && 'type' in message[0] && message[0].type === 'playerChat') {
+                return formatPlayerChatMessage(message as IPlayerChatMessageArray, index);
+            }
+            return formatSystemMessage(message as (IChatObject | string | number)[], index);
+        }
+
+        return null;
+    };
 
     useEffect(() => {
         if (chatEndRef.current) {
@@ -122,6 +217,11 @@ const Chat: React.FC<IChatProps> = ({
             overflowY: 'auto',
             backgroundColor: '#28282800',
             flex: 1,
+        },
+        chatEntryBox: {
+            p: '1rem .25rem',
+            borderTop: '1px solid',
+            borderColor: '#FFFE5031',
         },
         messageText: {
             fontSize: { xs: '0.75em', md: '1em' },
@@ -247,6 +347,15 @@ const Chat: React.FC<IChatProps> = ({
                     </>
                 )}
             </Box>
+            <CardPreviewPopover
+                open={open}
+                anchorElement={anchorElement}
+                onClose={handlePreviewClose}
+                cardType={previewCardType}
+                previewImage={previewImage}
+                anchorOrigin={popoverConfig().anchorOrigin}
+                transformOrigin={popoverConfig().transformOrigin}
+            />
         </>
     );
 };
