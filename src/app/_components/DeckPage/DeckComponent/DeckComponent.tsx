@@ -18,6 +18,8 @@ interface DeckComponentProps {
     onRemoveCard?: (cardId: string) => void;
     onIncrementCard?: (cardId: string) => void;
     onDecrementCard?: (cardId: string) => void;
+    /** Optional alert to show next to the card count in the header (e.g. "fewer than 60 cards") */
+    cardCountAlert?: React.ReactNode;
 }
 
 const DeckComponent: React.FC<DeckComponentProps> = ({
@@ -30,6 +32,7 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
     onRemoveCard,
     onIncrementCard,
     onDecrementCard,
+    cardCountAlert,
 }) => {
     // ------------------------STYLES------------------------//
     const styles = {
@@ -118,9 +121,12 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
             <Card sx={styles.cardStyle}>
                 <Box sx={styles.headerBoxStyle}>
                     <Typography sx={styles.titleTextStyle}>Your Deck</Typography>
-                    <Typography sx={styles.deckSizeTextStyle}>
-                        ({deckCount} cards)
-                    </Typography>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                        {cardCountAlert}
+                        <Typography sx={styles.deckSizeTextStyle}>
+                            ({deckCount} cards)
+                        </Typography>
+                    </Box>
                 </Box>
                 <DeckScrollableBox
                     groups={orderedTypes}

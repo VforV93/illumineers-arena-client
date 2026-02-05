@@ -32,6 +32,7 @@ export const CARD_QUERY_KEYS = {
   MAP: ['cards', 'map'] as const,
   VARIANT_MAP: (role: Role | undefined) => ['cards', 'variantMap', role] as const,
   UNIMPLEMENTED: ['cards', 'unimplemented'] as const,
+  IMPLEMENTED: ['cards', 'implemented'] as const,
   DECK_LIST: (title: string, list: string) => ['cards', 'deckList', title, list] as const,
 } as const;
 

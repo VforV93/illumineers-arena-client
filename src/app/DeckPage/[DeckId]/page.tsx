@@ -1,7 +1,8 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { Box, Typography, useMediaQuery, Button } from '@mui/material';
+import { Box, Typography, useMediaQuery, Button, TextField, Alert } from '@mui/material';
 import Grid from '@mui/material/Grid';
+import Autocomplete from '@mui/material/Autocomplete';
 import DeckComponent from '@/app/_components/DeckPage/DeckComponent/DeckComponent';
 import { useParams, useRouter } from 'next/navigation';
 import PreferenceButton from '@/app/_components/_sharedcomponents/Preferences/_subComponents/PreferenceButton';
@@ -10,9 +11,11 @@ import {
     DeckValidationFailureReason,
     IDeckValidationFailures
 } from '@/app/_validators/DeckValidation/DeckValidationTypes';
-import { useCardVariantMapQuery, useVariantPreferences, useDeckQuery } from '@/app/_hooks/queries';
+import { useCardVariantMapQuery, useVariantPreferences, useDeckQuery, useCardMapQuery } from '@/app/_hooks/queries';
+import { useImplementedCardsQuery } from '@/app/_hooks/queries';
 import { useUser } from '@/app/_contexts/User.context';
 import { IDeckCard } from '@/app/_hooks/data/cards';
+import { IInkColor } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 
 const DeckDetails: React.FC = () => {
     const router = useRouter();
@@ -25,6 +28,20 @@ const DeckDetails: React.FC = () => {
     // User's variant preferences (query + mutation)
     const { data: userVariantPreferences, saveVariantPreference: saveVariantPreferenceMutation } = useVariantPreferences(user?.role);
 
+    // Card map for adding cards by ID
+    const { data: cardMap = [] } = useCardMapQuery();
+
+    // Implemented cards (used to flag unimplemented cards in the deck) + filters for the add-card select
+    const {
+        implementedCards = [],
+        filteredCards,
+        availableSets,
+        setFilter,
+        setSetFilter,
+        selectedInkColors,
+        setSelectedInkColors,
+    } = useImplementedCardsQuery();
+
     // error handling
     const [errorModalOpen, setErrorModalOpen] = useState(false);
 
@@ -35,6 +52,7 @@ const DeckDetails: React.FC = () => {
     const [isEditMode, setIsEditMode] = useState(false);
     const [editedDeckCards, setEditedDeckCards] = useState<IDeckCard[]>([]);
     const [originalDeckCards, setOriginalDeckCards] = useState<IDeckCard[]>([]);
+    const [selectedImplementedCardId, setSelectedImplementedCardId] = useState<string>('');
 
     // preview states
     const [anchorElement, setAnchorElement] = React.useState<HTMLElement | null>(null);
@@ -69,6 +87,14 @@ const DeckDetails: React.FC = () => {
             setEditedDeckCards([...deck.deck.deckJSON]);
         }
     }, [deck]);
+
+    // Clear selected card if it's no longer in the filtered list
+    useEffect(() => {
+        if (selectedImplementedCardId && filteredCards) {
+            const stillPresent = filteredCards.some((c) => c.id === selectedImplementedCardId);
+            if (!stillPresent) setSelectedImplementedCardId('');
+        }
+    }, [selectedImplementedCardId, filteredCards]);
 
     const handleBackButton = () => {
         router.push('/DeckPage');
@@ -132,8 +158,96 @@ const DeckDetails: React.FC = () => {
         }));
     };
 
-    const isSmallScreen = useMediaQuery('(max-width: 1280px)');
+    const handleInkColorToggle = (color: IInkColor) => {
+        setSelectedInkColors(prev =>
+            prev.includes(color) ? prev.filter((c) => c !== color) : [...prev, color]
+        );
+    };
 
+    const handleAddSelectedImplementedCard = () => {
+        if (!selectedImplementedCardId || !cardMap) return;
+
+        const mapEntry = cardMap.find((entry) => entry.id === selectedImplementedCardId);
+        if (!mapEntry) return;
+
+        setEditedDeckCards((prev) => {
+            const existing = prev.find((card) => card.id === selectedImplementedCardId);
+            if (existing) {
+                if (existing.count >= 4) {
+                    return prev;
+                }
+                return prev.map((card) =>
+                    card.id === selectedImplementedCardId
+                        ? { ...card, count: card.count + 1 }
+                        : card
+                );
+            }
+
+            const newCard: IDeckCard = {
+                id: mapEntry.id,
+                count: 1,
+                internal_name: mapEntry.internal_name,
+                ink_colors: mapEntry.ink_colors,
+                type: mapEntry.type,
+            };
+
+            return [...prev, newCard];
+        });
+    };
+
+    const isSmallScreen = useMediaQuery('(max-width: 1280px)');
+    const allInkColors: IInkColor[] = ['amber', 'emerald', 'amethyst', 'ruby', 'sapphire', 'steel'];
+
+    const setOptions = React.useMemo(
+        () => ['All', ...availableSets.map((s) => s.label)],
+        [availableSets]
+    );
+
+    const getSetOptionLabel = (option: string) => {
+        if (option === 'All') return 'All sets';
+        const found = availableSets.find((s) => s.label === option);
+        return found?.name ?? option;
+    };
+
+    const selectedCardOption = React.useMemo(
+        () => (filteredCards ?? []).find((c) => c.id === selectedImplementedCardId) ?? null,
+        [filteredCards, selectedImplementedCardId]
+    );
+
+    // Derive deck ink_colors from current cards (so adding/removing cards updates the displayed colors)
+    const displayInkColors = React.useMemo(() => {
+        const cards = isEditMode ? editedDeckCards : deck?.deck.deckJSON ?? [];
+        const set = new Set<string>();
+        cards.forEach((card) => card.ink_colors?.forEach((c) => set.add(c)));
+        return Array.from(set);
+    }, [isEditMode, editedDeckCards, deck?.deck.deckJSON]);
+
+    const displayCardCount = React.useMemo(() => {
+        const cards = isEditMode ? editedDeckCards : deck?.deck.deckJSON ?? [];
+        return cards.reduce((sum, card) => sum + (card.count ?? 0), 0);
+    }, [isEditMode, editedDeckCards, deck?.deck.deckJSON]);
+
+    // Derive unimplemented cards for this deck from implemented cards list
+    const implementedCardIds = React.useMemo(
+        () => new Set(implementedCards.map((card) => card.id)),
+        [implementedCards]
+    );
+
+    const unimplementedCardsInDeck = React.useMemo(
+        () =>
+            deck?.deck.deckJSON
+                ?.filter((card) => !implementedCardIds.has(card.id))
+                .map((card) => ({ id: card.id })) ?? [],
+        [deck, implementedCardIds]
+    );
+
+    // Extend deck data passed to DeckComponent with derived unimplemented cards
+    const deckWithUnimplemented = deck
+        ? {
+            ...deck,
+            unimplementedCards: unimplementedCardsInDeck as any,
+        }
+        : undefined;
 
     const styles = {
         bodyRow: {
@@ -176,6 +290,67 @@ const DeckDetails: React.FC = () => {
             flexDirection: 'row',
             alignItems: 'center',
         },
+        implementedSelectContainer: {
+            ml: '10px',
+            mt: 2,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 1,
+        },
+        filterSelect: {
+            backgroundColor: '#0b1622',
+            color: 'white',
+            borderRadius: '4px',
+            border: '1px solid #4FABD2',
+            padding: '6px 8px',
+            minWidth: '100%',
+            '&:focus': {
+                outline: 'none',
+                borderColor: '#3a8fb0',
+            },
+        },
+        autocompleteInput: {
+            '& .MuiOutlinedInput-root': {
+                backgroundColor: '#0b1622',
+                color: 'white',
+                borderRadius: '4px',
+                justifyContent: 'flex-start',
+                '& fieldset': {
+                    borderColor: '#4FABD2',
+                },
+                '&:hover fieldset': {
+                    borderColor: '#3a8fb0',
+                },
+                '&.Mui-focused fieldset': {
+                    borderColor: '#3a8fb0',
+                },
+            },
+            '& .MuiInputLabel-root': {
+                color: 'rgba(255,255,255,0.7)',
+            },
+            '& .MuiOutlinedInput-input': {
+                padding: '6px 8px',
+                textAlign: 'left',
+            },
+            '& .MuiSvgIcon-root': {
+                color: 'white',
+            },
+        },
+        inkColorButton: {
+            width: '36px',
+            height: '36px',
+            backgroundSize: 'contain',
+            backgroundRepeat: 'no-repeat',
+            backgroundPosition: 'center',
+            border: '2px solid transparent',
+            borderRadius: '50%',
+            cursor: 'pointer',
+            transition: 'all 0.2s ease',
+            '&:hover': { transform: 'scale(1.1)' },
+        },
+        inkColorButtonSelected: {
+            filter: 'drop-shadow(0 0 2px rgba(255, 255, 255, 0.9))',
+        },
     }
 
     return (
@@ -191,21 +366,28 @@ const DeckDetails: React.FC = () => {
                             {deck?.deck.name}
                         </Typography>
                     </Box>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, ml: '10px' }}>
-                        {deck?.deck.ink_colors.map((color, index) => (
-                            <Box
-                                key={color}
-                                sx={{
-                                    width: '45px',
-                                    height: '45px',
-                                    backgroundImage: 'url(/lorcana/inks/' + color + '.svg)',
-                                    backgroundSize: 'contain',
-                                    backgroundRepeat: 'no-repeat',
-                                    backgroundPosition: 'center',
-                                    marginLeft: index > 0 ? '-8px' : 0,
-                                }}
-                            />
-                        ))}
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, ml: '10px', flexWrap: 'wrap' }}>
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                            {displayInkColors.map((color, index) => (
+                                <Box
+                                    key={color}
+                                    sx={{
+                                        width: '45px',
+                                        height: '45px',
+                                        backgroundImage: 'url(/lorcana/inks/' + color + '.svg)',
+                                        backgroundSize: 'contain',
+                                        backgroundRepeat: 'no-repeat',
+                                        backgroundPosition: 'center',
+                                        marginLeft: index > 0 ? '-8px' : 0,
+                                    }}
+                                />
+                            ))}
+                        </Box>
+                        {displayInkColors.length > 2 && (
+                            <Alert severity="warning" sx={{ py: 0, '& .MuiAlert-message': { fontSize: '0.875rem' } }}>
+                                Deck has more than 2 ink colors
+                            </Alert>
+                        )}
                     </Box>
 
                     {/* Edit/Save/Discard Buttons */}
@@ -250,13 +432,164 @@ const DeckDetails: React.FC = () => {
                             </>
                         )}
                     </Box>
+
+                    {/* Implemented cards: Set + Ink filters, then card select (edit mode only) */}
+                    {isEditMode && (
+                        <Box sx={styles.implementedSelectContainer}>
+                            <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                                Add card (only implemented cards available)
+                            </Typography>
+                            <Box sx={{ display: 'flex', flexDirection: 'row', gap: 1 }}>
+                                <Box sx={{ display: 'flex', flex: 1, flexDirection: 'column', gap: 0.5 }}>
+                                    <Typography variant="caption">Set</Typography>
+                                    <Autocomplete
+                                        size="small"
+                                        options={setOptions}
+                                        value={setFilter ?? 'All'}
+                                        onChange={(_, newValue) => {
+                                            const value = newValue || 'All';
+                                            setSetFilter(value);
+                                        }}
+                                        getOptionLabel={(option) => getSetOptionLabel(option)}
+                                        renderInput={(params) => (
+                                            <TextField
+                                                {...params}
+                                                placeholder="Filter by set"
+                                                sx={styles.autocompleteInput}
+                                            />
+                                        )}
+                                    />
+                                </Box>
+                                <Box sx={{ display: 'flex', flex: 1, flexDirection: 'column', gap: 0.5 }}>
+                                    <Typography variant="caption">Ink colors</Typography>
+                                    <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap' }}>
+                                        {allInkColors.map((color) => (
+                                            <Box
+                                                key={color}
+                                                onClick={() => handleInkColorToggle(color)}
+                                                sx={{
+                                                    ...styles.inkColorButton,
+                                                    backgroundImage: `url(/lorcana/inks/${color}.svg)`,
+                                                    ...(selectedInkColors.includes(color) ? styles.inkColorButtonSelected : {}),
+                                                }}
+                                                title={color.charAt(0).toUpperCase() + color.slice(1)}
+                                            />
+                                        ))}
+                                    </Box>
+                                </Box>
+                            </Box>
+                            <Typography variant="caption" sx={{ mt: 0.5 }}>
+                                Card
+                            </Typography>
+                            <Autocomplete
+                                size="small"
+                                options={filteredCards ?? []}
+                                value={selectedCardOption}
+                                onChange={(_, newValue) => {
+                                    setSelectedImplementedCardId(newValue?.id ?? '');
+                                }}
+                                getOptionLabel={(option) =>
+                                    option
+                                        ? `${option.nameAndSubtitle} (${option.setId?.set}-${option.setId?.number})`
+                                        : ''
+                                }
+                                isOptionEqualToValue={(option, value) => option.id === value.id}
+                                renderOption={(props, option) => (
+                                    <li {...props} key={option.id}>
+                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, width: '100%' }}>
+                                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.25 }}>
+                                                {option.inkColors?.map((color) => (
+                                                    <Box
+                                                        key={color}
+                                                        sx={{
+                                                            width: '20px',
+                                                            height: '20px',
+                                                            backgroundImage: `url(/lorcana/inks/${color}.svg)`,
+                                                            backgroundSize: 'contain',
+                                                            backgroundRepeat: 'no-repeat',
+                                                            backgroundPosition: 'center',
+                                                        }}
+                                                    />
+                                                ))}
+                                            </Box>
+                                            <Typography variant="body2" component="span">
+                                                {option.nameAndSubtitle} ({option.setId?.set}-{option.setId?.number})
+                                            </Typography>
+                                        </Box>
+                                    </li>
+                                )}
+                                renderInput={(params) => (
+                                    <TextField
+                                        {...params}
+                                        placeholder="Search card by name"
+                                        sx={styles.autocompleteInput}
+                                        slotProps={{
+                                            input: {
+                                                ...params.InputProps,
+                                                startAdornment: (
+                                                    <>
+                                                        {selectedCardOption?.inkColors?.length ? (
+                                                            <Box
+                                                                sx={{
+                                                                    display: 'flex',
+                                                                    alignItems: 'flex-start',
+                                                                    textAlign: 'left',
+                                                                    gap: 0.25,
+                                                                    mr: 0.5,
+                                                                }}
+                                                            >
+                                                                {selectedCardOption.inkColors.map((color) => (
+                                                                    <Box
+                                                                        key={color}
+                                                                        sx={{
+                                                                            width: '20px',
+                                                                            height: '20px',
+                                                                            backgroundImage: `url(/lorcana/inks/${color}.svg)`,
+                                                                            backgroundSize: 'contain',
+                                                                            backgroundRepeat: 'no-repeat',
+                                                                            backgroundPosition: 'center',
+                                                                        }}
+                                                                    />
+                                                                ))}
+                                                            </Box>
+                                                        ) : null}
+                                                        {params.InputProps.startAdornment}
+                                                    </>
+                                                ),
+                                            },
+                                        }}
+                                    />
+                                )}
+                                sx={{ mt: 0.5 }}
+                            />
+                            <Button
+                                variant="contained"
+                                onClick={handleAddSelectedImplementedCard}
+                                disabled={!selectedImplementedCardId}
+                                sx={{ mt: 1, alignSelf: 'flex-start' }}
+                            >
+                                Add to deck
+                            </Button>
+                        </Box>
+                    )}
                 </Box>
 
                 {/* Right side: Sort dropdown & deck cards */}
                 <Box sx={styles.deckContainer}>
                     <Grid sx={styles.deckGridStyle}>
                         <DeckComponent
-                            mainDeck={isEditMode ? { ...deck!, deck: { ...deck!.deck, deckJSON: editedDeckCards } } : deck || undefined}
+                            mainDeck={
+                                isEditMode && deckWithUnimplemented
+                                    ? {
+                                          ...deckWithUnimplemented,
+                                          deck: {
+                                              ...deckWithUnimplemented.deck,
+                                              deckJSON: editedDeckCards,
+                                              ink_colors: displayInkColors,
+                                          },
+                                      }
+                                    : deckWithUnimplemented
+                            }
                             variantMap={variantMap}
                             variantMapLoading={variantMapLoading}
                             userVariantPreferences={userVariantPreferences}
@@ -265,6 +598,13 @@ const DeckDetails: React.FC = () => {
                             onRemoveCard={handleRemoveCard}
                             onIncrementCard={handleIncrementCard}
                             onDecrementCard={handleDecrementCard}
+                            cardCountAlert={
+                                displayCardCount < 60 ? (
+                                    <Alert severity="warning" sx={{ py: 0, '& .MuiAlert-message': { fontSize: '0.875rem' } }}>
+                                        Fewer than 60 cards ({displayCardCount})
+                                    </Alert>
+                                ) : undefined
+                            }
                         />
                     </Grid>
                 </Box>
