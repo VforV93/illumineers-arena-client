@@ -162,7 +162,7 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
         },
         variantButton: {
             position: 'absolute',
-            top: '5px',
+            top: isEditMode ? '40px' : '5px',
             right: '5px',
             width: '28px',
             height: '28px',
@@ -379,7 +379,7 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
                         <CloseIcon sx={{ fontSize: '18px', color: '#fff' }} />
                     </Box>
                 )}
-                {hasVariantOptions && !isEditMode && (
+                {hasVariantOptions && (
                     <Box
                         sx={styles.variantButton}
                         onClick={handleVariantButtonClick}

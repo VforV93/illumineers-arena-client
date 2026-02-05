@@ -1,6 +1,7 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { Box, Typography, useMediaQuery, Button, TextField, Alert } from '@mui/material';
+import { Box, Typography, useMediaQuery, Button, TextField, Alert, IconButton } from '@mui/material';
+import EditIcon from '@mui/icons-material/Edit';
 import Grid from '@mui/material/Grid';
 import Autocomplete from '@mui/material/Autocomplete';
 import DeckComponent from '@/app/_components/DeckPage/DeckComponent/DeckComponent';
@@ -53,6 +54,8 @@ const DeckDetails: React.FC = () => {
     const [editedDeckCards, setEditedDeckCards] = useState<IDeckCard[]>([]);
     const [originalDeckCards, setOriginalDeckCards] = useState<IDeckCard[]>([]);
     const [selectedImplementedCardId, setSelectedImplementedCardId] = useState<string>('');
+    const [isEditingTitle, setIsEditingTitle] = useState(false);
+    const [editedDeckName, setEditedDeckName] = useState('');
 
     // preview states
     const [anchorElement, setAnchorElement] = React.useState<HTMLElement | null>(null);
@@ -85,6 +88,9 @@ const DeckDetails: React.FC = () => {
         if (deck?.deck.deckJSON) {
             setOriginalDeckCards([...deck.deck.deckJSON]);
             setEditedDeckCards([...deck.deck.deckJSON]);
+        }
+        if (deck?.deck.name != null) {
+            setEditedDeckName(deck.deck.name);
         }
     }, [deck]);
 
@@ -123,16 +129,18 @@ const DeckDetails: React.FC = () => {
     };
 
     const handleSaveClick = () => {
-        // TODO: Implement API call to save the edited deck
-        console.log('Saving deck changes:', editedDeckCards);
+        // TODO: Implement API call to save the edited deck (and editedDeckName)
+        console.log('Saving deck changes:', editedDeckCards, 'name:', editedDeckName);
         // For now, just exit edit mode
-        // You'll need to implement the actual save logic with your API
         setOriginalDeckCards([...editedDeckCards]);
+        setIsEditingTitle(false);
         setIsEditMode(false);
     };
 
     const handleDiscardClick = () => {
         setEditedDeckCards([...originalDeckCards]);
+        setEditedDeckName(deck?.deck.name ?? '');
+        setIsEditingTitle(false);
         setIsEditMode(false);
     };
 
@@ -262,7 +270,6 @@ const DeckDetails: React.FC = () => {
             height: 'auto',
         },
         titleContainer: {
-            width: '40rem',
             display: 'flex',
             flexDirection: 'row',
             alignItems: 'center',
@@ -362,9 +369,45 @@ const DeckDetails: React.FC = () => {
                         <PreferenceButton variant={'standard'} buttonFnc={handleBackButton} />
                     </Box>
                     <Box sx={styles.titleTextContainer}>
-                        <Typography variant="h3" sx={styles.titleText}>
-                            {deck?.deck.name}
-                        </Typography>
+                        {isEditMode && isEditingTitle ? (
+                            <TextField
+                                value={editedDeckName}
+                                onChange={(e) => setEditedDeckName(e.target.value)}
+                                onBlur={() => setIsEditingTitle(false)}
+                                onKeyDown={(e) => {
+                                    if (e.key === 'Enter') setIsEditingTitle(false);
+                                }}
+                                size="small"
+                                autoFocus
+                                sx={{
+                                    ...styles.titleText,
+                                    minWidth: '12rem',
+                                    '& .MuiOutlinedInput-root': {
+                                        backgroundColor: '#0b1622',
+                                        color: 'white',
+                                        fontSize: '1.8rem',
+                                        '& fieldset': { borderColor: '#4FABD2' },
+                                        '&:hover fieldset': { borderColor: '#3a8fb0' },
+                                    },
+                                }}
+                            />
+                        ) : (
+                            <>
+                                <Typography variant="h3" sx={styles.titleText}>
+                                    {isEditMode ? editedDeckName || deck?.deck.name : deck?.deck.name}
+                                </Typography>
+                                {isEditMode && (
+                                    <IconButton
+                                        size="small"
+                                        onClick={() => setIsEditingTitle(true)}
+                                        sx={{ color: '#4FABD2', ml: 0.5 }}
+                                        aria-label="Edit deck title"
+                                    >
+                                        <EditIcon fontSize="small" />
+                                    </IconButton>
+                                )}
+                            </>
+                        )}
                     </Box>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, ml: '10px', flexWrap: 'wrap' }}>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
@@ -390,9 +433,9 @@ const DeckDetails: React.FC = () => {
                         )}
                     </Box>
 
-                    {/* Edit/Save/Discard Buttons */}
-                    <Box sx={{ display: 'flex', gap: 1, ml: '10px', mt: 2 }}>
-                        {!isEditMode ? (
+                    {/* Edit Deck Button */}
+                    {!isEditMode && (
+                        <Box sx={{ display: 'flex', gap: 1, ml: '10px', mt: 2 }}>
                             <Button
                                 variant="contained"
                                 onClick={handleEditClick}
@@ -403,35 +446,8 @@ const DeckDetails: React.FC = () => {
                             >
                                 Edit Deck
                             </Button>
-                        ) : (
-                            <>
-                                <Button
-                                    variant="contained"
-                                    onClick={handleSaveClick}
-                                    sx={{
-                                        backgroundColor: '#4CAF50',
-                                        '&:hover': { backgroundColor: '#45a049' },
-                                    }}
-                                >
-                                    Save
-                                </Button>
-                                <Button
-                                    variant="outlined"
-                                    onClick={handleDiscardClick}
-                                    sx={{
-                                        borderColor: '#f44336',
-                                        color: '#f44336',
-                                        '&:hover': {
-                                            borderColor: '#d32f2f',
-                                            backgroundColor: 'rgba(244, 67, 54, 0.1)',
-                                        },
-                                    }}
-                                >
-                                    Discard
-                                </Button>
-                            </>
-                        )}
-                    </Box>
+                        </Box>
+                    )}
 
                     {/* Implemented cards: Set + Ink filters, then card select (edit mode only) */}
                     {isEditMode && (
@@ -562,14 +578,39 @@ const DeckDetails: React.FC = () => {
                                 )}
                                 sx={{ mt: 0.5 }}
                             />
-                            <Button
-                                variant="contained"
-                                onClick={handleAddSelectedImplementedCard}
-                                disabled={!selectedImplementedCardId}
-                                sx={{ mt: 1, alignSelf: 'flex-start' }}
-                            >
-                                Add to deck
-                            </Button>
+                            <Box sx={{ display: 'flex', gap: 1, mt: 1, flexWrap: 'wrap' }}>
+                                <Button
+                                    variant="contained"
+                                    onClick={handleAddSelectedImplementedCard}
+                                    disabled={!selectedImplementedCardId}
+                                >
+                                    Add to deck
+                                </Button>
+                                <Button
+                                    variant="contained"
+                                    onClick={handleSaveClick}
+                                    sx={{
+                                        backgroundColor: '#4CAF50',
+                                        '&:hover': { backgroundColor: '#45a049' },
+                                    }}
+                                >
+                                    Save
+                                </Button>
+                                <Button
+                                    variant="outlined"
+                                    onClick={handleDiscardClick}
+                                    sx={{
+                                        borderColor: '#f44336',
+                                        color: '#f44336',
+                                        '&:hover': {
+                                            borderColor: '#d32f2f',
+                                            backgroundColor: 'rgba(244, 67, 54, 0.1)',
+                                        },
+                                    }}
+                                >
+                                    Discard
+                                </Button>
+                            </Box>
                         </Box>
                     )}
                 </Box>
