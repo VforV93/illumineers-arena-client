@@ -57,6 +57,7 @@ export type PilePopup = {
     cards: ICardData[];
     source: PopupSource;
     buttons: PopupButton[] | null;
+    isDiscard?: boolean;
 };
 
 export type DropdownPopup = {

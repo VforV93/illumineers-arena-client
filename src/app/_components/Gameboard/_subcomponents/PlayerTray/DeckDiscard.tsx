@@ -89,7 +89,8 @@ const DeckDiscard: React.FC<IDeckDiscardProps> = ({ trayPlayer, isOpponent = fal
                 cards: gameState?.players[trayPlayer]?.cardPiles['discard'],
                 source: PopupSource.User,
                 buttons: null,
-                cardback: playerCardback
+                cardback: playerCardback,
+                isDiscard: true
             })
         }
     }
@@ -130,7 +131,8 @@ const DeckDiscard: React.FC<IDeckDiscardProps> = ({ trayPlayer, isOpponent = fal
         },
         discard: {
             discardCardStyle: {
-                filter: 'grayscale(80%)',
+                position: 'relative',
+                overflow: 'hidden',
                 backgroundColor: 'rgba(0, 0, 0, 0.1)',
                 height: '45%',
                 width: '100%',
@@ -139,13 +141,21 @@ const DeckDiscard: React.FC<IDeckDiscardProps> = ({ trayPlayer, isOpponent = fal
                 alignItems: 'center',
                 justifyContent: 'center',
                 minHeight: '0',
-                backgroundPosition: 'top',
-                backgroundSize: 'cover',
-                backgroundImage: topDiscardCardUrlFull,
-                backgroundRepeat: 'no-repeat',
                 border: selectableDiscardCard ? '2px solid var(--selection-green)' : '2px solid rgba(0, 0, 0, 0.1)',
             },
+            discardImageLayer: {
+                position: 'absolute',
+                inset: 0,
+                backgroundImage: topDiscardCardUrlFull,
+                backgroundPosition: 'top',
+                backgroundSize: 'cover',
+                backgroundRepeat: 'no-repeat',
+                filter: 'grayscale(80%)',
+                zIndex: 0,
+            },
             discardContentStyle: {
+                position: 'relative',
+                zIndex: 1,
                 fontFamily: 'var(--font-barlow), sans-serif',
                 fontWeight: '800',
                 fontSize: '1.2em',
@@ -197,7 +207,10 @@ const DeckDiscard: React.FC<IDeckDiscardProps> = ({ trayPlayer, isOpponent = fal
                 onMouseEnter={(event) => handlePreviewOpen(event, topDiscardCardUrlFull)}
                 onMouseLeave={handlePreviewClose}
                 onClick={handleDiscardToggle}
-            />            {topDiscardCardUrlFull !== 'none' && (
+            >
+                <Box sx={styles.discard.discardImageLayer} />
+            </Box>
+            {topDiscardCardUrlFull !== 'none' && (
                 <CardPreviewPopover
                     open={open}
                     anchorElement={anchorElement}

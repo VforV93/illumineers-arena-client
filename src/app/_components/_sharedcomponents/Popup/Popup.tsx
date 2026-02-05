@@ -105,6 +105,11 @@ const PopupShell: React.FC<IPopupShellProps> = ({
         popups.filter((popup) => popup.type === 'list')
     ];
 
+    const hasDiscardPilePopupOpen = nonDefaultPopups.some(
+        (popup): popup is PilePopup =>
+            (popup as PilePopup).isDiscard ?? false
+    );
+
     const overlayStyle = {
         position: 'absolute',
         width: sidebarOpen ? 'calc(100% - 250px)' : '100%',
@@ -116,13 +121,17 @@ const PopupShell: React.FC<IPopupShellProps> = ({
 
     return (
         <>
-            {popups.some((popup) => popup.type === 'list') ?
-                listPopups.map((popup, index) => renderPopup(popup, index))
-                :
-                <Box sx={overlayStyle}>
-                    {defaultPopups.map((popup, index) => renderPopup(popup, index))}
-                    {nonDefaultPopups.map((popup, index) => renderPopup(popup, index))}
-                </Box>
+            {popups.some((popup) => popup.type === 'list') && !hasDiscardPilePopupOpen
+                ? listPopups.map((popup, index) => renderPopup(popup, index))
+                : (
+                    <>
+                        <Box sx={overlayStyle}>
+                            {defaultPopups.map((popup, index) => renderPopup(popup, index))}
+                            {nonDefaultPopups.map((popup, index) => renderPopup(popup, index))}
+                        </Box>
+                        {listPopups.map((popup, index) => renderPopup(popup, index))}
+                    </>
+                )
             }
         </>
 

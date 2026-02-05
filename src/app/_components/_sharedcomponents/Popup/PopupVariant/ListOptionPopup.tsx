@@ -1,9 +1,10 @@
 import { useGame } from '@/app/_contexts/Game.context';
 import { Menu, MenuItem } from '@mui/material';
 import { useEffect, useState } from 'react';
-import { DefaultPopup, PopupButton } from '../Popup.types';
+import { DefaultPopup, PopupButton, PilePopup } from '../Popup.types';
 import FormattedText from '../../FormattedText';
 import { BlackTooltip } from '../../Cards/BlackTooltip';
+import { usePopup } from '@/app/_contexts/Popup.context';
 
 const MAX_TEXT_LENGTH = 50;
 
@@ -39,6 +40,7 @@ interface ButtonShortcut {
 
 export const ListOptionPopupModal = ({ data }: ButtonProps) => {
     const { sendGameMessage } = useGame();
+    const { popups, closePopup } = usePopup();
     const [anchorPosition, setAnchorPosition] = useState<{ top: number; left: number } | null>(null);
 
     useEffect(() => {
@@ -55,6 +57,16 @@ export const ListOptionPopupModal = ({ data }: ButtonProps) => {
             borderTopLeftRadius: '0px !important',
             borderTopRightRadius: '0px !important',
         }
+    };
+
+    const isCancelButton = (button: PopupButton) =>
+        button.text.toLowerCase().includes('cancel');
+
+    const closeDiscardPilePopups = () => {
+        popups
+            .filter((popup): popup is PilePopup => popup.type === 'pile')
+            .filter((popup) => Boolean(popup.isDiscard))
+            .forEach((popup) => closePopup(popup.uuid));
     };
 
     const getButtonShortcut = (buttons: PopupButton[]): ButtonShortcut[] => {
@@ -92,7 +104,7 @@ export const ListOptionPopupModal = ({ data }: ButtonProps) => {
 
 
     const escapeHandler = () => {
-        const matched = data.buttons.find(b => b.text.toLowerCase().includes('cancel'));
+        const matched = data.buttons.find(isCancelButton);
         if (matched) {
             sendGameMessage([matched.command, matched.arg, matched.uuid]);
             setAnchorPosition(null);
@@ -110,6 +122,9 @@ export const ListOptionPopupModal = ({ data }: ButtonProps) => {
                 e.preventDefault();
                 sendGameMessage([shortcut.button.command, shortcut.button.arg, shortcut.button.uuid]);
                 setAnchorPosition(null);
+                if (!isCancelButton(shortcut.button)) {
+                    closeDiscardPilePopups();
+                }
             }
         };
         // Use capture to intercept before MUI handles Escape
@@ -138,6 +153,9 @@ export const ListOptionPopupModal = ({ data }: ButtonProps) => {
                             onClick={() => {
                                 sendGameMessage([button.command, button.arg, button.uuid]);
                                 setAnchorPosition(null);
+                                if (!isCancelButton(button)) {
+                                    closeDiscardPilePopups();
+                                }
                             }}
                         >
                             {(() => {
