@@ -26,6 +26,7 @@ interface IGameCardProps {
     cardStyle?: CardStyle;
     isFading?: boolean;
     cardback?: string;
+    preservePopupsOnClick?: boolean;
 }
 
 const GameCard: React.FC<IGameCardProps> = ({
@@ -36,6 +37,7 @@ const GameCard: React.FC<IGameCardProps> = ({
     disabled = false,
     isFading = false,
     cardback = '1',
+    preservePopupsOnClick = false,
 }) => {
     const { sendGameMessage, connectedPlayer, getConnectedPlayerPrompt, distributionPromptData, gameState } = useGame();
     const { clearPopups } = usePopup();
@@ -151,7 +153,7 @@ const GameCard: React.FC<IGameCardProps> = ({
         if (clickDisabled()) {
             return;
         }
-        if (getConnectedPlayerPrompt()?.selectCardMode !== 'multiple') {
+        if (!preservePopupsOnClick && getConnectedPlayerPrompt()?.selectCardMode !== 'multiple') {
             clearPopups();
         }
         (onClick || defaultClickFunction)();
