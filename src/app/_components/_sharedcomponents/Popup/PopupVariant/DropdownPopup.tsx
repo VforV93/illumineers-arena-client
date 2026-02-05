@@ -5,7 +5,6 @@ import {
     Box,
     Button,
     IconButton,
-    TextField,
     Typography
 } from '@mui/material';
 import { MouseEvent, useState } from 'react';
@@ -20,6 +19,7 @@ import {
     titleStyle,
 } from '../Popup.styles';
 import { DropdownPopup } from '../Popup.types';
+import StyledTextField from '@/app/_components/_sharedcomponents/_styledcomponents/StyledTextField';
 
 interface ButtonProps {
     data: DropdownPopup;
@@ -52,7 +52,7 @@ export const DropdownPopupModal = ({ data }: ButtonProps) => {
                     options={data.options}
                     onChange={handleChange}
                     renderInput={(params) => (
-                        <TextField {...params} />
+                        <StyledTextField {...params} />
                     )}
                     sx={{ width: '50%', color: 'white' }}
                     slotProps={{ 

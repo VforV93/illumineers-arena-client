@@ -1,9 +1,10 @@
 import * as React from 'react';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
-import { Button, Divider, TextField, Tooltip } from '@mui/material';
+import { Button, Divider, Tooltip } from '@mui/material';
 import BlockedUser from '@/app/_components/_sharedcomponents/Preferences/_subComponents/BlockedUser';
 import { useState } from 'react';
+import StyledTextField from '@/app/_components/_sharedcomponents/_styledcomponents/StyledTextField';
 
 function BlockListTab() {
     const [showTooltip, setShowTooltip] = useState(false);
@@ -39,24 +40,13 @@ function BlockListTab() {
             mt: '1em',
         },
         textFieldStyle: {
-            backgroundColor: '#3B4252',
-            borderTopLeftRadius:'5px',
-            borderBottomLeftRadius:'5px',
+            borderRadius: '5px 0 0 5px',
             width:'20rem',
-            '& .MuiInputBase-input': {
-                color: '#fff',
-            },
-            '& .MuiInputBase-input::placeholder': {
-                color: '#fff',
-            },
         },
         buttonStyle:{
             backgroundColor: '#2F7DB680',
             ml:'2px',
-            borderTopLeftRadius:'0px',
-            borderBottomLeftRadius:'0px',
-            borderTopRightRadius:'5px',
-            borderBottomRightRadius:'5px',
+            borderRadius: '0 5px 5px 0',
         }
     }
 
@@ -66,7 +56,7 @@ function BlockListTab() {
                 <Box sx={styles.contentContainer}>
                     <Typography>User to block</Typography>
                     <Box sx={styles.boxStyle}>
-                        <TextField
+                        <StyledTextField
                             sx={styles.textFieldStyle}
                             value={''}
                         />

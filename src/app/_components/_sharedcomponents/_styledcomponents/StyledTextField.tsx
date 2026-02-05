@@ -1,26 +1,50 @@
 import React from 'react';
-import { TextField } from '@mui/material';
+import { SxProps, TextField, TextFieldProps, Theme } from '@mui/material';
 
-interface IStyledTextFieldProps {
-    variant?: 'outlined' | 'filled' | 'standard';
-    fullWidth?: boolean;
-    value?: string | null;
-    onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+type IStyledTextFieldProps = TextFieldProps & {
     errorMessage?: string;
-    [key: string]: unknown;
 }
+
+const baseTextFieldSx: SxProps<Theme> = {
+    backgroundColor: '#3B4252',
+    borderRadius: '5px',
+    '& .MuiInputBase-input': {
+        color: '#fff',
+    },
+    '& .MuiInputBase-input::placeholder': {
+        color: '#B0B0B0',
+        opacity: 0.7,
+    },
+    '& .MuiOutlinedInput-root': {
+        color: '#fff',
+    },
+    '& .MuiSvgIcon-root': {
+        color: '#fff',
+    },
+    '& .MuiAutocomplete-input': {
+        textAlign: 'left !important',
+    },
+};
 
 const StyledTextField: React.FC<IStyledTextFieldProps> = ({
     errorMessage,
-    ...props
+    helperText,
+    error,
+    fullWidth,
+    variant,
+    sx,
+    ...rest
 }) => {
+    const hasErrorMessage = Boolean(errorMessage);
+
     return (
         <TextField
-            variant="outlined"
-            fullWidth
-            error={!!errorMessage}
-            helperText={errorMessage || ''}
-            {...props}
+            variant={variant ?? 'outlined'}
+            fullWidth={fullWidth ?? true}
+            error={hasErrorMessage || Boolean(error)}
+            helperText={errorMessage ?? helperText}
+            sx={{ ...baseTextFieldSx, ...(sx as object) }}
+            {...rest}
         />
     );
 };

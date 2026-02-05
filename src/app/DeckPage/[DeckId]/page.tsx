@@ -1,6 +1,6 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { Box, Typography, useMediaQuery, Button, TextField, Alert, IconButton } from '@mui/material';
+import { Box, Typography, useMediaQuery, Button, Alert, IconButton } from '@mui/material';
 import EditIcon from '@mui/icons-material/Edit';
 import Grid from '@mui/material/Grid';
 import Autocomplete from '@mui/material/Autocomplete';
@@ -17,6 +17,7 @@ import { useImplementedCardsQuery } from '@/app/_hooks/queries';
 import { useUser } from '@/app/_contexts/User.context';
 import { IDeckCard } from '@/app/_hooks/data/cards';
 import { IInkColor } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
+import StyledTextField from '@/app/_components/_sharedcomponents/_styledcomponents/StyledTextField';
 
 const DeckDetails: React.FC = () => {
     const router = useRouter();
@@ -316,33 +317,6 @@ const DeckDetails: React.FC = () => {
                 borderColor: '#3a8fb0',
             },
         },
-        autocompleteInput: {
-            '& .MuiOutlinedInput-root': {
-                backgroundColor: '#0b1622',
-                color: 'white',
-                borderRadius: '4px',
-                justifyContent: 'flex-start',
-                '& fieldset': {
-                    borderColor: '#4FABD2',
-                },
-                '&:hover fieldset': {
-                    borderColor: '#3a8fb0',
-                },
-                '&.Mui-focused fieldset': {
-                    borderColor: '#3a8fb0',
-                },
-            },
-            '& .MuiInputLabel-root': {
-                color: 'rgba(255,255,255,0.7)',
-            },
-            '& .MuiOutlinedInput-input': {
-                padding: '6px 8px',
-                textAlign: 'left',
-            },
-            '& .MuiSvgIcon-root': {
-                color: 'white',
-            },
-        },
         inkColorButton: {
             width: '36px',
             height: '36px',
@@ -370,7 +344,7 @@ const DeckDetails: React.FC = () => {
                     </Box>
                     <Box sx={styles.titleTextContainer}>
                         {isEditMode && isEditingTitle ? (
-                            <TextField
+                            <StyledTextField
                                 value={editedDeckName}
                                 onChange={(e) => setEditedDeckName(e.target.value)}
                                 onBlur={() => setIsEditingTitle(false)}
@@ -383,11 +357,7 @@ const DeckDetails: React.FC = () => {
                                     ...styles.titleText,
                                     minWidth: '12rem',
                                     '& .MuiOutlinedInput-root': {
-                                        backgroundColor: '#0b1622',
-                                        color: 'white',
                                         fontSize: '1.8rem',
-                                        '& fieldset': { borderColor: '#4FABD2' },
-                                        '&:hover fieldset': { borderColor: '#3a8fb0' },
                                     },
                                 }}
                             />
@@ -468,10 +438,9 @@ const DeckDetails: React.FC = () => {
                                         }}
                                         getOptionLabel={(option) => getSetOptionLabel(option)}
                                         renderInput={(params) => (
-                                            <TextField
+                                            <StyledTextField
                                                 {...params}
                                                 placeholder="Filter by set"
-                                                sx={styles.autocompleteInput}
                                             />
                                         )}
                                     />
@@ -535,10 +504,9 @@ const DeckDetails: React.FC = () => {
                                     </li>
                                 )}
                                 renderInput={(params) => (
-                                    <TextField
+                                    <StyledTextField
                                         {...params}
                                         placeholder="Search card by name"
-                                        sx={styles.autocompleteInput}
                                         slotProps={{
                                             input: {
                                                 ...params.InputProps,

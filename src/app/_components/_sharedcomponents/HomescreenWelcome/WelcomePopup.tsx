@@ -1,7 +1,7 @@
 'use client';
 import React, { useState, useEffect } from 'react';
 import {
-    Box, Typography, Dialog, DialogContent, DialogActions, TextField, Link
+    Box, Typography, Dialog, DialogContent, DialogActions,
 } from '@mui/material';
 
 import { useUser } from '@/app/_contexts/User.context';
@@ -12,6 +12,7 @@ import {
 } from '@/app/_hooks/queries';
 import { validateDiscordUsername } from '@/app/_validators/UsernameValidation/UserValidation';
 import { TITLE_LOWER } from '@/app/_utils/commonStrings';
+import StyledTextField from '../_styledcomponents/StyledTextField';
 
 interface WelcomePopupProps {
     open: boolean;
@@ -117,26 +118,13 @@ const WelcomePopup: React.FC<WelcomePopupProps> = ({ open, onClose }) => {
             color: '#fff',
             marginBottom: '16px'
         },
-        textFieldContainer: {
-            display: 'flex',
-            mt: '1em',
-            mb: '0.5em',
-            justifyContent: 'center'
-        },
-        textField: {
-            backgroundColor: '#3B4252',
-            borderRadius: '5px',
-            width: '100%',
-            '& .MuiInputBase-input': { color: '#fff' },
-            '& .MuiInputBase-input::placeholder': { color: '#B0B0B0', opacity: 0.7 },
-        },
         validationMessagesContainer: {
             marginTop: '4px',
             minHeight: '24px',
             marginBottom: '2px',
         },
         infoList: {
-            marginTop:'2px',
+            marginTop: '2px',
             paddingLeft: '16px',
             '& li::marker': { color: '#B8860B' }
         },
@@ -189,7 +177,7 @@ const WelcomePopup: React.FC<WelcomePopupProps> = ({ open, onClose }) => {
         },
         preferenceAddedStyle: {
             backgroundColor: '#3590D2',
-            '&:hover':{ backgroundColor: '#4BA3E8' }
+            '&:hover': { backgroundColor: '#4BA3E8' }
         }
     } as const;
 
@@ -215,16 +203,13 @@ const WelcomePopup: React.FC<WelcomePopupProps> = ({ open, onClose }) => {
                     Would you like to set your username now?
                 </Typography>
 
-                <Box sx={styles.textFieldContainer}>
-                    <TextField
-                        placeholder={user?.username || 'Enter your username'}
-                        value={username}
-                        onChange={handleUsernameChange}
-                        sx={styles.textField}
-                        error={!!userErrorSummary}
-                        fullWidth
-                    />
-                </Box>
+                <StyledTextField
+                    placeholder={user?.username || 'Enter your username'}
+                    value={username}
+                    onChange={handleUsernameChange}
+                    error={!!userErrorSummary}
+                    fullWidth
+                />
 
                 <Box sx={styles.validationMessagesContainer}>
                     {userErrorSummary && (

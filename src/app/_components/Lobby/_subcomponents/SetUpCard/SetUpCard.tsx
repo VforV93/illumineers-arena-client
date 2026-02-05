@@ -3,7 +3,6 @@ import {
     Card,
     CardContent,
     Typography,
-    TextField,
     Button,
     Box, CardActions, Link, Tooltip, Checkbox, FormControlLabel
 } from '@mui/material';
@@ -216,13 +215,7 @@ const SetUpCard: React.FC<ISetUpProps> = ({
             backdropFilter: 'blur(20px)',
         },
         textFieldStyle: {
-            backgroundColor: '#fff2',
-            '& .MuiInputBase-input': {
-                color: '#fff',
-            },
-            '& .MuiInputBase-input::placeholder': {
-                color: '#fff',
-            },
+            borderRadius: '5px 0 0 5px',
         },
         boxStyle: {
             display: 'flex',
@@ -230,6 +223,7 @@ const SetUpCard: React.FC<ISetUpProps> = ({
             mt: '1em',
         },
         buttonStyle: {
+            borderRadius: '0 5px 5px 0',
             backgroundColor: '#292929',
             minWidth: '9rem',
         },
@@ -303,7 +297,7 @@ const SetUpCard: React.FC<ISetUpProps> = ({
                         </Typography>
                     </Box>
                     <Box sx={styles.boxStyle}>
-                        <TextField
+                        <StyledTextField
                             fullWidth
                             sx={styles.textFieldStyle}
                             value={lobbyState ? lobbyState.connectionLink : ''}

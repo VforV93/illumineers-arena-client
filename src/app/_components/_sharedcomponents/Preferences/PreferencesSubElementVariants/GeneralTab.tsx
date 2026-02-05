@@ -1,7 +1,7 @@
 import * as React from 'react';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
-import { Button, Dialog, DialogContent, DialogTitle, Divider, IconButton, Link, TextField, Tooltip } from '@mui/material';
+import { Button, Dialog, DialogContent, DialogTitle, Divider, IconButton, Link, Tooltip } from '@mui/material';
 import { useUser } from '@/app/_contexts/User.context';
 import { useEffect, useState } from 'react';
 import { ErrorModal } from '@/app/_components/_sharedcomponents/Error/ErrorModal';
@@ -18,6 +18,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import { useQueryClient } from '@tanstack/react-query';
 import { USER_QUERY_KEYS } from '@/app/_hooks/queries/queryKeys';
 import { Role, roles_colors } from '@/app/_utils/roleUtils';
+import StyledTextField from '@/app/_components/_sharedcomponents/_styledcomponents/StyledTextField';
 
 function GeneralTab() {
     const { user, updateUsername, updateAvatar } = useUser();
@@ -168,24 +169,13 @@ function GeneralTab() {
             mt: '1em',
         },
         textFieldStyle: {
-            backgroundColor: '#3B4252',
-            borderTopLeftRadius: '5px',
-            borderBottomLeftRadius: '5px',
+            borderRadius: '5px 0 0 5px',
             width: '20rem',
-            '& .MuiInputBase-input': {
-                color: '#fff',
-            },
-            '& .MuiInputBase-input::placeholder': {
-                color: '#fff',
-            },
         },
         buttonStyle: {
             backgroundColor: '#2F7DB680',
             ml: '2px',
-            borderTopLeftRadius: '0px',
-            borderBottomLeftRadius: '0px',
-            borderTopRightRadius: '5px',
-            borderBottomRightRadius: '5px',
+            borderRadius: '0 5px 5px 0',
             '&:disabled': {
                 backgroundColor: '#404040',
                 color: '#FFF'
@@ -371,7 +361,7 @@ function GeneralTab() {
                         <Box sx={{ mb: '30px' }}>
                             <Typography variant={'h3'}>Username</Typography>
                             <Box sx={styles.boxStyle}>
-                                <TextField
+                                <StyledTextField
                                     placeholder={user.username || 'Enter new username'}
                                     value={username}
                                     onChange={handleUsernameInputChange}
@@ -418,9 +408,10 @@ function GeneralTab() {
                     )}
                     <Typography variant={'h3'} sx={{ mt: user ? 0 : '1rem' }}>Player ID</Typography>
                     <Box sx={{ ...styles.boxStyle }}>
-                        <TextField
+                        <StyledTextField
                             value={usersId}
                             sx={styles.textFieldStyle}
+                            onChange={() => {}}
                         />
                         <Tooltip
                             open={showTooltip}

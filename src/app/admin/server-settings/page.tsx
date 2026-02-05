@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Alert, Box, Button, Paper, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, Paper, Typography } from '@mui/material';
 import { useRouter } from 'next/navigation';
 import {
     useUserQuery,
@@ -9,6 +9,7 @@ import {
     useRuntimeSettingsMutation,
     dateTimeLocalToIso,
 } from '@/app/_hooks/queries';
+import StyledTextField from '@/app/_components/_sharedcomponents/_styledcomponents/StyledTextField';
 import { s3LorcanaBackgroundURL } from '@/app/_utils/s3Utils';
 import { DISCLAIMER, TITLE } from '@/app/_utils/commonStrings';
 import { isSuperModRole } from '@/app/_utils/roleUtils';
@@ -161,7 +162,7 @@ export default function ServerSettingsPage() {
 
                     {isSuperMod && (
                         <Box sx={styles.row}>
-                            <TextField
+                            <StyledTextField
                                 label="Max ongoing games (-1 = unlimited)"
                                 value={maxOngoingGames}
                                 onChange={(e) => setMaxOngoingGames(e.target.value)}
@@ -170,12 +171,9 @@ export default function ServerSettingsPage() {
                                 slotProps={{ htmlInput: { min: -1, max: 500, step: 1 } }}
                                 sx={{
                                     width: 220,
-                                    '& .MuiInputBase-input': { color: 'white' },
-                                    '& .MuiInputLabel-root': { color: 'rgba(255,255,255,0.7)' },
-                                    '& .MuiOutlinedInput-notchedOutline': { borderColor: 'rgba(255,255,255,0.25)' },
                                 }}
                             />
-                            <TextField
+                            <StyledTextField
                                 label="Maintenance at (local time)"
                                 value={maintenanceAtLocal}
                                 onChange={(e) => setMaintenanceAtLocal(e.target.value)}
@@ -183,9 +181,6 @@ export default function ServerSettingsPage() {
                                 type="datetime-local"
                                 sx={{
                                     width: 260,
-                                    '& .MuiInputBase-input': { color: 'white' },
-                                    '& .MuiInputLabel-root': { color: 'rgba(255,255,255,0.7)' },
-                                    '& .MuiOutlinedInput-notchedOutline': { borderColor: 'rgba(255,255,255,0.25)' },
                                 }}
                                 slotProps={{ inputLabel: { shrink: true } }}
                             />

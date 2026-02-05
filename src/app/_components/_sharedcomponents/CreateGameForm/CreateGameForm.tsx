@@ -339,7 +339,7 @@ const CreateGameForm: React.FC<ICreateGameFormProps> = ({
                                 select
                                 value={format}
                                 required
-                                onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                                onChange={(e) =>
                                     handleChangeFormat(e.target.value as LorcanaGameFormat)
                                 }
                             >
