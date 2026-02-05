@@ -74,5 +74,17 @@ export function getReadableDeckErrors(
         });
     }
 
+    if (failures[DeckValidationFailureReason.TooManyInkColors]) {
+        const { actualInkColors, maxInkColors } =
+            failures[DeckValidationFailureReason.TooManyInkColors]!;
+        messages.push(
+            `The deck contains ${actualInkColors} ink colors, but the maximum allowed is ${maxInkColors}.`
+        );
+    }
+
+    if (messages.length === 0) {
+        messages.push('The deck could not be validated. Please check your deck and try again.');
+    }
+
     return messages;
 }

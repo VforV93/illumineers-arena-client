@@ -9,6 +9,7 @@ export enum DeckValidationFailureReason {
     MaxSideboardSizeExceeded = 'maxSideboardSizeExceeded',
     TooManyCopiesOfCard = 'tooManyCopiesOfCard',
     UnknownCardId = 'unknownCardId',
+    TooManyInkColors = 'tooManyInkColors',
 }
 
 export interface ICardIdAndName {
@@ -40,4 +41,8 @@ export interface IDeckValidationFailures {
         actualCopies: number;
     }[];
     [DeckValidationFailureReason.UnknownCardId]?: { id: string }[];
+    [DeckValidationFailureReason.TooManyInkColors]?: {
+        maxInkColors: number;
+        actualInkColors: number;
+    };
 }
