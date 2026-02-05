@@ -5,12 +5,13 @@ import {
     Card,
     Typography,
     PopoverOrigin,
-    MenuItem,
     Divider,
 } from '@mui/material';
 import { s3CardImageURL } from '@/app/_utils/s3Utils';
 import StyledTextField from '@/app/_components/_sharedcomponents/_styledcomponents/StyledTextField';
 import { IPreviewCard, IInkColor } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
+import InkColorSelector from '@/app/_components/_sharedcomponents/Filters/InkColorSelector';
+import SetFilterSelect from '@/app/_components/_sharedcomponents/Filters/SetFilterSelect';
 import PreferenceButton from '@/app/_components/_sharedcomponents/Preferences/_subComponents/PreferenceButton';
 import { useRouter } from 'next/navigation';
 import CardPreviewPopover from '@/app/_components/_sharedcomponents/Cards/CardPreviewPopover';
@@ -62,20 +63,6 @@ const UnimplementedPage = () => {
         setAnchorElement(null);
         setPreviewImage(null);
     };
-
-    // Handle ink color filter toggle
-    const handleInkColorToggle = (color: IInkColor) => {
-        setSelectedInkColors(prev => {
-            if (prev.includes(color)) {
-                return prev.filter(c => c !== color);
-            } else {
-                return [...prev, color];
-            }
-        });
-    };
-
-    // All available ink colors
-    const allInkColors: IInkColor[] = ['amber', 'emerald', 'amethyst', 'ruby', 'sapphire', 'steel'];
 
     // Popover placement
     const popoverConfig = (): { anchorOrigin: PopoverOrigin; transformOrigin: PopoverOrigin } => ({
@@ -170,38 +157,12 @@ const UnimplementedPage = () => {
             border: '2px solid transparent',
             boxSizing: 'border-box',
             cursor: 'pointer'
-        },
-        filterBox: {
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            ml: '4rem',
-        },
-        inkColorFilterBox: {
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            ml: '4rem',
-            gap: '0.5rem',
-        },
-        inkColorButton: {
-            width: '45px',
-            height: '45px',
-            backgroundSize: 'contain',
-            backgroundRepeat: 'no-repeat',
-            backgroundPosition: 'center',
-            border: '2px solid transparent',
-            borderRadius: '50%',
-            cursor: 'pointer',
-            transition: 'all 0.2s ease',
-            '&:hover': {
-                transform: 'scale(1.1)',
             },
-        },
-        inkColorButtonSelected: {
-            // border: '2px solid white',
-            filter: 'drop-shadow(0 0 2px rgba(255, 255, 255, 0.9)) drop-shadow(0 0 4px rgba(255, 255, 255, 0.8)) drop-shadow(0 0 8px rgba(255, 255, 255, 0.6))',
-        },
+            filterBox: {
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+            },
         resultsCount: {
             color: 'white',
             textAlign: 'center',
@@ -227,19 +188,27 @@ const UnimplementedPage = () => {
 
             {/* Filters */}
             <Box sx={styles.filterRow}>
-                <Box sx={styles.filterBox}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                     <Typography variant={'h3'}>Set filter</Typography>
-                    <StyledTextField
-                        select
+                    <SetFilterSelect
+                        availableSets={availableSets}
                         value={setFilter}
-                        onChange={(e) => setSetFilter(e.target.value)}
-                        sx={{ width: 180, ml: '10px' }}
-                    >
-                        <MenuItem value="All">All</MenuItem>
-                        {availableSets.sort((a, b) => a.number.localeCompare(b.number, undefined, { numeric: true })).map((set) => (
-                            <MenuItem key={set.label} value={set.label}>{set.name}</MenuItem>
-                        ))}
-                    </StyledTextField>
+                        onChange={setSetFilter}
+                        size="small"
+                        placeholder="Filter by set"
+                        sx={{ width: 180 }}
+                    />
+                </Box>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                    <Typography variant={'h3'}>Ink colors</Typography>
+                    <InkColorSelector
+                        selectedInkColors={selectedInkColors}
+                        onToggle={(color: IInkColor) =>
+                            setSelectedInkColors(prev =>
+                                prev.includes(color) ? prev.filter(c => c !== color) : [...prev, color]
+                            )
+                        }
+                    />
                 </Box>
                 <Box sx={styles.filterBox}>
                     <Typography variant={'h3'}>Find card</Typography>
@@ -249,21 +218,6 @@ const UnimplementedPage = () => {
                         placeholder="Search by name..."
                         sx={{ width: '300px', ml: '10px' }}
                     />
-                </Box>
-                <Box sx={styles.inkColorFilterBox}>
-                    <Typography variant={'h3'}>Ink colors</Typography>
-                    {allInkColors.map((color) => (
-                        <Box
-                            key={color}
-                            onClick={() => handleInkColorToggle(color)}
-                            sx={{
-                                ...styles.inkColorButton,
-                                backgroundImage: `url(/lorcana/inks/${color}.svg)`,
-                                ...(selectedInkColors.includes(color) ? styles.inkColorButtonSelected : {}),
-                            }}
-                            title={color.charAt(0).toUpperCase() + color.slice(1)}
-                        />
-                    ))}
                 </Box>
             </Box>
 
@@ -284,10 +238,7 @@ const UnimplementedPage = () => {
                         {filteredCards.map((card: IPreviewCard) => (
                             <Box sx={styles.cardContainer} key={card.id}>
                                 <Box
-                                    sx={card.types === 'base' ? {
-                                        ...styles.leaderStyleCard,
-                                        backgroundImage: `url(${s3CardImageURL(card)})`,
-                                    } : {
+                                    sx={{
                                         ...styles.styleCard,
                                         backgroundImage: `url(${s3CardImageURL(card)})`,
                                     }}

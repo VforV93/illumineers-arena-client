@@ -1,6 +1,8 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { Box, Typography, useMediaQuery, Button, Alert, IconButton } from '@mui/material';
+import { Box, Typography, useMediaQuery, Button, IconButton } from '@mui/material';
+import { Warning } from '@mui/icons-material';
+import { BlackTooltip } from '@/app/_components/_sharedcomponents/Cards/BlackTooltip';
 import EditIcon from '@mui/icons-material/Edit';
 import Grid from '@mui/material/Grid';
 import Autocomplete from '@mui/material/Autocomplete';
@@ -18,6 +20,8 @@ import { useUser } from '@/app/_contexts/User.context';
 import { IDeckCard } from '@/app/_hooks/data/cards';
 import { IInkColor } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import StyledTextField from '@/app/_components/_sharedcomponents/_styledcomponents/StyledTextField';
+import InkColorSelector from '@/app/_components/_sharedcomponents/Filters/InkColorSelector';
+import SetFilterSelect from '@/app/_components/_sharedcomponents/Filters/SetFilterSelect';
 
 const DeckDetails: React.FC = () => {
     const router = useRouter();
@@ -167,12 +171,6 @@ const DeckDetails: React.FC = () => {
         }));
     };
 
-    const handleInkColorToggle = (color: IInkColor) => {
-        setSelectedInkColors(prev =>
-            prev.includes(color) ? prev.filter((c) => c !== color) : [...prev, color]
-        );
-    };
-
     const handleAddSelectedImplementedCard = () => {
         if (!selectedImplementedCardId || !cardMap) return;
 
@@ -205,18 +203,6 @@ const DeckDetails: React.FC = () => {
     };
 
     const isSmallScreen = useMediaQuery('(max-width: 1280px)');
-    const allInkColors: IInkColor[] = ['amber', 'emerald', 'amethyst', 'ruby', 'sapphire', 'steel'];
-
-    const setOptions = React.useMemo(
-        () => ['All', ...availableSets.map((s) => s.label)],
-        [availableSets]
-    );
-
-    const getSetOptionLabel = (option: string) => {
-        if (option === 'All') return 'All sets';
-        const found = availableSets.find((s) => s.label === option);
-        return found?.name ?? option;
-    };
 
     const selectedCardOption = React.useMemo(
         () => (filteredCards ?? []).find((c) => c.id === selectedImplementedCardId) ?? null,
@@ -259,16 +245,27 @@ const DeckDetails: React.FC = () => {
         : undefined;
 
     const styles = {
+        headerRow: {
+            width: '100%',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+        },
         bodyRow: {
             height: '100%',
             width: '100%',
-            gridTemplateColumns: isSmallScreen ? '99%' : '30rem calc(100% - 31rem)',
-            display: 'grid',
-            overflowY: 'auto',
+            display: 'flex',
+            flexDirection: isSmallScreen ? 'column' as const : 'row' as const,
+            alignItems: 'stretch',
+            overflow: 'auto',
+            gap: '1rem',
         },
         deckMeta: {
-            width: '30rem',
+            width: isSmallScreen ? '100%' : '30rem',
             height: 'auto',
+            position: isSmallScreen ? 'static' as const : 'sticky' as const,
+            top: isSmallScreen ? 'auto' : '0',
+            alignSelf: isSmallScreen ? 'stretch' : 'flex-start',
         },
         titleContainer: {
             display: 'flex',
@@ -283,7 +280,8 @@ const DeckDetails: React.FC = () => {
         },
         deckContainer: {
             width: '100%',
-            minWidth: '37rem',
+            minWidth: isSmallScreen ? '0' : '37rem',
+            flex: 1,
         },
         deckGridStyle: {
             width: '100%',
@@ -300,10 +298,32 @@ const DeckDetails: React.FC = () => {
         },
         implementedSelectContainer: {
             ml: '10px',
-            mt: 2,
+            mt: 3,
+            mb: 2,
+            px: 2,
+            py: 2,
             display: 'flex',
             flexDirection: 'column',
-            gap: 1,
+            gap: 1.5,
+            borderRadius: 2,
+            border: '1px solid rgba(79, 171, 210, 0.6)',
+            background: 'linear-gradient(135deg, rgba(9, 30, 66, 0.9), rgba(14, 45, 78, 0.9))',
+            boxShadow: '0 0 0 1px rgba(0, 0, 0, 0.7), 0 8px 20px rgba(0, 0, 0, 0.5)',
+        },
+        filterRow: {
+            width: '100%',
+            display: 'flex',
+            gap: '1rem',
+            flexWrap: 'wrap' as const,
+            alignItems: 'center',
+            justifyContent: 'flex-start',
+            marginBottom: '1rem',
+        },
+        filterBox: {
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'flex-start',
+            flex: 1,
         },
         filterSelect: {
             backgroundColor: '#0b1622',
@@ -317,31 +337,53 @@ const DeckDetails: React.FC = () => {
                 borderColor: '#3a8fb0',
             },
         },
-        inkColorButton: {
-            width: '36px',
-            height: '36px',
-            backgroundSize: 'contain',
-            backgroundRepeat: 'no-repeat',
-            backgroundPosition: 'center',
-            border: '2px solid transparent',
-            borderRadius: '50%',
-            cursor: 'pointer',
-            transition: 'all 0.2s ease',
-            '&:hover': { transform: 'scale(1.1)' },
-        },
-        inkColorButtonSelected: {
-            filter: 'drop-shadow(0 0 2px rgba(255, 255, 255, 0.9))',
-        },
     }
 
     return (
-        <>
-            <Grid container sx={styles.bodyRow}>
+        <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+            <Box sx={styles.headerRow}>
+                <PreferenceButton variant={'standard'} buttonFnc={handleBackButton} />
+                {isEditMode && (
+                    <Box
+                        sx={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 0.75,
+                            mr: 1.5,
+                        }}
+                    >
+                        <Typography
+                            variant="body2"
+                            sx={{
+                                fontWeight: 700,
+                                letterSpacing: 0.5,
+                                textTransform: 'uppercase',
+                                fontSize: '0.75rem',
+                                color: '#4FABD2',
+                            }}
+                        >
+                            Edit mode
+                        </Typography>
+                        <Box
+                            sx={{
+                                px: 1,
+                                py: 0.25,
+                                borderRadius: 999,
+                                backgroundColor: 'rgba(79, 171, 210, 0.18)',
+                                border: '1px solid rgba(79, 171, 210, 0.7)',
+                                color: '#E0F4FF',
+                                fontSize: '0.7rem',
+                                fontWeight: 500,
+                            }}
+                        >
+                            Changes are not yet saved
+                        </Box>
+                    </Box>
+                )}
+            </Box>
+            <Box sx={styles.bodyRow}>
                 <Box sx={styles.deckMeta}>
                     {/* Title Row */}
-                    <Box sx={styles.titleContainer}>
-                        <PreferenceButton variant={'standard'} buttonFnc={handleBackButton} />
-                    </Box>
                     <Box sx={styles.titleTextContainer}>
                         {isEditMode && isEditingTitle ? (
                             <StyledTextField
@@ -379,7 +421,7 @@ const DeckDetails: React.FC = () => {
                             </>
                         )}
                     </Box>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, ml: '10px', flexWrap: 'wrap' }}>
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, ml: '10px', flexWrap: 'wrap' }}>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                             {displayInkColors.map((color, index) => (
                                 <Box
@@ -397,9 +439,17 @@ const DeckDetails: React.FC = () => {
                             ))}
                         </Box>
                         {displayInkColors.length > 2 && (
-                            <Alert severity="warning" sx={{ py: 0, '& .MuiAlert-message': { fontSize: '0.875rem' } }}>
-                                Deck has more than 2 ink colors
-                            </Alert>
+                            <BlackTooltip title="Deck has more than 2 ink colors" placement="right">
+                                <Warning
+                                    sx={{
+                                        fontSize: 22,
+                                        color: '#ffe500',
+                                        ml: 0.5,
+                                        cursor: 'help',
+                                        flexShrink: 0,
+                                    }}
+                                />
+                            </BlackTooltip>
                         )}
                     </Box>
 
@@ -422,130 +472,128 @@ const DeckDetails: React.FC = () => {
                     {/* Implemented cards: Set + Ink filters, then card select (edit mode only) */}
                     {isEditMode && (
                         <Box sx={styles.implementedSelectContainer}>
-                            <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
-                                Add card (only implemented cards available)
+                            <Typography
+                                variant="subtitle1"
+                                sx={{
+                                    fontWeight: 700,
+                                    letterSpacing: 0.5,
+                                    textTransform: 'uppercase',
+                                    fontSize: '0.8rem',
+                                    color: '#4FABD2',
+                                }}
+                            >
+                                Add a card (implemented cards only)
                             </Typography>
-                            <Box sx={{ display: 'flex', flexDirection: 'row', gap: 1 }}>
-                                <Box sx={{ display: 'flex', flex: 1, flexDirection: 'column', gap: 0.5 }}>
-                                    <Typography variant="caption">Set</Typography>
-                                    <Autocomplete
+                            <Box sx={styles.filterRow}>
+                                <Box sx={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                                    <Typography variant="h3">Set filter</Typography>
+                                    <SetFilterSelect
+                                        availableSets={availableSets}
+                                        value={setFilter}
+                                        onChange={setSetFilter}
                                         size="small"
-                                        options={setOptions}
-                                        value={setFilter ?? 'All'}
-                                        onChange={(_, newValue) => {
-                                            const value = newValue || 'All';
-                                            setSetFilter(value);
-                                        }}
-                                        getOptionLabel={(option) => getSetOptionLabel(option)}
-                                        renderInput={(params) => (
-                                            <StyledTextField
-                                                {...params}
-                                                placeholder="Filter by set"
-                                            />
-                                        )}
+                                        placeholder="Filter by set"
+                                        sx={{ width: 180 }}
                                     />
                                 </Box>
-                                <Box sx={{ display: 'flex', flex: 1, flexDirection: 'column', gap: 0.5 }}>
-                                    <Typography variant="caption">Ink colors</Typography>
-                                    <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap' }}>
-                                        {allInkColors.map((color) => (
-                                            <Box
-                                                key={color}
-                                                onClick={() => handleInkColorToggle(color)}
-                                                sx={{
-                                                    ...styles.inkColorButton,
-                                                    backgroundImage: `url(/lorcana/inks/${color}.svg)`,
-                                                    ...(selectedInkColors.includes(color) ? styles.inkColorButtonSelected : {}),
-                                                }}
-                                                title={color.charAt(0).toUpperCase() + color.slice(1)}
-                                            />
-                                        ))}
+                                <Box sx={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                                    <Typography variant="h3">Ink colors</Typography>
+                                    <InkColorSelector
+                                        selectedInkColors={selectedInkColors}
+                                        onToggle={(color: IInkColor) =>
+                                            setSelectedInkColors(prev =>
+                                                prev.includes(color) ? prev.filter(c => c !== color) : [...prev, color]
+                                            )
+                                        }
+                                        buttonSize={35}
+                                        containerSx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap' }}
+                                    />
+                                </Box>
+                                <Box sx={styles.filterBox}>
+                                    <Typography variant="h3">Find card</Typography>
+                                    <Box sx={{ minWidth: '300px', flex: 1, ml: '10px' }}>
+                                        <Autocomplete
+                                            size="small"
+                                            options={filteredCards ?? []}
+                                            value={selectedCardOption}
+                                            onChange={(_, newValue) => {
+                                                setSelectedImplementedCardId(newValue?.id ?? '');
+                                            }}
+                                            getOptionLabel={(option) =>
+                                                option
+                                                    ? `${option.nameAndSubtitle} (${option.setId?.set}-${option.setId?.number})`
+                                                    : ''
+                                            }
+                                            isOptionEqualToValue={(option, value) => option.id === value.id}
+                                            renderOption={(props, option) => (
+                                                <li {...props} key={option.id}>
+                                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, width: '100%' }}>
+                                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.25 }}>
+                                                            {option.inkColors?.map((color) => (
+                                                                <Box
+                                                                    key={color}
+                                                                    sx={{
+                                                                        width: '20px',
+                                                                        height: '20px',
+                                                                        backgroundImage: `url(/lorcana/inks/${color}.svg)`,
+                                                                        backgroundSize: 'contain',
+                                                                        backgroundRepeat: 'no-repeat',
+                                                                        backgroundPosition: 'center',
+                                                                    }}
+                                                                />
+                                                            ))}
+                                                        </Box>
+                                                        <Typography variant="body2" component="span">
+                                                            {option.nameAndSubtitle} ({option.setId?.set}-{option.setId?.number})
+                                                        </Typography>
+                                                    </Box>
+                                                </li>
+                                            )}
+                                            renderInput={(params) => (
+                                                <StyledTextField
+                                                    {...params}
+                                                    placeholder="Search card by name"
+                                                    slotProps={{
+                                                        input: {
+                                                            ...params.InputProps,
+                                                            startAdornment: (
+                                                                <>
+                                                                    {selectedCardOption?.inkColors?.length ? (
+                                                                        <Box
+                                                                            sx={{
+                                                                                display: 'flex',
+                                                                                alignItems: 'flex-start',
+                                                                                textAlign: 'left',
+                                                                                gap: 0.25,
+                                                                                mr: 0.5,
+                                                                            }}
+                                                                        >
+                                                                            {selectedCardOption.inkColors.map((color) => (
+                                                                                <Box
+                                                                                    key={color}
+                                                                                    sx={{
+                                                                                        width: '20px',
+                                                                                        height: '20px',
+                                                                                        backgroundImage: `url(/lorcana/inks/${color}.svg)`,
+                                                                                        backgroundSize: 'contain',
+                                                                                        backgroundRepeat: 'no-repeat',
+                                                                                        backgroundPosition: 'center',
+                                                                                    }}
+                                                                                />
+                                                                            ))}
+                                                                        </Box>
+                                                                    ) : null}
+                                                                    {params.InputProps.startAdornment}
+                                                                </>
+                                                            ),
+                                                        },
+                                                    }}
+                                                />
+                                            )}
+                                        />
                                     </Box>
                                 </Box>
                             </Box>
-                            <Typography variant="caption" sx={{ mt: 0.5 }}>
-                                Card
-                            </Typography>
-                            <Autocomplete
-                                size="small"
-                                options={filteredCards ?? []}
-                                value={selectedCardOption}
-                                onChange={(_, newValue) => {
-                                    setSelectedImplementedCardId(newValue?.id ?? '');
-                                }}
-                                getOptionLabel={(option) =>
-                                    option
-                                        ? `${option.nameAndSubtitle} (${option.setId?.set}-${option.setId?.number})`
-                                        : ''
-                                }
-                                isOptionEqualToValue={(option, value) => option.id === value.id}
-                                renderOption={(props, option) => (
-                                    <li {...props} key={option.id}>
-                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, width: '100%' }}>
-                                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.25 }}>
-                                                {option.inkColors?.map((color) => (
-                                                    <Box
-                                                        key={color}
-                                                        sx={{
-                                                            width: '20px',
-                                                            height: '20px',
-                                                            backgroundImage: `url(/lorcana/inks/${color}.svg)`,
-                                                            backgroundSize: 'contain',
-                                                            backgroundRepeat: 'no-repeat',
-                                                            backgroundPosition: 'center',
-                                                        }}
-                                                    />
-                                                ))}
-                                            </Box>
-                                            <Typography variant="body2" component="span">
-                                                {option.nameAndSubtitle} ({option.setId?.set}-{option.setId?.number})
-                                            </Typography>
-                                        </Box>
-                                    </li>
-                                )}
-                                renderInput={(params) => (
-                                    <StyledTextField
-                                        {...params}
-                                        placeholder="Search card by name"
-                                        slotProps={{
-                                            input: {
-                                                ...params.InputProps,
-                                                startAdornment: (
-                                                    <>
-                                                        {selectedCardOption?.inkColors?.length ? (
-                                                            <Box
-                                                                sx={{
-                                                                    display: 'flex',
-                                                                    alignItems: 'flex-start',
-                                                                    textAlign: 'left',
-                                                                    gap: 0.25,
-                                                                    mr: 0.5,
-                                                                }}
-                                                            >
-                                                                {selectedCardOption.inkColors.map((color) => (
-                                                                    <Box
-                                                                        key={color}
-                                                                        sx={{
-                                                                            width: '20px',
-                                                                            height: '20px',
-                                                                            backgroundImage: `url(/lorcana/inks/${color}.svg)`,
-                                                                            backgroundSize: 'contain',
-                                                                            backgroundRepeat: 'no-repeat',
-                                                                            backgroundPosition: 'center',
-                                                                        }}
-                                                                    />
-                                                                ))}
-                                                            </Box>
-                                                        ) : null}
-                                                        {params.InputProps.startAdornment}
-                                                    </>
-                                                ),
-                                            },
-                                        }}
-                                    />
-                                )}
-                                sx={{ mt: 0.5 }}
-                            />
                             <Box sx={{ display: 'flex', gap: 1, mt: 1, flexWrap: 'wrap' }}>
                                 <Button
                                     variant="contained"
@@ -609,9 +657,16 @@ const DeckDetails: React.FC = () => {
                             onDecrementCard={handleDecrementCard}
                             cardCountAlert={
                                 displayCardCount < 60 ? (
-                                    <Alert severity="warning" sx={{ py: 0, '& .MuiAlert-message': { fontSize: '0.875rem' } }}>
-                                        Fewer than 60 cards ({displayCardCount})
-                                    </Alert>
+                                    <BlackTooltip title={`Fewer than 60 cards (${displayCardCount})`} placement="left">
+                                        <Warning
+                                            sx={{
+                                                fontSize: 22,
+                                                color: '#ffe500',
+                                                cursor: 'help',
+                                                flexShrink: 0,
+                                            }}
+                                        />
+                                    </BlackTooltip>
                                 ) : undefined
                             }
                         />
@@ -623,8 +678,8 @@ const DeckDetails: React.FC = () => {
                     title={'Deck Error'}
                     errors={deckErrorDetails}
                 />
-            </Grid>
-        </>
+            </Box>
+        </Box>
     );
 };
 

@@ -358,6 +358,8 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
         },
     };
 
+    const isHolo = (rarity: string) => rarity === 'enchanted' || rarity === 'iconic';
+
     return (
         <>
             <Box sx={styles.cardContainer}>
@@ -468,7 +470,7 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
                                                 backgroundImage: `url(${s3URLByCardId(variant.id)})`,
                                             }} />
                                         <Box sx={styles.artOptionContent}>
-                                            {variant.rarity === 'enchanted' || variant.rarity === 'iconic' && (
+                                            {isHolo(variant.rarity) && (
                                                 <BlackTooltip title="holo effect in game" placement="right">
                                                     <Box sx={styles.holographicTag}>
                                                         <Typography sx={{ position: 'relative', zIndex: 2, fontSize: '0.625rem', fontWeight: 'bold' }}>
