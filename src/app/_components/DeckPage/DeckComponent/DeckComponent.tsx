@@ -14,6 +14,10 @@ interface DeckComponentProps {
     variantMapLoading?: boolean;
     userVariantPreferences?: IVariantPreferencesResponse | null;
     onVariantChange?: (cardId: string, newVariantId: string, rarity: string) => void;
+    isEditMode?: boolean;
+    onRemoveCard?: (cardId: string) => void;
+    onIncrementCard?: (cardId: string) => void;
+    onDecrementCard?: (cardId: string) => void;
 }
 
 const DeckComponent: React.FC<DeckComponentProps> = ({
@@ -22,6 +26,10 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
     variantMapLoading = false,
     userVariantPreferences = null,
     onVariantChange,
+    isEditMode = false,
+    onRemoveCard,
+    onIncrementCard,
+    onDecrementCard,
 }) => {
     // ------------------------STYLES------------------------//
     const styles = {
@@ -137,6 +145,10 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
                                         selectedVariantId={preferredVariantCardId}
                                         onVariantChange={onVariantChange}
                                         notImplemented={isCardNotImplemented(card.id)}
+                                        isEditMode={isEditMode}
+                                        onRemoveCard={onRemoveCard}
+                                        onIncrementCard={onIncrementCard}
+                                        onDecrementCard={onDecrementCard}
                                     />
                                 ) : (
                                     <PreviewCard
@@ -144,7 +156,12 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
                                         key={card.id}
                                         count={card.count}
                                         url={s3URLByServerCardData({ ...card, variant_card_id: preferredVariantCardId })}
+                                        cardId={card.id}
                                         notImplemented={isCardNotImplemented(card.id)}
+                                        isEditMode={isEditMode}
+                                        onRemoveCard={onRemoveCard}
+                                        onIncrementCard={onIncrementCard}
+                                        onDecrementCard={onDecrementCard}
                                     />
                                 );
                             })}

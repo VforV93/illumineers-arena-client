@@ -1,6 +1,6 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { Box, Typography, useMediaQuery } from '@mui/material';
+import { Box, Typography, useMediaQuery, Button } from '@mui/material';
 import Grid from '@mui/material/Grid';
 import DeckComponent from '@/app/_components/DeckPage/DeckComponent/DeckComponent';
 import { useParams, useRouter } from 'next/navigation';
@@ -12,6 +12,7 @@ import {
 } from '@/app/_validators/DeckValidation/DeckValidationTypes';
 import { useCardVariantMapQuery, useVariantPreferences, useDeckQuery } from '@/app/_hooks/queries';
 import { useUser } from '@/app/_contexts/User.context';
+import { IDeckCard } from '@/app/_hooks/data/cards';
 
 const DeckDetails: React.FC = () => {
     const router = useRouter();
@@ -29,6 +30,11 @@ const DeckDetails: React.FC = () => {
 
     // For the raw/technical error details
     const [deckErrorDetails, setDeckErrorDetails] = useState<IDeckValidationFailures | string | undefined>(undefined);
+
+    // Edit mode state
+    const [isEditMode, setIsEditMode] = useState(false);
+    const [editedDeckCards, setEditedDeckCards] = useState<IDeckCard[]>([]);
+    const [originalDeckCards, setOriginalDeckCards] = useState<IDeckCard[]>([]);
 
     // preview states
     const [anchorElement, setAnchorElement] = React.useState<HTMLElement | null>(null);
@@ -56,10 +62,17 @@ const DeckDetails: React.FC = () => {
         }
     }, [deckError]);
 
+    // Initialize edit state when deck loads
+    useEffect(() => {
+        if (deck?.deck.deckJSON) {
+            setOriginalDeckCards([...deck.deck.deckJSON]);
+            setEditedDeckCards([...deck.deck.deckJSON]);
+        }
+    }, [deck]);
+
     const handleBackButton = () => {
         router.push('/DeckPage');
     };
-
 
     const onCloseError = () => {
         setErrorModalOpen(false);
@@ -78,6 +91,46 @@ const DeckDetails: React.FC = () => {
             console.error('Failed to save variant preference:', error);
         }
     }
+
+    const handleEditClick = () => {
+        setIsEditMode(true);
+    };
+
+    const handleSaveClick = () => {
+        // TODO: Implement API call to save the edited deck
+        console.log('Saving deck changes:', editedDeckCards);
+        // For now, just exit edit mode
+        // You'll need to implement the actual save logic with your API
+        setOriginalDeckCards([...editedDeckCards]);
+        setIsEditMode(false);
+    };
+
+    const handleDiscardClick = () => {
+        setEditedDeckCards([...originalDeckCards]);
+        setIsEditMode(false);
+    };
+
+    const handleRemoveCard = (cardId: string) => {
+        setEditedDeckCards(prev => prev.filter(card => card.id !== cardId));
+    };
+
+    const handleIncrementCard = (cardId: string) => {
+        setEditedDeckCards(prev => prev.map(card => {
+            if (card.id === cardId && card.count < 4) {
+                return { ...card, count: card.count + 1 };
+            }
+            return card;
+        }));
+    };
+
+    const handleDecrementCard = (cardId: string) => {
+        setEditedDeckCards(prev => prev.map(card => {
+            if (card.id === cardId && card.count > 1) {
+                return { ...card, count: card.count - 1 };
+            }
+            return card;
+        }));
+    };
 
     const isSmallScreen = useMediaQuery('(max-width: 1280px)');
 
@@ -154,17 +207,64 @@ const DeckDetails: React.FC = () => {
                             />
                         ))}
                     </Box>
+
+                    {/* Edit/Save/Discard Buttons */}
+                    <Box sx={{ display: 'flex', gap: 1, ml: '10px', mt: 2 }}>
+                        {!isEditMode ? (
+                            <Button
+                                variant="contained"
+                                onClick={handleEditClick}
+                                sx={{
+                                    backgroundColor: '#4FABD2',
+                                    '&:hover': { backgroundColor: '#3a8fb0' },
+                                }}
+                            >
+                                Edit Deck
+                            </Button>
+                        ) : (
+                            <>
+                                <Button
+                                    variant="contained"
+                                    onClick={handleSaveClick}
+                                    sx={{
+                                        backgroundColor: '#4CAF50',
+                                        '&:hover': { backgroundColor: '#45a049' },
+                                    }}
+                                >
+                                    Save
+                                </Button>
+                                <Button
+                                    variant="outlined"
+                                    onClick={handleDiscardClick}
+                                    sx={{
+                                        borderColor: '#f44336',
+                                        color: '#f44336',
+                                        '&:hover': {
+                                            borderColor: '#d32f2f',
+                                            backgroundColor: 'rgba(244, 67, 54, 0.1)',
+                                        },
+                                    }}
+                                >
+                                    Discard
+                                </Button>
+                            </>
+                        )}
+                    </Box>
                 </Box>
 
                 {/* Right side: Sort dropdown & deck cards */}
                 <Box sx={styles.deckContainer}>
                     <Grid sx={styles.deckGridStyle}>
                         <DeckComponent
-                            mainDeck={deck || undefined}
+                            mainDeck={isEditMode ? { ...deck!, deck: { ...deck!.deck, deckJSON: editedDeckCards } } : deck || undefined}
                             variantMap={variantMap}
                             variantMapLoading={variantMapLoading}
                             userVariantPreferences={userVariantPreferences}
                             onVariantChange={handleVariantChange}
+                            isEditMode={isEditMode}
+                            onRemoveCard={handleRemoveCard}
+                            onIncrementCard={handleIncrementCard}
+                            onDecrementCard={handleDecrementCard}
                         />
                     </Grid>
                 </Box>

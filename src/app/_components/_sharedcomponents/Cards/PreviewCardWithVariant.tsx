@@ -5,6 +5,8 @@ import CardPreviewPopover from './CardPreviewPopover';
 import { ICardVariantMap, IVariantArt } from '@/app/_hooks/data/variants';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import CloseIcon from '@mui/icons-material/Close';
+import AddIcon from '@mui/icons-material/Add';
+import RemoveIcon from '@mui/icons-material/Remove';
 import { parseSetId } from './cardUtils';
 import { s3URLByCardId } from '@/app/_utils/s3Utils';
 import { cardHoloStyle } from './HoloStyle';
@@ -20,6 +22,10 @@ interface PreviewCardWithVariantProps {
     selectedVariantId?: string;
     onVariantChange?: (cardId: string, newVariantId: string, rarity: string) => void;
     notImplemented?: boolean;
+    isEditMode?: boolean;
+    onRemoveCard?: (cardId: string) => void;
+    onIncrementCard?: (cardId: string) => void;
+    onDecrementCard?: (cardId: string) => void;
 }
 
 const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
@@ -31,6 +37,10 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
     selectedVariantId,
     onVariantChange,
     notImplemented = false,
+    isEditMode = false,
+    onRemoveCard,
+    onIncrementCard,
+    onDecrementCard,
 }) => {
     const [anchorElement, setAnchorElement] = React.useState<HTMLElement | null>(null);
     const [previewImage, setPreviewImage] = React.useState<string | null>(null);
@@ -135,6 +145,20 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
                 clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)',
                 zIndex: -1,
             },
+        },
+        decrementButton: {
+            position: 'absolute',
+            bottom: '-5px',
+            left: '50%',
+            transform: 'translateX(calc(-50% - 2rem))',
+            zIndex: 2,
+        },
+        incrementButton: {
+            position: 'absolute',
+            bottom: '-5px',
+            left: '50%',
+            transform: 'translateX(calc(-50% + 2rem))',
+            zIndex: 2,
         },
         variantButton: {
             position: 'absolute',
@@ -288,6 +312,50 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
                 zIndex: 2,
             },
         },
+        removeButton: {
+            position: 'absolute',
+            top: '5px',
+            right: '5px',
+            width: '28px',
+            height: '28px',
+            backgroundColor: 'rgba(244, 67, 54, 0.9)',
+            borderRadius: '50%',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'pointer',
+            zIndex: 3,
+            border: '2px solid rgba(255, 255, 255, 0.8)',
+            transition: 'all 0.2s',
+            '&:hover': {
+                backgroundColor: 'rgba(244, 67, 54, 1)',
+                transform: 'scale(1.1)',
+            },
+        },
+        countControlButton: {
+            width: '24px',
+            height: '24px',
+            minWidth: '24px',
+            padding: 0,
+            backgroundColor: 'rgba(79, 171, 210, 0.9)',
+            borderRadius: '50%',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'pointer',
+            border: '2px solid rgba(255, 255, 255, 0.8)',
+            transition: 'all 0.2s',
+            pointerEvents: 'auto',
+            '&:hover': {
+                backgroundColor: 'rgba(79, 171, 210, 1)',
+                borderColor: 'rgba(255, 255, 255, 1)',
+            },
+            '&:disabled': {
+                backgroundColor: 'rgba(128, 128, 128, 0.95)',
+                cursor: 'not-allowed',
+                pointerEvents: 'auto',
+            },
+        },
     };
 
     return (
@@ -300,7 +368,18 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
                     data-card-url={url}
                 >
                 </Box>
-                {hasVariantOptions && (
+                {isEditMode && cardId && onRemoveCard && (
+                    <Box
+                        sx={styles.removeButton}
+                        onClick={() => onRemoveCard(cardId)}
+                        onMouseEnter={handlePreviewClose}
+                        onMouseLeave={handlePreviewClose}
+                        title="Remove card from deck"
+                    >
+                        <CloseIcon sx={{ fontSize: '18px', color: '#fff' }} />
+                    </Box>
+                )}
+                {hasVariantOptions && !isEditMode && (
                     <Box
                         sx={styles.variantButton}
                         onClick={handleVariantButtonClick}
@@ -311,11 +390,40 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
                 )}
                 <Box sx={styles.unimplementedAlert} />
 
-                <Box sx={styles.counterIcon}>
+                <Box 
+                    sx={styles.counterIcon}
+                    onMouseEnter={isEditMode ? handlePreviewClose : undefined}
+                    onMouseLeave={isEditMode ? handlePreviewClose : undefined}
+                >
                     <Typography sx={styles.numberFont}>
                         {count}
                     </Typography>
                 </Box>
+
+                {isEditMode && cardId && onIncrementCard && onDecrementCard && (
+                    <>
+                        <IconButton
+                            sx={{ ...styles.countControlButton, ...styles.decrementButton }}
+                            onClick={() => onDecrementCard(cardId)}
+                            onMouseEnter={handlePreviewClose}
+                            onMouseLeave={handlePreviewClose}
+                            disabled={count <= 1}
+                            title="Decrease count"
+                        >
+                            <RemoveIcon sx={{ fontSize: '16px', color: '#fff' }} />
+                        </IconButton>
+                        <IconButton
+                            sx={{ ...styles.countControlButton, ...styles.incrementButton }}
+                            onClick={() => onIncrementCard(cardId)}
+                            onMouseEnter={handlePreviewClose}
+                            onMouseLeave={handlePreviewClose}
+                            disabled={count >= 4}
+                            title="Increase count"
+                        >
+                            <AddIcon sx={{ fontSize: '16px', color: '#fff' }} />
+                        </IconButton>
+                    </>
+                )}
             </Box>
 
             <CardPreviewPopover

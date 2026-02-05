@@ -5,7 +5,12 @@ interface PreviewCardProps {
     type: string;
     count: number;
     url: string;
+    cardId?: string;
     notImplemented?: boolean;
+    isEditMode?: boolean;
+    onRemoveCard?: (cardId: string) => void;
+    onIncrementCard?: (cardId: string) => void;
+    onDecrementCard?: (cardId: string) => void;
 }
 
 /**
