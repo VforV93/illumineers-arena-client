@@ -4,7 +4,7 @@ import {
     IDeckDetailedData,
     StoredDeck
 } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
-import { IDeckData } from '@/app/_hooks/data/cards';
+import { IDeckData, IDeckCard } from '@/app/_hooks/data/cards';
 import { IUser } from '@/app/_contexts/UserTypes';
 import { apiClient } from './apiClient';
 import { v4 as uuid } from 'uuid';
@@ -86,6 +86,42 @@ export const saveDeckToServer = async (deckData: IDeckData) => {
         return data.deck.id;
     } catch (error) {
         throw new Error(error as string);
+    }
+};
+
+export interface EditDeckPayload {
+    name: string;
+    deckJSON: IDeckCard[];
+    ink_colors?: string[];
+}
+
+/**
+ * Edits a deck: server soft-deletes the existing deck and creates a new one with the given name and card list.
+ * @param deckId Current deck ID to edit
+ * @param payload New name, card list (deckJSON), and optional ink_colors
+ * @returns Promise that resolves to the new deck ID
+ */
+export const editDeckOnServer = async (deckId: string, payload: EditDeckPayload): Promise<string> => {
+    try {
+        const body: Record<string, unknown> = {
+            name: payload.name,
+            deckJSON: payload.deckJSON,
+        };
+        if (payload.ink_colors && payload.ink_colors.length > 0) {
+            body.ink_colors = payload.ink_colors;
+        }
+        const data = await apiClient.post<{ success: boolean; message?: string; deck?: { id: string } }>(
+            `/edit-deck/${deckId}`,
+            body
+        );
+        if (!data.success || !data.deck?.id) {
+            const errorMessage = (data as { message?: string }).message ?? 'Unknown error';
+            throw new Error('Error when attempting to edit deck. ' + errorMessage);
+        }
+        return data.deck.id;
+    } catch (error) {
+        console.error('Error editing deck:', error);
+        throw error;
     }
 };
 

@@ -3,8 +3,8 @@ import { useSession } from 'next-auth/react';
 import { useUser } from '@/app/_contexts/User.context';
 import { StoredDeck, DisplayDeck } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import { convertToDisplayDecks } from '@/app/_utils/DeckStorageUtils';
-import { loadDecks, deleteDecks, toggleFavouriteDeck, saveDeckToServer } from '@/app/_hooks/data/decks';
-import { IDeckData } from '@/app/_hooks/data/cards';
+import { loadDecks, deleteDecks, toggleFavouriteDeck, saveDeckToServer, editDeckOnServer, type EditDeckPayload } from '@/app/_hooks/data/decks';
+import { IDeckData, IDeckCard } from '@/app/_hooks/data/cards';
 import { DECK_QUERY_KEYS } from '../queryKeys';
 
 interface UseDecksQueryOptions {
@@ -135,8 +135,21 @@ export const useDecksQuery = (options: UseDecksQueryOptions = {}) => {
             return saveDeckToServer(deckData);
         },
         onSuccess: () => {
-            // After saving, refresh decks
             queryClient.invalidateQueries({ queryKey: DECK_QUERY_KEYS.LISTS(role) });
+        },
+    });
+
+    // Edit deck mutation (soft-deletes old deck, creates new one; returns new deck id)
+    const editDeckMutation = useMutation({
+        mutationFn: async ({ deckId, payload }: { deckId: string; payload: EditDeckPayload }) => {
+            if (!user?.authenticated) {
+                throw new Error('User must be authenticated to edit deck');
+            }
+            return editDeckOnServer(deckId, payload);
+        },
+        onSuccess: (_newDeckId, variables) => {
+            queryClient.invalidateQueries({ queryKey: DECK_QUERY_KEYS.LISTS(role) });
+            queryClient.invalidateQueries({ queryKey: DECK_QUERY_KEYS.DETAIL(variables.deckId) });
         },
     });
 
@@ -153,6 +166,13 @@ export const useDecksQuery = (options: UseDecksQueryOptions = {}) => {
         return await saveDeckMutation.mutateAsync({ deckData });
     };
 
+    const editDeckHandler = async (
+        deckId: string,
+        payload: { name: string; deckJSON: IDeckCard[]; ink_colors?: string[] }
+    ): Promise<string> => {
+        return await editDeckMutation.mutateAsync({ deckId, payload });
+    };
+
     return {
         ...query,
         decks,
@@ -166,6 +186,12 @@ export const useDecksQuery = (options: UseDecksQueryOptions = {}) => {
         deleteDecks: deleteDecksHandler,
         toggleFavorite: toggleFavoriteHandler,
         saveDeck: saveDeckHandler,
+        editDeck: editDeckHandler,
+        // Expose mutations for pending/error state
+        deleteDecksMutation,
+        toggleFavoriteMutation,
+        saveDeckMutation,
+        editDeckMutation,
     };
 };
 

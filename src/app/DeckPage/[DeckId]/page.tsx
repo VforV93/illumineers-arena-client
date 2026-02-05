@@ -14,7 +14,7 @@ import {
     DeckValidationFailureReason,
     IDeckValidationFailures
 } from '@/app/_validators/DeckValidation/DeckValidationTypes';
-import { useCardVariantMapQuery, useVariantPreferences, useDeckQuery, useCardMapQuery } from '@/app/_hooks/queries';
+import { useCardVariantMapQuery, useVariantPreferences, useDeckQuery, useCardMapQuery, useDecksQuery } from '@/app/_hooks/queries';
 import { useImplementedCardsQuery } from '@/app/_hooks/queries';
 import { useUser } from '@/app/_contexts/User.context';
 import { IDeckCard } from '@/app/_hooks/data/cards';
@@ -73,6 +73,9 @@ const DeckDetails: React.FC = () => {
         isLoading: deckLoading,
         error: deckError,
     } = useDeckQuery(deckId);
+
+    // Decks list + edit mutation (for saving edited deck)
+    const { editDeck, editDeckMutation } = useDecksQuery();
 
     // Handle errors from the single-deck hook
     useEffect(() => {
@@ -133,13 +136,24 @@ const DeckDetails: React.FC = () => {
         setIsEditMode(true);
     };
 
-    const handleSaveClick = () => {
-        // TODO: Implement API call to save the edited deck (and editedDeckName)
-        console.log('Saving deck changes:', editedDeckCards, 'name:', editedDeckName);
-        // For now, just exit edit mode
-        setOriginalDeckCards([...editedDeckCards]);
-        setIsEditingTitle(false);
-        setIsEditMode(false);
+    const handleSaveClick = async () => {
+        if (!deckId || !deck) return;
+        try {
+            const newDeckId = await editDeck(deckId, {
+                name: editedDeckName.trim() || deck.deck.name,
+                deckJSON: editedDeckCards,
+                ink_colors: displayInkColors.length > 0 ? displayInkColors : undefined,
+            });
+            setOriginalDeckCards([...editedDeckCards]);
+            setEditedDeckName(editedDeckName.trim() || deck.deck.name);
+            setIsEditingTitle(false);
+            setIsEditMode(false);
+            router.push(`/DeckPage/${newDeckId}`);
+        } catch (err) {
+            console.error('Failed to save deck:', err);
+            setDeckErrorDetails((err as Error).message ?? 'Failed to save deck');
+            setErrorModalOpen(true);
+        }
     };
 
     const handleDiscardClick = () => {
@@ -605,12 +619,13 @@ const DeckDetails: React.FC = () => {
                                 <Button
                                     variant="contained"
                                     onClick={handleSaveClick}
+                                    disabled={editDeckMutation.isPending}
                                     sx={{
                                         backgroundColor: '#4CAF50',
                                         '&:hover': { backgroundColor: '#45a049' },
                                     }}
                                 >
-                                    Save
+                                    {editDeckMutation.isPending ? 'Saving…' : 'Save'}
                                 </Button>
                                 <Button
                                     variant="outlined"
