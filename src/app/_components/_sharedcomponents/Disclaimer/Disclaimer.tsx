@@ -1,7 +1,7 @@
 import { Typography } from "@mui/material";
 import { DISCLAIMER } from "@/app/_utils/commonStrings";
 
-const Disclaimer: React.FC = () => {
+const Disclaimer: React.FC<{ alternativeText?: string, size?: string }> = ({ alternativeText, size }) => {
     const styles = {
         disclaimer: {
             position: 'absolute',
@@ -9,12 +9,12 @@ const Disclaimer: React.FC = () => {
             width: '100%',
             padding: '1rem',
             textAlign: 'center',
-            fontSize: '0.90rem',
+            fontSize: size ? size : '0.90rem',
         }
     };
     return (
         <Typography variant="body1" sx={styles.disclaimer}>
-            {DISCLAIMER}
+            {alternativeText ? alternativeText : DISCLAIMER}
         </Typography>
     );
 };

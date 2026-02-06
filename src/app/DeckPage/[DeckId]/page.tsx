@@ -1,6 +1,6 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { Box, Typography, useMediaQuery } from '@mui/material';
+import { Box, Button, Link, Typography, useMediaQuery } from '@mui/material';
 import Grid from '@mui/material/Grid';
 import DeckComponent from '@/app/_components/DeckPage/DeckComponent/DeckComponent';
 import { useParams, useRouter } from 'next/navigation';
@@ -12,6 +12,8 @@ import {
 } from '@/app/_validators/DeckValidation/DeckValidationTypes';
 import { useCardVariantMapQuery, useVariantPreferences, useDeckQuery } from '@/app/_hooks/queries';
 import { useUser } from '@/app/_contexts/User.context';
+import { Role } from '@/app/_utils/roleUtils';
+import { KOFI_LINK } from '@/app/_utils/commonStrings';
 
 const DeckDetails: React.FC = () => {
     const router = useRouter();
@@ -123,6 +125,36 @@ const DeckDetails: React.FC = () => {
             flexDirection: 'row',
             alignItems: 'center',
         },
+        infoContainer: {
+            mb: '1rem',
+            mx: '10px',
+            p: '0.75rem 1rem',
+            borderRadius: '8px',
+            backgroundColor: 'rgba(46, 52, 64, 0.9)',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: '1rem',
+            flexWrap: 'wrap',
+        },
+        infoText: {
+            color: '#E5E9F0',
+            fontSize: '0.9rem',
+            maxWidth: '32rem',
+        },
+        ctaButton: {
+            backgroundColor: '#2F7DB680',
+            color: '#fff',
+            textTransform: 'none',
+            borderRadius: '5px',
+            padding: '0.2rem 0.5rem',
+            fontSize: '0.875rem',
+            minWidth: 'auto',
+            height: 'fit-content',
+            '&:hover': {
+                backgroundColor: '#2F7DB6',
+            },
+        },
     }
 
     return (
@@ -158,6 +190,34 @@ const DeckDetails: React.FC = () => {
 
                 {/* Right side: Sort dropdown & deck cards */}
                 <Box sx={styles.deckContainer}>
+                    {user && user.role === Role.Common && (
+                        <Box sx={styles.infoContainer}>
+                            <Typography variant="body2" sx={styles.infoText}>
+                                Card variant customization is available for{' '}
+                                <strong>Legendary</strong> and higher roles. Upgrade to unlock all card variants (including ✨holographic ones) and support the project.
+                            </Typography>
+                            <Link
+                                href={KOFI_LINK}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                sx={{ textDecoration: 'none' }}
+                            >
+                                <Button
+                                    variant="contained"
+                                    sx={styles.ctaButton}
+                                >
+                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                                        <img
+                                            src="/kofi_icon.svg"
+                                            alt="Ko-fi"
+                                            style={{ width: '16px', height: '16px' }}
+                                        />
+                                        Upgrade
+                                    </Box>
+                                </Button>
+                            </Link>
+                        </Box>
+                    )}
                     <Grid sx={styles.deckGridStyle}>
                         <DeckComponent
                             mainDeck={deck || undefined}
