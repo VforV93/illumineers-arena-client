@@ -1,6 +1,6 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { Box, Button, Link, Typography, useMediaQuery } from '@mui/material';
+import { Box, Typography, useMediaQuery } from '@mui/material';
 import Grid from '@mui/material/Grid';
 import DeckComponent from '@/app/_components/DeckPage/DeckComponent/DeckComponent';
 import { useParams, useRouter } from 'next/navigation';
@@ -13,7 +13,7 @@ import {
 import { useCardVariantMapQuery, useVariantPreferences, useDeckQuery } from '@/app/_hooks/queries';
 import { useUser } from '@/app/_contexts/User.context';
 import { Role } from '@/app/_utils/roleUtils';
-import { KOFI_LINK } from '@/app/_utils/commonStrings';
+import UpgradeButton from '@/app/_components/_sharedcomponents/UpgradeButton';
 
 const DeckDetails: React.FC = () => {
     const router = useRouter();
@@ -142,19 +142,6 @@ const DeckDetails: React.FC = () => {
             fontSize: '0.9rem',
             maxWidth: '32rem',
         },
-        ctaButton: {
-            backgroundColor: '#2F7DB680',
-            color: '#fff',
-            textTransform: 'none',
-            borderRadius: '5px',
-            padding: '0.2rem 0.5rem',
-            fontSize: '0.875rem',
-            minWidth: 'auto',
-            height: 'fit-content',
-            '&:hover': {
-                backgroundColor: '#2F7DB6',
-            },
-        },
     }
 
     return (
@@ -196,26 +183,7 @@ const DeckDetails: React.FC = () => {
                                 Card variant customization is available for{' '}
                                 <strong>Legendary</strong> and higher roles. Upgrade to unlock all card variants (including ✨holographic ones) and support the project.
                             </Typography>
-                            <Link
-                                href={KOFI_LINK}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                sx={{ textDecoration: 'none' }}
-                            >
-                                <Button
-                                    variant="contained"
-                                    sx={styles.ctaButton}
-                                >
-                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                                        <img
-                                            src="/kofi_icon.svg"
-                                            alt="Ko-fi"
-                                            style={{ width: '16px', height: '16px' }}
-                                        />
-                                        Upgrade
-                                    </Box>
-                                </Button>
-                            </Link>
+                            <UpgradeButton />
                         </Box>
                     )}
                     <Grid sx={styles.deckGridStyle}>

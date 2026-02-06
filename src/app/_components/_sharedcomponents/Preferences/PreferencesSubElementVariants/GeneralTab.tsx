@@ -12,12 +12,12 @@ import {
 } from '@/app/_hooks/queries';
 import { validateDiscordUsername } from '@/app/_validators/UsernameValidation/UserValidation';
 import PlayerAvatar from '@/app/_components/_sharedcomponents/PlayerAvatar';
-import { KOFI_LINK } from '@/app/_utils/commonStrings';
 import { roleBenefits } from '@/app/_constants/mockData';
 import CloseIcon from '@mui/icons-material/Close';
 import { useQueryClient } from '@tanstack/react-query';
 import { USER_QUERY_KEYS } from '@/app/_hooks/queries/queryKeys';
 import { Role, roles_colors } from '@/app/_utils/roleUtils';
+import UpgradeButton from '@/app/_components/_sharedcomponents/UpgradeButton';
 
 function GeneralTab() {
     const { user, updateUsername, updateAvatar } = useUser();
@@ -296,27 +296,7 @@ function GeneralTab() {
                                         </IconButton>
                                     </Tooltip>
                                 </Box>
-                                <Link
-                                    href={KOFI_LINK}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    sx={{ textDecoration: 'none' }}
-                                >
-                                    {user.role !== Role.Enchanted && <Button
-                                        variant="contained"
-                                        sx={styles.ctaButton}
-                                    >
-                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                                            <img 
-                                                src="/kofi_icon.svg" 
-                                                alt="Ko-fi" 
-                                                style={{ width: '16px', height: '16px' }} 
-                                            />
-                                            Upgrade
-                                        </Box>
-                                    </Button>
-                                    }
-                                </Link>
+                                {user.role !== Role.Enchanted && <UpgradeButton />}
                             </Box>
                             <Typography variant={'h3'}>Standard Avatar</Typography>
                             <Box sx={styles.avatarRow}>

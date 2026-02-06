@@ -1,12 +1,13 @@
 import Grid from '@mui/material/Grid';
-import { Box, Button, Link, Typography } from '@mui/material';
+import { Box, Typography } from '@mui/material';
 import CardBack from '@/app/_components/_sharedcomponents/Preferences/_subComponents/CardBack';
 import { useUser } from '@/app/_contexts/User.context';
 import { useChangeCardbackMutation } from '@/app/_hooks/queries';
 import { useQueryClient } from '@tanstack/react-query';
 import { USER_QUERY_KEYS } from '@/app/_hooks/queries/queryKeys';
 import { isCardBacksAvailable, Role } from '@/app/_utils/roleUtils';
-import { KOFI_LINK } from '@/app/_utils/commonStrings';
+import { cardbacks } from '@/app/_constants/constants';
+import UpgradeButton from '@/app/_components/_sharedcomponents/UpgradeButton';
 
 const CARDBACK_PREFIX = '/lorcana/cardbacks/card-back';
 
@@ -14,16 +15,6 @@ function CardBackTab() {
     const { user, updateCardback } = useUser();
     const queryClient = useQueryClient();
     const { mutateAsync: changeCardback } = useChangeCardbackMutation();
-
-    const cardbacks = [
-        { id: '1', source: 'Default' },
-        { id: '2', source: 'Reverse' },
-        { id: '3', source: 'Reign of the Jaffar' },
-        { id: '4', source: 'Azurite Sea' },
-        { id: '5', source: 'Ursula returns' },
-        { id: '6', source: 'Whispers in the Well' },
-        { id: '7', source: 'Winterspell' },
-    ];
 
     const handleChangeCardback = async (cardbackPath: string) => {
         try {
@@ -68,19 +59,6 @@ function CardBackTab() {
             columnGap: '10px',
             mb: '1.5rem',
         },
-        ctaButton: {
-            backgroundColor: '#2F7DB680',
-            color: '#fff',
-            textTransform: 'none',
-            borderRadius: '5px',
-            padding: '0.2rem 0.5rem',
-            fontSize: '0.875rem',
-            minWidth: 'auto',
-            height: 'fit-content',
-            '&:hover': {
-                backgroundColor: '#2F7DB6',
-            },
-        },
     }
 
     const cardBacksAvailable = isCardBacksAvailable(user?.role as Role | undefined);
@@ -93,26 +71,7 @@ function CardBackTab() {
                         Card back customization is available for{' '}
                         <strong>Legendary</strong> and higher roles. Upgrade to unlock all card backs and support the project.
                     </Typography>
-                    <Link
-                        href={KOFI_LINK}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        sx={{ textDecoration: 'none' }}
-                    >
-                        <Button
-                            variant="contained"
-                            sx={styles.ctaButton}
-                        >
-                            <Box sx={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                                <img
-                                    src="/kofi_icon.svg"
-                                    alt="Ko-fi"
-                                    style={{ width: '16px', height: '16px' }}
-                                />
-                                Upgrade
-                            </Box>
-                        </Button>
-                    </Link>
+                    <UpgradeButton />
                 </Box>
             )}
             <Grid sx={styles.functionContainer}>
