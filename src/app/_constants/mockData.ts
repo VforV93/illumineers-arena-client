@@ -75,7 +75,7 @@ export const articles: IArticle[] = [
 
             <p style="margin-bottom:0;"><a target="_blank" href="${DISCORD_LINK}" style="color:lightblue;">Join our Discord for discussions, deck building tips, and community events</a>!</p>
         `,
-        date: '13/02/2026',
+        date: '07/02/2026',
         image: s3ImageURL('lorcana/ui/winterspell.webp'),
         imageAlt: 'Winterspell - The 11th Set of Disney Lorcana',
     },

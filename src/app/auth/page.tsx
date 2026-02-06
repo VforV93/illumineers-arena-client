@@ -48,6 +48,9 @@ const Auth: React.FC = () => {
             <LorcanaBanner />
             <Box
                 sx={{
+                    position: 'relative',
+                    zIndex: 0,
+                    top: '12rem',
                     display: 'flex',
                     flexDirection: { xs: 'column', md: 'row' },
                     alignItems: 'stretch',
@@ -56,7 +59,6 @@ const Auth: React.FC = () => {
                     px: '1.5rem',
                     gap: '1.5rem',
                     mt: '1.5rem',
-                    paddingTop: '12rem',
                 }}
             >
                 <Box sx={{ flex: 1, display: 'flex', justifyContent: 'center' }}>

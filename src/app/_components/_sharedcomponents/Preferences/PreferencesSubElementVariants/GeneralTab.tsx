@@ -443,7 +443,7 @@ function GeneralTab() {
                 onClose={() => setBenefitsDialogOpen(false)}
                 maxWidth="md"
                 fullWidth
-                slotProps={{ paper: { sx: { backgroundColor: '#2E3440', color: '#fff' } } }}
+                slotProps={{ paper: { sx: { backgroundColor: 'rgb(29, 36, 91)', color: '#fff' } } }}
             >
                 <DialogTitle sx={{ position: 'relative', pr: 5, fontSize: '1.5rem', fontWeight: 600 }}>
                     Role benefits
