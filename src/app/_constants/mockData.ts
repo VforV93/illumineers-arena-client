@@ -12,29 +12,26 @@ export const roleBenefits: Record<string, IRoleBenefits> = {
     'Common': {
         role: Role.Common,
         benefits: [
-            'Access to all basic game features',
-            'Standard deck building capabilities',
-            'Participate in public/private matches',
+            'Access to all basic game features — Play matches, build decks, and use the full game client with no restrictions.',
+            'Standard deck building capabilities — Create and edit decks using the complete card pool.',
+            'Participate in public and private matches — Join open games or invite friends with a link for private duels.',
         ],
     },
-   'Legendary': {
+    'Legendary': {
         role: Role.Legendary,
         benefits: [
-            'All Common benefits',
-            'More avatar profile images',
-            'More Cardbacks (Sleeves)',
-            'Legendary avatar border',
-            // 'Playmat',
+            'All Common benefits — Everything from the Common tier is included.',
+            'More avatar profile images — Unlock a wider selection of profile pictures to represent you in the arena.',
+            'More Cardbacks (Sleeves) — Choose from additional sleeve designs to customize how your cards looks on the table.',
+            'Legendary avatar border — A golden border around your avatar to show your Legendary status.',
         ],
     },
     'Enchanted': {
         role: Role.Enchanted,
         benefits: [
-            'All Legendary benefits',
-            'Promo/Epic/Enchanted/Iconic and variant artwork',
-            'Enchanted avatar border',
-            // 'Playmat (Full Art)',
-            // ' Companion'
+            'All Legendary benefits — Everything from the Legendary tier is included.',
+            'Promo, Epic, Enchanted & Iconic artwork — Use alternate and premium card art variants in your decks and collection, included special ✨ holographic effect in enchanted and iconic cards!',
+            'Enchanted avatar border — A violet border around your avatar to show your Enchanted status.',
         ],
     },
     // 'Iconic': {

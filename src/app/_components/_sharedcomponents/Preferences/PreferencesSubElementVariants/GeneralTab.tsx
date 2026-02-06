@@ -19,6 +19,12 @@ import { USER_QUERY_KEYS } from '@/app/_hooks/queries/queryKeys';
 import { Role, roles_colors } from '@/app/_utils/roleUtils';
 import UpgradeButton from '@/app/_components/_sharedcomponents/UpgradeButton';
 
+const RARITY_ICON_BY_ROLE: Partial<Record<string, string>> = {
+    Common: '/lorcana/rarity/Common.svg',
+    Legendary: '/lorcana/rarity/Legendary.svg',
+    Enchanted: '/lorcana/rarity/Enchanted.svg',
+};
+
 function GeneralTab() {
     const { user, updateUsername, updateAvatar } = useUser();
     const queryClient = useQueryClient();
@@ -283,8 +289,19 @@ function GeneralTab() {
                     {user && (
                         <Box sx={{ mb: '30px' }}>
                             <Box sx={styles.roleHeaderContainer}>
-                                <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: '4px' }}>
-                                    <Typography variant={'h3'}>Role - <span style={{ color: roles_colors[user.role as Role] }}>{user.role}</span></Typography>
+                                <Box sx={{ display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'wrap' }}>
+                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                                        <Typography variant="h3" component="span">Role -</Typography>
+                                        {RARITY_ICON_BY_ROLE[user.role] && (
+                                            <Box
+                                                component="img"
+                                                src={RARITY_ICON_BY_ROLE[user.role]}
+                                                alt=""
+                                                sx={{ width: 22, height: 22, display: 'block', flexShrink: 0 }}
+                                            />
+                                        )}
+                                        <Typography variant="h3" component="span" sx={{ color: roles_colors[user.role] }}>{user.role}</Typography>
+                                    </Box>
                                     <Tooltip title="View all role benefits" arrow>
                                         <IconButton
                                             onClick={() => setBenefitsDialogOpen(true)}
@@ -424,7 +441,7 @@ function GeneralTab() {
             <Dialog
                 open={benefitsDialogOpen}
                 onClose={() => setBenefitsDialogOpen(false)}
-                maxWidth="sm"
+                maxWidth="md"
                 fullWidth
                 slotProps={{ paper: { sx: { backgroundColor: '#2E3440', color: '#fff' } } }}
             >
@@ -445,22 +462,90 @@ function GeneralTab() {
                     </IconButton>
                 </DialogTitle>
                 <DialogContent>
-                    {Object.entries(roleBenefits).map(([roleKey, data]) => (
-                        <Box key={roleKey} sx={{ mb: 2 }}>
-                            <Typography
-                                variant="subtitle1"
-                                fontWeight="bold"
-                                sx={{ color: roles_colors[roleKey as keyof typeof roles_colors] ?? '#fff', mb: 0.5 }}
+                    <Box sx={{ display: 'flex', flexDirection: 'row', gap: 2, flexWrap: 'wrap' }}>
+                    {Object.entries(roleBenefits).map(([roleKey, data]) => {
+                        const rarityIcon = RARITY_ICON_BY_ROLE[roleKey];
+                        const roleColor = roles_colors[roleKey as keyof typeof roles_colors] ?? 'rgba(255,255,255,0.5)';
+                        const isCurrentRole = user?.role === roleKey;
+                        return (
+                            <Box
+                                key={roleKey}
+                                sx={{
+                                    flex: '1 1 0',
+                                    minWidth: 200,
+                                    p: 1.5,
+                                    borderRadius: 1.5,
+                                    border: isCurrentRole ? '2px solid' : '1px solid',
+                                    borderColor: roleColor,
+                                    backgroundColor: isCurrentRole ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.04)',
+                                    boxShadow: isCurrentRole ? `0 0 12px ${roleColor}40` : 'none',
+                                }}
                             >
-                                {data.role}
-                            </Typography>
-                            <Box component="ul" sx={{ pl: 2, m: 0, '& li': { mb: 0.5, color: '#B4DCEB' } }}>
-                                {data.benefits.map((b, i) => (
-                                    <Typography component="li" variant="body2" key={i}>{b}</Typography>
-                                ))}
+                                <Box
+                                    sx={{
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: 1.5,
+                                        mb: 1,
+                                    }}
+                                >
+                                    {rarityIcon && (
+                                        <Box
+                                            component="img"
+                                            src={rarityIcon}
+                                            alt=""
+                                            sx={{
+                                                width: 28,
+                                                height: 28,
+                                                flexShrink: 0,
+                                                objectFit: 'contain',
+                                            }}
+                                        />
+                                    )}
+                                    <Typography
+                                        variant="subtitle1"
+                                        fontWeight="bold"
+                                        sx={{ color: roleColor }}
+                                    >
+                                        {data.role}
+                                    </Typography>
+                                    {isCurrentRole && (
+                                        <Box
+                                            component="span"
+                                            sx={{
+                                                ml: 'auto',
+                                                px: 1,
+                                                py: 0.25,
+                                                borderRadius: 1,
+                                                fontSize: '0.75rem',
+                                                fontWeight: 600,
+                                                color: roleColor,
+                                                border: '1px solid',
+                                                borderColor: roleColor,
+                                                backgroundColor: 'rgba(255,255,255,0.06)',
+                                            }}
+                                        >
+                                            Your role
+                                        </Box>
+                                    )}
+                                </Box>
+                                <Box sx={{ pl: 1, m: 0, display: 'flex', flexDirection: 'column', gap: 1.25, fontSize: '0.875rem' }}>
+                                    {data.benefits.map((b, i) => {
+                                        const [title, description] = b.includes(' — ') ? b.split(' — ', 2) : [b, null];
+                                        return (
+                                            <Box component="span" key={i} sx={{ color: '#B4DCEB', lineHeight: 1.5, display: 'block' }}>
+                                                <Box component="span" sx={{ fontWeight: 600, color: 'rgba(255,255,255,0.9)' }}>{title}</Box>
+                                                {description && (
+                                                    <Box component="span"> — {description}</Box>
+                                                )}
+                                            </Box>
+                                        );
+                                    })}
+                                </Box>
                             </Box>
-                        </Box>
-                    ))}
+                        );
+                    })}
+                    </Box>
                 </DialogContent>
             </Dialog>
         </>
