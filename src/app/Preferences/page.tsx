@@ -2,10 +2,10 @@
 import { Box, Typography } from '@mui/material';
 import PreferencesComponent from '@/app/_components/_sharedcomponents/Preferences/PreferencesComponent';
 import React from 'react';
-import { s3ImageURL, s3LorcanaBackgroundURL } from '@/app/_utils/s3Utils';
+import { s3LorcanaBackgroundURL } from '@/app/_utils/s3Utils';
 import { useRouter } from 'next/navigation'
-import { DISCLAIMER, TITLE } from '../_utils/commonStrings';
-import { useUser } from '../_contexts/User.context';
+import { TITLE } from '../_utils/commonStrings';
+import Disclaimer from '../_components/_sharedcomponents/Disclaimer/Disclaimer';
 
 const Preferences: React.FC = () => {
     const router = useRouter();
@@ -33,14 +33,6 @@ const Preferences: React.FC = () => {
             backgroundSize: 'cover',
             backgroundPosition: 'center',
             display:'grid',
-        },
-        disclaimer: {
-            position: 'absolute',
-            bottom: 0,
-            width: '100%',
-            padding: '1rem',
-            textAlign: 'center',
-            fontSize: '0.90rem',
         }
     };
 
@@ -53,9 +45,7 @@ const Preferences: React.FC = () => {
                 tabs={['general', 'soundOptions', 'cardBacks']}
                 variant={'homePage'}
             />
-            <Typography variant="body1" sx={styles.disclaimer}>
-                {DISCLAIMER}
-            </Typography>
+            <Disclaimer />
         </Box>
     );
 };

@@ -1,13 +1,13 @@
 'use client';
 import React, { useEffect } from 'react';
 import Grid from '@mui/material/Grid';
-import { Box, Typography } from '@mui/material';
+import { Box } from '@mui/material';
 import FoundGame from '@/app/_components/QuickGame/FoundGame/FoundGame';
 import { useGame } from '@/app/_contexts/Game.context';
 import SearchingForGame from '@/app/_components/QuickGame/SearchingForGame/SearchingForGame';
 import { useRouter } from 'next/navigation';
-import { s3ImageURL, s3LorcanaBackgroundURL } from '@/app/_utils/s3Utils';
-import { DISCLAIMER } from '../_utils/commonStrings';
+import { s3LorcanaBackgroundURL } from '@/app/_utils/s3Utils';
+import Disclaimer from '../_components/_sharedcomponents/Disclaimer/Disclaimer';
 
 const QuickGame: React.FC = () => {
     const router = useRouter();
@@ -36,14 +36,6 @@ const QuickGame: React.FC = () => {
             backgroundSize: 'cover',
             backgroundPosition: 'center',
         },
-        disclaimer: {
-            position: 'absolute',
-            bottom: 0,
-            width: '100%',
-            padding: '1rem',
-            textAlign: 'center',
-            fontSize: '0.75rem',
-        },
         searchBoxContainer: {
             margin: '0 auto',
             display: 'flex',
@@ -64,9 +56,7 @@ const QuickGame: React.FC = () => {
                     )}
                 </Box>
             </Grid>
-            <Typography variant="body1" sx={styles.disclaimer}>
-                {DISCLAIMER}
-            </Typography>
+            <Disclaimer />
         </Grid>
     );
 };

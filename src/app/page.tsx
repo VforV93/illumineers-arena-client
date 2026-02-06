@@ -1,12 +1,12 @@
 'use client';
 import React from 'react';
 import Grid from '@mui/material/Grid';
-import { Typography, Box } from '@mui/material';
+import { Box } from '@mui/material';
 import LorcanaBanner from './_components/_sharedcomponents/Banner/Banner';
 import PublicGames from './_components/HomePage/PublicGames/PublicGames';
 import HomePagePlayMode from './_components/HomePage/HomePagePlayMode';
 import NewsColumn from './_components/HomePage/News/News';
-import { DISCLAIMER } from './_utils/commonStrings';
+import Disclaimer from './_components/_sharedcomponents/Disclaimer/Disclaimer';
 
 const Home: React.FC = () => {
     // Define content for each column
@@ -36,21 +36,13 @@ const Home: React.FC = () => {
         },
         columnCenter: {
             flex: '1 1 100%',
-        },
-        disclaimer: {
-            position: 'absolute',
-            bottom: 0,
-            width: '100%',
-            padding: '1rem',
-            textAlign: 'center',
-            fontSize: '0.75rem',
-        },
+        }
     };
     return (
         <Grid container sx={styles.gridContainer}>
 
             <LorcanaBanner />
-
+            
             <Box sx={styles.columnContainer}>
                 <Box sx={{ ...styles.column, ...styles.columnLeft }}>
                     <PublicGames />
@@ -62,12 +54,7 @@ const Home: React.FC = () => {
                     <NewsColumn />
                 </Box>
             </Box>
-
-            <Grid size={12}>
-                <Typography variant="body1" sx={styles.disclaimer}>
-                    {DISCLAIMER}
-                </Typography>
-            </Grid>
+            <Disclaimer />
         </Grid>
     );
 };

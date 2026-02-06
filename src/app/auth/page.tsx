@@ -6,6 +6,7 @@ import { useSession } from 'next-auth/react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import LorcanaBanner from '../_components/_sharedcomponents/Banner/Banner';
 import Login from '../_components/Auth/Login/Login';
+import Disclaimer from '../_components/_sharedcomponents/Disclaimer/Disclaimer';
 
 
 const Auth: React.FC = () => {
@@ -47,6 +48,7 @@ const Auth: React.FC = () => {
         <Box sx={mainContainerStyle}>
             <LorcanaBanner />
             <Login />
+            <Disclaimer />
         </Box>
     );
 };

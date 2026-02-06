@@ -1,7 +1,7 @@
 import React from 'react';
-import { Box, Typography } from '@mui/material';
-import { s3ImageURL, s3LorcanaBackgroundURL } from '@/app/_utils/s3Utils';
-import { DISCLAIMER } from '../_utils/commonStrings';
+import { Box } from '@mui/material';
+import { s3LorcanaBackgroundURL } from '@/app/_utils/s3Utils';
+import Disclaimer from '../_components/_sharedcomponents/Disclaimer/Disclaimer';
 
 
 export default function DeckLayout({
@@ -33,14 +33,6 @@ export default function DeckLayout({
             justifySelf:'center',
             height: '81vh',
         },
-        disclaimer: {
-            position: 'absolute',
-            bottom: 0,
-            width: '100%',
-            padding: '1rem',
-            textAlign: 'center',
-            fontSize: '0.90rem',
-        },
     }
     return (
         // TODO: Update this to use Card
@@ -48,9 +40,7 @@ export default function DeckLayout({
             <Box sx={styles.overlayStyle}>
                 {children}
             </Box>
-            <Typography variant="body1" sx={styles.disclaimer}>
-                {DISCLAIMER}
-            </Typography>
+            <Disclaimer />
         </Box>
     )
 }
