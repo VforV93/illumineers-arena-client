@@ -12,6 +12,8 @@ import {
 } from '@/app/_validators/DeckValidation/DeckValidationTypes';
 import { useCardVariantMapQuery, useVariantPreferences, useDeckQuery } from '@/app/_hooks/queries';
 import { useUser } from '@/app/_contexts/User.context';
+import { Role } from '@/app/_utils/roleUtils';
+import UpgradeButton from '@/app/_components/_sharedcomponents/UpgradeButton';
 
 const DeckDetails: React.FC = () => {
     const router = useRouter();
@@ -123,6 +125,23 @@ const DeckDetails: React.FC = () => {
             flexDirection: 'row',
             alignItems: 'center',
         },
+        infoContainer: {
+            mb: '1rem',
+            mx: '10px',
+            p: '0.75rem 1rem',
+            borderRadius: '8px',
+            backgroundColor: 'rgba(46, 52, 64, 0.9)',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: '1rem',
+            flexWrap: 'wrap',
+        },
+        infoText: {
+            color: '#E5E9F0',
+            fontSize: '0.9rem',
+            maxWidth: '32rem',
+        },
     }
 
     return (
@@ -158,6 +177,15 @@ const DeckDetails: React.FC = () => {
 
                 {/* Right side: Sort dropdown & deck cards */}
                 <Box sx={styles.deckContainer}>
+                    {user && user.role === Role.Common && (
+                        <Box sx={styles.infoContainer}>
+                            <Typography variant="body2" sx={styles.infoText}>
+                                Card variant customization is available for{' '}
+                                <strong>Legendary</strong> and higher roles. Upgrade to unlock all card variants (including ✨holographic ones) and support the project.
+                            </Typography>
+                            <UpgradeButton />
+                        </Box>
+                    )}
                     <Grid sx={styles.deckGridStyle}>
                         <DeckComponent
                             mainDeck={deck || undefined}

@@ -4,8 +4,9 @@ import { Box, Typography, Divider } from '@mui/material';
 import { s3LorcanaBackgroundURL } from '@/app/_utils/s3Utils';
 import { useRouter } from 'next/navigation';
 import PreferenceButton from '@/app/_components/_sharedcomponents/Preferences/_subComponents/PreferenceButton';
-import { DISCLAIMER, TITLE } from '../_utils/commonStrings';
+import { TITLE } from '../_utils/commonStrings';
 import TermsContent from '../_components/Terms/TermsContent';
+import Disclaimer from '../_components/_sharedcomponents/Disclaimer/Disclaimer';
 
 const TermsOfService: React.FC = () => {
     const router = useRouter();
@@ -22,14 +23,6 @@ const TermsOfService: React.FC = () => {
             alignItems: 'center',
             justifyContent: 'center',
             flexDirection: 'column',
-        },
-        disclaimer: {
-            position: 'absolute',
-            bottom: 0,
-            width: '100%',
-            padding: '1rem',
-            textAlign: 'center',
-            fontSize: '0.90rem',
         },
         lobbyTextStyle: {
             ml: '60px',
@@ -104,9 +97,7 @@ const TermsOfService: React.FC = () => {
                 </Box>
             </Box>
 
-            <Typography variant="body1" sx={styles.disclaimer}>
-                {DISCLAIMER}
-            </Typography>
+            <Disclaimer />
         </Box>
     );
 };

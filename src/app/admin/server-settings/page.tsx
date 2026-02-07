@@ -10,7 +10,8 @@ import {
     dateTimeLocalToIso,
 } from '@/app/_hooks/queries';
 import { s3LorcanaBackgroundURL } from '@/app/_utils/s3Utils';
-import { DISCLAIMER, TITLE } from '@/app/_utils/commonStrings';
+import { TITLE } from '@/app/_utils/commonStrings';
+import Disclaimer from '@/app/_components/_sharedcomponents/Disclaimer/Disclaimer';
 import { isSuperModRole } from '@/app/_utils/roleUtils';
 
 export default function ServerSettingsPage() {
@@ -73,16 +74,7 @@ export default function ServerSettingsPage() {
             mt: 2,
             flexWrap: 'wrap' as const,
             alignItems: 'center',
-        },
-        disclaimer: {
-            position: 'absolute' as const,
-            bottom: 0,
-            width: '100%',
-            padding: '1rem',
-            textAlign: 'center' as const,
-            fontSize: '0.90rem',
-            color: 'white',
-        },
+        }
     };
 
     const handleSave = () => {
@@ -212,9 +204,7 @@ export default function ServerSettingsPage() {
                 </Paper>
             </Box>
 
-            <Typography variant="body1" sx={styles.disclaimer}>
-                {DISCLAIMER}
-            </Typography>
+            <Disclaimer />
         </Box>
     );
 }

@@ -19,7 +19,7 @@ const Login: React.FC = () => {
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
-            pt: '12em',
+           // pt: '12em',
         },
         primaryCard: {
             width: { xs: '90vw', sm: '70vw', md: '60vw', lg: '30vw' },

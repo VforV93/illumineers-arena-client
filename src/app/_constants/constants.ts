@@ -90,3 +90,13 @@ export const SetCodeMap: Record<string, ISetCodeMap> = {
         label: 'WSP',
     }
 }
+
+export const cardbacks = [
+    { id: '1', source: 'Default' },
+    { id: '2', source: 'Reverse' },
+    { id: '3', source: 'Reign of the Jaffar' },
+    { id: '4', source: 'Azurite Sea' },
+    { id: '5', source: 'Ursula returns' },
+    { id: '6', source: 'Whispers in the Well' },
+    { id: '7', source: 'Winterspell' },
+];
