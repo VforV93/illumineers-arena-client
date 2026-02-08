@@ -6,13 +6,13 @@ export enum MatchType {
 
 export enum LorcanaGameFormat {
     Constructed = 'constructed',
-    NextSetPreview = 'nextSetPreview',
+    // NextSetPreview = 'nextSetPreview',
     // Infinity = 'infinity',
 }
 
 export const FormatLabels: Record<LorcanaGameFormat, string> = {
     [LorcanaGameFormat.Constructed]: 'Constructed',
-    [LorcanaGameFormat.NextSetPreview]: 'Next Set Preview',
+    // [LorcanaGameFormat.NextSetPreview]: 'Next Set Preview',
     // [LorcanaGameFormat.Infinity]: 'Infinity',
 };
 
