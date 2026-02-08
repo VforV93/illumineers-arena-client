@@ -1,4 +1,4 @@
-export const DISCLAIMER = 'Illumineers Arena is in no way affiliated with Disney or Revensburger. Lorcana characters, cards, logos, and art are property of Disney and/or Revensburger.';
+export const DISCLAIMER = 'Illumineers Arena is in no way affiliated with Disney or Ravensburger. Lorcana characters, cards, logos, and art are property of Disney and/or Ravensburger.';
 
 export const TITLE = 'ILLUMINEERS ARENA';
 export const TITLE_LOWER = 'Illumineers Arena';
