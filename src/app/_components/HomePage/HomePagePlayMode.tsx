@@ -34,7 +34,7 @@ const HomePagePlayMode: React.FC = () => {
         updateWelcomeMessage();
     }
 
-    const showTestGames = process.env.NODE_ENV === 'development' && (user?.id === 'exe66' || user?.id === 'th3w4y');
+    const showTestGames = process.env.NODE_ENV === 'development' && (user?.id === 'dev_exe66' || user?.id === 'dev_th3w4y');
     const showQuickMatch = process.env.NEXT_PUBLIC_DISABLE_LOCAL_QUICK_MATCH !== 'true';
 
     const handleChange = (event: React.SyntheticEvent, newValue: number) => {
