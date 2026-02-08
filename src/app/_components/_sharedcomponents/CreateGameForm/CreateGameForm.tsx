@@ -54,7 +54,10 @@ const CreateGameForm: React.FC<ICreateGameFormProps> = ({
     const [errorModalOpen, setErrorModalOpen] = useState(false);
     const [errorTitle, setErrorTitle] = useState<string>('Deck Validation Error');
     const formatOptions = Object.values(LorcanaGameFormat);
-    const savedFormat = localStorage.getItem('format') || LorcanaGameFormat.Constructed;
+    const rawFormat = localStorage.getItem('format') || LorcanaGameFormat.Constructed;
+    const savedFormat = Object.values(LorcanaGameFormat).includes(rawFormat as LorcanaGameFormat)
+        ? rawFormat
+        : LorcanaGameFormat.Constructed;
     const [format, setFormat] = useState<string>(savedFormat);
 
     // For the raw/technical error details

@@ -52,7 +52,10 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
     const [queueState, setQueueState] = useState<boolean>(false)
 
     const formatOptions = Object.values(LorcanaGameFormat);
-    const savedFormat = localStorage.getItem('format') || LorcanaGameFormat.Constructed;
+    const rawFormat = localStorage.getItem('format') || LorcanaGameFormat.Constructed;
+    const savedFormat = Object.values(LorcanaGameFormat).includes(rawFormat as LorcanaGameFormat)
+        ? rawFormat
+        : LorcanaGameFormat.Constructed;
     const [format, setFormat] = useState<string>(savedFormat);
 
     // error states
