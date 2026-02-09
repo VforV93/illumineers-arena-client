@@ -586,7 +586,14 @@ const GameCard: React.FC<IGameCardProps> = ({
                 </Box>
                 {/* track subcards to avoid linter complaining about unused prop */}
                 <Box sx={{ display: 'none' }} data-subcards-count={_subcards.length} />
-                <Box sx={styles.unimplementedAlert}></Box>
+                {notImplemented(card) && (
+                    <BlackTooltip
+                        title="This card is not fully implemented yet and may not function properly."
+                        placement="top"
+                    >
+                        <Box sx={styles.unimplementedAlert} />
+                    </BlackTooltip>
+                )}
 
                 {card.freshInk && (
                     <Box sx={styles.freshInkIcon} />

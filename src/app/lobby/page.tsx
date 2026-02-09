@@ -1,4 +1,4 @@
-'use client';
+ 'use client';
 import React, { useEffect } from 'react';
 import { Grid } from '@mui/material';
 import { usePathname, useRouter } from 'next/navigation';

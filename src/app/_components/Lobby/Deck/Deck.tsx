@@ -14,6 +14,7 @@ const Deck: React.FC = () => {
     const notImplementedList = connectedUser?.unimplementedCards ?? [];
     const isCardNotImplemented = (cardId: string | undefined) =>
         notImplementedList.some((item: ICardData) => item.id === cardId);
+    const hasUnimplementedCards = (notImplementedList.length ?? 0) > 0;
     // set decks for connectedUser
     const userMain = connectedUser?.deck?.deck ?? []
 
@@ -148,6 +149,40 @@ const Deck: React.FC = () => {
                         </Box>
                     </Box>
                 </Box>
+                {hasUnimplementedCards && (
+                    <Box
+                        sx={{
+                            mt: 1,
+                            mx: '1em',
+                            mb: 1.5,
+                            display: 'flex',
+                            alignItems: 'flex-start',
+                            gap: 1,
+                            p: 1,
+                            borderRadius: 1,
+                            backgroundColor: 'rgba(255, 193, 7, 0.08)',
+                            border: '1px solid rgba(255, 193, 7, 0.6)',
+                        }}
+                    >
+                        <Box
+                            sx={{
+                                width: 24,
+                                height: 24,
+                                flexShrink: 0,
+                                backgroundImage: 'url(/not-implemented.svg)',
+                                backgroundSize: 'contain',
+                                backgroundRepeat: 'no-repeat',
+                                backgroundPosition: 'center',
+                                mt: '2px',
+                            }}
+                        />
+                        <Typography variant="body2" sx={{ color: '#FFE082' }}>
+                            Some cards in your selected deck are not yet implemented in the game. You can still play with them, but they might not behave correctly in games.
+                            <br />
+                            Join our Discord if you want to request specific cards to be implemented.
+                        </Typography>
+                    </Box>
+                )}
                 {allOrderedTypes.length > 0 ? (
                     <DeckScrollableBox
                         groups={allOrderedTypes}
