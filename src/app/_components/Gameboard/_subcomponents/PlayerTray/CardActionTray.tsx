@@ -270,6 +270,20 @@ const CardActionTray: React.FC<ICardActionTrayProps> = ({ isChatFocused, danger,
     // Handle keyboard events for pass button
     useEffect(() => {
         const handleKeyDown = (event: KeyboardEvent) => {
+            // Ignore shortcuts when user is typing in any text field / textarea / contenteditable
+            const target = event.target as HTMLElement | null;
+            if (target) {
+                const tagName = target.tagName.toLowerCase();
+                const isTextInput =
+                    tagName === 'input' ||
+                    tagName === 'textarea' ||
+                    target.isContentEditable;
+
+                if (isTextInput) {
+                    return;
+                }
+            }
+
             if (isChatFocused) {
                 return;
             }
@@ -363,6 +377,20 @@ const CardActionTray: React.FC<ICardActionTrayProps> = ({ isChatFocused, danger,
         }
 
         const handleKeyDown = (event: KeyboardEvent) => {
+            // Ignore confirmation shortcuts when typing in an input/textarea/contenteditable
+            const target = event.target as HTMLElement | null;
+            if (target) {
+                const tagName = target.tagName.toLowerCase();
+                const isTextInput =
+                    tagName === 'input' ||
+                    tagName === 'textarea' ||
+                    target.isContentEditable;
+
+                if (isTextInput) {
+                    return;
+                }
+            }
+
             if (event.code === 'Escape') {
                 event.preventDefault();
                 cancelPass();
