@@ -1,12 +1,13 @@
 'use client';
 
 import React, { useEffect } from 'react';
-import { Box, CircularProgress } from '@mui/material';
+import { Box, Button, CircularProgress } from '@mui/material';
 import { useSession } from 'next-auth/react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import LorcanaBanner from '../_components/_sharedcomponents/Banner/Banner';
 import Login from '../_components/Auth/Login/Login';
 import Disclaimer from '../_components/_sharedcomponents/Disclaimer/Disclaimer';
+import { DISCORD_LINK } from '../_utils/commonStrings';
 
 
 const Auth: React.FC = () => {
@@ -97,9 +98,41 @@ const Auth: React.FC = () => {
                             It’s free to join: create an account, save your decks and preferences, and connect
                             with other players through our community features.
                         </Box>
-                        <Box>
+                        <Box mb={2}>
                             Matchmaking currently pairs you for single games, and we’re actively working on
                             best-of-three and ranked ladders, which will be available soon.
+                        </Box>
+                        <Box mt={2} sx={{ display: 'flex', justifyContent: 'flex-start' }}>
+                            <Button
+                                variant="contained"
+                                color="primary"
+                                sx={{
+                                    textTransform: 'none',
+                                    fontWeight: 600,
+                                    borderRadius: '999px',
+                                    px: 3,
+                                    py: 1,
+                                    backgroundColor: '#5865F2',
+                                    boxShadow: '0 4px 14px rgba(88,101,242,0.45)',
+                                    '&:hover': {
+                                        backgroundColor: '#4752C4',
+                                        boxShadow: '0 6px 18px rgba(88,101,242,0.65)',
+                                    }
+                                }}
+                                startIcon={
+                                    <Box
+                                        component="img"
+                                        src="/discord.svg"
+                                        alt="Discord"
+                                        sx={{ width: 20, height: 20 }}
+                                    />
+                                }
+                                href={DISCORD_LINK}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                Join our Discord community
+                            </Button>
                         </Box>
                     </Box>
                 </Box>
