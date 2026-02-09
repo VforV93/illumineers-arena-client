@@ -198,7 +198,9 @@ export interface IDeckDetailedData {
         ink_colors: string[];
     };
     stats?: IDeckStats;
-    unimplementedCards?: ICardData[];
+    // Note: the backend currently returns lightweight objects { id, name } here
+    // rather than full ICardData; we keep the type broad and only rely on id/name where used.
+    unimplementedCards?: { id: string; name: string }[];
 }
 
 // Define interfaces for deck data
@@ -212,6 +214,8 @@ export interface StoredDeck {
     source: DeckSource;
     deckJSON: IDeckCard[];
     ink_colors: string[];
+    // Optional list of unimplemented cards in this deck (from backend)
+    unimplementedCards?: { id: string; name: string }[];
 }
 
 export interface DisplayDeck {
@@ -222,6 +226,8 @@ export interface DisplayDeck {
     deckJSON: IDeckCard[];
     source: DeckSource;
     ink_colors: string[];
+    // Optional list of unimplemented cards, propagated from StoredDeck
+    unimplementedCards?: { id: string; name: string }[];
 }
 
 export interface IGameState {

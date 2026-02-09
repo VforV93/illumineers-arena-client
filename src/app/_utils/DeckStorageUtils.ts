@@ -34,6 +34,7 @@ export const convertToDisplayDecks = (storedDecks: StoredDeck[]): DisplayDeck[] 
         metadata: { name: deck.name },
         favourite: deck.favourite,
         source: deck.source,
-        ink_colors: deck.ink_colors
+        ink_colors: deck.ink_colors,
+        unimplementedCards: deck.unimplementedCards,
     }));
 };
