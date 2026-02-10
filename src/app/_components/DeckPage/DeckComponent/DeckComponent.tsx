@@ -70,7 +70,7 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
     }
 
     const isCardNotImplemented = (cardId: string | undefined) =>
-        mainDeck?.unimplementedCards?.some((item: ICardData) => item.id === cardId);
+        mainDeck?.unimplementedCards?.some((item: { id: string; name: string }) => item.id === cardId);
 
     // Calculate the total counts from the decks.
     const deckCount = mainDeck?.deck.deckJSON.reduce(
