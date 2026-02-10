@@ -8,10 +8,10 @@ import PreferenceButton from '@/app/_components/_sharedcomponents/Preferences/_s
 import { IDeckData } from '@/app/_hooks/data/cards';
 import AddDeckDialog from '@/app/_components/_sharedcomponents/DeckPage/AddDeckDialog';
 import ConfirmationDialog from '@/app/_components/_sharedcomponents/DeckPage/ConfirmationDialog';
-import { CardStyle, DisplayDeck } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
-// import { useUser } from '@/app/_contexts/User.context';
+import { DisplayDeck } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import DeckScrollableBox from '../_components/DeckPage/DeckComponent/DeckScrollableBox';
 import { useDecksQuery } from '@/app/_hooks/queries';
+import { BlackTooltip } from '../_components/_sharedcomponents/Cards/BlackTooltip';
 
 
 const sortByOptions: string[] = [
@@ -43,19 +43,19 @@ const ScrollableTitle: React.FC<{ children: string }> = ({ children }) => {
         if (textRef.current && containerRef.current) {
             // First, set width to max-content to get the actual text width
             textRef.current.style.width = 'max-content';
-            const textWidth = textRef.current.offsetWidth+10;
+            const textWidth = textRef.current.offsetWidth + 10;
             const containerWidth = containerRef.current.offsetWidth;
-            
+
             // Only scroll if text is wider than container
             if (textWidth > containerWidth) {
                 // Calculate exact pixel value: move left by (textWidth - containerWidth)
                 const scrollAmount = containerWidth - textWidth;
                 const scrollDistance = Math.abs(scrollAmount); // Distance to travel
-                
+
                 // Constant speed: 30 pixels per second
                 const speedPixelsPerSecond = 30;
                 const duration = scrollDistance / speedPixelsPerSecond;
-                
+
                 textRef.current.style.transition = `transform ${duration}s linear`;
                 textRef.current.style.transform = `translateX(${scrollAmount}px)`;
                 textRef.current.style.textOverflow = 'clip';
@@ -311,6 +311,17 @@ const DeckPage: React.FC = () => {
             marginBottom: '7%',
             gap: '0.5rem',
             width: 'fit-content',
+            alignItems: 'center',
+        },
+        unimplementedIcon: {
+            width: 24,
+            height: 24,
+            flexShrink: 0,
+            backgroundImage: 'url(/not-implemented.svg)',
+            backgroundSize: 'contain',
+            backgroundRepeat: 'no-repeat',
+            backgroundPosition: 'center',
+            cursor: 'default',
         },
         favoriteIcon: {
             fontSize: '20px',
@@ -394,6 +405,8 @@ const DeckPage: React.FC = () => {
         },
     };
 
+    console.log(userDecks);
+
     return (
         <>
             <Box sx={styles.header}>
@@ -461,7 +474,18 @@ const DeckPage: React.FC = () => {
                                                         </ScrollableTitle>
                                                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                                                             {/* Card count icon */}
+                                                            {deck.unimplementedCards && deck.unimplementedCards.length > 0 && (
+                                                                <Box sx={{ display: 'flex', alignItems: 'center', color: 'white', fontSize: '0.875rem' }}>
+                                                                    <BlackTooltip
+                                                                        title="Some cards in this deck are not yet implemented and may not function properly in games."
+                                                                        placement="top"
+                                                                    >
+                                                                        <Box sx={styles.unimplementedIcon} />
+                                                                    </BlackTooltip>
+                                                                </Box>
+                                                            )}
                                                             <Box sx={{ display: 'flex', alignItems: 'center', color: 'white', fontSize: '0.875rem' }}>
+
                                                                 <Box
                                                                     sx={{
                                                                         width: '24px',
@@ -473,7 +497,10 @@ const DeckPage: React.FC = () => {
                                                                         marginRight: '4px',
                                                                     }}
                                                                 />
-                                                                <span style={{ marginRight: '4px' }}>{deck.deckJSON.reduce((sum: number, card: { count: number }) => sum + (card.count || 0), 0)}</span>
+                                                                <span style={{ marginRight: '4px' }}>
+                                                                    {deck.deckJSON.reduce((sum: number, card: { count: number }) => sum + (card.count || 0), 0)}
+                                                                </span>
+
                                                             </Box>
                                                             {/* Favorite button */}
                                                             {/* <Box

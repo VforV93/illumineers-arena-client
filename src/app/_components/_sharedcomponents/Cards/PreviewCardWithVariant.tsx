@@ -170,8 +170,6 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
             position: 'absolute',
             top: '25%',
             left: '25%',
-            pointerEvents: 'none',
-            display: notImplemented ? 'flex' : 'none',
             backgroundImage: 'url(/not-implemented.svg)',
             backgroundSize: 'contain',
             backgroundPosition: 'center',
@@ -309,7 +307,14 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
                         <AutoAwesomeIcon sx={{ fontSize: '18px', color: '#000' }} />
                     </Box>
                 )}
-                <Box sx={styles.unimplementedAlert} />
+                {notImplemented && (
+                    <BlackTooltip
+                        title="This card is not fully implemented yet and may not function properly."
+                        placement="top"
+                    >
+                        <Box sx={styles.unimplementedAlert} />
+                    </BlackTooltip>
+                )}
 
                 <Box sx={styles.counterIcon}>
                     <Typography sx={styles.numberFont}>

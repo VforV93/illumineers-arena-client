@@ -3,11 +3,36 @@ import type { Metadata } from 'next';
 import React from 'react';
 import ClientLayout from './ClientLayout';
 import './_utils/s3Utils';
-import { TITLE_LOWER } from './_utils/commonStrings';
+import { SUBTITLE, TITLE_LOWER } from './_utils/commonStrings';
 import { barlow } from './fonts';
 
 export const metadata: Metadata = {
-    title: TITLE_LOWER,
+    title: {
+        default: TITLE_LOWER,
+        template: `%s | ${TITLE_LOWER}`,
+    },
+    description: SUBTITLE,
+    applicationName: TITLE_LOWER,
+    metadataBase: new URL('https://illumineers-arena.ink'),
+    alternates: {
+        canonical: '/',
+    },
+    openGraph: {
+        title: TITLE_LOWER,
+        description: SUBTITLE,
+        siteName: TITLE_LOWER,
+        type: 'website',
+        url: '/',
+    },
+    twitter: {
+        card: 'summary_large_image',
+        title: TITLE_LOWER,
+        description: SUBTITLE,
+    },
+    robots: {
+        index: true,
+        follow: true,
+    },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
