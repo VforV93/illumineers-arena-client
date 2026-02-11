@@ -128,7 +128,6 @@ const ActionAnimation: React.FC = () => {
     if (!actionCardAnimation) {
         return null;
     }
-    console.log('actionCardAnimation', actionCardAnimation.card);
 
     return (
         <>

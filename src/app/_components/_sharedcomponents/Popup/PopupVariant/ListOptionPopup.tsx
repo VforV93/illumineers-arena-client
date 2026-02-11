@@ -65,7 +65,7 @@ export const ListOptionPopupModal = ({ data }: ButtonProps) => {
     const closeDiscardPilePopups = () => {
         popups
             .filter((popup): popup is PilePopup => popup.type === 'pile')
-            .filter((popup) => Boolean(popup.isDiscard))
+            .filter((popup) => Boolean(popup.isPlayableInside))
             .forEach((popup) => closePopup(popup.uuid));
     };
 

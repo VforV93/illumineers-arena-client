@@ -15,6 +15,7 @@ import {
 } from '../Popup.styles';
 import { PilePopup, PopupButton } from '../Popup.types';
 import { useGame } from '@/app/_contexts/Game.context';
+import FormattedText from '../../FormattedText';
 
 interface ButtonProps {
     data: PilePopup;
@@ -53,7 +54,7 @@ export const PilePopupModal = ({ data }: ButtonProps) => {
                             <GameCard
                                 card={card}
                                 cardback={data.cardback}
-                                preservePopupsOnClick={Boolean(data.isDiscard)}
+                                preservePopupsOnClick={Boolean(data.isPlayableInside)}
                             />
                         </Box>
                     ))}
@@ -102,7 +103,7 @@ export const PilePopupModal = ({ data }: ButtonProps) => {
                     {isMinimized ? <BiPlus /> : <BiMinus />}
                 </IconButton>
             </Box>
-            <Typography sx={subtitleStyle} hidden={isMinimized}>{data.subtitle}</Typography>
+            <Typography sx={subtitleStyle} hidden={isMinimized}><FormattedText text={data.subtitle ?? ''}/></Typography>
 
             {renderPopupContent()}
         </Box>

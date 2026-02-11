@@ -107,7 +107,7 @@ const PopupShell: React.FC<IPopupShellProps> = ({
 
     const hasDiscardPilePopupOpen = nonDefaultPopups.some(
         (popup): popup is PilePopup =>
-            (popup as PilePopup).isDiscard ?? false
+            (popup as PilePopup).isPlayableInside ?? false
     );
 
     const overlayStyle = {
