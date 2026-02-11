@@ -16,8 +16,9 @@ import LocationMoveCostIcon from './LocationMoveCostIcon';
 import Keywords from './Keywords';
 import CardValueAdjuster from './CardValueAdjuster';
 import { BlackTooltip } from './BlackTooltip';
+import UnderCardsIndicator from './UnderCardsIndicator';
 import { cardHoloStyle } from './HoloStyle';
-
+import { useUnderCards } from '@/app/_hooks/useUnderCards';
 interface IGameCardProps {
     card: ICardData;
     onClick?: () => void;
@@ -40,7 +41,7 @@ const GameCard: React.FC<IGameCardProps> = ({
     preservePopupsOnClick = false,
 }) => {
     const { sendGameMessage, connectedPlayer, getConnectedPlayerPrompt, distributionPromptData, gameState } = useGame();
-    const { clearPopups } = usePopup();
+    const { clearPopups, togglePopup } = usePopup();
 
     const distributeHealing = gameState?.players[connectedPlayer]?.promptState.distributeAmongTargets?.type === 'distributeHealing';
     const isOpponentEffect = gameState?.players[connectedPlayer]?.promptState.isOpponentEffect;
@@ -166,6 +167,8 @@ const GameCard: React.FC<IGameCardProps> = ({
             sendGameMessage(['cardClicked', subCard.uuid]);
         }
     }
+
+    const { isUnderCardsSelectable, handleUnderCardsClick } = useUnderCards(card, cardback);
 
     const borderColor = getBorderColor(card, connectedPlayer, getConnectedPlayerPrompt()?.promptType, cardStyle);
     const distributionAmount = distributionPromptData?.valueDistribution.find((item: DistributionEntry) => item.uuid === card.uuid)?.amount || 0;
@@ -358,31 +361,6 @@ const GameCard: React.FC<IGameCardProps> = ({
             backgroundSize: 'contain',
             backgroundRepeat: 'no-repeat',
             backgroundImage: 'url(/lorcana/game/castle.svg)',
-        },
-        underCardIcon: {
-            position: 'absolute',
-            width: card.zone === 'location' ? '18%' : '35%',
-            bottom: '-5%',
-            right: card.zone === 'location' ? '8%' : 'auto',
-            left: card.zone === 'location' ? 'auto' : '-4%',
-            aspectRatio: '41 / 30',
-            backgroundSize: 'contain',
-            backgroundRepeat: 'no-repeat',
-            backgroundImage: 'url(/lorcana/game/under.svg)',
-            zIndex: 5,
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            containerType: 'size',
-        },
-        underCardNumber: {
-            fontSize: '30cqw',
-            height: '50%',
-            fontWeight: '700',
-            color: 'black',
-            textShadow: '0px 0px 3px white',
-            fontFamily: `${lorcanaNumberFont.style.fontFamily} !important`,
         },
         loreIcon: {
             height: '25%',
@@ -603,14 +581,13 @@ const GameCard: React.FC<IGameCardProps> = ({
                     <Box sx={styles.isHidden} />
                 )}
 
-                {card.underCardIds && card.underCardIds.length > 0 && (
-                    <BlackTooltip title={`${card.underCardIds.length} card${card.underCardIds.length > 1 ? 's' : ''} under`} placement='right-start'>
-                        <Box sx={styles.underCardIcon}>
-                            <Typography sx={styles.underCardNumber}>
-                                {card.underCardIds.length}
-                            </Typography>
-                        </Box>
-                    </BlackTooltip>
+                {card.underCards && card.underCards.length > 0 && (
+                    <UnderCardsIndicator
+                        count={card.underCards.length}
+                        onClick={handleUnderCardsClick}
+                        zone={card.zone}
+                        selectable={isUnderCardsSelectable}
+                    />
                 )}
 
                 {/* {card.parentLocationId && card.zone === 'character' && (

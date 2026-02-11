@@ -90,7 +90,7 @@ const DeckDiscard: React.FC<IDeckDiscardProps> = ({ trayPlayer, isOpponent = fal
                 source: PopupSource.User,
                 buttons: null,
                 cardback: playerCardback,
-                isDiscard: true
+                isPlayableInside: true,
             })
         }
     }

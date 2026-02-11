@@ -70,7 +70,7 @@ export interface ICardData {
     // capturedCards?: ICardData[];
     parentLocationId?: string;
     charactersInIds?: string[];
-    underCardIds?: string[];
+    underCards?: { id: string; facedown: boolean }[];
 
     shiftedCards?: ICardData[];
     inkColors: IInkColor[];
@@ -263,6 +263,7 @@ export interface IGameState {
                 discard: ICardData[];
                 outsideTheGame: ICardData[];
                 shift: ICardData[];
+                under: ICardData[];
             };
         };
     };
