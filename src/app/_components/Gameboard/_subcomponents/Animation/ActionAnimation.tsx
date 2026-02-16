@@ -35,6 +35,8 @@ const actionPop = keyframes({
     '100%': { opacity: 0, transform: 'scale(0.98)' },
 });
 
+const ACTION_ANIMATION_LAST_SHOWN_KEY = 'illumineers-arena-actionAnimation-lastShownActionId';
+
 const styles = {
     holoStyle: cardHoloStyle,
     actionOverlay: (left: boolean) => ({
@@ -90,6 +92,19 @@ const ActionAnimation: React.FC = () => {
         const newLastPlayed = isNewCard(prevLastPlayed, currentLastPlayed);
 
         if (newLastPlayed) {
+            // Skip animation if we already showed it (e.g. after refresh or tab focus)
+            try {
+                const lastShownActionId = sessionStorage.getItem(ACTION_ANIMATION_LAST_SHOWN_KEY);
+                if (lastShownActionId === newLastPlayed.actionId) {
+                    prevLastplayedCardRef.current = currentLastPlayed;
+                    return;
+                }
+            } catch {
+                // sessionStorage unavailable (private mode, etc.) — don't show animation
+                prevLastplayedCardRef.current = currentLastPlayed;
+                return;
+            }
+
             // Clear any existing animation immediately
             if (animationTimeoutRef.current) {
                 window.clearTimeout(animationTimeoutRef.current);
@@ -100,7 +115,13 @@ const ActionAnimation: React.FC = () => {
 
             // Use requestAnimationFrame to ensure state reset happens before setting new animation
             requestAnimationFrame(() => {
-                // Capture the promptType at the moment the card is set to animate
+                // Only show animation if we can persist to sessionStorage (otherwise skip)
+                try {
+                    sessionStorage.setItem(ACTION_ANIMATION_LAST_SHOWN_KEY, newLastPlayed.actionId);
+                } catch {
+                    prevLastplayedCardRef.current = currentLastPlayed;
+                    return;
+                }
                 const player = gameState.players?.[connectedPlayer];
                 const currentPromptType = player?.promptState?.promptType;
                 const shouldBeOnLeft = currentPromptType && currentPromptType !== '' && currentPromptType !== 'actionWindow';
