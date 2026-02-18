@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Box, Divider, Typography } from '@mui/material';
 import PublicMatch from '../PublicMatch/PublicMatch';
 import { ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
+import { LorcanaGameFormat } from '@/app/_constants/constants';
 
 interface GameCardData {
     id: string;
@@ -12,9 +13,15 @@ interface GameCardData {
     player2Base: ICardData;
 }
 
+interface QueueLength {
+    format: LorcanaGameFormat;
+    length: number;
+}
+
 interface OngoingGamesData {
     numberOfOngoingGames: number;
     ongoingGames: GameCardData[];
+    queueLengths: QueueLength[];
 }
 
 const fetchOngoingGames = async (setGamesData: (games: OngoingGamesData | null) => void) => {
@@ -27,7 +34,7 @@ const fetchOngoingGames = async (setGamesData: (games: OngoingGamesData | null) 
 
         const fetchedData: OngoingGamesData = await response.json(); 
         fetchedData.ongoingGames.sort((a, b) => Number(a.isPrivate) - Number(b.isPrivate));
-        setGamesData(fetchedData);
+        setGamesData({...fetchedData, queueLengths: fetchedData.queueLengths.filter(({format}) => format === LorcanaGameFormat.Constructed)});
     } catch (err) {
         console.error('Error fetching ongoing games:', err);
         setGamesData(null); // Handle error case
@@ -87,6 +94,11 @@ const GamesInProgress: React.FC = () => {
                 <Typography variant="h3">Games in Progress</Typography>
                 <Typography variant="h3" sx={styles.activeGamesNumber}>{gamesData?.numberOfOngoingGames || 0}</Typography>
             </Box>
+            <Box sx={styles.headerBox}>
+                <Typography variant="h3">Players in queue</Typography>
+                <Typography variant="h3" sx={styles.activeGamesNumber}>{gamesData?.queueLengths[0].length || 0}</Typography>
+            </Box>
+
             {/* <Divider sx={styles.divider} />
             <Box>
                 {gamesData?.ongoingGames.map((match, index) => (
