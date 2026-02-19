@@ -22,6 +22,7 @@ import {
 } from '@/app/_utils/DeckStorageUtils';
 import { TITLE_LOWER } from '@/app/_utils/commonStrings';
 import FavoriteDeckSelector from '../FavoriteDeckSelector';
+import { useOngoingGamesQuery } from '@/app/_hooks/queries/useOngoingGamesQuery';
 
 interface IQuickGameFormProps {
     format?: string | null;
@@ -38,6 +39,8 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
 }) => {
     const router = useRouter();
     const { user } = useUser();
+    const { data: ongoingGamesData } = useOngoingGamesQuery();
+    const playersInQueue = ongoingGamesData?.queueLengths?.[0]?.length ?? 0;
 
     // Use external props if provided, otherwise use internal state
     const savedDecks = externalSavedDecks || [];
@@ -338,15 +341,22 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
                 /> */}
 
                 {/* Submit Button */}
-                <Button type="submit" disabled={queueState} variant="contained" sx={{
-                    ...styles.submitButtonStyle,
-                    '&.Mui-disabled': {
-                        backgroundColor: '#404040',
-                        color: 'var(--variant-containedColor)',
-                    },
-                }}>
-                    {queueState ? 'Queueing...' : 'Join Queue'}
-                </Button>
+                <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+                    <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 2 }}>
+                        <Button type="submit" disabled={queueState} variant="contained" sx={{
+                            ...styles.submitButtonStyle,
+                            '&.Mui-disabled': {
+                                backgroundColor: '#404040',
+                                color: 'var(--variant-containedColor)',
+                            },
+                        }}>
+                            {queueState ? 'Queueing...' : 'Join Queue'}
+                        </Button>
+                        <Typography component="span" variant="body1" color="white">
+                            {playersInQueue} {playersInQueue === 1 ? 'player' : 'players'} in queue
+                        </Typography>
+                    </Box>
+                </Box>
             </form>
             <ErrorModal
                 open={errorModalOpen}
