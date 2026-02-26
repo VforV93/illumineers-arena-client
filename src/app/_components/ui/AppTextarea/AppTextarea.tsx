@@ -48,7 +48,7 @@ export const AppTextarea = React.forwardRef<HTMLTextAreaElement, AppTextareaProp
                     aria-describedby={
                         hasError ? `${id}-error` : helperText ? `${id}-helper` : undefined
                     }
-                    className={cn(hasError && 'border-destructive focus-visible:ring-destructive', textareaClassName)}
+                    className={cn('border border-white/50 mt-1', hasError && 'border-destructive focus-visible:ring-destructive', textareaClassName)}
                     {...textareaProps}
                 />
                 {errorMessage && (

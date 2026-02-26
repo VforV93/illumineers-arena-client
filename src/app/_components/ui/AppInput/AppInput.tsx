@@ -48,7 +48,7 @@ export const AppInput = React.forwardRef<HTMLInputElement, AppInputProps>(
                     aria-describedby={
                         hasError ? `${id}-error` : helperText ? `${id}-helper` : undefined
                     }
-                    className={cn(hasError && 'border-destructive focus-visible:ring-destructive', inputClassName)}
+                    className={cn('border border-white/50 mt-1', hasError && 'border-destructive focus-visible:ring-destructive', inputClassName)}
                     {...inputProps}
                 />
                 {errorMessage && (
