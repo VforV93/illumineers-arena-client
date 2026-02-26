@@ -77,6 +77,26 @@ Check this file before starting work; update it when completing tasks.
     - **Deck**: Migrated to shadcn Card, Tailwind (no MUI Box/Typography); DeckScrollableBox called with `mainContainerClassName` for Tailwind path; Storybook: `Deck.stories.tsx`.
     - **Players**: Migrated to shadcn Card, Tailwind (no MUI Box/Typography/Grid); Storybook: `Players.stories.tsx`.
     - **DeckScrollableBox**: Supports `mainContainerClassName` for Tailwind-only path (used by Lobby/Deck); retains optional `styles.mainContainerStyle` for DeckPage/DeckComponent until those are migrated.
+  - **Phase 3 – QuickGame page**:
+    - **QuickGame (`quickGame/page.tsx`)**: Migrated from MUI Grid/Box to Tailwind; responsive layout with background image; Storybook: `quickGame/page.stories.tsx`.
+    - **SearchingForGame**: Migrated to shadcn Card, Tailwind (no MUI Card/Box/Typography); loader animation preserved; Storybook: `SearchingForGame.stories.tsx`.
+    - **FoundGame**: Migrated to shadcn Card, Tailwind (no MUI Card/Box/Typography); player avatars and countdown preserved; Storybook: `FoundGame.stories.tsx`.
+  - **Phase 3 – DeckPage**:
+    - **DeckPage (`DeckPage/page.tsx`)**: Migrated from MUI Box/Grid/Typography/CircularProgress to Tailwind + shadcn; responsive grid layout; Loader2 for loading state; deck selection and deletion preserved; Storybook: `DeckPage/page.stories.tsx`.
+    - **DeckPage detail (`DeckPage/[DeckId]/page.tsx`)**: Migrated from MUI Box/Typography/Grid/useMediaQuery to Tailwind; responsive layout (flex-col on mobile, flex-row on xl); Storybook: `DeckPage/[DeckId]/page.stories.tsx`.
+  - **Phase 3 – Admin page**:
+    - **Admin (`admin/server-settings/page.tsx`)**: Migrated from MUI Alert/Box/Button/Paper/TextField/Typography to shadcn Card + AppButton + AppInput + Tailwind; alert messages as styled divs; Storybook: `admin/server-settings/page.stories.tsx`.
+  - **Phase 4 – Global layout, theming, cleanup**:
+    - **AuthGuard**: Migrated from MUI Box/CircularProgress to Tailwind + Loader2 (no MUI); Storybook: `AuthGuard.stories.tsx`.
+    - **Preferences page** (`Preferences/page.tsx`): Migrated from MUI Box/Typography to Tailwind.
+    - **Unimplemented layout**, **DeckPage layout**: Migrated from MUI Box to Tailwind.
+    - **creategame page**: Migrated from MUI Box to Tailwind.
+    - **ClientProviders**: Removed global ThemeContextProvider; MUI theme no longer wraps non-Gameboard UI.
+    - **ClientLayout**: ThemeContextProvider (MUI) applied only when route is `/GameBoard`; Gameboard is the only subtree using MUI theme.
+    - **Theme.context.tsx** and **theme.ts**: Documented as Gameboard-only; architecture doc updated (`agent/docs/04-architecture.md`) with UI stack and component boundaries.
+  - **Phase 5 – Testing, QA, performance**:
+    - **QA regression checklist**: `agent/plan/03-qa-regression-checklist.md` – manual checklist for Auth, Decks, Lobby/Quick Game, Preferences, Admin, other pages, accessibility/responsiveness, Gameboard sanity.
+    - **Automated tests**: Vitest + React Testing Library + jsdom; `vitest.config.ts`, `vitest.setup.ts`; `npm run test` / `npm run test:run`. Minimal smoke test for `AppButton` (`AppButton.test.tsx`). Run `npm install` to install new devDependencies.
 
 ---
 
@@ -88,14 +108,11 @@ Check this file before starting work; update it when completing tasks.
 
 ## Next up
 
-1. Phase 3 – Continue page-level refactors (QuickGame, DeckPage, Preferences, Admin).
+1. Phase 6 – MUI de-scoping (non-Gameboard).
 
 ---
 
 ## Not started
 
-- Phase 3 – Page-level refactors (Lobby, QuickGame, DeckPage, Preferences, Auth, Admin).
-- Phase 4 – Global layout, theming, cleanup.
-- Phase 5 – Testing, QA, performance.
 - Phase 6 – MUI de-scoping (non-Gameboard).
 - **Phase 7 – Page review (final step)**: Review all pages one by one to modernize and rethink them; align layout, flows and patterns with desktop and mobile app best practices (touch targets, responsive, visual hierarchy, accessibility, navigation).

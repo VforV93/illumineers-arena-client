@@ -1,6 +1,6 @@
 'use client';
 import React, { useEffect, useRef, useState } from 'react';
-import { Box, Card, Typography } from '@mui/material';
+import { Card } from '@/app/_components/ui/card';
 import { useGame } from '@/app/_contexts/Game.context';
 import { ILobbyUserProps } from '@/app/_components/Lobby/LobbyTypes';
 import { useRouter } from 'next/navigation'
@@ -38,107 +38,41 @@ const FoundGame: React.FC = () => {
         }
     }, [playFoundOpponentSound]);
 
-    // ------------------------STYLES------------------------//
-
-    const styles = {
-        searchBox: {
-            width: '42rem',
-            backgroundColor: '#122237',
-            border: '3px solid #122237',
-            borderRadius: '15px',
-            padding: '30px',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-        },
-        connectingText: {
-            fontFamily: 'var(--font-barlow), sans-serif',
-            fontWeight: '600',
-            fontSize: '2.0em',
-            textAlign: 'center',
-        },
-        playerText: {
-            fontFamily: 'var(--font-barlow), sans-serif',
-            fontWeight: '600',
-            fontSize: '1.5em',
-            textAlign: 'center',
-        },
-        buttonsContainerStyle: {
-            display: 'flex',
-            justifyContent: 'center',
-            width: '100%',
-        },
-        readyImg: {
-            width: '15px',
-            height: '15px',
-            backgroundImage: 'url(/ready.png)',
-            backgroundSize: 'contain',
-            backgroundRepeat: 'no-repeat',
-            marginTop: '7px',
-            marginRight: '5px'
-        },
-        parentBoxStyling: {
-            position:'absolute',
-            display:'flex',
-            width:'100%',
-            justifyContent:'center'
-        },
-        CardSetContainerStyle:{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            position: 'relative',
-            width: '14.2rem',
-            height: '12.1rem',
-        },
-        playersContainer:{
-            display: 'flex',
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            width: '100%',
-            height: '12.1rem',
-            paddingLeft: '15px',
-            marginTop:'20px'
-        },
-        baseParent:{
-            display:'flex',
-            justifyContent: 'center',
-        }
-    };
-
     return (
-        <Card sx={styles.searchBox}>
-            <Box>
-                <Typography sx={styles.connectingText}>
+        <Card className="w-[42rem] bg-[#122237] border-[3px] border-[#122237] rounded-[15px] p-[30px] flex flex-col items-center">
+            <div className="flex flex-col items-center">
+                <h2 className="font-barlow font-semibold text-[2em] text-center text-foreground">
                     Match found!
-                </Typography>
-                <Typography sx={styles.playerText}>{countdownText}</Typography>
-            </Box>
-            <Box sx={styles.playersContainer}>
-                <Box sx={styles.CardSetContainerStyle}>
+                </h2>
+                <p className="font-barlow font-semibold text-[1.5em] text-center text-foreground">
+                    {countdownText}
+                </p>
+            </div>
+            <div className="flex flex-row justify-between w-full h-[12.1rem] pl-[15px] mt-5">
+                <div className="flex flex-col items-center relative w-[14.2rem] h-[12.1rem]">
                     <PlayerAvatar 
                         avatar={connectedUser?.avatar} 
                         size={100}
                         role={connectedUser?.role as Role}
                     />
-                    <Typography sx={{ ...styles.playerText, marginTop:'12px' }}>
+                    <p className="font-barlow font-semibold text-[1.5em] text-center text-foreground mt-3">
                         {connectedUser?.username}
-                    </Typography>
-                </Box>
-                <Typography sx={{ ...styles.connectingText, display:'flex',alignItems:'center' }}>
+                    </p>
+                </div>
+                <h2 className="font-barlow font-semibold text-[2em] text-center text-foreground flex items-center">
                     Vs
-                </Typography>
-                <Box sx={styles.CardSetContainerStyle}>
+                </h2>
+                <div className="flex flex-col items-center relative w-[14.2rem] h-[12.1rem]">
                     <PlayerAvatar 
                         avatar={opponentUser?.avatar} 
                         size={100}
                         role={opponentUser?.role as Role}
                     />
-                    <Typography sx={{ ...styles.playerText, marginTop:'12px' }}>
+                    <p className="font-barlow font-semibold text-[1.5em] text-center text-foreground mt-3">
                         {titleOpponent ?? 'Opponent'}
-                    </Typography>
-                </Box>
-            </Box>
+                    </p>
+                </div>
+            </div>
         </Card>
     );
 };

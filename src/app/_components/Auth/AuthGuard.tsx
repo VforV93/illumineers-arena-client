@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect } from 'react';
-import { Box, CircularProgress } from '@mui/material';
+import { Loader2 } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useUser } from '@/app/_contexts/User.context';
@@ -21,19 +21,9 @@ const AuthGuard: React.FC<AuthGuardProps> = ({ children }) => {
     const isDev = process.env.NODE_ENV === 'development';
 
     const loadingSpinner = (
-        <Box sx={{ 
-            display: 'flex', 
-            justifyContent: 'center', 
-            alignItems: 'center', 
-            width: '100vw', 
-            height: '100vh',
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            zIndex: 9999
-        }}>
-            <CircularProgress sx={{ color: 'white' }} />
-        </Box>
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center w-screen h-screen">
+            <Loader2 className="h-10 w-10 animate-spin text-primary" aria-hidden />
+        </div>
     );
 
     // Redirect side-effect to avoid navigation during render

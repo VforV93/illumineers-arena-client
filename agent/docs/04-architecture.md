@@ -56,6 +56,18 @@
   - **Preferences**:
     - talk to endpoints like `/change-username`, `/change-avatar`, `/change-cardback`, `/get-user-variants-preferences`, etc.
 
+- **UI stack and component boundaries**
+  - **shadcn/Tailwind (non-Gameboard)**:
+    - Primitives and wrappers live under `src/app/_components/ui/` (e.g. `AppButton`, `AppDialog`, `AppInput`, `card`, `dialog`, `dropdown-menu`).
+    - All pages and shared components outside the Gameboard use Tailwind + shadcn only. No MUI theme is applied on these routes.
+    - Global layout (`ClientLayout`), shell (Navbar, Footer), AuthGuard, and all non-Gameboard pages do not depend on MUI.
+  - **MUI (Gameboard only)**:
+    - The **Gameboard** (`src/app/_components/Gameboard/**`, `src/app/GameBoard/page.tsx`) still uses MUI. The MUI `ThemeProvider` and `CssBaseline` are applied only when the route is `/GameBoard` (see `ClientLayout.tsx` and `Theme.context.tsx`).
+    - Theme definition: `src/app/_theme/theme.ts` is the MUI theme used by the Gameboard. New non-Gameboard UI must not rely on it.
+  - **Shared components**:
+    - `src/app/_components/_sharedcomponents/` contains components that may be used from both stacks. Prefer building new shared pieces on shadcn/Tailwind; Gameboard-specific visuals stay on MUI until a future Gameboard migration.
+  - **Rule**: New features and pages must use shadcn/Tailwind. Do not introduce new MUI usage outside the Gameboard.
+
 ---
 
 ### Backend architecture (`illumineers-arena`)

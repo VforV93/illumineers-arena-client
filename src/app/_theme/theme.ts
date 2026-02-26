@@ -1,3 +1,7 @@
+/**
+ * MUI theme used by the Gameboard only. This theme is applied via ThemeContextProvider
+ * when the route is /GameBoard. The rest of the app uses shadcn/Tailwind.
+ */
 import { Height } from '@mui/icons-material';
 import { Theme, createTheme } from '@mui/material/styles';
 

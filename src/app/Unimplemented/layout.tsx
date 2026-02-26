@@ -1,5 +1,4 @@
 import React from 'react';
-import { Box } from '@mui/material';
 import { s3LorcanaBackgroundURL } from '@/app/_utils/s3Utils';
 
 export default function UnimplementedLayout({
@@ -7,37 +6,14 @@ export default function UnimplementedLayout({
 }: {
     children: React.ReactNode;
 }) {
-    // ----------------------Styles-----------------------------//
-    const styles = {
-        mainContainer: {
-            height: '100vh',
-            overflow: 'hidden',
-            backgroundImage: `url(${s3LorcanaBackgroundURL()})`,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-        },
-        overlayStyle:{
-            padding: '30px',
-            zIndex: 10,
-            backgroundColor: 'rgba(0, 0, 0, 0.6)',
-            border: '3px solid transparent',
-            backdropFilter: 'blur(30px)',
-            borderRadius:'15px',
-            width: '95vw',
-            justifySelf:'center',
-            height: '81vh',
-        },
-    }
     return (
-        // TODO: Update this to use Card
-        <Box sx={styles.mainContainer}>
-            <Box sx={styles.overlayStyle}>
+        <div
+            className="h-screen overflow-hidden bg-cover bg-center flex flex-col items-center justify-center"
+            style={{ backgroundImage: `url(${s3LorcanaBackgroundURL()})` }}
+        >
+            <div className="p-[30px] z-10 bg-black/60 border-[3px] border-transparent backdrop-blur-[30px] rounded-[15px] w-[95vw] h-[81vh]">
                 {children}
-            </Box>
-        </Box>
-    )
+            </div>
+        </div>
+    );
 }

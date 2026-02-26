@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { Alert, Box, Button, Paper, TextField, Typography } from '@mui/material';
 import { useRouter } from 'next/navigation';
 import {
     useUserQuery,
@@ -12,6 +11,9 @@ import {
 import { s3LorcanaBackgroundURL } from '@/app/_utils/s3Utils';
 import { TITLE } from '@/app/_utils/commonStrings';
 import { isSuperModRole } from '@/app/_utils/roleUtils';
+import { Card } from '@/app/_components/ui/card';
+import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
+import { AppInput } from '@/app/_components/ui/AppInput';
 
 export default function ServerSettingsPage() {
     const router = useRouter();
@@ -33,48 +35,6 @@ export default function ServerSettingsPage() {
     } = useRuntimeSettings(!!isSuperMod);
 
     const { mutate: saveSettings, isPending: isSavingSettings, error: saveSettingsError } = useRuntimeSettingsMutation();
-
-    const styles = {
-        mainContainer: {
-            height: '100vh',
-            overflow: 'hidden',
-            backgroundImage: `url(${s3LorcanaBackgroundURL()})`,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-            display: 'grid',
-        },
-        title: {
-            ml: '60px',
-            fontSize: '2.5em',
-            fontWeight: '600',
-            color: 'white',
-            alignSelf: 'flex-start',
-            mt: '10px',
-            cursor: 'pointer',
-            zIndex: 2,
-        },
-        content: {
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'flex-start',
-            mt: '40px',
-            px: 2,
-        },
-        panel: {
-            width: 'min(720px, 100%)',
-            p: 3,
-            backgroundColor: 'rgba(10, 10, 10, 0.75)',
-            color: 'white',
-            border: '1px solid rgba(255,255,255,0.12)',
-        },
-        row: {
-            display: 'flex',
-            gap: 2,
-            mt: 2,
-            flexWrap: 'wrap' as const,
-            alignItems: 'center',
-        }
-    };
 
     const handleSave = () => {
         setValidationError(null);
@@ -98,111 +58,106 @@ export default function ServerSettingsPage() {
     };
 
     return (
-        <Box sx={styles.mainContainer}>
-            <Typography sx={styles.title} onClick={() => router.push('/')}>
+        <div 
+            className="h-screen overflow-hidden bg-cover bg-center grid"
+            style={{
+                backgroundImage: `url(${s3LorcanaBackgroundURL()})`,
+            }}
+        >
+            <h1 
+                className="ml-[60px] text-[2.5em] font-semibold text-white self-start mt-2.5 cursor-pointer z-[2]"
+                onClick={() => router.push('/')}
+            >
                 {TITLE}
-            </Typography>
+            </h1>
 
-            <Box sx={styles.content}>
-                <Paper sx={styles.panel}>
-                    <Typography variant="h5" sx={{ mb: 1 }}>
+            <div className="flex justify-center items-start mt-10 px-2">
+                <Card className="w-full max-w-[720px] p-6 bg-[rgba(10,10,10,0.75)] text-white border border-white/12">
+                    <h2 className="mb-1 text-xl font-semibold">
                         Server settings
-                    </Typography>
-                    <Typography variant="body2" sx={{ opacity: 0.85 }}>
+                    </h2>
+                    <p className="opacity-85 text-sm">
                         Live runtime settings for this single server instance (SuperMod only).
-                    </Typography>
+                    </p>
 
                     {isUserLoading && (
-                        <Alert severity="info" sx={{ mt: 2 }}>
+                        <div className="mt-2 p-3 rounded-md bg-blue-500/15 border border-blue-500/30 text-blue-600 dark:text-blue-400" role="alert">
                             Loading user…
-                        </Alert>
+                        </div>
                     )}
 
                     {!isUserLoading && !user && (
-                        <Alert severity="warning" sx={{ mt: 2 }}>
+                        <div className="mt-2 p-3 rounded-md bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-400" role="alert">
                             You must be signed in to access this page.
-                        </Alert>
+                        </div>
                     )}
 
                     {!isUserLoading && user && !isSuperMod && (
-                        <Alert severity="error" sx={{ mt: 2 }}>
+                        <div className="mt-2 p-3 rounded-md bg-destructive/15 border border-destructive/30 text-destructive" role="alert">
                             Forbidden: SuperMod role required.
-                        </Alert>
+                        </div>
                     )}
 
                     {isSuperMod && isRuntimeSettingsLoading && (
-                        <Alert severity="info" sx={{ mt: 2 }}>
+                        <div className="mt-2 p-3 rounded-md bg-blue-500/15 border border-blue-500/30 text-blue-600 dark:text-blue-400" role="alert">
                             Loading settings…
-                        </Alert>
+                        </div>
                     )}
 
                     {(validationError || saveSettingsError || runtimeSettingsError) && (
-                        <Alert severity="error" sx={{ mt: 2 }}>
+                        <div className="mt-2 p-3 rounded-md bg-destructive/15 border border-destructive/30 text-destructive" role="alert">
                             {validationError ||
                                 saveSettingsError?.message ||
                                 (runtimeSettingsError as Error)?.message ||
                                 'Failed to load settings'}
-                        </Alert>
+                        </div>
                     )}
                     {info && (
-                        <Alert severity="success" sx={{ mt: 2 }}>
+                        <div className="mt-2 p-3 rounded-md bg-green-500/15 border border-green-500/30 text-green-600 dark:text-green-400" role="alert">
                             {info}
-                        </Alert>
+                        </div>
                     )}
 
                     {isSuperMod && (
-                        <Box sx={styles.row}>
-                            <TextField
+                        <div className="flex gap-2 mt-2 flex-wrap items-center">
+                            <AppInput
                                 label="Max ongoing games (-1 = unlimited)"
                                 value={maxOngoingGames}
                                 onChange={(e) => setMaxOngoingGames(e.target.value)}
-                                size="small"
                                 type="number"
-                                slotProps={{ htmlInput: { min: -1, max: 500, step: 1 } }}
-                                sx={{
-                                    width: 220,
-                                    '& .MuiInputBase-input': { color: 'white' },
-                                    '& .MuiInputLabel-root': { color: 'rgba(255,255,255,0.7)' },
-                                    '& .MuiOutlinedInput-notchedOutline': { borderColor: 'rgba(255,255,255,0.25)' },
-                                }}
+                                min={-1}
+                                max={500}
+                                step={1}
+                                className="w-[220px]"
                             />
-                            <TextField
+                            <AppInput
                                 label="Maintenance at (local time)"
                                 value={maintenanceAtLocal}
                                 onChange={(e) => setMaintenanceAtLocal(e.target.value)}
-                                size="small"
                                 type="datetime-local"
-                                sx={{
-                                    width: 260,
-                                    '& .MuiInputBase-input': { color: 'white' },
-                                    '& .MuiInputLabel-root': { color: 'rgba(255,255,255,0.7)' },
-                                    '& .MuiOutlinedInput-notchedOutline': { borderColor: 'rgba(255,255,255,0.25)' },
-                                }}
-                                slotProps={{ inputLabel: { shrink: true } }}
+                                className="w-[260px]"
                             />
-                            <Button
-                                variant="contained"
+                            <AppButton
                                 onClick={handleSave}
                                 disabled={isSavingSettings}
                             >
                                 {isSavingSettings ? 'Saving…' : 'Save'}
-                            </Button>
-                            <Button
-                                variant="outlined"
+                            </AppButton>
+                            <AppButton
+                                variant="secondary"
                                 onClick={() => setMaintenanceAtLocal('')}
                                 disabled={isSavingSettings}
-                                sx={{ borderColor: 'rgba(255,255,255,0.35)', color: 'white' }}
                             >
                                 Clear maintenance
-                            </Button>
-                            <Typography variant="body2" sx={{ opacity: 0.9 }}>
+                            </AppButton>
+                            <p className="opacity-90 text-sm">
                                 Current max: {settings?.maxOngoingGames ?? '—'} | Maintenance: {settings?.maintenanceAt ?? 'none'}
-                            </Typography>
-                        </Box>
+                            </p>
+                        </div>
                     )}
-                </Paper>
-            </Box>
-        </Box>
+                </Card>
+            </div>
+        </div>
     );
 }
 

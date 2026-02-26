@@ -1,7 +1,6 @@
 'use client';
 
 import { PopupProvider } from '@/app/_contexts/Popup.context';
-import { ThemeContextProvider } from '@/app/_contexts/Theme.context';
 import { UserProvider } from '@/app/_contexts/User.context';
 import { SessionProvider } from 'next-auth/react';
 import { QueryProvider } from './QueryProvider';
@@ -16,7 +15,7 @@ const ClientProviders: React.FC<IClientProvidersProps> = ({ children }) => {
             <QueryProvider>
                 <UserProvider>
                     <PopupProvider>
-                        <ThemeContextProvider>{children}</ThemeContextProvider>
+                        {children}
                     </PopupProvider>
                 </UserProvider>
             </QueryProvider>

@@ -38,7 +38,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
     return (
-        <html lang="en" className={`${barlow.variable} font-barlow`}>
+        <html lang="en" className={`dark ${barlow.variable} font-barlow`}>
             <body>
                 <ClientLayout>{children}</ClientLayout>
             </body>
