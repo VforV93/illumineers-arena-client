@@ -1,271 +1,195 @@
-import * as React from 'react';
-import { useState, useEffect, Dispatch, SetStateAction } from 'react';
-import Box from '@mui/material/Box';
-import Typography from '@mui/material/Typography';
-import { Divider, Alert } from '@mui/material';
+'use client';
+
+import React, { useState, useEffect } from 'react';
 import PreferenceOption from '@/app/_components/_sharedcomponents/Preferences/_subComponents/PreferenceOption';
 import VolumeSlider from '@/app/_components/_sharedcomponents/Preferences/_subComponents/VolumeSlider';
 import { useUser } from '@/app/_contexts/User.context';
-import {
-    loadPreferencesFromLocalStorage,
-} from '@/app/_utils/localStorageUtils';
+import { loadPreferencesFromLocalStorage } from '@/app/_utils/localStorageUtils';
 import { ISoundPreferences, LocalStoragePreferences } from '@/app/_contexts/UserTypes';
-import PreferenceButton from '@/app/_components/_sharedcomponents/Preferences/_subComponents/PreferenceButton';
-import { keyframes } from '@mui/system';
+import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
 import { savePreferencesGeneric } from '@/app/_utils/genericPreferenceFunctions';
 import { useSoundHandler } from '@/app/_hooks/useSoundHandler';
+import { cn } from '@/lib/utils';
 
 interface SoundOptionsTabProps {
-    setHasNewChanges?: Dispatch<SetStateAction<boolean>>;
+    setHasNewChanges?: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 enum SaveStatus {
     NoChange = 'NoChange',
     Success = 'Success',
-    Error = 'Error'
+    Error = 'Error',
 }
-
-const pulseBorder = keyframes`
-  0% {
-    border-color: rgba(0, 140, 255, 0.4);
-    box-shadow: 0 0 4px rgba(0, 140, 255, 0.4);
-  }
-  50% {
-    border-color: rgba(0, 180, 255, 0.6);
-    box-shadow: 0 0 8px rgba(0, 180, 255, 0.6);
-  }
-  100% {
-    border-color: rgba(0, 140, 255, 0.4);
-    box-shadow: 0 0 4px rgba(0, 140, 255, 0.4);
-  }
-`;
 
 function SoundOptionsTab({ setHasNewChanges }: SoundOptionsTabProps) {
     const { user } = useUser();
-    // Initialize sound handler with user preferences
-    const { saveVolumeToLocalStorage, getVolumeFromLocalStorage, getPreferences } = useSoundHandler();
+    const {
+        saveVolumeToLocalStorage,
+        getVolumeFromLocalStorage,
+        getPreferences,
+    } = useSoundHandler();
 
-    const [soundPreferences, setSoundPreferences] = useState<LocalStoragePreferences['sound']>(() => {
-        return getPreferences().sound
-    });
-
+    const [soundPreferences, setSoundPreferences] =
+        useState<LocalStoragePreferences['sound']>(() => getPreferences().sound);
     const [isSaving, setIsSaving] = useState(false);
     const [saveStatus, setSaveStatus] = useState<SaveStatus>(SaveStatus.NoChange);
-
     const [saveMessage, setSaveMessage] = useState<string | undefined>();
     const [hasChanges, setHasChanges] = useState(false);
-    const [volume, setVolume] = useState<number>(Math.round(getVolumeFromLocalStorage() * 100));
-    const [originalPreferences, setOriginalPreferences] = useState<LocalStoragePreferences['sound']>(undefined);
+    const [volume, setVolume] = useState(() =>
+        Math.round(getVolumeFromLocalStorage() * 100)
+    );
+    const [originalPreferences, setOriginalPreferences] =
+        useState<LocalStoragePreferences['sound']>(undefined);
 
     const tempAudio = new Audio('/audio/wow.wav');
-
-    const styles = {
-        typographyContainer: {
-            mb: '0.5rem',
-        },
-        functionContainer: {
-            mb: '3.5rem',
-        },
-        optionContainer: {
-            mb: '1.5rem',
-        },
-        saveButtonContainer: {
-            display: 'flex',
-            justifyContent: 'flex-start',
-            alignItems: 'center',
-            gap: '1rem',
-            mt: '2rem',
-            mb: '2rem',
-            pb: '2rem',
-        },
-        saveButton: {
-            minWidth: '120px',
-            ml: '5px',
-            '&:not(:disabled)': {
-                background: `linear-gradient(rgb(29, 29, 29), #0a3b4d) padding-box, 
-                    linear-gradient(to top, #038FC3, #0a3b4d) border-box`,
-                '&:hover': {
-                    background: `linear-gradient(rgb(29, 29, 29),rgb(20, 65, 81)) padding-box, 
-                    linear-gradient(to top, #038FC3, #0a3b4d) border-box`,
-                },
-                animation: `${pulseBorder} 4s infinite ease-in-out`,
-                boxShadow: '0 0 6px rgba(0, 140, 255, 0.5)',
-                border: '2px solid rgba(0, 140, 255, 0.5)',
-            },
-        },
-    };
 
     const handleVolumeChangeCommitted = (value: number) => {
         const volumeLevel = value / 100;
         try {
             tempAudio.volume = volumeLevel;
             tempAudio.currentTime = 0;
-            tempAudio.play().catch((error) => {
-                console.warn('Failed to play volume test sound:', error);
-            });
+            tempAudio.play().catch(() => {});
             saveVolumeToLocalStorage(volumeLevel);
-        } catch (error) {
-            console.warn('Error playing volume test sound:', error);
+        } catch {
+            // ignore
         }
     };
 
-    // Load user preferences on component mount TODO uncomment later
     useEffect(() => {
-        let preferences: LocalStoragePreferences['sound'];
-
         const localPreferences = loadPreferencesFromLocalStorage();
-        preferences = localPreferences.sound!;
-
-        setSoundPreferences(preferences);
-        setOriginalPreferences(preferences);
+        setSoundPreferences(localPreferences.sound!);
+        setOriginalPreferences(localPreferences.sound!);
     }, [user]);
 
-    // Check if there are unsaved changes
     useEffect(() => {
         if (!originalPreferences) return;
         const hasUnsavedChanges =
-            JSON.stringify(soundPreferences) !== JSON.stringify(originalPreferences) ||
-            volume !== (Math.round(getVolumeFromLocalStorage() * 100));
+            JSON.stringify(soundPreferences) !==
+                JSON.stringify(originalPreferences) ||
+            volume !== Math.round(getVolumeFromLocalStorage() * 100);
         setHasChanges(hasUnsavedChanges);
-        if (setHasNewChanges) {
-            setHasNewChanges(hasUnsavedChanges)
-        }
+        setHasNewChanges?.(hasUnsavedChanges);
     }, [soundPreferences, originalPreferences, volume]);
 
-    const handlePreferenceChange = <T extends keyof ISoundPreferences>(key: T, value: ISoundPreferences[T]): void => {
-        setSoundPreferences(prev => ({
-            ...prev,
-            [key]: value
-        }));
+    const handlePreferenceChange = <T extends keyof ISoundPreferences>(
+        key: T,
+        value: ISoundPreferences[T]
+    ) => {
+        setSoundPreferences((prev) => ({ ...prev, [key]: value }));
         setSaveStatus(SaveStatus.NoChange);
     };
 
     const handleSavePreferences = async () => {
         setIsSaving(true);
         setSaveStatus(SaveStatus.NoChange);
-        saveVolumeToLocalStorage(volume / 100)
+        saveVolumeToLocalStorage(volume / 100);
         try {
-            const result = savePreferencesGeneric(
-                { sound: soundPreferences },
-            );
+            savePreferencesGeneric({ sound: soundPreferences });
             setOriginalPreferences(soundPreferences);
             setSaveStatus(SaveStatus.Success);
             setSaveMessage('Sound preferences saved successfully.');
             setTimeout(() => setSaveStatus(SaveStatus.NoChange), 3000);
             setHasChanges(false);
-            if (setHasNewChanges) {
-                setHasNewChanges(false)
-            }
-        }
-        finally {
+            setHasNewChanges?.(false);
+        } finally {
             setIsSaving(false);
         }
     };
+
     return (
         <>
-            <Box sx={styles.functionContainer}>
-                <Typography sx={styles.typographyContainer} variant={'h2'}>General Sound</Typography>
-                <Divider sx={{ mb: '20px' }} />
-
-                <Box sx={styles.optionContainer}>
+            <section className="mb-14">
+                <h2 className="mb-2 text-lg font-semibold">General Sound</h2>
+                <hr className="mb-5 border-border" />
+                <div className="mb-6">
                     <PreferenceOption
-                        option={'Mute'}
-                        optionDescription={'Remove all in-game sounds.'}
+                        option="Mute"
+                        optionDescription="Remove all in-game sounds."
                         iconType="mute"
-                        onChange={(muted) => handlePreferenceChange('muteAllSound', muted)}
+                        onChange={(muted) =>
+                            handlePreferenceChange('muteAllSound', muted)
+                        }
                         defaultChecked={soundPreferences?.muteAllSound}
                     />
-                </Box>
+                </div>
                 <VolumeSlider
                     label="Game Volume"
                     description="Adjust the volume of all game sounds."
                     defaultValue={volume}
                     onChange={setVolume}
                     onChangeCommitted={handleVolumeChangeCommitted}
-                    disabled={soundPreferences?.muteAllSound || false}
+                    disabled={soundPreferences?.muteAllSound ?? false}
                 />
-            </Box>
+            </section>
 
-            <Box sx={styles.functionContainer}>
-                <Typography sx={styles.typographyContainer} variant={'h2'}>In-game Sound</Typography>
-                <Divider sx={{ mb: '20px' }} />
+            <section className="mb-14">
+                <h2 className="mb-2 text-lg font-semibold">In-game Sound</h2>
+                <hr className="mb-5 border-border" />
+                {[
+                    {
+                        key: 'muteCardAndButtonClickSound' as const,
+                        option: 'Card & Button Clicks',
+                        desc: 'Sound when clicking on cards, buttons and prompts.',
+                    },
+                    {
+                        key: 'muteYourTurn' as const,
+                        option: 'Your turn indicator',
+                        desc: 'Sound when it is your turn to perform an action.',
+                    },
+                    {
+                        key: 'muteChatSound' as const,
+                        option: 'Chat',
+                        desc: 'Sound for incoming chat messages.',
+                    },
+                    {
+                        key: 'muteOpponentFoundSound' as const,
+                        option: 'Opponent Found',
+                        desc: 'Sound when an opponent is found.',
+                    },
+                    {
+                        key: 'muteWinSound' as const,
+                        option: 'Win',
+                        desc: 'Sound when you win the game.',
+                    },
+                ].map(({ key, option, desc }) => (
+                    <div key={key} className="mb-6">
+                        <PreferenceOption
+                            option={option}
+                            optionDescription={desc}
+                            iconType="mute"
+                            onChange={(muted) => handlePreferenceChange(key, muted)}
+                            defaultChecked={soundPreferences?.[key]}
+                            disabled={soundPreferences?.muteAllSound}
+                        />
+                    </div>
+                ))}
+            </section>
 
-                <Box sx={styles.optionContainer}>
-                    <PreferenceOption
-                        option={'Card & Button Clicks'}
-                        optionDescription={'Sound when clicking on cards, buttons and prompts.'}
-                        iconType="mute"
-                        onChange={(muted) => handlePreferenceChange('muteCardAndButtonClickSound', muted)}
-                        defaultChecked={soundPreferences?.muteCardAndButtonClickSound}
-                        disabled={soundPreferences?.muteAllSound}
-                    />
-                </Box>
-
-                <Box sx={styles.optionContainer}>
-                    <PreferenceOption
-                        option={'Your turn indicator'}
-                        optionDescription={'Sound when it is your turn to perform an action.'}
-                        iconType="mute"
-                        onChange={(muted) => handlePreferenceChange('muteYourTurn', muted)}
-                        defaultChecked={soundPreferences?.muteYourTurn}
-                        disabled={soundPreferences?.muteAllSound}
-                    />
-                </Box>
-
-                <Box sx={styles.optionContainer}>
-                    <PreferenceOption
-                        option={'Chat'}
-                        optionDescription={'Sound for incoming chat messages.'}
-                        iconType="mute"
-                        onChange={(muted) => handlePreferenceChange('muteChatSound', muted)}
-                        defaultChecked={soundPreferences?.muteChatSound}
-                        disabled={soundPreferences?.muteAllSound}
-                    />
-                </Box>
-
-                <Box sx={styles.optionContainer}>
-                    <PreferenceOption
-                        option={'Opponent Found'}
-                        optionDescription={'Sound when an opponent is found.'}
-                        iconType="mute"
-                        onChange={(muted) => handlePreferenceChange('muteOpponentFoundSound', muted)}
-                        defaultChecked={soundPreferences?.muteOpponentFoundSound}
-                        disabled={soundPreferences?.muteAllSound}
-                    />
-                </Box>
-
-                <Box sx={styles.optionContainer}>
-                    <PreferenceOption
-                        option={'Win'}
-                        optionDescription={'Sound when you win the game.'}
-                        iconType="mute"
-                        onChange={(muted) => handlePreferenceChange('muteWinSound', muted)}
-                        defaultChecked={soundPreferences?.muteWinSound}
-                        disabled={soundPreferences?.muteAllSound}
-                    />
-                </Box>
-            </Box>
-
-            {/* Save Button and Status */}
-            <Box sx={styles.saveButtonContainer}>
-                <PreferenceButton
-                    variant="standard"
-                    buttonFnc={handleSavePreferences}
+            <div className="flex justify-start items-center gap-4 mt-8 mb-8 pb-8">
+                <AppButton
+                    onClick={handleSavePreferences}
                     disabled={!hasChanges || isSaving}
-                    text={'Save Changes'}
-                />
-                {saveStatus === 'Success' && (
-                    <Alert severity="success" sx={{ flexGrow: 1, background: 'none', color: 'green' }}>
+                >
+                    Save Changes
+                </AppButton>
+                {saveStatus === SaveStatus.Success && (
+                    <p
+                        className={cn(
+                            'flex-1 text-sm text-green-600 dark:text-green-400'
+                        )}
+                        role="status"
+                    >
                         {saveMessage}
-                    </Alert>
+                    </p>
                 )}
-                {saveStatus === 'Error' && (
-                    <Alert severity="error" sx={{ flexGrow: 1, background: 'none', color: 'red' }}>
+                {saveStatus === SaveStatus.Error && (
+                    <p className="flex-1 text-sm text-destructive" role="alert">
                         {saveMessage}
-                    </Alert>
+                    </p>
                 )}
-            </Box>
+            </div>
         </>
     );
-};
+}
+
 export default SoundOptionsTab;

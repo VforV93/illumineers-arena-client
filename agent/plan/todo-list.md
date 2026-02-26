@@ -34,20 +34,34 @@ Check this file before starting work; update it when completing tasks.
   - **PilePopup**, **DefaultPopup**: GradientBorderButton → AppButton.
   - **DeckPage/page.tsx**: removed unused StyledTextField import (typo fix).
   - **Storybook**: added stories for **FavoriteDeckSelector** (`FavoriteDeckSelector.stories.tsx`) and **AddDeckDialog** (`AddDeckDialog.stories.tsx`).
+  - **ErrorModal**: migrated to AppDialog + AppButton (no MUI); Storybook: `ErrorModal.stories.tsx`.
+  - **ConfirmationDialog**: migrated to AppDialog + AppButton (no MUI); Storybook: `ConfirmationDialog.stories.tsx`.
+  - **Preferences (full migration)**:
+    - **PreferencesComponent**: Tailwind + AppButton, lucide X icon (no MUI).
+    - **VerticalTabs**: shadcn Tabs (vertical layout), Tailwind (no MUI Tabs/Tab).
+    - **Preferences.types**: removed MUI SxProps/Theme from IButtonType.
+    - **PreferenceCheckbox**: AppCheckbox (no MUI).
+    - **PreferenceOption**: Tailwind + AppCheckbox/StyledMuteButton (no MUI Box/Typography).
+    - **StyledMuteButton**, **VolumeSlider**, **CardBack**, **BlockedUser**: Tailwind / native input (no MUI).
+    - **KeyboardLayout**: Tailwind + div/span (no MUI Box/Typography).
+    - **CurrentGameTab**, **EndGameOptionsQuickMatch**, **EndGameOptionsCustom**: AppButton + Tailwind.
+    - **SoundOptionsTab**, **BlockListTab**, **GameOptionsTab**, **CardBacksTab**, **KeyboardShortcutsTab**: AppInput/AppButton/PreferenceOption + Tailwind.
+    - **GeneralTab**: AppDialog, AppButton, AppInput, Tailwind (no MUI Dialog/TextField/Button/Tooltip).
+    - **BugReport**, **BugReportDialog**: AppDialog, AppButton, AppTextarea (no MUI).
+    - Storybook: `PreferencesComponent.stories.tsx`. (BugReportDialog had existing stories.)
 
 ---
 
 ## In progress
 
-- **Phase 2 – Shared components refactor**: Next targets: ErrorModal (shadcn Dialog), remaining Preferences components, other shared (Chat, WelcomePopup, UpdatePopup, PlayerAvatar, etc.).
+- **Phase 2 – Shared components refactor**: Next targets: other shared (Chat, WelcomePopup, UpdatePopup, PlayerAvatar, FormattedText). PreferenceButton still used by DeckPage, Unimplemented, Terms, WelcomePopup, UpdatePopup, TermsAcceptanceModal (to be migrated in page-level or shared refactors).
 
 ---
 
 ## Next up
 
-1. ErrorModal, ConfirmationDialog → shadcn Dialog / AppDialog.
-2. Preferences: full migration of PreferencesComponent and sub-tabs to shadcn primitives.
-3. Other shared: Chat, WelcomePopup, UpdatePopup, PlayerAvatar, FormattedText.
+1. Other shared: Chat, WelcomePopup, UpdatePopup, PlayerAvatar, FormattedText.
+2. Replace remaining PreferenceButton usages with AppButton (DeckPage, Unimplemented, Terms, WelcomePopup, UpdatePopup, TermsAcceptanceModal).
 
 ---
 

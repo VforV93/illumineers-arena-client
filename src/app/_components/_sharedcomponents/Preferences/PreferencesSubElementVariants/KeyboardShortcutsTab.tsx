@@ -1,114 +1,49 @@
-import Box from '@mui/material/Box';
-import Grid from '@mui/material/Grid';
-import { Divider, Typography } from '@mui/material';
+'use client';
+
+import React, { useState } from 'react';
 import { AppInput } from '@/app/_components/ui/AppInput';
-import { useState } from 'react';
 import KeyboardLayout from '@/app/_components/_sharedcomponents/Preferences/_subComponents/KeyboardLayout';
+import { cn } from '@/lib/utils';
+
+const keyPadStyle =
+    'bg-muted h-fit py-2 px-2 rounded mr-2 min-w-[42px] text-center text-sm font-semibold';
+
+const shortcuts: { key: string; action: string }[] = [
+    { key: 'ESC', action: 'Menu' },
+    { key: 'Space Bar', action: 'Pass / End turn' },
+    { key: 'U', action: 'Undo' },
+    { key: 'A', action: 'Concede' },
+    { key: 'L', action: 'Leader Ability / Deploy' },
+    { key: 'C', action: 'Chat' },
+    { key: 'M', action: 'Modal Minimize' },
+    { key: 'H', action: 'History' },
+    { key: 'I', action: 'Claim Initiative' },
+];
 
 function KeyboardShortcutsTab() {
-    const [welcomeMessage, setWelcomeMessage] = useState<string>('');
-    const styles = {
-        typographyContainer: {
-            mb: '0.5rem',
-        },
-        functionContainer:{
-            mb:'1.5rem',
-        },
-        contentContainer:{
-            display:'flex',
-            flexDirection:'row',
-            alignItems: 'center'
-        },
-        keyboardStyle:{
-            height: '17rem',
-            width: '100%',
-            mb:'30px',
-        },
-        keyPadsStyle:{
-            backgroundColor: '#1C2933',
-            width: 'fit-content',
-            padding: '0.5rem',
-            borderRadius: '5px',
-            mr:'10px',
-            minWidth:'42px',
-            textAlign: 'center',
-        },
-        gridStyle:{
-            mt:'20px',
-            gap:'20px',
-            gridTemplateColumns: 'auto auto auto',
-            display:'grid',
-        }
-    }
+    const [welcomeMessage, setWelcomeMessage] = useState('');
 
     return (
         <>
-            <Box sx={styles.functionContainer}>
+            <section className="mb-6">
                 <KeyboardLayout />
-                <Grid sx={styles.gridStyle}>
-                    <Box sx={{ display:'flex', flexDirection:'row', alignItems:'center' }}>
-                        <Box sx={styles.keyPadsStyle}>
-                            <Typography variant={'h3'}>ESC</Typography>
-                        </Box>
-                        <Typography>Menu</Typography>
-                    </Box>
-                    <Box sx={{ display:'flex', flexDirection:'row', alignItems:'center' }}>
-                        <Box sx={styles.keyPadsStyle}>
-                            <Typography variant={'h3'}>Space Bar</Typography>
-                        </Box>
-                        <Typography>Pass / End turn</Typography>
-                    </Box>
-                    <Box sx={{ display:'flex', flexDirection:'row', alignItems:'center' }}>
-                        <Box sx={styles.keyPadsStyle}>
-                            <Typography variant={'h3'}>U</Typography>
-                        </Box>
-                        <Typography>Undo</Typography>
-                    </Box>
-                    <Box sx={{ display:'flex', flexDirection:'row', alignItems:'center' }}>
-                        <Box sx={styles.keyPadsStyle}>
-                            <Typography variant={'h3'}>A</Typography>
-                        </Box>
-                        <Typography>Concede</Typography>
-                    </Box>
-                    <Box sx={{ display:'flex', flexDirection:'row', alignItems:'center' }}>
-                        <Box sx={styles.keyPadsStyle}>
-                            <Typography variant={'h3'}>L</Typography>
-                        </Box>
-                        <Typography>Leader Ability / Deploy</Typography>
-                    </Box>
-                    <Box sx={{ display:'flex', flexDirection:'row', alignItems:'center' }}>
-                        <Box sx={styles.keyPadsStyle}>
-                            <Typography variant={'h3'}>C</Typography>
-                        </Box>
-                        <Typography>Chat</Typography>
-                    </Box>
-                    <Box sx={{ display:'flex', flexDirection:'row', alignItems:'center' }}>
-                        <Box sx={styles.keyPadsStyle}>
-                            <Typography variant={'h3'}>M</Typography>
-                        </Box>
-                        <Typography>Modal Minimize</Typography>
-                    </Box>
-                    <Box sx={{ display:'flex', flexDirection:'row', alignItems:'center' }}>
-                        <Box sx={styles.keyPadsStyle}>
-                            <Typography variant={'h3'}>H</Typography>
-                        </Box>
-                        <Typography>History</Typography>
-                    </Box>
-                    <Box sx={{ display:'flex', flexDirection:'row', alignItems:'center' }}>
-                        <Box sx={styles.keyPadsStyle}>
-                            <Typography variant={'h3'}>I</Typography>
-                        </Box>
-                        <Typography>Claim Initiative</Typography>
-                    </Box>
-                </Grid>
-            </Box>
-            <Box sx={{ ...styles.functionContainer, mb:'0px' }}>
-                <Divider sx={{ mb:'20px' }}/>
-                <Box sx={{ display:'flex', flexDirection:'row', alignItems:'center' }}>
-                    <Box sx={styles.keyPadsStyle}>
-                        <Typography variant={'h3'}>W</Typography>
-                    </Box>
-                    <Typography sx={{ mb:'0px', mr:'10px' }}>Welcome Message: </Typography>
+                <div className="mt-5 grid grid-cols-[repeat(3,auto)] gap-5">
+                    {shortcuts.map(({ key, action }) => (
+                        <div
+                            key={key}
+                            className="flex flex-row items-center"
+                        >
+                            <div className={cn(keyPadStyle)}>{key}</div>
+                            <span className="text-sm">{action}</span>
+                        </div>
+                    ))}
+                </div>
+            </section>
+            <section className="mb-0">
+                <hr className="mb-5 border-border" />
+                <div className="flex flex-row items-center gap-2">
+                    <div className={cn(keyPadStyle)}>W</div>
+                    <span className="mr-2 text-sm">Welcome Message:</span>
                     <AppInput
                         type="text"
                         value={welcomeMessage}
@@ -116,9 +51,10 @@ function KeyboardShortcutsTab() {
                         placeholder="Good luck, have fun!"
                         className="w-1/2 min-w-[200px]"
                     />
-                </Box>
-            </Box>
+                </div>
+            </section>
         </>
     );
 }
+
 export default KeyboardShortcutsTab;
