@@ -180,7 +180,7 @@ const HomePagePlayMode: React.FC = () => {
                             value={value}
                             onValueChange={handleTabChange}
                             defaultValue={defaultTab}
-                            listClassName="px-4 pt-4 pb-0 bg-muted/50 border-border"
+                            listClassName="px-4 pt-4 pb-0 border-border"
                             contentClassName="px-6 pb-6 min-h-0 overflow-auto"
                         />
                     </CardContent>
