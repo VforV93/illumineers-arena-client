@@ -46,7 +46,7 @@ export const AppCheckbox = React.forwardRef<
                             </label>
                         )}
                         {description && (
-                            <p className="text-sm text-slate-500 dark:text-slate-400">
+                            <p className="text-sm text-muted-foreground">
                                 {description}
                             </p>
                         )}

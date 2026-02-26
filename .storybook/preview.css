@@ -1,4 +1,4 @@
-/* Allineamento con l'app: stesso font (Barlow) e sfondo */
+/* Allineamento con l'app: font (Barlow) e sfondo; colori da tema (chiaro/scuro) */
 body,
 #storybook-root {
   font-family: 'Barlow', var(--font-barlow), sans-serif;
@@ -6,7 +6,7 @@ body,
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-  background-color: #0f172a;
-  min-height: 100vh;
-  color: #f8fafc;
+  background-color: var(--background);
+  /* min-height: 100vh; */
+  color: var(--foreground);
 }

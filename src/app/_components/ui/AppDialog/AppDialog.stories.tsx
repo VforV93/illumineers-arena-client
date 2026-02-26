@@ -31,7 +31,7 @@ function DialogDemo() {
                     </>
                 }
             >
-                <p className="text-sm text-slate-600 dark:text-slate-400">
+                <p className="text-sm text-muted-foreground">
                     Dialog body content.
                 </p>
             </AppDialog>

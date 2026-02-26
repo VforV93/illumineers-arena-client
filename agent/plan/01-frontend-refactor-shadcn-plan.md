@@ -1,5 +1,16 @@
 ## Illumineers Arena – Frontend Refactor Plan (MUI → shadcn/ui)
 
+---
+
+### ⚠️ CRITICAL NOTE – STORYBOOK (DO NOT FORGET)
+
+- **For every new or refactored component** (UI primitive, `App*` wrapper, shared component) **it is mandatory** to add a co-located Storybook file: `*.stories.tsx` (or `*.stories.mdx`) in the same folder as the component.
+- **Always check** whether a Storybook story file exists for the component; if not, generate it before considering the task done.
+- **Do not consider a task completed** until the story documenting the component’s states and usage has been added (and committed).
+- If the plan does not mention it explicitly for a given component, **add it anyway** to the task checklist. **Storybook is not optional.**
+
+---
+
 ### Core principle: DO NOT base on the old UI
 
 - **Do not replicate the existing UI.** The goal is to **fully detach** from how things were done before and **rebuild from scratch** anything that is not strictly functional.
@@ -190,8 +201,8 @@
    - **Storybook discovery**
      - Story files follow the pattern `*.stories.@(ts|tsx|mdx)` and are co‑located with the component they document.
      - Complex components (e.g. `Preferences`, `Popup` variants) may group sub‑stories in the same folder, but still under the main component directory.
-   - **Rule: always add a Storybook story**
-     - For **every** refactored or new component (UI primitive, wrapper, or shared component), **always** add a co‑located `*.stories.tsx` (or `*.stories.mdx`) that documents the component’s states and usage. Consider this a mandatory step before marking the task done; if the plan does not mention it explicitly for a given component, add it to the checklist for that task.
+  - **Rule: always add a Storybook story**
+    - For **every** refactored or new component (UI primitive, wrapper, or shared component), **always** add a co‑located `*.stories.tsx` (or `*.stories.mdx`) that documents the component’s states and usage. **Always check** whether a story file already exists; if not, generate it. Consider this a mandatory step before marking the task done; if the plan does not mention it explicitly for a given component, add it to the checklist for that task.
 
 Deliverables:
 - Note under `agent/plan/` describing the shadcn primitives selected for the **new** UI (not a “mapping” from the old one).

@@ -1,95 +1,105 @@
-## Illumineers Arena – Primitives shadcn/ui per la nuova UI
+## Illumineers Arena – shadcn/ui primitives for the new UI
 
-### Principio: NON basarsi sulla UI vecchia
+---
 
-- **Non** usare la UI esistente (MUI o altro) come riferimento visivo o di layout.
-- **Non** “mappare” o “sostituire 1:1” componenti vecchi con componenti nuovi per somigliare al passato.
-- Dal codice esistente si estrae **solo**:
-  - **Cosa deve fare** l’app (flussi, dati, comportamenti, feature).
-  - **Dove** quelle funzionalità sono usate (quali pagine, quali componenti).
-- **Tutto il resto** (aspetto, layout, gerarchia visiva, pattern UI) si **ridisegna da zero** usando shadcn/ui e Tailwind come base per la **nuova** interfaccia.
+### ⚠️ CRITICAL NOTE – STORYBOOK (DO NOT FORGET)
+
+- **For every new or refactored component**, **always** add a co-located `*.stories.tsx` (or `*.stories.mdx`) file that documents states and usage.
+- **Always check** whether a Storybook story file exists for the component; if not, generate it before considering the task done.
+- Consider it a **mandatory step** before marking the task as completed. **Storybook is not optional.**
+
+---
+
+### Principle: DO NOT base on the old UI
+
+- **Do not** use the existing UI (MUI or otherwise) as a visual or layout reference.
+- **Do not** "map" or "replace 1:1" old components with new ones to resemble the past.
+- From the existing codebase, extract **only**:
+  - **What** the app must do (flows, data, behaviours, features).
+  - **Where** those features are used (which pages, which components).
+- **Everything else** (appearance, layout, visual hierarchy, UI patterns) is **redesigned from scratch** using shadcn/ui and Tailwind as the base for the **new** interface.
 
 ---
 
 ### Project reference and documentation
 
-- Come riferimento di progetto, usare la documentazione in **`agent/docs`** per contesto, decisioni architetturali e convenzioni.
+- As a project reference, use the documentation in **`agent/docs`** for context, architectural decisions, and conventions.
 
 ---
 
-### Cosa mantenere (solo funzionale)
+### What to keep (functional only)
 
-Dall’inventario del codebase si identificano **solo** le funzionalità da preservare, non il modo in cui sono presentate:
+From the codebase inventory, identify **only** the functionality to preserve, not how it is presented:
 
-- **Flussi**: login, lobby, creazione partita, deck, preferenze, admin, ecc.
-- **Dati e API**: stessi endpoint, stessi contesti (User, Game, React Query), stessi dati dove servono.
-- **Comportamenti**: logout, leave lobby, salva preferenze, validazioni, messaggi di errore, manutenzione, ecc.
-- **Gameboard**: escluso dal refactor UI per ora (resta su MUI).
+- **Flows**: login, lobby, game creation, deck, preferences, admin, etc.
+- **Data and APIs**: same endpoints, same contexts (User, Game, React Query), same data where needed.
+- **Behaviours**: logout, leave lobby, save preferences, validation, error messages, maintenance, etc.
+- **Gameboard**: excluded from UI refactor for now (remains on MUI).
 
-Layout, colori, disposizione, “dove mettere il menu”, “come appare un form” sono **scelte di design nuove**, non derivate dalla vecchia UI.
+Layout, colours, placement, "where to put the menu", "how a form looks" are **new design choices**, not derived from the old UI.
 
 ---
 
-### Primitives shadcn/ui (base per la nuova UI)
+### shadcn/ui primitives (base for the new UI)
 
-Set di primitives da usare sotto `src/app/_components/ui/**` per costruire la **nuova** interfaccia:
+Set of primitives to use under `src/app/_components/ui/**` to build the **new** interface:
 
 - **Buttons**: `Button`
-- **Form e input**: `Input`, `Textarea`, `Select`, `Checkbox`, `Switch` (e in seguito `Slider`, `RadioGroup` se servono)
-- **Overlay e feedback**: `Dialog`, `AlertDialog`, `Popover`, `DropdownMenu`, `Tooltip`
-- **Layout e contenuto**: `Card`, `Tabs`, `Skeleton`
-- **Notifiche**: `Sonner` (o simile) per toast, con helper di progetto
+- **Forms and inputs**: `Input`, `Textarea`, `Select`, `Checkbox`, `Switch` (and later `Slider`, `RadioGroup` if needed)
+- **Overlays and feedback**: `Dialog`, `AlertDialog`, `Popover`, `DropdownMenu`, `Tooltip`
+- **Layout and content**: `Card`, `Tabs`, `Skeleton`
+- **Notifications**: `Sonner` (or similar) for toasts, with project helpers
 
-Stile: usare il default shadcn (o una theme custom definita **per il nuovo design**), non per emulare la vecchia UI.
-
----
-
-### Wrappers di progetto (`App*`)
-
-Per non esporre i dettagli di shadcn al resto dell’app, si usano wrapper:
-
-- **`AppButton`**: varianti (primary, secondary, danger, ghost) definite per la **nuova** UI.
-- **`AppInput`** / **`AppTextarea`**: label, helper text, error, `fullWidth` come serve al nuovo design.
-- **`AppSelect`**: selezione valore in form (QuickGame, CreateGame, Preferences, ecc.).
-- **`AppCheckbox`** / **`AppSwitch`**: boolean con label/descrizione, stile allineato al nuovo design.
-- **`AppDialog`**: header, footer, chiusura; per conferme e contenuti modali.
-- **`AppCard`**: superfici per card, riepiloghi, pannelli (home, deck, lobby, ecc.).
-- **`AppTabs`**: navigazione a tab (preferenze, dettaglio deck, ecc.).
-
-Posizione: `src/app/_components/ui/AppButton/AppButton.tsx` (e storie Storybook) e analoghi per gli altri.
+Style: use the default shadcn (or a custom theme defined **for the new design**), not to emulate the old UI.
 
 ---
 
-### Uso dei primitives (senza “mapping” dalla vecchia UI)
+### Project wrappers (`App*`)
 
-- **Pulsanti e azioni**: `AppButton` (primary/secondary/danger/ghost) e, se serve, `Button` con `size="icon"`.
-- **Testo e textarea**: `AppInput`, `AppTextarea`; validazione e messaggi via stato React (e eventuale pattern Form).
-- **Selezione e menu**: valore singolo → `AppSelect`; menu contestuali (profilo, “more”) → `DropdownMenu`; conferme → `AppDialog` / `AlertDialog`.
-- **Boolean**: `AppCheckbox`, `AppSwitch` dove servono toggle nel nuovo layout.
-- **Modali**: `AppDialog` per contenuti e conferme.
-- **Overlay**: preview, info piccoli → `Popover`; tooltip → `Tooltip`.
-- **Superfici e sezioni**: `AppCard`; layout con HTML semantico e Tailwind.
-- **Tab**: `AppTabs` dove il nuovo design prevede tab.
-- **Feedback globale**: toast con Sonner (o equivalente).
+To avoid exposing shadcn details to the rest of the app, use wrappers:
 
-Nessuna di queste scelte è “per sostituire MUI”: sono i mattoni della **nuova** UI.
+- **`AppButton`**: variants (primary, secondary, danger, ghost) defined for the **new** UI.
+- **`AppInput`** / **`AppTextarea`**: label, helper text, error, `fullWidth` as needed by the new design.
+- **`AppSelect`**: value selection in forms (QuickGame, CreateGame, Preferences, etc.).
+- **`AppCheckbox`** / **`AppSwitch`**: boolean with label/description, style aligned with the new design.
+- **`AppDialog`**: header, footer, close; for confirmations and modal content.
+- **`AppCard`**: surfaces for cards, summaries, panels (home, deck, lobby, etc.).
+- **`AppTabs`**: tab navigation (preferences, deck detail, etc.).
 
----
-
-### Token e theme (per il nuovo design)
-
-Quando si customizzano colori e tipografia, farlo **per il nuovo design** (brand Illumineers, accessibilità, leggibilità), non per “avvicinarsi” al tema MUI vecchio:
-
-- Usare token semantici (`--primary`, `--background`, `--card`, `--destructive`, ecc.) e Tailwind.
-- **Sempre** abbinare sfondo e testo con contrasto sufficiente; preferire coppie semantiche (`bg-background` + `text-foreground`, ecc.).
-- Tipografia e spacing: definiti in base al nuovo design system, non al tema MUI.
+Location: `src/app/_components/ui/AppButton/AppButton.tsx` (and Storybook stories) and the same pattern for the others.
 
 ---
 
-### Linee guida
+### Using the primitives (no "mapping" from the old UI)
 
-- **Nuovi componenti**: usare i wrapper `App*` e Tailwind; stile e layout in linea con la **nuova** UI.
-- **Componenti da riimplementare**: mantenere **solo** dati, flussi e comportamenti; **ridisegnare** struttura e aspetto con primitives shadcn e Tailwind.
-- **Gameboard**: resta su MUI; non usare questi primitives finché non ci sarà un refactor dedicato.
-- **Non** prendere come riferimento visivo o di layout la UI esistente; identificare solo cosa deve **fare** l’app e rifare il resto da zero.
-- **Storybook**: per **ogni** componente nuovo o rifattorizzato aggiungere **sempre** un file `*.stories.tsx` (o `*.stories.mdx`) co‑locato al componente, che documenti stati e utilizzo. Considerarlo un passo obbligatorio prima di dare il task per completato.
+- **Buttons and actions**: `AppButton` (primary/secondary/danger/ghost) and, if needed, `Button` with `size="icon"`.
+- **Text and textarea**: `AppInput`, `AppTextarea`; validation and messages via React state (and optional Form pattern).
+- **Selection and menus**: single value → `AppSelect`; contextual menus (profile, "more") → `DropdownMenu`; confirmations → `AppDialog` / `AlertDialog`.
+- **Booleans**: `AppCheckbox`, `AppSwitch` where toggles are needed in the new layout.
+- **Modals**: `AppDialog` for content and confirmations.
+- **Overlays**: preview, small info → `Popover`; tooltips → `Tooltip`.
+- **Surfaces and sections**: `AppCard`; layout with semantic HTML and Tailwind.
+- **Tabs**: `AppTabs` where the new design uses tabs.
+- **Global feedback**: toasts with Sonner (or equivalent).
+
+None of these choices are "to replace MUI": they are the building blocks of the **new** UI.
+
+---
+
+### Tokens and theme (for the new design)
+
+When customising colours and typography, do it **for the new design** (Illumineers brand, accessibility, readability), not to "match" the old MUI theme:
+
+- Use semantic tokens (`--primary`, `--background`, `--card`, `--destructive`, etc.) and Tailwind.
+- **Always** pair background and text with sufficient contrast; prefer semantic pairs (`bg-background` + `text-foreground`, etc.).
+- Typography and spacing: defined according to the new design system, not the MUI theme.
+
+---
+
+### Guidelines
+
+- **New components**: use the `App*` wrappers and Tailwind; style and layout in line with the **new** UI.
+- **Components to reimplement**: keep **only** data, flows and behaviours; **redesign** structure and appearance with shadcn primitives and Tailwind.
+- **Gameboard**: remains on MUI; do not use these primitives until a dedicated refactor is planned.
+- **Do not** use the existing UI as a visual or layout reference; identify only what the app must **do** and rebuild the rest from scratch.
+- **Storybook**: for **every** new or refactored component, **always** add a co-located `*.stories.tsx` (or `*.stories.mdx`) file that documents states and usage. Always check whether a story exists; if not, generate it. Consider it a mandatory step before marking the task as completed.

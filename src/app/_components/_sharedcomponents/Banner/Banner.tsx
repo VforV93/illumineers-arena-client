@@ -44,13 +44,13 @@ const LorcanaBanner: React.FC = () => (
                     <PopoverTrigger asChild>
                         <button
                             type="button"
-                            className="text-[0.65rem] font-bold uppercase tracking-widest px-1.5 py-0.5 rounded border border-amber-400/50 bg-black/65 text-amber-200 cursor-pointer hover:bg-black/80 focus:outline-none focus:ring-2 focus:ring-amber-400/50 min-h-[44px] min-w-[44px] flex items-center justify-center touch-manipulation"
+                            className="text-[0.65rem] font-bold uppercase tracking-widest px-1.5 py-0.5 rounded border border-amber-500/50 bg-amber-500/15 text-amber-800 dark:bg-amber-500/25 dark:text-amber-200 cursor-pointer hover:bg-amber-500/25 dark:hover:bg-amber-500/35 focus:outline-none focus:ring-2 focus:ring-amber-500/50 min-h-[44px] min-w-[44px] flex items-center justify-center touch-manipulation"
                             aria-label="Beta version – more info"
                         >
                             Beta version
                         </button>
                     </PopoverTrigger>
-                    <PopoverContent align="start" className="max-w-[420px] bg-slate-900/98 text-white border-white/15">
+                    <PopoverContent align="start" className="max-w-[420px] bg-popover text-popover-foreground border-border">
                         {BETA_DISCLAIMER}
                     </PopoverContent>
                 </Popover>

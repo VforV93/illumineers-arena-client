@@ -9,7 +9,7 @@ import {
 } from '@mui/material';
 import { useGame } from '@/app/_contexts/Game.context';
 import { ILobbyUserProps, ISetUpProps } from '@/app/_components/Lobby/LobbyTypes';
-import StyledTextField from '@/app/_components/_sharedcomponents/_styledcomponents/StyledTextField';
+import { AppInput } from '@/app/_components/ui/AppInput';
 import {
     IDeckValidationFailures,
     DeckValidationFailureReason,
@@ -402,11 +402,11 @@ const SetUpCard: React.FC<ISetUpProps> = ({
                                 <br />
                                 OR paste deck JSON directly
                             </Box>
-                            <StyledTextField
+                            <AppInput
                                 type="text"
                                 disabled={readyStatus}
                                 value={deckList}
-                                onChange={(e: ChangeEvent<HTMLInputElement>) => {
+                                onChange={(e) => {
                                     setDeckList(e.target.value);
                                     if (connectedUser?.deckErrors && Object.keys(connectedUser.deckErrors).length > 0) {
                                         setDisplayerror(true);
@@ -418,6 +418,7 @@ const SetUpCard: React.FC<ISetUpProps> = ({
                                         setDeckErrorDetails(undefined);
                                     }
                                 }}
+                                errorMessage={displayError ? deckErrorSummary ?? undefined : undefined}
                             />
                             <FormControlLabel
                                 control={

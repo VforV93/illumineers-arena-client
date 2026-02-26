@@ -4,13 +4,14 @@ import {
     DialogTitle,
     DialogContent,
     DialogActions,
-    TextField,
     Typography,
     Alert,
-    styled, Link,
+    styled,
+    Link,
     CircularProgress,
     Box
 } from '@mui/material';
+import { AppTextarea } from '@/app/_components/ui/AppTextarea';
 import { useGame } from '@/app/_contexts/Game.context';
 import PreferenceButton from '@/app/_components/_sharedcomponents/Preferences/_subComponents/PreferenceButton';
 import { ILobbyUserProps } from '@/app/_components/Lobby/LobbyTypes';
@@ -54,33 +55,6 @@ const StyledDialogActions = styled(DialogActions)(() => ({
     padding: '16px 24px',
     borderTop: '1px solid rgba(79, 171, 210, 0.2)',
     justifyContent: 'center'
-}));
-
-const StyledTextField = styled(TextField)(({ theme }) => ({
-    '& .MuiOutlinedInput-root': {
-        color: 'white',
-        '& fieldset': {
-            borderColor: 'rgba(79, 171, 210, 0.5)',
-        },
-        '&:hover fieldset': {
-            borderColor: 'rgba(79, 171, 210, 0.8)',
-        },
-        '&.Mui-focused fieldset': {
-            borderColor: '#4FABD2',
-        },
-    },
-    '& .MuiInputLabel-root': {
-        color: 'rgba(255, 255, 255, 0.7)',
-        '&.Mui-focused': {
-            color: '#4FABD2',
-        },
-    },
-    '& .MuiFormHelperText-root': {
-        color: 'rgba(255, 255, 255, 0.7)',
-        '&.Mui-error': {
-            color: theme.palette.error.main,
-        },
-    },
 }));
 
 const StyledInfoAlert = styled(Alert)(() => ({
@@ -235,39 +209,24 @@ const BugReportDialog: React.FC<BugReportDialogProps> = ({ open, onClose }) => {
                         <Typography variant="body2" sx={{ mb: 2, color: 'rgba(255, 255, 255, 0.7)' }}>
                             Please describe the bug you encountered. This will automatically include the current game state.
                         </Typography>
-                        <StyledTextField
+                        <AppTextarea
                             label="Bug Description"
-                            multiline
                             rows={5}
-                            fullWidth
-                            variant="outlined"
                             value={description}
-                            onChange={handleDescriptionChange}
-                            error={!!error || description.length > MAX_DESCRIPTION_LENGTH}
-                            helperText={
-                                error ? (
-                                    <span>
-                                        {error} Please contact us via our{' '}
-                                        <Link
-                                            href={DISCORD_LINK}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            sx={{ color: 'inherit', textDecoration: 'underline' }}
-                                        >
-                                            Discord channel
-                                        </Link>{' '}
-                                        if this issue persists.
-                                    </span>
-                                ) : (
-                                    <span style={{
-                                        color: description.length > MAX_DESCRIPTION_LENGTH ? 'error.main' : 'inherit'
-                                    }}>
-                                        {description.length}/{MAX_DESCRIPTION_LENGTH} characters
-                                        {description.length > MAX_DESCRIPTION_LENGTH && ' (exceeded limit)'}
-                                    </span>
-                                )
+                            onChange={(e) => handleDescriptionChange(e)}
+                            errorMessage={
+                                error
+                                    ? `${error} Please contact us via our Discord channel if this issue persists.`
+                                    : description.length > MAX_DESCRIPTION_LENGTH
+                                      ? `${description.length}/${MAX_DESCRIPTION_LENGTH} (exceeded limit)`
+                                      : undefined
                             }
-                            sx={{ mb: 2 }}
+                            helperText={
+                                !error && description.length <= MAX_DESCRIPTION_LENGTH
+                                    ? `${description.length}/${MAX_DESCRIPTION_LENGTH} characters`
+                                    : undefined
+                            }
+                            className="mb-4"
                         />
                     </>
                 )}

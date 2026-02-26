@@ -1,15 +1,14 @@
-import React, { useState, ChangeEvent } from 'react';
-import { Box, Typography, IconButton } from '@mui/material';
-import CloseIcon from '@mui/icons-material/Close';
+import React, { useState } from 'react';
 import { IDeckData } from '@/app/_hooks/data/cards';
 import { ErrorModal } from '@/app/_components/_sharedcomponents/Error/ErrorModal';
 import {
     DeckValidationFailureReason,
     IDeckValidationFailures
 } from '@/app/_validators/DeckValidation/DeckValidationTypes';
-import PreferenceButton from '@/app/_components/_sharedcomponents/Preferences/_subComponents/PreferenceButton';
-import StyledTextarea from '@/app/_components/_sharedcomponents/_styledcomponents/StyledTextarea';
-import StyledTextField from '../_styledcomponents/StyledTextField';
+import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
+import { AppDialog } from '@/app/_components/ui/AppDialog';
+import { AppInput } from '@/app/_components/ui/AppInput';
+import { AppTextarea } from '@/app/_components/ui/AppTextarea';
 import { useCardMapCheckQuery, useDecksQuery } from '@/app/_hooks/queries';
 
 interface AddDeckDialogProps {
@@ -92,114 +91,51 @@ const AddDeckDialog: React.FC<AddDeckDialogProps> = ({
         }
     };
 
-    if (!open) return null;
-
-    // ----------------------Styles-----------------------------//
-    const styles = {
-        overlayStyle: {
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: 'rgba(0, 0, 0, 0.5)',
-            zIndex: 1000,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-        },
-        dialogStyle: {
-            padding: '2rem',
-            borderRadius: '15px',
-            border: '2px solid transparent',
-            background: 'linear-gradient(#0F1F27, #030C13) padding-box, linear-gradient(to top, #30434B, #50717D) border-box',
-            width: '500px',
-            maxWidth: '90%',
-            position: 'relative',
-        },
-        titleStyle: {
-            color: 'white',
-            fontSize: '1.25rem',
-            fontWeight: 'bold',
-            textAlign: 'center',
-            marginBottom: '1.5rem',
-        },
-        closeButtonStyle: {
-            position: 'absolute',
-            top: '1rem',
-            right: '1rem',
-            color: 'white',
-        },
-        inputContainerStyle: {
-            display: 'flex',
-            alignItems: 'center',
-            gap: '1rem',
-            marginBottom: '1rem',
-        },
-        textFieldContainerStyle: {
-            flex: 1,
-            display: 'flex',
-            flexDirection: 'column',
-        },
-        errorTextStyle: {
-            color: 'var(--initiative-red)',
-            fontSize: '0.875rem',
-            marginTop: '0.25rem',
-        },
-    }
     return (
         <>
-            <Box sx={styles.overlayStyle}>
-                <Box sx={styles.dialogStyle}>
-                    <IconButton
-                        sx={styles.closeButtonStyle}
-                        onClick={onClose}
-                        aria-label="close"
-                    >
-                        <CloseIcon />
-                    </IconButton>
-
-                    <Typography sx={styles.titleStyle}>Add New Deck</Typography>
-
-                    <Typography sx={{ color: 'white', marginBottom: '0.75rem' }}>
-                        Copy paste list of cards from <b>Dreamborn.ink</b> deck.
-                    </Typography>
-
-                    <Box sx={styles.inputContainerStyle}>
-                        <Box sx={styles.textFieldContainerStyle}>
-
-                            <StyledTextField
-                                style={{ marginBottom: '1rem' }}
-                                value={deckTitle}
-                                required
-                                onChange={(e: ChangeEvent<HTMLInputElement>) => {
-                                    setDeckTitle(e.target.value);
-                                    setDeckErrorSummary(null);
-                                }}
-                                placeholder="Deck Title"
-                                fullWidth
-                            /> 
-                            <StyledTextarea
-                                rows={8}
-                                value={deckList}
-                                onChange={(e: ChangeEvent<HTMLTextAreaElement>) => {
-                                    setDeckList(e.target.value);
-                                    setDeckErrorSummary(null);
-                                }}
-                                placeholder="4 Belle - Accomplished Mystic ..."
-                                fullWidth
-                            />
-
-                            {deckErrorSummary && (
-                                <Typography sx={styles.errorTextStyle}>
-                                    {deckErrorSummary}
-                                </Typography>
-                            )}
-                        </Box>
-                        <PreferenceButton text={'Add Deck'} variant={'standard'} buttonFnc={handleListSubmit}/>
-                    </Box>
-                </Box>
-            </Box>
+            <AppDialog
+                open={open}
+                onOpenChange={(isOpen) => !isOpen && onClose()}
+                title="Add New Deck"
+                description={
+                    <span className="text-muted-foreground">
+                        Copy paste list of cards from <strong>Dreamborn.ink</strong> deck.
+                    </span>
+                }
+                footer={
+                    <>
+                        <AppButton variant="secondary" onClick={onClose}>
+                            Cancel
+                        </AppButton>
+                        <AppButton onClick={handleListSubmit} disabled={!deckList}>
+                            Add Deck
+                        </AppButton>
+                    </>
+                }
+            >
+                <div className="flex flex-col gap-4 py-2">
+                    <AppInput
+                        value={deckTitle}
+                        onChange={(e) => {
+                            setDeckTitle(e.target.value);
+                            setDeckErrorSummary(null);
+                        }}
+                        placeholder="Deck Title"
+                        label="Deck title"
+                    />
+                    <AppTextarea
+                        rows={8}
+                        value={deckList}
+                        onChange={(e) => {
+                            setDeckList(e.target.value);
+                            setDeckErrorSummary(null);
+                        }}
+                        placeholder="4 Belle - Accomplished Mystic ..."
+                        label="Deck list"
+                        errorMessage={deckErrorSummary ?? undefined}
+                    />
+                </div>
+            </AppDialog>
 
             <ErrorModal
                 open={errorModalOpen}

@@ -12,7 +12,7 @@ import {
  */
 const Footer: React.FC = () => (
     <footer
-        className="absolute bottom-0 left-0 right-0 w-full border-t border-border bg-muted/50 py-4 px-4 md:py-5 md:px-6"
+        className="absolute bottom-0 left-0 right-0 w-full border-t border-border bg-background/70 backdrop-blur-md supports-[backdrop-filter]:bg-background/30 py-4 px-4 md:py-5 md:px-6"
         role="contentinfo"
     >
         <div className="mx-auto flex max-w-6xl flex-col items-center gap-3 text-center sm:flex-row sm:flex-wrap sm:justify-between sm:gap-4 sm:text-left">
@@ -43,11 +43,11 @@ const Footer: React.FC = () => (
                     Ko-fi
                 </a>
             </nav>
-            <p className="text-xs text-muted-foreground max-w-xl">
+            <p className="text-xs text-foreground/90 max-w-xl">
                 {DISCLAIMER}
             </p>
         </div>
-        <p className="mt-2 text-center text-xs text-muted-foreground/80">
+        <p className="mt-2 text-center text-xs text-foreground/80">
             © {new Date().getFullYear()} {TITLE_LOWER}. Fan-made project.
         </p>
     </footer>

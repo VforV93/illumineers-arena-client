@@ -1,13 +1,7 @@
-import React, { ChangeEvent, FormEvent, useState } from 'react';
-import {
-    Box,
-    Button,
-    FormControl,
-    MenuItem,
-    Typography
-} from '@mui/material';
-import StyledTextField from '../_styledcomponents/StyledTextField';
+import React, { FormEvent, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
+import { AppSelect } from '@/app/_components/ui/AppSelect';
 import { useUser } from '@/app/_contexts/User.context';
 import {
     DeckValidationFailureReason,
@@ -238,31 +232,32 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
             mb: '1rem',
         }
     }
+    const formatSelectOptions = formatOptions.map((fmt) => ({
+        value: fmt,
+        label: FormatLabels[fmt] || fmt,
+    }));
+
     return (
-        <Box >
-            <Typography variant="h2">
+        <div className="space-y-4">
+            <h2 className="text-2xl font-semibold text-foreground">
                 Join Matchmaking Queue
-            </Typography>
-            <form onSubmit={handleJoinGameQueue}>
-                {/* Favourite Decks Input */}
+            </h2>
+            <form onSubmit={handleJoinGameQueue} className="space-y-4">
                 <FavoriteDeckSelector
                     savedDecks={savedDecks}
                     favouriteDeck={favouriteDeck}
                     setFavouriteDeck={setFavouriteDeck}
-                    labelTextStyle={styles.labelTextStyle}
-                    formControlStyle={{
-                        ...styles.formControlStyle,
-                        mb: 0
-                    }}
                 />
-                <Box sx={styles.manageDecksContainer}>
-                    <Button
+                <div className="flex justify-start w-full mb-4">
+                    <AppButton
+                        type="button"
+                        variant="secondary"
                         onClick={handleDeckManagement}
-                        sx={styles.manageDecks}
+                        className="mt-4"
                     >
                         Manage&nbsp;Decks
-                    </Button>
-                </Box>
+                    </AppButton>
+                </div>
                 {/* Deck Link Input */}
                 {/* <FormControl fullWidth sx={styles.formControlStyle}>
                     <Box sx={styles.labelTextStyle}>
@@ -302,23 +297,14 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
                     )}
                 </FormControl> */}
 
-                <FormControl fullWidth sx={styles.formControlStyle}>
-                    <Typography variant="body1" sx={styles.labelTextStyle}>Format</Typography>
-                    <StyledTextField
-                        select
+                <div className="mb-4 w-full">
+                    <AppSelect
                         value={format}
-                        required
-                        onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                            handleChangeFormat(e.target.value as LorcanaGameFormat)
-                        }
-                    >
-                        {formatOptions.map((fmt) => (
-                            <MenuItem key={fmt} value={fmt}>
-                                {FormatLabels[fmt] || fmt}
-                            </MenuItem>
-                        ))}
-                    </StyledTextField>
-                </FormControl>
+                        onValueChange={(value) => handleChangeFormat(value as LorcanaGameFormat)}
+                        placeholder="Format"
+                        options={formatSelectOptions}
+                    />
+                </div>
 
                 {/* Save Deck To Favourites Checkbox */}
                 {/* <FormControlLabel
@@ -340,23 +326,9 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
                     }
                 /> */}
 
-                {/* Submit Button */}
-                <Box sx={{ display: 'flex', justifyContent: 'center' }}>
-                    <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 2 }}>
-                        <Button type="submit" disabled={queueState} variant="contained" sx={{
-                            ...styles.submitButtonStyle,
-                            '&.Mui-disabled': {
-                                backgroundColor: '#404040',
-                                color: 'var(--variant-containedColor)',
-                            },
-                        }}>
-                            {queueState ? 'Queueing...' : 'Join Queue'}
-                        </Button>
-                        <Typography component="span" variant="body1" color="white">
-                            {playersInQueue} {playersInQueue === 1 ? 'player' : 'players'} in queue
-                        </Typography>
-                    </Box>
-                </Box>
+                <AppButton type="submit" disabled={queueState} className="block mx-auto">
+                    {queueState ? 'Queueing...' : 'Join Queue'}
+                </AppButton>
             </form>
             <ErrorModal
                 open={errorModalOpen}
@@ -364,7 +336,7 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
                 title={errorTitle}
                 errors={deckErrorDetails}
             />
-        </Box>
+        </div>
     );
 };
 

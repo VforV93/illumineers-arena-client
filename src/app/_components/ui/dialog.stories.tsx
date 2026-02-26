@@ -34,7 +34,7 @@ function DialogDemo() {
                         Optional description. Close with the button or escape.
                     </DialogDescription>
                 </DialogHeader>
-                <p className="text-sm text-slate-600 dark:text-slate-400">
+                <p className="text-sm text-muted-foreground">
                     Dialog body content.
                 </p>
                 <DialogFooter>

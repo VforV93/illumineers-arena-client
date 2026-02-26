@@ -33,7 +33,7 @@ interface PopupContextProps {
     prunePromptStatePopups: (promptUuid: string) => void;
 }
 
-const PopupContext = createContext<PopupContextProps | undefined>(undefined);
+export const PopupContext = createContext<PopupContextProps | undefined>(undefined);
 
 export const PopupProvider: React.FC<{ children: React.ReactNode }> = ({
     children,

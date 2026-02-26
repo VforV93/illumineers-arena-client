@@ -1,81 +1,85 @@
-import React, { ChangeEvent } from 'react';
+import React from 'react';
 import {
-    Box,
-    FormControl,
-    MenuItem,
-    Typography
-} from '@mui/material';
-import StyledTextField from '../_styledcomponents/StyledTextField';
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/app/_components/ui/select';
 import { StoredDeck } from '../Cards/CardTypes';
+import { cn } from '@/lib/utils';
 
 interface IFavoriteDeckSelectorProps {
     savedDecks: StoredDeck[];
     favouriteDeck: string;
     setFavouriteDeck: (deckId: string) => void;
-    labelTextStyle?: object;
-    formControlStyle?: object;
+    className?: string;
+}
+
+function DeckOptionContent({ deck }: { deck: StoredDeck }) {
+    return (
+        <span className="flex w-full items-center justify-between gap-2">
+            <span className="truncate">{deck.name}</span>
+            {deck.ink_colors?.length ? (
+                <span className="flex shrink-0 items-center gap-0.5">
+                    {deck.ink_colors.map((color, index) => (
+                        <span
+                            key={`${deck.deckID}-${color}-${index}`}
+                            className={cn(
+                                'h-6 w-6 shrink-0 rounded-sm bg-cover bg-center bg-no-repeat',
+                                index > 0 && '-ml-2'
+                            )}
+                            style={{
+                                backgroundImage: `url(/lorcana/inks/${color}.svg)`,
+                                zIndex: deck.ink_colors.length - index,
+                            }}
+                            title={color.charAt(0).toUpperCase() + color.slice(1)}
+                        />
+                    ))}
+                </span>
+            ) : null}
+        </span>
+    );
 }
 
 const FavoriteDeckSelector: React.FC<IFavoriteDeckSelectorProps> = ({
     savedDecks,
     favouriteDeck,
     setFavouriteDeck,
-    labelTextStyle = {
-        mb: '.5em',
-        color: 'white',
-    },
-    formControlStyle = {
-        mb: '1rem',
-    }
+    className,
 }) => {
+    const selectedDeck = savedDecks.find((d) => d.deckID === favouriteDeck);
+
     return (
-        <FormControl fullWidth sx={formControlStyle}>
-            <Typography variant="body1" sx={labelTextStyle}>Favorite Decks</Typography>
-            <StyledTextField
-                select
-                value={favouriteDeck}
-                onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                    setFavouriteDeck(e.target.value)
-                }
-                placeholder="Favorite Decks"
+        <div className={cn('w-full mb-4', className)}>
+            <Select
+                value={favouriteDeck || undefined}
+                onValueChange={setFavouriteDeck}
+                disabled={savedDecks.length === 0}
             >
-                {savedDecks.length === 0 ? (
-                    <MenuItem value="" disabled>
-                        No saved decks found
-                    </MenuItem>
-                ) : (
-                    savedDecks.map((deck) => (
-                        <MenuItem key={deck.deckID} value={deck.deckID}>
-                            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flex: 1 }}>
-                                <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                                    {/* {deck.favourite ? '★ ' : ''} */}
-                                    {deck.name}
-                                </Box>
-                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                                    {deck.ink_colors?.map((color, index) => (
-                                        <Box
-                                            key={color}
-                                            sx={{
-                                                width: '30px',
-                                                height: '30px',
-                                                backgroundImage: 'url(/lorcana/inks/' + color + '.svg)',
-                                                backgroundSize: 'contain',
-                                                backgroundRepeat: 'no-repeat',
-                                                backgroundPosition: 'center',
-                                                marginLeft: index > 0 ? '-8px' : 0,
-                                                zIndex: deck.ink_colors.length - index,
-                                            }}
-                                        />
-                                    ))}
-                                </Box>
-                            </Box>
-                        </MenuItem>
-                    ))
-                )}
-            </StyledTextField>
-        </FormControl>
+                <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Favorite Decks">
+                        {selectedDeck ? (
+                            <DeckOptionContent deck={selectedDeck} />
+                        ) : null}
+                    </SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                    {savedDecks.length === 0 ? (
+                        <SelectItem value="__no_decks__" disabled>
+                            No saved decks found
+                        </SelectItem>
+                    ) : (
+                        savedDecks.map((deck) => (
+                            <SelectItem key={deck.deckID} value={deck.deckID}>
+                                <DeckOptionContent deck={deck} />
+                            </SelectItem>
+                        ))
+                    )}
+                </SelectContent>
+            </Select>
+        </div>
     );
 };
 
 export default FavoriteDeckSelector;
-

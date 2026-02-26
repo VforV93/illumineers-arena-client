@@ -1,8 +1,8 @@
 import Box from '@mui/material/Box';
 import Grid from '@mui/material/Grid';
 import { Divider, Typography } from '@mui/material';
-import StyledTextField from '@/app/_components/_sharedcomponents/_styledcomponents/StyledTextField';
-import { ChangeEvent, useState } from 'react';
+import { AppInput } from '@/app/_components/ui/AppInput';
+import { useState } from 'react';
 import KeyboardLayout from '@/app/_components/_sharedcomponents/Preferences/_subComponents/KeyboardLayout';
 
 function KeyboardShortcutsTab() {
@@ -109,14 +109,12 @@ function KeyboardShortcutsTab() {
                         <Typography variant={'h3'}>W</Typography>
                     </Box>
                     <Typography sx={{ mb:'0px', mr:'10px' }}>Welcome Message: </Typography>
-                    <StyledTextField
+                    <AppInput
                         type="text"
                         value={welcomeMessage}
-                        onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                            setWelcomeMessage(e.target.value)
-                        }
+                        onChange={(e) => setWelcomeMessage(e.target.value)}
                         placeholder="Good luck, have fun!"
-                        sx={{ width:'50%' }}
+                        className="w-1/2 min-w-[200px]"
                     />
                 </Box>
             </Box>

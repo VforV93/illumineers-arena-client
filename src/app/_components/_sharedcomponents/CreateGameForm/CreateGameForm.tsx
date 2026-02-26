@@ -1,16 +1,7 @@
-import React, { useState, FormEvent, ChangeEvent } from 'react';
-import {
-    Box,
-    Button,
-    FormControl,
-    FormControlLabel,
-    MenuItem,
-    Typography,
-    Radio,
-    RadioGroup,
-} from '@mui/material';
-import StyledTextField from '../_styledcomponents/StyledTextField';
+import React, { useState, FormEvent } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
+import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
+import { AppSelect } from '@/app/_components/ui/AppSelect';
 import { useUser } from '@/app/_contexts/User.context';
 import { ErrorModal } from '@/app/_components/_sharedcomponents/Error/ErrorModal';
 import {
@@ -235,30 +226,26 @@ const CreateGameForm: React.FC<ICreateGameFormProps> = ({
         }
     }
     return (
-        <Box >
-            <Typography variant="h2">
+        <div className="space-y-4">
+            <h2 className="text-2xl font-semibold text-foreground">
                 {isCreateGamePath ? 'Choose Your Deck' : 'Create New Lobby'}
-            </Typography>
-            <form onSubmit={handleCreateGameSubmit}>
-                {/* Favourite Decks Input */}
+            </h2>
+            <form onSubmit={handleCreateGameSubmit} className="space-y-4">
                 <FavoriteDeckSelector
                     savedDecks={savedDecks}
                     favouriteDeck={favouriteDeck}
                     setFavouriteDeck={setFavouriteDeck}
-                    labelTextStyle={styles.labelTextStyle}
-                    formControlStyle={{
-                        ...styles.formControlStyle,
-                        mb: 0
-                    }}
                 />
-                <Box sx={styles.manageDecksContainer}>
-                    <Button
+                <div className="flex justify-start w-full mb-4">
+                    <AppButton
+                        type="button"
+                        variant="secondary"
                         onClick={handleDeckManagement}
-                        sx={styles.manageDecks}
+                        className="mt-4"
                     >
                         Manage&nbsp;Decks
-                    </Button>
-                </Box>
+                    </AppButton>
+                </div>
                 {/* Deck Link Input */}
                 {/* <FormControl fullWidth sx={styles.formControlStyle}>
                     <Box sx={styles.labelTextStyle}>
@@ -336,23 +323,17 @@ const CreateGameForm: React.FC<ICreateGameFormProps> = ({
                         </FormControl> */}
 
                         {/* Format Selection */}
-                        <FormControl fullWidth sx={styles.formControlStyle}>
-                            <Typography variant="body1" sx={styles.labelTextStyle}>Format</Typography>
-                            <StyledTextField
-                                select
+                        <div className="mb-4 w-full">
+                            <AppSelect
                                 value={format}
-                                required
-                                onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                                    handleChangeFormat(e.target.value as LorcanaGameFormat)
-                                }
-                            >
-                                {formatOptions.map((fmt) => (
-                                    <MenuItem key={fmt} value={fmt}>
-                                        {FormatLabels[fmt] || fmt}
-                                    </MenuItem>
-                                ))}
-                            </StyledTextField>
-                        </FormControl>
+                                onValueChange={(value) => handleChangeFormat(value as LorcanaGameFormat)}
+                                placeholder="Format"
+                                options={formatOptions.map((fmt) => ({
+                                    value: fmt,
+                                    label: FormatLabels[fmt] || fmt,
+                                }))}
+                            />
+                        </div>
                         {/* Privacy Selection */}
                         {/* <FormControl component="fieldset" sx={styles.formControlStyle}>
                             <RadioGroup
@@ -386,18 +367,17 @@ const CreateGameForm: React.FC<ICreateGameFormProps> = ({
                     </>
                 )}
 
-                {/* Submit Button */}
-                <Button type="submit" variant="contained" sx={styles.submitButtonStyle}>
+                <AppButton type="submit" className="block mx-auto">
                     Create Game
-                </Button>
+                </AppButton>
             </form>
             {/* Secondary Card - Instructions (Only for /creategame path) */}
             {isCreateGamePath && (
-                <Box>
-                    <Typography variant="h3">
+                <div className="mt-6 space-y-2">
+                    <h3 className="text-lg font-semibold text-foreground">
                         Instructions
-                    </Typography>
-                    <Typography variant="body1">
+                    </h3>
+                    <p className="text-foreground">
                         Choose a deck, then click &apos;Create&apos; to be taken to the
                         game lobby.
                         <br />
@@ -407,8 +387,8 @@ const CreateGameForm: React.FC<ICreateGameFormProps> = ({
                         <br />
                         <br />
                         Have Fun!
-                    </Typography>
-                </Box>
+                    </p>
+                </div>
             )}
             <ErrorModal
                 open={errorModalOpen}
@@ -416,7 +396,7 @@ const CreateGameForm: React.FC<ICreateGameFormProps> = ({
                 title={errorTitle}
                 errors={deckErrorDetails}
             />
-        </Box>
+        </div>
     );
 };
 

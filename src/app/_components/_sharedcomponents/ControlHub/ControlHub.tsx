@@ -112,7 +112,7 @@ const ControlHub: React.FC<IControlHubProps> = ({
             <MaintenanceBanner />
 
             {/* Main hub: different layout by breakpoint */}
-            <header className="sticky top-0 z-40 w-full border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+            <header className="sticky top-0 z-40 w-full border-b border-border bg-background/70 backdrop-blur-md supports-[backdrop-filter]:bg-background/30">
                 <div className="flex h-14 md:h-12 items-center justify-between gap-4 px-4 md:px-6">
                     {/* Context title (desktop): lobby or app title */}
                     <div className="hidden md:block shrink-0 min-w-0">

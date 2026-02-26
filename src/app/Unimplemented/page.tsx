@@ -1,15 +1,9 @@
 'use client';
 import React from 'react';
-import {
-    Box,
-    Card,
-    Typography,
-    PopoverOrigin,
-    MenuItem,
-    Divider,
-} from '@mui/material';
+import { Box, Card, Typography, PopoverOrigin, Divider } from '@mui/material';
 import { s3CardImageURL } from '@/app/_utils/s3Utils';
-import StyledTextField from '@/app/_components/_sharedcomponents/_styledcomponents/StyledTextField';
+import { AppInput } from '@/app/_components/ui/AppInput';
+import { AppSelect } from '@/app/_components/ui/AppSelect';
 import { IPreviewCard, IInkColor } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import PreferenceButton from '@/app/_components/_sharedcomponents/Preferences/_subComponents/PreferenceButton';
 import { useRouter } from 'next/navigation';
@@ -229,25 +223,26 @@ const UnimplementedPage = () => {
             <Box sx={styles.filterRow}>
                 <Box sx={styles.filterBox}>
                     <Typography variant={'h3'}>Set filter</Typography>
-                    <StyledTextField
-                        select
+                    <AppSelect
                         value={setFilter}
-                        onChange={(e) => setSetFilter(e.target.value)}
-                        sx={{ width: 180, ml: '10px' }}
-                    >
-                        <MenuItem value="All">All</MenuItem>
-                        {availableSets.sort((a, b) => a.number.localeCompare(b.number, undefined, { numeric: true })).map((set) => (
-                            <MenuItem key={set.label} value={set.label}>{set.name}</MenuItem>
-                        ))}
-                    </StyledTextField>
+                        onValueChange={setSetFilter}
+                        placeholder="Set"
+                        options={[
+                            { value: 'All', label: 'All' },
+                            ...availableSets
+                                .sort((a, b) => a.number.localeCompare(b.number, undefined, { numeric: true }))
+                                .map((set) => ({ value: set.label, label: set.name })),
+                        ]}
+                        className="w-[180px] ml-2"
+                    />
                 </Box>
                 <Box sx={styles.filterBox}>
                     <Typography variant={'h3'}>Find card</Typography>
-                    <StyledTextField
+                    <AppInput
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder="Search by name..."
-                        sx={{ width: '300px', ml: '10px' }}
+                        className="w-[300px] ml-2"
                     />
                 </Box>
                 <Box sx={styles.inkColorFilterBox}>

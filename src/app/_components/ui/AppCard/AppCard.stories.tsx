@@ -16,7 +16,7 @@ export const Default: Story = {
         title: 'Card title',
         description: 'Optional description text for the card.',
         children: (
-            <p className="text-sm text-slate-600 dark:text-slate-400">
+            <p className="text-sm text-muted-foreground">
                 Card body content goes here.
             </p>
         ),

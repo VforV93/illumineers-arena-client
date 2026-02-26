@@ -39,7 +39,7 @@ interface IGameContextType {
     createNewSocket: () => Socket | undefined;
 }
 
-const GameContext = createContext<IGameContextType | undefined>(undefined);
+export const GameContext = createContext<IGameContextType | undefined>(undefined);
 
 export const GameProvider = ({ children }: { children: ReactNode }) => {
     const [gameState, setGameState] = useState<any>(null);

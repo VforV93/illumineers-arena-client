@@ -4,6 +4,12 @@ Check this file before starting work; update it when completing tasks.
 
 ---
 
+### ⚠️ CRITICAL NOTE – STORYBOOK (DO NOT FORGET)
+
+**For every new or refactored component it is mandatory to add a co-located Storybook file** (`*.stories.tsx` or `*.stories.mdx`) in the same folder as the component. **Always check** whether a Storybook story exists for the component; if not, generate it. **Do not consider a task completed until the story has been added.** Storybook is not optional.
+
+---
+
 ## Completed
 
 - **Phase 0 – Preparation**: Baseline inventory, shadcn primitives mapping doc (01, 02).
@@ -16,22 +22,32 @@ Check this file before starting work; update it when completing tasks.
   - AppButton updated to forward ref for asChild usage.
   - **Banner** migrated to Tailwind + shadcn Popover (no MUI); Storybook: `Banner.stories.tsx`.
   - **Disclaimer** migrated to Tailwind (no MUI); Storybook: `Disclaimer.stories.tsx`.
+  - **AppInput** and **AppTextarea** wrappers added with Storybook stories.
+  - **QuickGameForm**: migrated to AppSelect, AppButton, Tailwind; StyledTextField (format select) removed.
+  - **CreateGameForm**: Format block migrated to AppSelect; submit button to AppButton.
+  - **AddDeckDialog**: migrated to AppDialog, AppInput, AppTextarea, AppButton (no MUI dialog/inputs).
+  - **FavoriteDeckSelector**: migrated to AppSelect and Tailwind (no MUI).
+  - **SetUpCard**: StyledTextField → AppInput.
+  - **Unimplemented page**: StyledTextField (set filter + find card) → AppSelect + AppInput.
+  - **KeyboardShortcutsTab**: StyledTextField → AppInput.
+  - **BugReportDialog**: StyledTextField (multiline) → AppTextarea.
+  - **PilePopup**, **DefaultPopup**: GradientBorderButton → AppButton.
+  - **DeckPage/page.tsx**: removed unused StyledTextField import (typo fix).
+  - **Storybook**: added stories for **FavoriteDeckSelector** (`FavoriteDeckSelector.stories.tsx`) and **AddDeckDialog** (`AddDeckDialog.stories.tsx`).
 
 ---
 
 ## In progress
 
-- **Phase 2 – Shared components refactor**: Next targets: StyledTextField/StyledTextarea/GradientBorderButton → AppInput, AppTextarea, AppButton; then Forms, Popups, Preferences, other shared.
+- **Phase 2 – Shared components refactor**: Next targets: ErrorModal (shadcn Dialog), remaining Preferences components, other shared (Chat, WelcomePopup, UpdatePopup, PlayerAvatar, etc.).
 
 ---
 
 ## Next up
 
-1. StyledTextField, StyledTextarea, GradientBorderButton → AppInput, AppTextarea, AppButton.
-2. Forms: QuickGameForm, CreateGameForm, AddDeckDialog.
-3. Popups/Modals (non-Gameboard): ErrorModal, BugReportDialog.
-4. Preferences components.
-5. Other shared: Chat, WelcomePopup, UpdatePopup, PlayerAvatar, etc.
+1. ErrorModal, ConfirmationDialog → shadcn Dialog / AppDialog.
+2. Preferences: full migration of PreferencesComponent and sub-tabs to shadcn primitives.
+3. Other shared: Chat, WelcomePopup, UpdatePopup, PlayerAvatar, FormattedText.
 
 ---
 
