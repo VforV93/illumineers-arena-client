@@ -1,0 +1,12 @@
+/* Allineamento con l'app: stesso font (Barlow) e sfondo */
+body,
+#storybook-root {
+  font-family: 'Barlow', var(--font-barlow), sans-serif;
+  background-image: url('/lorcana/default-background.webp');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-color: #0f172a;
+  min-height: 100vh;
+  color: #f8fafc;
+}

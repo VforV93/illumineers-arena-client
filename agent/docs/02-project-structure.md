@@ -25,6 +25,8 @@
   - **`DeckPage`**: deck management UI (`DeckComponent`, add deck dialog, etc.).
   - **`Lobby`**: lobby/queue elements (`Deck`, `SetUpCard`, types in `LobbyTypes.ts`).
   - **`Auth`**, **`QuickGame`**, **`ClientProviders`**, etc., grouped by feature.
+  - **Storybook**: for every new or refactored component, add a co‑located `*.stories.tsx` (or `*.stories.mdx`) that documents the component’s states and usage; treat this as a mandatory step when delivering a component.
+  - **Responsive and mobile**: all refactored and new UI components must be responsive (e.g. Tailwind breakpoints) and must support mobile (touch-friendly targets, readable text, layout that adapts to small screens—e.g. drawer/sheet menu instead of a fixed bar where appropriate).
 
 - **`src/app/_contexts`**
   - `Game.context.tsx`: manages `socket.io-client` connection, game/lobby state, game/lobby message sending, disconnect handling, game prompts, spectator mode.

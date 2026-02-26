@@ -21,10 +21,11 @@ const mapVariant = (variant: AppButtonVariant | undefined): ButtonProps['variant
     }
 };
 
-export const AppButton: React.FC<AppButtonProps> = ({
-    variant = 'primary',
-    ...props
-}) => {
-    return <Button variant={mapVariant(variant)} {...props} />;
-};
+export const AppButton = React.forwardRef<HTMLButtonElement, AppButtonProps>(
+    ({ variant = 'primary', ...props }, ref) => (
+        <Button ref={ref} variant={mapVariant(variant)} {...props} />
+    )
+);
+
+AppButton.displayName = 'AppButton';
 

@@ -1,18 +1,53 @@
 ## Illumineers Arena – Frontend Refactor Plan (MUI → shadcn/ui)
 
+### Core principle: DO NOT base on the old UI
+
+- **Do not replicate the existing UI.** The goal is to **fully detach** from how things were done before and **rebuild from scratch** anything that is not strictly functional.
+- **Only keep what is “functional”**:
+  - **Flows** (e.g. login → lobby → game; deck creation; saved preferences).
+  - **Data and APIs** (same endpoints, same contexts, same data shown where needed).
+  - **Behaviours** (e.g. logout, leave lobby, save preferences, validation).
+- **Everything else must be redesigned from scratch**:
+  - Layout, element placement, visual hierarchy.
+  - Visual style (colors, type, borders, shadows, transparencies).
+  - Components and UI patterns are chosen for the **new** design, not as 1:1 replacements of MUI.
+- The existing codebase inventory is **only** used to know **where** to re‑implement which features. It is **not** a design reference for the new UI.
+
+**What “redesign” means in practice**
+
+- **Do not** reuse the previous layout or structure (e.g. same bar in the same corner, same order of elements, same “pill” or “strip” look). Treat the old UI as irrelevant for how the new one should look and behave.
+- **Rethink from scratch**: decide how the feature should be presented in the **new** UI (e.g. full-width header, bottom nav on mobile, drawer menu, different grouping of actions). Choose layout and patterns that fit the new design system and work well on **all** screen sizes.
+- **Responsive and mobile are required**: every refactored or new component **must** be responsive (e.g. Tailwind breakpoints `sm`, `md`, `lg`) and **must** support mobile: touch-friendly targets (e.g. min 44px), readable text, layout that adapts (e.g. hamburger + overlay/sheet on small screens, horizontal bar on larger). Do not deliver a component that only works on desktop.
+
+---
+
 ### Scope and Constraints
 
-- **Goal**: Replace MUI as the primary UI library in the frontend (`illumineers-arena-client`) with **shadcn/ui**, and **redesign the overall UI and UX from scratch**, reusing only the current information architecture and content (flows, data, copy) but **not the existing visual style or layout**.
-- **Hard constraint**: **Gameboard UI must remain on MUI** for now.
-  - Do **not** refactor anything inside `src/app/_components/Gameboard/**` or other Gameboard‑specific files except for shared, non‑visual utilities.
-- **Initial focus**: Shared layout/shell, navigation, forms, popups, preferences UI, non‑gameboard pages.
+- **Goal**: Replace MUI with **shadcn/ui** (and Tailwind) for everything that is not Gameboard, and **redesign UI and UX from scratch**; reuse only the flows, data and behaviours that are needed, **not** the current style or layout.
+- **Hard constraint**: **Gameboard UI remains on MUI** for now.
+  - Do not refactor anything inside `src/app/_components/Gameboard/**` (except shared, non‑visual utilities).
+- **Initial focus**: Shared shell/layout, navigation, forms, popups, preferences, non‑Gameboard pages.
+
+---
+
+### Task tracking and todo list
+
+- **Before starting work**: Always **check the todo list file** (e.g. `agent/plan/todo-list.md` or equivalent under `agent/plan/`) before beginning any task. Use it to see what is already done, what is in progress, and what is next, so that work stays aligned with the plan and nothing is duplicated or skipped.
+- **When a task is completed**: **Add the completed task to the todo list file** every time you finish a task (e.g. mark it as done, or append it to a “Completed” section). Keep the todo list up to date so that progress is visible and the next session can resume from an accurate state.
+
+---
+
+### Project reference and documentation
+
+- As a **project reference**, always check the documentation in the folder **`agent/docs`** (relative to the client root: `illumineers-arena-client/agent/docs`). Use it for context, architecture decisions, and conventions when working on refactor tasks.
 
 ---
 
 ### Phase 0 – Preparation and Strategy
 
-1. **Baseline inventory**
-   - Map **where MUI is used** across the client:
+1. **Baseline inventory (only to locate where functionality lives)**
+   - The inventory is **only** used to see in which files/pages functionality needs to be re‑implemented. It does **not** define how the new UI should look.
+   - Map **where** MUI is used in the client:
      - Global theme and providers: `src/app/_theme/theme.ts`, `ClientLayout.tsx`, `ClientProviders`.
      - Shared components: `src/app/_components/_sharedcomponents/**` (e.g. `ControlHub`, `Popup`, styled inputs, dialogs).
      - Feature pages: Home, Lobby, QuickGame, DeckPage, Preferences, Auth, Admin, etc.
@@ -128,22 +163,17 @@
    - **Package level**
      - `package.json` and `package-lock.json` include `@mui/material` and related packages.
 
-2. **Define shadcn/ui baseline**
-   - Decide the **design system baseline**:
-     - **Initially use the stock `shadcn/ui` default theme with no or minimal customization**, to get all base components in place quickly.
-     - Plan a **later theming phase** where we customize tokens to match Illumineers branding (colors, typography) once the primitives are stable.
-     - Keep the existing global font setup from `layout.tsx` / `fonts.ts` unless it conflicts with shadcn defaults.
-   - Choose **core primitives** from `shadcn/ui` to standardize on:
+2. **Define shadcn/ui baseline (for the new UI, not to “copy” the old one)**
+   - Define the **design system** for the **new** interface:
+     - Use the default `shadcn/ui` look (or a custom theme) based on **new** design decisions, not to replicate the existing UI.
+     - Later, customize tokens (colors, typography) for Illumineers branding once primitives are stable.
+   - Choose shadcn **primitives** as the base for the new UI:
      - `Button`, `Input`, `Textarea`, `Select`, `Checkbox`, `Dialog`, `AlertDialog`, `Popover`, `Tabs`, `DropdownMenu`, `Tooltip`, `Card`, `Skeleton`, `Toast`/`Sonner` integration if needed.
 
 3. **Migration strategy**
-   - Adopt a **coexistence strategy**:
-     - Keep MUI and `shadcn/ui` running in parallel during migration.
-     - Introduce a new `ui` layer (e.g. `src/app/_components/ui/**`) where `shadcn/ui` primitives live.
-   - Favor **wrapper components**:
-     - Define project‑specific wrappers (e.g. `AppButton`, `AppDialog`) around `shadcn` primitives to avoid leaking library details across the codebase.
-   - Plan **incremental page‑by‑page refactoring**:
-     - Start from low‑risk, high‑reuse components (shared inputs, buttons, popups not used in Gameboard) before touching full pages.
+   - **Coexistence** during transition: MUI and shadcn/Tailwind run in parallel; the new UI layer lives in `src/app/_components/ui/**`.
+   - Use **wrappers** (`AppButton`, `AppDialog`, etc.) so shadcn details are not exposed across the app.
+   - **Incremental refactor**: re‑implement flows and screens **with the new UI** (new layout, new style), starting from shell, forms, and non‑Gameboard pages. Do **not** visually migrate the old UI; **redesign** it.
 
    **Component & Storybook folder structure convention**
 
@@ -160,9 +190,11 @@
    - **Storybook discovery**
      - Story files follow the pattern `*.stories.@(ts|tsx|mdx)` and are co‑located with the component they document.
      - Complex components (e.g. `Preferences`, `Popup` variants) may group sub‑stories in the same folder, but still under the main component directory.
+   - **Rule: always add a Storybook story**
+     - For **every** refactored or new component (UI primitive, wrapper, or shared component), **always** add a co‑located `*.stories.tsx` (or `*.stories.mdx`) that documents the component’s states and usage. Consider this a mandatory step before marking the task done; if the plan does not mention it explicitly for a given component, add it to the checklist for that task.
 
 Deliverables:
-- Short design note under `agent/plan/` describing the selected shadcn primitives and how they map to current MUI patterns.
+- Note under `agent/plan/` describing the shadcn primitives selected for the **new** UI (not a “mapping” from the old one).
 
 ---
 
@@ -181,6 +213,10 @@ Deliverables:
    - **Initial pass**:
      - Keep **shadcn default tokens and styles** as-is (colors, radii, typography scale) to simplify setup.
      - Only adjust what is strictly necessary for readability or brand conflicts (e.g. font family hook-up, base background color).
+   - **Color and contrast** (apply in all phases):
+     - Pay close attention to **background and text color compatibility**: ensure that every combination of background and foreground (text) used in the UI has sufficient contrast and is readable.
+     - When introducing or overriding colors (e.g. custom surfaces, cards, buttons, overlays), always pair them with a compatible text color (e.g. use semantic tokens like `text-foreground` / `text-muted-foreground` on `bg-background` / `bg-card`, or ensure custom pairs meet accessibility contrast guidelines).
+     - Avoid ad-hoc color values that might clash when themes (e.g. light/dark) or future token overrides change; prefer theme tokens so background and text stay in sync.
    - **Later pass (after base migration)**:
      - Map **current MUI theme** to Tailwind/shadcn tokens:
        - Primary / secondary colors → Tailwind color palette and `shadcn` `--primary`, `--secondary`, `--accent`.
@@ -206,26 +242,17 @@ Deliverables:
 
 ### Phase 2 – Shared Components Refactor (Non‑Gameboard)
 
-Target: `src/app/_components/_sharedcomponents/**`, **excluding** anything used only by Gameboard visuals.
+Target: `src/app/_components/_sharedcomponents/**`, excluding anything that is Gameboard‑only.
+
+- **Do not** copy the old layout/style. Redesign with shadcn/Tailwind; **only** keep behaviours and functionality (navigation, user menu, maintenance alert, social links, etc.).
 
 1. **Navigation / Shell**
-   - `ControlHub/ControlHub.tsx`:
-     - Replace MUI `Box`, `Button`, `Menu`, etc. with:
-       - `AppButton`/`Button`,
-       - `DropdownMenu`,
-       - flex utilities via Tailwind classes.
-     - Keep existing behaviors: navigation, user menu, maintenance alert, social icons, responsive layout.
-   - `Banner`, `Disclaimer`:
-     - Replace typographic and layout MUI components with `Card`, `AppButton`, `Alert` (if introduced) plus Tailwind classes.
+   - `ControlHub`: re‑implement with a **new** layout and structure (e.g. full-width header, mobile menu drawer/sheet, desktop nav + user dropdown). Same **behaviour** (links, user menu, maintenance, social), **new** UI: responsive, mobile-first (e.g. hamburger + full-screen or sheet menu on small screens).
+   - `Banner`, `Disclaimer`: redesign with `Card`, `AppButton`, `Alert` (if introduced), Tailwind; keep only the message and required actions; ensure responsive and readable on mobile.
 
 2. **Forms & Inputs**
-   - `_styledcomponents/StyledTextField.tsx`, `StyledTextarea.tsx`, `GradientBorderButton.tsx`:
-     - Re‑implement as wrappers over `Input`, `Textarea`, `AppButton` + custom styling via Tailwind and CSS variables.
-     - Maintain existing props API where possible to minimize callsite changes.
-   - `QuickGameForm/QuickGameForm.tsx`, `CreateGameForm/CreateGameForm.tsx`, `DeckPage/AddDeckDialog.tsx`:
-     - Replace MUI form controls and dialogs with:
-       - shadcn `<Form>` pattern (if adopted) or controlled React components with `Input`, `Select`, `Checkbox`, etc.
-       - `Dialog` / `AlertDialog` for modals.
+   - Do **not** “replace” StyledTextField/StyledTextarea/GradientBorderButton with visual equivalents: **redesign** forms and inputs with `Input`, `Textarea`, `AppButton` and Tailwind according to the new design.
+   - Forms (QuickGameForm, CreateGameForm, AddDeckDialog, etc.): same **data and flows** (submit, validation, API), **new** structure and style with `Input`, `Select`, `Checkbox`, `Dialog`/`AlertDialog`.
 
 3. **Popups, Prompts, and Modals (non‑Gameboard‑specific)**
    - `Popup/Popup.tsx` and variants (`SelectCardsPopup`, `PilePopup`, `ListOptionPopup`, `DropdownPopup`, `DefaultPopup`, `LeaveGamePopup`):
@@ -237,17 +264,10 @@ Target: `src/app/_components/_sharedcomponents/**`, **excluding** anything used 
      - Migrate to shadcn `Dialog` and `AppButton`, ensure keyboard accessibility (focus trap, escape to close).
 
 4. **Preferences & User Settings**
-   - `PreferencesComponent` and `PreferencesSubElementVariants/**`:
-     - Replace MUI `Tabs` with shadcn `Tabs`.
-     - Replace checkboxes, selects, sliders with `Checkbox`, `Select`, `Slider` equivalents or wrapped primitives.
-     - Ensure the data‑fetching logic (React Query hooks) remains unchanged; only swap the view layer.
-   - `Preferences/_subComponents/**`:
-     - Update `VerticalTabs`, `PreferenceButton`, `PreferenceCheckbox`, etc. to use shadcn primitives and Tailwind styling.
+   - Keep the same **logic** (React Query, save, data) but **new** organisation and style (tabs, checkboxes, select, slider) with shadcn primitives and Tailwind. Do not replicate the current layout/visuals.
 
 5. **Other shared components**
-   - `Chat/Chat.tsx`, `HomescreenWelcome/WelcomePopup.tsx`, `UpdatePopup.tsx`, `PlayerAvatar`, `FavoriteDeckSelector`, `UpgradeButton`, `FormattedText`:
-     - Replace structural MUI components (e.g. `Stack`, `Grid`, `Box`, `Typography`) with semantic HTML and Tailwind classes.
-     - Use shadcn `Dialog`, `Card`, `Button` where appropriate.
+   - Chat, WelcomePopup, UpdatePopup, PlayerAvatar, FavoriteDeckSelector, UpgradeButton, FormattedText: **redesign** with semantic HTML, Tailwind, `Dialog`, `Card`, `Button` according to the new UI; only keep behaviours and data.
 
 Deliverables:
 - Shared components (outside Gameboard visuals) no longer import MUI.
@@ -258,12 +278,12 @@ Deliverables:
 
 ### Phase 3 – Page‑Level Refactors (Non‑Gameboard Pages)
 
-Target: Pages under `src/app/**` that **do not** render the Gameboard, e.g. Home, Lobby, QuickGame, DeckPage, Preferences, Auth, Admin.
+Target: pages under `src/app/**` that **do not** render the Gameboard (Home, Lobby, QuickGame, DeckPage, Preferences, Auth, Admin).
+
+- **Redesign** pages with the new UI (shadcn/Tailwind), **do not** replicate existing layout or look. Keep **only** functional parity (same flows and data). Every page **must** be responsive and usable on mobile.
 
 1. **Home page**
-   - Refactor `HomePage` components:
-     - Replace page layout, cards, lists, and CTA buttons with `Card`, `AppButton`, and Tailwind utilities.
-     - Maintain feature parity: ongoing games, news, game mode selection.
+   - Re‑implement layout and components with `Card`, `AppButton`, Tailwind. Same **features** (ongoing games, news, mode selection), **new** look and structure.
 
 2. **Lobby / QuickGame / Create Game**
    - Migrate UI for:
@@ -334,7 +354,8 @@ Deliverables:
      - Admin/Server Settings: modify runtime settings and verify they propagate (e.g. maintenance alerts in `ControlHub`).
    - Verify:
      - Accessibility basics (focus order, keyboard navigation, contrast).
-     - Responsive behavior (desktop / tablet / mobile breakpoints).
+     - **Color compatibility**: background and text color pairs are compatible and readable across all refactored screens (light/dark if applicable); no low-contrast or clashing combinations.
+     - **Responsive behaviour and mobile**: layout and interactions work at desktop, tablet, and mobile breakpoints; touch targets are adequate (e.g. ≥ 44px where appropriate); no desktop-only layouts that break on small screens.
 
 3. **Performance review**
    - Compare bundle size / Lighthouse metrics before vs after:
@@ -380,6 +401,7 @@ Deliverables:
 
 ### Work Organization and Milestones
 
+- **Todo list**: Maintain a todo list file under `agent/plan/` (e.g. `todo-list.md`). Check it before starting tasks; update it whenever a task is completed.
 - **Milestone 1 – Setup**
   - shadcn/Tailwind installed and configured.
   - Base UI primitives created.

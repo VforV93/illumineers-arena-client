@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import PreferenceButton from '@/app/_components/_sharedcomponents/Preferences/_subComponents/PreferenceButton';
 import { TITLE } from '../_utils/commonStrings';
 import TermsContent from '../_components/Terms/TermsContent';
-import Disclaimer from '../_components/_sharedcomponents/Disclaimer/Disclaimer';
+import Footer from '../_components/_sharedcomponents/Footer/Footer';
 
 const TermsOfService: React.FC = () => {
     const router = useRouter();
@@ -97,7 +97,7 @@ const TermsOfService: React.FC = () => {
                 </Box>
             </Box>
 
-            <Disclaimer />
+            <Footer />
         </Box>
     );
 };

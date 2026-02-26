@@ -6,7 +6,7 @@ import LorcanaBanner from './_components/_sharedcomponents/Banner/Banner';
 import PublicGames from './_components/HomePage/PublicGames/PublicGames';
 import HomePagePlayMode from './_components/HomePage/HomePagePlayMode';
 import NewsColumn from './_components/HomePage/News/News';
-import Disclaimer from './_components/_sharedcomponents/Disclaimer/Disclaimer';
+import Footer from './_components/_sharedcomponents/Footer/Footer';
 
 const Home: React.FC = () => {
     // Define content for each column
@@ -54,7 +54,7 @@ const Home: React.FC = () => {
                     <NewsColumn />
                 </Box>
             </Box>
-            <Disclaimer />
+            <Footer />
         </Grid>
     );
 };

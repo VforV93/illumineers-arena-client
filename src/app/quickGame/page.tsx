@@ -7,7 +7,7 @@ import { useGame } from '@/app/_contexts/Game.context';
 import SearchingForGame from '@/app/_components/QuickGame/SearchingForGame/SearchingForGame';
 import { useRouter } from 'next/navigation';
 import { s3LorcanaBackgroundURL } from '@/app/_utils/s3Utils';
-import Disclaimer from '../_components/_sharedcomponents/Disclaimer/Disclaimer';
+import Footer from '../_components/_sharedcomponents/Footer/Footer';
 
 const QuickGame: React.FC = () => {
     const router = useRouter();
@@ -56,7 +56,7 @@ const QuickGame: React.FC = () => {
                     )}
                 </Box>
             </Grid>
-            <Disclaimer />
+            <Footer />
         </Grid>
     );
 };

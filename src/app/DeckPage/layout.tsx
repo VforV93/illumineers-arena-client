@@ -1,7 +1,7 @@
 import React from 'react';
 import { Box } from '@mui/material';
 import { s3LorcanaBackgroundURL } from '@/app/_utils/s3Utils';
-import Disclaimer from '@/app/_components/_sharedcomponents/Disclaimer/Disclaimer';
+import Footer from '@/app/_components/_sharedcomponents/Footer/Footer';
 
 
 export default function DeckLayout({
@@ -39,7 +39,7 @@ export default function DeckLayout({
             <Box sx={styles.overlayStyle}>
                 {children}
             </Box>
-            <Disclaimer />
+            <Footer />
         </Box>
     )
 }

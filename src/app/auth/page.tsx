@@ -6,7 +6,7 @@ import { useSession } from 'next-auth/react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import LorcanaBanner from '../_components/_sharedcomponents/Banner/Banner';
 import Login from '../_components/Auth/Login/Login';
-import Disclaimer from '../_components/_sharedcomponents/Disclaimer/Disclaimer';
+import Footer from '../_components/_sharedcomponents/Footer/Footer';
 import { DISCORD_LINK } from '../_utils/commonStrings';
 
 
@@ -137,8 +137,7 @@ const Auth: React.FC = () => {
                     </Box>
                 </Box>
             </Box>
-            <Disclaimer size="0.80rem" alternativeText={"Illumineers Arena is a fan-made project and operates independently from The Walt Disney Company, Disney Enterprises, Inc., and all of their subsidiaries or affiliated entities. Any Disney-related artwork, trademarks, characters, or other intellectual property referenced or displayed on this site remain the sole property of Disney Enterprises, Inc. and its related companies. \
-Our references to Disney intellectual property are intended only for non-commercial, educational, and entertainment purposes and are made with respect for applicable fair use, nominative use, and other relevant intellectual property laws. Using this platform to stream or broadcast content in a way that could imply official endorsement or affiliation with Disney is strictly prohibited. Nothing on this site should be understood as implying any official relationship, endorsement, or sponsorship by Disney."} />
+            <Footer />
         </Box>
     );
 };
