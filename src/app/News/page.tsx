@@ -20,15 +20,28 @@ const NewsPage: React.FC = () => (
                         Latest News
                     </CardTitle>
                 </CardHeader>
-                {/* {articles.length > 1 && (
-                    <nav className="px-6 pb-4 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground" aria-label="Indice notizie">
-                        {articles.map((article: IArticle, index: number) => (
-                            <NextLink key={index} href={`#${NEWS_ANCHOR_PREFIX}${index}`} className="hover:text-foreground transition-colors">
-                                {article.title}
-                            </NextLink>
+                {articles.length > 0 && (
+                    <nav
+                        className="mx-6 mt-2 mb-4 rounded-lg border bg-muted/60 px-4 py-3 flex flex-wrap items-center gap-x-2 gap-y-2 text-sm text-muted-foreground shadow-sm"
+                        aria-label="Ultime 3 notizie"
+                    >
+                        {articles.slice(0, 3).map((article: IArticle, index: number) => (
+                            <React.Fragment key={index}>
+                                <NextLink
+                                    href={`#${NEWS_ANCHOR_PREFIX}${index}`}
+                                    className="hover:text-foreground transition-colors underline-offset-2 hover:underline"
+                                >
+                                    {article.title}
+                                </NextLink>
+                                {index < 2 && (
+                                    <span aria-hidden="true" className="text-xs text-muted-foreground">
+                                        •
+                                    </span>
+                                )}
+                            </React.Fragment>
                         ))}
                     </nav>
-                )} */}
+                )}
                 <div className="px-6 border-t border-border shrink-0" />
                 <CardContent className="min-h-0 space-y-0 p-6 pt-6">
                     {articles.map((article: IArticle, index: number) => (
