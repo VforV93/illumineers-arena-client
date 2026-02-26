@@ -34,7 +34,7 @@ const Auth: React.FC = () => {
             <LorcanaBanner />
             {/* Spacer per la navbar fissa */}
             <div className="h-14 flex-shrink-0" aria-hidden />
-            <div className="relative z-0 flex flex-col items-stretch justify-center w-full px-6 pb-16 mt-4">
+            <div className="relative z-0 flex flex-col items-stretch justify-center w-full px-6 mt-4">
                 <div className="flex flex-col items-center mb-8 text-center">
                     <div className="flex flex-wrap items-center justify-center gap-2">
                         <h1 className="text-3xl font-extrabold tracking-tight text-foreground md:text-4xl lg:text-5xl mix-blend-hard-light opacity-80 [filter:drop-shadow(0_2px_4px_rgba(0,0,0,0.8))]">

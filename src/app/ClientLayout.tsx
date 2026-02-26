@@ -16,7 +16,7 @@ const ClientProviders = dynamic(
 
 const Navbar = dynamic(() => import('./Navigation/NavBar'), { ssr: false });
 
-const PAGES_WITHOUT_SHELL = ['/GameBoard', '/lobby', '/quickGame'];
+const PAGES_WITHOUT_SHELL = ['/GameBoard', '/lobby', '/quickGame', '/auth'];
 
 export default function ClientLayout({ children }: { children: React.ReactNode }) {
     const path = usePathname();
