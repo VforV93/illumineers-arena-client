@@ -108,8 +108,6 @@ export const UnimplementedContent: React.FC = () => {
                 </div>
             </div>
 
-            <div className="w-full border-t border-border my-2" />
-
             <p className="text-sm text-muted-foreground text-center my-2">
                 {isLoading && 'Loading cards...'}
                 {isError && 'Error loading cards.'}

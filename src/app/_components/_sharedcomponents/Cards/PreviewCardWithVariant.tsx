@@ -4,7 +4,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { lorcanaNumberFont } from '@/app/fonts';
 import CardPreviewPopover from './CardPreviewPopover';
 import { ICardVariantMap, IVariantArt } from '@/app/_hooks/data/variants';
-import { Sparkles, X } from 'lucide-react';
+import { Sparkles, X, Trash2, Minus, Plus } from 'lucide-react';
 import { parseSetId } from './cardUtils';
 import { s3URLByCardId } from '@/app/_utils/s3Utils';
 import { BlackTooltip } from './BlackTooltip';
@@ -29,8 +29,14 @@ interface PreviewCardWithVariantProps {
     variantMap?: ICardVariantMap;
     selectedVariantId?: string;
     onVariantChange?: (cardId: string, newVariantId: string, rarity: string) => void;
+    onRemoveCard?: (cardId: string) => void;
+    onIncrementCard?: (cardId: string) => void;
+    onDecrementCard?: (cardId: string) => void;
     notImplemented?: boolean;
     role?: Role;
+    isNew?: boolean;
+    size?: 'sm' | 'md';
+    showCount?: boolean;
 }
 
 const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
@@ -41,8 +47,14 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
     variantMap,
     selectedVariantId,
     onVariantChange,
+    onRemoveCard,
+    onIncrementCard,
+    onDecrementCard,
     notImplemented = false,
     role = Role.Common,
+    isNew = false,
+    size = 'md',
+    showCount = true,
 }) => {
     const [anchorElement, setAnchorElement] = React.useState<HTMLElement | null>(null);
     const [previewImage, setPreviewImage] = React.useState<string | null>(null);
@@ -95,7 +107,14 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
 
     return (
         <>
-            <div className="rounded-lg w-32 flex flex-col items-center relative">
+            <div
+                className={cn(
+                    'rounded-lg flex flex-col items-center relative transition-transform',
+                    size === 'sm' ? 'w-20' : 'w-32',
+                    isNew &&
+                        'ring-2 ring-amber-400 ring-offset-2 ring-offset-background shadow-[0_0_16px_rgba(251,191,36,0.65)]',
+                )}
+            >
                 <div
                     className="rounded-sm border-border relative bg-cover bg-no-repeat aspect-[1/1.4] w-full box-border shadow-sm"
                     style={{ backgroundImage: `url(${url})` }}
@@ -103,17 +122,35 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
                     onMouseLeave={handlePreviewClose}
                     data-card-url={url}
                 />
-                {hasVariantOptions && (
-                    <button
-                        type="button"
-                        className="absolute top-1.5 right-1.5 w-7 h-7 rounded-full bg-amber-300/90 border-2 border-white/80 flex items-center justify-center z-[2] shadow-md hover:bg-amber-300 hover:scale-105 transition-all cursor-pointer text-black"
-                        onClick={handleVariantButtonClick}
-                        title="Change card variant"
-                        aria-label="Change card variant"
-                    >
-                        <Sparkles className="w-4 h-4 fill-current stroke-[2.5]" strokeWidth={2.5} />
-                    </button>
-                )}
+                {(onRemoveCard && cardId) || hasVariantOptions ? (
+                    <div className="absolute top-1.5 right-1.5 flex flex-col items-end gap-1 z-[2]">
+                        {onRemoveCard && cardId && (
+                            <button
+                                type="button"
+                                className="w-7 h-7 rounded-full bg-red-500/90 border-2 border-white/80 flex items-center justify-center text-white shadow-md hover:bg-red-500 hover:scale-105 transition-transform cursor-pointer"
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    onRemoveCard(cardId);
+                                }}
+                                title="Remove from deck"
+                                aria-label="Remove from deck"
+                            >
+                                <Trash2 className="w-4 h-4" />
+                            </button>
+                        )}
+                        {hasVariantOptions && (
+                            <button
+                                type="button"
+                                className="w-7 h-7 rounded-full bg-amber-300/90 border-2 border-white/80 flex items-center justify-center shadow-md hover:bg-amber-300 hover:scale-105 transition-all cursor-pointer text-black"
+                                onClick={handleVariantButtonClick}
+                                title="Change card variant"
+                                aria-label="Change card variant"
+                            >
+                                <Sparkles className="w-4 h-4 fill-current stroke-[2.5]" strokeWidth={2.5} />
+                            </button>
+                        )}
+                    </div>
+                ) : null}
                 {notImplemented && (
                     <BlackTooltip
                         title="This card is not fully implemented yet and may not function properly."
@@ -127,23 +164,75 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
                     </BlackTooltip>
                 )}
 
-                <div
-                    className={cn(
-                        'absolute w-[2.2rem] aspect-square flex bottom-[-5px] left-1/2 -translate-x-1/2 bg-white items-center justify-center z-[2]',
-                        'before:content-[""] before:absolute before:top-0.5 before:left-0.5 before:right-0.5 before:bottom-0.5 before:bg-black before:-z-10',
-                        '[clip-path:polygon(50%_0%,100%_25%,100%_75%,50%_100%,0%_75%,0%_25%)]',
-                        'before:[clip-path:polygon(50%_0%,100%_25%,100%_75%,50%_100%,0%_75%,0%_25%)]'
-                    )}
-                >
-                    <span
-                        className={cn(
-                            'text-white text-[1.2em] font-bold flex items-center justify-center h-full [text-shadow:0_0_3px_black]',
-                            lorcanaNumberFont.className
-                        )}
-                    >
-                        {count}
-                    </span>
-                </div>
+                {showCount && (
+                    (onIncrementCard && cardId) || (onDecrementCard && cardId) ? (
+                        <div className="absolute bottom-[-5px] left-1/2 -translate-x-1/2 flex items-center gap-1 z-[2]">
+                            {onDecrementCard && cardId && (
+                                <button
+                                    type="button"
+                                    className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-800 text-xs text-white hover:bg-slate-700"
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        onDecrementCard(cardId);
+                                    }}
+                                    title="Decrease count"
+                                    aria-label="Decrease count"
+                                >
+                                    <Minus className="w-3 h-3" />
+                                </button>
+                            )}
+                            <div
+                                className={cn(
+                                    'relative w-[2.2rem] aspect-square flex bg-white items-center justify-center',
+                                    'before:content-[""] before:absolute before:top-0.5 before:left-0.5 before:right-0.5 before:bottom-0.5 before:bg-black before:-z-10',
+                                    '[clip-path:polygon(50%_0%,100%_25%,100%_75%,50%_100%,0%_75%,0%_25%)]',
+                                    'before:[clip-path:polygon(50%_0%,100%_25%,100%_75%,50%_100%,0%_75%,0%_25%)]'
+                                )}
+                            >
+                                <span
+                                    className={cn(
+                                        'text-white text-[1.2em] font-bold flex items-center justify-center h-full [text-shadow:0_0_3px_black]',
+                                        lorcanaNumberFont.className
+                                    )}
+                                >
+                                    {count}
+                                </span>
+                            </div>
+                            {onIncrementCard && cardId && (
+                                <button
+                                    type="button"
+                                    className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-800 text-xs text-white hover:bg-slate-700"
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        onIncrementCard(cardId);
+                                    }}
+                                    title="Increase count"
+                                    aria-label="Increase count"
+                                >
+                                    <Plus className="w-3 h-3" />
+                                </button>
+                            )}
+                        </div>
+                    ) : (
+                        <div
+                            className={cn(
+                                'absolute w-[2.2rem] aspect-square flex bottom-[-5px] left-1/2 -translate-x-1/2 bg-white items-center justify-center z-[2]',
+                                'before:content-[""] before:absolute before:top-0.5 before:left-0.5 before:right-0.5 before:bottom-0.5 before:bg-black before:-z-10',
+                                '[clip-path:polygon(50%_0%,100%_25%,100%_75%,50%_100%,0%_75%,0%_25%)]',
+                                'before:[clip-path:polygon(50%_0%,100%_25%,100%_75%,50%_100%,0%_75%,0%_25%)]'
+                            )}
+                        >
+                            <span
+                                className={cn(
+                                    'text-white text-[1.2em] font-bold flex items-center justify-center h-full [text-shadow:0_0_3px_black]',
+                                    lorcanaNumberFont.className
+                                )}
+                            >
+                                {count}
+                            </span>
+                        </div>
+                    )
+                )}
             </div>
 
             <CardPreviewPopover

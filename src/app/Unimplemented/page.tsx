@@ -14,7 +14,6 @@ export default function UnimplementedPage() {
                         Unimplemented Cards
                     </CardTitle>
                 </CardHeader>
-                <div className="px-6 border-t border-border shrink-0" />
                 <CardContent className="flex-1 min-h-0 flex flex-col px-6 overflow-hidden">
                     <UnimplementedContent />
                 </CardContent>

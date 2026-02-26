@@ -31,7 +31,7 @@ const Login: React.FC = () => {
             )}
             <div className="flex flex-col gap-3">
                 <AppButton
-                    className={`${buttonClass} bg-[#7289da] hover:bg-[#677bc4] text-white`}
+                    className={`${buttonClass} bg-[#5865F2] hover:bg-[#4752C4] text-white`}
                     onClick={() => {
                         setIsLoggingIn(true);
                         login('discord', callbackUrl);

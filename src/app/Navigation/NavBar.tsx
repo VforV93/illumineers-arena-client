@@ -11,7 +11,7 @@ const Navbar = () => {
     const router = useRouter();
 
     return (
-        <div className="fixed top-0 left-0 right-0 z-[1100] w-full">
+        <div className="fixed top-0 left-0 right-0 z-[50] w-full">
             <ControlHub
                 path={pathname}
                 user={user}

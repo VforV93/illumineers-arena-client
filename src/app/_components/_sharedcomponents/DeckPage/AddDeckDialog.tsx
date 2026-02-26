@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { ExternalLink } from 'lucide-react';
 import { IDeckData } from '@/app/_hooks/data/cards';
 import { ErrorModal } from '@/app/_components/_sharedcomponents/Error/ErrorModal';
 import {
@@ -98,8 +99,18 @@ const AddDeckDialog: React.FC<AddDeckDialogProps> = ({
                 onOpenChange={(isOpen) => !isOpen && onClose()}
                 title="Add New Deck"
                 description={
-                    <span className="text-muted-foreground">
-                        Copy paste list of cards from <strong>Dreamborn.ink</strong> deck.
+                    <span className="text-muted-foreground flex items-center gap-1">
+                        Copy paste list of cards from <strong><u>Dreamborn.ink</u></strong>
+                        <a
+                            href="https://dreamborn.ink"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="Open Dreamborn.ink in a new tab"
+                            className="inline-flex items-center text-primary hover:underline"
+                        >
+                            <ExternalLink className="h-4 w-4" />
+                        </a>
+                        {' '}deck.
                     </span>
                 }
                 footer={
