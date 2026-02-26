@@ -22,6 +22,11 @@ Check this file before starting work; update it when completing tasks.
   - AppButton updated to forward ref for asChild usage.
   - **Banner** migrated to Tailwind + shadcn Popover (no MUI); Storybook: `Banner.stories.tsx`.
   - **Disclaimer** migrated to Tailwind (no MUI); Storybook: `Disclaimer.stories.tsx`.
+  - **WelcomePopup** migrated to AppDialog, AppButton, AppInput, Tailwind (no MUI); Storybook: `WelcomePopup.stories.tsx`.
+  - **UpdatePopup** (WhatsNewPopup) migrated to AppDialog, AppButton, Tailwind (no MUI); Storybook: `UpdatePopup.stories.tsx`.
+  - **Chat** migrated to AppSelect, AppButton, Tailwind + lucide Send (no MUI); Storybook: `Chat.stories.tsx`.
+  - **PlayerAvatar** migrated to Tailwind (no MUI Avatar); optional `sx` and `borderClassName` for compatibility; Storybook: `PlayerAvatar.stories.tsx`.
+  - **FormattedText** migrated to Tailwind + optional `className` (no MUI); Storybook: `FormattedText.stories.tsx`.
   - **AppInput** and **AppTextarea** wrappers added with Storybook stories.
   - **QuickGameForm**: migrated to AppSelect, AppButton, Tailwind; StyledTextField (format select) removed.
   - **CreateGameForm**: Format block migrated to AppSelect; submit button to AppButton.
@@ -54,14 +59,13 @@ Check this file before starting work; update it when completing tasks.
 
 ## In progress
 
-- **Phase 2 – Shared components refactor**: Next targets: other shared (Chat, WelcomePopup, UpdatePopup, PlayerAvatar, FormattedText). PreferenceButton still used by DeckPage, Unimplemented, Terms, WelcomePopup, UpdatePopup, TermsAcceptanceModal (to be migrated in page-level or shared refactors).
+- **Phase 2 – Shared components refactor**: Replace remaining PreferenceButton usages with AppButton (DeckPage, Unimplemented, Terms, TermsAcceptanceModal).
 
 ---
 
 ## Next up
 
-1. Other shared: Chat, WelcomePopup, UpdatePopup, PlayerAvatar, FormattedText.
-2. Replace remaining PreferenceButton usages with AppButton (DeckPage, Unimplemented, Terms, WelcomePopup, UpdatePopup, TermsAcceptanceModal).
+1. Replace remaining PreferenceButton usages with AppButton (DeckPage, Unimplemented, Terms, TermsAcceptanceModal).
 
 ---
 

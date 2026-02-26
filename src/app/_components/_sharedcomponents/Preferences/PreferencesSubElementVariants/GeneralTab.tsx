@@ -244,11 +244,11 @@ function GeneralTab() {
                                             <PlayerAvatar
                                                 avatar={`common/profile-${index}`}
                                                 size={72}
-                                                sx={{
-                                                    border: isSelected
-                                                        ? '3px solid #2F7DB6'
-                                                        : '2px solid rgba(255,255,255,0.3)',
-                                                }}
+                                                borderClassName={
+                                                    isSelected
+                                                        ? 'border-[3px] border-primary'
+                                                        : 'border-2 border-white/30'
+                                                }
                                             />
                                         </button>
                                     );
@@ -297,11 +297,11 @@ function GeneralTab() {
                                             <PlayerAvatar
                                                 avatar={`legendary/profile-${index}`}
                                                 size={72}
-                                                sx={{
-                                                    border: isSelected
-                                                        ? '3px solid #2F7DB6'
-                                                        : '2px solid rgba(255,255,255,0.3)',
-                                                }}
+                                                borderClassName={
+                                                    isSelected
+                                                        ? 'border-[3px] border-primary'
+                                                        : 'border-2 border-white/30'
+                                                }
                                             />
                                         </button>
                                     );

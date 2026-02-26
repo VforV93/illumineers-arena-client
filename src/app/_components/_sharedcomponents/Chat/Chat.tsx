@@ -1,21 +1,17 @@
-import React, { useEffect, useRef, useState, useCallback } from 'react';
-import {
-    Box,
-    Select,
-    MenuItem,
-    IconButton,
-    Divider,
-    Typography,
-} from '@mui/material';
-import { Send } from '@mui/icons-material';
+'use client';
+
+import React, { useEffect, useRef, useState } from 'react';
+import { Send } from 'lucide-react';
 import { IChatProps, IChatEntry, IChatObject, ChatObjectType, IPlayerChatMessageArray, IChatMessageContent } from './ChatTypes';
 import { useGame } from '@/app/_contexts/Game.context';
 import { useCardPreview } from '@/app/_hooks/useCardPreview';
 import CardPreviewPopover from '@/app/_components/_sharedcomponents/Cards/CardPreviewPopover';
 import { s3URLByCard } from '@/app/_utils/s3Utils';
 import { ICardData } from '../Cards/CardTypes';
+import { AppSelect } from '@/app/_components/ui/AppSelect/AppSelect';
+import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
+import { cn } from '@/lib/utils';
 
-// Predefined chat messages
 const PREDEFINED_MESSAGES = [
     'Good luck!',
     'Well played!',
@@ -29,6 +25,11 @@ const PREDEFINED_MESSAGES = [
     'Amazing!',
 ];
 
+const SELECT_OPTIONS = PREDEFINED_MESSAGES.map((message) => ({
+    value: message,
+    label: message,
+}));
+
 const getSpectatorDisplayName = (
     playerId: string,
     connectedPlayer: string,
@@ -39,10 +40,35 @@ const getSpectatorDisplayName = (
     return 'Unknown Player';
 };
 
+/** Colori allineati alla vecchia implementazione MUI (blu/rosso come in theme --initiative-*) */
+const CHAT_COLORS = {
+    divider: '#fff',
+    chatEntryBorder: '#FFFE5031',
+    messageText: '#fff',
+    notification: '#08f6ff',
+    warning: 'yellow',
+    danger: 'red',
+    readyStatus: 'green',
+    player1: '#008aff',
+    player2: '#ff2945',
+    chatAreaBg: '#1e1e1e',
+    inputBg: '#282828',
+    selectText: '#fff',
+    selectPlaceholder: '#999',
+    sendIcon: '#fff',
+    sendIconDisabled: '#666',
+} as const;
+
 const getPlayerColor = (playerId: string, connectedPlayer: string): string => {
-    return playerId === connectedPlayer ? 'var(--initiative-blue)' : 'var(--initiative-red)';
+    return playerId === connectedPlayer ? CHAT_COLORS.player1 : CHAT_COLORS.player2;
 };
 
+const alertColors: Record<string, string> = {
+    notification: CHAT_COLORS.notification,
+    warning: CHAT_COLORS.warning,
+    danger: CHAT_COLORS.danger,
+    readyStatus: CHAT_COLORS.readyStatus,
+};
 
 const Chat: React.FC<IChatProps> = ({
     chatHistory,
@@ -69,23 +95,17 @@ const Chat: React.FC<IChatProps> = ({
     });
 
     const formatMessageItem = (item: IChatObject | string | number, itemIndex: number) => {
-        if (item == null) {
-            return '[null]';
-        }
+        if (item == null) return '[null]';
         if (typeof item === 'object') {
             if (item.type === ChatObjectType.Card) {
                 const displayName = item.name;
-
                 const card = item as any as ICardData;
-
                 return (
                     <span
                         key={`card-${itemIndex}`}
+                        className="underline decoration-dotted cursor-pointer"
                         style={{
                             color: getPlayerColor(card.controllerId!, connectedPlayer),
-                            textDecoration: 'underline',
-                            textDecorationStyle: 'dotted',
-                            cursor: 'pointer',
                         }}
                         onMouseEnter={(event) => handlePreviewOpen(event, `url(${s3URLByCard(card)})`)}
                         onMouseLeave={handlePreviewClose}
@@ -94,107 +114,95 @@ const Chat: React.FC<IChatProps> = ({
                     </span>
                 );
             }
-
             if (item.type === ChatObjectType.Player) {
-                // Only players should use spectator display names
                 const displayName = isSpectator && item.id
                     ? getSpectatorDisplayName(item.id, connectedPlayer, getOpponent)
                     : item.name;
-
                 return (
-                    <span key={`player-${itemIndex}`} style={{
-                        color: getPlayerColor(item.id, connectedPlayer)
-                    }}>
+                    <span
+                        key={`player-${itemIndex}`}
+                        style={{ color: getPlayerColor(item.id, connectedPlayer) }}
+                    >
                         {displayName}
                     </span>
                 );
             }
-
-            // Fallback for unknown object types
             const displayName = isSpectator && item.id
                 ? getSpectatorDisplayName(item.id, connectedPlayer, getOpponent)
                 : item.name;
             return (
-                <span key={`unknown-${itemIndex}`} style={{ color: '#fff' }}>
+                <span key={`unknown-${itemIndex}`} style={{ color: CHAT_COLORS.messageText }}>
                     {displayName}
                 </span>
             );
         }
-        if (typeof item === 'string' || typeof item === 'number') {
-            return item;
-        }
+        if (typeof item === 'string' || typeof item === 'number') return item;
         return '[invalid]';
     };
 
     const formatSystemMessage = (
-        messageContent: (IChatObject | string | number)[], 
-        index: number, 
-        isAlert: boolean = false, 
+        messageContent: (IChatObject | string | number)[],
+        index: number,
+        isAlert: boolean = false,
         alertType?: string
     ) => {
-        const getAlertStyle = (type: string) => {
-            const alertColors = {
-                notification: '#08f6ff',
-                warning: 'yellow',
-                danger: 'red',
-                readyStatus: 'green'
-            };
-
-            const color = alertColors[type as keyof typeof alertColors];
-            return color ? { color } : styles.messageText;
-        };
-
-        const messageComponents = messageContent.map((item, itemIndex) => 
+        const messageComponents = messageContent.map((item, itemIndex) =>
             formatMessageItem(item, itemIndex)
         );
-        
-        const textStyle = isAlert && alertType ? getAlertStyle(alertType) : styles.messageText;
-        
+        const alertStyle = isAlert && alertType && alertColors[alertType];
         return (
-            <Box key={index} sx={styles.chatEntryBox}>
-                <Typography sx={textStyle as any} component="div">
-                    {messageComponents}
-                </Typography>
-            </Box>
+            <div
+                key={index}
+                className="py-2 px-1 text-xs md:text-sm leading-tight md:leading-normal"
+                style={{
+                    borderTop: `1px solid ${CHAT_COLORS.chatEntryBorder}`,
+                    color: alertStyle ? alertStyle : CHAT_COLORS.messageText,
+                }}
+            >
+                {messageComponents}
+            </div>
         );
     };
 
     const formatPlayerChatMessage = (message: IPlayerChatMessageArray, index: number) => {
         const [playerMessage, ...messageContent] = message;
-        const displayName = isSpectator 
+        const displayName = isSpectator
             ? getSpectatorDisplayName(playerMessage.id, connectedPlayer, getOpponent)
             : playerMessage.name;
         const playerColor = getPlayerColor(playerMessage.id, connectedPlayer);
 
         return (
-            <Box key={index} sx={{ ...styles.chatEntryBox, backgroundColor: `color-mix(in srgb, ${playerColor} 13%, transparent)` }}>
-                <Typography sx={styles.messageText}>
-                    <span style={{ 
-                        color: playerColor,
-                        fontWeight: 'bold'
-                    }}>
-                        {displayName}
-                    </span>
-                    : {messageContent.join('')}
-                </Typography>
-            </Box>
+            <div
+                key={index}
+                className="py-2 px-1 text-xs md:text-sm leading-tight md:leading-normal"
+                style={{
+                    borderTop: `1px solid ${CHAT_COLORS.chatEntryBorder}`,
+                    backgroundColor: `color-mix(in srgb, ${playerColor} 22%, transparent)`,
+                    color: CHAT_COLORS.messageText,
+                }}
+            >
+                <span style={{ color: playerColor, fontWeight: 'bold' }}>{displayName}</span>
+                {' : '}
+                {messageContent.join('')}
+            </div>
         );
     };
-
 
     const formatMessage = (message: IChatMessageContent, index: number) => {
         if ('alert' in message) {
             return formatSystemMessage(message.alert.message, index, true, message.alert.type);
         }
-        
         if (Array.isArray(message)) {
-            if (message.length > 0 && 
-                typeof message[0] === 'object' && 'type' in message[0] && message[0].type === 'playerChat') {
+            if (
+                message.length > 0 &&
+                typeof message[0] === 'object' &&
+                'type' in message[0] &&
+                message[0].type === 'playerChat'
+            ) {
                 return formatPlayerChatMessage(message as IPlayerChatMessageArray, index);
             }
             return formatSystemMessage(message as (IChatObject | string | number)[], index);
         }
-
         return null;
     };
 
@@ -203,150 +211,57 @@ const Chat: React.FC<IChatProps> = ({
             chatEndRef.current.scrollIntoView({ behavior: 'smooth' });
         }
     }, [chatHistory]);
-    // ------------------------STYLES------------------------//
-
-    const styles = {
-        divider: {
-            backgroundColor: '#fff',
-            mt: '.5vh',
-            mb: '0.5vh',
-        },
-        chatBox: {
-            p: '0.5em',
-            minHeight: '100px',
-            overflowY: 'auto',
-            backgroundColor: '#28282800',
-            flex: 1,
-        },
-        chatEntryBox: {
-            p: '1rem .25rem',
-            borderTop: '1px solid',
-            borderColor: '#FFFE5031',
-        },
-        messageText: {
-            fontSize: { xs: '0.75em', md: '1em' },
-            color: '#fff',
-            lineHeight: { xs: '0.75rem', md: '1rem' },
-        },
-        playerName: {
-            fontSize: { xs: '0.75em', md: '1em' },
-            lineHeight: { xs: '0.75rem', md: '1rem' },
-        },
-        notificationText: {
-            fontSize: { xs: '0.85em', md: '1em' },
-            color: 'rgb(134, 97, 228)',
-            fontWeight: 'bold',
-            lineHeight: { xs: '0.85rem', md: '1em' },
-        },
-        warningText: {
-            fontSize: { xs: '0.85em', md: '1em' },
-            color: 'yellow',
-            lineHeight: { xs: '0.85rem', md: '1em' },
-        },
-        alertText: {
-            fontSize: { xs: '0.85em', md: '1em' },
-            color: 'red',
-            lineHeight: { xs: '0.85rem', md: '1em' },
-        },
-        readyStatusText: {
-            fontSize: { xs: '0.85em', md: '1em' },
-            color: 'green',
-            fontWeight: 'bold',
-            lineHeight: { xs: '0.85rem', md: '1em' },
-        },
-        inputContainer: {
-            display: 'flex',
-            alignItems: 'center',
-            width: '100%',
-            backgroundColor: '#28282800',
-            px: { xs: '0.2em', md: '0.5em' },
-            mb: 2,
-            minHeight: { xs: '1.5rem', md: '2.6rem' },
-        },
-        selectField: {
-            backgroundColor: '#28282800',
-            color: '#fff',
-            borderRadius: '4px',
-            flexGrow: 1,
-            flex: 1,
-            maxWidth: '100%',
-            minWidth: 0,
-            mb: 0,
-            width: '100%',
-            fontSize: { xs: '0.75em', md: '1em' },
-            height: { xs: '1.8rem', md: '2.2rem' },
-            // '& .MuiOutlinedInput-root': {
-            //     color: '#fff',
-            //     padding: '0.3em 0.5em',
-            //     '& fieldset': {
-            //         borderColor: '#fff',
-            //     },
-            // },
-            '& .MuiOutlinedInput-root.Mui-focused': {
-                '& fieldset': {
-                    borderColor: '#fff',
-                },
-            },
-            '& .MuiSelect-select': {
-                color: '#fff',
-                padding: '0.3em 0.5em',
-            },
-            '& .MuiSelect-icon': {
-                color: '#fff',
-            },
-        }
-    }
-
-
 
     return (
         <>
-            <Divider sx={styles.divider} />
-            <Box sx={styles.chatBox}>
-                {chatHistory && chatHistory.map((chatEntry: IChatEntry, index: number) => {
-                    return formatMessage(chatEntry.message, index);
-                })}
-                <Box ref={chatEndRef} />
-            </Box>
+            <div
+                className="mt-1 mb-1 w-full"
+                style={{ backgroundColor: CHAT_COLORS.divider, height: 1 }}
+                aria-hidden
+            />
+            <div
+                className="p-2 min-h-[100px] overflow-y-auto flex-1"
+                style={{ backgroundColor: CHAT_COLORS.chatAreaBg }}
+            >
+                {chatHistory?.map((chatEntry: IChatEntry, index: number) =>
+                    formatMessage(chatEntry.message, index)
+                )}
+                <div ref={chatEndRef} />
+            </div>
 
-
-            <Box sx={styles.inputContainer}>
+            <div
+                className="flex items-center w-full px-1 md:px-2 mb-2 min-h-6 md:min-h-10"
+                style={{ backgroundColor: CHAT_COLORS.chatAreaBg }}
+                onFocus={() => setIsFocused?.(true)}
+                onBlur={() => setIsFocused?.(false)}
+            >
                 {!isSpectator && (
                     <>
-                        <Select
-                            variant="outlined"
-                            displayEmpty
-                            value={chatMessage}
-                            onBlur={() => { if (setIsFocused) setIsFocused(false); }}
-                            onFocus={() => { if (setIsFocused) setIsFocused(true); }}
-                            onChange={(e) => setChatMessage(e.target.value as string)}
-                            sx={styles.selectField}
-                            // IconComponent={undefined}
-                            renderValue={(selected) => {
-                                if (!selected) {
-                                    return <span style={{ color: '#999' }}>Select a message...</span>;
-                                }
-                                return selected;
-                            }}
-                        >
-
-                            {PREDEFINED_MESSAGES.map((message) => (
-                                <MenuItem key={message} value={message}>
-                                    {message}
-                                </MenuItem>
-                            ))}
-                        </Select>
-                        <IconButton
-                            sx={{ ml: 1 }}
-                            size="small"
+                        <AppSelect
+                            value={chatMessage || ''}
+                            onValueChange={setChatMessage}
+                            placeholder="Select a message..."
+                            options={SELECT_OPTIONS}
+                            className="flex-1 min-w-0 max-w-full text-xs md:text-sm h-7 md:h-9 [&_span]:text-[#fff] data-[placeholder]:text-[#999]"
+                        />
+                        <AppButton
+                            type="button"
+                            variant="secondary"
+                            size="icon"
+                            className="ml-1 h-7 w-7 md:h-9 md:w-9 flex-shrink-0"
+                            style={{ color: CHAT_COLORS.sendIcon }}
                             onClick={handleChatSubmit}
                             disabled={!chatMessage}
+                            aria-label="Send message"
                         >
-                            <Send sx={{ color: chatMessage ? '#fff' : '#666', fontSize: '1.1em' }} />
-                        </IconButton>
+                            <Send
+                                className="h-4 w-4"
+                                style={{ color: chatMessage ? CHAT_COLORS.sendIcon : CHAT_COLORS.sendIconDisabled }}
+                            />
+                        </AppButton>
                     </>
                 )}
-            </Box>
+            </div>
             <CardPreviewPopover
                 open={open}
                 anchorElement={anchorElement}
