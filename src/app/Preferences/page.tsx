@@ -5,7 +5,6 @@ import React from 'react';
 import { s3LorcanaBackgroundURL } from '@/app/_utils/s3Utils';
 import { useRouter } from 'next/navigation'
 import { TITLE } from '../_utils/commonStrings';
-import Footer from '../_components/_sharedcomponents/Footer/Footer';
 
 const Preferences: React.FC = () => {
     const router = useRouter();
@@ -45,7 +44,6 @@ const Preferences: React.FC = () => {
                 tabs={['general', 'soundOptions', 'cardBacks']}
                 variant={'homePage'}
             />
-            <Footer />
         </Box>
     );
 };

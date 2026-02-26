@@ -11,7 +11,6 @@ import {
 } from '@/app/_hooks/queries';
 import { s3LorcanaBackgroundURL } from '@/app/_utils/s3Utils';
 import { TITLE } from '@/app/_utils/commonStrings';
-import Footer from '@/app/_components/_sharedcomponents/Footer/Footer';
 import { isSuperModRole } from '@/app/_utils/roleUtils';
 
 export default function ServerSettingsPage() {
@@ -203,8 +202,6 @@ export default function ServerSettingsPage() {
                     )}
                 </Paper>
             </Box>
-
-            <Footer />
         </Box>
     );
 }

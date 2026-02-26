@@ -1,10 +1,8 @@
 import React from 'react';
 import { Box } from '@mui/material';
 import { s3LorcanaBackgroundURL } from '@/app/_utils/s3Utils';
-import Footer from '../_components/_sharedcomponents/Footer/Footer';
 
-
-export default function DeckLayout({
+export default function UnimplementedLayout({
     children,
 }: {
     children: React.ReactNode;
@@ -40,7 +38,6 @@ export default function DeckLayout({
             <Box sx={styles.overlayStyle}>
                 {children}
             </Box>
-            <Footer />
         </Box>
     )
 }

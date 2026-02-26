@@ -4,7 +4,8 @@ import { Box, Typography, useMediaQuery } from '@mui/material';
 import Grid from '@mui/material/Grid';
 import DeckComponent from '@/app/_components/DeckPage/DeckComponent/DeckComponent';
 import { useParams, useRouter } from 'next/navigation';
-import PreferenceButton from '@/app/_components/_sharedcomponents/Preferences/_subComponents/PreferenceButton';
+import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
+import { ArrowLeft } from 'lucide-react';
 import { ErrorModal } from '@/app/_components/_sharedcomponents/Error/ErrorModal';
 import {
     DeckValidationFailureReason,
@@ -193,7 +194,7 @@ const DeckDetails: React.FC = () => {
     return (
         <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
             <Box sx={styles.headerRow}>
-                <PreferenceButton variant={'standard'} buttonFnc={handleBackButton} />
+                <AppButton size="icon" onClick={handleBackButton}><ArrowLeft className="h-4 w-4" /></AppButton>
                 {user && (user.role === Role.Common || user?.role === Role.Legendary) && (
                         <Box sx={styles.infoContainer}>
                             <Typography variant="body2" sx={styles.infoText}>

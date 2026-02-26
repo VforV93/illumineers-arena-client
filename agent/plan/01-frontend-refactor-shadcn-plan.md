@@ -410,6 +410,19 @@ Deliverables:
 
 ---
 
+### Phase 7 – Page review (final step)
+
+**Goal**: Review all pages one by one to modernize and rethink them after the UI migration.
+
+- Go through each page (Home, Lobby, QuickGame, DeckPage, Preferences, Auth, Admin, Terms, Unimplemented, etc.).
+- For each: assess layout, flows, visual hierarchy and alignment with **desktop and mobile app best practices**:
+  - Adequate touch targets (e.g. ≥ 44px), responsive layout, clear navigation.
+  - Accessibility (focus, contrast, labels).
+  - Patterns consistent with desktop/mobile guidelines and the design system.
+- Document and apply modernization changes where needed.
+
+---
+
 ### Work Organization and Milestones
 
 - **Todo list**: Maintain a todo list file under `agent/plan/` (e.g. `todo-list.md`). Check it before starting tasks; update it whenever a task is completed.

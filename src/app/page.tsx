@@ -1,62 +1,35 @@
 'use client';
+
 import React from 'react';
-import Grid from '@mui/material/Grid';
-import { Box } from '@mui/material';
 import LorcanaBanner from './_components/_sharedcomponents/Banner/Banner';
 import PublicGames from './_components/HomePage/PublicGames/PublicGames';
 import HomePagePlayMode from './_components/HomePage/HomePagePlayMode';
 import NewsColumn from './_components/HomePage/News/News';
-import Footer from './_components/_sharedcomponents/Footer/Footer';
 
-const Home: React.FC = () => {
-    // Define content for each column
-
-    const styles = {
-        gridContainer: {
-            position: 'relative',
-            overflow: 'hidden',
-        },
-        columnContainer: {
-            display: 'flex',
-            height: '100vh',
-            margin: '0 auto',
-            padding: '1rem 0.75rem 3rem',
-        },
-        column: {
-            justifyContent: 'center',
-            height: 'calc(100% - 8.5rem)',
-            alignSelf: 'end',
-            padding: '0 0.75rem',
-        },
-        columnLeft: {
-            flex: '0 0 20%',
-        },
-        columnRight: {
-            flex: '0 0 40%',
-        },
-        columnCenter: {
-            flex: '1 1 100%',
-        }
-    };
-    return (
-        <Grid container sx={styles.gridContainer}>
-
-            <LorcanaBanner />
-            
-            <Box sx={styles.columnContainer}>
-                <Box sx={{ ...styles.column, ...styles.columnLeft }}>
-                    <PublicGames />
-                </Box>
-                <Box sx={{ ...styles.column, ...styles.columnCenter }}>
-                    <HomePagePlayMode />
-                </Box>
-                <Box sx={{ ...styles.column, ...styles.columnRight }}>
-                    <NewsColumn />
-                </Box>
-            </Box>
-            <Footer />
-        </Grid>
-    );
-};
+const Home: React.FC = () => (
+    <div className="relative overflow-hidden min-h-[100dvh]">
+        <LorcanaBanner />
+        <div className="flex flex-col md:flex-row h-[100dvh] max-h-[100dvh] mx-auto px-3 pt-4 pb-12 md:pt-4 md:pb-12 gap-4 md:gap-3">
+            <section
+                className="flex justify-center h-[calc(100%-8.5rem)] self-end px-3 w-full md:w-[20%] md:min-w-0 shrink-0"
+                aria-label="Public games"
+            >
+                <PublicGames />
+            </section>
+            <section
+                className="flex justify-center h-[calc(100%-8.5rem)] self-end px-3 flex-1 min-w-0"
+                aria-label="Play mode"
+            >
+                <HomePagePlayMode />
+            </section>
+            <section
+                className="flex justify-center h-[calc(100%-8.5rem)] self-end px-3 w-full md:w-[40%] md:min-w-0 shrink-0"
+                aria-label="News"
+            >
+                <NewsColumn />
+            </section>
+        </div>
+    </div>
+);
 
 export default Home;

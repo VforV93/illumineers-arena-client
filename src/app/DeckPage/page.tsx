@@ -3,7 +3,8 @@ import { Box, MenuItem, Typography, CircularProgress } from '@mui/material';
 import React, { ChangeEvent, useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation'
 import Grid from '@mui/material/Grid';
-import PreferenceButton from '@/app/_components/_sharedcomponents/Preferences/_subComponents/PreferenceButton';
+import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
+import { ArrowLeft } from 'lucide-react';
 import { IDeckData } from '@/app/_hooks/data/cards';
 import AddDeckDialog from '@/app/_components/_sharedcomponents/DeckPage/AddDeckDialog';
 import ConfirmationDialog from '@/app/_components/_sharedcomponents/DeckPage/ConfirmationDialog';
@@ -411,7 +412,7 @@ const DeckPage: React.FC = () => {
             <Box sx={styles.header}>
                 <Box sx={styles.sortByContainer}>
                     <Box sx={styles.titleContainer}>
-                        <PreferenceButton variant={'standard'} buttonFnc={handleBackButton} />
+                        <AppButton size="icon" onClick={handleBackButton}><ArrowLeft className="h-4 w-4" /></AppButton>
                     </Box>
                     {/* <Typography variant={'h3'} sx={styles.sortBy}>Sort by</Typography>
                     <StyledTextField
@@ -428,16 +429,17 @@ const DeckPage: React.FC = () => {
                         ))}
                     </StyledTextField> */}
                     <Box sx={styles.addNewDeck}>
-                        <PreferenceButton variant={'standard'} text={'Add New Deck'} buttonFnc={() => setAddDeckDialogOpen(true)} />
+                        <AppButton onClick={() => setAddDeckDialogOpen(true)}>Add New Deck</AppButton>
                     </Box>
                 </Box>
                 <Box>
-                    <PreferenceButton
-                        variant={'concede'}
-                        text={'Delete deck(s)'}
-                        buttonFnc={openDeleteDialog}
+                    <AppButton
+                        variant="danger"
+                        onClick={openDeleteDialog}
                         disabled={selectedDecks.length === 0}
-                    />
+                    >
+                        Delete deck(s)
+                    </AppButton>
                 </Box>
             </Box>
 
@@ -535,11 +537,7 @@ const DeckPage: React.FC = () => {
                                                         {/* Price/Value section */}
                                                         <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
                                                             <Box sx={styles.viewDeckButton} onClick={(e) => e.stopPropagation()}>
-                                                                <PreferenceButton
-                                                                    variant="standard"
-                                                                    text="View Deck"
-                                                                    buttonFnc={() => handleViewDeck(deck.deckID)}
-                                                                />
+                                                                <AppButton onClick={() => handleViewDeck(deck.deckID)}>View Deck</AppButton>
                                                             </Box>
                                                         </Box>
                                                     </Box>

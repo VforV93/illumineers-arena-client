@@ -54,24 +54,48 @@ Check this file before starting work; update it when completing tasks.
     - **GeneralTab**: AppDialog, AppButton, AppInput, Tailwind (no MUI Dialog/TextField/Button/Tooltip).
     - **BugReport**, **BugReportDialog**: AppDialog, AppButton, AppTextarea (no MUI).
     - Storybook: `PreferencesComponent.stories.tsx`. (BugReportDialog had existing stories.)
+  - **PreferenceButton → AppButton**: DeckPage/page.tsx, DeckPage/[DeckId]/page.tsx, Unimplemented/page.tsx, Terms/page.tsx, TermsAcceptanceModal.tsx now use AppButton + lucide ArrowLeft for back actions (no MUI PreferenceButton).
+  - **TermsAcceptanceModal**: Migrated to shadcn Dialog, Tailwind, responsive + safe area; stories: `TermsAcceptanceModal.stories.tsx`.
+  - **Phase 3 – Terms page**: `Terms/page.tsx` migrated to Tailwind (no MUI Box/Typography/Divider); responsive layout, semantic HTML, `min-h-[100dvh]`; Storybook: `Terms/page.stories.tsx`.
+  - **Footer**: No longer fixed/absolute; in document flow (`w-full shrink-0`), always at bottom of content without overlapping; Terms page padding simplified.
+  - **Phase 3 – Unimplemented page**: `Unimplemented/page.tsx` migrated to Tailwind (no MUI Box/Card/Typography/Divider); only `PopoverOrigin` type import from MUI for CardPreviewPopover; Storybook: `Unimplemented/page.stories.tsx`.
+  - **Phase 3 – Home page**:
+    - **Home (`page.tsx`)**: Migrated from MUI Grid/Box to Tailwind; responsive flex layout, semantic sections; Storybook: `page.stories.tsx`.
+    - **HomePagePlayMode**: Migrated to AppCard, AppTabs, AppButton, CardContent, Tailwind (no MUI Card/Tabs/Box/Typography/Button); maintenance and tab content (Quick Match, Create Lobby, Test) preserved.
+    - **PublicGames**: Migrated to Card/CardContent from AppCard, Tailwind (no MUI Card/Typography/Divider).
+    - **NewsColumn**: Migrated to Card/CardContent, Tailwind (no MUI Box/Card/Typography).
+    - **GamesInProgress**: Migrated to Tailwind (no MUI Box/Divider/Typography).
+    - **NewsItem**: Migrated to semantic `<article>`, `<img>`, Tailwind (no MUI CardMedia/CardContent/Box/Divider/Typography).
+    - **JoinableGame**: Migrated to shadcn Popover, AppButton, Tailwind (no MUI Box/Button/Typography/Popover).
+  - **Phase 3 – Auth page**:
+    - **Auth (`auth/page.tsx`)**: Migrated from MUI Box/Button/CircularProgress to Tailwind; loading state with Loader2; Discord CTA as styled `<a>`; Storybook: `auth/page.stories.tsx`.
+    - **Login**: Migrated to Card/CardContent from AppCard, AppButton, Loader2, Tailwind (no MUI Box/Button/Card/CardContent/Typography/CircularProgress); error block and dev buttons preserved.
+  - **Phase 3 – Lobby page**:
+    - **Lobby (`lobby/page.tsx`)**: Migrated from MUI Grid to Tailwind flex layout; responsive (flex-col on mobile, flex-row on lg); background image preserved; Storybook: `lobby/page.stories.tsx`.
+    - **SetUp**: Migrated to shadcn Card/CardContent, Tailwind, semantic button for exit; no MUI; Storybook: `SetUp.stories.tsx`.
+    - **SetUpCard**: Migrated to shadcn Card, AppButton, AppCheckbox, AppInput, Tailwind; “Copied!” feedback without MUI Tooltip; FavoriteDeckSelector with className only; Storybook already existed.
+    - **Deck**: Migrated to shadcn Card, Tailwind (no MUI Box/Typography); DeckScrollableBox called with `mainContainerClassName` for Tailwind path; Storybook: `Deck.stories.tsx`.
+    - **Players**: Migrated to shadcn Card, Tailwind (no MUI Box/Typography/Grid); Storybook: `Players.stories.tsx`.
+    - **DeckScrollableBox**: Supports `mainContainerClassName` for Tailwind-only path (used by Lobby/Deck); retains optional `styles.mainContainerStyle` for DeckPage/DeckComponent until those are migrated.
 
 ---
 
 ## In progress
 
-- **Phase 2 – Shared components refactor**: Replace remaining PreferenceButton usages with AppButton (DeckPage, Unimplemented, Terms, TermsAcceptanceModal).
+- (none)
 
 ---
 
 ## Next up
 
-1. Replace remaining PreferenceButton usages with AppButton (DeckPage, Unimplemented, Terms, TermsAcceptanceModal).
+1. Phase 3 – Continue page-level refactors (QuickGame, DeckPage, Preferences, Admin).
 
 ---
 
 ## Not started
 
-- Phase 3 – Page-level refactors (Home, Lobby, QuickGame, DeckPage, Preferences, Auth, Admin).
+- Phase 3 – Page-level refactors (Lobby, QuickGame, DeckPage, Preferences, Auth, Admin).
 - Phase 4 – Global layout, theming, cleanup.
 - Phase 5 – Testing, QA, performance.
 - Phase 6 – MUI de-scoping (non-Gameboard).
+- **Phase 7 – Page review (final step)**: Review all pages one by one to modernize and rethink them; align layout, flows and patterns with desktop and mobile app best practices (touch targets, responsive, visual hierarchy, accessibility, navigation).

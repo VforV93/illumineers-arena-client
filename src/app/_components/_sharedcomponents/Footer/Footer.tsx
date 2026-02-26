@@ -8,11 +8,11 @@ import {
 
 /**
  * Classic app footer: links (Terms, Discord, Ko-fi) and legal disclaimer.
- * Renders at the bottom of the page (parent should be position: relative with min-height).
+ * In document flow (not fixed/absolute): always at the bottom of page content, never overlaps.
  */
 const Footer: React.FC = () => (
     <footer
-        className="absolute bottom-0 left-0 right-0 w-full border-t border-border bg-background/70 backdrop-blur-md supports-[backdrop-filter]:bg-background/30 py-4 px-4 md:py-5 md:px-6"
+        className="w-full shrink-0 border-t border-border bg-background/70 backdrop-blur-md supports-[backdrop-filter]:bg-background/30 py-4 px-4 md:py-5 md:px-6"
         role="contentinfo"
     >
         <div className="mx-auto flex max-w-6xl flex-col items-center gap-3 text-center sm:flex-row sm:flex-wrap sm:justify-between sm:gap-4 sm:text-left">

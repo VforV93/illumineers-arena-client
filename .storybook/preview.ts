@@ -2,8 +2,19 @@ import type { Preview } from '@storybook/nextjs';
 // eslint-disable-next-line @typescript-eslint/no-require-imports -- Storybook mock
 const { createNavigation } = require('@storybook/nextjs/navigation.mock');
 import React, { useEffect } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { SessionProvider } from 'next-auth/react';
 import '../src/app/globals.css';
 import './preview.css';
+
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { retry: false } },
+});
+
+const mockSession = {
+  user: { name: 'Storybook User', email: 'storybook@example.com', userId: 'storybook-user-id' },
+  expires: '9999-12-31',
+};
 
 function ThemeSync({
   theme,
@@ -51,9 +62,24 @@ const preview: Preview = {
     },
   },
   decorators: [
+    (Story) =>
+      React.createElement(
+        QueryClientProvider,
+        { client: queryClient },
+        React.createElement(Story)
+      ),
+    (Story) =>
+      React.createElement(
+        SessionProvider,
+        { session: mockSession, children: React.createElement(Story) }
+      ),
     (Story, context) => {
       const theme = context.globals?.theme ?? 'dark';
-      return React.createElement(ThemeSync, { theme }, React.createElement(Story));
+      return React.createElement(
+        ThemeSync,
+        { theme },
+        React.createElement(Story)
+      );
     },
   ],
   parameters: {

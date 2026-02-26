@@ -55,8 +55,13 @@ queryClient.setQueryData(DECK_QUERY_KEYS.LISTS(undefined), [
     { deckID: 'deck-1', name: 'Test Deck', favourite: true, isBuiltInDeck: false, source: 'dreamborn', deckJSON: [], ink_colors: ['amber'] },
 ]);
 
+const mockSession = {
+    user: { name: 'Storybook User', email: 'storybook@example.com', userId: 'storybook-user-id' },
+    expires: '9999-12-31',
+};
+
 const withProviders = (Story: React.ComponentType) => (
-    <SessionProvider>
+    <SessionProvider session={mockSession}>
         <QueryClientProvider client={queryClient}>
             <GameContext.Provider value={mockGameValue as any}>
                 <div className="w-full max-w-lg p-4">
