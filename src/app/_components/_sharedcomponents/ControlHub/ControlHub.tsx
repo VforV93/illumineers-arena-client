@@ -4,18 +4,13 @@ import React, { useState, useEffect } from 'react';
 import { format, parseISO } from 'date-fns';
 import { FaDiscord } from 'react-icons/fa';
 import { IoChevronDown } from 'react-icons/io5';
-import { HiMenu, HiX } from 'react-icons/hi';
+import { HiMenu } from 'react-icons/hi';
 import NextLink from '@/app/_components/shared/NextLink/NextLink';
-import {
-    Dialog,
-    DialogContent,
-    DialogTitle,
-    DialogTrigger,
-} from '@/app/_components/ui/dialog';
 import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
+    DropdownMenuLabel,
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/app/_components/ui/dropdown-menu';
@@ -43,7 +38,6 @@ const ControlHub: React.FC<IControlHubProps> = ({
     path: pathname,
     onTitleClick,
 }) => {
-    const [menuOpen, setMenuOpen] = useState(false);
     const [isScrolled, setIsScrolled] = useState(false);
 
     useEffect(() => {
@@ -156,10 +150,10 @@ const ControlHub: React.FC<IControlHubProps> = ({
                             </>
                         )}
                     </div>
-                    {/* Mobile: menu trigger */}
+                    {/* Mobile: dropdown menu */}
                     <div className="flex-1 flex justify-end md:hidden">
-                        <Dialog open={menuOpen} onOpenChange={setMenuOpen}>
-                            <DialogTrigger asChild>
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
                                 <Button
                                     variant="ghost"
                                     size="icon"
@@ -168,114 +162,84 @@ const ControlHub: React.FC<IControlHubProps> = ({
                                 >
                                     <HiMenu className="h-6 w-6" />
                                 </Button>
-                            </DialogTrigger>
-                            <DialogContent
-                                className="fixed left-0 right-0 top-0 bottom-0 h-full w-full max-w-none translate-x-0 translate-y-0 rounded-none border-0 p-0 gap-0 flex flex-col bg-background"
-                                aria-describedby={undefined}
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent
+                                align="end"
+                                side="bottom"
+                                className="z-[10000] w-max min-w-[8rem] py-1"
                             >
-                                <div className="flex items-center justify-between h-14 px-4 border-b border-border">
-                                    <DialogTitle className="text-lg font-semibold">
-                                        Menu
-                                    </DialogTitle>
-                                    <Button
-                                        variant="ghost"
-                                        size="icon"
-                                        className="h-11 w-11 rounded-md transition-colors duration-200 hover:bg-primary/10 hover:text-primary"
-                                        onClick={() => setMenuOpen(false)}
-                                        aria-label="Close menu"
-                                    >
-                                        <HiX className="h-6 w-6" />
-                                    </Button>
-                                </div>
-                                <nav className="flex-1 overflow-auto py-4 px-4 flex flex-col gap-1">
-                                    {NAV_LINKS.map(({ href, label }) => (
-                                        <NextLink
-                                            key={href}
-                                            href={href}
-                                            className="block py-3 px-4 rounded-lg text-base font-medium text-foreground min-h-[48px] flex items-center transition-colors duration-200 hover:bg-primary/10 hover:text-primary"
-                                            onClick={() => setMenuOpen(false)}
-                                        >
-                                            {label}
-                                        </NextLink>
-                                    ))}
-                                    <div className="my-2 h-px bg-border" />
-                                    {user ? (
-                                        <>
-                                            <div className="flex items-center gap-3 py-3 px-4">
-                                                {user.preferences.avatar && (
-                                                    <PlayerAvatar
-                                                        avatar={user.preferences.avatar}
-                                                        role={user.role}
-                                                        size={50}
-                                                        borderSize={3}
-                                                    />
-                                                )}
-                                                <span className="font-medium text-foreground">
-                                                    {user.username}
-                                                </span>
-                                            </div>
-                                            <NextLink
-                                                href="/Preferences"
-                                                className="block py-3 px-4 rounded-lg text-base font-medium text-foreground min-h-[48px] flex items-center transition-colors duration-200 hover:bg-primary/10 hover:text-primary"
-                                                onClick={() => setMenuOpen(false)}
-                                            >
+                                {NAV_LINKS.map(({ href, label }) => (
+                                    <DropdownMenuItem key={href} asChild>
+                                        <NextLink href={href}>{label}</NextLink>
+                                    </DropdownMenuItem>
+                                ))}
+                                {user && (
+                                    <>
+                                        <DropdownMenuSeparator />
+                                        <DropdownMenuLabel className="flex items-center gap-2 font-normal">
+                                            {user.preferences.avatar && (
+                                                <PlayerAvatar
+                                                    avatar={user.preferences.avatar}
+                                                    role={user.role}
+                                                    size={32}
+                                                    borderSize={2}
+                                                />
+                                            )}
+                                            {user.username}
+                                        </DropdownMenuLabel>
+                                        <DropdownMenuItem asChild>
+                                            <NextLink href="/Preferences">
                                                 Preferences
                                             </NextLink>
-                                            {isSuperModRole(user.role) && (
-                                                <NextLink
-                                                    href="/admin/server-settings"
-                                                    className="block py-3 px-4 rounded-lg text-base font-medium text-foreground min-h-[48px] flex items-center transition-colors duration-200 hover:bg-primary/10 hover:text-primary"
-                                                    onClick={() => setMenuOpen(false)}
-                                                >
+                                        </DropdownMenuItem>
+                                        {isSuperModRole(user.role) && (
+                                            <DropdownMenuItem asChild>
+                                                <NextLink href="/admin/server-settings">
                                                     Server settings
                                                 </NextLink>
-                                            )}
-                                            <button
-                                                type="button"
-                                                className="w-full text-left py-3 px-4 rounded-lg text-base font-medium text-destructive hover:bg-destructive/10 min-h-[48px] flex items-center"
-                                                onClick={() => {
-                                                    setMenuOpen(false);
-                                                    handleLogout();
-                                                }}
-                                            >
-                                                Log out
-                                            </button>
-                                        </>
-                                    ) : null}
-                                    <div className="my-2 h-px bg-border" />
-                                    <div className="flex items-center gap-2 pt-2">
-                                        <span className="text-sm text-muted-foreground px-4">
-                                            Community
-                                        </span>
-                                    </div>
-                                    <div className="flex">
-                                        <a
-                                            href={DISCORD_LINK}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="flex items-center gap-2 py-3 px-4 rounded-lg text-foreground min-h-[48px] flex-1 transition-colors duration-200 hover:bg-primary/10 hover:text-primary"
+                                            </DropdownMenuItem>
+                                        )}
+                                        <DropdownMenuItem
+                                            onSelect={handleLogout}
+                                            className="cursor-pointer focus:bg-destructive/10 focus:text-destructive"
                                         >
-                                            <FaDiscord className="w-5 h-5" />
-                                            <span>Discord</span>
-                                        </a>
-                                        <a
-                                            href={KOFI_LINK}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="flex items-center gap-2 py-3 px-4 rounded-lg text-foreground min-h-[48px] flex-1 transition-colors duration-200 hover:bg-primary/10 hover:text-primary"
-                                        >
-                                            <img
-                                                src="/kofi_icon.svg"
-                                                alt=""
-                                                width={20}
-                                                height={20}
-                                            />
-                                            <span>Ko-fi</span>
-                                        </a>
-                                    </div>
-                                </nav>
-                            </DialogContent>
-                        </Dialog>
+                                            Log out
+                                        </DropdownMenuItem>
+                                    </>
+                                )}
+                                <DropdownMenuSeparator />
+                                <DropdownMenuLabel className="text-muted-foreground font-normal">
+                                    Community
+                                </DropdownMenuLabel>
+                                <DropdownMenuItem asChild>
+                                    <a
+                                        href={DISCORD_LINK}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="flex items-center gap-2"
+                                    >
+                                        <FaDiscord className="h-4 w-4" />
+                                        Discord
+                                    </a>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem asChild>
+                                    <a
+                                        href={KOFI_LINK}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="flex items-center gap-2"
+                                    >
+                                        <img
+                                            src="/kofi_icon.svg"
+                                            alt=""
+                                            width={16}
+                                            height={16}
+                                        />
+                                        Ko-fi
+                                    </a>
+                                </DropdownMenuItem>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
                     </div>
 
                     {/* Desktop: nav links and user + social */}

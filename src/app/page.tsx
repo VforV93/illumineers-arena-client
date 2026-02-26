@@ -16,7 +16,7 @@ const GamesInProgressLabel: React.FC = () => {
             <span className="rounded-md bg-black/50 px-2 py-0.5 font-bold tabular-nums text-white">
                 {n}
             </span>{' '}
-            games in progress
+            Games in progress
         </>
     );
 };

@@ -181,7 +181,7 @@ function GeneralTab() {
                 <div className="flex flex-col">
                     {user && (
                         <div className="mb-8">
-                            <div className="flex items-center gap-4 mb-4 flex-wrap">
+                            <div className="flex items-center gap-3 mb-4 flex-wrap">
                                 <div className="flex items-center gap-1 flex-wrap">
                                     <span className="text-lg font-medium">
                                         Role –
@@ -261,7 +261,7 @@ function GeneralTab() {
                                 {user.role === Role.Common && (
                                     <span
                                         title="Upgrade to Legendary to access more avatar profile images"
-                                        className="w-[18px] h-[18px] min-w-[18px] text-xs font-bold rounded bg-white/10 text-primary cursor-help"
+                                        className="inline-flex items-center justify-center w-[18px] h-[18px] min-w-[18px] text-xs font-bold rounded bg-white/10 text-primary cursor-help leading-none"
                                         aria-label="Upgrade to Legendary to access more avatar profile images"
                                     >
                                         ?

@@ -35,6 +35,8 @@ function CardBackTab() {
 
     return (
         <>
+            <h2 className="mb-2 text-lg font-semibold">Cardbacks</h2>
+            <hr className="mb-5 border-border" />
             {user && user.role === Role.Common && (
                 <div className="mb-6 p-4 rounded-lg bg-muted/80 flex justify-between items-center gap-4 flex-wrap">
                     <p className="text-sm text-foreground max-w-[28rem]">
@@ -45,7 +47,7 @@ function CardBackTab() {
                     <UpgradeButton />
                 </div>
             )}
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(10.5rem,1fr))] gap-x-2.5 gap-y-3.5 mb-6">
+            <div className="flex flex-wrap justify-center gap-x-2.5 gap-y-3.5 mb-6">
                 {cardbacks.map((cardback, index) => {
                     const isSelected =
                         user?.preferences?.cardback === cardback.id;

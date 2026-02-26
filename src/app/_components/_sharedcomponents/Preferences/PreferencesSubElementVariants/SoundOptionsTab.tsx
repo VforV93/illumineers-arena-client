@@ -12,7 +12,7 @@ import { useSoundHandler } from '@/app/_hooks/useSoundHandler';
 import { cn } from '@/lib/utils';
 
 interface SoundOptionsTabProps {
-    setHasNewChanges?: React.Dispatch<React.SetStateAction<boolean>>;
+    setHasNewChanges?: (v: boolean) => void;
 }
 
 enum SaveStatus {
