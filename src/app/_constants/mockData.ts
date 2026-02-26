@@ -47,7 +47,7 @@ export const roleBenefits: Record<string, IRoleBenefits> = {
 
 export const articles: IArticle[] = [
     {
-        title: 'A Fresh Look: Illumineers Arena Gets a Complete Visual Overhaul',
+        title: 'A Fresh Look: Illumineers Arena Gets a Complete Visual Overhaul!',
         content: `
             <p>We're excited to announce a <strong>full graphic restyling</strong> of Illumineers Arena! The entire interface has been rethought from the ground up to deliver a <strong>more modern</strong>, cleaner experience that <strong>adapts better</strong> to how you play.</p>
             
@@ -59,7 +59,8 @@ export const articles: IArticle[] = [
             
             <p style="color: #B4DCEB;">Jump in and see the new look — we hope you love it as much as we do!</p>
         `,
-        date: '21/02/2026',
+        date: '01/03/2026',
+        image: s3ImageURL('lorcana/ui/new-look.webp'),
     },
     {
         title: 'Winterspell Now Available!',
