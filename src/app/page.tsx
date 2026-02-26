@@ -13,8 +13,12 @@ const GamesInProgressLabel: React.FC = () => {
     const n = data?.numberOfOngoingGames ?? 0;
     return (
         <>
-            <span className="rounded-md bg-black/50 px-2 py-0.5 font-bold tabular-nums text-white">
-                {n}
+            <span
+                className={`rounded-md bg-black/50 px-2 py-0.5 font-bold tabular-nums text-white ${
+                    n >= 1 ? 'shadow-[inset_0_0_12px_0_rgba(34,197,94,0.9)]' : ''
+                }`}
+            >
+                <span className={n >= 1 ? 'animate-pulse' : ''}>{n}</span>
             </span>{' '}
             Games in progress
         </>
