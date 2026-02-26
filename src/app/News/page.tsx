@@ -20,7 +20,7 @@ const NewsPage: React.FC = () => (
                         Latest News
                     </CardTitle>
                 </CardHeader>
-                {articles.length > 1 && (
+                {/* {articles.length > 1 && (
                     <nav className="px-6 pb-4 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground" aria-label="Indice notizie">
                         {articles.map((article: IArticle, index: number) => (
                             <NextLink key={index} href={`#${NEWS_ANCHOR_PREFIX}${index}`} className="hover:text-foreground transition-colors">
@@ -28,18 +28,22 @@ const NewsPage: React.FC = () => (
                             </NextLink>
                         ))}
                     </nav>
-                )}
+                )} */}
                 <div className="px-6 border-t border-border shrink-0" />
-                <CardContent className="min-h-0 space-y-8 p-6 pt-6">
+                <CardContent className="min-h-0 space-y-0 p-6 pt-6">
                     {articles.map((article: IArticle, index: number) => (
-                        <section
-                            key={index}
-                            id={`${NEWS_ANCHOR_PREFIX}${index}`}
-                            className="scroll-mt-24"
-                            aria-labelledby={`news-title-${index}`}
-                        >
-                            <NewsItem article={article} titleId={`news-title-${index}`} />
-                        </section>
+                        <React.Fragment key={index}>
+                            <section
+                                id={`${NEWS_ANCHOR_PREFIX}${index}`}
+                                className="scroll-mt-24"
+                                aria-labelledby={`news-title-${index}`}
+                            >
+                                <NewsItem article={article} titleId={`news-title-${index}`} />
+                            </section>
+                            {index < articles.length - 1 && (
+                                <hr className="my-16 border-2 border-border" />
+                            )}
+                        </React.Fragment>
                     ))}
                 </CardContent>
             </Card>

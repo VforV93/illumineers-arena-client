@@ -47,6 +47,21 @@ export const roleBenefits: Record<string, IRoleBenefits> = {
 
 export const articles: IArticle[] = [
     {
+        title: 'A Fresh Look: Illumineers Arena Gets a Complete Visual Overhaul',
+        content: `
+            <p>We're excited to announce a <strong>full graphic restyling</strong> of Illumineers Arena! The entire interface has been rethought from the ground up to deliver a <strong>more modern</strong>, cleaner experience that <strong>adapts better</strong> to how you play.</p>
+            
+            <p style="font-size: 1.2rem; color: #fff; margin-top: 1rem; margin-bottom: 0.5rem;"><strong>📱 Built Mobile-First, Mobile-Friendly</strong></p>
+            <p style="color: #B4DCEB;">Every screen, every component, and every interaction has been designed with <strong>mobile in mind</strong>. Whether you're on a phone, tablet, or desktop, the Arena now feels native to your device: touch-friendly controls, readable layouts, and smooth navigation that works everywhere. No more pinching or squinting — the experience is <strong>fully mobile friendly</strong> from deck building to the final lore count.</p>
+            
+            <p style="font-size: 1.2rem; color: #fff; margin-top: 1rem; margin-bottom: 0.5rem;"><strong>✨ Modern & Adaptive</strong></p>
+            <p style="color: #B4DCEB;">The new design isn't just a coat of paint. We've <strong>entirely rethought</strong> the layout, typography, and visual hierarchy so the app feels contemporary and easy to use. Everything is built to <strong>adapt better</strong> to different screen sizes and orientations, so your experience stays consistent and enjoyable on any device.</p>
+            
+            <p style="color: #B4DCEB;">Jump in and see the new look — we hope you love it as much as we do!</p>
+        `,
+        date: '21/02/2026',
+    },
+    {
         title: 'Winterspell Now Available!',
         content: `
             <p>Get ready to chill out for the coolest adventure to storm into the realm of Lorcana! We're thrilled to announce that <strong>Winterspell</strong>, the 11th set of Disney Lorcana, is now <strong>fully implemented and playable</strong> on Illumineers Arena!</p>

@@ -61,7 +61,7 @@ export const UnimplementedContent: React.FC = () => {
     };
 
     return (
-        <div className="w-full h-full flex flex-col overflow-y-hidden min-h-0">
+        <div className="w-full h-full flex flex-col overflow-y-hidden min-h-0 pt-4">
             {/* Filters */}
             <div className="w-full flex flex-wrap items-center justify-center gap-4 mb-4">
                 <div className="flex items-center justify-center ml-0 sm:ml-16">

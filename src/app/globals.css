@@ -136,10 +136,84 @@ body {
   animation: banner-scroll-left 75s linear infinite;
 }
 
+@keyframes card-holo-shine {
+  0% {
+    background-position: calc(var(--holo-d, 400px) / 0.7071) 0;
+  }
+}
+
+.card-holo-tag {
+  --holo-d: 400px;
+  --holo-angle: 45deg;
+  position: relative;
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 8px;
+  font-size: 0.625rem;
+  font-weight: bold;
+  color: white;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+  align-self: flex-start;
+  overflow: hidden;
+  background: linear-gradient(135deg, rgba(255, 0, 0, 0.3), rgba(0, 255, 255, 0.3));
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 0 8px rgba(0, 255, 255, 0.3);
+}
+
+.card-holo-tag::before {
+  content: "";
+  position: absolute;
+  width: 100%;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: repeating-linear-gradient(
+    var(--holo-angle),
+    #ff0000,
+    #ff8000,
+    #ffff00,
+    #80ff00,
+    #00ff00,
+    #00ff80,
+    #00ffff,
+    #0080ff,
+    #0000ff,
+    #8000ff,
+    #ff00ff,
+    #ff0080,
+    #ff0000,
+    #ff8000,
+    #ffff00,
+    #80ff00,
+    #00ff00,
+    #00ff80,
+    #00ffff,
+    #0080ff,
+    #0000ff,
+    #8000ff,
+    #ff00ff,
+    #ff0080 var(--holo-d)
+  );
+  background-size: calc(var(--holo-d) / 0.7071) 100%;
+  animation: card-holo-shine 10s linear infinite reverse;
+  mix-blend-mode: exclusion;
+  opacity: 0.2;
+  z-index: 1;
+  border-radius: inherit;
+}
+
+.card-holo-tag > * {
+  position: relative;
+  z-index: 2;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
-    }
+  }
   body {
     @apply text-foreground;
     background-color: #272e64;

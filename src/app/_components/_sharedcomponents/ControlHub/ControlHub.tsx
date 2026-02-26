@@ -206,8 +206,8 @@ const ControlHub: React.FC<IControlHubProps> = ({
                                                     <PlayerAvatar
                                                         avatar={user.preferences.avatar}
                                                         role={user.role}
-                                                        size={40}
-                                                        borderSize={2}
+                                                        size={50}
+                                                        borderSize={3}
                                                     />
                                                 )}
                                                 <span className="font-medium text-foreground">
@@ -305,8 +305,8 @@ const ControlHub: React.FC<IControlHubProps> = ({
                                             <PlayerAvatar
                                                 avatar={user.preferences.avatar}
                                                 role={user.role}
-                                                size={28}
-                                                borderSize={2}
+                                                size={45}
+                                                borderSize={3}
                                             />
                                         )}
                                         <span className="max-w-[8rem] truncate">

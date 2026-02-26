@@ -8,9 +8,14 @@ const NewsColumn: React.FC = () => (
         <Card className="h-full w-full bg-black/60 backdrop-blur-[20px] border-border text-card-foreground">
             <CardContent className="p-6 pt-6">
                 <h2 className="text-2xl font-bold text-foreground mb-4">News</h2>
-                <div className="space-y-4">
+                <div className="space-y-0">
                     {articles.map((article, index) => (
-                        <NewsItem article={article} key={index} />
+                        <React.Fragment key={index}>
+                            <NewsItem article={article} />
+                            {index < articles.length - 1 && (
+                                <hr className="my-4 border-2 border-border" />
+                            )}
+                        </React.Fragment>
                     ))}
                 </div>
             </CardContent>

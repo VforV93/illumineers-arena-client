@@ -31,7 +31,7 @@ function CardBack({
             )}
         >
             <div
-                className="w-full h-[80%] bg-contain bg-center bg-no-repeat m-auto rounded-md"
+                className="w-full h-[80%] bg-contain bg-center bg-no-repeat mt-4 m-auto rounded-md"
                 style={{ backgroundImage: `url(${image})` }}
             />
             <div className="h-[20%] flex items-center">

@@ -1,15 +1,23 @@
-import React, { useState } from 'react';
-import { Box, Typography, PopoverOrigin, IconButton } from '@mui/material';
+'use client';
+
+import React, { useState, useRef, useEffect } from 'react';
 import { lorcanaNumberFont } from '@/app/fonts';
 import CardPreviewPopover from './CardPreviewPopover';
 import { ICardVariantMap, IVariantArt } from '@/app/_hooks/data/variants';
-import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
-import CloseIcon from '@mui/icons-material/Close';
+import { Sparkles, X } from 'lucide-react';
 import { parseSetId } from './cardUtils';
 import { s3URLByCardId } from '@/app/_utils/s3Utils';
-import { cardHoloStyle } from './HoloStyle';
 import { BlackTooltip } from './BlackTooltip';
 import { SetCodeMap } from '@/app/_constants/constants';
+import type { PopoverOrigin } from '@mui/material';
+import {
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+} from '@/app/_components/ui/dialog';
+import { Button } from '@/app/_components/ui/button';
+import { cn } from '@/lib/utils';
 
 interface PreviewCardWithVariantProps {
     type: string;
@@ -34,15 +42,13 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
 }) => {
     const [anchorElement, setAnchorElement] = React.useState<HTMLElement | null>(null);
     const [previewImage, setPreviewImage] = React.useState<string | null>(null);
-    const hoverTimeout = React.useRef<number | undefined>(undefined);
+    const hoverTimeout = useRef<number | undefined>(undefined);
     const open = Boolean(anchorElement);
 
-    // variant selector state
     const [variantDialogOpen, setVariantDialogOpen] = useState(false);
     const [selectedVariant, setSelectedVariant] = useState<string>(selectedVariantId || cardId || '');
 
-    // Update selected variant when selectedVariantId changes
-    React.useEffect(() => {
+    useEffect(() => {
         setSelectedVariant(selectedVariantId || cardId || '');
     }, [selectedVariantId, cardId]);
 
@@ -52,9 +58,7 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
     const handlePreviewOpen = (event: React.MouseEvent<HTMLElement>) => {
         const target = event.currentTarget;
         const imageUrl = target.getAttribute('data-card-url');
-
         if (!imageUrl) return;
-
         hoverTimeout.current = window.setTimeout(() => {
             setAnchorElement(target);
             setPreviewImage(`url(${imageUrl})`);
@@ -80,248 +84,63 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
         setVariantDialogOpen(false);
     };
 
-    const popoverConfig = (): { anchorOrigin: PopoverOrigin, transformOrigin: PopoverOrigin } => {
-        return {
-            anchorOrigin: {
-                vertical: 'center',
-                horizontal: -5,
-            },
-            transformOrigin: {
-                vertical: 'center',
-                horizontal: 'right',
-            }
-        };
-    };
-
-    const styles = {
-        styleCard: {
-            borderRadius: '0.38rem',
-            position: 'relative',
-            backgroundSize: 'cover',
-            backgroundRepeat: 'no-repeat',
-            aspectRatio: '1 / 1.4',
-            width: '100%',
-            boxSizing: 'border-box',
-        },
-        cardContainer: {
-            borderRadius: '0.38rem',
-            width: '8rem',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            position: 'relative',
-        },
-        counterIcon: {
-            position: 'absolute',
-            width: '2.2rem',
-            aspectRatio: '1 / 1',
-            display: 'flex',
-            bottom: '-5px',
-            left: '50%',
-            transform: 'translateX(-50%)',
-            backgroundColor: 'white',
-            clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 2,
-            '&::before': {
-                content: '""',
-                position: 'absolute',
-                top: '2px',
-                left: '2px',
-                right: '2px',
-                bottom: '2px',
-                backgroundColor: 'black',
-                clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)',
-                zIndex: -1,
-            },
-        },
-        variantButton: {
-            position: 'absolute',
-            top: '5px',
-            right: '5px',
-            width: '28px',
-            height: '28px',
-            backgroundColor: 'rgba(255, 215, 0, 0.9)',
-            borderRadius: '50%',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            cursor: 'pointer',
-            zIndex: 2,
-            border: '2px solid rgba(255, 255, 255, 0.8)',
-            transition: 'all 0.2s',
-            '&:hover': {
-                backgroundColor: 'rgba(255, 215, 0, 1)',
-                transform: 'scale(1.1)',
-            },
-        },
-        numberFont: {
-            fontSize: '1.2em',
-            fontWeight: '700',
-            textShadow: '0px 0px 3px black',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            height: '100%',
-            fontFamily: `${lorcanaNumberFont.style.fontFamily} !important`,
-        },
-        unimplementedAlert: {
-            position: 'absolute',
-            top: '25%',
-            left: '25%',
-            backgroundImage: 'url(/not-implemented.svg)',
-            backgroundSize: 'contain',
-            backgroundPosition: 'center',
-            backgroundRepeat: 'no-repeat',
-            width: '50%',
-            height: '50%',
-        },
-        dialogOverlayStyle: {
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: 'rgba(0, 0, 0, 0.5)',
-            zIndex: 1300,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-        },
-        dialogStyle: {
-            padding: '2rem',
-            borderRadius: '15px',
-            border: '2px solid transparent',
-            background: 'linear-gradient(#0F1F27, #030C13) padding-box, linear-gradient(to top, #30434B, #50717D) border-box',
-            width: '600px',
-            maxWidth: '90%',
-            maxHeight: '90vh',
-            position: 'relative',
-            display: 'flex',
-            flexDirection: 'column',
-        },
-        dialogTitleStyle: {
-            color: 'white',
-            fontSize: '1.25rem',
-            fontWeight: 'bold',
-            textAlign: 'center',
-            marginBottom: '1.5rem',
-        },
-        closeButtonStyle: {
-            position: 'absolute',
-            top: '1rem',
-            right: '1rem',
-            color: 'white',
-        },
-        dialogContent: {
-            overflowY: 'auto',
-            flex: 1,
-        },
-        artOption: {
-            padding: '16px',
-            margin: '8px 0',
-            border: '2px solid',
-            borderRadius: '12px',
-            cursor: 'pointer',
-            transition: 'all 0.2s',
-            display: 'flex',
-            gap: '16px',
-            alignItems: 'center',
-        },
-        artOptionSelected: {
-            borderColor: '#4FABD2',
-            backgroundColor: 'rgba(79, 171, 210, 0.15)',
-        },
-        artOptionDefault: {
-            borderColor: 'rgba(79, 171, 210, 0.3)',
-            '&:hover': {
-                borderColor: 'rgba(79, 171, 210, 0.6)',
-                backgroundColor: 'rgba(79, 171, 210, 0.08)',
-            },
-        },
-        cardImagePreview: {
-            width: '80px',
-            aspectRatio: '1 / 1.4',
-            borderRadius: '6px',
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-            flexShrink: 0,
-        },
-        artOptionContent: {
-            flex: 1,
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '4px',
-        },
-        footerText: {
-            color: 'rgba(255, 255, 255, 0.6)',
-            fontSize: '0.875rem',
-            textAlign: 'center',
-            marginTop: '16px',
-        },
-        holographicTag: {
-            ...cardHoloStyle,
-            position: 'relative',
-            display: 'inline-block',
-            padding: '2px 8px',
-            borderRadius: '8px',
-            fontSize: '0.625rem',
-            fontWeight: 'bold',
-            color: 'white',
-            textTransform: 'uppercase',
-            letterSpacing: '0.5px',
-            marginBottom: '4px',
-            alignSelf: 'flex-start',
-            overflow: 'hidden',
-            background: 'linear-gradient(135deg, rgba(255, 0, 0, 0.3), rgba(0, 255, 255, 0.3))',
-            border: '1px solid rgba(255, 255, 255, 0.3)',
-            boxShadow: '0 0 8px rgba(0, 255, 255, 0.3)',
-            '&::before': {
-                ...cardHoloStyle['&::before'],
-                borderRadius: 'inherit',
-            },
-            '& > *': {
-                position: 'relative',
-                zIndex: 2,
-            },
-        },
-    };
+    const popoverConfig = (): { anchorOrigin: PopoverOrigin; transformOrigin: PopoverOrigin } => ({
+        anchorOrigin: { vertical: 'center', horizontal: -5 },
+        transformOrigin: { vertical: 'center', horizontal: 'right' },
+    });
 
     return (
         <>
-            <Box sx={styles.cardContainer}>
-                <Box
-                    sx={{ ...styles.styleCard, backgroundImage: `url(${url})` }}
+            <div className="rounded-lg w-32 flex flex-col items-center relative">
+                <div
+                    className="rounded-sm border-border relative bg-cover bg-no-repeat aspect-[1/1.4] w-full box-border shadow-sm"
+                    style={{ backgroundImage: `url(${url})` }}
                     onMouseEnter={handlePreviewOpen}
                     onMouseLeave={handlePreviewClose}
                     data-card-url={url}
-                >
-                </Box>
+                />
                 {hasVariantOptions && (
-                    <Box
-                        sx={styles.variantButton}
+                    <button
+                        type="button"
+                        className="absolute top-1.5 right-1.5 w-7 h-7 rounded-full bg-amber-300/90 border-2 border-white/80 flex items-center justify-center z-[2] shadow-md hover:bg-amber-300 hover:scale-105 transition-all cursor-pointer text-black"
                         onClick={handleVariantButtonClick}
                         title="Change card variant"
+                        aria-label="Change card variant"
                     >
-                        <AutoAwesomeIcon sx={{ fontSize: '18px', color: '#000' }} />
-                    </Box>
+                        <Sparkles className="w-4 h-4 fill-current stroke-[2.5]" strokeWidth={2.5} />
+                    </button>
                 )}
                 {notImplemented && (
                     <BlackTooltip
                         title="This card is not fully implemented yet and may not function properly."
                         placement="top"
                     >
-                        <Box sx={styles.unimplementedAlert} />
+                        <div
+                            className="absolute top-1/4 left-1/4 w-1/2 h-1/2 bg-[url(/not-implemented.svg)] bg-contain bg-center bg-no-repeat"
+                            role="img"
+                            aria-label="Not implemented"
+                        />
                     </BlackTooltip>
                 )}
 
-                <Box sx={styles.counterIcon}>
-                    <Typography sx={styles.numberFont}>
+                <div
+                    className={cn(
+                        'absolute w-[2.2rem] aspect-square flex bottom-[-5px] left-1/2 -translate-x-1/2 bg-white items-center justify-center z-[2]',
+                        'before:content-[""] before:absolute before:top-0.5 before:left-0.5 before:right-0.5 before:bottom-0.5 before:bg-black before:-z-10',
+                        '[clip-path:polygon(50%_0%,100%_25%,100%_75%,50%_100%,0%_75%,0%_25%)]',
+                        'before:[clip-path:polygon(50%_0%,100%_25%,100%_75%,50%_100%,0%_75%,0%_25%)]'
+                    )}
+                >
+                    <span
+                        className={cn(
+                            'text-white text-[1.2em] font-bold flex items-center justify-center h-full [text-shadow:0_0_3px_black]',
+                            lorcanaNumberFont.className
+                        )}
+                    >
                         {count}
-                    </Typography>
-                </Box>
-            </Box>
+                    </span>
+                </div>
+            </div>
 
             <CardPreviewPopover
                 open={open}
@@ -333,99 +152,88 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
                 transformOrigin={popoverConfig().transformOrigin}
             />
 
-            {/* Variant Selector Dialog */}
-            {variantDialogOpen && (
-                <Box sx={styles.dialogOverlayStyle} onClick={() => setVariantDialogOpen(false)}>
-                    <Box sx={styles.dialogStyle} onClick={(e) => e.stopPropagation()}>
-                        <IconButton
-                            sx={styles.closeButtonStyle}
-                            onClick={() => setVariantDialogOpen(false)}
-                            aria-label="close"
-                        >
-                            <CloseIcon />
-                        </IconButton>
+            <Dialog open={variantDialogOpen} onOpenChange={setVariantDialogOpen}>
+                <DialogContent className="max-w-[600px] max-h-[90vh] flex flex-col p-6 gap-4">
+                    <DialogHeader>
+                        <DialogTitle className="text-center">
+                            Select Card Variant Art
+                        </DialogTitle>
+                    </DialogHeader>
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        className="absolute right-4 top-4"
+                        onClick={() => setVariantDialogOpen(false)}
+                        aria-label="Close"
+                    >
+                        <X className="h-4 w-4" />
+                    </Button>
 
-                        <Typography sx={styles.dialogTitleStyle}>Select Card Variant Art</Typography>
+                    <div className="overflow-y-auto flex-1 -mx-1 pr-2">
+                        {variants.map((variant) => {
+                            const { number, set } = extractInfoFromCardId(variant.id);
+                            return (
+                                <button
+                                    type="button"
+                                    key={variant.id}
+                                    className={cn(
+                                        'w-full py-4 my-2 px-4 rounded-lg border cursor-pointer transition-colors flex gap-4 items-center text-left',
+                                        'border-border bg-card text-card-foreground shadow-sm',
+                                        'hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+                                        selectedVariant === variant.id &&
+                                            'border-primary bg-primary/10 ring-2 ring-primary/20'
+                                    )}
+                                    onClick={() => handleSelectVariant(variant.id, variant.rarity)}
+                                >
+                                    <div
+                                        className="w-20 aspect-[1/1.4] rounded-sm bg-cover bg-center shrink-0 border-border"
+                                        style={{ backgroundImage: `url(${s3URLByCardId(variant.id)})` }}
+                                    />
+                                    <div className="flex-1 flex flex-col gap-1 min-w-0">
+                                        {variant.rarity === 'enchanted' && (
+                                            <BlackTooltip title="holo effect in game" placement="right">
+                                                <span className="card-holo-tag text-[0.625rem] font-bold relative z-[2]">
+                                                    ✨ Holographic ✨
+                                                </span>
+                                            </BlackTooltip>
+                                        )}
+                                        <span className="font-semibold leading-none tracking-tight">
+                                            {rarityName(variant.rarity)} Version
+                                        </span>
+                                        <span className="text-sm text-muted-foreground">
+                                            Card #{number} - {set}
+                                        </span>
+                                    </div>
+                                </button>
+                            );
+                        })}
 
-                        <Box sx={styles.dialogContent}>
-                            {variants.map((variant) => {
-                                const { number, set } = extractInfoFromCardId(variant.id);
-                                return (
-                                    <Box
-                                        key={variant.id}
-                                        sx={{
-                                            ...styles.artOption,
-                                            ...(selectedVariant === variant.id ? styles.artOptionSelected : styles.artOptionDefault),
-                                        }}
-                                        onClick={() => handleSelectVariant(variant.id, variant.rarity)}
-                                    >
-                                        <Box
-                                            sx={{
-                                                ...styles.cardImagePreview,
-                                                backgroundImage: `url(${s3URLByCardId(variant.id)})`,
-                                            }} />
-                                        <Box sx={styles.artOptionContent}>
-                                            {variant.rarity === 'enchanted' && (
-                                                <BlackTooltip title="holo effect in game" placement="right">
-                                                    <Box sx={styles.holographicTag}>
-                                                        <Typography sx={{ position: 'relative', zIndex: 2, fontSize: '0.625rem', fontWeight: 'bold' }}>
-                                                            ✨ Holographic ✨
-                                                        </Typography>
-                                                    </Box>
-                                                </BlackTooltip>
-                                            )}
-                                            <Typography variant="subtitle1" fontWeight="bold" sx={{ color: 'white' }}>
-                                                {rarityName(variant.rarity)} Version
-                                            </Typography>
-                                            <Typography variant="body2" sx={{ color: 'rgba(255, 255, 255, 0.7)' }}>
-                                                Card #{number} - {set}
-                                            </Typography>
-                                        </Box>
-                                    </Box>
-                                );
-                            })}
-
-                            <Typography sx={styles.footerText}>
-                                Total versions: {variants.length}
-                            </Typography>
-                        </Box>
-                    </Box>
-                </Box>
-            )}
+                        <p className="text-muted-foreground text-sm text-center mt-4">
+                            Total versions: {variants.length}
+                        </p>
+                    </div>
+                </DialogContent>
+            </Dialog>
         </>
     );
 };
 
 export default PreviewCardWithVariant;
 
-
-const extractInfoFromCardId = (cardId: string): { number: string, set: string } => {
+const extractInfoFromCardId = (cardId: string): { number: string; set: string } => {
     const { set: setCode, number } = parseSetId(cardId);
     return { number, set: SetCodeMap[setCode as keyof typeof SetCodeMap].name };
 };
 
 const rarityName = (rarity: string): string => {
-    return rarity.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+    return rarity.split('_').map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
 };
 
-
-/**
- * Get alternative arts for a specific card
- * @param cardId The card ID to look up
- * @param variantMap The variant map to search in
- * @returns Array of alternative arts or empty array
- */
 const _getVariantsForCard = (cardId: string, variantMap: ICardVariantMap): IVariantArt[] => {
     const entry = variantMap.find((item) => item.id === cardId);
     return entry?.variants || [];
 };
 
-/**
- * Check if a card has alternative arts
- * @param cardId The card ID to check
- * @param variantMap The variant map to search in
- * @returns True if the card has alternative arts
- */
 const _hasVariants = (cardId: string, variantMap: ICardVariantMap): boolean => {
     const arts = _getVariantsForCard(cardId, variantMap);
     return arts.length > 0;
