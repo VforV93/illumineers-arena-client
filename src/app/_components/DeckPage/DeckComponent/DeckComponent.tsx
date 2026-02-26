@@ -1,5 +1,4 @@
 import React from 'react';
-import { Card, Box, Typography } from '@mui/material';
 import { ICardData, IDeckDetailedData } from '../../_sharedcomponents/Cards/CardTypes';
 import { IDeckCard } from '@/app/_hooks/data/cards';
 import DeckScrollableBox from './DeckScrollableBox';
@@ -7,6 +6,7 @@ import PreviewCard from '../../_sharedcomponents/Cards/PreviewCard';
 import PreviewCardWithVariant from '../../_sharedcomponents/Cards/PreviewCardWithVariant';
 import { s3URLByServerCardData } from '@/app/_utils/s3Utils';
 import { ICardVariantMap, IVariantPreferencesResponse } from '@/app/_hooks/data/variants';
+import { Role } from '@/app/_utils/roleUtils';
 
 interface DeckComponentProps {
     mainDeck: IDeckDetailedData | undefined;
@@ -14,6 +14,7 @@ interface DeckComponentProps {
     variantMapLoading?: boolean;
     userVariantPreferences?: IVariantPreferencesResponse | null;
     onVariantChange?: (cardId: string, newVariantId: string, rarity: string) => void;
+    role?: Role;
 }
 
 const DeckComponent: React.FC<DeckComponentProps> = ({
@@ -22,6 +23,7 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
     variantMapLoading = false,
     userVariantPreferences = null,
     onVariantChange,
+    role,
 }) => {
     // ------------------------STYLES------------------------//
     const styles = {
@@ -64,8 +66,9 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
             display: 'flex',
             flexWrap: 'wrap',
             gap: '1em',
-            p: '1em',
-            textWrap: 'wrap',
+            padding: '1em',
+            justifyContent: 'center',
+            alignItems: 'center',
         },
     }
 
@@ -106,14 +109,8 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
     const orderedTypes = cardTypeOrder.filter(type => groupedCards[type] && groupedCards[type].length > 0);
 
     return (
-        <Box sx={{ width: '100%', height: '100%' }}>
-            <Card sx={styles.cardStyle}>
-                <Box sx={styles.headerBoxStyle}>
-                    <Typography sx={styles.titleTextStyle}>Your Deck</Typography>
-                    <Typography sx={styles.deckSizeTextStyle}>
-                        ({deckCount} cards)
-                    </Typography>
-                </Box>
+        <div style={{ width: '100%', height: '100%' }}>
+            <div style={styles.cardStyle as React.CSSProperties}>
                 <DeckScrollableBox
                     groups={orderedTypes}
                     styles={{
@@ -137,6 +134,7 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
                                         selectedVariantId={preferredVariantCardId}
                                         onVariantChange={onVariantChange}
                                         notImplemented={isCardNotImplemented(card.id)}
+                                        role={role}
                                     />
                                 ) : (
                                     <PreviewCard
@@ -151,8 +149,8 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
                         </>
                     )}
                 />
-            </Card>
-        </Box>
+            </div>
+        </div>
     );
 };
 

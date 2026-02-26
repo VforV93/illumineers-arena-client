@@ -129,7 +129,7 @@ const ControlHub: React.FC<IControlHubProps> = ({
 
             {/* Main hub: different layout by breakpoint */}
             <header className="sticky top-0 z-40 w-full border-b border-border bg-background/70 backdrop-blur-md supports-[backdrop-filter]:bg-background/30">
-                <div className="flex h-14 md:h-12 items-center justify-between gap-4 px-4 md:px-6">
+                <div className="flex h-11 md:h-12 items-center justify-between gap-4 px-4 md:px-6">
                     {/* Context title (desktop): lobby, app title, mini logo in home dopo scroll + Beta tag */}
                     <div className="flex items-center gap-2 shrink-0 min-w-0">
                         {((isScrolled && isHomePage) || !isHomePage) && (
@@ -157,10 +157,10 @@ const ControlHub: React.FC<IControlHubProps> = ({
                                 <Button
                                     variant="ghost"
                                     size="icon"
-                                    className="h-11 w-11 shrink-0 rounded-md transition-colors duration-200 hover:bg-primary/10 hover:text-primary"
+                                    className="h-8 w-8 shrink-0 rounded-md transition-colors duration-200 hover:bg-primary/10 hover:text-primary"
                                     aria-label="Open menu"
                                 >
-                                    <HiMenu className="h-6 w-6" />
+                                    <HiMenu className="h-5 w-5" />
                                 </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent

@@ -14,7 +14,7 @@ const UpgradeButton: React.FC<UpgradeButtonProps> = ({ label = 'Upgrade', sx }) 
             href={KOFI_LINK}
             target="_blank"
             rel="noopener noreferrer"
-            sx={{ textDecoration: 'none' }}
+            sx={{ textDecoration: 'none', display: 'inline-block' }}
         >
             <Button
                 variant="contained"
@@ -23,10 +23,11 @@ const UpgradeButton: React.FC<UpgradeButtonProps> = ({ label = 'Upgrade', sx }) 
                     color: '#fff',
                     textTransform: 'none',
                     borderRadius: '5px',
-                    padding: '0.2rem 0.5rem',
+                    padding: '0.35rem 0.75rem',
                     fontSize: '0.875rem',
-                    minWidth: 'auto',
-                    height: 'fit-content',
+                    lineHeight: 1.2,
+                    minWidth: '120px',
+                    flexShrink: 0,
                     '&:hover': {
                         backgroundColor: '#2F7DB6',
                     },

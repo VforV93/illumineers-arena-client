@@ -18,6 +18,8 @@ import {
 } from '@/app/_components/ui/dialog';
 import { Button } from '@/app/_components/ui/button';
 import { cn } from '@/lib/utils';
+import UpgradeButton from '../UpgradeButton';
+import { Role } from '@/app/_utils/roleUtils';
 
 interface PreviewCardWithVariantProps {
     type: string;
@@ -28,6 +30,7 @@ interface PreviewCardWithVariantProps {
     selectedVariantId?: string;
     onVariantChange?: (cardId: string, newVariantId: string, rarity: string) => void;
     notImplemented?: boolean;
+    role?: Role;
 }
 
 const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
@@ -39,6 +42,7 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
     selectedVariantId,
     onVariantChange,
     notImplemented = false,
+    role = Role.Common,
 }) => {
     const [anchorElement, setAnchorElement] = React.useState<HTMLElement | null>(null);
     const [previewImage, setPreviewImage] = React.useState<string | null>(null);
@@ -159,6 +163,15 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
                             Select Card Variant Art
                         </DialogTitle>
                     </DialogHeader>
+                    {(role === Role.Common || role === Role.Legendary) && (
+                        <div className="p-3 rounded-lg bg-muted border border-border flex flex-row justify-between items-center gap-4">
+                            <p className="text-muted-foreground text-sm">
+                                Card variant customization is available for{' '}
+                                <strong className="text-foreground">Enchanted</strong> roles. Upgrade to unlock all card variants (including ✨holographic ones) and support the project.
+                            </p>
+                            <UpgradeButton />
+                        </div>
+                    )}
                     <Button
                         variant="ghost"
                         size="icon"
@@ -175,11 +188,13 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
                             return (
                                 <button
                                     type="button"
+                                    disabled={role !== Role.Enchanted}
                                     key={variant.id}
                                     className={cn(
                                         'w-full py-4 my-2 px-4 rounded-lg border cursor-pointer transition-colors flex gap-4 items-center text-left',
                                         'border-border bg-card text-card-foreground shadow-sm',
                                         'hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+                                        'disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-card disabled:hover:text-card-foreground',
                                         selectedVariant === variant.id &&
                                             'border-primary bg-primary/10 ring-2 ring-primary/20'
                                     )}
