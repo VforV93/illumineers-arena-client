@@ -86,7 +86,7 @@ const PreferencesComponent: React.FC<IPreferenceProps> = ({
                         </DropdownMenuContent>
                     </DropdownMenu>
                     <div className="min-w-0 flex-1">
-                        {title && (
+                        {title && !isGameEndTitle && (
                             <h1 className={cn('truncate', titleClassName)}>
                                 {title}
                             </h1>

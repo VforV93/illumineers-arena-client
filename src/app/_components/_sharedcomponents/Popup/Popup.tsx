@@ -59,16 +59,18 @@ const PopupShell: React.FC<IPopupShellProps> = ({ sidebarOpen = false }) => {
         : [...defaultPopups, ...nonDefaultPopups, ...listPopups];
 
     const overlayClass = cn(
-        'fixed inset-0 z-[102] flex items-center justify-center p-4',
+        'fixed inset-0 z-[102] flex items-center justify-center p-2 sm:p-4',
         'bg-black/60',
-        sidebarOpen && 'pl-[266px]'
+        sidebarOpen && 'md:pl-[266px]'
     );
 
-    const modalCardClass = cn(
-        'w-full max-w-lg max-h-[90vh] min-h-0',
-        'flex flex-col rounded-xl border border-border bg-card text-card-foreground shadow-xl',
-        'overflow-hidden'
-    );
+    const getModalCardClass = (type: PopupType) =>
+        cn(
+            'w-full max-w-full max-h-[100vh] sm:max-h-[90vh] min-h-0',
+            type === 'select' ? 'sm:max-w-4xl' : 'sm:max-w-lg',
+            'flex flex-col rounded-none border-0 bg-card text-card-foreground shadow-none sm:rounded-xl sm:border sm:shadow-xl',
+            'overflow-hidden'
+        );
 
     return (
         <div className={overlayClass} style={{ pointerEvents: 'none' }}>
@@ -81,17 +83,17 @@ const PopupShell: React.FC<IPopupShellProps> = ({ sidebarOpen = false }) => {
                         pointerEvents: 'auto',
                     }}
                     onClick={() => focusPopup(popup.uuid)}
-                >
-                    <div
-                        className={modalCardClass}
-                        onClick={(e) => e.stopPropagation()}
                     >
-                        <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-6">
-                            {renderPopupContent(popup.type, popup)}
+                        <div
+                            className={getModalCardClass(popup.type)}
+                            onClick={(e) => e.stopPropagation()}
+                        >
+                            <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-4 sm:p-6">
+                                {renderPopupContent(popup.type, popup)}
+                            </div>
                         </div>
                     </div>
-                </div>
-            ))}
+                ))}
         </div>
     );
 };

@@ -57,7 +57,7 @@ export const SelectCardsPopupModal = ({ data }: ButtonProps) => {
         return (
             <div className="flex flex-col gap-4 w-full min-w-0">
                 <header className="flex items-center justify-center gap-2 relative w-full shrink-0">
-                    <h2 className="text-lg font-medium text-center text-foreground flex-1 min-w-0 truncate pr-8">
+                    <h2 className="text-base sm:text-lg font-medium text-center text-foreground flex-1 min-w-0 truncate pr-8">
                         {data.title}
                     </h2>
                     <button
@@ -76,7 +76,7 @@ export const SelectCardsPopupModal = ({ data }: ButtonProps) => {
     return (
         <div className="flex flex-col gap-4 w-full min-w-0">
             <header className="flex items-center justify-center gap-2 relative w-full shrink-0">
-                <h2 className="text-lg font-medium text-center text-foreground flex-1 min-w-0 truncate pr-8">
+                <h2 className="text-base sm:text-lg font-medium text-center text-foreground flex-1 min-w-0 truncate pr-8">
                     {data.title}
                 </h2>
                 <button
@@ -90,20 +90,18 @@ export const SelectCardsPopupModal = ({ data }: ButtonProps) => {
             </header>
 
             {data.description && (
-                <p className="text-sm text-muted-foreground break-words">{data.description}</p>
+                <p className="text-base sm:text-sm text-muted-foreground break-words">
+                    {data.description}
+                </p>
             )}
 
             <div
-                className="grid gap-2 w-full overflow-y-auto overflow-x-hidden py-2"
-                style={{
-                    gridTemplateColumns: 'repeat(auto-fill, minmax(4rem, 1fr))',
-                    maxHeight: 'min(60vh, 400px)',
-                }}
+                className="flex flex-row flex-wrap gap-3 w-full overflow-y-auto overflow-x-hidden py-2 justify-center max-h-[55vh] sm:max-h-[520px]"
             >
                 {selectableCards.map((card) => (
                     <div
                         key={card.uuid}
-                        className={`flex flex-col items-center gap-2 min-w-0 ${card.selectionState === 'unselectable' ? 'opacity-75' : ''}`}
+                        className={`flex flex-col items-center gap-2 w-[7rem] shrink-0 ${card.selectionState === 'unselectable' ? 'opacity-75' : ''}`}
                     >
                         <GameCard
                             cardStyle={CardStyle.Prompt}
@@ -117,25 +115,16 @@ export const SelectCardsPopupModal = ({ data }: ButtonProps) => {
                             onClick={() => handleCardClick(card.uuid)}
                             disabled={clickDisabled()}
                         />
-                        <span className="text-xs text-center text-muted-foreground truncate w-full">
-                            {card.displayText}
-                        </span>
-                        {selectingCards && (
-                            <span
-                                className="w-2 h-2 rounded-full shrink-0"
-                                style={{
-                                    backgroundColor:
-                                        card.selectionState === 'selected'
-                                            ? 'var(--selection-blue, #66E5FF)'
-                                            : 'var(--selection-grey, #666)',
-                                }}
-                            />
+                        {card.displayText && (
+                            <span className="text-xs text-center text-muted-foreground truncate w-full">
+                                {card.displayText}
+                            </span>
                         )}
                         {renderButtons(card.uuid, data.perCardButtons)}
                     </div>
                 ))}
                 {invalidCards.map((card) => (
-                    <div key={card.uuid} className="min-w-0 opacity-50">
+                    <div key={card.uuid} className="w-[7rem] shrink-0 opacity-50">
                         <GameCard
                             disabled
                             cardStyle={CardStyle.Prompt}

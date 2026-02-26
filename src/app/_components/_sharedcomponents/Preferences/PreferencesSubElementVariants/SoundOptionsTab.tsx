@@ -148,8 +148,8 @@ function SoundOptionsTab({ setHasNewChanges }: SoundOptionsTabProps) {
                     },
                     {
                         key: 'muteWinSound' as const,
-                        option: 'Win',
-                        desc: 'Sound when you win the game.',
+                        option: 'Win & Lose',
+                        desc: 'Sound when you win or lose the game.',
                     },
                 ].map(({ key, option, desc }) => (
                     <div key={key} className="mb-6">

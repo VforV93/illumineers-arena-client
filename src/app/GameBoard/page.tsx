@@ -154,7 +154,7 @@ export default function GameBoardNewLayout() {
         if (winners.length > 1) {
             preferencesTitle = 'Game ended in a draw';
         } else if (!isSpectator) {
-            preferencesTitle = isPlayerWinner ? 'YOU WON!' : 'YOU LOST';
+            preferencesTitle = isPlayerWinner ? 'YOU WON! 🎉' : 'YOU LOST 😢';
             preferencesSubtitle = `Winner: ${getWinnerDisplayName(winners[0])}`;
         } else {
             preferencesTitle = 'Game ended';
