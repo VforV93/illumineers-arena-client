@@ -23,7 +23,7 @@ const NewsPage: React.FC = () => (
                 {articles.length > 0 && (
                     <nav
                         className="mx-6 mt-2 mb-4 rounded-lg border bg-muted/60 px-4 py-3 flex flex-wrap items-center gap-x-2 gap-y-2 text-sm text-muted-foreground shadow-sm"
-                        aria-label="Ultime 3 notizie"
+                        aria-label="Latest 3 news"
                     >
                         {articles.slice(0, 3).map((article: IArticle, index: number) => (
                             <React.Fragment key={index}>

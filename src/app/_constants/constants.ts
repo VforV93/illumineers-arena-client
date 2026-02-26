@@ -4,6 +4,56 @@ export enum MatchType {
     Quick = 'Quick',
 }
 
+// Alias used by some components; matches backend enum values
+export enum MatchmakingType {
+    Custom = 'Custom',
+    Private = 'Private',
+    Quick = 'Quick',
+}
+
+export enum GamesToWinMode {
+    BestOfOne = 'bestOfOne',
+    BestOfThree = 'bestOfThree',
+}
+
+export enum RematchMode {
+    Regular = 'regular',
+    Reset = 'reset',
+    Bo1ConvertToBo3 = 'bo1ConvertToBo3',
+    NewBo3 = 'newBo3'
+}
+
+export enum Bo3SetEndedReason {
+    Concede = 'concede',
+    OnePlayerLobbyTimeout = 'onePlayerLobbyTimeout',
+    BothPlayersLobbyTimeout = 'bothPlayersLobbyTimeout',
+    WonTwoGames = 'wonTwoGames',
+}
+
+export interface IBo3ConcedeResult {
+    endedReason: Bo3SetEndedReason.Concede;
+    concedingPlayerId: string;
+}
+
+export interface IBo3OnePlayerTimeoutResult {
+    endedReason: Bo3SetEndedReason.OnePlayerLobbyTimeout;
+    timeoutPlayerId: string;
+}
+
+export interface IBo3BothPlayersTimeoutResult {
+    endedReason: Bo3SetEndedReason.BothPlayersLobbyTimeout;
+}
+
+export interface IBo3WonGamesResult {
+    endedReason: Bo3SetEndedReason.WonTwoGames;
+}
+
+export type IBo3SetEndResult =
+    | IBo3ConcedeResult
+    | IBo3OnePlayerTimeoutResult
+    | IBo3BothPlayersTimeoutResult
+    | IBo3WonGamesResult;
+
 export enum LorcanaGameFormat {
     Constructed = 'constructed',
     // NextSetPreview = 'nextSetPreview',

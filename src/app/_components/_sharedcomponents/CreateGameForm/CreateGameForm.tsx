@@ -8,7 +8,7 @@ import {
     DeckValidationFailureReason,
     IDeckValidationFailures
 } from '@/app/_validators/DeckValidation/DeckValidationTypes';
-import { LorcanaGameFormat, FormatLabels } from '@/app/_constants/constants';
+import { GamesToWinMode, LorcanaGameFormat, FormatLabels } from '@/app/_constants/constants';
 import { DeckJSON, parseInputAsDeckData } from '@/app/_utils/checkJson';
 import { StoredDeck } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import {
@@ -45,11 +45,22 @@ const CreateGameForm: React.FC<ICreateGameFormProps> = ({
     const [errorModalOpen, setErrorModalOpen] = useState(false);
     const [errorTitle, setErrorTitle] = useState<string>('Deck Validation Error');
     const formatOptions = Object.values(LorcanaGameFormat);
-    const rawFormat = localStorage.getItem('format') || LorcanaGameFormat.Constructed;
+    const rawFormat = typeof window !== 'undefined'
+        ? localStorage.getItem('format') || LorcanaGameFormat.Constructed
+        : LorcanaGameFormat.Constructed;
     const savedFormat = Object.values(LorcanaGameFormat).includes(rawFormat as LorcanaGameFormat)
         ? rawFormat
         : LorcanaGameFormat.Constructed;
     const [format, setFormat] = useState<string>(savedFormat);
+
+    const gamesToWinOptions = Object.values(GamesToWinMode);
+    const rawGamesToWin = (typeof window !== 'undefined'
+        ? (localStorage.getItem('gamesToWinMode') as GamesToWinMode)
+        : GamesToWinMode.BestOfOne) || GamesToWinMode.BestOfOne;
+    const savedGamesToWin = gamesToWinOptions.includes(rawGamesToWin)
+        ? rawGamesToWin
+        : GamesToWinMode.BestOfOne;
+    const [gamesToWinMode, setGamesToWinMode] = useState<GamesToWinMode>(savedGamesToWin);
 
     // For the raw/technical error details
     const [deckErrorDetails, setDeckErrorDetails] = useState<IDeckValidationFailures | string | undefined>(undefined);
@@ -64,9 +75,18 @@ const CreateGameForm: React.FC<ICreateGameFormProps> = ({
         router.push('/DeckPage');
     }
     const handleChangeFormat = (format: LorcanaGameFormat) => {
-        localStorage.setItem('format', format);
+        if (typeof window !== 'undefined') {
+            localStorage.setItem('format', format);
+        }
         setFormat(format);
-    }
+    };
+
+    const handleChangeGamesToWinMode = (mode: GamesToWinMode) => {
+        if (typeof window !== 'undefined') {
+            localStorage.setItem('gamesToWinMode', mode);
+        }
+        setGamesToWinMode(mode);
+    };
 
     // Handle Create Game Submission
     const handleCreateGameSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -128,8 +148,9 @@ const CreateGameForm: React.FC<ICreateGameFormProps> = ({
                 user: getUserPayload(user),
                 deck: deckData,
                 isPrivate: privacy === 'Private',
-                format: format,
-                lobbyName: lobbyName,
+                format,
+                gamesToWinMode,
+                lobbyName,
             };
             const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/create-lobby`,
                 {
@@ -323,7 +344,7 @@ const CreateGameForm: React.FC<ICreateGameFormProps> = ({
                         </FormControl> */}
 
                         {/* Format Selection */}
-                        <div className="mb-4 w-full">
+                        <div className="mb-4 w-full space-y-3">
                             <AppSelect
                                 value={format}
                                 onValueChange={(value) => handleChangeFormat(value as LorcanaGameFormat)}
@@ -332,6 +353,15 @@ const CreateGameForm: React.FC<ICreateGameFormProps> = ({
                                     value: fmt,
                                     label: FormatLabels[fmt] || fmt,
                                 }))}
+                            />
+                            <AppSelect
+                                value={gamesToWinMode}
+                                onValueChange={(value) => handleChangeGamesToWinMode(value as GamesToWinMode)}
+                                placeholder="Match length"
+                                options={[
+                                    { value: GamesToWinMode.BestOfOne, label: 'Best of One' },
+                                    { value: GamesToWinMode.BestOfThree, label: 'Best of Three' },
+                                ]}
                             />
                         </div>
                         {/* Privacy Selection */}

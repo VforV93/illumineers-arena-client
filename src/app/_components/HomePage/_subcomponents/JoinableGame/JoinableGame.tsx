@@ -9,6 +9,7 @@ import { getUserPayload } from '@/app/_utils/DeckStorageUtils';
 import { parseSetId } from '@/app/_components/_sharedcomponents/Cards/cardUtils';
 import { Popover, PopoverAnchor, PopoverContent } from '@/app/_components/ui/popover';
 import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
+import { GamesToWinMode } from '@/app/_constants/constants';
 
 const JoinableGame: React.FC<IJoinableGameProps> = ({ lobby }) => {
     const router = useRouter();
@@ -73,6 +74,9 @@ const JoinableGame: React.FC<IJoinableGameProps> = ({ lobby }) => {
     const cardPreviewClass =
         'rounded-lg bg-cover w-[clamp(3rem,7vw,10rem)] aspect-[1.39] flex justify-center items-center relative border-2 border-transparent cursor-pointer';
 
+    const gamesToWinLabel =
+        lobby.gamesToWinMode === GamesToWinMode.BestOfThree ? 'Bo3' : 'Bo1';
+
     return (
         <Popover open={popoverOpen} onOpenChange={(open) => !open && handlePreviewClose()}>
             <div key={lobby.id} className="w-full flex justify-between items-center mb-5 py-2">
@@ -109,7 +113,18 @@ const JoinableGame: React.FC<IJoinableGameProps> = ({ lobby }) => {
                             </PopoverAnchor>
                         </div>
                     )}
-                    <p className="m-0 font-bold text-foreground">{lobby.name}</p>
+                    <div className="flex items-center gap-2">
+                        <p className="m-0 font-bold text-foreground">{lobby.name}</p>
+                        <span
+                            className={`rounded-full px-2 py-0.5 text-xs font-semibold uppercase tracking-wide ${
+                                lobby.gamesToWinMode === GamesToWinMode.BestOfThree
+                                    ? 'border border-pink-400 bg-pink-500/10 text-pink-300'
+                                    : 'border border-amber-400 bg-amber-500/10 text-amber-300'
+                            }`}
+                        >
+                            {gamesToWinLabel}
+                        </span>
+                    </div>
                 </div>
                 <AppButton variant="secondary" onClick={() => joinLobby(lobby.id)}>
                     Join Game

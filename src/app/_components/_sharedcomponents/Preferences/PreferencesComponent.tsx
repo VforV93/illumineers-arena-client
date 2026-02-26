@@ -61,7 +61,7 @@ const PreferencesComponent: React.FC<IPreferenceProps> = ({
                                     'inline-flex size-10 items-center justify-center rounded-md',
                                     'text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
                                 )}
-                                aria-label="Apri menu preferenze"
+                                aria-label="Open preferences menu"
                             >
                                 <Menu className="size-5" />
                             </button>
@@ -115,7 +115,7 @@ const PreferencesComponent: React.FC<IPreferenceProps> = ({
                                 'text-muted-foreground hover:bg-muted hover:text-foreground',
                                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
                             )}
-                            aria-label="Chiudi preferenze"
+                            aria-label="Close preferences"
                         >
                             <X className="size-4" />
                         </button>
@@ -124,7 +124,7 @@ const PreferencesComponent: React.FC<IPreferenceProps> = ({
             </header>
             <main className="flex-1 min-h-0 flex flex-col overflow-hidden bg-background md:flex-1">
                 {isGameEndTitle && title && (
-                    <div className="flex shrink-0 flex-col items-center justify-center gap-1 border-b border-border px-4 py-6 text-center">
+                    <div className="flex shrink-0 flex-col items-center justify-center gap-1 px-4 py-6 text-center">
                         <p className="text-3xl md:text-4xl font-bold tracking-tight">
                             {title}
                         </p>

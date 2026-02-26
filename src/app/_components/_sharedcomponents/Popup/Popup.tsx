@@ -59,7 +59,7 @@ const PopupShell: React.FC<IPopupShellProps> = ({ sidebarOpen = false }) => {
         : [...defaultPopups, ...nonDefaultPopups, ...listPopups];
 
     const overlayClass = cn(
-        'fixed inset-0 z-[102] flex items-center justify-center p-2 sm:p-4',
+        'fixed inset-0 z-[50] flex items-center justify-center p-2 sm:p-4',
         'bg-black/60',
         sidebarOpen && 'md:pl-[266px]'
     );
@@ -79,7 +79,7 @@ const PopupShell: React.FC<IPopupShellProps> = ({ sidebarOpen = false }) => {
                     key={popup.uuid}
                     className="fixed inset-0 flex items-center justify-center p-4"
                     style={{
-                        zIndex: 102 + index,
+                        zIndex: 50 + index,
                         pointerEvents: 'auto',
                     }}
                     onClick={() => focusPopup(popup.uuid)}

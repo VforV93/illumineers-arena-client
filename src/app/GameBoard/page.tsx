@@ -11,7 +11,7 @@ import ChatDrawer from '../_components/Gameboard/_subcomponents/Overlays/ChatDra
 import PopupShell from '../_components/_sharedcomponents/Popup/Popup';
 import PreferencesComponent from '../_components/_sharedcomponents/Preferences/PreferencesComponent';
 import PlayerHand from '../_components/Gameboard/_subcomponents/PlayerTray/PlayerHand';
-import { MatchType } from '../_constants/constants';
+import { GamesToWinMode, MatchType } from '../_constants/constants';
 import Confetti from 'react-confetti';
 import { useSoundHandler } from '../_hooks/useSoundHandler';
 import PlayerAvatar from '@/app/_components/_sharedcomponents/PlayerAvatar';
@@ -30,8 +30,22 @@ export default function GameBoardNewLayout() {
     const { playWinSound, playGameOverSound } = useSoundHandler();
     const hasPlayedWinSound = useRef(false);
 
+    const winHistory = lobbyState?.winHistory;
+    const isBo3Mode = winHistory?.gamesToWinMode === GamesToWinMode.BestOfThree;
+    const currentGameNumber = winHistory?.currentGameNumber || 1;
+    const setEndResult = winHistory?.setEndResult || null;
+    const isBo3SetComplete = isBo3Mode && !!setEndResult;
+    const gameEndedTitleBase = isBo3Mode
+        ? (isBo3SetComplete ? 'Best-of-Three Set Ended' : `Game ${currentGameNumber} ended`)
+        : 'Game ended';
+
     useEffect(() => {
-        if (lobbyState && !lobbyState.gameOngoing && lobbyState.gameType !== MatchType.Quick) {
+        if (
+            lobbyState &&
+            !lobbyState.gameOngoing &&
+            !lobbyState.bo3Transitioning &&
+            lobbyState.gameType !== MatchType.Quick
+        ) {
             router.push('/lobby');
         }
     }, [lobbyState, router]);
@@ -45,6 +59,15 @@ export default function GameBoardNewLayout() {
             setUserClosedWinScreen(false);
         }
     }, [gameState?.winners, userClosedWinScreen]);
+
+    const prevGameNumber = useRef(currentGameNumber);
+    useEffect(() => {
+        if (isBo3Mode && currentGameNumber !== prevGameNumber.current) {
+            setPreferenceOpen(false);
+            setUserClosedWinScreen(false);
+            prevGameNumber.current = currentGameNumber;
+        }
+    }, [currentGameNumber, isBo3Mode]);
 
     const toggleSidebar = () => {
         localStorage.setItem('sidebarState', !sidebarOpen ? 'true' : 'false');
@@ -152,12 +175,20 @@ export default function GameBoardNewLayout() {
 
     if (winners) {
         if (winners.length > 1) {
-            preferencesTitle = 'Game ended in a draw';
+            preferencesTitle = isBo3Mode
+                ? `${gameEndedTitleBase} in a draw`
+                : 'Game ended in a draw';
         } else if (!isSpectator) {
-            preferencesTitle = isPlayerWinner ? 'YOU WON! 🎉' : 'YOU LOST 😢';
+            if (isBo3Mode) {
+                preferencesTitle = isBo3SetComplete
+                    ? (isPlayerWinner ? 'YOU WON THE SET! 🎉' : 'YOU LOST THE SET 😢')
+                    : (isPlayerWinner ? `YOU WON GAME ${currentGameNumber}! 🎉` : `YOU LOST GAME ${currentGameNumber} 😢`);
+            } else {
+                preferencesTitle = isPlayerWinner ? 'YOU WON! 🎉' : 'YOU LOST 😢';
+            }
             preferencesSubtitle = `Winner: ${getWinnerDisplayName(winners[0])}`;
         } else {
-            preferencesTitle = 'Game ended';
+            preferencesTitle = gameEndedTitleBase;
             preferencesSubtitle = `Winner is ${getWinnerDisplayName(winners[0])}`;
         }
     }
@@ -187,6 +218,24 @@ export default function GameBoardNewLayout() {
 
                     {/* Center Section - Game Board */}
                     <Box sx={styles.centerSection}>
+                        {lobbyState?.bo3Transitioning && (
+                            <Box
+                                sx={{
+                                    position: 'absolute',
+                                    inset: 0,
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    backgroundColor: 'rgba(0,0,0,0.35)',
+                                    zIndex: 20,
+                                    color: '#fff',
+                                    fontWeight: 700,
+                                    fontSize: '1.1rem',
+                                }}
+                            >
+                                Preparing next game...
+                            </Box>
+                        )}
                         {/* Player Names */}
                         <Box sx={styles.playerNames}>
                             <PlayerAvatarWithName name={opponentName} avatar={opponentAvatar} position="top" role={opponentRole as Role} />

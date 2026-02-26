@@ -1,5 +1,5 @@
 import { ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
-import { LorcanaGameFormat } from '@/app/_constants/constants';
+import { GamesToWinMode, LorcanaGameFormat } from '@/app/_constants/constants';
 
 export interface IHexagonProps {
     backgroundColor: string;
@@ -37,6 +37,7 @@ export interface ILobby {
     id: string;
     name: string;
     format: LorcanaGameFormat;
+    gamesToWinMode?: GamesToWinMode;
     host?: ILobbyHost;
 }
 
