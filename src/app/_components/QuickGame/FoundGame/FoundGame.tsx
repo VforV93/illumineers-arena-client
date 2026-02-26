@@ -18,6 +18,7 @@ const FoundGame: React.FC = () => {
     const titleOpponent = opponentUser ? opponentUser.username : null;
     const router = useRouter();
     const [countdownText, setCountdownText] = useState('Connecting...');
+    const [startAnimation, setStartAnimation] = useState(false);
 
     const hasPlayedSoundRef = useRef(false);
     const { playFoundOpponentSound } = useSoundHandler();
@@ -32,6 +33,11 @@ const FoundGame: React.FC = () => {
     }, [router, gameState, lobbyState]);
 
     useEffect(() => {
+        const timer = setTimeout(() => setStartAnimation(true), 50);
+        return () => clearTimeout(timer);
+    }, []);
+
+    useEffect(() => {
         if (!hasPlayedSoundRef.current) {
             playFoundOpponentSound();
             hasPlayedSoundRef.current = true;
@@ -39,41 +45,77 @@ const FoundGame: React.FC = () => {
     }, [playFoundOpponentSound]);
 
     return (
-        <Card className="w-[42rem] bg-[#122237] border-[3px] border-[#122237] rounded-[15px] p-[30px] flex flex-col items-center">
-            <div className="flex flex-col items-center">
-                <h2 className="font-barlow font-semibold text-[2em] text-center text-foreground">
-                    Match found!
-                </h2>
-                <p className="font-barlow font-semibold text-[1.5em] text-center text-foreground">
-                    {countdownText}
-                </p>
-            </div>
-            <div className="flex flex-row justify-between w-full h-[12.1rem] pl-[15px] mt-5">
-                <div className="flex flex-col items-center relative w-[14.2rem] h-[12.1rem]">
-                    <PlayerAvatar 
-                        avatar={connectedUser?.avatar} 
-                        size={100}
-                        role={connectedUser?.role as Role}
-                    />
-                    <p className="font-barlow font-semibold text-[1.5em] text-center text-foreground mt-3">
-                        {connectedUser?.username}
+        <div className="flex w-full items-center justify-center pb-10">
+            <Card className="w-full max-w-3xl text-sm text-foreground/90 rounded-2xl border border-border bg-black/60 py-6 md:py-7 leading-relaxed shadow-lg flex flex-col items-center overflow-hidden">
+                <div className="flex flex-col items-center gap-1 mb-6">
+                    <h2 className="font-barlow font-extrabold text-[2.1em] text-center text-foreground tracking-[0.18em] uppercase">
+                        Match found!
+                    </h2>
+                    <p className="font-barlow font-medium text-[1.05em] text-center text-amber-300  tracking-[0.12em] uppercase flex items-baseline gap-2">
+                        {countdownText}
                     </p>
                 </div>
-                <h2 className="font-barlow font-semibold text-[2em] text-center text-foreground flex items-center">
-                    Vs
-                </h2>
-                <div className="flex flex-col items-center relative w-[14.2rem] h-[12.1rem]">
-                    <PlayerAvatar 
-                        avatar={opponentUser?.avatar} 
-                        size={100}
-                        role={opponentUser?.role as Role}
-                    />
-                    <p className="font-barlow font-semibold text-[1.5em] text-center text-foreground mt-3">
-                        {titleOpponent ?? 'Opponent'}
-                    </p>
+
+                <div className="relative w-full h-[12.1rem]">
+                    {/* Left player sliding from left */}
+                    <div
+                        className={`absolute inset-y-0 left-0 flex items-center transition-transform duration-700 ease-out -translate-y-8 ${startAnimation ? 'translate-x-[0%]' : '-translate-x-[160%]'
+                            }`}
+                    >
+                        <div className="flex flex-col items-center w-[14.2rem] h-[12.1rem]">
+                            <PlayerAvatar
+                                avatar={connectedUser?.avatar}
+                                size={100}
+                                role={connectedUser?.role as Role}
+                            />
+                            <div className="mt-3 w-full">
+                                <div
+                                    className="relative flex items-center pl-3 pr-8 py-1.5 bg-slate-800/80 min-h-[2rem]"
+                                    style={{ clipPath: 'polygon(0 0, 0 100%, calc(100% - 3.25rem) 100%, 100% 0%, calc(100% - 3.25rem) 0)' }}
+                                >
+                                    <span className="font-barlow font-semibold text-[1.1em] text-slate-100 whitespace-nowrap">
+                                        {connectedUser?.username}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Right player sliding from right */}
+                    <div
+                        className={`absolute inset-y-0 right-0 flex items-center transition-transform duration-700 ease-out translate-y-8 ${startAnimation ? '-translate-x-[0%]' : 'translate-x-[160%]'
+                            }`}
+                    >
+                        <div className="flex flex-col items-center w-[14.2rem] h-[12.1rem]">
+                            <PlayerAvatar
+                                avatar={opponentUser?.avatar}
+                                size={100}
+                                role={opponentUser?.role as Role}
+                            />
+                            <div className="mt-3 w-full">
+                                <div
+                                    className="relative flex items-center justify-end pr-3 pl-8 py-1.5 bg-slate-800/80 min-h-[2rem]"
+                                    style={{ clipPath: 'polygon(0 100%, 3.25rem 0, 100% 0, 100% 100%, 3.25rem 100%)' }}
+                                >
+                                    <span className="font-barlow font-semibold text-[1.1em] text-slate-100 whitespace-nowrap">
+                                        {titleOpponent ?? 'Opponent'}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Central VS */}
+                    <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                        <div className="relative flex items-center justify-center mb-1">
+                            <span className="font-barlow font-extrabold text-[3.1em] tracking-[0.22em] uppercase text-amber-300">
+                                VS
+                            </span>
+                        </div>
+                    </div>
                 </div>
-            </div>
-        </Card>
+            </Card>
+        </div>
     );
 };
 

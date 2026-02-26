@@ -62,41 +62,43 @@ const SearchingForGame: React.FC<{ leaveQueue: () => void }> = ({ leaveQueue }) 
     }, []);
 
     return (
-        <Card className="relative w-[35rem] min-h-[15rem] backdrop-blur-[20px] bg-black/50 border-2 border-[#d3ba84] rounded-[15px] p-[30px] flex flex-col items-center justify-center">
-            <button
-                onClick={leaveQueue}
-                className="absolute top-4 right-4 font-semibold text-base no-underline cursor-pointer text-white hover:text-[#e3caa8] transition-colors"
-            >
-                Leave queue
-            </button>
-            <div>
-                <div className={styles.loaderContainer}>
-                    {loaderImages.map((src, idx) => (
-                        <Image
-                            key={src}
-                            src={src}
-                            alt=""
-                            width={80}
-                            height={80}
-                            className={styles.loaderImage}
-                            style={{
-                                opacity: idx === current ? 1 : 0,
-                                transform: idx === current ? 'scale(1)' : 'scale(0)',
-                                transition: 'opacity 0.2s, transform 0.2s'
-                            }}
-                        />
-                    ))}
+        <div className="flex w-full items-center justify-center pb-10">
+            <Card className="relative w-full max-w-3xl min-h-[15rem] text-sm text-foreground/90 rounded-2xl border border-border bg-black/60 p-6 md:p-7 leading-relaxed shadow-lg flex flex-col items-center justify-center">
+                <button
+                    onClick={leaveQueue}
+                    className="absolute top-4 right-4 font-semibold text-base no-underline cursor-pointer text-white hover:text-[#e3caa8] transition-colors"
+                >
+                    Leave queue
+                </button>
+                <div>
+                    <div className={styles.loaderContainer}>
+                        {loaderImages.map((src, idx) => (
+                            <Image
+                                key={src}
+                                src={src}
+                                alt=""
+                                width={80}
+                                height={80}
+                                className={styles.loaderImage}
+                                style={{
+                                    opacity: idx === current ? 1 : 0,
+                                    transform: idx === current ? 'scale(1)' : 'scale(0)',
+                                    transition: 'opacity 0.2s, transform 0.2s'
+                                }}
+                            />
+                        ))}
+                    </div>
                 </div>
-            </div>
-            <div className="flex flex-col items-center">
-                <h2 className="font-barlow font-bold text-[2em] text-center text-foreground">
-                    Connecting
-                </h2>
-                <p className="font-barlow font-normal text-[1.5em] text-center text-foreground">
-                    Looking for an opponent
-                </p>
-            </div>
-        </Card>
+                <div className="flex flex-col items-center">
+                    <h2 className="font-barlow font-bold text-[2em] text-center text-foreground">
+                        Connecting
+                    </h2>
+                    <p className="font-barlow font-normal text-[1.5em] text-center text-foreground">
+                        Looking for an opponent
+                    </p>
+                </div>
+            </Card>
+        </div>
     );
 };
 
