@@ -18,6 +18,10 @@ export async function middleware(req: NextRequest) {
         pathname.startsWith('/lorcana') ||
         pathname.startsWith('/fonts') ||
         pathname === '/favicon.ico' ||
+        pathname === '/apple-icon.png' ||
+        pathname === '/site.webmanifest' ||
+        pathname === '/android-chrome-192x192.png' ||
+        pathname === '/android-chrome-512x512.png' ||
         pathname === '/robots.txt' ||
         pathname === '/sitemap.xml';
 
@@ -54,7 +58,7 @@ export async function middleware(req: NextRequest) {
 export const config = {
     // Exclude static assets and auth endpoints from middleware
     matcher: [
-        '/((?!_next|favicon.ico|robots.txt|sitemap.xml|images|fonts|lorcana|api/auth|api/health).*)',
+        '/((?!_next|favicon.ico|apple-icon.png|site.webmanifest|android-chrome-192x192.png|android-chrome-512x512.png|robots.txt|sitemap.xml|images|fonts|lorcana|api/auth|api/health).*)',
     ],
 };
 
