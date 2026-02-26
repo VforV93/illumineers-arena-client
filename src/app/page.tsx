@@ -6,6 +6,7 @@ import HomePagePlayMode from './_components/HomePage/HomePagePlayMode';
 import LatestNewsSection from './_components/HomePage/News/LatestNewsSection';
 import { useOngoingGamesQuery } from './_hooks/queries/useOngoingGamesQuery';
 import { TITLE, SUBTITLE } from './_utils/commonStrings';
+import BetaTag from './_components/_sharedcomponents/BetaTag/BetaTag';
 
 const GamesInProgressLabel: React.FC = () => {
     const { data } = useOngoingGamesQuery();
@@ -31,9 +32,12 @@ const Home: React.FC = () => (
         <div className="h-14 flex-shrink-0" aria-hidden />
         {/* Hero title — stile shadcn/ui charts */}
         <div className="flex flex-col items-center justify-center px-4 py-8 md:py-12 text-center">
-            <h1 className="text-4xl font-extrabold tracking-tight text-foreground md:text-5xl lg:text-6xl mix-blend-hard-light opacity-80 [filter:drop-shadow(0_2px_4px_rgba(0,0,0,0.8))]">
-                {TITLE}
-            </h1>
+            <div className="flex flex-wrap items-center justify-center gap-2">
+                <h1 className="text-4xl font-extrabold tracking-tight text-foreground md:text-5xl lg:text-6xl mix-blend-hard-light opacity-80 [filter:drop-shadow(0_2px_4px_rgba(0,0,0,0.8))]">
+                    {TITLE}
+                </h1>
+                <BetaTag />
+            </div>
             <p className="mt-4 max-w-[600px] text-lg text-white leading-7 [filter:drop-shadow(2px_4px_6px_black)]">
                 {SUBTITLE}
             </p>

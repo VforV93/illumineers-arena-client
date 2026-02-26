@@ -61,10 +61,9 @@ export const UnimplementedContent: React.FC = () => {
     };
 
     return (
-        <div className="w-full h-full flex flex-col overflow-y-hidden">
-            <div className="flex-1 min-h-0 flex flex-col overflow-hidden rounded-xl sm:rounded-[18px] bg-black/50 backdrop-blur-md shadow-xl p-4 sm:p-6 text-foreground border border-white/10">
-                {/* Filters */}
-                <div className="w-full flex flex-wrap items-center justify-center gap-4 mb-4">
+        <div className="w-full h-full flex flex-col overflow-y-hidden min-h-0">
+            {/* Filters */}
+            <div className="w-full flex flex-wrap items-center justify-center gap-4 mb-4">
                 <div className="flex items-center justify-center ml-0 sm:ml-16">
                     <h3 className="text-base font-semibold text-foreground mr-2">Set filter</h3>
                     <AppSelect
@@ -109,9 +108,9 @@ export const UnimplementedContent: React.FC = () => {
                 </div>
             </div>
 
-            <div className="w-full border-t border-border" />
+            <div className="w-full border-t border-border my-2" />
 
-            <p className="text-sm text-foreground text-center my-2">
+            <p className="text-sm text-muted-foreground text-center my-2">
                 {isLoading && 'Loading cards...'}
                 {isError && 'Error loading cards.'}
                 {!isLoading && !isError &&
@@ -139,7 +138,6 @@ export const UnimplementedContent: React.FC = () => {
                         ))}
                     </div>
                 </div>
-            </div>
             </div>
 
             <CardPreviewPopover

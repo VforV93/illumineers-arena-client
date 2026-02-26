@@ -13,11 +13,6 @@ import {
     DialogTrigger,
 } from '@/app/_components/ui/dialog';
 import {
-    Popover,
-    PopoverContent,
-    PopoverTrigger,
-} from '@/app/_components/ui/popover';
-import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
@@ -27,13 +22,11 @@ import {
 import { Button } from '@/app/_components/ui/button';
 import { IControlHubProps } from './ControlHubTypes';
 import { DISCORD_LINK, KOFI_LINK, TITLE } from '@/app/_utils/commonStrings';
+import BetaTag from '@/app/_components/_sharedcomponents/BetaTag/BetaTag';
 import PlayerAvatar from '@/app/_components/_sharedcomponents/PlayerAvatar';
 import { isSuperModRole } from '@/app/_utils/roleUtils';
 import { useRuntimeSettingsQuery } from '@/app/_hooks/queries/useRuntimeSettingsQuery';
 import { cn } from '@/lib/utils';
-
-const BETA_DISCLAIMER =
-    'This is a beta version of the software. You may experience some slowdowns and unexpected disconnections. Your feedback helps us improve.';
 
 const NAV_LINKS = [
     { href: '/Unimplemented', label: 'Unimplemented' },
@@ -104,13 +97,18 @@ const ControlHub: React.FC<IControlHubProps> = ({
             </div>
         ) : null;
 
+    const linkHover =
+        'transition-colors duration-200 rounded-md hover:bg-primary/10 hover:text-primary';
     const SocialLinks = ({ className }: { className?: string }) => (
         <div className={cn('flex items-center gap-1', className)}>
             <a
                 href={DISCORD_LINK}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-2 rounded-md text-foreground hover:text-primary hover:bg-muted transition-colors min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 md:p-2 flex items-center justify-center"
+                className={cn(
+                    'p-2 rounded-md text-foreground min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 md:p-2 flex items-center justify-center',
+                    linkHover
+                )}
                 aria-label="Discord"
             >
                 <FaDiscord className="w-6 h-6 md:w-5 md:h-5" />
@@ -119,7 +117,10 @@ const ControlHub: React.FC<IControlHubProps> = ({
                 href={KOFI_LINK}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-2 rounded-md text-foreground hover:text-primary hover:bg-muted transition-colors min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 md:p-2 flex items-center justify-center"
+                className={cn(
+                    'p-2 rounded-md text-foreground min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 md:p-2 flex items-center justify-center',
+                    linkHover
+                )}
                 aria-label="Ko-fi"
             >
                 <img src="/kofi_icon.svg" alt="" width={24} height={24} />
@@ -139,6 +140,11 @@ const ControlHub: React.FC<IControlHubProps> = ({
                     <div className="flex items-center gap-2 shrink-0 min-w-0">
                         {((isScrolled && isHomePage) || !isHomePage) && (
                             <>
+                                <img
+                                    src="/lorcana/logo.svg"
+                                    alt="Lorcana"
+                                    className="w-8 w-8 shrink-0"
+                                />
                                 <button
                                     type="button"
                                     onClick={() => onTitleClick?.()}
@@ -146,20 +152,7 @@ const ControlHub: React.FC<IControlHubProps> = ({
                                 >
                                     {TITLE}
                                 </button>
-                                <Popover>
-                                    <PopoverTrigger asChild>
-                                        <button
-                                            type="button"
-                                            className="text-[0.65rem] font-bold uppercase tracking-widest px-1.5 py-0.5 rounded border border-amber-500/50 bg-amber-500/15 text-amber-800 dark:bg-amber-500/25 dark:text-amber-200 cursor-pointer hover:bg-amber-500/25 dark:hover:bg-amber-500/35 focus:outline-none focus:ring-2 focus:ring-amber-500/50 shrink-0"
-                                            aria-label="Beta version – more info"
-                                        >
-                                            Beta
-                                        </button>
-                                    </PopoverTrigger>
-                                    <PopoverContent align="start" className="max-w-[420px] bg-popover text-popover-foreground border-border">
-                                        {BETA_DISCLAIMER}
-                                    </PopoverContent>
-                                </Popover>
+                                <BetaTag />
                             </>
                         )}
                     </div>
@@ -170,7 +163,7 @@ const ControlHub: React.FC<IControlHubProps> = ({
                                 <Button
                                     variant="ghost"
                                     size="icon"
-                                    className="h-11 w-11 shrink-0"
+                                    className="h-11 w-11 shrink-0 rounded-md transition-colors duration-200 hover:bg-primary/10 hover:text-primary"
                                     aria-label="Open menu"
                                 >
                                     <HiMenu className="h-6 w-6" />
@@ -187,7 +180,7 @@ const ControlHub: React.FC<IControlHubProps> = ({
                                     <Button
                                         variant="ghost"
                                         size="icon"
-                                        className="h-11 w-11"
+                                        className="h-11 w-11 rounded-md transition-colors duration-200 hover:bg-primary/10 hover:text-primary"
                                         onClick={() => setMenuOpen(false)}
                                         aria-label="Close menu"
                                     >
@@ -199,7 +192,7 @@ const ControlHub: React.FC<IControlHubProps> = ({
                                         <NextLink
                                             key={href}
                                             href={href}
-                                            className="block py-3 px-4 rounded-lg text-base font-medium text-foreground hover:bg-muted min-h-[48px] flex items-center"
+                                            className="block py-3 px-4 rounded-lg text-base font-medium text-foreground min-h-[48px] flex items-center transition-colors duration-200 hover:bg-primary/10 hover:text-primary"
                                             onClick={() => setMenuOpen(false)}
                                         >
                                             {label}
@@ -223,7 +216,7 @@ const ControlHub: React.FC<IControlHubProps> = ({
                                             </div>
                                             <NextLink
                                                 href="/Preferences"
-                                                className="block py-3 px-4 rounded-lg text-base font-medium text-foreground hover:bg-muted min-h-[48px] flex items-center"
+                                                className="block py-3 px-4 rounded-lg text-base font-medium text-foreground min-h-[48px] flex items-center transition-colors duration-200 hover:bg-primary/10 hover:text-primary"
                                                 onClick={() => setMenuOpen(false)}
                                             >
                                                 Preferences
@@ -231,7 +224,7 @@ const ControlHub: React.FC<IControlHubProps> = ({
                                             {isSuperModRole(user.role) && (
                                                 <NextLink
                                                     href="/admin/server-settings"
-                                                    className="block py-3 px-4 rounded-lg text-base font-medium text-foreground hover:bg-muted min-h-[48px] flex items-center"
+                                                    className="block py-3 px-4 rounded-lg text-base font-medium text-foreground min-h-[48px] flex items-center transition-colors duration-200 hover:bg-primary/10 hover:text-primary"
                                                     onClick={() => setMenuOpen(false)}
                                                 >
                                                     Server settings
@@ -260,7 +253,7 @@ const ControlHub: React.FC<IControlHubProps> = ({
                                             href={DISCORD_LINK}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            className="flex items-center gap-2 py-3 px-4 rounded-lg text-foreground hover:bg-muted min-h-[48px] flex-1"
+                                            className="flex items-center gap-2 py-3 px-4 rounded-lg text-foreground min-h-[48px] flex-1 transition-colors duration-200 hover:bg-primary/10 hover:text-primary"
                                         >
                                             <FaDiscord className="w-5 h-5" />
                                             <span>Discord</span>
@@ -269,7 +262,7 @@ const ControlHub: React.FC<IControlHubProps> = ({
                                             href={KOFI_LINK}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            className="flex items-center gap-2 py-3 px-4 rounded-lg text-foreground hover:bg-muted min-h-[48px] flex-1"
+                                            className="flex items-center gap-2 py-3 px-4 rounded-lg text-foreground min-h-[48px] flex-1 transition-colors duration-200 hover:bg-primary/10 hover:text-primary"
                                         >
                                             <img
                                                 src="/kofi_icon.svg"
@@ -291,7 +284,10 @@ const ControlHub: React.FC<IControlHubProps> = ({
                             <NextLink
                                 key={href}
                                 href={href}
-                                className="px-3 py-2 text-sm font-medium text-foreground hover:text-primary rounded-md hover:bg-muted transition-colors"
+                                className={cn(
+                                    'px-3 py-2 text-sm font-medium text-foreground rounded-md',
+                                    linkHover
+                                )}
                             >
                                 {label}
                             </NextLink>
@@ -303,7 +299,7 @@ const ControlHub: React.FC<IControlHubProps> = ({
                                 <DropdownMenuTrigger asChild>
                                     <Button
                                         variant="ghost"
-                                        className="font-medium text-sm text-foreground gap-2 h-9 px-2"
+                                        className="font-medium text-sm text-blue-100 bg-blue-900 gap-2 h-9 px-2 rounded-md transition-colors duration-200 hover:bg-blue-800 hover:text-white"
                                     >
                                         {user.preferences.avatar && (
                                             <PlayerAvatar

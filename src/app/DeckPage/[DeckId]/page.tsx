@@ -13,6 +13,8 @@ import { useCardVariantMapQuery, useVariantPreferences, useDeckQuery } from '@/a
 import { useUser } from '@/app/_contexts/User.context';
 import { Role } from '@/app/_utils/roleUtils';
 import UpgradeButton from '@/app/_components/_sharedcomponents/UpgradeButton';
+import { PageContainer } from '@/app/_components/_sharedcomponents/PageContainer/PageContainer';
+import { Card, CardHeader, CardContent } from '@/app/_components/ui/card';
 
 const DeckDetails: React.FC = () => {
     const router = useRouter();
@@ -77,72 +79,77 @@ const DeckDetails: React.FC = () => {
     const hasUnimplementedCards = (deck?.unimplementedCards?.length ?? 0) > 0;
 
     return (
-        <div className="flex flex-col gap-4">
-            <div className="w-full flex flex-wrap items-center justify-between gap-4">
-                <AppButton size="icon" onClick={handleBackButton}><ArrowLeft className="h-4 w-4" /></AppButton>
-                {user && (user.role === Role.Common || user?.role === Role.Legendary) && (
-                    <div className="p-3 rounded-lg bg-[rgba(46,52,64,0.9)] flex justify-between items-center gap-4 flex-wrap">
-                        <p className="text-[#E5E9F0] text-sm">
-                            Card variant customization is available for{' '}
-                            <strong>Enchanted</strong> roles. Upgrade to unlock all card variants (including ✨holographic ones) and support the project.
-                        </p>
-                        <UpgradeButton />
-                    </div>
-                )}
-            </div>
-            <div className="w-full flex flex-col xl:flex-row items-stretch gap-4">
-                <div className="w-full xl:w-[30rem] h-auto xl:sticky xl:top-0 xl:self-start">
-                    {/* Title Row */}
-                    <div className="ml-2.5 mb-2.5 flex flex-row items-center">
-                        <h3 className="mb-0 text-[1.8rem] text-foreground">
-                            {deck?.deck.name}
-                        </h3>
-                    </div>
-                    <div className="flex items-center gap-0.5 ml-2.5">
-                        {deck?.deck.ink_colors.map((color, index) => (
-                            <div
-                                key={color}
-                                className="w-[45px] h-[45px] bg-contain bg-no-repeat bg-center"
-                                style={{
-                                    backgroundImage: `url(/lorcana/inks/${color}.svg)`,
-                                    marginLeft: index > 0 ? '-8px' : 0,
-                                }}
-                            />
-                        ))}
-                    </div>
-                    {hasUnimplementedCards && (
-                        <div className="mt-2 ml-2.5 flex items-start gap-1 p-1 rounded bg-[rgba(255,193,7,0.08)] border border-[rgba(255,193,7,0.6)]">
-                            <div
-                                className="w-6 h-6 flex-shrink-0 bg-contain bg-no-repeat bg-center mt-0.5"
-                                style={{ backgroundImage: 'url(/not-implemented.svg)' }}
-                            />
-                            <p className="text-[#FFE082] text-sm">
-                                Some cards in this deck are not yet implemented in the game. You can still play with them, but they might not behave correctly in games. <br />Join our Discord if you want to request specific cards to be implemented.
+        <PageContainer>
+            <Card className="w-full flex flex-col">
+                <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-4 space-y-0">
+                    <AppButton size="icon" onClick={handleBackButton}>
+                        <ArrowLeft className="h-4 w-4" />
+                    </AppButton>
+                    {user && (user.role === Role.Common || user?.role === Role.Legendary) && (
+                        <div className="p-3 rounded-lg bg-muted border border-border flex justify-between items-center gap-4 flex-wrap">
+                            <p className="text-muted-foreground text-sm">
+                                Card variant customization is available for{' '}
+                                <strong className="text-foreground">Enchanted</strong> roles. Upgrade to unlock all card variants (including ✨holographic ones) and support the project.
                             </p>
+                            <UpgradeButton />
                         </div>
                     )}
-                </div>
+                </CardHeader>
+                <div className="px-6 border-t border-border shrink-0" />
+                <CardContent className="p-6 pt-4">
+                    <div className="w-full flex flex-col xl:flex-row items-stretch gap-4">
+                        <div className="w-full xl:w-[30rem] h-auto xl:sticky xl:top-0 xl:self-start">
+                            <div className="mb-2.5 flex flex-row items-center">
+                                <h3 className="mb-0 text-[1.8rem] font-semibold leading-none tracking-tight text-foreground">
+                                    {deck?.deck.name}
+                                </h3>
+                            </div>
+                            <div className="flex items-center gap-0.5">
+                                {deck?.deck.ink_colors.map((color, index) => (
+                                    <div
+                                        key={color}
+                                        className="w-[45px] h-[45px] bg-contain bg-no-repeat bg-center"
+                                        style={{
+                                            backgroundImage: `url(/lorcana/inks/${color}.svg)`,
+                                            marginLeft: index > 0 ? '-8px' : 0,
+                                        }}
+                                    />
+                                ))}
+                            </div>
+                            {hasUnimplementedCards && (
+                                <div className="mt-2 flex items-start gap-2 p-3 rounded-lg bg-muted border border-border">
+                                    <div
+                                        className="w-6 h-6 flex-shrink-0 bg-contain bg-no-repeat bg-center mt-0.5"
+                                        style={{ backgroundImage: 'url(/not-implemented.svg)' }}
+                                    />
+                                    <p className="text-muted-foreground text-sm">
+                                        Some cards in this deck are not yet implemented in the game. You can still play with them, but they might not behave correctly in games. <br />Join our Discord if you want to request specific cards to be implemented.
+                                    </p>
+                                </div>
+                            )}
+                        </div>
 
-                {/* Right side: Sort dropdown & deck cards */}
-                <div className="w-full xl:min-w-[37rem] flex-1">
-                    <div className="w-full flex justify-center bg-transparent overflow-auto">
-                        <DeckComponent
-                            mainDeck={deck || undefined}
-                            variantMap={variantMap}
-                            variantMapLoading={variantMapLoading}
-                            userVariantPreferences={userVariantPreferences}
-                            onVariantChange={handleVariantChange}
-                        />
+                        <div className="w-full xl:min-w-[37rem] flex-1">
+                            <div className="w-full flex justify-center overflow-auto">
+                                <DeckComponent
+                                    mainDeck={deck || undefined}
+                                    variantMap={variantMap}
+                                    variantMapLoading={variantMapLoading}
+                                    userVariantPreferences={userVariantPreferences}
+                                    onVariantChange={handleVariantChange}
+                                />
+                            </div>
+                        </div>
                     </div>
-                </div>
-                <ErrorModal
-                    open={errorModalOpen}
-                    onClose={onCloseError}
-                    title={'Deck Error'}
-                    errors={deckErrorDetails}
-                />
-            </div>
-        </div>
+                </CardContent>
+            </Card>
+            <ErrorModal
+                open={errorModalOpen}
+                onClose={onCloseError}
+                title="Deck Error"
+                errors={deckErrorDetails}
+            />
+        </PageContainer>
     );
 };
 

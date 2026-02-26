@@ -2,7 +2,6 @@
 import PreferencesComponent from '@/app/_components/_sharedcomponents/Preferences/PreferencesComponent';
 import React from 'react';
 import { useRouter } from 'next/navigation';
-import { TITLE } from '../_utils/commonStrings';
 
 const Preferences: React.FC = () => {
     const router = useRouter();

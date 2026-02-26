@@ -1,8 +1,8 @@
 'use client';
 import React, { useState, useEffect, useRef } from 'react';
-import { useRouter } from 'next/navigation'
+import { useRouter } from 'next/navigation';
 import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
-import { ArrowLeft, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { IDeckData } from '@/app/_hooks/data/cards';
 import AddDeckDialog from '@/app/_components/_sharedcomponents/DeckPage/AddDeckDialog';
 import ConfirmationDialog from '@/app/_components/_sharedcomponents/DeckPage/ConfirmationDialog';
@@ -10,6 +10,8 @@ import { DisplayDeck } from '@/app/_components/_sharedcomponents/Cards/CardTypes
 import DeckScrollableBox from '../_components/DeckPage/DeckComponent/DeckScrollableBox';
 import { useDecksQuery } from '@/app/_hooks/queries';
 import { BlackTooltip } from '../_components/_sharedcomponents/Cards/BlackTooltip';
+import { PageContainer } from '@/app/_components/_sharedcomponents/PageContainer/PageContainer';
+import { Card, CardHeader, CardContent } from '@/app/_components/ui/card';
 
 const inkColorMap = {
     sapphire: '#0389c3',
@@ -75,7 +77,7 @@ const ScrollableTitle: React.FC<{ children: string }> = ({ children }) => {
         >
             <h3
                 ref={textRef}
-                className="font-bold text-white text-[1.5rem] overflow-hidden text-ellipsis whitespace-nowrap block translate-x-0"
+                className="font-bold text-foreground text-[1.5rem] overflow-hidden text-ellipsis whitespace-nowrap block translate-x-0"
             >
                 {children}
             </h3>
@@ -181,21 +183,21 @@ const DeckPage: React.FC = () => {
 
     return (
         <>
-            <div className="flex flex-col gap-4">
-                <div className="flex flex-row flex-wrap items-center justify-between gap-4">
-                    <div className="flex flex-row items-center gap-4">
+            <PageContainer>
+                <Card className="w-full">
+                    <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-4 space-y-0">
                         <AppButton onClick={() => setAddDeckDialogOpen(true)}>Add New Deck</AppButton>
-                    </div>
-                    <AppButton
-                        variant="danger"
-                        onClick={openDeleteDialog}
-                        disabled={selectedDecks.length === 0}
-                    >
-                        Delete deck(s)
-                    </AppButton>
-                </div>
-
-                <DeckScrollableBox
+                        <AppButton
+                            variant="danger"
+                            onClick={openDeleteDialog}
+                            disabled={selectedDecks.length === 0}
+                        >
+                            Delete deck(s)
+                        </AppButton>
+                    </CardHeader>
+                    <div className="px-6 border-t border-border shrink-0" />
+                    <CardContent className="p-6 pt-4">
+                        <DeckScrollableBox
                         groups={[STRUCTURED_DECK_GROUP, CUSTOM_DECK_GROUP]}
                         mainContainerClassName="overflow-y-auto"
                         groupCount={(group: string) => ({ [STRUCTURED_DECK_GROUP]: structuredDecks, [CUSTOM_DECK_GROUP]: userDecks })[group]?.length ?? 0}
@@ -206,7 +208,7 @@ const DeckPage: React.FC = () => {
                                     <div key={type} className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4 overflow-y-auto">
                                 {isLoading ? (
                                     <div className="flex justify-center items-center w-full min-h-[110px]">
-                                        <Loader2 className="h-8 w-8 animate-spin text-white" />
+                                        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
                                     </div>
                                 ) : decks.length > 0 ? (
                                     decks.map((deck: DisplayDeck) => {
@@ -253,7 +255,7 @@ const DeckPage: React.FC = () => {
                                                         <div className="flex items-center gap-1">
                                                             {/* Card count icon */}
                                                             {deck.unimplementedCards && deck.unimplementedCards.length > 0 && (
-                                                                <div className="flex items-center text-white text-sm">
+                                                                <div className="flex items-center text-foreground text-sm">
                                                                     <BlackTooltip
                                                                         title="Some cards in this deck are not yet implemented and may not function properly in games."
                                                                         placement="top"
@@ -262,7 +264,7 @@ const DeckPage: React.FC = () => {
                                                                     </BlackTooltip>
                                                                 </div>
                                                             )}
-                                                            <div className="flex items-center text-white text-sm">
+                                                            <div className="flex items-center text-foreground text-sm">
                                                                 <div
                                                                     className="w-6 h-6 bg-contain bg-no-repeat bg-center mr-1"
                                                                     style={{ backgroundImage: 'url(/cards.svg)' }}
@@ -309,7 +311,7 @@ const DeckPage: React.FC = () => {
                                         );
                                     })
                                 ) : (
-                                    <h3 className="text-white w-full text-center mt-8 text-2xl">
+                                    <h3 className="text-foreground w-full text-center mt-8 text-2xl">
                                         No {type} found. Add a deck to get started!
                                     </h3>
                                 )}
@@ -318,8 +320,9 @@ const DeckPage: React.FC = () => {
                     );
                 }}
                 />
-
-            </div>
+                    </CardContent>
+                </Card>
+            </PageContainer>
 
             {/* Dialogs */}
             <AddDeckDialog
