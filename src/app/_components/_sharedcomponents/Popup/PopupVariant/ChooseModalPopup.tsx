@@ -25,7 +25,7 @@ function findCardInPlayerPiles(
 }
 
 export const ChooseModalPopupModal = ({ data }: ChooseModalPopupModalProps) => {
-    const { sendGameMessage, gameState, connectedPlayer, getOpponent} = useGame();
+    const { sendGameMessage, gameState, connectedPlayer, getOpponent } = useGame();
     const { user } = useUser();
     const [isMinimized, setIsMinimized] = useState(false);
     const cardback = user?.preferences?.cardback ?? '1';
@@ -59,19 +59,13 @@ export const ChooseModalPopupModal = ({ data }: ChooseModalPopupModalProps) => {
 
             {!isMinimized && (
                 <div className="flex gap-4 w-full min-w-0">
-                    <div className="shrink-0 w-[112px] aspect-[367/376]">
-                        {card ? (
-                            <GameCard
-                                card={card}
-                                cardStyle={CardStyle.InPlay}
-                                cardback={cardback}
-                            />
-                        ) : (
-                            <div className="w-full h-full rounded bg-muted border border-border flex items-center justify-center">
-                                <span className="text-xs text-muted-foreground">—</span>
-                            </div>
-                        )}
-                    </div>
+                    {card && (<div className="shrink-0 w-[112px] aspect-[367/376]">
+                        <GameCard
+                            card={card}
+                            cardStyle={CardStyle.InPlay}
+                            cardback={cardback}
+                        />
+                    </div>)}
                     <div className="flex-1 min-w-0 flex flex-col gap-3 justify-center">
                         {/* {data.description && (
                             <p className="text-sm text-muted-foreground break-words">
