@@ -72,6 +72,8 @@ const ControlHub: React.FC<IControlHubProps> = ({
         logout?.();
     };
 
+    const isHomePage = pathname === '/';
+
     const maintenanceMessage =
         maintenanceDate &&
         (isMaintenanceUpcoming
@@ -135,47 +137,30 @@ const ControlHub: React.FC<IControlHubProps> = ({
                 <div className="flex h-14 md:h-12 items-center justify-between gap-4 px-4 md:px-6">
                     {/* Context title (desktop): lobby, app title, mini logo in home dopo scroll + Beta tag */}
                     <div className="flex items-center gap-2 shrink-0 min-w-0">
-                        <span className="hidden md:contents">
-                            {pathname === '/lobby' && (
-                                <h1 className="text-lg font-semibold text-foreground truncate">
-                                    Game Lobby
-                                </h1>
-                            )}
-                            {(pathname === '/Unimplemented' ||
-                                pathname?.includes('/DeckPage')) && (
+                        {((isScrolled && isHomePage) || !isHomePage) && (
+                            <>
                                 <button
                                     type="button"
                                     onClick={() => onTitleClick?.()}
-                                    className="text-lg font-semibold text-foreground hover:text-primary truncate text-left"
+                                    className="text-sm font-semibold text-foreground hover:text-primary truncate text-left cursor-pointer"
                                 >
                                     {TITLE}
                                 </button>
-                            )}
-                            {pathname === '/' && isScrolled && (
-                                <button
-                                    type="button"
-                                    onClick={() => onTitleClick?.()}
-                                    className="text-sm font-semibold text-foreground hover:text-primary truncate text-left"
-                                >
-                                    {TITLE}
-                                </button>
-                            )}
-                        </span>
-                        {isScrolled && (
-                            <Popover>
-                                <PopoverTrigger asChild>
-                                    <button
-                                        type="button"
-                                        className="text-[0.65rem] font-bold uppercase tracking-widest px-1.5 py-0.5 rounded border border-amber-500/50 bg-amber-500/15 text-amber-800 dark:bg-amber-500/25 dark:text-amber-200 cursor-pointer hover:bg-amber-500/25 dark:hover:bg-amber-500/35 focus:outline-none focus:ring-2 focus:ring-amber-500/50 shrink-0"
-                                        aria-label="Beta version – more info"
-                                    >
-                                        Beta
-                                    </button>
-                                </PopoverTrigger>
-                                <PopoverContent align="start" className="max-w-[420px] bg-popover text-popover-foreground border-border">
-                                    {BETA_DISCLAIMER}
-                                </PopoverContent>
-                            </Popover>
+                                <Popover>
+                                    <PopoverTrigger asChild>
+                                        <button
+                                            type="button"
+                                            className="text-[0.65rem] font-bold uppercase tracking-widest px-1.5 py-0.5 rounded border border-amber-500/50 bg-amber-500/15 text-amber-800 dark:bg-amber-500/25 dark:text-amber-200 cursor-pointer hover:bg-amber-500/25 dark:hover:bg-amber-500/35 focus:outline-none focus:ring-2 focus:ring-amber-500/50 shrink-0"
+                                            aria-label="Beta version – more info"
+                                        >
+                                            Beta
+                                        </button>
+                                    </PopoverTrigger>
+                                    <PopoverContent align="start" className="max-w-[420px] bg-popover text-popover-foreground border-border">
+                                        {BETA_DISCLAIMER}
+                                    </PopoverContent>
+                                </Popover>
+                            </>
                         )}
                     </div>
                     {/* Mobile: menu trigger */}

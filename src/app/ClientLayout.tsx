@@ -16,17 +16,20 @@ const ClientProviders = dynamic(
 
 const Navbar = dynamic(() => import('./Navigation/NavBar'), { ssr: false });
 
+const PAGES_WITHOUT_SHELL = ['/GameBoard', '/lobby', '/quickGame'];
+
 export default function ClientLayout({ children }: { children: React.ReactNode }) {
     const path = usePathname();
     const pagesWithWebsocket = ['/GameBoard', '/lobby', '/quickGame'];
     const isPageWithWebsocket = pagesWithWebsocket.includes(path);
     const isGameBoard = path === '/GameBoard';
+    const hideShell = PAGES_WITHOUT_SHELL.includes(path);
 
     const shell = (
         <div className="flex min-h-screen min-h-[100dvh] flex-col">
-            <Navbar />
+            {!hideShell && <Navbar />}
             <main className="flex-1 flex flex-col min-h-0">{children}</main>
-            <Footer />
+            {!hideShell && <Footer />}
         </div>
     );
 

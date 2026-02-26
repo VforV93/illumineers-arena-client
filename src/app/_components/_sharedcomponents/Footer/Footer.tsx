@@ -5,6 +5,13 @@ import {
     KOFI_LINK,
     TITLE_LOWER,
 } from '@/app/_utils/commonStrings';
+import { FaDiscord } from 'react-icons/fa';
+
+const Separator: React.FC = () => (
+    <span className="mx-1 text-foreground/40 select-none" aria-hidden>
+        ·
+    </span>
+);
 
 /**
  * Classic app footer: links (Terms, Discord, Ko-fi) and legal disclaimer.
@@ -17,7 +24,7 @@ const Footer: React.FC = () => (
     >
         <div className="mx-auto flex max-w-6xl flex-col items-center gap-3 text-center sm:flex-row sm:flex-wrap sm:justify-between sm:gap-4 sm:text-left">
             <nav
-                className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 sm:justify-start"
+                className="flex flex-wrap items-center justify-center gap-x-1 gap-y-1 sm:justify-start"
                 aria-label="Footer"
             >
                 <NextLink
@@ -26,20 +33,31 @@ const Footer: React.FC = () => (
                 >
                     Terms
                 </NextLink>
+                <Separator />
                 <a
                     href={DISCORD_LINK}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-sm text-foreground/90 underline-offset-4 hover:underline"
+                    className="inline-flex items-center gap-1.5 text-sm text-foreground/90 underline-offset-4 hover:underline hover:text-foreground"
                 >
+                    <FaDiscord className="h-4 w-4 shrink-0" aria-hidden />
                     Discord
                 </a>
+                <Separator />
                 <a
                     href={KOFI_LINK}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-sm text-foreground/90 underline-offset-4 hover:underline"
+                    className="inline-flex items-center gap-1.5 text-sm text-foreground/90 underline-offset-4 hover:underline hover:text-foreground"
                 >
+                    <img
+                        src="/kofi_icon.svg"
+                        alt=""
+                        width={16}
+                        height={16}
+                        className="h-4 w-4 shrink-0"
+                        aria-hidden
+                    />
                     Ko-fi
                 </a>
             </nav>

@@ -133,7 +133,7 @@ body {
 }
 
 .animate-banner-scroll-left {
-  animation: banner-scroll-left 45s linear infinite;
+  animation: banner-scroll-left 75s linear infinite;
 }
 
 @layer base {
