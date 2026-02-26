@@ -307,7 +307,6 @@ const DeckPage: React.FC = () => {
                             </AppButton>
                         )}
                     </CardHeader>
-                    <div className="px-6 border-t border-border shrink-0" />
                     <CardContent className="p-6 pt-4">
                         <AppTabs
                             value={activeTab}
