@@ -12,7 +12,8 @@ export type SoundAction =
     | 'menuButton'
     | 'perCardMenuButton'
     | 'yourTurn'
-    | 'win';
+    | 'win'
+    | 'gameOver';
 
 interface SoundHandlerOptions {
     enabled?: boolean;
@@ -77,6 +78,7 @@ export const useSoundHandler = (options: SoundHandlerOptions = {}) => {
         perCardMenuButton: '/audio/click1.mp3',
         yourTurn: '/audio/click2.mp3',
         win: '/audio/win.mp3',
+        gameOver: '/audio/game-over.mp3',
     }), []);
 
     const getAudioObject = (src: string): HTMLAudioElement | null => {
@@ -123,6 +125,7 @@ export const useSoundHandler = (options: SoundHandlerOptions = {}) => {
             incomingMessage: preferences?.muteChatSound,
             foundOpponent: preferences?.muteOpponentFoundSound,
             win: preferences?.muteWinSound,
+            gameOver: preferences?.muteWinSound,
         };
 
         if (actionMutes[action]) {
@@ -160,6 +163,7 @@ export const useSoundHandler = (options: SoundHandlerOptions = {}) => {
     const playFoundOpponentSound = useCallback(() => playSound('foundOpponent'), [playSound]);
     const playIncomingMessageSound = useCallback(() => playSound('incomingMessage'), [playSound]);
     const playWinSound = useCallback(() => playSound('win'), [playSound]);
+    const playGameOverSound = useCallback(() => playSound('gameOver'), [playSound]);
     const playInteractionSound = useCallback((action: Extract<SoundAction, 'cardClicked' | 'menuButton' | 'perCardMenuButton' | 'statefulPromptResults'>) => {
         playSound(action);
     }, [playSound]);
@@ -170,6 +174,7 @@ export const useSoundHandler = (options: SoundHandlerOptions = {}) => {
         playFoundOpponentSound,
         playIncomingMessageSound,
         playWinSound,
+        playGameOverSound,
         playInteractionSound,
         getPreferences,
         isEnabled: enabled,

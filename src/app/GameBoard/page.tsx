@@ -27,7 +27,7 @@ export default function GameBoardNewLayout() {
     const [isChatFocused, setIsChatFocused] = useState(false);
     const [userClosedWinScreen, setUserClosedWinScreen] = useState(false);
 
-    const { playWinSound } = useSoundHandler();
+    const { playWinSound, playGameOverSound } = useSoundHandler();
     const hasPlayedWinSound = useRef(false);
 
     useEffect(() => {
@@ -66,12 +66,15 @@ export default function GameBoardNewLayout() {
         if (winners && winners[0] === gameState.players[connectedPlayer]?.name && !hasPlayedWinSound.current) {
             playWinSound();
             hasPlayedWinSound.current = true;
+        } else if (winners && winners[0] !== gameState.players[connectedPlayer]?.name && !hasPlayedWinSound.current) {
+            playGameOverSound();
+            hasPlayedWinSound.current = true;
         }
         // Reset when there's no winner (new game)
         if (!winners) {
             hasPlayedWinSound.current = false;
         }
-    }, [gameState?.winners, playWinSound, winners, connectedPlayer, gameState?.players]);
+    }, [gameState?.winners, playWinSound, playGameOverSound, winners, connectedPlayer, gameState?.players]);
 
     // Get display name for winner (spectator-aware)
     const getWinnerDisplayName = (winnerName: string): string => {
