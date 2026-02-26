@@ -2,8 +2,10 @@
 
 import { PopupData, PopupType, usePopup } from '@/app/_contexts/Popup.context';
 import React from 'react';
-import { DefaultPopup, DropdownPopup, PilePopup, SelectCardsPopup } from './Popup.types';
+import { DefaultPopup, BagPopup, ChooseModalPopup, DropdownPopup, PilePopup, SelectCardsPopup } from './Popup.types';
 import { DefaultPopupModal } from './PopupVariant/DefaultPopup';
+import { BagPopupModal } from './PopupVariant/BagPopup';
+import { ChooseModalPopupModal } from './PopupVariant/ChooseModalPopup';
 import { PilePopupModal } from './PopupVariant/PilePopup';
 import { SelectCardsPopupModal } from './PopupVariant/SelectCardsPopup';
 import { DropdownPopupModal } from './PopupVariant/DropdownPopup';
@@ -19,6 +21,10 @@ function renderPopupContent(type: PopupType, data: PopupData) {
     switch (type) {
         case 'default':
             return <DefaultPopupModal data={data as DefaultPopup} />;
+        case 'bag':
+            return <BagPopupModal data={data as BagPopup} />;
+        case 'chooseModal':
+            return <ChooseModalPopupModal data={data as ChooseModalPopup} />;
         case 'list':
             return <ListOptionPopupModal data={data as DefaultPopup} />;
         case 'pile':
@@ -39,8 +45,8 @@ const PopupShell: React.FC<IPopupShellProps> = ({ sidebarOpen = false }) => {
 
     if (popups.length === 0) return null;
 
-    const nonDefaultPopups = popups.filter((p) => p.type !== 'default' && p.type !== 'list');
-    const defaultPopups = popups.filter((p) => p.type === 'default');
+    const nonDefaultPopups = popups.filter((p) => p.type !== 'default' && p.type !== 'bag' && p.type !== 'list' && p.type !== 'chooseModal');
+    const defaultPopups = popups.filter((p) => p.type === 'default' || p.type === 'bag' || p.type === 'chooseModal');
     const listPopups = popups.filter((p) => p.type === 'list');
 
     const hasDiscardPilePopupOpen = nonDefaultPopups.some(

@@ -1,13 +1,50 @@
 'use client';
 
 import React, { CSSProperties } from 'react';
-import Image from 'next/image';
 import { cn } from '@/lib/utils';
 
 export interface FormattedTextProps {
     text: string;
     style?: CSSProperties;
     className?: string;
+}
+
+/** Renders an SVG from public path with dynamic color from style.color (or currentColor). */
+function SvgIcon({
+    src,
+    alt,
+    size = 20,
+    className,
+    style,
+}: {
+    src: string;
+    alt: string;
+    size?: number;
+    className?: string;
+    style?: CSSProperties;
+}) {
+    const color = style?.color ?? 'currentColor';
+    return (
+        <span
+            role="img"
+            aria-label={alt}
+            className={cn('inline-block align-middle mx-0.5', className)}
+            style={{
+                width: size,
+                height: size,
+                backgroundColor: color,
+                WebkitMaskImage: `url(${src})`,
+                maskImage: `url(${src})`,
+                WebkitMaskSize: 'contain',
+                maskSize: 'contain',
+                WebkitMaskRepeat: 'no-repeat',
+                maskRepeat: 'no-repeat',
+                WebkitMaskPosition: 'center',
+                maskPosition: 'center',
+                ...style,
+            }}
+        />
+    );
 }
 
 const FormattedText: React.FC<FormattedTextProps> = ({ text, style, className }) => {
@@ -20,65 +57,50 @@ const FormattedText: React.FC<FormattedTextProps> = ({ text, style, className })
                 }
                 if (part === '<EXERT>') {
                     return (
-                        <Image
+                        <SvgIcon
                             key={index}
                             src="/lorcana/ability/Exert.svg"
                             alt="Exert"
-                            width={20}
-                            height={20}
-                            className="align-middle mx-0.5 inline-block"
                             style={style}
                         />
                     );
                 }
                 if (part === '<INK_COST>') {
                     return (
-                        <Image
+                        <SvgIcon
                             key={index}
                             src="/lorcana/ability/InkCost.svg"
                             alt="Ink Cost"
-                            width={20}
-                            height={20}
-                            className="align-middle mx-0.5 inline-block"
                             style={style}
                         />
                     );
                 }
                 if (part === '<STRENGTH>') {
                     return (
-                        <Image
+                        <SvgIcon
                             key={index}
                             src="/lorcana/ability/Strength.svg"
                             alt="Strength"
-                            width={20}
-                            height={20}
-                            className="align-middle mx-0.5 inline-block"
                             style={style}
                         />
                     );
                 }
                 if (part === '<LORE>') {
                     return (
-                        <Image
+                        <SvgIcon
                             key={index}
                             src="/lorcana/ability/Lore.svg"
                             alt="Lore"
-                            width={20}
-                            height={20}
-                            className="align-middle mx-0.5 inline-block"
                             style={style}
                         />
                     );
                 }
                 if (part === '<WILLPOWER>') {
                     return (
-                        <Image
+                        <SvgIcon
                             key={index}
                             src="/lorcana/ability/Willpower.svg"
                             alt="Willpower"
-                            width={20}
-                            height={20}
-                            className="align-middle mx-0.5 inline-block"
                             style={style}
                         />
                     );

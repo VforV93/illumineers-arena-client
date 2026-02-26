@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { Button, type ButtonProps } from '../button';
+import { cn } from '@/lib/utils';
 
 export type AppButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost';
 
@@ -22,8 +23,8 @@ const mapVariant = (variant: AppButtonVariant | undefined): ButtonProps['variant
 };
 
 export const AppButton = React.forwardRef<HTMLButtonElement, AppButtonProps>(
-    ({ variant = 'primary', ...props }, ref) => (
-        <Button ref={ref} variant={mapVariant(variant)} {...props} />
+    ({ variant = 'primary', className, ...props }, ref) => (
+        <Button ref={ref} variant={mapVariant(variant)} className={cn("cursor-pointer", className)} {...props} />
     )
 );
 

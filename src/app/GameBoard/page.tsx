@@ -141,6 +141,24 @@ export default function GameBoardNewLayout() {
 
     };
 
+    const isSingleWinner = winners && winners.length === 1;
+    const isPlayerWinner = isSingleWinner && winners[0] === gameState.players[connectedPlayer]?.name;
+
+    let preferencesTitle = 'PREFERENCES';
+    let preferencesSubtitle: string | undefined;
+
+    if (winners) {
+        if (winners.length > 1) {
+            preferencesTitle = 'Game ended in a draw';
+        } else if (!isSpectator) {
+            preferencesTitle = isPlayerWinner ? 'YOU WON!' : 'YOU LOST';
+            preferencesSubtitle = `Winner: ${getWinnerDisplayName(winners[0])}`;
+        } else {
+            preferencesTitle = 'Game ended';
+            preferencesSubtitle = `Winner is ${getWinnerDisplayName(winners[0])}`;
+        }
+    }
+
     return (
         <Box sx={styles.container}>
             {/* Main Content Area */}
@@ -241,8 +259,9 @@ export default function GameBoardNewLayout() {
                 isPreferenceOpen={isPreferenceOpen}
                 preferenceToggle={handlePreferenceToggle}
                 tabs={preferenceTabs}
-                title={winners ? 'Game ended' : 'PREFERENCES'}
-                subtitle={winners ? winners.length > 1 ? 'Game ended in a draw' : `Winner is ${getWinnerDisplayName(winners[0])}` : undefined}
+                title={preferencesTitle}
+                subtitle={preferencesSubtitle}
+                titleVariant={winners ? 'gameEnd' : 'default'}
             />
         </Box>
     );

@@ -2,6 +2,8 @@
 import React, { createContext, useContext, useCallback, useState } from 'react';
 import {
     DefaultPopup,
+    BagPopup,
+    ChooseModalPopup,
     DropdownPopup,
     PilePopup,
     SelectCardsPopup,
@@ -11,6 +13,8 @@ import {
 
 export type PopupData =
   | DefaultPopup
+  | BagPopup
+  | ChooseModalPopup
   | ListOptionPopup
   | SelectCardsPopup
   | PilePopup

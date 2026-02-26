@@ -35,4 +35,6 @@ export interface IPreferenceProps {
     variant?: 'gameBoard' | 'homePage'
     title?: string,
     subtitle?: string,
+    /** When 'gameEnd', title is shown large (e.g. YOU WON! / YOU LOST). */
+    titleVariant?: 'default' | 'gameEnd',
 }

@@ -25,6 +25,7 @@ const PreferencesComponent: React.FC<IPreferenceProps> = ({
     title,
     variant = 'gameBoard',
     subtitle,
+    titleVariant = 'default'
 }) => {
     const router = useRouter();
     const visibleTabs = tabs.filter((t) => t !== 'logout');
@@ -42,6 +43,10 @@ const PreferencesComponent: React.FC<IPreferenceProps> = ({
     if (!isPreferenceOpen) return null;
 
     const currentLabel = getTabLabel(tabValue) ?? 'Preferences';
+    const isGameEndTitle = titleVariant === 'gameEnd';
+    const titleClassName = isGameEndTitle
+        ? 'text-3xl md:text-4xl font-bold tracking-tight'
+        : 'text-sm font-semibold tracking-tight';
 
     // Mobile: header con hamburger + dropdown e solo contenuto
     const mobileLayout = (
@@ -82,7 +87,7 @@ const PreferencesComponent: React.FC<IPreferenceProps> = ({
                     </DropdownMenu>
                     <div className="min-w-0 flex-1">
                         {title && (
-                            <h1 className="truncate text-sm font-semibold">
+                            <h1 className={cn('truncate', titleClassName)}>
                                 {title}
                             </h1>
                         )}
@@ -118,6 +123,16 @@ const PreferencesComponent: React.FC<IPreferenceProps> = ({
                 </div>
             </header>
             <main className="flex-1 min-h-0 flex flex-col overflow-hidden bg-background md:flex-1">
+                {isGameEndTitle && title && (
+                    <div className="flex shrink-0 flex-col items-center justify-center gap-1 border-b border-border px-4 py-6 text-center">
+                        <p className="text-3xl md:text-4xl font-bold tracking-tight">
+                            {title}
+                        </p>
+                        {subtitle && (
+                            <p className="text-sm text-muted-foreground">{subtitle}</p>
+                        )}
+                    </div>
+                )}
                 <VerticalTabs
                     tabs={visibleTabs}
                     variant={variant}
@@ -139,12 +154,12 @@ const PreferencesComponent: React.FC<IPreferenceProps> = ({
             style={{ width: SIDEBAR_WIDTH }}
         >
             <div className="flex flex-col gap-1 p-4 border-b border-[var(--sidebar-border)]">
-                {title && (
+                {title && !isGameEndTitle && (
                     <h1 className="text-sm font-semibold tracking-tight">
                         {title}
                     </h1>
                 )}
-                {subtitle && (
+                {subtitle && !isGameEndTitle && (
                     <p className="text-xs opacity-80">{subtitle}</p>
                 )}
                 <div className="mt-2 flex items-center gap-2">
