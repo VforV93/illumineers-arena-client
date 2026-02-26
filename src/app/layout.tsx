@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import React from 'react';
 import ClientLayout from './ClientLayout';
 import './_utils/s3Utils';
+import './globals.css';
 import { SUBTITLE, TITLE_LOWER } from './_utils/commonStrings';
 import { barlow } from './fonts';
 
