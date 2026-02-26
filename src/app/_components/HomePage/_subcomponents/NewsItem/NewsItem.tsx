@@ -2,16 +2,18 @@ import React from 'react';
 import { INewsItemProps } from '../../HomePageTypes';
 import parse from 'html-react-parser';
 
-const NewsItem: React.FC<INewsItemProps> = ({ article }) => (
+const NewsItem: React.FC<INewsItemProps> = ({ article, titleId }) => (
     <article className="mt-4 first:mt-0">
-        <img
-            src={article.image}
-            alt={article.imageAlt}
-            className="rounded-lg max-h-64 w-full object-cover"
-        />
-        <div className="mt-4">
+        {article.image && (
+            <img
+                src={article.image}
+                alt={article.imageAlt ?? ''}
+                className="rounded-lg max-h-64 w-full object-cover"
+            />
+        )}
+        <div className={article.image ? 'mt-4' : ''}>
             <div className="flex justify-between items-end">
-                <h3 className="text-lg font-semibold text-foreground">{article.title}</h3>
+                <h3 id={titleId} className="text-lg font-semibold text-foreground">{article.title}</h3>
                 <span className="text-lg font-normal text-muted-foreground">{article.date}</span>
             </div>
             <hr className="my-2 border-border" />

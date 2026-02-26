@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { format, parseISO } from 'date-fns';
 import { FaDiscord } from 'react-icons/fa';
 import { IoChevronDown } from 'react-icons/io5';
@@ -12,6 +12,11 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/app/_components/ui/dialog';
+import {
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
+} from '@/app/_components/ui/popover';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -27,11 +32,17 @@ import { isSuperModRole } from '@/app/_utils/roleUtils';
 import { useRuntimeSettingsQuery } from '@/app/_hooks/queries/useRuntimeSettingsQuery';
 import { cn } from '@/lib/utils';
 
+const BETA_DISCLAIMER =
+    'This is a beta version of the software. You may experience some slowdowns and unexpected disconnections. Your feedback helps us improve.';
+
 const NAV_LINKS = [
     { href: '/Unimplemented', label: 'Unimplemented' },
     { href: '/DeckPage', label: 'Decks' },
+    { href: '/News', label: 'News' },
     { href: '/Terms', label: 'Terms' },
 ] as const;
+
+const SCROLL_THRESHOLD = 80;
 
 const ControlHub: React.FC<IControlHubProps> = ({
     user,
@@ -40,6 +51,14 @@ const ControlHub: React.FC<IControlHubProps> = ({
     onTitleClick,
 }) => {
     const [menuOpen, setMenuOpen] = useState(false);
+    const [isScrolled, setIsScrolled] = useState(false);
+
+    useEffect(() => {
+        const onScroll = () => setIsScrolled(window.scrollY > SCROLL_THRESHOLD);
+        onScroll(); // init
+        window.addEventListener('scroll', onScroll, { passive: true });
+        return () => window.removeEventListener('scroll', onScroll);
+    }, []);
     const { data: runtimeSettings } = useRuntimeSettingsQuery(!!user);
     const maintenanceAt = runtimeSettings?.maintenanceAt ?? null;
     const maintenanceDate = maintenanceAt ? parseISO(maintenanceAt) : null;
@@ -89,7 +108,7 @@ const ControlHub: React.FC<IControlHubProps> = ({
                 href={DISCORD_LINK}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 md:p-2 flex items-center justify-center"
+                className="p-2 rounded-md text-foreground hover:text-primary hover:bg-muted transition-colors min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 md:p-2 flex items-center justify-center"
                 aria-label="Discord"
             >
                 <FaDiscord className="w-6 h-6 md:w-5 md:h-5" />
@@ -98,7 +117,7 @@ const ControlHub: React.FC<IControlHubProps> = ({
                 href={KOFI_LINK}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 md:p-2 flex items-center justify-center"
+                className="p-2 rounded-md text-foreground hover:text-primary hover:bg-muted transition-colors min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 md:p-2 flex items-center justify-center"
                 aria-label="Ko-fi"
             >
                 <img src="/kofi_icon.svg" alt="" width={24} height={24} />
@@ -114,22 +133,49 @@ const ControlHub: React.FC<IControlHubProps> = ({
             {/* Main hub: different layout by breakpoint */}
             <header className="sticky top-0 z-40 w-full border-b border-border bg-background/70 backdrop-blur-md supports-[backdrop-filter]:bg-background/30">
                 <div className="flex h-14 md:h-12 items-center justify-between gap-4 px-4 md:px-6">
-                    {/* Context title (desktop): lobby or app title */}
-                    <div className="hidden md:block shrink-0 min-w-0">
-                        {pathname === '/lobby' && (
-                            <h1 className="text-lg font-semibold text-foreground truncate">
-                                Game Lobby
-                            </h1>
-                        )}
-                        {(pathname === '/Unimplemented' ||
-                            pathname?.includes('/DeckPage')) && (
-                            <button
-                                type="button"
-                                onClick={() => onTitleClick?.()}
-                                className="text-lg font-semibold text-foreground hover:text-primary truncate text-left"
-                            >
-                                {TITLE}
-                            </button>
+                    {/* Context title (desktop): lobby, app title, mini logo in home dopo scroll + Beta tag */}
+                    <div className="flex items-center gap-2 shrink-0 min-w-0">
+                        <span className="hidden md:contents">
+                            {pathname === '/lobby' && (
+                                <h1 className="text-lg font-semibold text-foreground truncate">
+                                    Game Lobby
+                                </h1>
+                            )}
+                            {(pathname === '/Unimplemented' ||
+                                pathname?.includes('/DeckPage')) && (
+                                <button
+                                    type="button"
+                                    onClick={() => onTitleClick?.()}
+                                    className="text-lg font-semibold text-foreground hover:text-primary truncate text-left"
+                                >
+                                    {TITLE}
+                                </button>
+                            )}
+                            {pathname === '/' && isScrolled && (
+                                <button
+                                    type="button"
+                                    onClick={() => onTitleClick?.()}
+                                    className="text-sm font-semibold text-foreground hover:text-primary truncate text-left"
+                                >
+                                    {TITLE}
+                                </button>
+                            )}
+                        </span>
+                        {isScrolled && (
+                            <Popover>
+                                <PopoverTrigger asChild>
+                                    <button
+                                        type="button"
+                                        className="text-[0.65rem] font-bold uppercase tracking-widest px-1.5 py-0.5 rounded border border-amber-500/50 bg-amber-500/15 text-amber-800 dark:bg-amber-500/25 dark:text-amber-200 cursor-pointer hover:bg-amber-500/25 dark:hover:bg-amber-500/35 focus:outline-none focus:ring-2 focus:ring-amber-500/50 shrink-0"
+                                        aria-label="Beta version – more info"
+                                    >
+                                        Beta
+                                    </button>
+                                </PopoverTrigger>
+                                <PopoverContent align="start" className="max-w-[420px] bg-popover text-popover-foreground border-border">
+                                    {BETA_DISCLAIMER}
+                                </PopoverContent>
+                            </Popover>
                         )}
                     </div>
                     {/* Mobile: menu trigger */}
@@ -260,7 +306,7 @@ const ControlHub: React.FC<IControlHubProps> = ({
                             <NextLink
                                 key={href}
                                 href={href}
-                                className="px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground rounded-md hover:bg-muted transition-colors"
+                                className="px-3 py-2 text-sm font-medium text-foreground hover:text-primary rounded-md hover:bg-muted transition-colors"
                             >
                                 {label}
                             </NextLink>

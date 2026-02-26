@@ -9,6 +9,7 @@ export async function middleware(req: NextRequest) {
     // Public paths that should NOT require authentication
     const isPublicPath =
         pathname.startsWith('/auth') ||
+        pathname.startsWith('/News') ||
         pathname.startsWith('/api/auth') ||
         pathname.startsWith('/api/health') ||
         pathname.startsWith('/_next') ||

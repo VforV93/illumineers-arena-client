@@ -174,16 +174,15 @@ const HomePagePlayMode: React.FC = () => {
                         <p className="text-lg text-muted-foreground">Be back soon!</p>
                     </CardContent>
                 ) : (
-                    <CardContent className="p-0 pt-0">
-                        <div className="border-b border-border mb-4">
-                            <AppTabs
-                                tabs={tabItems}
-                                value={value}
-                                onValueChange={handleTabChange}
-                                defaultValue={defaultTab}
-                                listClassName="w-full bg-transparent text-foreground [&_[data-state=active]]:text-[#767ccc] font-bold"
-                            />
-                        </div>
+                    <CardContent className="p-0 flex flex-col h-full overflow-hidden">
+                        <AppTabs
+                            tabs={tabItems}
+                            value={value}
+                            onValueChange={handleTabChange}
+                            defaultValue={defaultTab}
+                            listClassName="px-4 pt-4 pb-0 bg-muted/50 border-border"
+                            contentClassName="px-6 pb-6 min-h-0 overflow-auto"
+                        />
                     </CardContent>
                 )}
             </AppCard>

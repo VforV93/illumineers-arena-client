@@ -5,7 +5,6 @@ import { usePathname, useRouter } from 'next/navigation';
 import Players from '../_components/Lobby/Players/Players';
 import Deck from '../_components/Lobby/Deck/Deck';
 import SetUp from '../_components/Lobby/SetUp/SetUp';
-import { s3LorcanaBackgroundURL } from '@/app/_utils/s3Utils';
 import { useGame } from '@/app/_contexts/Game.context';
 
 const Lobby = () => {
@@ -27,9 +26,7 @@ const Lobby = () => {
     return (
         <div
             className="flex h-[100dvh] w-full flex-col overflow-hidden bg-cover bg-center p-4 lg:flex-row lg:gap-4"
-            style={{
-                backgroundImage: `url(${s3LorcanaBackgroundURL()})`,
-            }}
+
         >
             <div className="flex min-h-0 flex-1 justify-center lg:w-1/3">
                 <SetUp />

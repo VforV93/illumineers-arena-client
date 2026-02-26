@@ -123,6 +123,19 @@ body {
     --sidebar-ring: oklch(0.556 0 0);
 }
 
+@keyframes banner-scroll-left {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-banner-scroll-left {
+  animation: banner-scroll-left 45s linear infinite;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -133,5 +146,6 @@ body {
     background-image: url(/lorcana/default-background.webp);
     background-size: cover;
     background-position: center;
+    background-attachment: fixed;
   }
 }

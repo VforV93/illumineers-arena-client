@@ -120,7 +120,7 @@ export const UnimplementedContent: React.FC = () => {
 
             <div className="w-full flex-1 overflow-y-auto min-h-0">
                 <div className="rounded-[1.1em] h-full w-full flex flex-col bg-transparent">
-                    <div className="flex flex-wrap gap-4 p-4">
+                    <div className="flex flex-wrap justify-center gap-4 p-4">
                         {filteredCards.map((card: IPreviewCard) => (
                             <div
                                 key={card.id}

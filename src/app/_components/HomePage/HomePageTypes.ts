@@ -54,4 +54,6 @@ export type IArticle = {
 
 export interface INewsItemProps {
     article: IArticle;
+    /** Optional id for the article heading (e.g. for anchor linking). */
+    titleId?: string;
 }

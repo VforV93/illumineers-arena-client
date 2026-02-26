@@ -26,22 +26,25 @@ const AuthGuard: React.FC<AuthGuardProps> = ({ children }) => {
         </div>
     );
 
+    // Paths that don't require authentication
+    const isPublicPath = pathname?.startsWith('/auth') || pathname?.startsWith('/News');
+
     // Redirect side-effect to avoid navigation during render
     useEffect(() => {
         if (status === 'unauthenticated') {
             if (user?.authenticated && isDev) {
                 return;
             }
-            if (!pathname.startsWith('/auth')) {
+            if (!isPublicPath) {
                 // Preserve the current path as callbackUrl
                 const currentPath = pathname + (searchParams.toString() ? `?${searchParams.toString()}` : '');
                 router.replace(`/auth?callbackUrl=${encodeURIComponent(currentPath)}`);
             }
         }
-    }, [status, pathname, router, user, isDev, searchParams]);
+    }, [status, pathname, router, user, isDev, searchParams, isPublicPath]);
 
-    // Allow the auth page itself without a session
-    if (pathname.startsWith('/auth')) {
+    // Allow public pages without a session
+    if (isPublicPath) {
         return <>{children}</>;
     }
 

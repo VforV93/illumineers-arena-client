@@ -112,10 +112,6 @@ const DeckPage: React.FC = () => {
     }, [decksError]);
 
 
-    const handleBackButton = () => {
-        router.push('/');
-    };
-
     // Handle successful deck addition
     const handleAddDeckSuccess = (_deckData: IDeckData) => {
         // Deck is already saved by AddDeckDialog; decks will be refreshed via query mechanisms
@@ -185,16 +181,11 @@ const DeckPage: React.FC = () => {
 
     return (
         <>
-            <div className="w-full flex flex-row justify-between">
-                <div className="flex flex-row items-center">
-                    <div className="w-24 flex flex-row items-center h-[7%] min-h-[3rem]">
-                        <AppButton size="icon" onClick={handleBackButton}><ArrowLeft className="h-4 w-4" /></AppButton>
-                    </div>
-                    <div className="w-[350px] ml-10">
+            <div className="flex flex-col gap-4">
+                <div className="flex flex-row flex-wrap items-center justify-between gap-4">
+                    <div className="flex flex-row items-center gap-4">
                         <AppButton onClick={() => setAddDeckDialogOpen(true)}>Add New Deck</AppButton>
                     </div>
-                </div>
-                <div>
                     <AppButton
                         variant="danger"
                         onClick={openDeleteDialog}
@@ -203,17 +194,16 @@ const DeckPage: React.FC = () => {
                         Delete deck(s)
                     </AppButton>
                 </div>
-            </div>
 
-            <DeckScrollableBox
-                groups={[STRUCTURED_DECK_GROUP, CUSTOM_DECK_GROUP]}
-                mainContainerClassName="overflow-y-auto max-h-[84%]"
-                groupCount={(group: string) => ({ [STRUCTURED_DECK_GROUP]: structuredDecks, [CUSTOM_DECK_GROUP]: userDecks })[group]?.length ?? 0}
-                renderContent={(type: string) => {
-                    const decks = ({ [STRUCTURED_DECK_GROUP]: structuredDecks, [CUSTOM_DECK_GROUP]: userDecks })[type] || [];
-                    return (
-                        <>
-                            <div key={type} className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4 overflow-y-auto max-h-[84%]">
+                <DeckScrollableBox
+                        groups={[STRUCTURED_DECK_GROUP, CUSTOM_DECK_GROUP]}
+                        mainContainerClassName="overflow-y-auto"
+                        groupCount={(group: string) => ({ [STRUCTURED_DECK_GROUP]: structuredDecks, [CUSTOM_DECK_GROUP]: userDecks })[group]?.length ?? 0}
+                        renderContent={(type: string) => {
+                            const decks = ({ [STRUCTURED_DECK_GROUP]: structuredDecks, [CUSTOM_DECK_GROUP]: userDecks })[type] || [];
+                            return (
+                                <>
+                                    <div key={type} className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4 overflow-y-auto">
                                 {isLoading ? (
                                     <div className="flex justify-center items-center w-full min-h-[110px]">
                                         <Loader2 className="h-8 w-8 animate-spin text-white" />
@@ -327,7 +317,9 @@ const DeckPage: React.FC = () => {
                         </>
                     );
                 }}
-            />
+                />
+
+            </div>
 
             {/* Dialogs */}
             <AddDeckDialog

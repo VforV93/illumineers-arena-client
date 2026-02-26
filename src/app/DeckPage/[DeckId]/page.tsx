@@ -77,11 +77,11 @@ const DeckDetails: React.FC = () => {
     const hasUnimplementedCards = (deck?.unimplementedCards?.length ?? 0) > 0;
 
     return (
-        <div className="h-full flex flex-col gap-4">
-            <div className="w-full flex items-center justify-between">
+        <div className="flex flex-col gap-4">
+            <div className="w-full flex flex-wrap items-center justify-between gap-4">
                 <AppButton size="icon" onClick={handleBackButton}><ArrowLeft className="h-4 w-4" /></AppButton>
                 {user && (user.role === Role.Common || user?.role === Role.Legendary) && (
-                    <div className="ml-4 p-3 rounded-lg bg-[rgba(46,52,64,0.9)] flex justify-between items-center gap-4 flex-wrap">
+                    <div className="p-3 rounded-lg bg-[rgba(46,52,64,0.9)] flex justify-between items-center gap-4 flex-wrap">
                         <p className="text-[#E5E9F0] text-sm">
                             Card variant customization is available for{' '}
                             <strong>Enchanted</strong> roles. Upgrade to unlock all card variants (including ✨holographic ones) and support the project.
@@ -90,7 +90,7 @@ const DeckDetails: React.FC = () => {
                     </div>
                 )}
             </div>
-            <div className="h-full w-full flex flex-col xl:flex-row items-stretch overflow-auto gap-4">
+            <div className="w-full flex flex-col xl:flex-row items-stretch gap-4">
                 <div className="w-full xl:w-[30rem] h-auto xl:sticky xl:top-0 xl:self-start">
                     {/* Title Row */}
                     <div className="ml-2.5 mb-2.5 flex flex-row items-center">

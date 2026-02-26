@@ -8,7 +8,6 @@ import {
     useRuntimeSettingsMutation,
     dateTimeLocalToIso,
 } from '@/app/_hooks/queries';
-import { s3LorcanaBackgroundURL } from '@/app/_utils/s3Utils';
 import { TITLE } from '@/app/_utils/commonStrings';
 import { isSuperModRole } from '@/app/_utils/roleUtils';
 import { Card } from '@/app/_components/ui/card';
@@ -60,9 +59,7 @@ export default function ServerSettingsPage() {
     return (
         <div 
             className="h-screen overflow-hidden bg-cover bg-center grid"
-            style={{
-                backgroundImage: `url(${s3LorcanaBackgroundURL()})`,
-            }}
+
         >
             <h1 
                 className="ml-[60px] text-[2.5em] font-semibold text-white self-start mt-2.5 cursor-pointer z-[2]"

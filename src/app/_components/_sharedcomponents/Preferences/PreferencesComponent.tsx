@@ -193,7 +193,7 @@ const PreferencesComponent: React.FC<IPreferenceProps> = ({
 
     if (variant === 'homePage') {
         return (
-            <div className="relative z-10 flex w-full justify-center items-start pt-16 md:pt-24 pb-12 px-2 md:px-4">
+            <div className="relative z-10 flex w-full justify-center items-start pt-2 md:pt-4 pb-12 px-2 md:px-4">
                 <div className="w-full max-w-5xl flex flex-col rounded-xl border border-border bg-card text-card-foreground shadow-lg overflow-hidden md:min-h-[min(80vh,640px)]">
                     {layout}
                 </div>
