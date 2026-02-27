@@ -326,7 +326,6 @@ function GeneralTab() {
                                 <AppButton
                                     disabled={isSubmitDisabled}
                                     onClick={handleChangeUsername}
-                                    className="rounded-l-none"
                                 >
                                     Change Username
                                 </AppButton>
@@ -390,7 +389,6 @@ function GeneralTab() {
                         />
                         <AppButton
                             onClick={() => handleCopyLink(usersId)}
-                            className="rounded-l-none"
                         >
                             Copy Identifier
                         </AppButton>

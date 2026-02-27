@@ -75,25 +75,31 @@ const PopupShell: React.FC<IPopupShellProps> = ({ sidebarOpen = false }) => {
     return (
         <div className={overlayClass} style={{ pointerEvents: 'none' }}>
             {popupsToRender.map((popup, index) => (
-                <div
-                    key={popup.uuid}
-                    className="fixed inset-0 flex items-center justify-center p-4"
-                    style={{
-                        zIndex: 50 + index,
-                        pointerEvents: 'auto',
-                    }}
-                    onClick={() => focusPopup(popup.uuid)}
-                    >
+                <>
+                    {popup.type === 'list' ?
+                        renderPopupContent(popup.type, popup)
+                        :
                         <div
-                            className={getModalCardClass(popup.type)}
-                            onClick={(e) => e.stopPropagation()}
+                            key={popup.uuid}
+                            className="fixed inset-0 flex items-center justify-center p-4"
+                            style={{
+                                zIndex: 50 + index,
+                                pointerEvents: 'auto',
+                            }}
+                            onClick={() => focusPopup(popup.uuid)}
                         >
-                            <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-4 sm:p-6">
-                                {renderPopupContent(popup.type, popup)}
+                            <div
+                                className={getModalCardClass(popup.type)}
+                                onClick={(e) => e.stopPropagation()}
+                            >
+                                <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-4 sm:p-6">
+                                    {renderPopupContent(popup.type, popup)}
+                                </div>
                             </div>
                         </div>
-                    </div>
-                ))}
+                    }
+                </>
+            ))}
         </div>
     );
 };
