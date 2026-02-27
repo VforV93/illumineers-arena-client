@@ -69,25 +69,27 @@ const ControlHub: React.FC<IControlHubProps> = ({
 
     const MaintenanceBanner = () =>
         showMaintenanceAlert && maintenanceMessage ? (
-            <div
-                className="w-full flex items-center gap-3 px-4 py-3 bg-amber-500/15 border-y border-amber-500/30 text-foreground"
-                role="alert"
-            >
-                <span className="shrink-0 text-amber-600 dark:text-amber-400" aria-hidden>
-                    <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 24 24"
-                        fill="currentColor"
-                        className="w-5 h-5"
-                    >
-                        <path
-                            fillRule="evenodd"
-                            d="M9.401 3.003c1.155-2 4.043-2 5.197 0l7.355 12.748c1.154 2-.29 4.5-2.599 4.5H4.645c-2.309 0-3.752-2.5-2.598-4.5L9.4 3.003zM12 8.25a.75.75 0 01.75.75v3.75a.75.75 0 01-1.5 0V9a.75.75 0 01.75-.75zm0 8.25a.75.75 0 100-1.5.75.75 0 000 1.5z"
-                            clipRule="evenodd"
-                        />
-                    </svg>
-                </span>
-                <span className="text-sm font-medium">{maintenanceMessage}</span>
+            <div className="fixed right-3 top-[56px] z-50 flex justify-end">
+                <div
+                    className="inline-flex items-center gap-2 rounded-full border border-amber-500 bg-amber-500/50 px-3 py-1 text-xs text-amber-700 dark:text-black max-w-[24rem] shadow-sm"
+                    role="status"
+                >
+                    <span className="shrink-0 text-amber-600 dark:text-amber-400" aria-hidden>
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            viewBox="0 0 24 24"
+                            fill="currentColor"
+                            className="w-4 h-4"
+                        >
+                            <path
+                                fillRule="evenodd"
+                                d="M9.401 3.003c1.155-2 4.043-2 5.197 0l7.355 12.748c1.154 2-.29 4.5-2.599 4.5H4.645c-2.309 0-3.752-2.5-2.598-4.5L9.4 3.003zM12 8.25a.75.75 0 01.75.75v3.75a.75.75 0 01-1.5 0V9a.75.75 0 01.75-.75zm0 8.25a.75.75 0 100-1.5.75.75 0 000 1.5z"
+                                clipRule="evenodd"
+                            />
+                        </svg>
+                    </span>
+                    <span className="truncate">{maintenanceMessage}</span>
+                </div>
             </div>
         ) : null;
 
@@ -124,9 +126,7 @@ const ControlHub: React.FC<IControlHubProps> = ({
 
     return (
         <>
-            {/* Maintenance banner: full width above everything */}
             <MaintenanceBanner />
-
             {/* Main hub: different layout by breakpoint */}
             <header className="sticky top-0 z-40 w-full border-b border-border bg-background/70 backdrop-blur-md supports-[backdrop-filter]:bg-background/30">
                 <div className="flex h-11 md:h-12 items-center justify-between gap-4 px-4 md:px-6">
