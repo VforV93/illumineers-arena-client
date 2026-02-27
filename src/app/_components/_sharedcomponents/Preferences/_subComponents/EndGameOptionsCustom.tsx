@@ -173,7 +173,7 @@ function EndGameOptionsCustom() {
                     <span className={descClass}>Return to main page.</span>
                 </div>
             </section>
-            {process.env.NEXT_PUBLIC_DISABLE_CREATE_GAMES === 'false' ? (
+            {process.env.NEXT_PUBLIC_DISABLE_CREATE_GAMES === 'true' ? (
                 <section className={sectionClass}>
                     <h3 className="mb-2 text-lg font-semibold">Maintenance</h3>
                     <hr className="mb-5 border-border" />

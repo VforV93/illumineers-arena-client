@@ -40,7 +40,7 @@ const SetUpCard: React.FC<ISetUpProps> = ({
 
     // ------------------------Additional functions------------------------//
     const handleStartGame = async () => {
-        sendLobbyMessage(['onStartGameAsync']);
+        sendLobbyMessage(['startGameAsync']);
     };
 
     const handleLinkToggle = () => {

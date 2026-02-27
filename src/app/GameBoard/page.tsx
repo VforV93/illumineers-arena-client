@@ -40,16 +40,26 @@ export default function GameBoardNewLayout() {
         ? (isBo3SetComplete ? 'Best-of-Three Set Ended' : `Game ${currentGameNumber} ended`)
         : 'Game ended';
 
+    // For Custom/Lobby matches, redirect to /lobby when the game is over, unless we're between games in a Bo3 set.
+    // "Bo3 between games" = set not complete AND at least one game in the set has been played (between game 1&2 or 2&3).
+    // After a "Rematch Best-of-Three" (NewBo3) the set has no games played yet (currentGameNumber 1, no wins) → redirect to lobby.
+    const winsPerPlayer = winHistory?.winsPerPlayer ?? {};
+    const hasAtLeastOneGameInSet =
+        (currentGameNumber >= 2) || Object.values(winsPerPlayer).some((w) => Number(w) > 0);
+    const isCustomMatch = lobbyState?.gameType !== undefined && lobbyState.gameType !== MatchType.Quick;
+    const isBo3BetweenGames = isBo3Mode && !isBo3SetComplete && hasAtLeastOneGameInSet;
+    const shouldRedirectToLobby =
+        isCustomMatch &&
+        lobbyState &&
+        !lobbyState.gameOngoing &&
+        !lobbyState.bo3Transitioning &&
+        !isBo3BetweenGames;
+
     useEffect(() => {
-        if (
-            lobbyState &&
-            !lobbyState.gameOngoing &&
-            !lobbyState.bo3Transitioning &&
-            lobbyState.gameType !== MatchType.Quick
-        ) {
+        if (shouldRedirectToLobby) {
             router.push('/lobby');
         }
-    }, [lobbyState, router]);
+    }, [shouldRedirectToLobby, router]);
 
     useEffect(() => {
         const hasWinners = !!gameState?.winners.length;
