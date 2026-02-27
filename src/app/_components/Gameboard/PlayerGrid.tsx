@@ -5,8 +5,10 @@ import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import { debugBorder } from '@/app/_utils/debug';
 import useScreenOrientation from '@/app/_utils/useScreenOrientation';
 import GameCard from '../_sharedcomponents/Cards/GameCard';
-import { ICardData, CardStyle } from '../_sharedcomponents/Cards/CardTypes';
+import { ICardData, CardActionType, CardStyle } from '../_sharedcomponents/Cards/CardTypes';
 import { ICardDataWithFade, LocationGroup } from './_subcomponents/useHandleCards';
+import { useDroppable } from '@dnd-kit/core';
+import { useGameDnd } from '@/app/_contexts/GameDnd.context';
 
 interface PlayerGridProps {
     characters: ICardDataWithFade[];
@@ -14,6 +16,7 @@ interface PlayerGridProps {
     locations: ICardDataWithFade[];
     newShiftedParentIds: Set<string>;
     locationsGrouped: LocationGroup[];
+    isPlayerBoard?: boolean;
 }
 
 type ColumnsNumber = {
@@ -27,7 +30,8 @@ const PlayerGrid: React.FC<PlayerGridProps> = ({
     items,
     locations,
     newShiftedParentIds,
-    locationsGrouped
+    locationsGrouped,
+    isPlayerBoard = false,
 }) => {
     const { isPortrait } = useScreenOrientation();
     const theme = useTheme();
@@ -72,6 +76,17 @@ const PlayerGrid: React.FC<PlayerGridProps> = ({
     };
 
     const currentColumnNumber = getCurrentColumnNumber();
+
+    // --- Droppable: own board play area for Play / PlayWithSingTogether ---
+    const { activeDragPayload } = useGameDnd();
+    const { setNodeRef: setPlayAreaRef, isOver: isPlayAreaOver } = useDroppable({
+        id: 'own-board-play-area',
+        disabled: !isPlayerBoard,
+        data: { accepts: [CardActionType.Play, CardActionType.PlayWithSingTogether] },
+    });
+    const showPlayAreaHighlight = isPlayerBoard && isPlayAreaOver &&
+        (activeDragPayload?.actionType === CardActionType.Play ||
+         activeDragPayload?.actionType === CardActionType.PlayWithSingTogether);
 
     const dropCardAnimation = keyframes`
         0% {
@@ -230,7 +245,16 @@ const PlayerGrid: React.FC<PlayerGridProps> = ({
     return (
         <Box sx={styles.playerGridStyle}>
             {(
-                <Box sx={styles.playerCharactersGridStyle}>
+                <Box
+                    ref={isPlayerBoard ? setPlayAreaRef : undefined}
+                    sx={{
+                        ...styles.playerCharactersGridStyle,
+                        ...(showPlayAreaHighlight && {
+                            border: '2px solid rgb(34, 197, 94)',
+                            boxShadow: '0 0 12px 4px rgba(34, 197, 94, 0.4)',
+                        }),
+                    }}
+                >
                     {locations.map((card: ICardDataWithFade) => (
                         <Box key={card.uuid} className={'location'}>
                             <GameCard

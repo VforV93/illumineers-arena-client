@@ -139,6 +139,10 @@ export const ListOptionPopupModal = ({ data }: ButtonProps) => {
                 anchorPosition={anchorPosition ?? { top: 0, left: 0 }}
                 open={Boolean(anchorPosition)}
                 onClose={() => escapeHandler()}
+                disableAutoFocusItem
+                disableEnforceFocus
+                disableScrollLock
+                disableRestoreFocus
                 anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
                 transformOrigin={{ vertical: 'top', horizontal: 'center' }}
             >
