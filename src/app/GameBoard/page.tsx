@@ -141,6 +141,10 @@ export default function GameBoardNewLayout() {
             display: 'flex',
             height: '100vh',
             width: '100%',
+            userSelect: 'none' as const,
+            WebkitUserSelect: 'none' as const,
+            WebkitTouchCallout: 'none' as const,
+            WebkitTapHighlightColor: 'transparent',
         },
         mainContent: {
             flex: 1,
@@ -206,128 +210,128 @@ export default function GameBoardNewLayout() {
 
     return (
         <GameDndProvider>
-        <Box sx={styles.container}>
-            {/* Main Content Area */}
-            <Box sx={styles.mainContent}>
-                {/* Game Table */}
+            <Box sx={styles.container} onContextMenu={(e) => e.preventDefault()}>
+                {/* Main Content Area */}
+                <Box sx={styles.mainContent}>
+                    {/* Game Table */}
 
-                <main id={`game-table-root-${sidebarOpen}`} style={{
-                    width: `calc(100% - ${sidebarOpen ? 'min(20%, 280px)' : '0px'})`,
-                    position: 'relative',
-                    display: 'flex',
-                    height: '100%',
-                    overflow: 'visible',
-                    flexDirection: 'column',
-                    transition: 'width 0.3s ease-in-out',
-                }}>
-                    {/* Top Section - Opponent Area */}
-                    <Box sx={styles.topSection}>
-                        <OpponentCardTray
-                            trayPlayer={opponentPlayer}
-                            preferenceToggle={handlePreferenceToggle}
-                        />
-                    </Box>
-
-                    {/* Center Section - Game Board */}
-                    <Box sx={styles.centerSection}>
-                        {lobbyState?.bo3Transitioning && (
-                            <Box
-                                sx={{
-                                    position: 'absolute',
-                                    inset: 0,
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                    backgroundColor: 'rgba(0,0,0,0.35)',
-                                    zIndex: 20,
-                                    color: '#fff',
-                                    fontWeight: 700,
-                                    fontSize: '1.1rem',
-                                }}
-                            >
-                                Preparing next game...
-                            </Box>
-                        )}
-                        {/* Player Names */}
-                        <Box sx={styles.playerNames}>
-                            <PlayerAvatarWithName name={opponentName} avatar={opponentAvatar} position="top" role={opponentRole as Role} />
-                            <PlayerAvatarWithName name={playerName} avatar={playerAvatar} position="bottom" role={playerRole as Role} />
-                        </Box>
-                        <Board
-                            sidebarOpen={sidebarOpen}
-                            isChatFocused={isChatFocused}
-                        />
-                    </Box>
-
-                    {/* Bottom Section - Player Area */}
-                    <Box sx={styles.bottomSection}>
-                        <PlayerCardTray
-                            trayPlayer={connectedPlayer}
-                            sidebarOpen={sidebarOpen}
-                            toggleSidebar={toggleSidebar}
-                        />
-                    </Box>
-
-                    {/* Player Hand - Directly in page */}
-                    <Box sx={{
-                        position: 'absolute',
-                        bottom: '-10%',
-                        left: '50%',
-                        transform: 'translateX(-50%)',
-                        width: 'auto',
-                        maxWidth: '70%',
-                        height: '25%',
-                        zIndex: 10,
+                    <main id={`game-table-root-${sidebarOpen}`} style={{
+                        width: `calc(100% - ${sidebarOpen ? 'min(20%, 280px)' : '0px'})`,
+                        position: 'relative',
                         display: 'flex',
-                        justifyContent: 'center',
-                        padding: '0 8px',
-                        overflowY: 'hidden',
-                        overflowX: 'scroll',
-                        transition: 'bottom 0.2s ease-in-out',
-                        '&:hover': {
-                            bottom: '-5%',
-                            transition: 'bottom 0.2s ease-in-out',
-                        },
+                        height: '100%',
+                        overflow: 'visible',
+                        flexDirection: 'column',
+                        transition: 'width 0.3s ease-in-out',
                     }}>
-                        <PlayerHand
-                            clickDisabled={false}
-                            cards={gameState.players[connectedPlayer]?.cardPiles?.hand || []}
-                            isOpponent={false}
-                        />
-                    </Box>
-                </main>
-                {/* Overlay Components */}
-                <ChatDrawer
+                        {/* Top Section - Opponent Area */}
+                        <Box sx={styles.topSection}>
+                            <OpponentCardTray
+                                trayPlayer={opponentPlayer}
+                                preferenceToggle={handlePreferenceToggle}
+                            />
+                        </Box>
+
+                        {/* Center Section - Game Board */}
+                        <Box sx={styles.centerSection}>
+                            {lobbyState?.bo3Transitioning && (
+                                <Box
+                                    sx={{
+                                        position: 'absolute',
+                                        inset: 0,
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        backgroundColor: 'rgba(0,0,0,0.35)',
+                                        zIndex: 20,
+                                        color: '#fff',
+                                        fontWeight: 700,
+                                        fontSize: '1.1rem',
+                                    }}
+                                >
+                                    Preparing next game...
+                                </Box>
+                            )}
+                            {/* Player Names */}
+                            <Box sx={styles.playerNames}>
+                                <PlayerAvatarWithName name={opponentName} avatar={opponentAvatar} position="top" role={opponentRole as Role} />
+                                <PlayerAvatarWithName name={playerName} avatar={playerAvatar} position="bottom" role={playerRole as Role} />
+                            </Box>
+                            <Board
+                                sidebarOpen={sidebarOpen}
+                                isChatFocused={isChatFocused}
+                            />
+                        </Box>
+
+                        {/* Bottom Section - Player Area */}
+                        <Box sx={styles.bottomSection}>
+                            <PlayerCardTray
+                                trayPlayer={connectedPlayer}
+                                sidebarOpen={sidebarOpen}
+                                toggleSidebar={toggleSidebar}
+                            />
+                        </Box>
+
+                        {/* Player Hand - Directly in page */}
+                        <Box sx={{
+                            position: 'absolute',
+                            bottom: '-10%',
+                            left: '50%',
+                            transform: 'translateX(-50%)',
+                            width: 'auto',
+                            maxWidth: '70%',
+                            height: '25%',
+                            zIndex: 10,
+                            display: 'flex',
+                            justifyContent: 'center',
+                            padding: '0 8px',
+                            overflowY: 'hidden',
+                            overflowX: 'scroll',
+                            transition: 'bottom 0.2s ease-in-out',
+                            '&:hover': {
+                                bottom: '-5%',
+                                transition: 'bottom 0.2s ease-in-out',
+                            },
+                        }}>
+                            <PlayerHand
+                                clickDisabled={false}
+                                cards={gameState.players[connectedPlayer]?.cardPiles?.hand || []}
+                                isOpponent={false}
+                            />
+                        </Box>
+                    </main>
+                    {/* Overlay Components */}
+                    <ChatDrawer
+                        sidebarOpen={sidebarOpen}
+                        toggleSidebar={toggleSidebar}
+                        setIsFocused={setIsChatFocused}
+                    />
+                </Box>
+
+                <PopupShell sidebarOpen={sidebarOpen} />
+
+                {winners && winners[0] === gameState.players[connectedPlayer]?.name && (
+                    <Confetti
+                        style={{ zIndex: 9999 }}
+                        width={window.innerWidth}
+                        height={window.innerHeight}
+                        recycle={false}
+                        numberOfPieces={120}
+                        tweenDuration={3000}
+                    />
+                )}
+
+
+                <PreferencesComponent
                     sidebarOpen={sidebarOpen}
-                    toggleSidebar={toggleSidebar}
-                    setIsFocused={setIsChatFocused}
+                    isPreferenceOpen={isPreferenceOpen}
+                    preferenceToggle={handlePreferenceToggle}
+                    tabs={preferenceTabs}
+                    title={preferencesTitle}
+                    subtitle={preferencesSubtitle}
+                    titleVariant={winners ? 'gameEnd' : 'default'}
                 />
             </Box>
-
-            <PopupShell sidebarOpen={sidebarOpen} />
-
-            {winners && winners[0] === gameState.players[connectedPlayer]?.name && (
-                <Confetti
-                    style={{ zIndex: 9999 }}
-                    width={window.innerWidth}
-                    height={window.innerHeight}
-                    recycle={false}
-                    numberOfPieces={120}
-                    tweenDuration={3000}
-                />
-            )}
-
-
-            <PreferencesComponent
-                sidebarOpen={sidebarOpen}
-                isPreferenceOpen={isPreferenceOpen}
-                preferenceToggle={handlePreferenceToggle}
-                tabs={preferenceTabs}
-                title={preferencesTitle}
-                subtitle={preferencesSubtitle}
-                titleVariant={winners ? 'gameEnd' : 'default'}
-            />
-        </Box>
         </GameDndProvider>
     );
 }
