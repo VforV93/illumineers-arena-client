@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Box, PopoverOrigin, Typography } from '@mui/material';
 import Image, { ImageProps } from 'next/image';
 import { CardStyle, ICardData, Keyword, KeywordName } from './CardTypes';
@@ -745,17 +745,20 @@ const getAdditionalStrength = (keywords: Keyword[] | undefined, additionalStreng
 
 
 const ImageWithFallback = (props: ImageProps) => {
-    const fallbackSrc = '/lorcana/cardbacks/card-back-1.webp';
-    const [imgSrc, setImgSrc] = useState(props.src);
-
-    return (
-        <Image
-            {...props}
-            src={imgSrc}
-            onError={() => {
-                setImgSrc(fallbackSrc);
-            }}
-        />
-    );
-};
+        const fallbackSrc = '/lorcana/cardbacks/card-back-1.webp';
+        const [error, setError] = useState<boolean | null>(null)
+      
+        useEffect(() => {
+          setError(null)
+        }, [props.src])
+      
+        return (
+          <Image
+          {...props}
+            onError={ (_e) => setError(true)}
+            src={error ? fallbackSrc : props.src}
+          />
+        )
+      }
+      
 
