@@ -13,7 +13,7 @@ function BugReport() {
             <section className="mb-0">
                 <h3 className="mb-2 text-lg font-semibold">Thanks for playing</h3>
                 <hr className="mb-5 border-border" />
-                <p className="ml-8 text-muted-foreground text-sm font-medium leading-tight">
+                <p className="mb-8 text-muted-foreground text-sm font-medium leading-tight">
                     If you run into any issues, please let us know in{' '}
                     <a
                         href={DISCORD_LINK}
