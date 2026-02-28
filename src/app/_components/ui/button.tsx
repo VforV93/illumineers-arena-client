@@ -1,7 +1,14 @@
 import * as React from 'react';
 import { cn } from '@/lib/utils';
 
-export type ButtonVariant = 'default' | 'outline' | 'ghost' | 'destructive';
+export type ButtonVariant =
+    | 'default'
+    | 'outline'
+    | 'ghost'
+    | 'destructive'
+    | 'pass'
+    | 'done'
+    | 'cancel';
 export type ButtonSize = 'default' | 'sm' | 'lg' | 'icon';
 
 export interface ButtonProps
@@ -19,6 +26,15 @@ const variantClasses: Record<ButtonVariant, string> = {
         'bg-muted text-foreground hover:bg-muted/80',
     destructive:
         'bg-destructive text-white hover:bg-destructive/90',
+    // Yellow / "pass" call-to-action
+    pass:
+        'bg-amber-600 hover:bg-amber-700 text-black border border-amber-400 hover:border-amber-400 shadow-[0_0_6px_rgba(204,172,0,0.4)] hover:shadow-[0_0_8px_rgba(204,172,0,0.6)]',
+    // Green / "done" confirmation
+    done:
+        'bg-emerald-700 hover:bg-emerald-600 text-emerald-50 border border-emerald-400/70 hover:border-emerald-300 shadow-[0_0_6px_rgba(16,185,129,0.5)] hover:shadow-[0_0_8px_rgba(16,185,129,0.7)]',
+    // Red / "cancel" destructive-ish action
+    cancel:
+        'bg-rose-800 hover:bg-rose-700 text-rose-50 border border-rose-500/70 hover:border-rose-300 shadow-[0_0_6px_rgba(248,113,113,0.5)] hover:shadow-[0_0_8px_rgba(248,113,113,0.7)]',
 };
 
 const sizeClasses: Record<ButtonSize, string> = {

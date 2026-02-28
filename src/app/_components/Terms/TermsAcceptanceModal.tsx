@@ -49,21 +49,21 @@ const TermsAcceptanceModal: React.FC<TermsAcceptanceModalProps> = ({ open, onAcc
                 className="
                     w-[min(95vw,1000px)] max-w-[calc(100vw-2rem)]
                     max-h-[min(90vh,100dvh)]
-                    flex flex-col gap-0 p-0 border-0
-                    bg-black/50 backdrop-blur-md
-                    rounded-xl sm:rounded-[18px]
-                    shadow-xl text-white
-                    data-[state=open]:bg-black/50
+                    flex flex-col gap-0 p-0
+                    rounded-none border-0 shadow-none
+                    sm:rounded-xl sm:border sm:shadow-xl
+                    bg-card text-card-foreground
+                    overflow-hidden
                 "
                 onInteractOutside={(e) => e.preventDefault()}
                 onEscapeKeyDown={(e) => e.preventDefault()}
             >
                 <DialogHeader className="p-4 pb-0 sm:p-6 sm:pb-0 text-center sm:text-left shrink-0">
-                    <DialogTitle className="text-xl font-semibold text-white m-0 sm:text-2xl">
+                    <DialogTitle className="text-xl font-semibold text-foreground m-0 sm:text-2xl">
                         Terms of Service
                     </DialogTitle>
                 </DialogHeader>
-                <div className="my-3 border-t border-white/20 mx-4 sm:my-4 sm:mx-6 shrink-0" />
+                <div className="my-3 border-t border-border mx-4 sm:my-4 sm:mx-6 shrink-0" />
                 <div className="flex-1 min-h-0 mb-4 mx-4 overflow-hidden flex flex-col sm:mb-6 sm:mx-6">
                     <TermsContent
                         scrollable={true}
@@ -73,10 +73,9 @@ const TermsAcceptanceModal: React.FC<TermsAcceptanceModalProps> = ({ open, onAcc
                 </div>
                 <DialogFooter
                     className="
-                        flex justify-center items-center
-                        pt-4 pb-4 border-t border-white/20 px-4
-                        sm:px-6 sm:pb-6
-                        pb-[max(1rem,env(safe-area-inset-bottom))]
+                        flex justify-center items-center gap-2
+                        pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]
+                        border-t border-border px-4 sm:px-6
                         shrink-0
                     "
                 >

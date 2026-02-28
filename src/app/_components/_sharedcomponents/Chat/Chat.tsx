@@ -10,7 +10,6 @@ import { s3URLByCard } from '@/app/_utils/s3Utils';
 import { ICardData } from '../Cards/CardTypes';
 import { AppSelect } from '@/app/_components/ui/AppSelect/AppSelect';
 import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
-import { cn } from '@/lib/utils';
 
 const PREDEFINED_MESSAGES = [
     'Good luck!',
@@ -51,7 +50,6 @@ const CHAT_COLORS = {
     readyStatus: 'green',
     player1: '#008aff',
     player2: '#ff2945',
-    chatAreaBg: '#1e1e1e',
     inputBg: '#282828',
     selectText: '#fff',
     selectPlaceholder: '#999',
@@ -221,7 +219,6 @@ const Chat: React.FC<IChatProps> = ({
             />
             <div
                 className="p-2 min-h-[100px] overflow-y-auto flex-1"
-                style={{ backgroundColor: CHAT_COLORS.chatAreaBg }}
             >
                 {chatHistory?.map((chatEntry: IChatEntry, index: number) =>
                     formatMessage(chatEntry.message, index)
@@ -231,7 +228,6 @@ const Chat: React.FC<IChatProps> = ({
 
             <div
                 className="flex items-center w-full px-1 md:px-2 mb-2 min-h-6 md:min-h-10"
-                style={{ backgroundColor: CHAT_COLORS.chatAreaBg }}
                 onFocus={() => setIsFocused?.(true)}
                 onBlur={() => setIsFocused?.(false)}
             >

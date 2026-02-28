@@ -75,7 +75,7 @@ const PopupShell: React.FC<IPopupShellProps> = ({ sidebarOpen = false }) => {
     return (
         <div className={overlayClass} style={{ pointerEvents: 'none' }}>
             {popupsToRender.map((popup, index) => (
-                <>
+                <React.Fragment key={index}>
                     {popup.type === 'list' ?
                         renderPopupContent(popup.type, popup)
                         :
@@ -98,7 +98,7 @@ const PopupShell: React.FC<IPopupShellProps> = ({ sidebarOpen = false }) => {
                             </div>
                         </div>
                     }
-                </>
+                </React.Fragment>
             ))}
         </div>
     );

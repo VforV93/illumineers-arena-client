@@ -2,8 +2,14 @@ import * as React from 'react';
 import { Button, type ButtonProps } from '../button';
 import { cn } from '@/lib/utils';
 
-export type AppButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost';
-
+export type AppButtonVariant =
+    | 'primary'
+    | 'secondary'
+    | 'danger'
+    | 'ghost'
+    | 'pass'
+    | 'done'
+    | 'cancel';
 export interface AppButtonProps extends Omit<ButtonProps, 'variant'> {
     variant?: AppButtonVariant;
 }
@@ -16,6 +22,12 @@ const mapVariant = (variant: AppButtonVariant | undefined): ButtonProps['variant
             return 'destructive';
         case 'ghost':
             return 'ghost';
+        case 'pass':
+            return 'pass';
+        case 'done':
+            return 'done';
+        case 'cancel':
+            return 'cancel';
         case 'primary':
         default:
             return 'default';
