@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
 import { Box, PopoverOrigin, Typography } from '@mui/material';
 import Image, { ImageProps } from 'next/image';
-import { CardActionType, CardStyle, ICardData, Keyword, KeywordName } from './CardTypes';
+import { CardStyle, ICardData, Keyword, KeywordName } from './CardTypes';
 import { useGame } from '@/app/_contexts/Game.context';
 import { usePopup } from '@/app/_contexts/Popup.context';
-import { useGameDnd, IDragPayload } from '@/app/_contexts/GameDnd.context';
 import { s3URLByCard } from '@/app/_utils/s3Utils';
 import { getBorderColor } from './cardUtils';
 import { DistributionEntry } from '@/app/_hooks/useDistributionPrompt';
@@ -20,25 +19,6 @@ import { BlackTooltip } from './BlackTooltip';
 import UnderCardsIndicator from './UnderCardsIndicator';
 import { cardHoloStyle } from './HoloStyle';
 import { useUnderCards } from '@/app/_hooks/useUnderCards';
-import { useDraggable, useDroppable } from '@dnd-kit/core';
-import { useCombinedRefs } from '@dnd-kit/utilities';
-
-const DRAGGABLE_ACTION_TYPES = [
-    CardActionType.Challenge,
-    CardActionType.Play,
-    CardActionType.PlayWithSing,
-    CardActionType.PlayWithShift,
-    CardActionType.PlayWithSingTogether,
-];
-
-function getPrimaryDragActionType(legalActions: CardActionType[]): CardActionType {
-    // Challenge and play actions are mutually exclusive (in-play vs hand), so order only matters within each group
-    if (legalActions.includes(CardActionType.Challenge)) return CardActionType.Challenge;
-    if (legalActions.includes(CardActionType.PlayWithShift)) return CardActionType.PlayWithShift;
-    if (legalActions.includes(CardActionType.PlayWithSing)) return CardActionType.PlayWithSing;
-    if (legalActions.includes(CardActionType.PlayWithSingTogether)) return CardActionType.PlayWithSingTogether;
-    return CardActionType.Play;
-}
 interface IGameCardProps {
     card: ICardData;
     onClick?: () => void;
@@ -60,73 +40,8 @@ const GameCard: React.FC<IGameCardProps> = ({
     cardback = '1',
     preservePopupsOnClick = false,
 }) => {
-    const { sendGameMessage, connectedPlayer, getConnectedPlayerPrompt, distributionPromptData, gameState, setHoveredCard } = useGame();
+    const { sendGameMessage, connectedPlayer, getConnectedPlayerPrompt, distributionPromptData, gameState } = useGame();
     const { clearPopups, togglePopup } = usePopup();
-    const { activeDragPayload } = useGameDnd();
-
-    // Compute card URL early so it can be passed to useDraggable data
-    const cardUrl = s3URLByCard(card, cardStyle, cardback);
-
-    // --- Drag-and-drop ---
-    const isDraggable = (card.legalActions?.some(a => DRAGGABLE_ACTION_TYPES.includes(a)) ?? false)
-        && card.selectionState !== 'unselectable';
-
-    const cardRootRef = React.useRef<HTMLElement | null>(null);
-    const [cardWidth, setCardWidth] = React.useState<number | undefined>(undefined);
-
-    React.useLayoutEffect(() => {
-        const updateWidth = () => {
-            if (!cardRootRef.current) return;
-            const rect = cardRootRef.current.getBoundingClientRect();
-            setCardWidth(rect.width || undefined);
-        };
-
-        updateWidth();
-        window.addEventListener('resize', updateWidth);
-        return () => window.removeEventListener('resize', updateWidth);
-    }, []);
-
-    const { attributes, listeners, setNodeRef: setDragNodeRef, isDragging } = useDraggable({
-        id: card.uuid,
-        disabled: !isDraggable,
-        data: {
-            cardUuid: card.uuid,
-            actionType: card.legalActions ? getPrimaryDragActionType(card.legalActions) : CardActionType.Play,
-            legalActions: card.legalActions ?? [],
-            zone: card.zone ?? 'hand',
-            imageUrl: cardUrl,
-            cardWidth,
-        } as IDragPayload,
-    });
-
-    const isInPlayCharacter = card.zone === 'character' || card.zone === 'play';
-    const isDraggedChallenge = activeDragPayload?.actionType === CardActionType.Challenge;
-    const isDropTarget =
-        (isInPlayCharacter && (
-            activeDragPayload?.actionType === CardActionType.PlayWithSing ||
-            activeDragPayload?.actionType === CardActionType.PlayWithShift
-        )) ||
-        // Opponent's characters and locations are valid challenge targets during a challenge drag
-        (isDraggedChallenge && card.controllerId !== connectedPlayer &&
-            (card.zone === 'character' || card.zone === 'location'));
-    const { setNodeRef: setDropNodeRef, isOver: isDropOver } = useDroppable({
-        id: `drop-${card.uuid}`,
-        disabled: !isDropTarget,
-        data: { cardUuid: card.uuid },
-    });
-
-    const combinedRef = useCombinedRefs<HTMLElement | null>(
-        setDragNodeRef,
-        setDropNodeRef,
-        (node: HTMLElement | null) => {
-            cardRootRef.current = node;
-        }
-    );
-    // No transform — DragOverlay renders the floating card. Just dim the source card while dragging.
-    // Only dim our own cards; never apply drag opacity to opponent cards (avoids dimming on id collision or misidentification).
-    const dragStyle: React.CSSProperties = {
-        opacity: isDragging && card.controllerId === connectedPlayer ? 0.3 : undefined,
-    };
 
     const distributeHealing = gameState?.players[connectedPlayer]?.promptState.distributeAmongTargets?.type === 'distributeHealing';
     const isOpponentEffect = gameState?.players[connectedPlayer]?.promptState.isOpponentEffect;
@@ -137,6 +52,7 @@ const GameCard: React.FC<IGameCardProps> = ({
 
     const isHolo = card.variant && (card.variant.rarity === 'enchanted' || card.variant.rarity === 'iconic');
 
+    const cardUrl = s3URLByCard(card, cardStyle, cardback);
     const fullCardUrl = s3URLByCard(card, CardStyle.Plain, cardback);
 
     const {
@@ -223,11 +139,6 @@ const GameCard: React.FC<IGameCardProps> = ({
 
     const notImplemented = (card: ICardData) => card?.hasOwnProperty('unimplemented') && card.unimplemented;
 
-
-    const isOwnCharacterOrLocation = card.controllerId === connectedPlayer &&
-        (card.zone === 'character' || card.zone === 'location');
-    const isOpponentCharacterOrLocation = card.controllerId !== connectedPlayer &&
-        (card.zone === 'character' || card.zone === 'location');
 
     const defaultClickFunction = () => {
         if (card.selectable) {
@@ -625,26 +536,13 @@ const GameCard: React.FC<IGameCardProps> = ({
     }
 
     return (
-        <Box
-            ref={combinedRef}
-            {...(isDraggable ? { ...attributes, ...listeners } : {})}
-            style={dragStyle}
-            sx={{ ...styles.cardContainer, ...(isFading && styles.fadeOutEffect) }}
-            onMouseEnter={() => cardStyle === CardStyle.InPlay ? setHoveredCard(card) : undefined}
-            onMouseLeave={() => cardStyle === CardStyle.InPlay ? setHoveredCard(null) : undefined}
-        >
+        <Box sx={{ ...styles.cardContainer, ...(isFading && styles.fadeOutEffect) }}>
             <Box
                 sx={{
                     ...styles.card,
                     ...(isHit && styles.hitEffect),
                     ...(isShaking && styles.shakeEffect),
                     ...(isHolo && cardInPlay && styles.cardHolo),
-                    // Green glow when hovering over a valid sing/shift drop target
-                    ...(isDropOver && !isDraggedChallenge && { boxShadow: '0 0 12px 4px rgba(34, 197, 94, 0.7)', border: '2px solid rgb(34, 197, 94)' }),
-                    // Red pulse on all opponent targets while a challenge drag is active
-                    ...(isDraggedChallenge && isOpponentCharacterOrLocation && !isDropOver && { border: '2px solid rgba(239, 68, 68, 0.6)', boxShadow: '0 0 8px 2px rgba(239, 68, 68, 0.3)' }),
-                    // Bright red glow when the cursor is directly over a challenge target
-                    ...(isDropOver && isDraggedChallenge && { boxShadow: '0 0 16px 6px rgba(239, 68, 68, 0.9)', border: '2px solid rgb(239, 68, 68)' }),
                 }}
                 onClick={handleClick}
                 className={`game-card ${isHit ? 'hit' : ''} ${isShaking ? 'shake' : ''} ${isFading ? 'fading' : ''}`}
@@ -754,26 +652,6 @@ const GameCard: React.FC<IGameCardProps> = ({
                                 <Typography sx={card.zone === 'location' ? styles.locationDamageNumber : styles.damageNumber}>
                                     -{card.damage}
                                 </Typography>
-                            </Box>
-                        )}
-
-                        {card.legalActions?.includes(CardActionType.Quest) && card.controllerId === connectedPlayer && (
-                            <Box sx={{
-                                position: 'absolute',
-                                top: '2px',
-                                right: '2px',
-                                backgroundColor: 'rgb(234, 179, 8)',
-                                color: 'black',
-                                fontSize: '0.65rem',
-                                fontWeight: 'bold',
-                                px: '4px',
-                                py: '1px',
-                                borderRadius: '0.25rem',
-                                opacity: 0.75,
-                                pointerEvents: 'none',
-                                zIndex: 4,
-                            }}>
-                                Q
                             </Box>
                         )}
 

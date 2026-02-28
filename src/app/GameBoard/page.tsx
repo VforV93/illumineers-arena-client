@@ -16,7 +16,6 @@ import Confetti from 'react-confetti';
 import { useSoundHandler } from '../_hooks/useSoundHandler';
 import PlayerAvatar from '@/app/_components/_sharedcomponents/PlayerAvatar';
 import { Role } from '../_utils/roleUtils';
-import { GameDndProvider } from '../_contexts/GameDnd.context';
 
 
 export default function GameBoardNewLayout() {
@@ -209,11 +208,10 @@ export default function GameBoardNewLayout() {
     }
 
     return (
-        <GameDndProvider>
-            <Box sx={styles.container} onContextMenu={(e) => e.preventDefault()}>
-                {/* Main Content Area */}
-                <Box sx={styles.mainContent}>
-                    {/* Game Table */}
+        <Box sx={styles.container}>
+            {/* Main Content Area */}
+            <Box sx={styles.mainContent}>
+                {/* Game Table */}
 
                     <main id={`game-table-root-${sidebarOpen}`} style={{
                         width: `calc(100% - ${sidebarOpen ? 'min(20%, 280px)' : '0px'})`,
@@ -332,7 +330,7 @@ export default function GameBoardNewLayout() {
                     titleVariant={winners ? 'gameEnd' : 'default'}
                 />
             </Box>
-        </GameDndProvider>
+        </Box>
     );
 }
 

@@ -31,10 +31,6 @@ export const MockGameProvider = ({ children }: { children: ReactNode }) => (
             isSpectator: false,
             lastQueueHeartbeat: Date.now(),
             createNewSocket: () => undefined,
-            challengerCard: null,
-            setChallengerCard: () => {},
-            hoveredCard: null,
-            setHoveredCard: () => {},
         }}
     >
         {children}

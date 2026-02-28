@@ -20,7 +20,6 @@ import { useSession } from 'next-auth/react';
 import { isAuthenticatedSession } from '@/lib/auth';
 import { useDistributionPrompt, IDistributionPromptData } from '@/app/_hooks/useDistributionPrompt';
 import { useSoundHandler } from '../_hooks/useSoundHandler';
-import { CardActionType, ICardData } from '../_components/_sharedcomponents/Cards/CardTypes';
 
 interface IGameContextType {
     gameState: any;
@@ -38,10 +37,6 @@ interface IGameContextType {
     isSpectator: boolean;
     lastQueueHeartbeat: number;
     createNewSocket: () => Socket | undefined;
-    challengerCard: ICardData | null;
-    setChallengerCard: React.Dispatch<React.SetStateAction<ICardData | null>>;
-    hoveredCard: ICardData | null;
-    setHoveredCard: React.Dispatch<React.SetStateAction<ICardData | null>>;
 }
 
 export const GameContext = createContext<IGameContextType | undefined>(undefined);
@@ -54,8 +49,6 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     const [socket, setSocket] = useState<Socket | undefined>(undefined);
     const [lastQueueHeartbeat, setLastQueueHeartbeat] = useState(Date.now());
     const [connectedPlayer, setConnectedPlayer] = useState<string>('');
-    const [challengerCard, setChallengerCard] = useState<ICardData | null>(null);
-    const [hoveredCard, setHoveredCard] = useState<ICardData | null>(null);
     const { openPopup, clearPopups, prunePromptStatePopups } = usePopup();
     const { user } = useUser();
     const [isSpectator, setIsSpectator] = useState<boolean>(false);
@@ -331,25 +324,6 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         return gameState.players[connectedPlayer]?.promptState;
     }
 
-    // Global keyboard shortcuts: ESC to cancel challenge, Q to quest hovered card
-    useEffect(() => {
-        const handleKeyDown = (e: KeyboardEvent) => {
-            if (e.key.toLowerCase() === 'q' && hoveredCard &&
-                hoveredCard.legalActions?.includes(CardActionType.Quest) &&
-                hoveredCard.controllerId === connectedPlayer) {
-                sendGameMessage(['directAction', {
-                    sourceCardUuid: hoveredCard.uuid,
-                    actionType: CardActionType.Quest,
-                }]);
-            }
-            if (e.key === 'Escape') {
-                setChallengerCard(null);
-            }
-        };
-        window.addEventListener('keydown', handleKeyDown);
-        return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [hoveredCard, connectedPlayer]);
-
     const updateDistributionPrompt = (uuid: string, amount: number) => {
         const promptData = gameState.players[connectedPlayer]?.promptState?.distributeAmongTargets;
         setDistributionPrompt(uuid, amount, promptData);
@@ -372,11 +346,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
                 distributionPromptData,
                 isSpectator,
                 lastQueueHeartbeat,
-                createNewSocket,
-                challengerCard,
-                setChallengerCard,
-                hoveredCard,
-                setHoveredCard
+                createNewSocket
             }}
         >
             {children}

@@ -136,7 +136,6 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({ isChatFocused }) => {
                         locations={displayPlayerLocations}
                         newShiftedParentIds={newShiftedParentIds}
                         locationsGrouped={playerLocationsGrouped}
-                        isPlayerBoard
                     />
                 </Box>
             </Grid>
