@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Box, PopoverOrigin, Typography } from '@mui/material';
-import Image from 'next/image';
+import Image, { ImageProps } from 'next/image';
 import { CardActionType, CardStyle, ICardData, Keyword, KeywordName } from './CardTypes';
 import { useGame } from '@/app/_contexts/Game.context';
 import { usePopup } from '@/app/_contexts/Popup.context';
@@ -653,15 +653,16 @@ const GameCard: React.FC<IGameCardProps> = ({
                 data-card-id={card.setId ? card.setId.set + '_' + card.setId.number : card.id}
             >
                 <Box sx={styles.imageWrapper}>
+
                     <span style={{ backgroundColor: 'rgba(0, 0, 0, 0.3)', borderRadius: '0 0 0.5rem 0.5rem' }}>
-                        <Image
-                            src={cardUrl}
-                            alt={`${card.printedType || 'Card'} image`}
-                            width={667}
-                            height={676}
-                            style={styles.cardImage}
-                            unoptimized
-                        />
+                        <ImageWithFallback
+                                src={cardUrl}
+                                alt={`${card.printedType || 'Card'} image`}
+                                width={667}
+                                height={676}
+                                style={styles.cardImage}
+                                unoptimized
+                            />
                     </span>
                 </Box>
                 {/* track subcards to avoid linter complaining about unused prop */}
@@ -863,3 +864,20 @@ const getAdditionalStrength = (keywords: Keyword[] | undefined, additionalStreng
         return acc;
     }, 0);
 }
+
+
+const ImageWithFallback = (props: ImageProps) => {
+    const fallbackSrc = '/lorcana/cardbacks/card-back-1.webp';
+    const [imgSrc, setImgSrc] = useState(props.src);
+
+    return (
+        <Image
+            {...props}
+            src={imgSrc}
+            onError={() => {
+                setImgSrc(fallbackSrc);
+            }}
+        />
+    );
+};
+
