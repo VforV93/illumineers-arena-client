@@ -89,14 +89,16 @@ export const theme: Theme = createTheme({
                     '--selection-grey': '#9DB4A0',
                     '--initiative-blue': '#008aff', // '#00BAFF',
                     '--initiative-red': '#ff2945',
-                    '--font-size-xs': '10px',
-                    '--font-size-sm': '12px',
-                    '--font-size-md': '14px',
+                    /* Base font per media query: 1rem = questo valore. Usare rem per testo e icone. */
+                    '--font-size-xs': '12px',
+                    '--font-size-sm': '14px',
+                    '--font-size-md': '16px',
                     '--font-size-lg': '17px',
                     '--font-size-xl': '18px',
                 },
+                /* Font di partenza per ogni breakpoint: tutto in rem scala con html */
                 html: {
-                    fontSize: 'var(--font-size-md)', // Default to medium
+                    fontSize: 'var(--font-size-md)', // default
                     [theme.breakpoints.down('sm')]: {
                         fontSize: 'var(--font-size-xs)',
                     },

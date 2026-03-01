@@ -1,7 +1,7 @@
 'use client';
 
 import { Box, Typography, useMediaQuery } from '@mui/material';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import GameSidebar from '../_components/Gameboard/GameSidebar';
 import LoreCounter from '../_components/Gameboard/LoreCounter';
 import InkwellZone from '../_components/Gameboard/InkwellZone';
@@ -12,15 +12,18 @@ import ItemsZone from '../_components/Gameboard/ItemsZone';
 import PlayZone from '../_components/Gameboard/PlayZone';
 import useHandleCards from '../_components/Gameboard/_subcomponents/useHandleCards';
 import PopupShell from '../_components/_sharedcomponents/Popup/Popup';
+import PreferencesComponent from '../_components/_sharedcomponents/Preferences/PreferencesComponent';
 import { useGame } from '../_contexts/Game.context';
 
 export default function GameBoard() {
     const [sidebarOpen, setSidebarOpen] = useState(true);
     const [compactSidebarExpanded, setCompactSidebarExpanded] = useState(false);
+    const [isPreferenceOpen, setPreferenceOpen] = useState(false);
+    const [userClosedWinScreen, setUserClosedWinScreen] = useState(false);
     const isCompact = useMediaQuery('(max-width: 1040px)');
     const isMobile = useMediaQuery('(max-width: 640px)');
 
-    const { gameState, connectedPlayer, getOpponent } = useGame();
+    const { gameState, connectedPlayer, getOpponent, isSpectator } = useGame();
     const opponentPlayer = connectedPlayer ? getOpponent(connectedPlayer) : '';
     const {
         displayPlayerCharacters,
@@ -33,6 +36,32 @@ export default function GameBoard() {
         opponentLocationsGrouped,
         newShiftedParentIds,
     } = useHandleCards({ gameState, connectedPlayer: connectedPlayer ?? '', opponentPlayer });
+
+    const winners = gameState?.winners?.length ? gameState.winners : undefined;
+    const preferenceTabs = winners ? ['endGame', 'soundOptions'] : ['currentGame', 'soundOptions'];
+
+    useEffect(() => {
+        if (winners && !userClosedWinScreen) {
+            setPreferenceOpen(true);
+        } else if (!winners && userClosedWinScreen) {
+            setUserClosedWinScreen(false);
+        }
+    }, [winners, userClosedWinScreen]);
+
+    const handlePreferenceToggle = () => {
+        if (winners) setUserClosedWinScreen(true);
+        setPreferenceOpen((open) => !open);
+    };
+
+    const getWinnerDisplayName = (winnerName: string): string => {
+        if (isSpectator && gameState?.players) {
+            const p1 = gameState.players[connectedPlayer]?.user?.username;
+            const p2 = gameState.players[opponentPlayer]?.user?.username;
+            if (winnerName === p1) return 'Player 1';
+            if (winnerName === p2) return 'Player 2';
+        }
+        return winnerName;
+    };
 
     // Guard against null gameState
     if (!gameState || !connectedPlayer || !(connectedPlayer in gameState.players)) {
@@ -135,67 +164,6 @@ export default function GameBoard() {
             minHeight: 0,
             overflow: 'visible',
         },
-        // Compact Sidebar
-        compactSidebar: {
-            width: '60px',
-            flexShrink: 0,
-            display: 'flex',
-            flexDirection: 'column',
-            borderLeft: '1px solid rgba(255, 255, 255, 0.1)',
-            backgroundColor: '#1a1a1a',
-            position: 'relative',
-        },
-        compactSidebarTop: {
-            padding: '0.5rem',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
-        },
-        compactSidebarCenter: {
-            flex: 1,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '0.5rem',
-        },
-        compactSidebarBottom: {
-            padding: '0.5rem',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            borderTop: '1px solid rgba(255, 255, 255, 0.1)',
-        },
-        expandButton: {
-            width: '40px',
-            height: '40px',
-            borderRadius: '50%',
-            backgroundColor: 'rgba(99, 102, 241, 0.3)',
-            border: '2px solid rgba(99, 102, 241, 0.5)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            cursor: 'pointer',
-            transition: 'all 0.3s ease',
-            '&:hover': {
-                backgroundColor: 'rgba(99, 102, 241, 0.5)',
-                transform: 'scale(1.1)',
-            },
-        },
-        fullPageSidebar: {
-            position: 'fixed',
-            top: 0,
-            right: 0,
-            width: '100%',
-            height: '100%',
-            backgroundColor: 'rgba(0, 0, 0, 0.95)',
-            zIndex: 1000,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '2rem',
-        },
-        // Mobile Sidebars (horizontal - minimal)
         mobileSidebarTop: {
             width: '100%',
             height: '60px',
@@ -239,17 +207,17 @@ export default function GameBoard() {
 
     return (
         <Box sx={styles.container}>
-            {/* Mobile Sidebar Top (Opponent) - Minimal */}
+            {/* Mobile: barra opponent in alto (lore + nome + 3 pulsanti + apri sidebar) */}
             {isMobile && (
-                <Box sx={styles.mobileSidebarTop}>
-                    <LoreCounter count={opponentLore} isCompact />
-                    <Box 
-                        sx={styles.mobileExpandButton}
-                        onClick={() => setCompactSidebarExpanded(!compactSidebarExpanded)}
-                    >
-                        <Typography sx={{ fontSize: '1.25rem' }}>☰</Typography>
-                    </Box>
-                </Box>
+                <GameSidebar
+                    open={compactSidebarExpanded}
+                    isMobile
+                    mobileBarPosition="top"
+                    onToggle={() => setCompactSidebarExpanded(!compactSidebarExpanded)}
+                    playerLore={playerLore}
+                    opponentLore={opponentLore}
+                    preferenceToggle={handlePreferenceToggle}
+                />
             )}
 
             {/* Main Game Area */}
@@ -358,93 +326,40 @@ export default function GameBoard() {
                 </Box>
             </Box>
 
-            {/* Mobile Sidebar Bottom (Player) - Minimal */}
+            {/* Mobile: barra player in basso (lore + nome) */}
             {isMobile && (
-                <Box sx={styles.mobileSidebarBottom}>
-                    <LoreCounter count={playerLore} isCompact />
-                    <Box 
-                        sx={styles.mobileExpandButton}
-                        onClick={() => setCompactSidebarExpanded(!compactSidebarExpanded)}
-                    >
-                        <Typography sx={{ fontSize: '1.25rem' }}>☰</Typography>
-                    </Box>
-                </Box>
+                <GameSidebar
+                    open={compactSidebarExpanded}
+                    isMobile
+                    mobileBarPosition="bottom"
+                    onToggle={() => setCompactSidebarExpanded(!compactSidebarExpanded)}
+                    playerLore={playerLore}
+                    opponentLore={opponentLore}
+                    preferenceToggle={handlePreferenceToggle}
+                />
             )}
 
             <PopupShell sidebarOpen={sidebarOpen} />
+            <PreferencesComponent
+                sidebarOpen={sidebarOpen}
+                isPreferenceOpen={isPreferenceOpen}
+                preferenceToggle={handlePreferenceToggle}
+                tabs={preferenceTabs}
+                title={winners ? 'Game ended' : 'PREFERENCES'}
+                subtitle={winners ? (winners.length > 1 ? 'Game ended in a draw' : `Winner is ${getWinnerDisplayName(winners[0])}`) : undefined}
+            />
 
-            {/* Sidebar on the right */}
-            {!isCompact && !isMobile ? (
-                <GameSidebar open={sidebarOpen} />
-            ) : !isMobile ? (
-                <>
-                    {/* Compact Sidebar (tablet) */}
-                    <Box sx={styles.compactSidebar}>
-                        {/* Top - Opponent Lore Counter */}
-                        <Box sx={styles.compactSidebarTop}>
-                            <LoreCounter count={opponentLore} isCompact />
-                        </Box>
-
-                        {/* Center - Expand Button */}
-                        <Box sx={styles.compactSidebarCenter}>
-                            <Box 
-                                sx={styles.expandButton}
-                                onClick={() => setCompactSidebarExpanded(!compactSidebarExpanded)}
-                            >
-                                <Typography sx={{ fontSize: '1.25rem' }}>☰</Typography>
-                            </Box>
-                        </Box>
-
-                        {/* Bottom - Player Lore Counter */}
-                        <Box sx={styles.compactSidebarBottom}>
-                            <LoreCounter count={playerLore} isCompact />
-                        </Box>
-                    </Box>
-
-                    {/* Full Page Sidebar Overlay */}
-                    {compactSidebarExpanded && (
-                        <Box 
-                            sx={styles.fullPageSidebar}
-                            onClick={() => setCompactSidebarExpanded(false)}
-                        >
-                            <Box 
-                                sx={{ 
-                                    width: '100%', 
-                                    maxWidth: '400px',
-                                    height: '80%',
-                                    backgroundColor: '#1a1a1a',
-                                    borderRadius: '1rem',
-                                    overflow: 'hidden',
-                                }}
-                                onClick={(e) => e.stopPropagation()}
-                            >
-                                <GameSidebar open={true} />
-                            </Box>
-                        </Box>
-                    )}
-                </>
-            ) : null}
-
-            {/* Full Page Sidebar Overlay (for mobile and tablet) */}
-            {compactSidebarExpanded && (
-                <Box 
-                    sx={styles.fullPageSidebar}
-                    onClick={() => setCompactSidebarExpanded(false)}
-                >
-                    <Box 
-                        sx={{ 
-                            width: '100%', 
-                            maxWidth: '400px',
-                            height: '80%',
-                            backgroundColor: '#1a1a1a',
-                            borderRadius: '1rem',
-                            overflow: 'hidden',
-                        }}
-                        onClick={(e) => e.stopPropagation()}
-                    >
-                        <GameSidebar open={true} />
-                    </Box>
-                </Box>
+            {/* Sidebar on the right (desktop: sidebar; tablet: barra compatta + overlay) */}
+            {!isMobile && (
+                <GameSidebar
+                    open={sidebarOpen}
+                    preferenceToggle={handlePreferenceToggle}
+                    isCompact={isCompact}
+                    compactExpanded={compactSidebarExpanded}
+                    onCompactToggle={() => setCompactSidebarExpanded(!compactSidebarExpanded)}
+                    playerLore={playerLore}
+                    opponentLore={opponentLore}
+                />
             )}
         </Box>
     );
