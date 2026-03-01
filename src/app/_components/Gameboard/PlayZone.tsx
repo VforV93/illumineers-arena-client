@@ -1,0 +1,202 @@
+'use client';
+
+import { Box, Typography, useTheme } from '@mui/material';
+import { keyframes } from '@mui/system';
+import GameCard from '@/app/_components/_sharedcomponents/Cards/GameCard';
+import { CardStyle } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
+import type { ICardDataWithFade, LocationGroup } from './_subcomponents/useHandleCards';
+
+interface PlayZoneProps {
+    /** When true, uses opponent field styling; when false, player field. */
+    isOpponent?: boolean;
+    /** Characters in play (no parent location). */
+    characters?: ICardDataWithFade[];
+    /** Locations in play (standalone, no characters on them). */
+    locations?: ICardDataWithFade[];
+    /** Location groups (location + characters on it) for grouped rendering. */
+    locationsGrouped?: LocationGroup[];
+    /** Set of card uuids that should play the "just shifted" animation. */
+    newShiftedParentIds?: Set<string>;
+    sx?: object;
+}
+
+const dropCardAnimation = keyframes`
+    0% {
+        transform: translateY(-80px) scale(0.95) rotateX(15deg);
+        opacity: 0;
+        box-shadow: 0 0 0 rgba(255,255,255,0);
+    }
+    60% {
+        transform: translateY(5px) scale(1.02);
+        opacity: 1;
+        box-shadow: 0 25px 40px rgba(255,255,255,0.3);
+    }
+    80% {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+        box-shadow: 0 25px 40px rgba(255,255,255,0.3);
+    }
+    100% {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+    }
+`;
+
+export default function PlayZone({
+    isOpponent = false,
+    characters = [],
+    locations = [],
+    locationsGrouped = [],
+    newShiftedParentIds = new Set(),
+    sx = {},
+}: PlayZoneProps) {
+    const theme = useTheme();
+    const styles = {
+        fieldRow: {
+            minHeight: 0,
+            borderRadius: '0.5rem',
+            // padding: '0.75rem',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            overflow: 'hidden',
+        },
+        opponentField: {
+            backgroundColor: 'rgba(99, 102, 241, 0.15)',
+        },
+        playerField: {
+            backgroundColor: 'rgba(99, 102, 241, 0.25)',
+        },
+        zonePlaceholder: {
+            fontSize: '0.75rem',
+            color: 'rgba(255, 255, 255, 0.3)',
+            textAlign: 'center',
+        },
+        cardsFlex: {
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: '0.3rem',
+            alignContent: 'flex-start',
+            alignItems: 'flex-start',
+            width: '100%',
+            height: '100%',
+            overflow: 'auto',
+            padding: '0.2rem',
+            borderRadius: '0.5rem',
+            border: '2px solid rgba(0, 0, 0, 0.1)',
+            backgroundColor: 'rgba(0, 0, 0, 0.1)',
+        },
+        cardItem: {
+            flex: '1 1 72px',
+            minWidth: 56,
+            maxWidth: 120,
+            [theme.breakpoints.up('sm')]: { minWidth: 64, maxWidth: 110 },
+            [theme.breakpoints.up('md')]: { minWidth: 72, maxWidth: 120 },
+        },
+        locationsColumn: {
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '0.3rem',
+            alignSelf: 'stretch',
+            overflowY: 'auto',
+            overflowX: 'hidden',
+            padding: '0.2rem',
+            borderRadius: '0.5rem',
+            border: '2px solid rgba(0, 0, 0, 0.1)',
+            backgroundColor: 'rgba(0, 0, 0, 0.1)',
+        },
+        charactersFlex: {
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: '0.3rem',
+            alignContent: 'flex-start',
+            alignItems: 'flex-start',
+            flex: 1,
+            minWidth: 0,
+            overflow: 'auto',
+            padding: '0.2rem',
+            borderRadius: '0.5rem',
+            border: '2px solid rgba(0, 0, 0, 0.1)',
+            backgroundColor: 'rgba(0, 0, 0, 0.1)',
+        },
+        innerRow: {
+            display: 'flex',
+            flex: 1,
+            minHeight: 0,
+            gap: '0.3rem',
+            width: '100%',
+        },
+        shiftedCardAnimation: {
+            animation: `${dropCardAnimation} 1s ease forwards`,
+            borderRadius: '0.5rem',
+        },
+    };
+
+    const fieldStyle = isOpponent ? styles.opponentField : styles.playerField;
+    const hasGroupedLocations = locationsGrouped.length > 0;
+    const hasCards =
+        characters.length > 0 ||
+        locations.length > 0 ||
+        hasGroupedLocations;
+
+    const renderCard = (card: ICardDataWithFade) => (
+        <Box
+            key={card.uuid}
+            sx={[
+                styles.cardItem,
+                newShiftedParentIds.has(card.uuid)
+                    ? styles.shiftedCardAnimation
+                    : { borderRadius: '0.5rem' },
+            ]}
+        >
+            <GameCard
+                card={card}
+                subcards={card.subcards}
+                cardStyle={CardStyle.InPlay}
+                isFading={card.isFading}
+            />
+        </Box>
+    );
+
+    if (!hasCards) {
+        return (
+            <Box sx={{ ...styles.fieldRow, ...fieldStyle, ...sx }}>
+                <Typography sx={styles.zonePlaceholder}>No cards in play</Typography>
+            </Box>
+        );
+    }
+
+    if (hasGroupedLocations) {
+        return (
+            <Box sx={{ ...styles.fieldRow, ...fieldStyle, ...sx }}>
+                <Box sx={styles.innerRow}>
+                    <Box sx={styles.locationsColumn}>
+                        {locationsGrouped.map(({ location, characters: locChars }) => (
+                            <Box key={location.uuid}>
+                                <GameCard
+                                    card={location}
+                                    subcards={locChars as import('@/app/_components/_sharedcomponents/Cards/CardTypes').ICardData[]}
+                                    cardStyle={CardStyle.InPlay}
+                                    isFading={location.isFading}
+                                />
+                            </Box>
+                        ))}
+                    </Box>
+                    <Box sx={styles.charactersFlex}>
+                        {locations.map((card) => renderCard(card))}
+                        {characters.map((card) => renderCard(card))}
+                    </Box>
+                </Box>
+            </Box>
+        );
+    }
+
+    return (
+        <Box sx={{ ...styles.fieldRow, ...fieldStyle, ...sx }}>
+            <Box sx={styles.cardsFlex}>
+                {locations.map((card) => renderCard(card))}
+                {characters.map((card) => renderCard(card))}
+            </Box>
+        </Box>
+    );
+}

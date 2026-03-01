@@ -9,6 +9,8 @@ import HandZone from '../_components/Gameboard/HandZone';
 import DiscardPile from '../_components/Gameboard/DiscardPile';
 import DeckPile from '../_components/Gameboard/DeckPile';
 import ItemsZone from '../_components/Gameboard/ItemsZone';
+import PlayZone from '../_components/Gameboard/PlayZone';
+import useHandleCards from '../_components/Gameboard/_subcomponents/useHandleCards';
 import PopupShell from '../_components/_sharedcomponents/Popup/Popup';
 import { useGame } from '../_contexts/Game.context';
 
@@ -19,7 +21,19 @@ export default function GameBoard() {
     const isMobile = useMediaQuery('(max-width: 640px)');
 
     const { gameState, connectedPlayer, getOpponent } = useGame();
-    
+    const opponentPlayer = connectedPlayer ? getOpponent(connectedPlayer) : '';
+    const {
+        displayPlayerCharacters,
+        displayPlayerItems,
+        displayPlayerLocations,
+        displayOpponentCharacters,
+        displayOpponentItems,
+        displayOpponentLocations,
+        playerLocationsGrouped,
+        opponentLocationsGrouped,
+        newShiftedParentIds,
+    } = useHandleCards({ gameState, connectedPlayer: connectedPlayer ?? '', opponentPlayer });
+
     // Guard against null gameState
     if (!gameState || !connectedPlayer || !(connectedPlayer in gameState.players)) {
         return (
@@ -36,7 +50,6 @@ export default function GameBoard() {
         );
     }
 
-    const opponentPlayer = getOpponent(connectedPlayer);
     const playerLore = gameState.players[connectedPlayer]?.lore || 0;
     const opponentLore = gameState.players[opponentPlayer]?.lore || 0;
 
@@ -101,21 +114,6 @@ export default function GameBoard() {
             gridTemplateColumns: '1fr',
             gap: '0.375rem',
             minHeight: 0,
-        },
-        // Row 3-4: Fields
-        fieldRow: {
-            minHeight: 0,
-            borderRadius: '0.5rem',
-            padding: '0.75rem',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-        },
-        opponentField: {
-            backgroundColor: 'rgba(99, 102, 241, 0.15)',
-        },
-        playerField: {
-            backgroundColor: 'rgba(99, 102, 241, 0.25)',
         },
         // Row 5: Player zones
         playerZonesRow: {
@@ -236,11 +234,6 @@ export default function GameBoard() {
                 transform: 'scale(1.1)',
             },
         },
-        zonePlaceholder: {
-            fontSize: '0.75rem',
-            color: 'rgba(255, 255, 255, 0.3)',
-            textAlign: 'center',
-        },
     };
 
 
@@ -290,23 +283,36 @@ export default function GameBoard() {
                                 isOpponent
                                 cardback={opponentCardback}
                             />
-                            <ItemsZone />
+                            <ItemsZone
+                                items={displayOpponentItems}
+                                newShiftedParentIds={newShiftedParentIds}
+                            />
                         </Box>
                     ) : (
                         <Box sx={styles.opponentZonesRowCompact}>
-                            <ItemsZone />
+                            <ItemsZone
+                                items={displayOpponentItems}
+                                newShiftedParentIds={newShiftedParentIds}
+                            />
                         </Box>
                     )}
 
                     {/* Row 3: Opponent Field */}
-                    <Box sx={{ ...styles.fieldRow, ...styles.opponentField }}>
-                        <Typography sx={styles.zonePlaceholder}>No cards in play</Typography>
-                    </Box>
+                    <PlayZone
+                        isOpponent
+                        characters={displayOpponentCharacters}
+                        locations={displayOpponentLocations}
+                        locationsGrouped={opponentLocationsGrouped}
+                        newShiftedParentIds={newShiftedParentIds}
+                    />
 
                     {/* Row 4: Player Field */}
-                    <Box sx={{ ...styles.fieldRow, ...styles.playerField }}>
-                        <Typography sx={styles.zonePlaceholder}>No cards in play</Typography>
-                    </Box>
+                    <PlayZone
+                        characters={displayPlayerCharacters}
+                        locations={displayPlayerLocations}
+                        locationsGrouped={playerLocationsGrouped}
+                        newShiftedParentIds={newShiftedParentIds}
+                    />
 
                     {/* Row 5: Player Zones */}
                     {(!isCompact && !isMobile) ? (
@@ -319,11 +325,17 @@ export default function GameBoard() {
                                 selectableInk={playerSelectableInk}
                                 cardback={playerCardback}
                             />
-                            <ItemsZone />
+                            <ItemsZone
+                                items={displayPlayerItems}
+                                newShiftedParentIds={newShiftedParentIds}
+                            />
                         </Box>
                     ) : (
                         <Box sx={styles.playerZonesRowCompact}>
-                            <ItemsZone />
+                            <ItemsZone
+                                items={displayPlayerItems}
+                                newShiftedParentIds={newShiftedParentIds}
+                            />
                         </Box>
                     )}
 

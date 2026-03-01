@@ -29,15 +29,15 @@ const ITEM_ARENA = 'item';
 const LOCATION_ARENA = 'location';
 
 export default function useHandleCards({ gameState, connectedPlayer, opponentPlayer }: { gameState: IGameState, connectedPlayer: string, opponentPlayer: string }): UseHandleCardsResult {
-    const playerCharactersCards = useMemo(() => gameState?.players[connectedPlayer].cardPiles[CHARACTER_ARENA] ?? [], [gameState, connectedPlayer]) ;
-    const playerItemsCards = useMemo(() => gameState?.players[connectedPlayer].cardPiles[ITEM_ARENA] ?? [], [gameState, connectedPlayer]);
-    const playerLocationsCards = useMemo(() => gameState?.players[connectedPlayer].cardPiles[LOCATION_ARENA] ?? [], [gameState, connectedPlayer]);
-    const opponentCharactersCards = useMemo(() => gameState?.players[opponentPlayer].cardPiles[CHARACTER_ARENA] ?? [], [gameState, opponentPlayer]);
-    const opponentItemsCards = useMemo(() => gameState?.players[opponentPlayer].cardPiles[ITEM_ARENA] ?? [], [gameState, opponentPlayer]);
-    const opponentLocationsCards = useMemo(() => gameState?.players[opponentPlayer].cardPiles[LOCATION_ARENA] ?? [], [gameState, opponentPlayer]);
+    const playerCharactersCards = useMemo(() => gameState?.players?.[connectedPlayer]?.cardPiles?.[CHARACTER_ARENA] ?? [], [gameState, connectedPlayer]) ;
+    const playerItemsCards = useMemo(() => gameState?.players?.[connectedPlayer]?.cardPiles?.[ITEM_ARENA] ?? [], [gameState, connectedPlayer]);
+    const playerLocationsCards = useMemo(() => gameState?.players?.[connectedPlayer]?.cardPiles?.[LOCATION_ARENA] ?? [], [gameState, connectedPlayer]);
+    const opponentCharactersCards = useMemo(() => gameState?.players?.[opponentPlayer]?.cardPiles?.[CHARACTER_ARENA] ?? [], [gameState, opponentPlayer]);
+    const opponentItemsCards = useMemo(() => gameState?.players?.[opponentPlayer]?.cardPiles?.[ITEM_ARENA] ?? [], [gameState, opponentPlayer]);
+    const opponentLocationsCards = useMemo(() => gameState?.players?.[opponentPlayer]?.cardPiles?.[LOCATION_ARENA] ?? [], [gameState, opponentPlayer]);
 
-    const playerShiftedCards = useMemo(() => gameState?.players[connectedPlayer].cardPiles['shift'] ?? [], [gameState, connectedPlayer]);
-    const opponentShiftedCards = useMemo(() => gameState?.players[opponentPlayer].cardPiles['shift'] ?? [], [gameState, opponentPlayer]);
+    const playerShiftedCards = useMemo(() => gameState?.players?.[connectedPlayer]?.cardPiles?.['shift'] ?? [], [gameState, connectedPlayer]);
+    const opponentShiftedCards = useMemo(() => gameState?.players?.[opponentPlayer]?.cardPiles?.['shift'] ?? [], [gameState, opponentPlayer]);
 
     const { newShiftedParentIds } = useShiftAnimation({
         playerShiftedCards,
@@ -46,8 +46,8 @@ export default function useHandleCards({ gameState, connectedPlayer, opponentPla
     });
 
     const allDiscardedCards = [
-        ...(gameState?.players[connectedPlayer].cardPiles['discard'] ?? []),
-        ...(gameState?.players[opponentPlayer].cardPiles['discard'] ?? []),
+        ...(gameState?.players?.[connectedPlayer]?.cardPiles?.['discard'] ?? []),
+        ...(gameState?.players?.[opponentPlayer]?.cardPiles?.['discard'] ?? []),
     ];
 
     const attachShiftedCards = (
