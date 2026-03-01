@@ -19,18 +19,19 @@ const CARD_ASPECT = 1 / 1.4;
 const CARD_WIDTH = 100;
 const OPPONENT_CARD_WIDTH = 70;
 const FAN_STEP = 52;
-const FAN_STEP_HOVER = 72;
+const FAN_STEP_HOVER = 52;
 const FAN_PADDING = 24;
 const FAN_MAX_ROTATION = 5;
 const FAN_EDGE_LIFT = 0;
 const HOVER_SCALE = 1.2;
 const HOVER_LIFT_PX = 60;
-const TOUCH_FOCUS_SCALE = 1.08;
 const NEARBY_OPACITY = 0.9;
 const FAR_OPACITY = 0.35;
 const NEARBY_SCALE = 1.02;
 const FAR_SCALE = 0.82;
 const FADE_DISTANCE = 3;
+/** Spostamento orizzontale (px) applicato solo alle carte successive a quella in hover */
+const SHIFT_AFTER_SELECTED = 28;
 
 export default function HandZoneFanScroll({
     cards = [],
@@ -234,7 +235,6 @@ export default function HandZoneFanScroll({
                 top: -(cardHeight/2),
                 minHeight: fanHeight + (cardHeight/2),
                 overflow: 'visible',
-                // py: 1,
                 touchAction: 'pan-x',
             }}
         >
@@ -242,7 +242,7 @@ export default function HandZoneFanScroll({
                 ref={scrollRef}
                 sx={{
                     overflowX: 'auto',
-                    overflowY: 'visible',
+                    overflowY: 'hidden',
                     width: '100%',
                     display: 'flex',
                     alignItems: 'flex-end',
@@ -268,13 +268,17 @@ export default function HandZoneFanScroll({
                         const isHighlighted = showFullIndex && hoveredIndex === index;
                         const distanceFromHovered =
                             hoveredIndex === null ? null : Math.abs(index - hoveredIndex);
+                        const extraShift =
+                            showFullIndex && hoveredIndex !== null && index > hoveredIndex
+                                ? SHIFT_AFTER_SELECTED
+                                : 0;
                         return (
                             <FanCardInScroll
                                 key={card.uuid}
                                 index={index}
                                 cardWidth={CARD_WIDTH}
                                 cardHeight={cardHeight}
-                                translateX={pos.translateX}
+                                translateX={pos.translateX + extraShift}
                                 translateY={pos.translateY}
                                 rotation={pos.rotation}
                                 isHighlighted={isHighlighted}
