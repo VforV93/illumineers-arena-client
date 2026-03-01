@@ -54,13 +54,29 @@ export default function HandZone({
         topOffset: string;
     }
 
+    // Scale factor for opponent hand (smaller)
+    const opponentScale = 0.5;
+
     // Dynamic card dimensions based on screen size
     const getCardDimensions = (isOpponent: boolean): CardDimensions => {
-        if (isMobile) return { width: 90, height: 125, scale: 1, hoverOffset: isOpponent ? 0 : 50, topOffset: isOpponent ? '-40px' : '-10px' }; 
-        if (!isSmall) return { width: 100, height: 140, scale: 1, hoverOffset: isOpponent ? 0 : 60, topOffset: isOpponent ? '-100px' : '-10px' };
-        if (!isMedium) return { width: 120, height: 168, scale: 1, hoverOffset: isOpponent ? 0 : 70, topOffset: isOpponent ? '-75px' : '-10px' };
-        if (!isLarge) return { width: 140, height: 196, scale: 1, hoverOffset: isOpponent ? 0 : 80, topOffset: isOpponent ? '-100px' : '-10px' };
-        return { width: 144, height: 200, scale: 1, hoverOffset: isOpponent ? 0 : 90, topOffset: isOpponent ? '-100px' : '-10px' }; // Desktop
+        if (isMobile) {
+            const w = 90; const h = 125;
+            return { width: isOpponent ? w * opponentScale : w, height: isOpponent ? h * opponentScale : h, scale: 1, hoverOffset: isOpponent ? 0 : 50, topOffset: isOpponent ? '-14px' : '-10px' };
+        }
+        if (!isSmall) {
+            const w = 100; const h = 140;
+            return { width: isOpponent ? w * opponentScale : w, height: isOpponent ? h * opponentScale : h, scale: 1, hoverOffset: isOpponent ? 0 : 60, topOffset: isOpponent ? '-38px' : '-10px' };
+        }
+        if (!isMedium) {
+            const w = 120; const h = 168;
+            return { width: isOpponent ? w * opponentScale : w, height: isOpponent ? h * opponentScale : h, scale: 1, hoverOffset: isOpponent ? 0 : 70, topOffset: isOpponent ? '-32px' : '-10px' };
+        }
+        if (!isLarge) {
+            const w = 140; const h = 196;
+            return { width: isOpponent ? w * opponentScale : w, height: isOpponent ? h * opponentScale : h, scale: 1, hoverOffset: isOpponent ? 0 : 80, topOffset: isOpponent ? '-38px' : '-10px' };
+        }
+        const w = 144; const h = 200;
+        return { width: isOpponent ? w * opponentScale : w, height: isOpponent ? h * opponentScale : h, scale: 1, hoverOffset: isOpponent ? 0 : 90, topOffset: isOpponent ? '-38px' : '-10px' }; // Desktop
     };
 
     const cardDimensions = getCardDimensions(isOpponent);
@@ -68,27 +84,30 @@ export default function HandZone({
     // Calculate dynamic spacing based on container width and number of cards
     const calculateSpacing = (total: number) => {
         if (total <= 1) return 0;
-        
-        // Maximum desired spacing (like Duels.ink)
-        const maxSpacing = isMobile ? 60 : 100.667;
-        
-        // Minimum spacing (cards can overlap)
-        const minSpacing = isMobile ? 30 : 40;
-        
+
+        const w = cardDimensions.width;
+        // Opponent: cards always overlap a bit (spacing < width), like player's fan
+        const maxSpacing = isOpponent
+            ? w * 0.72  // ~28% overlap
+            : (isMobile ? 60 : 100.667);
+        const minSpacing = isOpponent
+            ? w * 0.5   // at least ~50% overlap when many cards
+            : (isMobile ? 30 : 40);
+
         // Calculate total width needed with max spacing
-        const totalWidthNeeded = (total - 1) * maxSpacing + cardDimensions.width;
-        
+        const totalWidthNeeded = (total - 1) * maxSpacing + w;
+
         // Available width (with some padding)
         const availableWidth = containerWidth - 40; // 20px padding on each side
-        
+
         // If cards fit with max spacing, use it
         if (totalWidthNeeded <= availableWidth) {
             return maxSpacing;
         }
-        
+
         // Otherwise, calculate spacing to fit all cards
-        const calculatedSpacing = (availableWidth - cardDimensions.width) / (total - 1);
-        
+        const calculatedSpacing = (availableWidth - w) / (total - 1);
+
         // Don't go below minimum spacing
         return Math.max(minSpacing, calculatedSpacing);
     };
@@ -158,7 +177,7 @@ export default function HandZone({
                 opacity: 1,
                 transform: `translateX(${pos.translateX}px) translateY(${isOpponent ? -pos.translateY : pos.translateY}px) rotate(${isOpponent ? -pos.rotation : pos.rotation}deg)`,
                 transition: 'transform 0.15s ease-out, box-shadow 0.15s ease-out',
-                cursor: card && !card.selectable ? 'not-allowed' : 'pointer',
+                cursor: isOpponent ? 'default' : (card && !card.selectable ? 'not-allowed' : 'pointer'),
             };
 
             if (isHoveredAtBase) {
@@ -172,14 +191,7 @@ export default function HandZone({
 
             return {
                 ...baseStyle,
-                '&:hover': !isOpponent
-                    ? undefined
-                    : {
-                        transform: `translateX(${pos.translateX}px) translateY(${isOpponent ? -(pos.translateY + hoverOffset) : (pos.translateY - hoverOffset)}px) rotate(0deg) scale(${cardDimensions.scale})`,
-                        zIndex: 1000,
-                        boxShadow: '0 16px 48px rgba(0, 0, 0, 0.8)',
-                        transition: 'transform 0.15s ease-out, box-shadow 0.15s ease-out',
-                    },
+                '&:hover': !isOpponent ? undefined : undefined, // no hover for opponent
             };
         },
         cardBack: (index: number) => {
@@ -200,11 +212,14 @@ export default function HandZone({
                 opacity: 1,
                 transform: `translateX(${pos.translateX}px) translateY(${isOpponent ? -pos.translateY : pos.translateY}px) rotate(${isOpponent ? -pos.rotation : pos.rotation}deg)`,
                 backgroundColor: '#1a1a2e',
-                border: '1px solid rgba(255, 255, 255, 0.2)',
+                border: isOpponent ? '1.5px solid rgba(255, 255, 255, 0.35)' : '1px solid rgba(255, 255, 255, 0.2)',
                 borderRadius: '0.5rem',
-                backgroundImage: 'linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)',
+                backgroundImage: isOpponent
+                    ? 'linear-gradient(145deg, #1e2a4a 0%, #16213e 45%, #0d1b2a 100%)'
+                    : 'linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)',
+                boxShadow: isOpponent ? '0 2px 8px rgba(0, 0, 0, 0.4)' : undefined,
                 transition: 'transform 0.15s ease-out, box-shadow 0.15s ease-out',
-                cursor: 'pointer',
+                cursor: isOpponent ? 'default' : 'pointer',
             };
 
             if (isHoveredAtBase) {
@@ -218,11 +233,7 @@ export default function HandZone({
 
             return {
                 ...baseStyle,
-                '&:hover': !isOpponent ? undefined : {
-                    transform: `translateX(${pos.translateX}px) translateY(${isOpponent ? -(pos.translateY + hoverOffset) : (pos.translateY - hoverOffset)}px) rotate(0deg) scale(${cardDimensions.scale})`,
-                    zIndex: 99,
-                    boxShadow: '0 16px 48px rgba(0, 0, 0, 0.8)',
-                },
+                '&:hover': undefined, // no hover for opponent (cardBack is only used for opponent card backs)
             };
         },
         zonePlaceholder: {
@@ -233,14 +244,19 @@ export default function HandZone({
         opponentCardCount: {
             position: 'absolute',
             left: '50%',
-            top: '50%',
-            transform: 'translate(-50%, -50%)',
+            top: '8px',
+            transform: 'translateX(-50%)',
             pointerEvents: 'none',
             zIndex: 100,
-            fontSize: '1rem',
-            fontWeight: 600,
-            color: 'rgba(255, 255, 255, 0.85)',
-            textShadow: '0 1px 2px rgba(0, 0, 0, 0.5)',
+            fontSize: '0.95rem',
+            fontWeight: 700,
+            color: 'rgba(255, 255, 255, 1)',
+            textShadow: '0 1px 3px rgba(0, 0, 0, 0.8), 0 0 1px rgba(0, 0, 0, 1)',
+            backgroundColor: 'rgba(0, 0, 0, 0.55)',
+            px: 1.25,
+            py: 0.5,
+            borderRadius: '999px',
+            border: '1px solid rgba(255, 255, 255, 0.25)',
         },
     };
 
@@ -270,7 +286,7 @@ export default function HandZone({
                             key={`hand-card-${i}`}
                             sx={{
                                 ...styles.card(i, card),
-                                pointerEvents: 'auto',
+                                pointerEvents: isOpponent ? 'none' : 'auto',
                             }}
                             onMouseEnter={!isOpponent ? (e) => {
                                 setHoveredCardIndex(i);
@@ -292,7 +308,7 @@ export default function HandZone({
                     Array.from({ length: displayCount }).map((_, i) => (
                         <Box
                             key={`hand-cardback-${i}`}
-                            sx={styles.cardBack(i)}
+                            sx={{ ...styles.cardBack(i), pointerEvents: isOpponent ? 'none' : 'auto' }}
                             onMouseEnter={!isOpponent ? (e) => {
                                 setHoveredCardIndex(i);
                                 setHoveredCardDeltaY(typeof window !== 'undefined' ? window.innerHeight - e.currentTarget.getBoundingClientRect().bottom : 0);

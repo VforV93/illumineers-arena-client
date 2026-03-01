@@ -135,20 +135,24 @@ export default function DiscardPile({ cardCount = 0, trayPlayer, isOpponent = fa
             onMouseLeave={hasCardLogic ? handlePreviewClose : undefined}
             onClick={hasCardLogic ? handleDiscardToggle : undefined}
         >
-            <Box sx={styles.cardFrame}>
-                {showCard ? (
-                    <Box sx={styles.discardImageLayer} />
-                ) : (
-                    <Box
-                        sx={{
-                            width: '100%',
-                            height: '100%',
-                            backgroundColor: 'rgba(0, 0, 0, 0.5)',
-                        }}
-                    />
-                )}
+            {discardCount > 0 ? (
+                <Box sx={styles.cardFrame}>
+                    {showCard ? (
+                        <Box sx={styles.discardImageLayer} />
+                    ) : (
+                        <Box
+                            sx={{
+                                width: '100%',
+                                height: '100%',
+                                backgroundColor: 'rgba(0, 0, 0, 0.5)',
+                            }}
+                        />
+                    )}
+                    <Typography sx={styles.pileCount}>{discardCount}</Typography>
+                </Box>
+            ) : (
                 <Typography sx={styles.pileCount}>{discardCount}</Typography>
-            </Box>
+            )}
             {showCard && (
                 <CardPreviewPopover
                     open={open}

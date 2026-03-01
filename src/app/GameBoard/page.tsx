@@ -230,6 +230,8 @@ export default function GameBoard() {
                                 cards={opponentInkwell}
                                 cardback={opponentCardback}
                                 isCompact
+                                trayPlayer={opponentPlayer}
+                                isOpponent
                             />
                         )}
                         <HandZone isOpponent cardback={opponentCardback} cards={opponentHand} />
@@ -315,6 +317,7 @@ export default function GameBoard() {
                             selectableInk={playerSelectableInk}
                             cardback={playerCardback}
                             isCompact
+                            trayPlayer={connectedPlayer}
                         />
                     )}
                         <HandZone cardback={playerCardback} cards={playerHand} />

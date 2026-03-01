@@ -1,12 +1,17 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Box, Typography } from '@mui/material';
 import Image from 'next/image';
 import { s3TokenImageURL, s3URLByCard } from '@/app/_utils/s3Utils';
 import { CardStyle } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import type { ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import GameCard from '@/app/_components/_sharedcomponents/Cards/GameCard';
+import { useCardPreview } from '@/app/_hooks/useCardPreview';
+import CardPreviewPopover from '@/app/_components/_sharedcomponents/Cards/CardPreviewPopover';
+import { useGame } from '@/app/_contexts/Game.context';
+import { usePopup } from '@/app/_contexts/Popup.context';
+import { PopupSource } from '@/app/_components/_sharedcomponents/Popup/Popup.types';
 
 interface InkwellZoneProps {
     available: number;
@@ -17,6 +22,8 @@ interface InkwellZoneProps {
     selectableInk?: boolean;
     isOpponent?: boolean;
     cardback: string;
+    /** Se fornito, in versione compatta la zona è cliccabile e apre il popup con la lista (come DiscardPile) */
+    trayPlayer?: string;
 }
 
 export default function InkwellZone({
@@ -27,7 +34,48 @@ export default function InkwellZone({
     selectableInk = false,
     isOpponent = false,
     cardback,
+    trayPlayer,
 }: InkwellZoneProps) {
+    const [previewCardType, setPreviewCardType] = useState<string>('character');
+    const { connectedPlayer } = useGame();
+    const { togglePopup, popups } = usePopup();
+
+    const handleInkwellToggle = () => {
+        if (!trayPlayer) return;
+        const playerName = connectedPlayer !== trayPlayer ? "Your Opponent's" : 'Your';
+        const existingPopup = popups.find((popup) => popup.uuid === `${trayPlayer}-inkwell`);
+        if (existingPopup && existingPopup.source === PopupSource.PromptState) {
+            return;
+        }
+        togglePopup('pile', {
+            uuid: `${trayPlayer}-inkwell`,
+            title: `${playerName} Inkwell`,
+            cards,
+            source: PopupSource.User,
+            buttons: null,
+            cardback,
+        });
+    };
+
+    const {
+        anchorElement,
+        open,
+        previewImage,
+        handlePreviewOpen,
+        handlePreviewClose,
+        popoverConfig,
+    } = useCardPreview({
+        hoverDelay: 200,
+        defaultAnchorOrigin: {
+            vertical: isOpponent ? 'top' : 'bottom',
+            horizontal: 'right',
+        },
+        defaultTransformOrigin: {
+            vertical: isOpponent ? 'top' : 'bottom',
+            horizontal: 'left',
+        },
+    });
+
     // Tre gruppi: exerted true (pile), exerted false (pile), visibili con id (singole)
     const visibleUngroupedExertedTrue = cards.filter((c) => Boolean(c?.id) && c.exerted === true);
     const visibleUngroupedExertedFalse = cards.filter((c) => Boolean(c?.id) && c.exerted === false);
@@ -36,6 +84,11 @@ export default function InkwellZone({
     const exertedFalse = cards.filter((c) => !c?.id && c.exerted === false);
 
     const cardbackUrl = `/lorcana/cardbacks/card-back-${cardback}.webp`;
+
+    const openPreviewForCard = (event: React.MouseEvent<HTMLElement>, card: ICardData) => {
+        setPreviewCardType(card.type ?? 'character');
+        handlePreviewOpen(event, `url(${s3URLByCard(card, CardStyle.Plain)})`);
+    };
 
     const styles = {
         inkwellZone: {
@@ -52,7 +105,7 @@ export default function InkwellZone({
                 border: selectableInk ? '2px solid var(--selection-green)' : '1px solid rgba(255, 255, 255, 0.22)',
             }),
         },
-        // --- Compact: icona sopra, testo sotto ---
+        // --- Compact: icona sopra, testo sotto (cliccabile come DiscardPile per aprire lista) ---
         inkwellCompact: {
             display: 'flex',
             flexDirection: 'column',
@@ -60,13 +113,18 @@ export default function InkwellZone({
             justifyContent: 'center',
             gap: '0.25rem',
             padding: '0.35rem 0.5rem',
-            marginLeft: '0.5rem',
             borderRadius: '5px',
             background: selectableInk ? 'rgba(114, 249, 121, 0.08)' : 'transparent',
             border: selectableInk ? '2px solid var(--selection-green)' : '1px solid rgba(255, 255, 255, 0.22)',
             transition: 'background-color 0.3s ease',
             width: '100%',
             height: '100%',
+            ...(trayPlayer && {
+                cursor: 'pointer',
+                '&:hover': {
+                    background: 'rgba(255, 255, 255, 0.1)',
+                },
+            }),
         },
         imageStyleCompact: {
             width: '2rem',
@@ -171,7 +229,12 @@ export default function InkwellZone({
     return (
         <Box sx={styles.inkwellZone}>
             {isCompact ? (
-                <Box sx={styles.inkwellCompact}>
+                <Box
+                    sx={styles.inkwellCompact}
+                    onClick={trayPlayer ? handleInkwellToggle : undefined}
+                    role={trayPlayer ? 'button' : undefined}
+                    aria-label={trayPlayer ? 'Show inkwell cards' : undefined}
+                >
                     <Image
                         src={s3TokenImageURL('resource-icon')}
                         alt="Inkwell"
@@ -207,18 +270,43 @@ export default function InkwellZone({
                                     </Box>
                                 )}
                                 {visibleUngroupedExertedTrue.map((card: ICardData) => (
-                                    <Box key={card.uuid ?? card.id} sx={styles.pileCardBack(s3URLByCard(card, CardStyle.Plain), true)} >
-                                    </Box>
+                                    <Box
+                                        key={card.uuid ?? card.id}
+                                        sx={{
+                                            ...styles.pileCardBack(s3URLByCard(card, CardStyle.Plain), true),
+                                            cursor: 'pointer',
+                                        }}
+                                        onMouseEnter={(e) => openPreviewForCard(e, card)}
+                                        onMouseLeave={handlePreviewClose}
+                                    />
                                 ))}
                                 {visibleUngroupedExertedFalse.map((card: ICardData) => (
-                                    <Box key={card.uuid ?? card.id} sx={styles.pileCardBack(s3URLByCard(card, CardStyle.Plain), false)} >
-                                    </Box>
+                                    <Box
+                                        key={card.uuid ?? card.id}
+                                        sx={{
+                                            ...styles.pileCardBack(s3URLByCard(card, CardStyle.Plain), false),
+                                            cursor: 'pointer',
+                                        }}
+                                        onMouseEnter={(e) => openPreviewForCard(e, card)}
+                                        onMouseLeave={handlePreviewClose}
+                                    />
                                 ))}
                             </>
                         ) : (
                             <Typography sx={styles.zonePlaceholder}>Inkwell</Typography>
                         )}
                     </Box>
+                    {!isCompact && (visibleUngroupedExertedTrue.length > 0 || visibleUngroupedExertedFalse.length > 0) && (
+                        <CardPreviewPopover
+                            open={open}
+                            anchorElement={anchorElement}
+                            onClose={handlePreviewClose}
+                            cardType={previewCardType}
+                            previewImage={previewImage}
+                            anchorOrigin={popoverConfig().anchorOrigin}
+                            transformOrigin={popoverConfig().transformOrigin}
+                        />
+                    )}
                 </Box>
             )}
         </Box>
