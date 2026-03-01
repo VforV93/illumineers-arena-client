@@ -140,7 +140,7 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
                     <Box sx={{ display: 'flex', flexDirection: 'column', gap: '0.375rem', minHeight: 0, height: '100%' }}>
                         {displayOpponentItems.length > 0 && (
                             <Box sx={{ flexShrink: 0, minWidth: 0, overflow: 'hidden' }}>
-                                <ItemsZone items={displayOpponentItems} newShiftedParentIds={newShiftedParentIds} />
+                                <ItemsZone items={displayOpponentItems} newShiftedParentIds={newShiftedParentIds} isOpponent />
                             </Box>
                         )}
                         <Box sx={{ flex: 1, minHeight: 0, minWidth: 0 }}>

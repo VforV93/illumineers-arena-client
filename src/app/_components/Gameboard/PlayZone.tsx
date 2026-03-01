@@ -1,10 +1,15 @@
 'use client';
 
+import React from 'react';
 import { Box, Typography, useTheme } from '@mui/material';
 import { keyframes } from '@mui/system';
+import { useDrop } from 'react-dnd';
 import GameCard from '@/app/_components/_sharedcomponents/Cards/GameCard';
 import { CardStyle } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
+import type { ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import type { ICardDataWithFade, LocationGroup } from './_subcomponents/useHandleCards';
+import { useGame } from '@/app/_contexts/Game.context';
+import { GAME_CARD_DRAG_TYPE } from '@/app/_constants/constants';
 
 interface PlayZoneProps {
     /** When true, uses opponent field styling; when false, player field. */
@@ -51,6 +56,47 @@ export default function PlayZone({
     sx = {},
 }: PlayZoneProps) {
     const theme = useTheme();
+    const { connectedPlayer, sendGameMessage, gameState } = useGame();
+
+    const canDropPlay = (item: { card: ICardData }) => {
+        if (isOpponent) return false;
+        const c = item.card;
+        return (
+            c.zone === 'hand' &&
+            c.selectable &&
+            c.controllerId === connectedPlayer &&
+            gameState?.players[connectedPlayer]?.promptState?.promptType === 'actionWindow'
+        );
+    };
+
+    const canDropChallenge = (item: { card: ICardData }) => {
+        if (!isOpponent) return false;
+        const c = item.card;
+        return (
+            c.zone === 'character' &&
+            c.selectable &&
+            c.controllerId === connectedPlayer &&
+            gameState?.players[connectedPlayer]?.promptState?.promptType === 'actionWindow'
+        );
+    };
+
+    const canDropItem = (item: { card: ICardData }) => canDropPlay(item) || canDropChallenge(item);
+
+    const [{ canDrop, isOver }, dropRef] = useDrop({
+        accept: GAME_CARD_DRAG_TYPE,
+        canDrop: canDropItem,
+        drop: (item: { card: ICardData }) => {
+            if (canDropChallenge(item)) {
+                sendGameMessage(['directAction', { sourceCardUuid: item.card.uuid, actionType: 'challenge' }]);
+            } else if (canDropPlay(item)) {
+                sendGameMessage(['directAction', { sourceCardUuid: item.card.uuid, actionType: 'play' }]);
+            }
+        },
+        collect: (monitor) => ({ canDrop: monitor.canDrop(), isOver: monitor.isOver() }),
+    });
+
+    const showDropHighlight = isOver && canDrop;
+
     const styles = {
         fieldRow: {
             height: '100%',
@@ -261,7 +307,19 @@ export default function PlayZone({
     // }
 
     return (
-        <Box sx={{ ...styles.fieldRow, ...sx }}>
+        <Box
+            ref={dropRef as unknown as React.Ref<HTMLDivElement>}
+            sx={[
+                styles.fieldRow,
+                sx,
+                showDropHighlight && {
+                    outline: '2px solid var(--selection-green)',
+                    outlineOffset: '2px',
+                    borderRadius: '0.5rem',
+                    boxShadow: '0 0 12px rgba(114, 249, 121, 0.4)',
+                },
+            ]}
+        >
             <Box sx={styles.cardsFlex}>
                 {/* {locationsGrouped.map(({ location, characters: locChars }) => (
                     <Box key={location.uuid}>

@@ -155,3 +155,6 @@ export const cardbacks = [
 export const GAME_BOARD_LAYOUT_KEY = 'illumineers-game-board-layout';
 
 export type GameBoardLayoutPreference = 'new' | 'old';
+
+/** Drag type for react-dnd: game card dragged onto zones */
+export const GAME_CARD_DRAG_TYPE = 'GAME_CARD';

@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Box, PopoverOrigin, Typography } from '@mui/material';
 import Image, { ImageProps } from 'next/image';
+import { useDrag } from 'react-dnd';
 import { CardStyle, ICardData, Keyword, KeywordName } from './CardTypes';
+import { GAME_CARD_DRAG_TYPE } from '@/app/_constants/constants';
 import { useGame } from '@/app/_contexts/Game.context';
 import { usePopup } from '@/app/_contexts/Popup.context';
 import { s3URLByCard } from '@/app/_utils/s3Utils';
@@ -169,6 +171,22 @@ const GameCard: React.FC<IGameCardProps> = ({
     }
 
     const { isUnderCardsSelectable, handleUnderCardsClick } = useUnderCards(card, cardback);
+
+    const canDragCard = (): boolean => {
+        if (!card.selectable || disabled) return false;
+        if (card.controllerId !== connectedPlayer) return false;
+        const promptType = getConnectedPlayerPrompt()?.promptType;
+        if (card.zone === 'hand') return promptType === 'ink' || promptType === 'actionWindow';
+        if ((card.zone === 'character' || card.zone === 'location') && card.questValue) return promptType === 'actionWindow';
+        return false;
+    };
+
+    const [{ isDragging }, dragRef] = useDrag({
+        type: GAME_CARD_DRAG_TYPE,
+        item: () => ({ card }),
+        canDrag: canDragCard,
+        collect: (monitor) => ({ isDragging: monitor.isDragging() }),
+    });
 
     const borderColor = getBorderColor(card, connectedPlayer, getConnectedPlayerPrompt()?.promptType, cardStyle);
     const distributionAmount = distributionPromptData?.valueDistribution.find((item: DistributionEntry) => item.uuid === card.uuid)?.amount || 0;
@@ -536,7 +554,14 @@ const GameCard: React.FC<IGameCardProps> = ({
     }
 
     return (
-        <Box sx={{ ...styles.cardContainer, ...(isFading && styles.fadeOutEffect) }}>
+        <Box
+            ref={dragRef as unknown as React.Ref<HTMLDivElement>}
+            sx={{
+                ...styles.cardContainer,
+                ...(isFading && styles.fadeOutEffect),
+                ...(isDragging && { opacity: 0.5 }),
+            }}
+        >
             <Box
                 sx={{
                     ...styles.card,

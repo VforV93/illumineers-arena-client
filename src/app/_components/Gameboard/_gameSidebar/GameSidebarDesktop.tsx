@@ -295,7 +295,7 @@ export default function GameSidebarDesktop({
                     >
                         <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: '4px', overflow: 'visible', width: '100%' }}>
                             <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
-                                {initialCompact && <LoreCounter count={opponentLore} isCompact />}
+                                {initialCompact && <LoreCounter count={opponentLore} isCompact isOpponent />}
                                 {opponentTimeRemaining !== undefined && opponentCountdown !== undefined && opponentCountdown >= 0 && (
                                     <Typography sx={{ fontFamily: 'monospace', fontWeight: 'bold', fontSize: '0.7rem', color: 'rgba(255, 255, 255, 0.5)', marginBottom: 0 }}>{formatTime(opponentCountdown)}</Typography>
                                 )}

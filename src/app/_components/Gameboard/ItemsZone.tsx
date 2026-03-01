@@ -1,10 +1,15 @@
 'use client';
 
+import React from 'react';
 import { Box, Typography, useTheme } from '@mui/material';
 import { keyframes } from '@mui/system';
+import { useDrop } from 'react-dnd';
 import GameCard from '@/app/_components/_sharedcomponents/Cards/GameCard';
 import { CardStyle } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
+import type { ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import type { ICardDataWithFade } from './_subcomponents/useHandleCards';
+import { useGame } from '@/app/_contexts/Game.context';
+import { GAME_CARD_DRAG_TYPE } from '@/app/_constants/constants';
 
 /** Aspect ratio for item cards in play (matches GameCard InPlay style). */
 const ITEM_CARD_ASPECT_RATIO = '367 / 376';
@@ -49,6 +54,8 @@ export interface ItemsZoneProps {
     variant?: 'strip' | 'zone';
     /** When true, render only card nodes (no wrapper) so parent flex can wrap with other content. */
     renderInline?: boolean;
+    /** When true, this is the opponent's zone (no drop target). */
+    isOpponent?: boolean;
     sx?: object;
 }
 
@@ -57,9 +64,35 @@ export default function ItemsZone({
     newShiftedParentIds = new Set(),
     variant = 'zone',
     renderInline = false,
+    isOpponent = false,
     sx = {},
 }: ItemsZoneProps) {
     const theme = useTheme();
+    const { connectedPlayer, sendGameMessage, gameState } = useGame();
+
+    const canDropPlay = (item: { card: ICardData }) => {
+        if (isOpponent) return false;
+        const c = item.card;
+        return (
+            c.zone === 'hand' &&
+            c.selectable &&
+            c.controllerId === connectedPlayer &&
+            gameState?.players[connectedPlayer]?.promptState?.promptType === 'actionWindow'
+        );
+    };
+
+    const [{ canDrop, isOver }, dropRef] = useDrop({
+        accept: GAME_CARD_DRAG_TYPE,
+        canDrop: canDropPlay,
+        drop: (item: { card: ICardData }) => {
+            if (!canDropPlay(item)) return;
+            sendGameMessage(['directAction', { sourceCardUuid: item.card.uuid, actionType: 'play' }]);
+        },
+        collect: (monitor) => ({ canDrop: monitor.canDrop(), isOver: monitor.isOver() }),
+    });
+
+    const showDropHighlight = !isOpponent && isOver && canDrop;
+
     const styles = {
         itemsZone: {
             borderRadius: '0.5rem',
@@ -145,7 +178,17 @@ export default function ItemsZone({
 
     if (items.length === 0) {
         return (
-            <Box sx={{ ...styles.itemsZone, ...sx }}>
+            <Box
+                ref={dropRef as unknown as React.Ref<HTMLDivElement>}
+                sx={[
+                    styles.itemsZone,
+                    sx,
+                    showDropHighlight && {
+                        border: '2px solid var(--selection-green)',
+                        boxShadow: '0 0 12px rgba(114, 249, 121, 0.4)',
+                    },
+                ]}
+            >
                 <Typography sx={styles.zonePlaceholder}>Items</Typography>
             </Box>
         );
@@ -154,7 +197,18 @@ export default function ItemsZone({
     const layoutStyle = variant === 'strip' ? styles.itemsZoneStrip : styles.itemsZoneWrap;
 
     return (
-        <Box sx={{ ...styles.itemsZone, ...layoutStyle, ...sx }}>
+        <Box
+            ref={dropRef as unknown as React.Ref<HTMLDivElement>}
+            sx={[
+                styles.itemsZone,
+                layoutStyle,
+                sx,
+                showDropHighlight && {
+                    border: '2px solid var(--selection-green)',
+                    boxShadow: '0 0 12px rgba(114, 249, 121, 0.4)',
+                },
+            ]}
+        >
             {items.map(renderItemCard)}
         </Box>
     );

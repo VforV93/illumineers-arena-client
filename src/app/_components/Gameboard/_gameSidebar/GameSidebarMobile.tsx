@@ -215,7 +215,7 @@ export default function GameSidebarMobile({
                 <Box sx={mobileBarStyles.barLeft}>
                     {isTopBar ? (
                         <>
-                            <LoreCounter count={opponentLore} isCompact />
+                            <LoreCounter count={opponentLore} isCompact isOpponent />
                             <Box sx={mobileBarStyles.barAvatar}>
                                 <PlayerAvatar avatar={opponentAvatar} size="3rem" role={opponentRole as Role} />
                             </Box>

@@ -3,6 +3,8 @@
 import { Box, Typography, useMediaQuery } from '@mui/material';
 import dynamic from 'next/dynamic';
 import { useState, useEffect, useRef } from 'react';
+import { DndProvider } from 'react-dnd';
+import { HTML5Backend } from 'react-dnd-html5-backend';
 import Confetti from 'react-confetti';
 import useHandleCards from '../_components/Gameboard/_subcomponents/useHandleCards';
 import { useGame } from '../_contexts/Game.context';
@@ -207,7 +209,9 @@ function GameBoardNewLayout() {
                     tweenDuration={3000}
                 />
             )}
-            <LayoutComponent {...layoutProps} />
+            <DndProvider backend={HTML5Backend}>
+                <LayoutComponent {...layoutProps} />
+            </DndProvider>
         </>
     );
 }

@@ -124,7 +124,7 @@ export default function GameBoardDesktop(props: GameBoardLayoutProps) {
 
                     {/* Row 2: Opponent Zones */}
                     <Box sx={styles.opponentZonesRow}>
-                        <LoreCounter count={opponentLore} />
+                        <LoreCounter count={opponentLore} isOpponent />
                         <InkwellZone
                             available={opponentAvailableInk}
                             total={opponentInkwell.length}
@@ -133,7 +133,7 @@ export default function GameBoardDesktop(props: GameBoardLayoutProps) {
                             isOpponent
                             cardback={opponentCardback}
                         />
-                        <ItemsZone items={displayOpponentItems} newShiftedParentIds={newShiftedParentIds} />
+                        <ItemsZone items={displayOpponentItems} newShiftedParentIds={newShiftedParentIds} isOpponent />
                     </Box>
 
                     {/* Row 3: Opponent Field */}

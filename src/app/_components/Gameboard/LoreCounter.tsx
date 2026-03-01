@@ -1,7 +1,11 @@
 'use client';
 
 import { Box, Typography, keyframes } from '@mui/material';
-import { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { useDrop } from 'react-dnd';
+import type { ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
+import { useGame } from '@/app/_contexts/Game.context';
+import { GAME_CARD_DRAG_TYPE } from '@/app/_constants/constants';
 
 interface AnimationItem {
     id: number;
@@ -12,12 +16,39 @@ interface AnimationItem {
 interface LoreCounterProps {
     count: number;
     isCompact?: boolean;
+    /** When true, this is the opponent's lore counter (no drop target). */
+    isOpponent?: boolean;
 }
 
-export default function LoreCounter({ count, isCompact = false }: LoreCounterProps) {
+export default function LoreCounter({ count, isCompact = false, isOpponent = false }: LoreCounterProps) {
     const [prevCount, setPrevCount] = useState(count);
     const [animations, setAnimations] = useState<AnimationItem[]>([]);
     const animationIdRef = useRef(0);
+    const { connectedPlayer, sendGameMessage, gameState } = useGame();
+
+    const canDropQuest = (item: { card: ICardData }) => {
+        if (isOpponent) return false;
+        const c = item.card;
+        return (
+            (c.zone === 'character' || c.zone === 'location') &&
+            !!c.questValue &&
+            c.selectable &&
+            c.controllerId === connectedPlayer &&
+            gameState?.players[connectedPlayer]?.promptState?.promptType === 'actionWindow'
+        );
+    };
+
+    const [{ canDrop, isOver }, dropRef] = useDrop({
+        accept: GAME_CARD_DRAG_TYPE,
+        canDrop: canDropQuest,
+        drop: (item: { card: ICardData }) => {
+            if (!canDropQuest(item)) return;
+            sendGameMessage(['directAction', { sourceCardUuid: item.card.uuid, actionType: 'quest' }]);
+        },
+        collect: (monitor) => ({ canDrop: monitor.canDrop(), isOver: monitor.isOver() }),
+    });
+
+    const showDropHighlight = !isOpponent && isOver && canDrop;
 
     useEffect(() => {
         if (count !== prevCount) {
@@ -135,7 +166,17 @@ export default function LoreCounter({ count, isCompact = false }: LoreCounterPro
     };
 
     return (
-        <Box sx={styles.loreCounter}>
+        <Box
+            ref={dropRef as unknown as React.Ref<HTMLDivElement>}
+            sx={[
+                styles.loreCounter,
+                showDropHighlight && {
+                    outline: '2px solid var(--selection-green)',
+                    outlineOffset: '2px',
+                    boxShadow: '0 0 12px rgba(114, 249, 121, 0.4)',
+                },
+            ]}
+        >
             <Typography sx={styles.countText}>
                 {count}
             </Typography>

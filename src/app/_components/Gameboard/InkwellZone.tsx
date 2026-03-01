@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { Box, Typography } from '@mui/material';
 import Image from 'next/image';
+import { useDrop } from 'react-dnd';
 import { s3TokenImageURL, s3URLByCard } from '@/app/_utils/s3Utils';
 import { CardStyle } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import type { ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
@@ -12,6 +13,7 @@ import CardPreviewPopover from '@/app/_components/_sharedcomponents/Cards/CardPr
 import { useGame } from '@/app/_contexts/Game.context';
 import { usePopup } from '@/app/_contexts/Popup.context';
 import { PopupSource } from '@/app/_components/_sharedcomponents/Popup/Popup.types';
+import { GAME_CARD_DRAG_TYPE } from '@/app/_constants/constants';
 
 interface InkwellZoneProps {
     available: number;
@@ -37,8 +39,41 @@ export default function InkwellZone({
     trayPlayer,
 }: InkwellZoneProps) {
     const [previewCardType, setPreviewCardType] = useState<string>('character');
-    const { connectedPlayer } = useGame();
+    const { connectedPlayer, sendGameMessage, gameState } = useGame();
     const { togglePopup, popups } = usePopup();
+
+    const canDropInk = (item: { card: ICardData }) => {
+        if (isOpponent) return false;
+        const c = item.card;
+        return (
+            c.zone === 'hand' &&
+            c.selectable &&
+            c.controllerId === connectedPlayer &&
+            (gameState?.players[connectedPlayer]?.promptState?.promptType === 'ink' ||
+                gameState?.players[connectedPlayer]?.promptState?.promptType === 'actionWindow')
+        );
+    };
+
+    const [{ canDrop, isOver }, dropRef] = useDrop({
+        accept: GAME_CARD_DRAG_TYPE,
+        canDrop: canDropInk,
+        drop: (item: { card: ICardData }) => {
+            if (!canDropInk(item)) return;
+            const promptType = gameState?.players[connectedPlayer]?.promptState?.promptType;
+            const promptUuid = gameState?.players[connectedPlayer]?.promptState?.promptUuid;
+            const buttons = gameState?.players[connectedPlayer]?.promptState?.buttons as { command: string; arg: string; uuid: string }[] | undefined;
+            if (promptType === 'ink' && promptUuid && buttons) {
+                sendGameMessage(['cardClicked', item.card.uuid]);
+                const doneButton = buttons.find((b) => b.arg === 'done');
+                if (doneButton) sendGameMessage([doneButton.command, doneButton.arg, doneButton.uuid]);
+            } else if (promptType === 'actionWindow') {
+                sendGameMessage(['directAction', { sourceCardUuid: item.card.uuid, actionType: 'ink' }]);
+            }
+        },
+        collect: (monitor) => ({ canDrop: monitor.canDrop(), isOver: monitor.isOver() }),
+    });
+
+    const showDropHighlight = !isOpponent && isOver && canDrop;
 
     const handleInkwellToggle = () => {
         if (!trayPlayer) return;
@@ -227,7 +262,16 @@ export default function InkwellZone({
     };
 
     return (
-        <Box sx={styles.inkwellZone}>
+        <Box
+            ref={dropRef as unknown as React.Ref<HTMLDivElement>}
+            sx={[
+                styles.inkwellZone,
+                showDropHighlight && {
+                    border: '2px solid var(--selection-green)',
+                    boxShadow: '0 0 12px rgba(114, 249, 121, 0.4)',
+                },
+            ]}
+        >
             {isCompact ? (
                 <Box
                     sx={styles.inkwellCompact}

@@ -132,7 +132,7 @@ export default function GameBoardCompact(props: GameBoardLayoutProps) {
 
                     {/* Row 2: Opponent Zones - Compact: only ItemsZone */}
                     <Box sx={styles.opponentZonesRowCompact}>
-                        <ItemsZone items={displayOpponentItems} newShiftedParentIds={newShiftedParentIds} />
+                        <ItemsZone items={displayOpponentItems} newShiftedParentIds={newShiftedParentIds} isOpponent />
                     </Box>
 
                     {/* Row 3: Opponent Field */}
