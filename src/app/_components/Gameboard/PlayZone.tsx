@@ -205,7 +205,7 @@ export default function PlayZone({
     );
 
     const renderLocationGroupCard = (card: ICardDataWithFade, locChars: ICardDataWithFade[]) => (
-        <Box sx={{ border: '2px dotted rgba(255,255,255,0.4)', borderRadius: '0.5rem', padding: '0.2rem', display: 'flex', flexDirection: 'row', flexWrap: 'wrap', gap: '0.3rem', alignItems: 'flex-start' }}>
+        <Box sx={{ border: '2px dotted rgba(255, 255, 255, 0.8)', borderRadius: '0.5rem', padding: '0.2rem', display: 'flex', flexDirection: 'row', flexWrap: 'wrap', gap: '0.3rem', alignItems: 'flex-start' }}>
 
         <Box
             key={card.uuid}

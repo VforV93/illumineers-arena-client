@@ -1,6 +1,6 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { Box } from '@mui/material';
-import CardActionTray from './PlayerTray/CardActionTray';
+import CardActionTrayNew from './PlayerTray/CardActionTrayNew';
 import { debugBorder } from '@/app/_utils/debug';
 import { useGame } from '@/app/_contexts/Game.context';
 import FormattedText from '../../_sharedcomponents/FormattedText';
@@ -15,9 +15,6 @@ const MessageBoxCenter: React.FC<IMessageBoxCenterProps> = ({ isChatFocused }) =
     const { gameState, connectedPlayer } = useGame();
     const promptTitle = gameState?.players[connectedPlayer].promptState.promptTitle;
     const menuTitle = gameState?.players[connectedPlayer].promptState.menuTitle;
-
-    const warning = gameState?.players[connectedPlayer]?.timeRemainingStatus === 'Warning';
-    const danger = gameState?.players[connectedPlayer]?.timeRemainingStatus === 'Danger';
 
     const textRef = useRef<HTMLSpanElement>(null);
     const [isTruncated, setIsTruncated] = useState(false);
@@ -37,6 +34,7 @@ const MessageBoxCenter: React.FC<IMessageBoxCenterProps> = ({ isChatFocused }) =
     const styles = {
         messageBoxStyle: {
             ...debugBorder('yellow'),
+            width: '100%',
             position: 'absolute',
             left: '50%',
             top: 'calc(50% - 10px)',
@@ -139,7 +137,7 @@ const MessageBoxCenter: React.FC<IMessageBoxCenterProps> = ({ isChatFocused }) =
 
             </Box>
             <Box sx={styles.actionTrayContainer}>
-                <CardActionTray isChatFocused={isChatFocused} danger={danger} warning={warning} />
+                <CardActionTrayNew isChatFocused={isChatFocused} />
             </Box>
         </Box>
     );

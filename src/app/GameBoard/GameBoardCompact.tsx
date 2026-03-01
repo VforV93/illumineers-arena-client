@@ -191,8 +191,6 @@ export default function GameBoardCompact(props: GameBoardLayoutProps) {
                 open={sidebarOpen}
                 preferenceToggle={onPreferenceToggle}
                 isCompact
-                compactExpanded={compactSidebarExpanded}
-                onCompactToggle={onCompactSidebarToggle}
                 playerLore={playerLore}
                 opponentLore={opponentLore}
             />

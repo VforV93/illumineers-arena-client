@@ -101,6 +101,8 @@ export default function LoreCounter({ count, isCompact = false }: LoreCounterPro
             fontWeight: 'bold',
             color: 'white',
             textShadow: '0 0 8px rgba(0, 0, 0, 0.6)',
+            WebkitTextStroke: '5px rgba(0, 0, 0, 0.3)',
+            paintOrder: 'stroke fill',
             zIndex: 2,
         },
         animationContainer: {
