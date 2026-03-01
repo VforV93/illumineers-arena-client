@@ -243,11 +243,13 @@ export default function HandZoneFanScroll({
                 minHeight: fanHeight + (cardHeight/2),
                 overflow: 'visible',
                 touchAction: 'pan-x',
+                pointerEvents: 'none', // let clicks pass through overlap above (e.g. ItemsZone)
             }}
         >
             <Box
                 ref={scrollRef}
                 sx={{
+                    pointerEvents: 'none', // don't block ItemsZone; only cards get events below
                     overflowX: 'auto',
                     overflowY: 'hidden',
                     width: '100%',
@@ -268,6 +270,7 @@ export default function HandZoneFanScroll({
                         minWidth: trackWidth,
                         width: trackWidth,
                         height: fanHeight,
+                        pointerEvents: 'none', // empty track area passes through to ItemsZone
                     }}
                 >
                     {displayCards.map((card, index) => {
@@ -293,6 +296,7 @@ export default function HandZoneFanScroll({
                                 n={n}
                                 onMouseEnter={() => setHoveredIndex(index)}
                                 onMouseLeave={() => setHoveredIndex(null)}
+                                onWheelScroll={(deltaX) => scrollRef.current?.scrollBy({ left: deltaX })}
                             >
                                 <GameCard
                                     card={card}
@@ -332,6 +336,7 @@ interface FanCardInScrollProps {
     n: number;
     onMouseEnter: () => void;
     onMouseLeave: () => void;
+    onWheelScroll?: (deltaX: number) => void;
     children: React.ReactNode;
 }
 
@@ -347,6 +352,7 @@ function FanCardInScroll({
     n,
     onMouseEnter,
     onMouseLeave,
+    onWheelScroll,
     children,
 }: FanCardInScrollProps) {
     const fade = getFadeStyle(distanceFromHovered);
@@ -359,6 +365,12 @@ function FanCardInScroll({
             initial={false}
             onMouseEnter={onMouseEnter}
             onMouseLeave={onMouseLeave}
+            onWheel={(e) => {
+                if (onWheelScroll && e.deltaX !== 0) {
+                    e.preventDefault();
+                    onWheelScroll(e.deltaX);
+                }
+            }}
             style={{
                 position: 'absolute',
                 left: '50%',
@@ -368,6 +380,7 @@ function FanCardInScroll({
                 height: cardHeight,
                 transformOrigin: 'bottom center',
                 zIndex: zIndex,
+                pointerEvents: 'auto', // only cards capture events; empty hand area passes through
             }}
             animate={{
                 y: isHighlighted ? -HOVER_LIFT_PX : translateY,
