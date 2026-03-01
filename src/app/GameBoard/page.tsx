@@ -1,407 +1,369 @@
 'use client';
 
-import { Box, Typography } from '@mui/material';
-import { useRouter } from 'next/navigation';
-import { useEffect, useState, useRef } from 'react';
-import { OpponentCardTray } from '../_components/Gameboard/OpponentCardTray/OpponentCardTray';
-import { Board } from '@/app/_components/Gameboard/Board/Board';
-import { PlayerCardTray } from '@/app/_components/Gameboard/PlayerCardTray/PlayerCardTray';
-import { useGame } from '../_contexts/Game.context';
-import ChatDrawer from '../_components/Gameboard/_subcomponents/Overlays/ChatDrawer/ChatDrawer';
-import PopupShell from '../_components/_sharedcomponents/Popup/Popup';
-import PreferencesComponent from '../_components/_sharedcomponents/Preferences/PreferencesComponent';
-import PlayerHand from '../_components/Gameboard/_subcomponents/PlayerTray/PlayerHand';
-import { GamesToWinMode, MatchType } from '../_constants/constants';
-import Confetti from 'react-confetti';
-import { useSoundHandler } from '../_hooks/useSoundHandler';
-import PlayerAvatar from '@/app/_components/_sharedcomponents/PlayerAvatar';
-import { Role } from '../_utils/roleUtils';
+import { Box, Typography, useMediaQuery } from '@mui/material';
+import { useState } from 'react';
+import GameSidebar from '../_components/Gameboard/GameSidebar';
+import LoreCounter from '../_components/Gameboard/LoreCounter';
+import InkwellZone from '../_components/Gameboard/InkwellZone';
+import HandZone from '../_components/Gameboard/HandZone';
+import DiscardPile from '../_components/Gameboard/DiscardPile';
+import DeckPile from '../_components/Gameboard/DeckPile';
+import ItemsZone from '../_components/Gameboard/ItemsZone';
 
+export default function GameBoard() {
+    const [sidebarOpen, setSidebarOpen] = useState(true);
+    const [compactSidebarExpanded, setCompactSidebarExpanded] = useState(false);
+    const isCompact = useMediaQuery('(max-width: 1040px)');
+    const isMobile = useMediaQuery('(max-width: 640px)');
 
-export default function GameBoardNewLayout() {
-    // const theme = useTheme();
-    const router = useRouter();
-    const { gameState, connectedPlayer, getOpponent, lobbyState, isSpectator } = useGame();
-    const [sidebarOpen, setSidebarOpen] = useState(false);
-    const [isPreferenceOpen, setPreferenceOpen] = useState(false);
-    const [isChatFocused, setIsChatFocused] = useState(false);
-    const [userClosedWinScreen, setUserClosedWinScreen] = useState(false);
-
-    const { playWinSound, playGameOverSound } = useSoundHandler();
-    const hasPlayedWinSound = useRef(false);
-
-    const winHistory = lobbyState?.winHistory;
-    const isBo3Mode = winHistory?.gamesToWinMode === GamesToWinMode.BestOfThree;
-    const currentGameNumber = winHistory?.currentGameNumber || 1;
-    const setEndResult = winHistory?.setEndResult || null;
-    const isBo3SetComplete = isBo3Mode && !!setEndResult;
-    const gameEndedTitleBase = isBo3Mode
-        ? (isBo3SetComplete ? 'Best-of-Three Set Ended' : `Game ${currentGameNumber} ended`)
-        : 'Game ended';
-
-    // For Custom/Lobby matches, redirect to /lobby when the game is over, unless we're between games in a Bo3 set.
-    // "Bo3 between games" = set not complete AND at least one game in the set has been played (between game 1&2 or 2&3).
-    // After a "Rematch Best-of-Three" (NewBo3) the set has no games played yet (currentGameNumber 1, no wins) → redirect to lobby.
-    const winsPerPlayer = winHistory?.winsPerPlayer ?? {};
-    const hasAtLeastOneGameInSet =
-        (currentGameNumber >= 2) || Object.values(winsPerPlayer).some((w) => Number(w) > 0);
-    const isCustomMatch = lobbyState?.gameType !== undefined && lobbyState.gameType !== MatchType.Quick;
-    const isBo3BetweenGames = isBo3Mode && !isBo3SetComplete && hasAtLeastOneGameInSet;
-    const shouldRedirectToLobby =
-        isCustomMatch &&
-        lobbyState &&
-        !lobbyState.gameOngoing &&
-        !lobbyState.bo3Transitioning &&
-        !isBo3BetweenGames;
-
-    useEffect(() => {
-        if (shouldRedirectToLobby) {
-            router.push('/lobby');
-        }
-    }, [shouldRedirectToLobby, router]);
-
-    useEffect(() => {
-        const hasWinners = !!gameState?.winners.length;
-        // open preferences automatically if game ended and user hasn't closed it themselves yet.
-        if (hasWinners && !userClosedWinScreen) {
-            setPreferenceOpen(true);
-        } else if (!hasWinners && userClosedWinScreen) {
-            setUserClosedWinScreen(false);
-        }
-    }, [gameState?.winners, userClosedWinScreen]);
-
-    const prevGameNumber = useRef(currentGameNumber);
-    useEffect(() => {
-        if (isBo3Mode && currentGameNumber !== prevGameNumber.current) {
-            setPreferenceOpen(false);
-            setUserClosedWinScreen(false);
-            prevGameNumber.current = currentGameNumber;
-        }
-    }, [currentGameNumber, isBo3Mode]);
-
-    const toggleSidebar = () => {
-        localStorage.setItem('sidebarState', !sidebarOpen ? 'true' : 'false');
-        setSidebarOpen(!sidebarOpen);
-    }
-
-    const handlePreferenceToggle = () => {
-        if (!!gameState?.winners.length) {
-            setUserClosedWinScreen(true);
-        }
-        setPreferenceOpen(!isPreferenceOpen);
-    };
-
-    // check if game ended already.
-    const winners = !!gameState?.winners.length ? gameState.winners : undefined;
-    const preferenceTabs = winners ? ['endGame', 'soundOptions'] : ['currentGame', 'soundOptions']
-
-    useEffect(() => {
-        if (winners && winners[0] === gameState.players[connectedPlayer]?.name && !hasPlayedWinSound.current) {
-            playWinSound();
-            hasPlayedWinSound.current = true;
-        } else if (winners && winners[0] !== gameState.players[connectedPlayer]?.name && !hasPlayedWinSound.current) {
-            playGameOverSound();
-            hasPlayedWinSound.current = true;
-        }
-        // Reset when there's no winner (new game)
-        if (!winners) {
-            hasPlayedWinSound.current = false;
-        }
-    }, [gameState?.winners, playWinSound, playGameOverSound, winners, connectedPlayer, gameState?.players]);
-
-    // Get display name for winner (spectator-aware)
-    const getWinnerDisplayName = (winnerName: string): string => {
-        if (isSpectator && gameState?.players) {
-            const player1Name = gameState.players[connectedPlayer]?.user?.username;
-            const opponentId = getOpponent(connectedPlayer);
-            const player2Name = gameState.players[opponentId]?.user?.username;
-
-            if (winnerName === player1Name) return 'Player 1';
-            if (winnerName === player2Name) return 'Player 2';
-        }
-        return winnerName;
-    };
-
-    if (!gameState || !connectedPlayer || (!(connectedPlayer in gameState?.players) && !(connectedPlayer in gameState?.spectators))) {
-        return null;
-    }
-
-    const opponentPlayer = getOpponent(connectedPlayer);
-
-    const opponentName = gameState.players[opponentPlayer]?.name || 'Opponent';
-    const opponentAvatar = gameState.players[opponentPlayer]?.avatar;
-    const opponentRole = gameState.players[opponentPlayer]?.role;
-
-    const playerName = gameState.players[connectedPlayer]?.name || 'Player';
-    const playerAvatar = gameState.players[connectedPlayer]?.avatar;
-    const playerRole = gameState.players[connectedPlayer]?.role;
     const styles = {
         container: {
             display: 'flex',
+            flexDirection: isMobile ? 'column' : 'row',
             height: '100vh',
             width: '100%',
-            userSelect: 'none' as const,
-            WebkitUserSelect: 'none' as const,
-            WebkitTouchCallout: 'none' as const,
-            WebkitTapHighlightColor: 'transparent',
+            overflow: 'hidden',
+            backgroundColor: '#0a0a0a',
+            color: 'white',
         },
+        // Main game area
         mainContent: {
             flex: 1,
             display: 'flex',
             flexDirection: 'column',
+            minWidth: 0,
             overflow: 'hidden',
-        },
-        topSection: {
-            height: '10%',
-            width: '100%',
-            // marginBottom: '4px',
-            transition: 'duration 500ms ease-in-out',
-        },
-        centerSection: {
-            height: '80%',
-            display: 'flex',
-            flexDirection: 'column',
             position: 'relative',
         },
-        bottomSection: {
-            height: '10%',
+        gameGrid: {
+            display: 'grid',
+            gridTemplateRows: isMobile ? '1fr 1fr 2fr 2fr 1fr 1fr' : '1fr 1fr 2fr 2fr 1fr 1fr',
+            height: '100%',
             width: '100%',
-            marginTop: '4px',
-            transition: 'duration 500ms ease-in-out',
+            gap: '0.375rem',
+            padding: '0.75rem',
+            background: 'linear-gradient(180deg, oklch(0.45 0.14 290) 0%, oklch(0.45 0.14 290) 50%, oklch(0.5 0.12 250) 50%, oklch(0.5 0.12 250) 100%)',
+            position: 'relative',
         },
-        playerNames: {
-            position: 'absolute',
+        // Row 1: Opponent hand area
+        opponentHandRow: {
+            display: 'flex',
+            gap: '0.375rem',
+            minHeight: 0,
+            overflow: 'visible',
+        },
+        // Row 2: Opponent zones
+        opponentZonesRow: {
+            display: (isCompact || isMobile) ? 'none' : 'grid',
+            gridTemplateColumns: 'auto 1fr 1fr',
+            gap: '0.375rem',
+            minHeight: 0,
+        },
+        opponentZonesRowCompact: {
+            display: 'grid',
+            gridTemplateColumns: '1fr',
+            gap: '0.375rem',
+            minHeight: 0,
+        },
+        // Row 3-4: Fields
+        fieldRow: {
+            minHeight: 0,
+            borderRadius: '0.5rem',
+            padding: '0.75rem',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+        },
+        opponentField: {
+            backgroundColor: 'rgba(99, 102, 241, 0.15)',
+        },
+        playerField: {
+            backgroundColor: 'rgba(99, 102, 241, 0.25)',
+        },
+        // Row 5: Player zones
+        playerZonesRow: {
+            display: (isCompact || isMobile) ? 'none' : 'grid',
+            gridTemplateColumns: 'auto 1fr 1fr',
+            gap: '0.375rem',
+            minHeight: 0,
+        },
+        playerZonesRowCompact: {
+            display: 'grid',
+            gridTemplateColumns: '1fr',
+            gap: '0.375rem',
+            minHeight: 0,
+        },
+        // Row 6: Player hand area
+        playerHandRow: {
+            display: 'flex',
+            gap: '0.375rem',
+            minHeight: 0,
+            overflow: 'visible',
+        },
+        // Compact Sidebar
+        compactSidebar: {
+            width: '60px',
+            flexShrink: 0,
+            display: 'flex',
+            flexDirection: 'column',
+            borderLeft: '1px solid rgba(255, 255, 255, 0.1)',
+            backgroundColor: '#1a1a1a',
+            position: 'relative',
+        },
+        compactSidebarTop: {
+            padding: '0.5rem',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
+        },
+        compactSidebarCenter: {
+            flex: 1,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '0.5rem',
+        },
+        compactSidebarBottom: {
+            padding: '0.5rem',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderTop: '1px solid rgba(255, 255, 255, 0.1)',
+        },
+        expandButton: {
+            width: '40px',
+            height: '40px',
+            borderRadius: '50%',
+            backgroundColor: 'rgba(99, 102, 241, 0.3)',
+            border: '2px solid rgba(99, 102, 241, 0.5)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'pointer',
+            transition: 'all 0.3s ease',
+            '&:hover': {
+                backgroundColor: 'rgba(99, 102, 241, 0.5)',
+                transform: 'scale(1.1)',
+            },
+        },
+        fullPageSidebar: {
+            position: 'fixed',
             top: 0,
-            left: 0,
             right: 0,
-            bottom: 0,
-            pointerEvents: 'none',
-            zIndex: 10,
+            width: '100%',
+            height: '100%',
+            backgroundColor: 'rgba(0, 0, 0, 0.95)',
+            zIndex: 1000,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '2rem',
         },
-
+        // Mobile Sidebars (horizontal - minimal)
+        mobileSidebarTop: {
+            width: '100%',
+            height: '60px',
+            flexShrink: 0,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            padding: '0.5rem',
+            borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
+            backgroundColor: '#1a1a1a',
+        },
+        mobileSidebarBottom: {
+            width: '100%',
+            height: '60px',
+            flexShrink: 0,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            padding: '0.5rem',
+            borderTop: '1px solid rgba(255, 255, 255, 0.1)',
+            backgroundColor: '#1a1a1a',
+        },
+        mobileExpandButton: {
+            width: '40px',
+            height: '40px',
+            borderRadius: '50%',
+            backgroundColor: 'rgba(99, 102, 241, 0.3)',
+            border: '2px solid rgba(99, 102, 241, 0.5)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'pointer',
+            transition: 'all 0.3s ease',
+            '&:hover': {
+                backgroundColor: 'rgba(99, 102, 241, 0.5)',
+                transform: 'scale(1.1)',
+            },
+        },
+        zonePlaceholder: {
+            fontSize: '0.75rem',
+            color: 'rgba(255, 255, 255, 0.3)',
+            textAlign: 'center',
+        },
     };
-
-    const isSingleWinner = winners && winners.length === 1;
-    const isPlayerWinner = isSingleWinner && winners[0] === gameState.players[connectedPlayer]?.name;
-
-    let preferencesTitle = 'PREFERENCES';
-    let preferencesSubtitle: string | undefined;
-
-    if (winners) {
-        if (winners.length > 1) {
-            preferencesTitle = isBo3Mode
-                ? `${gameEndedTitleBase} in a draw`
-                : 'Game ended in a draw';
-        } else if (!isSpectator) {
-            if (isBo3Mode) {
-                preferencesTitle = isBo3SetComplete
-                    ? (isPlayerWinner ? 'YOU WON THE SET! 🎉' : 'YOU LOST THE SET 😢')
-                    : (isPlayerWinner ? `YOU WON GAME ${currentGameNumber}! 🎉` : `YOU LOST GAME ${currentGameNumber} 😢`);
-            } else {
-                preferencesTitle = isPlayerWinner ? 'YOU WON! 🎉' : 'YOU LOST 😢';
-            }
-            preferencesSubtitle = `Winner: ${getWinnerDisplayName(winners[0])}`;
-        } else {
-            preferencesTitle = gameEndedTitleBase;
-            preferencesSubtitle = `Winner is ${getWinnerDisplayName(winners[0])}`;
-        }
-    }
 
     return (
         <Box sx={styles.container}>
-            {/* Main Content Area */}
-            <Box sx={styles.mainContent}>
-                {/* Game Table */}
-                <main id={`game-table-root-${sidebarOpen}`} style={{
-                    width: `calc(100% - ${sidebarOpen ? 'min(20%, 280px)' : '0px'})`,
-                    position: 'relative',
-                    display: 'flex',
-                    height: '100%',
-                    overflow: 'visible',
-                    flexDirection: 'column',
-                    transition: 'width 0.3s ease-in-out',
-                }}>
-                    {/* Top Section - Opponent Area */}
-                    <Box sx={styles.topSection}>
-                        <OpponentCardTray
-                            trayPlayer={opponentPlayer}
-                            preferenceToggle={handlePreferenceToggle}
-                        />
+            {/* Mobile Sidebar Top (Opponent) - Minimal */}
+            {isMobile && (
+                <Box sx={styles.mobileSidebarTop}>
+                    <LoreCounter count={0} isCompact />
+                    <Box 
+                        sx={styles.mobileExpandButton}
+                        onClick={() => setCompactSidebarExpanded(!compactSidebarExpanded)}
+                    >
+                        <Typography sx={{ fontSize: '1.25rem' }}>☰</Typography>
                     </Box>
-
-                    {/* Center Section - Game Board */}
-                    <Box sx={styles.centerSection}>
-                        {lobbyState?.bo3Transitioning && (
-                            <Box
-                                sx={{
-                                    position: 'absolute',
-                                    inset: 0,
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                    backgroundColor: 'rgba(0,0,0,0.35)',
-                                    zIndex: 20,
-                                    color: '#fff',
-                                    fontWeight: 700,
-                                    fontSize: '1.1rem',
-                                }}
-                            >
-                                Preparing next game...
-                            </Box>
-                        )}
-                        {/* Player Names */}
-                        <Box sx={styles.playerNames}>
-                            <PlayerAvatarWithName name={opponentName} avatar={opponentAvatar} position="top" role={opponentRole as Role} />
-                            <PlayerAvatarWithName name={playerName} avatar={playerAvatar} position="bottom" role={playerRole as Role} />
-                        </Box>
-                        <Board
-                            sidebarOpen={sidebarOpen}
-                            isChatFocused={isChatFocused}
-                        />
-                    </Box>
-
-                    {/* Bottom Section - Player Area */}
-                    <Box sx={styles.bottomSection}>
-                        <PlayerCardTray
-                            trayPlayer={connectedPlayer}
-                            sidebarOpen={sidebarOpen}
-                            toggleSidebar={toggleSidebar}
-                        />
-                    </Box>
-
-                    {/* Player Hand - Directly in page */}
-                    <Box sx={{
-                        position: 'absolute',
-                        bottom: '-10%',
-                        left: '50%',
-                        transform: 'translateX(-50%)',
-                        width: 'auto',
-                        maxWidth: '70%',
-                        height: '25%',
-                        zIndex: 10,
-                        display: 'flex',
-                        justifyContent: 'center',
-                        padding: '0 8px',
-                        overflowY: 'hidden',
-                        overflowX: 'scroll',
-                        transition: 'bottom 0.2s ease-in-out',
-                        '&:hover': {
-                            bottom: '-5%',
-                            transition: 'bottom 0.2s ease-in-out',
-                        },
-                    }}>
-                        <PlayerHand
-                            clickDisabled={false}
-                            cards={gameState.players[connectedPlayer]?.cardPiles?.hand || []}
-                            isOpponent={false}
-                        />
-                    </Box>
-                </main>
-                {/* Overlay Components */}
-                <ChatDrawer
-                    sidebarOpen={sidebarOpen}
-                    toggleSidebar={toggleSidebar}
-                    setIsFocused={setIsChatFocused}
-                />
-            </Box>
-
-            <PopupShell sidebarOpen={sidebarOpen} />
-
-            {winners && winners[0] === gameState.players[connectedPlayer]?.name && (
-                <Confetti
-                    style={{ zIndex: 9999 }}
-                    width={window.innerWidth}
-                    height={window.innerHeight}
-                    recycle={false}
-                    numberOfPieces={120}
-                    tweenDuration={3000}
-                />
+                </Box>
             )}
 
+            {/* Main Game Area */}
+            <Box sx={styles.mainContent}>
+                <Box sx={styles.gameGrid}>
+                    {/* Row 1: Opponent Hand Area */}
+                    <Box sx={styles.opponentHandRow}>
+                        <DiscardPile />
+                        {(isCompact && !isMobile) && <InkwellZone available={0} total={3} isCompact />}
+                        <HandZone cardCount={7} isOpponent />
+                        <DeckPile cardCount={53} />
+                    </Box>
 
-            <PreferencesComponent
-                sidebarOpen={sidebarOpen}
-                isPreferenceOpen={isPreferenceOpen}
-                preferenceToggle={handlePreferenceToggle}
-                tabs={preferenceTabs}
-                title={preferencesTitle}
-                subtitle={preferencesSubtitle}
-                titleVariant={winners ? 'gameEnd' : 'default'}
-            />
-        </Box>
-    );
-}
+                    {/* Row 2: Opponent Zones */}
+                    {(!isCompact && !isMobile) ? (
+                        <Box sx={styles.opponentZonesRow}>
+                            <LoreCounter count={0} />
+                            <InkwellZone available={0} total={3} />
+                            <ItemsZone />
+                        </Box>
+                    ) : (
+                        <Box sx={styles.opponentZonesRowCompact}>
+                            <ItemsZone />
+                        </Box>
+                    )}
 
+                    {/* Row 3: Opponent Field */}
+                    <Box sx={{ ...styles.fieldRow, ...styles.opponentField }}>
+                        <Typography sx={styles.zonePlaceholder}>No cards in play</Typography>
+                    </Box>
 
-interface PlayerAvatarWithNameProps {
-    name: string;
-    avatar?: string;
-    position: 'top' | 'bottom';
-    role?: Role;
-}
+                    {/* Row 4: Player Field */}
+                    <Box sx={{ ...styles.fieldRow, ...styles.playerField }}>
+                        <Typography sx={styles.zonePlaceholder}>No cards in play</Typography>
+                    </Box>
 
-function PlayerAvatarWithName({ name, avatar, position, role = Role.Common }: PlayerAvatarWithNameProps) {
-    const styles = {
-        container: {
-            position: 'absolute',
-            [position]: '-2rem',
-            right: '0.5rem',
-            display: 'flex',
-            flexDirection: 'row-reverse',
-            alignItems: 'center',
-            overflow: 'hidden',
-            borderRadius: '50px',
-            backgroundColor: 'rgba(0, 0, 0, 0.4)',
-            width: '3.5rem',
-            height: '3.5rem',
-            transition: 'width 0.3s ease-in-out, padding-left 0.3s ease-in-out',
-            cursor: 'pointer',
-            pointerEvents: 'auto',
-            '&:hover': {
-                width: 'auto',
-                transition: 'scale 0.3s ease-in-out, padding-left 0.3s ease-in-out',
-                scale: '1.1',
-                paddingLeft: '1rem',
-            },
-        },
-        avatar: {
-            width: '3rem',
-            height: '3rem',
-            margin: '0.25rem',
-            flexShrink: 0,
-        },
-        nameContainer: {
-            display: 'flex',
-            alignItems: 'center',
-            whiteSpace: 'nowrap',
-            overflow: 'hidden',
-            maxWidth: '0',
-            opacity: 0,
-            transition: 'max-width 0.3s ease-in-out, opacity 0.3s ease-in-out, margin-right 0.3s ease-in-out',
-            marginRight: '0',
-        },
-        name: {
-            color: 'white',
-            fontSize: '0.9rem',
-            fontWeight: 'bold',
-            paddingRight: '0.5rem',
-        },
-    };
+                    {/* Row 5: Player Zones */}
+                    {(!isCompact && !isMobile) ? (
+                        <Box sx={styles.playerZonesRow}>
+                            <LoreCounter count={0} />
+                            <InkwellZone available={0} total={3} />
+                            <ItemsZone />
+                        </Box>
+                    ) : (
+                        <Box sx={styles.playerZonesRowCompact}>
+                            <ItemsZone />
+                        </Box>
+                    )}
 
-    return (
-        <Box
-            sx={{
-                ...styles.container,
-                '&:hover .name-content': {
-                    maxWidth: '200px',
-                    opacity: 1,
-                },
-            }}
-        >
-            <PlayerAvatar avatar={avatar} size="3rem" sx={styles.avatar} role={role} />
-            <Box className="name-content" sx={styles.nameContainer}>
-                <Typography sx={styles.name}>{name}</Typography>
+                    {/* Row 6: Player Hand Area */}
+                    <Box sx={styles.playerHandRow}>
+                        <DiscardPile />
+                        {(isCompact && !isMobile) && <InkwellZone available={0} total={3} isCompact />}
+                        <HandZone cardCount={7} isOpponent={false} />
+                        <DeckPile cardCount={53} />
+                    </Box>
+                </Box>
             </Box>
+
+            {/* Mobile Sidebar Bottom (Player) - Minimal */}
+            {isMobile && (
+                <Box sx={styles.mobileSidebarBottom}>
+                    <LoreCounter count={0} isCompact />
+                    <Box 
+                        sx={styles.mobileExpandButton}
+                        onClick={() => setCompactSidebarExpanded(!compactSidebarExpanded)}
+                    >
+                        <Typography sx={{ fontSize: '1.25rem' }}>☰</Typography>
+                    </Box>
+                </Box>
+            )}
+
+            {/* Sidebar on the right */}
+            {!isCompact && !isMobile ? (
+                <GameSidebar open={sidebarOpen} />
+            ) : !isMobile ? (
+                <>
+                    {/* Compact Sidebar (tablet) */}
+                    <Box sx={styles.compactSidebar}>
+                        {/* Top - Opponent Lore Counter */}
+                        <Box sx={styles.compactSidebarTop}>
+                            <LoreCounter count={0} isCompact />
+                        </Box>
+
+                        {/* Center - Expand Button */}
+                        <Box sx={styles.compactSidebarCenter}>
+                            <Box 
+                                sx={styles.expandButton}
+                                onClick={() => setCompactSidebarExpanded(!compactSidebarExpanded)}
+                            >
+                                <Typography sx={{ fontSize: '1.25rem' }}>☰</Typography>
+                            </Box>
+                        </Box>
+
+                        {/* Bottom - Player Lore Counter */}
+                        <Box sx={styles.compactSidebarBottom}>
+                            <LoreCounter count={0} isCompact />
+                        </Box>
+                    </Box>
+
+                    {/* Full Page Sidebar Overlay */}
+                    {compactSidebarExpanded && (
+                        <Box 
+                            sx={styles.fullPageSidebar}
+                            onClick={() => setCompactSidebarExpanded(false)}
+                        >
+                            <Box 
+                                sx={{ 
+                                    width: '100%', 
+                                    maxWidth: '400px',
+                                    height: '80%',
+                                    backgroundColor: '#1a1a1a',
+                                    borderRadius: '1rem',
+                                    overflow: 'hidden',
+                                }}
+                                onClick={(e) => e.stopPropagation()}
+                            >
+                                <GameSidebar open={true} />
+                            </Box>
+                        </Box>
+                    )}
+                </>
+            ) : null}
+
+            {/* Full Page Sidebar Overlay (for mobile and tablet) */}
+            {compactSidebarExpanded && (
+                <Box 
+                    sx={styles.fullPageSidebar}
+                    onClick={() => setCompactSidebarExpanded(false)}
+                >
+                    <Box 
+                        sx={{ 
+                            width: '100%', 
+                            maxWidth: '400px',
+                            height: '80%',
+                            backgroundColor: '#1a1a1a',
+                            borderRadius: '1rem',
+                            overflow: 'hidden',
+                        }}
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <GameSidebar open={true} />
+                    </Box>
+                </Box>
+            )}
         </Box>
     );
 }
