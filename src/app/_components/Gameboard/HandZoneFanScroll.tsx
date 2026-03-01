@@ -150,7 +150,7 @@ export default function HandZoneFanScroll({
                                 const liftY = compactSize ? -6 : -20;
                                 return (
                                     <motion.div
-                                        key={card.uuid}
+                                        key={index}
                                         layout
                                         initial={false}
                                         style={{
