@@ -5,7 +5,6 @@ import { useState, useEffect } from 'react';
 import GameSidebar from '../_components/Gameboard/GameSidebar';
 import LoreCounter from '../_components/Gameboard/LoreCounter';
 import InkwellZone from '../_components/Gameboard/InkwellZone';
-import HandZone from '../_components/Gameboard/HandZone';
 import DiscardPile from '../_components/Gameboard/DiscardPile';
 import DeckPile from '../_components/Gameboard/DeckPile';
 import ItemsZone from '../_components/Gameboard/ItemsZone';
@@ -15,6 +14,7 @@ import PopupShell from '../_components/_sharedcomponents/Popup/Popup';
 import PreferencesComponent from '../_components/_sharedcomponents/Preferences/PreferencesComponent';
 import MessageBoxCenter from '../_components/Gameboard/_subcomponents/MessageBoxCenter';
 import { useGame } from '../_contexts/Game.context';
+import HandZoneFanScroll from '../_components/Gameboard/HandZoneFanScroll';
 
 export default function GameBoard() {
     const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -102,6 +102,11 @@ export default function GameBoard() {
             height: '100vh',
             width: '100%',
             overflow: 'hidden',
+            // Touch-friendly: no text selection, no context menu (e.g. dev tools on long-press)
+            userSelect: 'none',
+            WebkitUserSelect: 'none',
+            WebkitTouchCallout: 'none',
+            WebkitTapHighlightColor: 'transparent',
         },
         // Main game area
         mainContent: {
@@ -114,9 +119,11 @@ export default function GameBoard() {
         },
         gameGrid: {
             display: 'grid',
+            gridTemplateColumns: 'minmax(0, 1fr)',
             gridTemplateRows: isMobile ? '1fr 1fr 2fr 2fr 1fr 1fr' : '1fr 1fr 2fr 2fr 1fr 1fr',
             height: '100%',
             width: '100%',
+            minWidth: 0,
             gap: '0.375rem',
             padding: ' 0 0.75rem',
             position: 'relative',
@@ -126,6 +133,7 @@ export default function GameBoard() {
             display: 'flex',
             gap: '0.375rem',
             minHeight: 0,
+            minWidth: 0,
             overflow: 'visible',
         },
         // Row 2: Opponent zones
@@ -159,6 +167,7 @@ export default function GameBoard() {
             display: 'flex',
             gap: '0.375rem',
             minHeight: 0,
+            minWidth: 0,
             overflow: 'visible',
         },
         mobileSidebarTop: {
@@ -203,7 +212,10 @@ export default function GameBoard() {
 
 
     return (
-        <Box sx={styles.container}>
+        <Box
+            sx={styles.container}
+            onContextMenu={(e) => e.preventDefault()}
+        >
             {/* Mobile: barra opponent in alto (lore + nome + 3 pulsanti + apri sidebar) */}
             {isMobile && (
                 <GameSidebar
@@ -222,7 +234,7 @@ export default function GameBoard() {
                 <Box sx={styles.gameGrid}>
                     {/* Row 1: Opponent Hand Area */}
                     <Box sx={styles.opponentHandRow}>
-                        <DiscardPile trayPlayer={opponentPlayer} isOpponent sx={{ marginTop: '0.375rem' }} />
+                        <DiscardPile trayPlayer={opponentPlayer} isOpponent sx={{ marginTop: '0.375rem', flexShrink: 0 }} />
                         {(isCompact && !isMobile) && (
                             <InkwellZone
                                 available={opponentAvailableInk}
@@ -234,8 +246,10 @@ export default function GameBoard() {
                                 isOpponent
                             />
                         )}
-                        <HandZone isOpponent cardback={opponentCardback} cards={opponentHand} />
-                        <DeckPile cardback={opponentCardback} cardCount={53} sx={{ marginTop: '0.375rem' }} />
+                        <Box sx={{ flex: 1, minWidth: 0 }}>
+                            <HandZoneFanScroll isOpponent cardback={opponentCardback} cards={opponentHand} />
+                        </Box>
+                        <DeckPile cardback={opponentCardback} cardCount={53} sx={{ marginTop: '0.375rem', flexShrink: 0 }} />
                     </Box>
 
                     {/* Row 2: Opponent Zones */}
@@ -308,7 +322,7 @@ export default function GameBoard() {
 
                     {/* Row 6: Player Hand Area */}
                     <Box sx={styles.playerHandRow}>
-                    <DiscardPile trayPlayer={connectedPlayer} sx={{ marginBottom: '0.375rem' }} />
+                    <DiscardPile trayPlayer={connectedPlayer} sx={{ marginBottom: '0.375rem', flexShrink: 0 }} />
                     {(isCompact && !isMobile) && (
                         <InkwellZone
                             available={playerAvailableInk}
@@ -320,8 +334,10 @@ export default function GameBoard() {
                             trayPlayer={connectedPlayer}
                         />
                     )}
-                        <HandZone cardback={playerCardback} cards={playerHand} />
-                        <DeckPile cardback={playerCardback} cardCount={53} sx={{ marginBottom: '0.375rem' }} />
+                        <Box sx={{ flex: 1, minWidth: 0 }}>
+                            <HandZoneFanScroll cardback={playerCardback} cards={playerHand} />
+                        </Box>
+                        <DeckPile cardback={playerCardback} cardCount={53} sx={{ marginBottom: '0.375rem', flexShrink: 0 }} />
                     </Box>
                 </Box>
                 <MessageBoxCenter isChatFocused={isChatFocused} />

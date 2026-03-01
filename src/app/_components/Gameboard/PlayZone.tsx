@@ -72,6 +72,7 @@ export default function PlayZone({
             gap: '0.35rem',
             alignContent: 'flex-start',
             alignItems: 'flex-start',
+            justifyContent: 'center',
             width: '100%',
             height: '100%',
             minWidth: 0, // consente al contenitore di restringersi e al flex di andare a capo
