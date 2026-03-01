@@ -1,12 +1,13 @@
 'use client';
 
-import { Box, Typography } from '@mui/material';
+import { Box, SxProps, Typography } from '@mui/material';
 
 interface DeckPileProps {
     cardCount: number;
+    sx?: SxProps;
 }
 
-export default function DeckPile({ cardCount }: DeckPileProps) {
+export default function DeckPile({ cardCount, sx }: DeckPileProps) {
     const styles = {
         deckPile: {
             width: '80px',
@@ -39,7 +40,7 @@ export default function DeckPile({ cardCount }: DeckPileProps) {
     };
 
     return (
-        <Box sx={styles.deckPile}>
+        <Box sx={{ ...styles.deckPile, ...sx }}>
             <Box sx={styles.cardBack} />
             <Typography sx={styles.deckCount}>{cardCount}</Typography>
         </Box>

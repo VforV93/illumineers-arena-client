@@ -1,12 +1,13 @@
 'use client';
 
-import { Box, Typography } from '@mui/material';
+import { Box, SxProps, Typography } from '@mui/material';
 
 interface DiscardPileProps {
     cardCount?: number;
+    sx?: SxProps;
 }
 
-export default function DiscardPile({ cardCount = 0 }: DiscardPileProps) {
+export default function DiscardPile({ cardCount = 0, sx }: DiscardPileProps) {
     const styles = {
         discardPile: {
             width: '80px',
@@ -25,7 +26,7 @@ export default function DiscardPile({ cardCount = 0 }: DiscardPileProps) {
     };
 
     return (
-        <Box sx={styles.discardPile}>
+        <Box sx={{ ...styles.discardPile, ...sx }}>
             <Typography sx={styles.zonePlaceholder}>Discard</Typography>
         </Box>
     );

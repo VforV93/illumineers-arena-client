@@ -9,12 +9,35 @@ import HandZone from '../_components/Gameboard/HandZone';
 import DiscardPile from '../_components/Gameboard/DiscardPile';
 import DeckPile from '../_components/Gameboard/DeckPile';
 import ItemsZone from '../_components/Gameboard/ItemsZone';
+import { useGame } from '../_contexts/Game.context';
 
 export default function GameBoard() {
     const [sidebarOpen, setSidebarOpen] = useState(true);
     const [compactSidebarExpanded, setCompactSidebarExpanded] = useState(false);
     const isCompact = useMediaQuery('(max-width: 1040px)');
     const isMobile = useMediaQuery('(max-width: 640px)');
+
+    const { gameState, connectedPlayer, getOpponent } = useGame();
+    
+    // Guard against null gameState
+    if (!gameState || !connectedPlayer || !(connectedPlayer in gameState.players)) {
+        return (
+            <Box sx={{ 
+                display: 'flex', 
+                alignItems: 'center', 
+                justifyContent: 'center', 
+                height: '100vh',
+                backgroundColor: '#0a0a0a',
+                color: 'white'
+            }}>
+                <Typography variant="h5">Loading game...</Typography>
+            </Box>
+        );
+    }
+
+    const opponentPlayer = getOpponent(connectedPlayer);
+    const playerLore = gameState.players[connectedPlayer]?.lore || 0;
+    const opponentLore = gameState.players[opponentPlayer]?.lore || 0;
 
     const styles = {
         container: {
@@ -41,7 +64,7 @@ export default function GameBoard() {
             height: '100%',
             width: '100%',
             gap: '0.375rem',
-            padding: '0.75rem',
+            padding: ' 0 0.75rem',
             background: 'linear-gradient(180deg, oklch(0.45 0.14 290) 0%, oklch(0.45 0.14 290) 50%, oklch(0.5 0.12 250) 50%, oklch(0.5 0.12 250) 100%)',
             position: 'relative',
         },
@@ -206,12 +229,13 @@ export default function GameBoard() {
         },
     };
 
+
     return (
         <Box sx={styles.container}>
             {/* Mobile Sidebar Top (Opponent) - Minimal */}
             {isMobile && (
                 <Box sx={styles.mobileSidebarTop}>
-                    <LoreCounter count={0} isCompact />
+                    <LoreCounter count={opponentLore} isCompact />
                     <Box 
                         sx={styles.mobileExpandButton}
                         onClick={() => setCompactSidebarExpanded(!compactSidebarExpanded)}
@@ -226,16 +250,16 @@ export default function GameBoard() {
                 <Box sx={styles.gameGrid}>
                     {/* Row 1: Opponent Hand Area */}
                     <Box sx={styles.opponentHandRow}>
-                        <DiscardPile />
+                        <DiscardPile sx={{ marginTop: '0.375rem' }} />
                         {(isCompact && !isMobile) && <InkwellZone available={0} total={3} isCompact />}
                         <HandZone cardCount={7} isOpponent />
-                        <DeckPile cardCount={53} />
+                        <DeckPile cardCount={53} sx={{ marginTop: '0.375rem' }} />
                     </Box>
 
                     {/* Row 2: Opponent Zones */}
                     {(!isCompact && !isMobile) ? (
                         <Box sx={styles.opponentZonesRow}>
-                            <LoreCounter count={0} />
+                            <LoreCounter count={opponentLore} />
                             <InkwellZone available={0} total={3} />
                             <ItemsZone />
                         </Box>
@@ -258,7 +282,7 @@ export default function GameBoard() {
                     {/* Row 5: Player Zones */}
                     {(!isCompact && !isMobile) ? (
                         <Box sx={styles.playerZonesRow}>
-                            <LoreCounter count={0} />
+                            <LoreCounter count={playerLore} />
                             <InkwellZone available={0} total={3} />
                             <ItemsZone />
                         </Box>
@@ -270,10 +294,10 @@ export default function GameBoard() {
 
                     {/* Row 6: Player Hand Area */}
                     <Box sx={styles.playerHandRow}>
-                        <DiscardPile />
-                        {(isCompact && !isMobile) && <InkwellZone available={0} total={3} isCompact />}
+                    <DiscardPile sx={{ marginBottom: '0.375rem' }} />
+                    {(isCompact && !isMobile) && <InkwellZone available={0} total={3} isCompact />}
                         <HandZone cardCount={7} isOpponent={false} />
-                        <DeckPile cardCount={53} />
+                        <DeckPile cardCount={53} sx={{ marginBottom: '0.375rem' }} />
                     </Box>
                 </Box>
             </Box>
@@ -281,7 +305,7 @@ export default function GameBoard() {
             {/* Mobile Sidebar Bottom (Player) - Minimal */}
             {isMobile && (
                 <Box sx={styles.mobileSidebarBottom}>
-                    <LoreCounter count={0} isCompact />
+                    <LoreCounter count={playerLore} isCompact />
                     <Box 
                         sx={styles.mobileExpandButton}
                         onClick={() => setCompactSidebarExpanded(!compactSidebarExpanded)}
@@ -300,7 +324,7 @@ export default function GameBoard() {
                     <Box sx={styles.compactSidebar}>
                         {/* Top - Opponent Lore Counter */}
                         <Box sx={styles.compactSidebarTop}>
-                            <LoreCounter count={0} isCompact />
+                            <LoreCounter count={opponentLore} isCompact />
                         </Box>
 
                         {/* Center - Expand Button */}
@@ -315,7 +339,7 @@ export default function GameBoard() {
 
                         {/* Bottom - Player Lore Counter */}
                         <Box sx={styles.compactSidebarBottom}>
-                            <LoreCounter count={0} isCompact />
+                            <LoreCounter count={playerLore} isCompact />
                         </Box>
                     </Box>
 
