@@ -105,7 +105,7 @@ export default function GameBoard() {
         // Row 2: Opponent zones
         opponentZonesRow: {
             display: (isCompact || isMobile) ? 'none' : 'grid',
-            gridTemplateColumns: 'auto 1fr 1fr',
+            gridTemplateColumns: 'auto 0.85fr 1fr',
             gap: '0.375rem',
             minHeight: 0,
         },
@@ -118,7 +118,7 @@ export default function GameBoard() {
         // Row 5: Player zones
         playerZonesRow: {
             display: (isCompact || isMobile) ? 'none' : 'grid',
-            gridTemplateColumns: 'auto 1fr 1fr',
+            gridTemplateColumns: 'auto 0.85fr 1fr',
             gap: '0.375rem',
             minHeight: 0,
         },

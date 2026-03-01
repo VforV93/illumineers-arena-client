@@ -11,11 +11,11 @@ const ITEM_CARD_ASPECT_RATIO = '367 / 376';
 
 /** Card dimensions (width in px) per breakpoint – kept small to avoid vertical scrollbar. */
 const CARD_DIMENSIONS = {
-    xs: { width: 64 },
-    sm: { width: 74 },
-    md: { width: 74 },
-    lg: { width: 74 },
-    xl: { width: 74 },
+    xs: { width: 55 },
+    sm: { width: 62 },
+    md: { width: 72 },
+    lg: { width: 72 },
+    xl: { width: 96 },
 } as const;
 
 const dropCardAnimation = keyframes`
