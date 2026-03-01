@@ -1,15 +1,49 @@
 'use client';
 
 import { Box, Typography, useMediaQuery } from '@mui/material';
+import dynamic from 'next/dynamic';
 import { useState, useEffect } from 'react';
 import useHandleCards from '../_components/Gameboard/_subcomponents/useHandleCards';
 import { useGame } from '../_contexts/Game.context';
+import { GAME_BOARD_LAYOUT_KEY } from '../_constants/constants';
 import type { GameBoardLayoutProps } from './GameBoard.types';
 import GameBoardDesktop from './GameBoardDesktop';
 import GameBoardCompact from './GameBoardCompact';
 import GameBoardMobile from './GameBoardMobile';
 
+const GameBoardOldLayout = dynamic(
+    () => import('./page.old').then((m) => ({ default: m.default })),
+    { ssr: false, loading: () => <GameBoardLoading /> }
+);
+
+function GameBoardLoading() {
+    return (
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh' }}>
+            <Typography variant="h5">Loading game...</Typography>
+        </Box>
+    );
+}
+
 export default function GameBoard() {
+    const [layoutPreference, setLayoutPreference] = useState<'new' | 'old' | null>(null);
+
+    useEffect(() => {
+        const stored = typeof window !== 'undefined' ? localStorage.getItem(GAME_BOARD_LAYOUT_KEY) : null;
+        setLayoutPreference((stored === 'old' || stored === 'new') ? stored : 'new');
+    }, []);
+
+    if (layoutPreference === null) {
+        return <GameBoardLoading />;
+    }
+
+    if (layoutPreference === 'old') {
+        return <GameBoardOldLayout />;
+    }
+
+    return <GameBoardNewLayout />;
+}
+
+function GameBoardNewLayout() {
     const [sidebarOpen, setSidebarOpen] = useState(true);
     const [compactSidebarExpanded, setCompactSidebarExpanded] = useState(false);
     const [isPreferenceOpen, setPreferenceOpen] = useState(false);
