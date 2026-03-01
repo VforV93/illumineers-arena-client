@@ -51,7 +51,7 @@ export default function LoreCounter({ count, isCompact = false }: LoreCounterPro
 
     const styles = {
         loreCounter: {
-            width: isCompact ? '50px' : '80px',
+            width: isCompact ? '50px' : 'auto',
             height: isCompact ? '50px' : 'auto',
             flexShrink: 0,
             borderRadius: '0.5rem',
@@ -77,7 +77,7 @@ export default function LoreCounter({ count, isCompact = false }: LoreCounterPro
                 backgroundSize: 'calc(var(--d)/sin(var(--angle))) 100%',
                 animation: 'holographic 10s linear infinite reverse',
                 mixBlendMode: 'lighten',
-                opacity: isCompact ? 0.3 : 0.5,
+                opacity: 0.5,
                 borderRadius: 'inherit',
                 zIndex: 1,
                 maskImage: 'url(\'lorcana/game/Lore.svg\')',
@@ -96,7 +96,8 @@ export default function LoreCounter({ count, isCompact = false }: LoreCounterPro
             },
         },
         countText: {
-            fontSize: isCompact ? '1.5rem' : '3rem',
+            margin: 'auto',
+            fontSize: isCompact ? '3rem' : '3rem',
             fontWeight: 'bold',
             color: 'white',
             textShadow: '0 0 8px rgba(0, 0, 0, 0.6)',

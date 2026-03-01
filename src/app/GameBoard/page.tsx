@@ -9,6 +9,7 @@ import HandZone from '../_components/Gameboard/HandZone';
 import DiscardPile from '../_components/Gameboard/DiscardPile';
 import DeckPile from '../_components/Gameboard/DeckPile';
 import ItemsZone from '../_components/Gameboard/ItemsZone';
+import PopupShell from '../_components/_sharedcomponents/Popup/Popup';
 import { useGame } from '../_contexts/Game.context';
 
 export default function GameBoard() {
@@ -38,6 +39,19 @@ export default function GameBoard() {
     const opponentPlayer = getOpponent(connectedPlayer);
     const playerLore = gameState.players[connectedPlayer]?.lore || 0;
     const opponentLore = gameState.players[opponentPlayer]?.lore || 0;
+
+    const playerCardback = gameState?.players[connectedPlayer]?.user?.settings?.cardback || '1';
+    const opponentCardback = gameState?.players[opponentPlayer]?.user?.settings?.cardback || '1';
+
+    const playerHand = gameState.players[connectedPlayer]?.cardPiles?.hand || []
+    const opponentHand = gameState.players[opponentPlayer]?.cardPiles?.hand || [];
+
+    const playerInkwell = gameState.players[connectedPlayer]?.cardPiles?.inkwell || [];
+    const opponentInkwell = gameState.players[opponentPlayer]?.cardPiles?.inkwell || [];
+    const playerAvailableInk = gameState.players[connectedPlayer]?.availableInk ?? 0;
+    const opponentAvailableInk = gameState.players[opponentPlayer]?.availableInk ?? 0;
+    const playerSelectableInk = playerInkwell.some((item: { selectable?: boolean }) => item.selectable === true);
+    const opponentSelectableInk = opponentInkwell.some((item: { selectable?: boolean }) => item.selectable === true);
 
     const styles = {
         container: {
@@ -250,17 +264,32 @@ export default function GameBoard() {
                 <Box sx={styles.gameGrid}>
                     {/* Row 1: Opponent Hand Area */}
                     <Box sx={styles.opponentHandRow}>
-                        <DiscardPile sx={{ marginTop: '0.375rem' }} />
-                        {(isCompact && !isMobile) && <InkwellZone available={0} total={3} isCompact />}
-                        <HandZone cardCount={7} isOpponent />
-                        <DeckPile cardCount={53} sx={{ marginTop: '0.375rem' }} />
+                        <DiscardPile trayPlayer={opponentPlayer} isOpponent sx={{ marginTop: '0.375rem' }} />
+                        {(isCompact && !isMobile) && (
+                            <InkwellZone
+                                available={opponentAvailableInk}
+                                total={opponentInkwell.length}
+                                cards={opponentInkwell}
+                                cardback={opponentCardback}
+                                isCompact
+                            />
+                        )}
+                        <HandZone isOpponent cardback={opponentCardback} cards={opponentHand} />
+                        <DeckPile cardback={opponentCardback} cardCount={53} sx={{ marginTop: '0.375rem' }} />
                     </Box>
 
                     {/* Row 2: Opponent Zones */}
                     {(!isCompact && !isMobile) ? (
                         <Box sx={styles.opponentZonesRow}>
                             <LoreCounter count={opponentLore} />
-                            <InkwellZone available={0} total={3} />
+                            <InkwellZone
+                                available={opponentAvailableInk}
+                                total={opponentInkwell.length}
+                                cards={opponentInkwell}
+                                selectableInk={opponentSelectableInk}
+                                isOpponent
+                                cardback={opponentCardback}
+                            />
                             <ItemsZone />
                         </Box>
                     ) : (
@@ -283,7 +312,13 @@ export default function GameBoard() {
                     {(!isCompact && !isMobile) ? (
                         <Box sx={styles.playerZonesRow}>
                             <LoreCounter count={playerLore} />
-                            <InkwellZone available={0} total={3} />
+                            <InkwellZone
+                                available={playerAvailableInk}
+                                total={playerInkwell.length}
+                                cards={playerInkwell}
+                                selectableInk={playerSelectableInk}
+                                cardback={playerCardback}
+                            />
                             <ItemsZone />
                         </Box>
                     ) : (
@@ -294,10 +329,19 @@ export default function GameBoard() {
 
                     {/* Row 6: Player Hand Area */}
                     <Box sx={styles.playerHandRow}>
-                    <DiscardPile sx={{ marginBottom: '0.375rem' }} />
-                    {(isCompact && !isMobile) && <InkwellZone available={0} total={3} isCompact />}
-                        <HandZone cardCount={7} isOpponent={false} />
-                        <DeckPile cardCount={53} sx={{ marginBottom: '0.375rem' }} />
+                    <DiscardPile trayPlayer={connectedPlayer} sx={{ marginBottom: '0.375rem' }} />
+                    {(isCompact && !isMobile) && (
+                        <InkwellZone
+                            available={playerAvailableInk}
+                            total={playerInkwell.length}
+                            cards={playerInkwell}
+                            selectableInk={playerSelectableInk}
+                            cardback={playerCardback}
+                            isCompact
+                        />
+                    )}
+                        <HandZone cardback={playerCardback} cards={playerHand} />
+                        <DeckPile cardback={playerCardback} cardCount={53} sx={{ marginBottom: '0.375rem' }} />
                     </Box>
                 </Box>
             </Box>
@@ -314,6 +358,8 @@ export default function GameBoard() {
                     </Box>
                 </Box>
             )}
+
+            <PopupShell sidebarOpen={sidebarOpen} />
 
             {/* Sidebar on the right */}
             {!isCompact && !isMobile ? (

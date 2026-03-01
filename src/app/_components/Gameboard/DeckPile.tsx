@@ -3,11 +3,14 @@
 import { Box, SxProps, Typography } from '@mui/material';
 
 interface DeckPileProps {
+    cardback: string;
     cardCount: number;
     sx?: SxProps;
 }
 
-export default function DeckPile({ cardCount, sx }: DeckPileProps) {
+export default function DeckPile({ cardback, cardCount, sx }: DeckPileProps) {
+
+    const cardbackUrl = `/lorcana/cardbacks/card-back-${cardback}.webp`;
     const styles = {
         deckPile: {
             width: '80px',
@@ -28,7 +31,10 @@ export default function DeckPile({ cardCount, sx }: DeckPileProps) {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundImage: 'linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)',
+            backgroundImage: `url(${cardbackUrl})`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+            backgroundRepeat: 'no-repeat',
         },
         deckCount: {
             position: 'absolute',

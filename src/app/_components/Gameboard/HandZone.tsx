@@ -7,18 +7,16 @@ import { ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 
 interface HandZoneProps {
     cards?: ICardData[];
-    cardCount?: number;
     isOpponent?: boolean;
     clickDisabled?: boolean;
-    cardback?: string;
+    cardback: string;
 }
 
 export default function HandZone({ 
     cards = [], 
-    cardCount, 
     isOpponent = false, 
     clickDisabled = false,
-    cardback = '1'
+    cardback
 }: HandZoneProps) {
     const theme = useTheme();
     const isXLarge = useMediaQuery(theme.breakpoints.up('xl')); // > 1536px
@@ -28,10 +26,13 @@ export default function HandZone({
     const isMobile = useMediaQuery('(max-width: 640px)');
     
     const displayCards = cards.length > 0 ? cards : [];
-    const displayCount = cardCount ?? displayCards.length;
+    const displayCount = displayCards.length;
 
     const [containerWidth, setContainerWidth] = React.useState(1200);
     const containerRef = React.useRef<HTMLDivElement>(null);
+    // Per mano giocatore: in hover la carta si sposta con translateY fino a far poggiare la base sul bordo browser (senza fixed = niente sfarfallio)
+    const [hoveredCardIndex, setHoveredCardIndex] = React.useState<number | null>(null);
+    const [hoveredCardDeltaY, setHoveredCardDeltaY] = React.useState(0);
 
     React.useEffect(() => {
         const updateWidth = () => {
@@ -142,9 +143,10 @@ export default function HandZone({
         card: (index: number, card?: ICardData) => {
             const pos = getCardPosition(index, displayCount);
             const hoverOffset = cardDimensions.hoverOffset;
-            
-            return {
-                position: 'absolute',
+            const isHoveredAtBase = !isOpponent && hoveredCardIndex === index;
+
+            const baseStyle = {
+                position: 'absolute' as const,
                 top: cardDimensions.topOffset,
                 left: '50%',
                 marginLeft: `-${cardDimensions.width / 2}px`,
@@ -157,21 +159,36 @@ export default function HandZone({
                 transform: `translateX(${pos.translateX}px) translateY(${isOpponent ? -pos.translateY : pos.translateY}px) rotate(${isOpponent ? -pos.rotation : pos.rotation}deg)`,
                 transition: 'transform 0.15s ease-out, box-shadow 0.15s ease-out',
                 cursor: card && !card.selectable ? 'not-allowed' : 'pointer',
-                '&:hover': {
-                    // Card becomes straight, lifts up significantly, and scales larger
-                    transform: `translateX(${pos.translateX}px) translateY(${isOpponent ? -(pos.translateY + hoverOffset) : (pos.translateY - hoverOffset)}px) rotate(0deg) scale(${cardDimensions.scale})`,
+            };
+
+            if (isHoveredAtBase) {
+                return {
+                    ...baseStyle,
+                    transform: `translateX(${pos.translateX}px) translateY(${pos.translateY + hoveredCardDeltaY - (isMobile ? 60 : 0)}px) rotate(0deg)`,
                     zIndex: 1000,
                     boxShadow: '0 16px 48px rgba(0, 0, 0, 0.8)',
-                    transition: 'transform 0.15s ease-out, box-shadow 0.15s ease-out',
-                },
+                };
+            }
+
+            return {
+                ...baseStyle,
+                '&:hover': !isOpponent
+                    ? undefined
+                    : {
+                        transform: `translateX(${pos.translateX}px) translateY(${isOpponent ? -(pos.translateY + hoverOffset) : (pos.translateY - hoverOffset)}px) rotate(0deg) scale(${cardDimensions.scale})`,
+                        zIndex: 1000,
+                        boxShadow: '0 16px 48px rgba(0, 0, 0, 0.8)',
+                        transition: 'transform 0.15s ease-out, box-shadow 0.15s ease-out',
+                    },
             };
         },
         cardBack: (index: number) => {
             const pos = getCardPosition(index, displayCount);
             const hoverOffset = cardDimensions.hoverOffset;
-            
-            return {
-                position: 'absolute',
+            const isHoveredAtBase = !isOpponent && hoveredCardIndex === index;
+
+            const baseStyle = {
+                position: 'absolute' as const,
                 top: cardDimensions.topOffset,
                 left: '50%',
                 marginLeft: `-${cardDimensions.width / 2}px`,
@@ -188,9 +205,22 @@ export default function HandZone({
                 backgroundImage: 'linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)',
                 transition: 'transform 0.15s ease-out, box-shadow 0.15s ease-out',
                 cursor: 'pointer',
-                '&:hover': {
+            };
+
+            if (isHoveredAtBase) {
+                return {
+                    ...baseStyle,
+                    transform: `translateX(${pos.translateX}px) translateY(${pos.translateY + hoveredCardDeltaY - (isMobile ? 60 : 0)}px) rotate(0deg)`,
+                    zIndex: 99,
+                    boxShadow: '0 16px 48px rgba(0, 0, 0, 0.8)',
+                };
+            }
+
+            return {
+                ...baseStyle,
+                '&:hover': !isOpponent ? undefined : {
                     transform: `translateX(${pos.translateX}px) translateY(${isOpponent ? -(pos.translateY + hoverOffset) : (pos.translateY - hoverOffset)}px) rotate(0deg) scale(${cardDimensions.scale})`,
-                    zIndex: 1000,
+                    zIndex: 99,
                     boxShadow: '0 16px 48px rgba(0, 0, 0, 0.8)',
                 },
             };
@@ -199,6 +229,18 @@ export default function HandZone({
             fontSize: '0.75rem',
             color: 'rgba(255, 255, 255, 0.3)',
             textAlign: 'center',
+        },
+        opponentCardCount: {
+            position: 'absolute',
+            left: '50%',
+            top: '50%',
+            transform: 'translate(-50%, -50%)',
+            pointerEvents: 'none',
+            zIndex: 100,
+            fontSize: '1rem',
+            fontWeight: 600,
+            color: 'rgba(255, 255, 255, 0.85)',
+            textShadow: '0 1px 2px rgba(0, 0, 0, 0.5)',
         },
     };
 
@@ -215,6 +257,11 @@ export default function HandZone({
 
     return (
         <Box sx={styles.handZone} ref={containerRef}>
+            {isOpponent && displayCount > 0 && (
+                <Typography sx={styles.opponentCardCount}>
+                    {displayCount} card{displayCount !== 1 ? 's' : ''}
+                </Typography>
+            )}
             <Box sx={styles.cardContainer(cardDimensions)}>
                 {/* Show actual cards if available */}
                 {displayCards.length > 0 ? (
@@ -225,11 +272,16 @@ export default function HandZone({
                                 ...styles.card(i, card),
                                 pointerEvents: 'auto',
                             }}
+                            onMouseEnter={!isOpponent ? (e) => {
+                                setHoveredCardIndex(i);
+                                setHoveredCardDeltaY(typeof window !== 'undefined' ? window.innerHeight - e.currentTarget.getBoundingClientRect().bottom : 0);
+                            } : undefined}
+                            onMouseLeave={!isOpponent ? () => setHoveredCardIndex(null) : undefined}
                         >
                             <Box sx={{ 
                                 width: '100%', 
                                 height: '100%',
-                                pointerEvents: 'none', // GameCard doesn't block hover
+                                pointerEvents: 'auto', // allow hover/click on GameCard so the info "i" icon is visible and clickable
                             }}>
                                 <GameCard card={card} disabled={clickDisabled} cardback={cardback} />
                             </Box>
@@ -241,6 +293,11 @@ export default function HandZone({
                         <Box
                             key={`hand-cardback-${i}`}
                             sx={styles.cardBack(i)}
+                            onMouseEnter={!isOpponent ? (e) => {
+                                setHoveredCardIndex(i);
+                                setHoveredCardDeltaY(typeof window !== 'undefined' ? window.innerHeight - e.currentTarget.getBoundingClientRect().bottom : 0);
+                            } : undefined}
+                            onMouseLeave={!isOpponent ? () => setHoveredCardIndex(null) : undefined}
                         />
                     ))
                 )}
