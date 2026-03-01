@@ -61,12 +61,6 @@ export default function PlayZone({
             justifyContent: 'center',
             overflow: 'hidden',
         },
-        opponentField: {
-            backgroundColor: 'rgba(99, 102, 241, 0.15)',
-        },
-        playerField: {
-            backgroundColor: 'rgba(99, 102, 241, 0.25)',
-        },
         zonePlaceholder: {
             fontSize: '0.75rem',
             color: 'rgba(255, 255, 255, 0.3)',
@@ -157,7 +151,6 @@ export default function PlayZone({
         },
     };
 
-    const fieldStyle = isOpponent ? styles.opponentField : styles.playerField;
     const hasGroupedLocations = locationsGrouped.length > 0;
     const hasCards =
         characters.length > 0 ||
@@ -228,7 +221,7 @@ export default function PlayZone({
 
     if (!hasCards) {
         return (
-            <Box sx={{ ...styles.fieldRow, ...fieldStyle, ...sx }}>
+            <Box sx={{ ...styles.fieldRow, ...sx }}>
                 <Typography sx={styles.zonePlaceholder}>No cards in play</Typography>
             </Box>
         );
@@ -260,7 +253,7 @@ export default function PlayZone({
     // }
 
     return (
-        <Box sx={{ ...styles.fieldRow, ...fieldStyle, ...sx }}>
+        <Box sx={{ ...styles.fieldRow, ...sx }}>
             <Box sx={styles.cardsFlex}>
                 {/* {locationsGrouped.map(({ location, characters: locChars }) => (
                     <Box key={location.uuid}>

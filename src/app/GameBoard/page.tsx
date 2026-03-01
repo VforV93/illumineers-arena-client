@@ -13,11 +13,13 @@ import PlayZone from '../_components/Gameboard/PlayZone';
 import useHandleCards from '../_components/Gameboard/_subcomponents/useHandleCards';
 import PopupShell from '../_components/_sharedcomponents/Popup/Popup';
 import PreferencesComponent from '../_components/_sharedcomponents/Preferences/PreferencesComponent';
+import MessageBoxCenter from '../_components/Gameboard/_subcomponents/MessageBoxCenter';
 import { useGame } from '../_contexts/Game.context';
 
 export default function GameBoard() {
     const [sidebarOpen, setSidebarOpen] = useState(true);
     const [compactSidebarExpanded, setCompactSidebarExpanded] = useState(false);
+    const [isChatFocused, setIsChatFocused] = useState(false);
     const [isPreferenceOpen, setPreferenceOpen] = useState(false);
     const [userClosedWinScreen, setUserClosedWinScreen] = useState(false);
     const isCompact = useMediaQuery('(max-width: 1040px)');
@@ -71,8 +73,6 @@ export default function GameBoard() {
                 alignItems: 'center', 
                 justifyContent: 'center', 
                 height: '100vh',
-                backgroundColor: '#0a0a0a',
-                color: 'white'
             }}>
                 <Typography variant="h5">Loading game...</Typography>
             </Box>
@@ -102,8 +102,6 @@ export default function GameBoard() {
             height: '100vh',
             width: '100%',
             overflow: 'hidden',
-            backgroundColor: '#0a0a0a',
-            color: 'white',
         },
         // Main game area
         mainContent: {
@@ -121,7 +119,6 @@ export default function GameBoard() {
             width: '100%',
             gap: '0.375rem',
             padding: ' 0 0.75rem',
-            background: 'linear-gradient(180deg, oklch(0.45 0.14 290) 0%, oklch(0.45 0.14 290) 50%, oklch(0.5 0.12 250) 50%, oklch(0.5 0.12 250) 100%)',
             position: 'relative',
         },
         // Row 1: Opponent hand area
@@ -324,6 +321,7 @@ export default function GameBoard() {
                         <DeckPile cardback={playerCardback} cardCount={53} sx={{ marginBottom: '0.375rem' }} />
                     </Box>
                 </Box>
+                <MessageBoxCenter isChatFocused={isChatFocused} />
             </Box>
 
             {/* Mobile: barra player in basso (lore + nome) */}
