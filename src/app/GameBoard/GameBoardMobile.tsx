@@ -94,6 +94,7 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
         isPreferenceOpen,
         onPreferenceToggle,
         getWinnerDisplayName,
+        gameEndState,
     } = props;
 
     return (
@@ -213,8 +214,7 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
                 isPreferenceOpen={isPreferenceOpen}
                 preferenceToggle={onPreferenceToggle}
                 tabs={preferenceTabs}
-                title={winners ? 'Game ended' : 'PREFERENCES'}
-                subtitle={winners ? (winners.length > 1 ? 'Game ended in a draw' : `Winner is ${getWinnerDisplayName(winners[0])}`) : undefined}
+                gameEndState={gameEndState}
             />
         </Box>
     );

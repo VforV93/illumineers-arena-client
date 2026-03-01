@@ -197,7 +197,7 @@ export default function HandZoneFanScroll({
                         top: compactSize ? '4px' : '8px',
                         transform: 'translateX(-50%)',
                         pointerEvents: 'none',
-                        zIndex: 100,
+                        zIndex: 50,
                         fontSize: '1rem',
                         fontWeight: 700,
                         color: 'rgba(255, 255, 255, 1)',

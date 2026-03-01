@@ -27,6 +27,18 @@ export type IBlockedUser = {
     username: string,
 }
 
+/** When provided, PreferencesComponent computes game-end title/subtitle from this state. */
+export interface IGameEndState {
+    winners: string[];
+    isBo3Mode: boolean;
+    isBo3SetComplete: boolean;
+    isPlayerWinner: boolean;
+    currentGameNumber: number;
+    gameEndedTitleBase: string;
+    isSpectator: boolean;
+    getWinnerDisplayName: (winnerName: string) => string;
+}
+
 export interface IPreferenceProps {
     isPreferenceOpen: boolean,
     sidebarOpen: boolean,
@@ -37,4 +49,6 @@ export interface IPreferenceProps {
     subtitle?: string,
     /** When 'gameEnd', title is shown large (e.g. YOU WON! / YOU LOST). */
     titleVariant?: 'default' | 'gameEnd',
+    /** When set, title/subtitle/titleVariant are derived from this (overrides title/subtitle/titleVariant when winners present). */
+    gameEndState?: IGameEndState,
 }

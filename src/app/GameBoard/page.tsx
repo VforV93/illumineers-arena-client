@@ -2,10 +2,12 @@
 
 import { Box, Typography, useMediaQuery } from '@mui/material';
 import dynamic from 'next/dynamic';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import Confetti from 'react-confetti';
 import useHandleCards from '../_components/Gameboard/_subcomponents/useHandleCards';
 import { useGame } from '../_contexts/Game.context';
-import { GAME_BOARD_LAYOUT_KEY } from '../_constants/constants';
+import { useSoundHandler } from '../_hooks/useSoundHandler';
+import { GAME_BOARD_LAYOUT_KEY, GamesToWinMode } from '../_constants/constants';
 import type { GameBoardLayoutProps } from './GameBoard.types';
 import GameBoardDesktop from './GameBoardDesktop';
 import GameBoardCompact from './GameBoardCompact';
@@ -49,10 +51,13 @@ function GameBoardNewLayout() {
     const [isPreferenceOpen, setPreferenceOpen] = useState(false);
     const [userClosedWinScreen, setUserClosedWinScreen] = useState(false);
 
+    const { playWinSound, playGameOverSound } = useSoundHandler();
+    const hasPlayedWinSound = useRef(false);
+
     const isCompact = useMediaQuery('(max-width: 1040px)');
     const isMobile = useMediaQuery('(max-width: 640px)');
 
-    const { gameState, connectedPlayer, getOpponent, isSpectator } = useGame();
+    const { gameState, connectedPlayer, getOpponent, isSpectator, lobbyState } = useGame();
     const opponentPlayer = connectedPlayer ? getOpponent(connectedPlayer) : '';
     const {
         displayPlayerCharacters,
@@ -69,6 +74,15 @@ function GameBoardNewLayout() {
     const winners = gameState?.winners?.length ? gameState.winners : undefined;
     const preferenceTabs = winners ? ['endGame', 'soundOptions'] : ['currentGame', 'soundOptions'];
 
+    const winHistory = lobbyState?.winHistory;
+    const isBo3Mode = winHistory?.gamesToWinMode === GamesToWinMode.BestOfThree;
+    const currentGameNumber = winHistory?.currentGameNumber || 1;
+    const setEndResult = winHistory?.setEndResult ?? null;
+    const isBo3SetComplete = isBo3Mode && !!setEndResult;
+    const gameEndedTitleBase = isBo3Mode
+        ? (isBo3SetComplete ? 'Best-of-Three Set Ended' : `Game ${currentGameNumber} ended`)
+        : 'Game ended';
+
     useEffect(() => {
         if (winners && !userClosedWinScreen) {
             setPreferenceOpen(true);
@@ -76,6 +90,21 @@ function GameBoardNewLayout() {
             setUserClosedWinScreen(false);
         }
     }, [winners, userClosedWinScreen]);
+
+    useEffect(() => {
+        if (!gameState?.players || connectedPlayer == null) return;
+        const playerName = gameState.players[connectedPlayer]?.name;
+        if (winners && winners[0] === playerName && !hasPlayedWinSound.current) {
+            playWinSound();
+            hasPlayedWinSound.current = true;
+        } else if (winners && winners[0] !== playerName && !hasPlayedWinSound.current) {
+            playGameOverSound();
+            hasPlayedWinSound.current = true;
+        }
+        if (!winners) {
+            hasPlayedWinSound.current = false;
+        }
+    }, [gameState?.winners, gameState?.players, connectedPlayer, winners, playWinSound, playGameOverSound]);
 
     const handlePreferenceToggle = () => {
         if (winners) setUserClosedWinScreen(true);
@@ -91,6 +120,21 @@ function GameBoardNewLayout() {
         }
         return winnerName;
     };
+
+    const isSingleWinner = winners && winners.length === 1;
+    const isPlayerWinner = isSingleWinner && winners[0] === gameState?.players[connectedPlayer]?.name;
+    const gameEndState = winners
+        ? {
+              winners,
+              isBo3Mode,
+              isBo3SetComplete,
+              isPlayerWinner,
+              currentGameNumber,
+              gameEndedTitleBase,
+              isSpectator,
+              getWinnerDisplayName,
+          }
+        : undefined;
 
     if (!gameState || !connectedPlayer || !(connectedPlayer in gameState.players)) {
         return (
@@ -145,13 +189,25 @@ function GameBoardNewLayout() {
         isPreferenceOpen,
         onPreferenceToggle: handlePreferenceToggle,
         getWinnerDisplayName,
+        gameEndState,
     };
 
-    if (isMobile) {
-        return <GameBoardMobile {...layoutProps} />;
-    }
-    if (isCompact) {
-        return <GameBoardCompact {...layoutProps} />;
-    }
-    return <GameBoardDesktop {...layoutProps} />;
+    const showConfetti = winners && winners.length === 1 && winners[0] === gameState.players[connectedPlayer]?.name;
+
+    const LayoutComponent = isMobile ? GameBoardMobile : isCompact ? GameBoardCompact : GameBoardDesktop;
+    return (
+        <>
+            {showConfetti && (
+                <Confetti
+                    style={{ zIndex: 9999 }}
+                    width={typeof window !== 'undefined' ? window.innerWidth : 0}
+                    height={typeof window !== 'undefined' ? window.innerHeight : 0}
+                    recycle={false}
+                    numberOfPieces={120}
+                    tweenDuration={3000}
+                />
+            )}
+            <LayoutComponent {...layoutProps} />
+        </>
+    );
 }

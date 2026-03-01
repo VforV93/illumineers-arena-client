@@ -106,6 +106,7 @@ export default function GameBoardDesktop(props: GameBoardLayoutProps) {
         isPreferenceOpen,
         onPreferenceToggle,
         getWinnerDisplayName,
+        gameEndState,
     } = props;
 
     return (
@@ -178,15 +179,6 @@ export default function GameBoardDesktop(props: GameBoardLayoutProps) {
             </Box>
 
             <PopupShell sidebarOpen={sidebarOpen} />
-            <PreferencesComponent
-                sidebarOpen={sidebarOpen}
-                isPreferenceOpen={isPreferenceOpen}
-                preferenceToggle={onPreferenceToggle}
-                tabs={preferenceTabs}
-                title={winners ? 'Game ended' : 'PREFERENCES'}
-                subtitle={winners ? (winners.length > 1 ? 'Game ended in a draw' : `Winner is ${getWinnerDisplayName(winners[0])}`) : undefined}
-            />
-
             <GameSidebar
                 open={sidebarOpen}
                 preferenceToggle={onPreferenceToggle}
@@ -195,6 +187,13 @@ export default function GameBoardDesktop(props: GameBoardLayoutProps) {
                 onCompactToggle={onCompactSidebarToggle}
                 playerLore={playerLore}
                 opponentLore={opponentLore}
+            />
+            <PreferencesComponent
+                sidebarOpen={sidebarOpen}
+                isPreferenceOpen={isPreferenceOpen}
+                preferenceToggle={onPreferenceToggle}
+                tabs={preferenceTabs}
+                gameEndState={gameEndState}
             />
         </Box>
     );

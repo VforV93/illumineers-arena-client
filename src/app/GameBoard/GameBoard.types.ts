@@ -1,5 +1,6 @@
 import { ICardData } from '../_components/_sharedcomponents/Cards/CardTypes';
 import type { ICardDataWithFade, LocationGroup } from '../_components/Gameboard/_subcomponents/useHandleCards';
+import type { IGameEndState } from '../_components/_sharedcomponents/Preferences/Preferences.types';
 
 export interface GameBoardLayoutProps {
     connectedPlayer: string;
@@ -33,4 +34,6 @@ export interface GameBoardLayoutProps {
     isPreferenceOpen: boolean;
     onPreferenceToggle: () => void;
     getWinnerDisplayName: (winnerName: string) => string;
+    /** When set, PreferencesComponent shows game-end title/subtitle (Bo3, win/loss, etc.). */
+    gameEndState?: IGameEndState;
 }
