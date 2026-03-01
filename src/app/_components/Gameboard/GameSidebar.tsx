@@ -39,7 +39,7 @@ interface GameSidebarProps {
 }
 
 const SIDEBAR_WIDTH_FULL = 256;
-const SIDEBAR_WIDTH_COMPACT = 60;
+const SIDEBAR_WIDTH_COMPACT = 50;
 
 interface PlayerAvatarWithNameProps {
     name: string;
@@ -419,7 +419,7 @@ export default function GameSidebar({ open, setIsFocused, preferenceToggle, isMo
         /** Barra unica (top o bottom): stessa altezza e stile */
         bar: {
             width: '100%',
-            height: '56px',
+            height: '3.5rem',
             flexShrink: 0,
             display: 'flex',
             flexDirection: 'row',
@@ -544,7 +544,7 @@ export default function GameSidebar({ open, setIsFocused, preferenceToggle, isMo
 
                             <LoreCounter count={opponentLore} isCompact />
                             <Box sx={mobileBarStyles.barAvatar}>
-                                <PlayerAvatar avatar={opponentAvatar} size="4rem" role={opponentRole as Role} />
+                                <PlayerAvatar avatar={opponentAvatar} size="3rem" role={opponentRole as Role} />
                             </Box>
                             <Typography sx={mobileBarStyles.barName}>
                                 {opponentName}
@@ -555,7 +555,7 @@ export default function GameSidebar({ open, setIsFocused, preferenceToggle, isMo
                             <LoreCounter count={playerLore} isCompact />
 
                             <Box sx={mobileBarStyles.barAvatar}>
-                                <PlayerAvatar avatar={playerAvatar} size="4rem" role={playerRole as Role} />
+                                <PlayerAvatar avatar={playerAvatar} size="3rem" role={playerRole as Role} />
                             </Box>
                             <Typography sx={mobileBarStyles.barName}>
                                 {playerName}

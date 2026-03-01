@@ -13,10 +13,12 @@ interface DiscardPileProps {
     /** When provided, shows top card and enables click/hover (pile popup + card preview). */
     trayPlayer?: string;
     isOpponent?: boolean;
+    /** Smaller size for mobile layout */
+    compactSize?: boolean;
     sx?: SxProps;
 }
 
-export default function DiscardPile({ cardCount = 0, trayPlayer, isOpponent = false, sx }: DiscardPileProps) {
+export default function DiscardPile({ cardCount = 0, trayPlayer, isOpponent = false, compactSize = false, sx }: DiscardPileProps) {
     const { gameState, connectedPlayer } = useGame();
     const { togglePopup, popups } = usePopup();
 
@@ -75,13 +77,18 @@ export default function DiscardPile({ cardCount = 0, trayPlayer, isOpponent = fa
     const hasCardLogic = Boolean(trayPlayer && gameState?.players[trayPlayer]);
     const discardCount = hasCardLogic && Array.isArray(discardPile) ? discardPile.length : 0;
 
-    // Same card ratio as DeckPile: 60×84px (Lorcana 1:1.4)
+    // Same card ratio as DeckPile: 60×84px (Lorcana 1:1.4); compact: ~0.7 scale
+    const pileW = compactSize ? '56px' : '80px';
+    const cardW = compactSize ? '42px' : '60px';
+    const cardH = compactSize ? '59px' : '84px';
+    const countFontSize = compactSize ? '1rem' : '1.5rem';
+
     const styles = {
         discardPile: {
             position: 'relative' as const,
-            width: '80px',
+            width: pileW,
             flexShrink: 0,
-            borderRadius: '0.5rem',
+            borderRadius: compactSize ? '0.375rem' : '0.5rem',
             backgroundColor: 'rgba(0, 0, 0, 0.3)',
             display: 'flex',
             alignItems: 'center',
@@ -92,9 +99,9 @@ export default function DiscardPile({ cardCount = 0, trayPlayer, isOpponent = fa
             cursor: trayPlayer ? 'pointer' : 'default',
         },
         cardFrame: {
-            width: '60px',
-            height: '84px',
-            borderRadius: '0.375rem',
+            width: cardW,
+            height: cardH,
+            borderRadius: compactSize ? '0.25rem' : '0.375rem',
             overflow: 'hidden' as const,
             backgroundColor: 'rgba(0, 0, 0, 0.5)',
             border: '1px solid rgba(255, 255, 255, 0.2)',
@@ -115,7 +122,7 @@ export default function DiscardPile({ cardCount = 0, trayPlayer, isOpponent = fa
             top: '50%',
             left: '50%',
             transform: 'translate(-50%, -50%)',
-            fontSize: '1.5rem',
+            fontSize: countFontSize,
             fontWeight: 'bold',
             color: 'white',
             textShadow: '0 0 8px rgba(0,0,0,0.9), 0 2px 4px rgba(0,0,0,0.8)',

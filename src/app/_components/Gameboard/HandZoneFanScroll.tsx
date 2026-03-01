@@ -13,11 +13,13 @@ interface HandZoneProps {
     isOpponent?: boolean;
     clickDisabled?: boolean;
     cardback: string;
+    compactSize?: boolean; // For mobile: smaller cards for opponent
 }
 
 const CARD_ASPECT = 1 / 1.4;
 const CARD_WIDTH = 100;
 const OPPONENT_CARD_WIDTH = 70;
+const OPPONENT_CARD_WIDTH_COMPACT = 35; // Smaller size for mobile
 const FAN_STEP = 52;
 const FAN_STEP_HOVER = 52;
 const FAN_PADDING = 24;
@@ -38,6 +40,7 @@ export default function HandZoneFanScroll({
     isOpponent = false,
     clickDisabled = false,
     cardback,
+    compactSize = false,
 }: HandZoneProps) {
     const containerRef = useRef<HTMLDivElement>(null);
     const scrollRef = useRef<HTMLDivElement>(null);
@@ -93,11 +96,13 @@ export default function HandZoneFanScroll({
     };
 
     if (isOpponent) {
-        const oppCardHeight = OPPONENT_CARD_WIDTH / CARD_ASPECT;
-        const oppFanStep = 28;
-        const oppTrackWidth = n > 0 ? (n - 1) * oppFanStep + OPPONENT_CARD_WIDTH + 2 * FAN_PADDING : 0;
+        const oppCardWidth = compactSize ? OPPONENT_CARD_WIDTH_COMPACT : OPPONENT_CARD_WIDTH;
+        const oppCardHeight = oppCardWidth / CARD_ASPECT;
+        const oppFanStep = compactSize ? 8 : 28;
+        const oppFanPadding = compactSize ? 8 : FAN_PADDING;
+        const oppTrackWidth = n > 0 ? (n - 1) * oppFanStep + oppCardWidth + 2 * oppFanPadding : 0;
         const oppNeedsScroll = oppTrackWidth > containerWidth && containerWidth > 0;
-        const oppFanHeight = Math.ceil(oppCardHeight) + 8;
+        const oppFanHeight = compactSize ? Math.ceil(oppCardHeight) + 4 : Math.ceil(oppCardHeight) + 8;
 
         return (
             <Box
@@ -139,8 +144,10 @@ export default function HandZoneFanScroll({
                                 const translateX = offsetFromMiddle * oppFanStep;
                                 const normalizedPos = Math.abs(offsetFromMiddle) / Math.max(middleIndex, 1);
                                 const translateY = Math.pow(normalizedPos, 2) * FAN_EDGE_LIFT;
+                                const oppMaxRotation = compactSize ? 2.5 : FAN_MAX_ROTATION;
                                 // Rotation inverted so fan opens downward (opponent holds from above, cards spread down toward player)
-                                const rotation = -(offsetFromMiddle / Math.max(middleIndex, 1)) * FAN_MAX_ROTATION;
+                                const rotation = -(offsetFromMiddle / Math.max(middleIndex, 1)) * oppMaxRotation;
+                                const liftY = compactSize ? -6 : -20;
                                 return (
                                     <motion.div
                                         key={card.uuid}
@@ -150,15 +157,15 @@ export default function HandZoneFanScroll({
                                             position: 'absolute',
                                             left: '50%',
                                             top: 0,
-                                            marginLeft: -(OPPONENT_CARD_WIDTH / 2) + translateX,
-                                            width: OPPONENT_CARD_WIDTH,
+                                            marginLeft: -(oppCardWidth / 2) + translateX,
+                                            width: oppCardWidth,
                                             height: oppCardHeight,
                                             transformOrigin: 'top center',
                                             zIndex: index + 1,
                                         }}
                                         animate={{
                                             // Slightly lift cards towards the opponent (upwards on screen)
-                                            y: translateY - 20,
+                                            y: translateY + liftY,
                                             rotate: rotation,
                                         }}
                                         transition={{ type: 'spring', stiffness: 320, damping: 28 }}
@@ -187,17 +194,17 @@ export default function HandZoneFanScroll({
                     sx={{
                         position: 'absolute',
                         left: '50%',
-                        top: '8px',
+                        top: compactSize ? '4px' : '8px',
                         transform: 'translateX(-50%)',
                         pointerEvents: 'none',
                         zIndex: 100,
-                        fontSize: '0.95rem',
+                        fontSize: '1rem',
                         fontWeight: 700,
                         color: 'rgba(255, 255, 255, 1)',
                         textShadow: '0 1px 3px rgba(0, 0, 0, 0.8), 0 0 1px rgba(0, 0, 0, 1)',
                         backgroundColor: 'rgba(0, 0, 0, 0.55)',
-                        px: 1.25,
-                        py: 0.5,
+                        px: compactSize ? 0.75 : 1.25,
+                        py: compactSize ? 0.25 : 0.5,
                         borderRadius: '999px',
                         border: '1px solid rgba(255, 255, 255, 0.25)',
                     }}

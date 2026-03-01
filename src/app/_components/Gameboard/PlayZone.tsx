@@ -53,6 +53,7 @@ export default function PlayZone({
     const theme = useTheme();
     const styles = {
         fieldRow: {
+            height: '100%',
             minHeight: 0,
             borderRadius: '0.5rem',
             // padding: '0.75rem',
