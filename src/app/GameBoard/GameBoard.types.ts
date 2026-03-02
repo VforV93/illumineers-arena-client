@@ -26,14 +26,12 @@ export interface GameBoardLayoutProps {
     opponentAvailableInk: number;
     playerSelectableInk: boolean;
     opponentSelectableInk: boolean;
-    winners: string[] | undefined;
     preferenceTabs: string[];
     sidebarOpen: boolean;
     compactSidebarExpanded: boolean;
     onCompactSidebarToggle: () => void;
     isPreferenceOpen: boolean;
     onPreferenceToggle: () => void;
-    getWinnerDisplayName: (winnerName: string) => string;
     /** When set, PreferencesComponent shows game-end title/subtitle (Bo3, win/loss, etc.). */
     gameEndState?: IGameEndState;
 }

@@ -221,14 +221,12 @@ function GameBoardNewLayout() {
         opponentAvailableInk,
         playerSelectableInk,
         opponentSelectableInk,
-        winners,
         preferenceTabs,
         sidebarOpen,
         compactSidebarExpanded,
         onCompactSidebarToggle: () => setCompactSidebarExpanded((v) => !v),
         isPreferenceOpen,
         onPreferenceToggle: handlePreferenceToggle,
-        getWinnerDisplayName,
         gameEndState,
     };
 

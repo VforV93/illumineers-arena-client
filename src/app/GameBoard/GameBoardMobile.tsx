@@ -86,14 +86,12 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
         opponentAvailableInk,
         playerSelectableInk,
         opponentSelectableInk,
-        winners,
         preferenceTabs,
         sidebarOpen,
         compactSidebarExpanded,
         onCompactSidebarToggle,
         isPreferenceOpen,
         onPreferenceToggle,
-        getWinnerDisplayName,
         gameEndState,
     } = props;
 
@@ -120,7 +118,7 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
                     </Box>
 
                     {/* Row 2: Discard + Inkwell + Deck opponent */}
-                    <Box sx={{ display: 'flex', gap: '0.375rem', alignItems: 'center', minHeight: 0 }}>
+                    <Box sx={{ display: 'flex', gap: '0.375rem', alignItems: 'center', minHeight: '100%' }}>
                         <DiscardPile trayPlayer={opponentPlayer} isOpponent compactSize sx={{ flexShrink: 0 }} />
                         <Box sx={{ flex: 1, minWidth: 0 }}>
                             <InkwellZone
@@ -156,11 +154,6 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
 
                     {/* Row 4: Player Field - PlayZone full height; if items, ItemsZone above and PlayZone shrinks */}
                     <Box sx={{ display: 'flex', flexDirection: 'column', gap: '0.375rem', minHeight: 0, height: '100%' }}>
-                        {displayPlayerItems.length > 0 && (
-                            <Box sx={{ flexShrink: 0, minWidth: 0, overflow: 'hidden' }}>
-                                <ItemsZone items={displayPlayerItems} newShiftedParentIds={newShiftedParentIds} />
-                            </Box>
-                        )}
                         <Box sx={{ flex: 1, minHeight: 0, minWidth: 0 }}>
                             <PlayZone
                                 characters={displayPlayerCharacters}
@@ -169,6 +162,11 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
                                 newShiftedParentIds={newShiftedParentIds}
                             />
                         </Box>
+                        {displayPlayerItems.length > 0 && (
+                            <Box sx={{ flexShrink: 0, minWidth: 0, overflow: 'hidden' }}>
+                                <ItemsZone items={displayPlayerItems} newShiftedParentIds={newShiftedParentIds} />
+                            </Box>
+                        )}
                     </Box>
 
                     {/* Row 5: Discard + Inkwell + Deck player */}

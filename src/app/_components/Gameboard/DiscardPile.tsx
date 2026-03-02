@@ -87,6 +87,7 @@ export default function DiscardPile({ cardCount = 0, trayPlayer, isOpponent = fa
         discardPile: {
             position: 'relative' as const,
             width: pileW,
+            height: cardH,
             flexShrink: 0,
             borderRadius: compactSize ? '0.375rem' : '0.5rem',
             backgroundColor: 'rgba(0, 0, 0, 0.3)',

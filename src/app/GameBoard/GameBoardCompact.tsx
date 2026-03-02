@@ -97,14 +97,12 @@ export default function GameBoardCompact(props: GameBoardLayoutProps) {
         opponentAvailableInk,
         playerSelectableInk,
         opponentSelectableInk,
-        winners,
         preferenceTabs,
         sidebarOpen,
         compactSidebarExpanded,
         onCompactSidebarToggle,
         isPreferenceOpen,
         onPreferenceToggle,
-        getWinnerDisplayName,
         gameEndState,
     } = props;
 
