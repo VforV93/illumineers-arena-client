@@ -37,6 +37,18 @@ export enum KeywordName {
     Resist = 'resist',
 }
 
+export enum CardActionType {
+    Quest = 'quest',
+    Challenge = 'challenge',
+    MoveToLocation = 'moveToLocation',
+    Play = 'play',
+    PlayWithSing = 'playWithSing',
+    PlayWithShift = 'playWithShift',
+    PlayWithSingTogether = 'playWithSingTogether',
+    Ink = 'ink',
+    Other = 'other',
+}
+
 export interface ICardData {
     uuid: string;
     parentCardId?: string;
@@ -88,6 +100,7 @@ export interface ICardData {
     isAttacker?: boolean;
     isDefender?: boolean;
     displayText?: string;
+    legalActions?: CardActionType[];
 }
 
 export interface IServerCardData {

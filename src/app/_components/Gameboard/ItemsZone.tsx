@@ -5,11 +5,12 @@ import { Box, Typography, useTheme } from '@mui/material';
 import { keyframes } from '@mui/system';
 import { useDrop } from 'react-dnd';
 import GameCard from '@/app/_components/_sharedcomponents/Cards/GameCard';
-import { CardStyle } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
+import { CardStyle, CardActionType } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import type { ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import type { ICardDataWithFade } from './_subcomponents/useHandleCards';
 import { useGame } from '@/app/_contexts/Game.context';
 import { GAME_CARD_DRAG_TYPE } from '@/app/_constants/constants';
+import { hasLegalAction } from '../_sharedcomponents/Cards/cardUtils';
 
 /** Aspect ratio for item cards in play (matches GameCard InPlay style). */
 const ITEM_CARD_ASPECT_RATIO = '367 / 376';
@@ -74,6 +75,13 @@ export default function ItemsZone({
         if (isOpponent) return false;
         const c = item.card;
         return (
+            hasLegalAction(
+                c,
+                CardActionType.Play,
+                CardActionType.PlayWithShift,
+                CardActionType.PlayWithSing,
+                CardActionType.PlayWithSingTogether
+            ) &&
             c.zone === 'hand' &&
             c.selectable &&
             c.controllerId === connectedPlayer &&

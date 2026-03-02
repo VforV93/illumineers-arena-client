@@ -3,9 +3,11 @@
 import { Box, Typography, keyframes } from '@mui/material';
 import React, { useState, useEffect, useRef } from 'react';
 import { useDrop } from 'react-dnd';
+import { CardActionType } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import type { ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import { useGame } from '@/app/_contexts/Game.context';
 import { GAME_CARD_DRAG_TYPE } from '@/app/_constants/constants';
+import { hasLegalAction } from '../_sharedcomponents/Cards/cardUtils';
 
 interface AnimationItem {
     id: number;
@@ -30,6 +32,7 @@ export default function LoreCounter({ count, isCompact = false, isOpponent = fal
         if (isOpponent) return false;
         const c = item.card;
         return (
+            hasLegalAction(c, CardActionType.Quest) &&
             (c.zone === 'character' || c.zone === 'location') &&
             !!c.questValue &&
             c.selectable &&

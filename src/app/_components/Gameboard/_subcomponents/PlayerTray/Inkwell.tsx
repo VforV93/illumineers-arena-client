@@ -1,16 +1,18 @@
-import React, { useRef } from 'react';
+import React from 'react';
 import { Card, Box, Typography } from '@mui/material';
 import Image from 'next/image';
+import { useDrop } from 'react-dnd';
 import { s3TokenImageURL, s3URLByCard } from '@/app/_utils/s3Utils';
 import { debugBorder } from '@/app/_utils/debug';
 import { IResourcesProps } from '@/app/_components/Gameboard/GameboardTypes';
 import { useGame } from '@/app/_contexts/Game.context';
 import { usePopup } from '@/app/_contexts/Popup.context';
 import { PopupSource } from '@/app/_components/_sharedcomponents/Popup/Popup.types';
-
-import { CardStyle, ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
+import { GAME_CARD_DRAG_TYPE } from '@/app/_constants/constants';
+import { CardStyle, CardActionType, ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import { useCardPreview } from '@/app/_hooks/useCardPreview';
 import CardPreviewPopover from '@/app/_components/_sharedcomponents/Cards/CardPreviewPopover';
+import { hasLegalAction } from '@/app/_components/_sharedcomponents/Cards/cardUtils';
 
 /**
  * Determines if resources should use column style based on screen size and orientation
@@ -31,9 +33,43 @@ import CardPreviewPopover from '@/app/_components/_sharedcomponents/Cards/CardPr
 const Inkwell: React.FC<IResourcesProps> = ({
     trayPlayer
 }) => {
-    const { gameState, connectedPlayer } = useGame();
+    const { gameState, connectedPlayer, sendGameMessage } = useGame();
     const { togglePopup, popups } = usePopup();
-    const containerRef = useRef<HTMLDivElement>(null);
+    const isOpponent = trayPlayer !== connectedPlayer;
+
+    const canDropInk = (item: { card: ICardData }) => {
+        if (isOpponent) return false;
+        const c = item.card;
+        return (
+            hasLegalAction(c, CardActionType.Ink) &&
+            c.zone === 'hand' &&
+            c.selectable &&
+            c.controllerId === connectedPlayer &&
+            (gameState?.players[connectedPlayer]?.promptState?.promptType === 'ink' ||
+                gameState?.players[connectedPlayer]?.promptState?.promptType === 'actionWindow')
+        );
+    };
+
+    const [{ canDrop, isOver }, dropRef] = useDrop({
+        accept: GAME_CARD_DRAG_TYPE,
+        canDrop: canDropInk,
+        drop: (item: { card: ICardData }) => {
+            if (!canDropInk(item)) return;
+            const promptType = gameState?.players[connectedPlayer]?.promptState?.promptType;
+            const promptUuid = gameState?.players[connectedPlayer]?.promptState?.promptUuid;
+            const buttons = gameState?.players[connectedPlayer]?.promptState?.buttons as { command: string; arg: string; uuid: string }[] | undefined;
+            if (promptType === 'ink' && promptUuid && buttons) {
+                sendGameMessage(['cardClicked', item.card.uuid]);
+                const doneButton = buttons.find((b) => b.arg === 'done');
+                if (doneButton) sendGameMessage([doneButton.command, doneButton.arg, doneButton.uuid]);
+            } else if (promptType === 'actionWindow') {
+                sendGameMessage(['directAction', { sourceCardUuid: item.card.uuid, actionType: 'ink' }]);
+            }
+        },
+        collect: (monitor) => ({ canDrop: monitor.canDrop(), isOver: monitor.isOver() }),
+    });
+
+    const showDropHighlight = !isOpponent && isOver && canDrop;
     // const { shouldUseColumnStyle, isPortrait } = useResourceLayout();
 
     const {
@@ -103,6 +139,11 @@ const Inkwell: React.FC<IResourcesProps> = ({
                         ? 'rgba(255, 255, 255, 0.1)'
                         : 'rgba(0, 0, 0, 0.4)',
             },
+            ...(showDropHighlight && {
+                outline: '2px solid var(--selection-green)',
+                outlineOffset: '2px',
+                boxShadow: '0 0 12px rgba(114, 249, 121, 0.4)',
+            }),
         },
 
         imageStyle: {
@@ -167,7 +208,7 @@ const Inkwell: React.FC<IResourcesProps> = ({
     return (
         <Box sx={styles.outerBoxStyle}>
             <Card
-                ref={containerRef}
+                ref={dropRef as unknown as React.Ref<HTMLDivElement>}
                 sx={styles.cardStyle}
                 onClick={handleResourceToggle}
             >

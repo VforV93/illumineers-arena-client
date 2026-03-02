@@ -2,11 +2,15 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Box, keyframes, useMediaQuery, useTheme } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
+import { useDrop } from 'react-dnd';
 import { debugBorder } from '@/app/_utils/debug';
 import useScreenOrientation from '@/app/_utils/useScreenOrientation';
 import GameCard from '../_sharedcomponents/Cards/GameCard';
-import { ICardData, CardStyle } from '../_sharedcomponents/Cards/CardTypes';
+import { ICardData, CardStyle, CardActionType } from '../_sharedcomponents/Cards/CardTypes';
 import { ICardDataWithFade, LocationGroup } from './_subcomponents/useHandleCards';
+import { useGame } from '@/app/_contexts/Game.context';
+import { GAME_CARD_DRAG_TYPE } from '@/app/_constants/constants';
+import { hasLegalAction } from '../_sharedcomponents/Cards/cardUtils';
 
 interface PlayerGridProps {
     characters: ICardDataWithFade[];
@@ -14,6 +18,8 @@ interface PlayerGridProps {
     locations: ICardDataWithFade[];
     newShiftedParentIds: Set<string>;
     locationsGrouped: LocationGroup[];
+    /** When true, this is the opponent's grid (drop = challenge); when false, player's grid (drop = play). */
+    isOpponent?: boolean;
 }
 
 type ColumnsNumber = {
@@ -27,9 +33,58 @@ const PlayerGrid: React.FC<PlayerGridProps> = ({
     items,
     locations,
     newShiftedParentIds,
-    locationsGrouped
+    locationsGrouped,
+    isOpponent = false,
 }) => {
     const { isPortrait } = useScreenOrientation();
+    const { connectedPlayer, sendGameMessage, gameState } = useGame();
+
+    const canDropPlay = (item: { card: ICardData }) => {
+        if (isOpponent) return false;
+        const c = item.card;
+        return (
+            hasLegalAction(
+                c,
+                CardActionType.Play,
+                CardActionType.PlayWithShift,
+                CardActionType.PlayWithSing,
+                CardActionType.PlayWithSingTogether
+            ) &&
+            c.zone === 'hand' &&
+            c.selectable &&
+            c.controllerId === connectedPlayer &&
+            gameState?.players[connectedPlayer]?.promptState?.promptType === 'actionWindow'
+        );
+    };
+
+    const canDropChallenge = (item: { card: ICardData }) => {
+        if (!isOpponent) return false;
+        const c = item.card;
+        return (
+            hasLegalAction(c, CardActionType.Challenge) &&
+            c.zone === 'character' &&
+            c.selectable &&
+            c.controllerId === connectedPlayer &&
+            gameState?.players[connectedPlayer]?.promptState?.promptType === 'actionWindow'
+        );
+    };
+
+    const canDropItem = (item: { card: ICardData }) => canDropPlay(item) || canDropChallenge(item);
+
+    const [{ canDrop, isOver }, dropRef] = useDrop({
+        accept: GAME_CARD_DRAG_TYPE,
+        canDrop: canDropItem,
+        drop: (item: { card: ICardData }) => {
+            if (canDropChallenge(item)) {
+                sendGameMessage(['directAction', { sourceCardUuid: item.card.uuid, actionType: 'challenge' }]);
+            } else if (canDropPlay(item)) {
+                sendGameMessage(['directAction', { sourceCardUuid: item.card.uuid, actionType: 'play' }]);
+            }
+        },
+        collect: (monitor) => ({ canDrop: monitor.canDrop(), isOver: monitor.isOver() }),
+    });
+
+    const showDropHighlight = isOver && canDrop;
     const theme = useTheme();
     const isXs = useMediaQuery(theme.breakpoints.only('xs'));
     const isSm = useMediaQuery(theme.breakpoints.only('sm'));
@@ -228,7 +283,18 @@ const PlayerGrid: React.FC<PlayerGridProps> = ({
     };
 
     return (
-        <Box sx={styles.playerGridStyle}>
+        <Box
+            ref={dropRef as unknown as React.Ref<HTMLDivElement>}
+            sx={[
+                styles.playerGridStyle,
+                showDropHighlight && {
+                    outline: '2px solid var(--selection-green)',
+                    outlineOffset: '-2px',
+                    borderRadius: '0.5rem',
+                    boxShadow: '0 0 12px rgba(114, 249, 121, 0.4)',
+                },
+            ]}
+        >
             {(
                 <Box sx={styles.playerCharactersGridStyle}>
                     {locations.map((card: ICardDataWithFade) => (

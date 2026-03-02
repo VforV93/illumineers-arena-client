@@ -41,7 +41,11 @@ export default function GameBoard() {
     }
 
     if (layoutPreference === 'old') {
-        return <GameBoardOldLayout />;
+        return (
+            <DndProvider backend={HTML5Backend}>
+                <GameBoardOldLayout />
+            </DndProvider>
+        );
     }
 
     return <GameBoardNewLayout />;

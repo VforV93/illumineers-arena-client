@@ -1,7 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Box, Button, keyframes, Stack } from '@mui/material';
+import { useDrop } from 'react-dnd';
 import { useGame } from '@/app/_contexts/Game.context';
 import { debugBorder } from '@/app/_utils/debug';
+import { CardActionType } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
+import type { ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
+import { GAME_CARD_DRAG_TYPE } from '@/app/_constants/constants';
+import { hasLegalAction } from '@/app/_components/_sharedcomponents/Cards/cardUtils';
 
 interface AnimationItem {
     id: number;
@@ -16,8 +21,34 @@ interface ILoreCounterProps {
 const LoreCounter: React.FC<ILoreCounterProps> = ({
     player,
 }) => {
-    const { gameState } = useGame();
+    const { gameState, connectedPlayer, sendGameMessage } = useGame();
     const [prevPlayerLore, setPrevPlayerLore] = useState(0);
+    const isOpponent = (player as string) !== connectedPlayer;
+
+    const canDropQuest = (item: { card: ICardData }) => {
+        if (isOpponent) return false;
+        const c = item.card;
+        return (
+            hasLegalAction(c, CardActionType.Quest) &&
+            (c.zone === 'character' || c.zone === 'location') &&
+            !!c.questValue &&
+            c.selectable &&
+            c.controllerId === connectedPlayer &&
+            gameState?.players[connectedPlayer]?.promptState?.promptType === 'actionWindow'
+        );
+    };
+
+    const [{ canDrop, isOver }, dropRef] = useDrop({
+        accept: GAME_CARD_DRAG_TYPE,
+        canDrop: canDropQuest,
+        drop: (item: { card: ICardData }) => {
+            if (!canDropQuest(item)) return;
+            sendGameMessage(['directAction', { sourceCardUuid: item.card.uuid, actionType: 'quest' }]);
+        },
+        collect: (monitor) => ({ canDrop: monitor.canDrop(), isOver: monitor.isOver() }),
+    });
+
+    const showDropHighlight = !isOpponent && isOver && canDrop;
     const [animations, setAnimations] = useState<AnimationItem[]>([]);
     const animationIdRef = useRef(0);
 
@@ -61,6 +92,12 @@ const LoreCounter: React.FC<ILoreCounterProps> = ({
             flexDirection: 'column',
             height: '100%',
             width: '100%',
+        },
+        containerDropHighlight: {
+            outline: '2px solid var(--selection-green)',
+            outlineOffset: '2px',
+            borderRadius: '0.5rem',
+            boxShadow: '0 0 12px rgba(114, 249, 121, 0.4)',
         },
         numberContainer: {
             display: 'flex',
@@ -148,7 +185,10 @@ const LoreCounter: React.FC<ILoreCounterProps> = ({
 
     return (
         <>
-            <Box sx={styles.container}>
+            <Box
+                ref={dropRef as unknown as React.Ref<HTMLDivElement>}
+                sx={[styles.container, showDropHighlight && styles.containerDropHighlight]}
+            >
                 <Box sx={styles.loreLayerContent}>
                     <Box sx={styles.numberContainer}>
                         <Box key={`player-${playerLore}`} sx={styles.number}>

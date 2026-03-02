@@ -5,7 +5,7 @@ import { Box, Typography } from '@mui/material';
 import Image from 'next/image';
 import { useDrop } from 'react-dnd';
 import { s3TokenImageURL, s3URLByCard } from '@/app/_utils/s3Utils';
-import { CardStyle } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
+import { CardStyle, CardActionType } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import type { ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import GameCard from '@/app/_components/_sharedcomponents/Cards/GameCard';
 import { useCardPreview } from '@/app/_hooks/useCardPreview';
@@ -14,6 +14,7 @@ import { useGame } from '@/app/_contexts/Game.context';
 import { usePopup } from '@/app/_contexts/Popup.context';
 import { PopupSource } from '@/app/_components/_sharedcomponents/Popup/Popup.types';
 import { GAME_CARD_DRAG_TYPE } from '@/app/_constants/constants';
+import { hasLegalAction } from '../_sharedcomponents/Cards/cardUtils';
 
 interface InkwellZoneProps {
     available: number;
@@ -46,6 +47,7 @@ export default function InkwellZone({
         if (isOpponent) return false;
         const c = item.card;
         return (
+            hasLegalAction(c, CardActionType.Ink) &&
             c.zone === 'hand' &&
             c.selectable &&
             c.controllerId === connectedPlayer &&

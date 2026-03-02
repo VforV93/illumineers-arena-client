@@ -5,11 +5,12 @@ import { Box, Typography, useTheme } from '@mui/material';
 import { keyframes } from '@mui/system';
 import { useDrop } from 'react-dnd';
 import GameCard from '@/app/_components/_sharedcomponents/Cards/GameCard';
-import { CardStyle } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
+import { CardStyle, CardActionType } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import type { ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import type { ICardDataWithFade, LocationGroup } from './_subcomponents/useHandleCards';
 import { useGame } from '@/app/_contexts/Game.context';
 import { GAME_CARD_DRAG_TYPE } from '@/app/_constants/constants';
+import { hasLegalAction } from '../_sharedcomponents/Cards/cardUtils';
 
 interface PlayZoneProps {
     /** When true, uses opponent field styling; when false, player field. */
@@ -62,6 +63,13 @@ export default function PlayZone({
         if (isOpponent) return false;
         const c = item.card;
         return (
+            hasLegalAction(
+                c,
+                CardActionType.Play,
+                CardActionType.PlayWithShift,
+                CardActionType.PlayWithSing,
+                CardActionType.PlayWithSingTogether
+            ) &&
             c.zone === 'hand' &&
             c.selectable &&
             c.controllerId === connectedPlayer &&
@@ -73,6 +81,7 @@ export default function PlayZone({
         if (!isOpponent) return false;
         const c = item.card;
         return (
+            hasLegalAction(c, CardActionType.Challenge) &&
             c.zone === 'character' &&
             c.selectable &&
             c.controllerId === connectedPlayer &&
@@ -240,7 +249,7 @@ export default function PlayZone({
                     : { borderRadius: '0.5rem' },
             ]}
         >
-            
+
             <GameCard
                 card={card}
                 subcards={card.subcards}
@@ -253,33 +262,25 @@ export default function PlayZone({
     const renderLocationGroupCard = (card: ICardDataWithFade, locChars: ICardDataWithFade[]) => (
         <Box sx={{ border: '2px dotted rgba(255, 255, 255, 0.8)', borderRadius: '0.5rem', padding: '0.2rem', display: 'flex', flexDirection: 'row', flexWrap: 'wrap', gap: '0.3rem', alignItems: 'flex-start' }}>
 
-        <Box
-            key={card.uuid}
-            sx={[
-                styles.locationCardItem,
-                newShiftedParentIds.has(card.uuid)
-                    ? styles.shiftedCardAnimation
-                    : { borderRadius: '0.5rem' },
-            ]}
-        >
+            <Box
+                key={card.uuid}
+                sx={[
+                    styles.locationCardItem,
+                    newShiftedParentIds.has(card.uuid)
+                        ? styles.shiftedCardAnimation
+                        : { borderRadius: '0.5rem' },
+                ]}
+            >
                 <GameCard
                     card={card}
                     subcards={card.subcards}
                     cardStyle={CardStyle.InPlay}
                     isFading={card.isFading}
                 />
-                </Box>
-                {locChars.map((c) => renderCard(c))}
+            </Box>
+            {locChars.map((c) => renderCard(c))}
         </Box>
     );
-
-    if (!hasCards) {
-        return (
-            <Box sx={{ ...styles.fieldRow, ...sx }}>
-                <Typography sx={styles.zonePlaceholder}>No cards in play</Typography>
-            </Box>
-        );
-    }
 
     // if (hasGroupedLocations) {
     //     return (
@@ -319,7 +320,9 @@ export default function PlayZone({
                     boxShadow: '0 0 12px rgba(114, 249, 121, 0.4)',
                 },
             ]}
-        >
+        > {!hasCards ? (
+            <Typography sx={styles.zonePlaceholder}>No cards in play</Typography>
+        ) : (
             <Box sx={styles.cardsFlex}>
                 {/* {locationsGrouped.map(({ location, characters: locChars }) => (
                     <Box key={location.uuid}>
@@ -335,6 +338,7 @@ export default function PlayZone({
                 {locations.map((card) => renderLocationCard(card))}
                 {characters.map((card) => renderCard(card))}
             </Box>
+        )}
         </Box>
     );
 }
