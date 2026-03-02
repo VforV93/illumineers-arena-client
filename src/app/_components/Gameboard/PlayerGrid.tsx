@@ -28,6 +28,76 @@ type ColumnsNumber = {
     total: number;
 };
 
+interface LocationDropTargetProps {
+    location: ICardDataWithFade;
+    isOpponent: boolean;
+    children: React.ReactNode;
+    sx?: object;
+    className?: string;
+}
+
+const LocationDropTarget: React.FC<LocationDropTargetProps> = ({
+    location,
+    isOpponent,
+    children,
+    sx,
+    className,
+}) => {
+    const { connectedPlayer, sendGameMessage, gameState } = useGame();
+
+    const canDropMoveToLocation = (item: { card: ICardData }) => {
+        if (isOpponent) return false;
+        const c = item.card;
+        return (
+            hasLegalAction(c, CardActionType.MoveToLocation) &&
+            c.zone === 'character' &&
+            c.selectable &&
+            c.controllerId === connectedPlayer &&
+            gameState?.players[connectedPlayer]?.promptState?.promptType === 'actionWindow'
+        );
+    };
+
+    const [{ canDrop, isOver }, dropRef] = useDrop({
+        accept: GAME_CARD_DRAG_TYPE,
+        canDrop: canDropMoveToLocation,
+        drop: (item: { card: ICardData }) => {
+            if (!canDropMoveToLocation(item)) return;
+            sendGameMessage([
+                'directAction',
+                {
+                    sourceCardUuid: item.card.uuid,
+                    targetCardUuid: location.uuid,
+                    actionType: 'moveToLocation',
+                },
+            ]);
+        },
+        collect: (monitor) => ({ canDrop: monitor.canDrop(), isOver: monitor.isOver() }),
+    });
+
+    const showDropHighlight = !isOpponent && isOver && canDrop;
+
+    const highlightStyles = showDropHighlight
+        ? {
+              outline: '2px solid var(--selection-green)',
+              outlineOffset: '2px',
+              borderRadius: '0.5rem',
+              boxShadow: '0 0 12px rgba(114, 249, 121, 0.4)',
+          }
+        : {};
+
+    const combinedSx = Array.isArray(sx) ? [...sx, highlightStyles] : [sx || {}, highlightStyles];
+
+    return (
+        <Box
+            ref={dropRef as unknown as React.Ref<HTMLDivElement>}
+            sx={combinedSx}
+            className={className}
+        >
+            {children}
+        </Box>
+    );
+};
+
 const PlayerGrid: React.FC<PlayerGridProps> = ({
     characters,
     items,
@@ -298,7 +368,12 @@ const PlayerGrid: React.FC<PlayerGridProps> = ({
             {(
                 <Box sx={styles.playerCharactersGridStyle}>
                     {locations.map((card: ICardDataWithFade) => (
-                        <Box key={card.uuid} className={'location'}>
+                        <LocationDropTarget
+                            key={card.uuid}
+                            location={card}
+                            isOpponent={isOpponent}
+                            className="location"
+                        >
                             <GameCard
                                 key={card.uuid}
                                 card={card}
@@ -306,7 +381,7 @@ const PlayerGrid: React.FC<PlayerGridProps> = ({
                                 cardStyle={CardStyle.InPlay}
                                 isFading={card.isFading}
                             />
-                        </Box>
+                        </LocationDropTarget>
                     ))}
                     {characters.map((card: ICardDataWithFade) => (
                         <Box key={card.uuid} sx={newShiftedParentIds.has(card.uuid) ? styles.shiftedCardAnimation : {}}>
@@ -347,15 +422,20 @@ const PlayerGrid: React.FC<PlayerGridProps> = ({
                                     newShiftedParentIds={newShiftedParentIds}
                                 />
                             )}
-                            <Box>
-                                <GameCard
-                                    key={location.uuid}
-                                    card={location}
-                                    subcards={characters.map((character: ICardData) => character).flat()}
-                                    cardStyle={CardStyle.InPlay}
-                                    isFading={location.isFading}
-                                />
-                            </Box>
+                            <LocationDropTarget
+                                location={location}
+                                isOpponent={isOpponent}
+                            >
+                                <Box>
+                                    <GameCard
+                                        key={location.uuid}
+                                        card={location}
+                                        subcards={characters.map((character: ICardData) => character).flat()}
+                                        cardStyle={CardStyle.InPlay}
+                                        isFading={location.isFading}
+                                    />
+                                </Box>
+                            </LocationDropTarget>
                         </Box>
                     ))}
                 </Box>

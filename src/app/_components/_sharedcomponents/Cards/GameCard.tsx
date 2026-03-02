@@ -3,12 +3,12 @@ import { Box, PopoverOrigin, Typography } from '@mui/material';
 import Image, { ImageProps } from 'next/image';
 import { useDrag } from 'react-dnd';
 import { getEmptyImage } from 'react-dnd-html5-backend';
-import { CardStyle, ICardData, Keyword, KeywordName } from './CardTypes';
+import { CardActionType, CardStyle, ICardData, Keyword, KeywordName } from './CardTypes';
 import { GAME_CARD_DRAG_TYPE } from '@/app/_constants/constants';
 import { useGame } from '@/app/_contexts/Game.context';
 import { usePopup } from '@/app/_contexts/Popup.context';
 import { s3URLByCard } from '@/app/_utils/s3Utils';
-import { getBorderColor } from './cardUtils';
+import { getBorderColor, hasLegalAction } from './cardUtils';
 import { DistributionEntry } from '@/app/_hooks/useDistributionPrompt';
 import { lorcanaNumberFont } from '@/app/fonts';
 import { useCardPreview } from '@/app/_hooks/useCardPreview';
@@ -177,8 +177,19 @@ const GameCard: React.FC<IGameCardProps> = ({
         if (!card.selectable || disabled) return false;
         if (card.controllerId !== connectedPlayer) return false;
         const promptType = getConnectedPlayerPrompt()?.promptType;
-        if (card.zone === 'hand') return promptType === 'ink' || promptType === 'actionWindow';
-        if ((card.zone === 'character' || card.zone === 'location') && card.questValue) return promptType === 'actionWindow';
+
+        if (card.zone === 'hand') {
+            return promptType === 'ink' || promptType === 'actionWindow';
+        }
+
+        if (card.zone === 'character' || card.zone === 'location') {
+            const hasQuestOrMove =
+                !!card.questValue ||
+                hasLegalAction(card, CardActionType.MoveToLocation);
+
+            return hasQuestOrMove && promptType === 'actionWindow';
+        }
+
         return false;
     };
 

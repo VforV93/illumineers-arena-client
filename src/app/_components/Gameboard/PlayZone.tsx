@@ -48,6 +48,68 @@ const dropCardAnimation = keyframes`
     }
 `;
 
+interface LocationDropTargetProps {
+    location: ICardDataWithFade;
+    isOpponent: boolean;
+    children: React.ReactNode;
+    sx?: object;
+}
+
+const LocationDropTarget: React.FC<LocationDropTargetProps> = ({ location, isOpponent, children, sx }) => {
+    const { connectedPlayer, sendGameMessage, gameState } = useGame();
+
+    const canDropMoveToLocation = (item: { card: ICardData }) => {
+        if (isOpponent) return false;
+        const c = item.card;
+        return (
+            hasLegalAction(c, CardActionType.MoveToLocation) &&
+            c.zone === 'character' &&
+            c.selectable &&
+            c.controllerId === connectedPlayer &&
+            gameState?.players[connectedPlayer]?.promptState?.promptType === 'actionWindow'
+        );
+    };
+
+    const [{ canDrop, isOver }, dropRef] = useDrop({
+        accept: GAME_CARD_DRAG_TYPE,
+        canDrop: canDropMoveToLocation,
+        drop: (item: { card: ICardData }) => {
+            if (!canDropMoveToLocation(item)) return;
+            sendGameMessage([
+                'directAction',
+                {
+                    sourceCardUuid: item.card.uuid,
+                    targetCardUuid: location.uuid,
+                    actionType: 'moveToLocation',
+                },
+            ]);
+        },
+        collect: (monitor) => ({ canDrop: monitor.canDrop(), isOver: monitor.isOver() }),
+    });
+
+    const showDropHighlight = !isOpponent && isOver && canDrop;
+
+    const highlightStyles = showDropHighlight
+        ? {
+              outline: '2px solid var(--selection-green)',
+              outlineOffset: '2px',
+              borderRadius: '0.5rem',
+              boxShadow: '0 0 12px rgba(114, 249, 121, 0.4)',
+          }
+        : {};
+
+    const combinedSx = Array.isArray(sx) ? [...sx, highlightStyles] : [sx || {}, highlightStyles];
+
+    return (
+        <Box
+            ref={dropRef as unknown as React.Ref<HTMLDivElement>}
+            sx={combinedSx}
+        >
+            {children}
+        </Box>
+    );
+};
+
 function PlayZone({
     isOpponent = false,
     characters = [],
@@ -240,8 +302,10 @@ function PlayZone({
     );
 
     const renderLocationCard = (card: ICardDataWithFade) => (
-        <Box
+        <LocationDropTarget
             key={card.uuid}
+            location={card}
+            isOpponent={isOpponent}
             sx={[
                 styles.locationCardItem,
                 newShiftedParentIds.has(card.uuid)
@@ -249,21 +313,31 @@ function PlayZone({
                     : { borderRadius: '0.5rem' },
             ]}
         >
-
             <GameCard
                 card={card}
                 subcards={card.subcards}
                 cardStyle={CardStyle.InPlay}
                 isFading={card.isFading}
             />
-        </Box>
+        </LocationDropTarget>
     );
 
     const renderLocationGroupCard = (card: ICardDataWithFade, locChars: ICardDataWithFade[]) => (
-        <Box sx={{ border: '2px dotted rgba(255, 255, 255, 0.8)', borderRadius: '0.5rem', padding: '0.2rem', display: 'flex', flexDirection: 'row', flexWrap: 'wrap', gap: '0.3rem', alignItems: 'flex-start' }}>
-
+        <LocationDropTarget
+            location={card}
+            isOpponent={isOpponent}
+            sx={{
+                border: '2px dotted rgba(255, 255, 255, 0.8)',
+                borderRadius: '0.5rem',
+                padding: '0.2rem',
+                display: 'flex',
+                flexDirection: 'row',
+                flexWrap: 'wrap',
+                gap: '0.3rem',
+                alignItems: 'flex-start',
+            }}
+        >
             <Box
-                key={card.uuid}
                 sx={[
                     styles.locationCardItem,
                     newShiftedParentIds.has(card.uuid)
@@ -279,7 +353,7 @@ function PlayZone({
                 />
             </Box>
             {locChars.map((c) => renderCard(c))}
-        </Box>
+        </LocationDropTarget>
     );
 
     // if (hasGroupedLocations) {
