@@ -29,7 +29,7 @@ interface InkwellZoneProps {
     trayPlayer?: string;
 }
 
-export default function InkwellZone({
+function InkwellZone({
     available,
     total,
     isCompact = false,
@@ -358,3 +358,5 @@ export default function InkwellZone({
         </Box>
     );
 }
+
+export default React.memo(InkwellZone);

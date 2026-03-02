@@ -48,7 +48,7 @@ const dropCardAnimation = keyframes`
     }
 `;
 
-export default function PlayZone({
+function PlayZone({
     isOpponent = false,
     characters = [],
     locations = [],
@@ -342,3 +342,5 @@ export default function PlayZone({
         </Box>
     );
 }
+
+export default React.memo(PlayZone);

@@ -35,7 +35,7 @@ const FADE_DISTANCE = 3;
 /** Spostamento orizzontale (px) applicato solo alle carte successive a quella in hover */
 const SHIFT_AFTER_SELECTED = 28;
 
-export default function HandZoneFanScroll({
+function HandZoneFanScroll({
     cards = [],
     isOpponent = false,
     clickDisabled = false,
@@ -311,6 +311,8 @@ export default function HandZoneFanScroll({
         </Box>
     );
 }
+
+export default React.memo(HandZoneFanScroll);
 
 function getFadeStyle(distanceFromHovered: number | null) {
     if (distanceFromHovered === null) return { opacity: 1, scale: 1 };

@@ -364,7 +364,7 @@ const PlayerGrid: React.FC<PlayerGridProps> = ({
     );
 };
 
-export default PlayerGrid;
+export default React.memo(PlayerGrid);
 
 
 // Component to handle scroll tracking for location character rows

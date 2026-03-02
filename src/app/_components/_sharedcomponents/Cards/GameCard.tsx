@@ -197,7 +197,7 @@ const GameCard: React.FC<IGameCardProps> = ({
     const borderColor = getBorderColor(card, connectedPlayer, getConnectedPlayerPrompt()?.promptType, cardStyle);
     const distributionAmount = distributionPromptData?.valueDistribution.find((item: DistributionEntry) => item.uuid === card.uuid)?.amount || 0;
 
-    const styles = {
+    const styles = React.useMemo(() => ({
         cardContainer: {
             position: 'relative',
             backgroundColor: card.keywords && card.keywords.length > 0 ? 'black' : 'transparent',
@@ -533,10 +533,9 @@ const GameCard: React.FC<IGameCardProps> = ({
             alignItems: 'center',
             justifyContent: 'center',
         },
-        // Hit effect styles
         hitEffect: {
-            animation: isHit ? 'hit-flash 220ms ease forwards' : 'none',
-            zIndex: isHit ? 5 : 'auto',
+            animation: 'hit-flash 220ms ease forwards',
+            zIndex: 5,
             '&::after': {
                 content: '""',
                 position: 'absolute',
@@ -545,17 +544,17 @@ const GameCard: React.FC<IGameCardProps> = ({
                 background: 'rgba(188, 4, 4, 0.97)',
                 mixBlendMode: 'screen',
                 pointerEvents: 'none',
-                animation: isHit ? 'flashFade 260ms ease' : 'none',
+                animation: 'flashFade 260ms ease',
             },
         },
         shakeEffect: {
             animation: 'shake 300ms cubic-bezier(.4,.2,.8,.9)',
         },
         fadeOutEffect: {
-            animation: isFading ? 'fadeOut 500ms ease forwards' : 'none',
+            animation: 'fadeOut 500ms ease forwards',
             pointerEvents: 'none',
         },
-    }
+    }), [borderColor, card, cardInPlay, distributeHealing, isOpponentEffect, clickDisabled]);
 
     const baseRotate =
         card.exerted && card.zone !== 'inkwell' && card.zone !== 'location' ? 4 : 0;
@@ -762,7 +761,7 @@ const GameCard: React.FC<IGameCardProps> = ({
     );
 };
 
-export default GameCard;
+export default React.memo(GameCard);
 
 
 
@@ -787,7 +786,6 @@ const ImageWithFallback = (props: ImageProps) => {
         useEffect(() => {
           setError(null)
         }, [props.src])
-      
         return (
           <Image
           {...props}
@@ -796,5 +794,4 @@ const ImageWithFallback = (props: ImageProps) => {
           />
         )
       }
-      
 

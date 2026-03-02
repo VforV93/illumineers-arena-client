@@ -60,7 +60,7 @@ export interface ItemsZoneProps {
     sx?: object;
 }
 
-export default function ItemsZone({
+function ItemsZone({
     items = [],
     newShiftedParentIds = new Set(),
     variant = 'zone',
@@ -221,3 +221,5 @@ export default function ItemsZone({
         </Box>
     );
 }
+
+export default React.memo(ItemsZone);

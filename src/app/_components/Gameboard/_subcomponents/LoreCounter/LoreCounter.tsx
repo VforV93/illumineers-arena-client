@@ -210,4 +210,4 @@ const LoreCounter: React.FC<ILoreCounterProps> = ({
     );
 };
 
-export default LoreCounter;
+export default React.memo(LoreCounter);

@@ -101,7 +101,6 @@ export default function DragPreviewLayer() {
                 initial={{
                     x: initialTranslate.x,
                     y: initialTranslate.y,
-                    scale: 1.1,
                     rotateZ: 2,
                     rotateX,
                     rotateY,
@@ -109,7 +108,6 @@ export default function DragPreviewLayer() {
                 animate={{
                     x: translate.x,
                     y: translate.y,
-                    scale: 1.1,
                     rotateZ: 2,
                     rotateX,
                     rotateY,
