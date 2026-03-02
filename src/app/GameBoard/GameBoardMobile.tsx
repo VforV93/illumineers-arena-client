@@ -33,6 +33,28 @@ const styles = {
         overflow: 'hidden',
         position: 'relative' as const,
     },
+    opponentTurnAura: {
+        height: '10rem',
+        width: '100%',
+        position: 'absolute' as const,
+        top: '-10rem',
+        left: 0,
+        right: 0,
+        marginInline: 'auto',
+        pointerEvents: 'none' as const,
+        transition: 'box-shadow .5s',
+    },
+    playerTurnAura: {
+        height: '10rem',
+        width: '100%',
+        position: 'absolute' as const,
+        bottom: '-10rem',
+        left: 0,
+        right: 0,
+        marginInline: 'auto',
+        pointerEvents: 'none' as const,
+        transition: 'box-shadow .5s',
+    },
     gameGrid: {
         display: 'grid',
         gridTemplateColumns: 'minmax(0, 1fr)',
@@ -87,6 +109,8 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
         playerSelectableInk,
         opponentSelectableInk,
         preferenceTabs,
+        playerAuraBoxShadow,
+        opponentAuraBoxShadow,
         sidebarOpen,
         compactSidebarExpanded,
         onCompactSidebarToggle,
@@ -109,6 +133,8 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
             />
 
             <Box sx={styles.mainContent}>
+                <Box sx={{ ...styles.opponentTurnAura, boxShadow: opponentAuraBoxShadow }} />
+                <Box sx={{ ...styles.playerTurnAura, boxShadow: playerAuraBoxShadow }} />
                 <Box sx={styles.gameGrid}>
                     {/* Row 1: Opponent Hand - solo HandZone */}
                     <Box sx={styles.opponentHandRow}>

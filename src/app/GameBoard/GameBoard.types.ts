@@ -27,6 +27,10 @@ export interface GameBoardLayoutProps {
     playerSelectableInk: boolean;
     opponentSelectableInk: boolean;
     preferenceTabs: string[];
+    /** Box-shadow CSS value for the player's turn aura (bottom of board). */
+    playerAuraBoxShadow: string;
+    /** Box-shadow CSS value for the opponent's turn aura (top of board). */
+    opponentAuraBoxShadow: string;
     sidebarOpen: boolean;
     compactSidebarExpanded: boolean;
     onCompactSidebarToggle: () => void;

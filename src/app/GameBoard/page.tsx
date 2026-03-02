@@ -197,6 +197,22 @@ function GameBoardNewLayout() {
     const playerSelectableInk = playerInkwell.some((item: { selectable?: boolean }) => item.selectable === true);
     const opponentSelectableInk = opponentInkwell.some((item: { selectable?: boolean }) => item.selectable === true);
 
+    const isActionPhaseActivePlayer = gameState.players[connectedPlayer].isActionPhaseActivePlayer;
+    const phase = gameState.phase;
+    const isSetupOrRegroup = phase === 'regroup' || phase === 'setup';
+
+    const opponentAuraBoxShadow = !isActionPhaseActivePlayer
+        ? '0px 20px 35px var(--initiative-red)'
+        : isSetupOrRegroup
+        ? '0px 15px 35px rgba(187, 169, 0, 255)'
+        : 'none';
+
+    const playerAuraBoxShadow = isActionPhaseActivePlayer
+        ? '0px -20px 35px var(--initiative-blue)'
+        : isSetupOrRegroup
+        ? '0px -15px 35px rgba(187, 169, 0, 255)'
+        : 'none';
+
     const layoutProps: GameBoardLayoutProps = {
         connectedPlayer,
         opponentPlayer,
@@ -222,6 +238,8 @@ function GameBoardNewLayout() {
         playerSelectableInk,
         opponentSelectableInk,
         preferenceTabs,
+        playerAuraBoxShadow,
+        opponentAuraBoxShadow,
         sidebarOpen,
         compactSidebarExpanded,
         onCompactSidebarToggle: () => setCompactSidebarExpanded((v) => !v),

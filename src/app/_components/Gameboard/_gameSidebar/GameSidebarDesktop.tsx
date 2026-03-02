@@ -126,7 +126,7 @@ export default function GameSidebarDesktop({
             gap: '0.5rem',
             padding: '0.5rem',
             marginBottom: '0.5rem',
-            backgroundColor: 'rgba(99, 102, 241, 0.15)',
+            backgroundColor: 'rgba(255, 255, 255, 0.05)',
             transition: 'all 0.2s',
         },
         opponentCard: {
@@ -141,6 +141,7 @@ export default function GameSidebarDesktop({
         timer: {
             fontFamily: 'monospace',
             fontWeight: 'bold',
+            fontSize: '0.875rem',
             color: '#10b981',
         },
         chatSection: {
