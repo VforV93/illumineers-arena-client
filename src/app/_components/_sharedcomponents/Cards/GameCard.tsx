@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Box, PopoverOrigin, Typography } from '@mui/material';
 import Image, { ImageProps } from 'next/image';
 import { useDrag } from 'react-dnd';
+import { getEmptyImage } from 'react-dnd-html5-backend';
 import { CardStyle, ICardData, Keyword, KeywordName } from './CardTypes';
 import { GAME_CARD_DRAG_TYPE } from '@/app/_constants/constants';
 import { useGame } from '@/app/_contexts/Game.context';
@@ -181,12 +182,17 @@ const GameCard: React.FC<IGameCardProps> = ({
         return false;
     };
 
-    const [{ isDragging }, dragRef] = useDrag({
+    const [{ isDragging }, dragRef, dragPreview] = useDrag({
         type: GAME_CARD_DRAG_TYPE,
         item: () => ({ card }),
         canDrag: canDragCard,
         collect: (monitor) => ({ isDragging: monitor.isDragging() }),
     });
+
+    React.useEffect(() => {
+        // Hide the native HTML5 drag ghost; we provide our own preview layer.
+        dragPreview(getEmptyImage(), { captureDraggingState: true });
+    }, [dragPreview]);
 
     const borderColor = getBorderColor(card, connectedPlayer, getConnectedPlayerPrompt()?.promptType, cardStyle);
     const distributionAmount = distributionPromptData?.valueDistribution.find((item: DistributionEntry) => item.uuid === card.uuid)?.amount || 0;
@@ -202,8 +208,6 @@ const GameCard: React.FC<IGameCardProps> = ({
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
-            transform: card.exerted && (card.zone !== 'inkwell' && card.zone !== 'location') ? 'rotate(4deg)' : 'none',
-            transition: 'transform 0.15s ease',
             '&:hover': {
                 cursor: clickDisabled() ? 'normal' : 'pointer',
                 '& .zoom-icon': {
@@ -553,13 +557,20 @@ const GameCard: React.FC<IGameCardProps> = ({
         },
     }
 
+    const baseRotate =
+        card.exerted && card.zone !== 'inkwell' && card.zone !== 'location' ? 4 : 0;
+
     return (
         <Box
             ref={dragRef as unknown as React.Ref<HTMLDivElement>}
             sx={{
                 ...styles.cardContainer,
                 ...(isFading && styles.fadeOutEffect),
-                ...(isDragging && { opacity: 0.5 }),
+                transform: isDragging
+                    ? `rotate(${baseRotate}deg) scale(0.9)`
+                    : `rotate(${baseRotate}deg)`,
+                opacity: isDragging ? 0.7 : 1,
+                transition: 'transform 120ms ease-out, opacity 120ms ease-out',
             }}
         >
             <Box

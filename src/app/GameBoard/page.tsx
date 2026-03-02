@@ -6,6 +6,7 @@ import { useState, useEffect, useRef } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import Confetti from 'react-confetti';
+import DragPreviewLayer from '../_components/Gameboard/DragPreviewLayer';
 import useHandleCards from '../_components/Gameboard/_subcomponents/useHandleCards';
 import { useGame } from '../_contexts/Game.context';
 import { useSoundHandler } from '../_hooks/useSoundHandler';
@@ -44,11 +45,17 @@ export default function GameBoard() {
         return (
             <DndProvider backend={HTML5Backend}>
                 <GameBoardOldLayout />
+                <DragPreviewLayer />
             </DndProvider>
         );
     }
 
-    return <GameBoardNewLayout />;
+    return (
+        <DndProvider backend={HTML5Backend}>
+            <GameBoardNewLayout />
+            <DragPreviewLayer />
+        </DndProvider>
+    );
 }
 
 function GameBoardNewLayout() {
@@ -213,9 +220,7 @@ function GameBoardNewLayout() {
                     tweenDuration={3000}
                 />
             )}
-            <DndProvider backend={HTML5Backend}>
-                <LayoutComponent {...layoutProps} />
-            </DndProvider>
+            <LayoutComponent {...layoutProps} />
         </>
     );
 }
