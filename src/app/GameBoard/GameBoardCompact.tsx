@@ -17,7 +17,7 @@ const styles = {
     container: {
         display: 'flex',
         flexDirection: 'row' as const,
-        height: '100vh',
+        height: '100dvh',
         width: '100%',
         overflow: 'hidden',
         userSelect: 'none' as const,

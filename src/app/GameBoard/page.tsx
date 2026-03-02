@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic';
 import { useState, useEffect, useRef } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
+import { TouchBackend } from 'react-dnd-touch-backend';
 import Confetti from 'react-confetti';
 import DragPreviewLayer from '../_components/Gameboard/DragPreviewLayer';
 import useHandleCards from '../_components/Gameboard/_subcomponents/useHandleCards';
@@ -23,7 +24,7 @@ const GameBoardOldLayout = dynamic(
 
 function GameBoardLoading() {
     return (
-        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh' }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100dvh' }}>
             <Typography variant="h5">Loading game...</Typography>
         </Box>
     );
@@ -37,13 +38,39 @@ export default function GameBoard() {
         setLayoutPreference((stored === 'old' || stored === 'new') ? stored : 'new');
     }, []);
 
+    const isTouchDevice = () =>
+        typeof window !== 'undefined' &&
+        ('ontouchstart' in window ||
+            navigator.maxTouchPoints > 0 ||
+            // @ts-expect-error legacy IE/Edge
+            navigator.msMaxTouchPoints > 0);
+
     if (layoutPreference === null) {
         return <GameBoardLoading />;
     }
 
+    const isTouch = isTouchDevice();
+    const backend = isTouch ? TouchBackend : HTML5Backend;
+    const dndOptions = isTouch
+        ? {
+              enableMouseEvents: true,
+              // Attiva il drag solo dopo una pressione prolungata,
+              // così il tap/scroll breve resta libero per scrollare la mano.
+              delayTouchStart: 180, // ms
+              // Piccolo margine di movimento prima di considerare il drag
+              touchSlop: 8,
+              // Movimenti quasi orizzontali = scroll della mano, non drag
+              // 0° ≈ verso destra, 180° ≈ verso sinistra
+              scrollAngleRanges: [
+                  { start: -15, end: 15 },
+                  { start: 165, end: 195 },
+              ],
+          }
+        : undefined;
+
     if (layoutPreference === 'old') {
         return (
-            <DndProvider backend={HTML5Backend}>
+            <DndProvider backend={backend} options={dndOptions}>
                 <GameBoardOldLayout />
                 <DragPreviewLayer />
             </DndProvider>
@@ -51,7 +78,7 @@ export default function GameBoard() {
     }
 
     return (
-        <DndProvider backend={HTML5Backend}>
+        <DndProvider backend={backend} options={dndOptions}>
             <GameBoardNewLayout />
             <DragPreviewLayer />
         </DndProvider>
@@ -151,7 +178,7 @@ function GameBoardNewLayout() {
 
     if (!gameState || !connectedPlayer || !(connectedPlayer in gameState.players)) {
         return (
-            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh' }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100dvh' }}>
                 <Typography variant="h5">Loading game...</Typography>
             </Box>
         );

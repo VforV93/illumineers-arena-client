@@ -12,6 +12,12 @@ import { GAME_CARD_DRAG_TYPE } from '@/app/_constants/constants';
 const PREVIEW_WIDTH = 160;
 const PREVIEW_HEIGHT = 220;
 
+const isTouchDevice = () =>
+    typeof window !== 'undefined' &&
+    ('ontouchstart' in window ||
+        navigator.maxTouchPoints > 0 ||
+        // @ts-expect-error legacy IE/Edge
+        navigator.msMaxTouchPoints > 0);
 function getTranslate(clientOffset: XYCoord | null): { x: number; y: number } | null {
     if (!clientOffset) return null;
     const { x, y } = clientOffset;
@@ -43,8 +49,20 @@ export default function DragPreviewLayer() {
         return null;
     }
 
-    const translate = getTranslate(clientOffset);
-    if (!translate) return null;
+    const rawTranslate = getTranslate(clientOffset);
+    if (!rawTranslate || !clientOffset) return null;
+
+    // Per i device touch: ancoriamo il dito al bottom-center della carta
+    const baseTranslate =
+        isTouchDevice() && typeof window !== 'undefined'
+            ? {
+                  x: clientOffset.x - PREVIEW_WIDTH/4,
+                  y: clientOffset.y - PREVIEW_HEIGHT/2, // dito sul bordo inferiore
+              }
+            : rawTranslate;
+
+    const initialTranslate = baseTranslate;
+    const translate = baseTranslate;
 
     const card = item.card;
 
@@ -81,8 +99,8 @@ export default function DragPreviewLayer() {
                     transformStyle: 'preserve-3d',
                 }}
                 initial={{
-                    x: translate.x,
-                    y: translate.y,
+                    x: initialTranslate.x,
+                    y: initialTranslate.y,
                     scale: 1.1,
                     rotateZ: 2,
                     rotateX,
