@@ -31,6 +31,14 @@ export default function DragPreviewLayer() {
         clientOffset: monitor.getClientOffset(),
     }));
 
+    // Tracciamo l'offset precedente per ricavare la direzione di movimento
+    const prevOffsetRef = React.useRef<XYCoord | null>(null);
+    React.useEffect(() => {
+        if (clientOffset) {
+            prevOffsetRef.current = clientOffset;
+        }
+    }, [clientOffset]);
+
     if (!isDragging || itemType !== GAME_CARD_DRAG_TYPE || !item?.card) {
         return null;
     }
@@ -40,6 +48,18 @@ export default function DragPreviewLayer() {
 
     const card = item.card;
 
+    // Prospettiva temporanea basata sulla direzione di movimento (delta fra frame)
+    let rotateX = 0;
+    let rotateY = 0;
+    if (clientOffset && prevOffsetRef.current) {
+        const dx = clientOffset.x - prevOffsetRef.current.x;
+        const dy = clientOffset.y - prevOffsetRef.current.y;
+        const maxTilt = 32; // gradi massimi (più forte)
+        const factor = 1.0; // quanto reagisce al delta
+        rotateY = Math.max(-maxTilt, Math.min(maxTilt, dx * factor));
+        rotateX = Math.max(-maxTilt, Math.min(maxTilt, -dy * factor));
+    }
+
     return (
         <Box
             sx={{
@@ -47,6 +67,7 @@ export default function DragPreviewLayer() {
                 inset: 0,
                 pointerEvents: 'none',
                 zIndex: 2000,
+                perspective: 900,
             }}
         >
             <MotionDiv
@@ -57,18 +78,23 @@ export default function DragPreviewLayer() {
                     width: PREVIEW_WIDTH,
                     height: PREVIEW_HEIGHT,
                     pointerEvents: 'none',
+                    transformStyle: 'preserve-3d',
                 }}
                 initial={{
                     x: translate.x,
                     y: translate.y,
-                    scale: 1.06,
-                    rotate: 2,
+                    scale: 1.1,
+                    rotateZ: 2,
+                    rotateX,
+                    rotateY,
                 }}
                 animate={{
                     x: translate.x,
                     y: translate.y,
-                    scale: 1.06,
-                    rotate: 2,
+                    scale: 1.1,
+                    rotateZ: 2,
+                    rotateX,
+                    rotateY,
                 }}
                 transition={{
                     // Posizione quasi immediata, easing lineare molto breve
@@ -76,7 +102,9 @@ export default function DragPreviewLayer() {
                     y: { type: 'tween', duration: 0.02, ease: 'linear' },
                     // Scala/rotazione con una molla leggera
                     scale: { type: 'spring', stiffness: 340, damping: 22, mass: 0.35 },
-                    rotate: { type: 'spring', stiffness: 340, damping: 22, mass: 0.35 },
+                    rotateZ: { type: 'spring', stiffness: 340, damping: 22, mass: 0.35 },
+                    rotateX: { type: 'spring', stiffness: 260, damping: 24, mass: 0.4 },
+                    rotateY: { type: 'spring', stiffness: 260, damping: 24, mass: 0.4 },
                 }}
             >
                 <Box

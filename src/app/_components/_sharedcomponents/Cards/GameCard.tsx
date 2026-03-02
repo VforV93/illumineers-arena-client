@@ -570,7 +570,7 @@ const GameCard: React.FC<IGameCardProps> = ({
                     ? `rotate(${baseRotate}deg) scale(0.9)`
                     : `rotate(${baseRotate}deg)`,
                 opacity: isDragging ? 0.7 : 1,
-                transition: 'transform 120ms ease-out, opacity 120ms ease-out',
+                transition: 'transform 150ms ease-out, opacity 220ms ease-out',
             }}
         >
             <Box
