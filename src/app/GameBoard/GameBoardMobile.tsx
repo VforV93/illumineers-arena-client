@@ -11,6 +11,7 @@ import PopupShell from '../_components/_sharedcomponents/Popup/Popup';
 import PreferencesComponent from '../_components/_sharedcomponents/Preferences/PreferencesComponent';
 import MessageBoxCenter from '../_components/Gameboard/_subcomponents/MessageBoxCenter';
 import HandZoneFanScroll from '../_components/Gameboard/HandZoneFanScroll';
+import ActionAnimation from '../_components/Gameboard/_subcomponents/Animation/ActionAnimation';
 import type { GameBoardLayoutProps } from './GameBoard.types';
 
 const styles = {
@@ -217,6 +218,7 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
                             <HandZoneFanScroll cardback={playerCardback} cards={playerHand} />
                         </Box>
                     </Box>
+                    <ActionAnimation />
                 </Box>
                 <MessageBoxCenter isChatFocused={false} />
             </Box>
