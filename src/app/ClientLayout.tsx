@@ -26,13 +26,7 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
     const hideShell = PAGES_WITHOUT_SHELL.includes(path);
 
     const shell = (
-        <div
-            className={
-                isGameBoard
-                    ? 'flex min-h-[100dvh] flex-col overflow-hidden'
-                    : 'flex min-h-screen flex-col'
-            }
-        >
+        <div className="flex min-h-screen min-h-[100dvh] flex-col">
             {!hideShell && <Navbar />}
             <main className="flex-1 flex flex-col min-h-0">{children}</main>
             {!hideShell && <Footer />}

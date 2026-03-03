@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Box, Typography, IconButton } from '@mui/material';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
-import { SettingsOutlined, Flag, BugReport } from '@mui/icons-material';
+import { SettingsOutlined, Flag, BugReport, Fullscreen, FullscreenExit } from '@mui/icons-material';
 import Chat from '@/app/_components/_sharedcomponents/Chat/Chat';
 import PlayerAvatar from '@/app/_components/_sharedcomponents/PlayerAvatar';
 import BugReportDialog from '@/app/_components/_sharedcomponents/Preferences/_subComponents/BugReportDialog';
@@ -23,6 +23,7 @@ import {
     usePassConfirmation,
     GameSidebarFullOverlay,
 } from './GameSidebarShared';
+import { useFullscreen } from '@/app/_hooks/useFullscreen';
 
 export interface GameSidebarMobileProps {
     /** open = overlay visible (from top bar expand) */
@@ -138,6 +139,8 @@ export default function GameSidebarMobile({
         setChatMessage('');
     };
 
+    const { isFullscreen, toggleFullscreen } = useFullscreen();
+
     const controlsButtons = (
         <>
             <IconButton size="small" onClick={handleOpenBugReport} sx={controlButtonSx} aria-label="Bug report">
@@ -145,6 +148,14 @@ export default function GameSidebarMobile({
             </IconButton>
             <IconButton size="small" onClick={() => preferenceToggle?.()} sx={controlButtonSx} aria-label="Preferences">
                 <SettingsOutlined fontSize="small" />
+            </IconButton>
+            <IconButton
+                size="small"
+                onClick={toggleFullscreen}
+                sx={controlButtonSx}
+                aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+            >
+                {isFullscreen ? <FullscreenExit fontSize="small" /> : <Fullscreen fontSize="small" />}
             </IconButton>
             <IconButton size="small" onClick={handleExitButton} sx={controlButtonSx} aria-label="Exit">
                 <Flag fontSize="small" />
