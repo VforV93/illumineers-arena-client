@@ -61,13 +61,18 @@ const LocationDropTarget: React.FC<LocationDropTargetProps> = ({ location, isOpp
     const canDropMoveToLocation = (item: { card: ICardData }) => {
         if (isOpponent) return false;
         const c = item.card;
-        return (
-            hasLegalAction(c, CardActionType.MoveToLocation) &&
-            c.zone === 'character' &&
-            c.selectable &&
-            c.controllerId === connectedPlayer &&
-            gameState?.players[connectedPlayer]?.promptState?.promptType === 'actionWindow'
-        );
+        if (
+            !hasLegalAction(c, CardActionType.MoveToLocation) ||
+            c.zone !== 'character' ||
+            !c.selectable ||
+            c.controllerId !== connectedPlayer ||
+            gameState?.players[connectedPlayer]?.promptState?.promptType !== 'actionWindow'
+        ) {
+            return false;
+        }
+
+        const targets = c.legalActionDetails?.moveToLocation?.legalTargetUuids;
+        return !!targets && targets.includes(location.uuid);
     };
 
     const [{ canDrop, isOver }, dropRef] = useDrop({
@@ -79,7 +84,7 @@ const LocationDropTarget: React.FC<LocationDropTargetProps> = ({ location, isOpp
                 'directAction',
                 {
                     sourceCardUuid: item.card.uuid,
-                    targetCardUuid: location.uuid,
+                    targetCardUuids: [location.uuid],
                     actionType: 'moveToLocation',
                 },
             ]);
@@ -95,6 +100,100 @@ const LocationDropTarget: React.FC<LocationDropTargetProps> = ({ location, isOpp
               outlineOffset: '2px',
               borderRadius: '0.5rem',
               boxShadow: '0 0 12px rgba(114, 249, 121, 0.4)',
+          }
+        : {};
+
+    const combinedSx = Array.isArray(sx) ? [...sx, highlightStyles] : [sx || {}, highlightStyles];
+
+    return (
+        <Box
+            ref={dropRef as unknown as React.Ref<HTMLDivElement>}
+            sx={combinedSx}
+        >
+            {children}
+        </Box>
+    );
+};
+
+interface CharacterDropTargetProps {
+    character: ICardDataWithFade;
+    isOpponent: boolean;
+    children: React.ReactNode;
+    sx?: object;
+}
+
+const CharacterDropTarget: React.FC<CharacterDropTargetProps> = ({ character, isOpponent, children, sx }) => {
+    const { connectedPlayer, sendGameMessage, gameState } = useGame();
+
+    const canDropOnCharacter = (item: { card: ICardData }) => {
+        const c = item.card;
+        const promptType = gameState?.players[connectedPlayer]?.promptState?.promptType;
+
+        if (!promptType || promptType !== 'actionWindow') return false;
+        if (!c.selectable || c.controllerId !== connectedPlayer) return false;
+
+        if (isOpponent) {
+            // Dragging our character onto an opponent character to challenge a specific target
+            if (!hasLegalAction(c, CardActionType.Challenge) || c.zone !== 'character') return false;
+            const targets = c.legalActionDetails?.challenge?.legalTargetUuids;
+            return !!targets && targets.includes(character.uuid);
+        }
+
+        // Dragging a song from hand onto our character to play with sing
+        if (
+            !hasLegalAction(
+                c,
+                CardActionType.PlayWithSing,
+                CardActionType.PlayWithSingTogether
+            ) ||
+            c.zone !== 'hand'
+        ) {
+            return false;
+        }
+
+        const singerTargets = c.legalActionDetails?.playWithSing?.legalSingerUuids;
+        return !!singerTargets && singerTargets.includes(character.uuid);
+    };
+
+    const [{ canDrop, isOver }, dropRef] = useDrop({
+        accept: GAME_CARD_DRAG_TYPE,
+        canDrop: canDropOnCharacter,
+        drop: (item: { card: ICardData }) => {
+            if (!canDropOnCharacter(item)) return;
+
+            if (isOpponent) {
+                sendGameMessage([
+                    'directAction',
+                    {
+                        sourceCardUuid: item.card.uuid,
+                        targetCardUuids: [character.uuid],
+                        actionType: 'challenge',
+                    },
+                ]);
+            } else {
+                sendGameMessage([
+                    'directAction',
+                    {
+                        sourceCardUuid: item.card.uuid,
+                        targetCardUuids: [character.uuid],
+                        actionType: 'playWithSing',
+                    },
+                ]);
+            }
+        },
+        collect: (monitor) => ({ canDrop: monitor.canDrop(), isOver: monitor.isOver() }),
+    });
+
+    const showDropHighlight = isOver && canDrop;
+
+    const highlightStyles = showDropHighlight
+        ? {
+              outline: `2px solid ${isOpponent ? 'var(--selection-red)' : 'var(--selection-green)'}`,
+              outlineOffset: '2px',
+              borderRadius: '0.5rem',
+              boxShadow: isOpponent
+                  ? '0 0 12px rgba(255, 80, 80, 0.6)'
+                  : '0 0 12px rgba(114, 249, 121, 0.4)',
           }
         : {};
 
@@ -139,27 +238,13 @@ function PlayZone({
         );
     };
 
-    const canDropChallenge = (item: { card: ICardData }) => {
-        if (!isOpponent) return false;
-        const c = item.card;
-        return (
-            hasLegalAction(c, CardActionType.Challenge) &&
-            c.zone === 'character' &&
-            c.selectable &&
-            c.controllerId === connectedPlayer &&
-            gameState?.players[connectedPlayer]?.promptState?.promptType === 'actionWindow'
-        );
-    };
-
-    const canDropItem = (item: { card: ICardData }) => canDropPlay(item) || canDropChallenge(item);
+    const canDropItem = (item: { card: ICardData }) => !isOpponent && canDropPlay(item);
 
     const [{ canDrop, isOver }, dropRef] = useDrop({
         accept: GAME_CARD_DRAG_TYPE,
         canDrop: canDropItem,
         drop: (item: { card: ICardData }) => {
-            if (canDropChallenge(item)) {
-                sendGameMessage(['directAction', { sourceCardUuid: item.card.uuid, actionType: 'challenge' }]);
-            } else if (canDropPlay(item)) {
+            if (!isOpponent && canDropPlay(item)) {
                 sendGameMessage(['directAction', { sourceCardUuid: item.card.uuid, actionType: 'play' }]);
             }
         },
@@ -282,9 +367,11 @@ function PlayZone({
         locations.length > 0 ||
         hasGroupedLocations;
 
-    const renderCard = (card: ICardDataWithFade) => (
-        <Box
+    const renderCharacterCard = (card: ICardDataWithFade) => (
+        <CharacterDropTarget
             key={card.uuid}
+            character={card}
+            isOpponent={isOpponent}
             sx={[
                 styles.cardItem,
                 newShiftedParentIds.has(card.uuid)
@@ -298,7 +385,7 @@ function PlayZone({
                 cardStyle={CardStyle.InPlay}
                 isFading={card.isFading}
             />
-        </Box>
+        </CharacterDropTarget>
     );
 
     const renderLocationCard = (card: ICardDataWithFade) => (
@@ -352,7 +439,7 @@ function PlayZone({
                     isFading={card.isFading}
                 />
             </Box>
-            {locChars.map((c) => renderCard(c))}
+            {locChars.map((c) => renderCharacterCard(c))}
         </LocationDropTarget>
     );
 
@@ -410,7 +497,7 @@ function PlayZone({
                 ))} */}
                 {locationsGrouped.map(({ location, characters }) => renderLocationGroupCard(location, characters))}
                 {locations.map((card) => renderLocationCard(card))}
-                {characters.map((card) => renderCard(card))}
+                {characters.map((card) => renderCharacterCard(card))}
             </Box>
         )}
         </Box>

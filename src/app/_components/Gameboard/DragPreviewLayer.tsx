@@ -9,8 +9,10 @@ import { CardStyle } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import GameCard from '@/app/_components/_sharedcomponents/Cards/GameCard';
 import { GAME_CARD_DRAG_TYPE } from '@/app/_constants/constants';
 
-const PREVIEW_WIDTH = 160;
-const PREVIEW_HEIGHT = 220;
+const DEFAULT_PREVIEW_WIDTH = 120;
+const DEFAULT_PREVIEW_HEIGHT = 120;
+const DEFAULT_LOCATION_PREVIEW_WIDTH = 220;
+const DEFAULT_LOCATION_PREVIEW_HEIGHT = 120;
 
 const isTouchDevice = () =>
     typeof window !== 'undefined' &&
@@ -18,12 +20,12 @@ const isTouchDevice = () =>
         navigator.maxTouchPoints > 0 ||
         // @ts-expect-error legacy IE/Edge
         navigator.msMaxTouchPoints > 0);
-function getTranslate(clientOffset: XYCoord | null): { x: number; y: number } | null {
+function getTranslate(clientOffset: XYCoord | null, width: number, height: number): { x: number; y: number } | null {
     if (!clientOffset) return null;
     const { x, y } = clientOffset;
     return {
-        x: x - PREVIEW_WIDTH / 2,
-        y: y - PREVIEW_HEIGHT / 2,
+        x: x - width / 2,
+        y: y - height / 2,
     };
 }
 
@@ -31,7 +33,7 @@ const MotionDiv = motion.div;
 
 export default function DragPreviewLayer() {
     const { item, itemType, isDragging, clientOffset } = useDragLayer((monitor) => ({
-        item: monitor.getItem() as { card: ICardData } | null,
+        item: monitor.getItem() as { card: ICardData; originRect: DOMRect | null } | null,
         itemType: monitor.getItemType(),
         isDragging: monitor.isDragging(),
         clientOffset: monitor.getClientOffset(),
@@ -49,22 +51,45 @@ export default function DragPreviewLayer() {
         return null;
     }
 
-    const rawTranslate = getTranslate(clientOffset);
+    const SCALE_WHEN_DRAGGING = 0.9;
+
+    const card = item.card;
+    const isFromHand = card.zone === 'hand';
+    const isLocationCard = card.type === 'location' || card.zone === 'location';
+
+    const originRect = item.originRect;
+    let previewWidth: number;
+    let previewHeight: number;
+
+    if (!isFromHand && originRect) {
+        // Card dragged from in-play zone: match its rendered size (scaled)
+        previewWidth = originRect.width * SCALE_WHEN_DRAGGING;
+        previewHeight = originRect.height * SCALE_WHEN_DRAGGING;
+    } else {
+        // Card dragged from hand (or no origin): use fixed preview size
+        if (isLocationCard) {
+            previewWidth = DEFAULT_LOCATION_PREVIEW_WIDTH;
+            previewHeight = DEFAULT_LOCATION_PREVIEW_HEIGHT;
+        } else {
+            previewWidth = DEFAULT_PREVIEW_WIDTH;
+            previewHeight = DEFAULT_PREVIEW_HEIGHT;
+        }
+    }
+
+    const rawTranslate = getTranslate(clientOffset, previewWidth, previewHeight);
     if (!rawTranslate || !clientOffset) return null;
 
     // Per i device touch: ancoriamo il dito al bottom-center della carta
     const baseTranslate =
         isTouchDevice() && typeof window !== 'undefined'
             ? {
-                  x: clientOffset.x - PREVIEW_WIDTH/4,
-                  y: clientOffset.y - PREVIEW_HEIGHT/2, // dito sul bordo inferiore
+                  x: clientOffset.x - previewWidth / 4,
+                  y: clientOffset.y - previewHeight / 2, // dito sul bordo inferiore
               }
             : rawTranslate;
 
     const initialTranslate = baseTranslate;
     const translate = baseTranslate;
-
-    const card = item.card;
 
     // Prospettiva temporanea basata sulla direzione di movimento (delta fra frame)
     let rotateX = 0;
@@ -93,14 +118,15 @@ export default function DragPreviewLayer() {
                     position: 'absolute',
                     left: 0,
                     top: 0,
-                    width: PREVIEW_WIDTH,
-                    height: PREVIEW_HEIGHT,
+                    width: previewWidth,
+                    height: previewHeight,
                     pointerEvents: 'none',
                     transformStyle: 'preserve-3d',
                 }}
                 initial={{
                     x: initialTranslate.x,
                     y: initialTranslate.y,
+                    scale: 1,
                     rotateZ: 2,
                     rotateX,
                     rotateY,
@@ -108,6 +134,7 @@ export default function DragPreviewLayer() {
                 animate={{
                     x: translate.x,
                     y: translate.y,
+                    scale: 1,
                     rotateZ: 2,
                     rotateX,
                     rotateY,
@@ -125,9 +152,8 @@ export default function DragPreviewLayer() {
             >
                 <Box
                     sx={{
-                        width: 150,
-                        maxWidth: '22vw',
-                        aspectRatio: '1 / 1',
+                        width: '100%',
+                        height: '100%',
                         borderRadius: '0.5rem',
                         overflow: 'visible',
                         display: 'flex',

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Box, IconButton } from '@mui/material';
-import { SettingsOutlined, CloseOutlined, BugReport, Fullscreen, FullscreenExit } from '@mui/icons-material';
+import { SettingsOutlined, Flag, BugReport, Fullscreen, FullscreenExit } from '@mui/icons-material';
 import { IOpponentCardTrayProps } from '@/app/_components/Gameboard/GameboardTypes';
 
 import { useGame } from '@/app/_contexts/Game.context';
@@ -145,7 +145,7 @@ export function OpponentCardTray({ trayPlayer, preferenceToggle }: IOpponentCard
                             {isFullscreen ? <FullscreenExit /> : <Fullscreen />}
                         </IconButton>
                         <IconButton sx={styles.controlButton}>
-                            <CloseOutlined onClick={handleExitButton} sx={{ cursor: 'pointer' }} />
+                            <Flag onClick={handleExitButton} sx={{ cursor: 'pointer' }} />
                         </IconButton>
                     </Box>
                 </Box>

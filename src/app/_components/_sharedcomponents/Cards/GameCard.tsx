@@ -193,9 +193,14 @@ const GameCard: React.FC<IGameCardProps> = ({
         return false;
     };
 
+    const cardElementRef = React.useRef<HTMLDivElement | null>(null);
+
     const [{ isDragging }, dragRef, dragPreview] = useDrag({
         type: GAME_CARD_DRAG_TYPE,
-        item: () => ({ card }),
+        item: () => ({
+            card,
+            originRect: cardElementRef.current?.getBoundingClientRect() ?? null,
+        }),
         canDrag: canDragCard,
         collect: (monitor) => ({ isDragging: monitor.isDragging() }),
     });
@@ -570,9 +575,17 @@ const GameCard: React.FC<IGameCardProps> = ({
     const baseRotate =
         card.exerted && card.zone !== 'inkwell' && card.zone !== 'location' ? 4 : 0;
 
+    const combinedRef = React.useCallback(
+        (node: HTMLDivElement | null) => {
+            cardElementRef.current = node;
+            (dragRef as unknown as (instance: HTMLDivElement | null) => void)(node);
+        },
+        [dragRef],
+    );
+
     return (
         <Box
-            ref={dragRef as unknown as React.Ref<HTMLDivElement>}
+            ref={combinedRef}
             sx={{
                 ...styles.cardContainer,
                 ...(isFading && styles.fadeOutEffect),

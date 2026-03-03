@@ -49,6 +49,11 @@ export enum CardActionType {
     Other = 'other',
 }
 
+export interface ILegalActionDetails {
+    challenge?: { legalTargetUuids: string[] };
+    playWithSing?: { legalSingerUuids: string[] };
+    moveToLocation?: { legalTargetUuids: string[] };
+}
 export interface ICardData {
     uuid: string;
     parentCardId?: string;
@@ -101,6 +106,7 @@ export interface ICardData {
     isDefender?: boolean;
     displayText?: string;
     legalActions?: CardActionType[];
+    legalActionDetails?: ILegalActionDetails;
 }
 
 export interface IServerCardData {
