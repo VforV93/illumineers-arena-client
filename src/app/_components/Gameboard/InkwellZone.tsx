@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Box, Typography } from '@mui/material';
 import Image from 'next/image';
 import { useDrop } from 'react-dnd';
 import { s3TokenImageURL, s3URLByCard } from '@/app/_utils/s3Utils';
@@ -138,11 +137,12 @@ function InkwellZone({
             width: isCompact ? '70px' : 'auto',
             flexShrink: isCompact ? 0 : 1,
             // keep a consistent height even when there are no cards
-            minHeight: isCompact ? '59px' : 'calc(3rem * 1.4 + 0.5rem)',
+            minHeight: '100%', // isCompact ? '59px' : 'calc(3rem * 1.4 + 0.5rem)',
             // non-compact: bordo su tutta la zone
             ...(!isCompact && {
                 border: selectableInk ? '2px solid var(--selection-green)' : '1px solid rgba(255, 255, 255, 0.22)',
             }),
+            transition: 'border 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease',
         },
         // --- Compact: icona sopra, testo sotto (cliccabile come DiscardPile per aprire lista) ---
         inkwellCompact: {
@@ -155,7 +155,8 @@ function InkwellZone({
             borderRadius: '5px',
             background: selectableInk ? 'rgba(114, 249, 121, 0.08)' : 'transparent',
             border: selectableInk ? '2px solid var(--selection-green)' : '1px solid rgba(255, 255, 255, 0.22)',
-            transition: 'background-color 0.3s ease',
+            transition:
+                'background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease',
             width: '100%',
             height: '100%',
             ...(trayPlayer && {
@@ -207,13 +208,14 @@ function InkwellZone({
             zIndex: 1,
             flex: 1,
             minWidth: 0,
+            height: '100%',
             display: 'flex',
             flexWrap: 'wrap',
             alignItems: 'center',
             justifyContent: 'flex-start',
             paddingLeft: '0.5rem',
             gap: '0.35rem',
-            overflow: 'auto',
+            overflow: 'hidden',
         },
         // Altezza fissa dal ratio InPlay (367/376) per evitare stretch in flex
         gameCardWrapper: {
@@ -237,6 +239,7 @@ function InkwellZone({
             alignItems: 'center',
             justifyContent: 'center',
             position: 'relative' as const,
+            transition: 'transform 0.2s ease',
         },
         pileCardBack: (cardbackUrl: string, exerted: boolean) => ({
             width: '3rem',
@@ -251,6 +254,7 @@ function InkwellZone({
             filter: exerted ? 'grayscale(100%)' : 'none',
             rotate: exerted ? '90deg' : '0deg',
             margin: exerted ? ' 0 0.5rem' : '0',
+            transition: 'rotate 0.2s ease, filter 0.2s ease, margin 0.2s ease, box-shadow 0.2s ease',
         }),
         pileCount: {
             position: 'absolute' as const,
@@ -258,6 +262,7 @@ function InkwellZone({
             fontWeight: 'bold',
             color: 'white',
             textShadow: '0 0 8px rgba(0,0,0,0.9), 0 2px 4px rgba(0,0,0,0.8)',
+            transition: 'transform 0.2s ease',
         },
         zonePlaceholder: {
             fontSize: '0.75rem',
@@ -266,23 +271,29 @@ function InkwellZone({
         },
     };
 
+    const exertedTrueScale = 1 + Math.min(exertedTrue.length, 5) * 0.03;
+    const exertedFalseScale = 1 + Math.min(exertedFalse.length, 5) * 0.03;
+
     return (
-        <Box
+        <div
             ref={dropRef as unknown as React.Ref<HTMLDivElement>}
-            sx={[
-                styles.inkwellZone,
-                showDropHighlight && {
+            style={{
+                ...styles.inkwellZone,
+                ...(showDropHighlight && {
                     border: '2px solid var(--selection-green)',
                     boxShadow: '0 0 12px rgba(114, 249, 121, 0.4)',
-                },
-            ]}
+                }),
+            }}
         >
             {isCompact ? (
-                <Box
-                    sx={styles.inkwellCompact}
+                <div
                     onClick={trayPlayer ? handleInkwellToggle : undefined}
                     role={trayPlayer ? 'button' : undefined}
                     aria-label={trayPlayer ? 'Show inkwell cards' : undefined}
+                    style={{
+                        ...((styles.inkwellCompact as unknown) as React.CSSProperties),
+                        ...(trayPlayer && { cursor: 'pointer' as const }),
+                    }}
                 >
                     <Image
                         src={s3TokenImageURL('resource-icon')}
@@ -291,74 +302,100 @@ function InkwellZone({
                         height={48}
                         width={48}
                     />
-                    <Typography sx={styles.inkTextCompact}>
-                        {available}/
-                        <Typography component="span" sx={styles.inkTextCompact}>
-                            {total}
-                        </Typography>
-                    </Typography>
-                </Box>
+                    <span style={styles.inkTextCompact}>
+                        {available}/<span style={styles.inkTextCompact}>{total}</span>
+                    </span>
+                </div>
             ) : (
-                <Box sx={styles.nonCompactRoot}>
-                    <Typography component="span" className="countTotal" sx={styles.nonCompactCountText}>
+                <div style={styles.nonCompactRoot as React.CSSProperties}>
+                    <span style={styles.nonCompactCountText as React.CSSProperties}>
                         {available}/{total}
-                    </Typography>
-                    <Box sx={styles.visibleCardsContainer}>
+                    </span>
+                    <div style={styles.visibleCardsContainer as React.CSSProperties}>
                         {cards.length > 0 ? (
                             <>
                                 {exertedTrue.length > 0 && (
-                                    <Box sx={styles.pileContainer}>
-                                        <Box sx={styles.pileCardBack(cardbackUrl, true)} />
-                                        <Typography sx={styles.pileCount}>{exertedTrue.length}</Typography>
-                                    </Box>
+                                    <div
+                                        style={{
+                                            ...styles.pileContainer,
+                                            transform: `scale(${exertedTrueScale})`,
+                                        }}
+                                    >
+                                        <div style={styles.pileCardBack(cardbackUrl, true)} />
+                                        <span
+                                            style={{
+                                                ...styles.pileCount,
+                                                transform: `scale(${exertedTrueScale})`,
+                                            }}
+                                        >
+                                            {exertedTrue.length}
+                                        </span>
+                                    </div>
                                 )}
                                 {exertedFalse.length > 0 && (
-                                    <Box sx={styles.pileContainer}>
-                                        <Box sx={styles.pileCardBack(cardbackUrl, false)} />
-                                        <Typography sx={styles.pileCount}>{exertedFalse.length}</Typography>
-                                    </Box>
+                                    <div
+                                        style={{
+                                            ...styles.pileContainer,
+                                            transform: `scale(${exertedFalseScale})`,
+                                        }}
+                                    >
+                                        <div style={styles.pileCardBack(cardbackUrl, false)} />
+                                        <span
+                                            style={{
+                                                ...styles.pileCount,
+                                                transform: `scale(${exertedFalseScale})`,
+                                            }}
+                                        >
+                                            {exertedFalse.length}
+                                        </span>
+                                    </div>
                                 )}
                                 {visibleUngroupedExertedTrue.map((card: ICardData) => (
-                                    <Box
+                                    <div
                                         key={card.uuid ?? card.id}
-                                        sx={{
+                                        style={{
                                             ...styles.pileCardBack(s3URLByCard(card, CardStyle.Plain), true),
                                             cursor: 'pointer',
                                         }}
-                                        onMouseEnter={(e) => openPreviewForCard(e, card)}
+                                        onMouseEnter={(e: React.MouseEvent<HTMLDivElement>) =>
+                                            openPreviewForCard(e, card)
+                                        }
                                         onMouseLeave={handlePreviewClose}
                                     />
                                 ))}
                                 {visibleUngroupedExertedFalse.map((card: ICardData) => (
-                                    <Box
+                                    <div
                                         key={card.uuid ?? card.id}
-                                        sx={{
+                                        style={{
                                             ...styles.pileCardBack(s3URLByCard(card, CardStyle.Plain), false),
                                             cursor: 'pointer',
                                         }}
-                                        onMouseEnter={(e) => openPreviewForCard(e, card)}
+                                        onMouseEnter={(e: React.MouseEvent<HTMLDivElement>) =>
+                                            openPreviewForCard(e, card)
+                                        }
                                         onMouseLeave={handlePreviewClose}
                                     />
                                 ))}
                             </>
                         ) : (
-                            <Typography sx={styles.zonePlaceholder}>Inkwell</Typography>
+                            <span style={styles.zonePlaceholder as React.CSSProperties}>Inkwell</span>
                         )}
-                    </Box>
-                    {!isCompact && (visibleUngroupedExertedTrue.length > 0 || visibleUngroupedExertedFalse.length > 0) && (
-                        <CardPreviewPopover
-                            open={open}
-                            anchorElement={anchorElement}
-                            onClose={handlePreviewClose}
-                            cardType={previewCardType}
-                            previewImage={previewImage}
-                            anchorOrigin={popoverConfig().anchorOrigin}
-                            transformOrigin={popoverConfig().transformOrigin}
-                        />
-                    )}
-                </Box>
+                    </div>
+                    {!isCompact &&
+                        (visibleUngroupedExertedTrue.length > 0 || visibleUngroupedExertedFalse.length > 0) && (
+                            <CardPreviewPopover
+                                open={open}
+                                anchorElement={anchorElement}
+                                onClose={handlePreviewClose}
+                                cardType={previewCardType}
+                                previewImage={previewImage}
+                                anchorOrigin={popoverConfig().anchorOrigin}
+                                transformOrigin={popoverConfig().transformOrigin}
+                            />
+                        )}
+                </div>
             )}
-        </Box>
+        </div>
     );
 }
 

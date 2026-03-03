@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Box, IconButton } from '@mui/material';
-import { SettingsOutlined, CloseOutlined, BugReport } from '@mui/icons-material';
+import { SettingsOutlined, CloseOutlined, BugReport, Fullscreen, FullscreenExit } from '@mui/icons-material';
 import { IOpponentCardTrayProps } from '@/app/_components/Gameboard/GameboardTypes';
 
 import { useGame } from '@/app/_contexts/Game.context';
@@ -13,10 +13,12 @@ import { useRouter } from 'next/navigation';
 import { usePopup } from '@/app/_contexts/Popup.context';
 import { v4 as uuidv4 } from 'uuid';
 import BugReportDialog from '@/app/_components/_sharedcomponents/Preferences/_subComponents/BugReportDialog';
+import { useFullscreen } from '@/app/_hooks/useFullscreen';
 
 export function OpponentCardTray({ trayPlayer, preferenceToggle }: IOpponentCardTrayProps) {
     const { gameState, connectedPlayer, isSpectator } = useGame();
     const [bugReportOpen, setBugReportOpen] = useState<boolean>(false);
+    const { isFullscreen, toggleFullscreen } = useFullscreen();
 
     const { openPopup } = usePopup();
     // const { isPortrait } = useScreenOrientation();
@@ -84,7 +86,7 @@ export function OpponentCardTray({ trayPlayer, preferenceToggle }: IOpponentCard
             // marginTop: '-3.2px', // As seen in the HTML
         },
         rightSection: {
-            width: '160px', // 32 * 4 = 128px (w-32)
+            width: '192px', // 32 * 4 = 128px (w-32)
             minWidth: '128px',
             flexShrink: 0,
             display: 'flex',
@@ -128,13 +130,19 @@ export function OpponentCardTray({ trayPlayer, preferenceToggle }: IOpponentCard
 
                 {/* Right Section - Controls */}
                 <Box sx={styles.rightSection}>
-
                     <Box sx={styles.controlsBox}>
                         <IconButton sx={styles.controlButton}>
                             <BugReport onClick={handleOpenBugReport} sx={{ cursor: 'pointer' }} />
                         </IconButton>
                         <IconButton sx={styles.controlButton}>
                             <SettingsOutlined onClick={preferenceToggle} sx={{ cursor: 'pointer' }} />
+                        </IconButton>
+                        <IconButton
+                            sx={styles.controlButton}
+                            aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+                            onClick={toggleFullscreen}
+                        >
+                            {isFullscreen ? <FullscreenExit /> : <Fullscreen />}
                         </IconButton>
                         <IconButton sx={styles.controlButton}>
                             <CloseOutlined onClick={handleExitButton} sx={{ cursor: 'pointer' }} />

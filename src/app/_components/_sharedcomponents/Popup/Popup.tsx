@@ -67,7 +67,7 @@ const PopupShell: React.FC<IPopupShellProps> = ({ sidebarOpen = false }) => {
     const getModalCardClass = (type: PopupType) =>
         cn(
             'w-full max-w-full max-h-[100vh] sm:max-h-[90vh] min-h-0',
-            type === 'select' ? 'sm:max-w-4xl' : 'sm:max-w-lg',
+            type === 'select' || type === 'pile' ? 'sm:max-w-4xl' : 'sm:max-w-lg',
             'flex flex-col rounded-none border-0 bg-card text-card-foreground shadow-none sm:rounded-xl sm:border sm:shadow-xl',
             'overflow-hidden'
         );

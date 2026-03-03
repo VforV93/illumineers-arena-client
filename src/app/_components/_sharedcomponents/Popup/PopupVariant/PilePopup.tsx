@@ -23,8 +23,8 @@ export const PilePopupModal = ({ data }: ButtonProps) => {
 
     return (
         <div className="flex flex-col gap-4 w-full min-w-0">
-            <header className="flex items-center justify-center gap-2 relative w-full shrink-0">
-                <h2 className="text-lg font-medium text-center text-foreground flex-1 min-w-0 truncate pr-8">
+            <header className="sticky top-0 z-10 flex items-center justify-center gap-2 relative w-full shrink-0 bg-card pb-2">
+                <h2 className="text-base sm:text-lg font-medium text-center text-foreground flex-1 min-w-0 truncate pr-8">
                     {data.title}
                 </h2>
                 <button
@@ -45,15 +45,9 @@ export const PilePopupModal = ({ data }: ButtonProps) => {
 
             {!isMinimized && (
                 <>
-                    <div
-                        className="grid gap-2 w-full overflow-y-auto overflow-x-hidden"
-                        style={{
-                            gridTemplateColumns: 'repeat(auto-fill, minmax(4rem, 1fr))',
-                            maxHeight: 'min(60vh, 400px)',
-                        }}
-                    >
+                    <div className="flex flex-row flex-wrap gap-3 w-full overflow-y-auto overflow-x-hidden py-2 justify-center max-h-[55vh] sm:max-h-[520px]">
                         {data.cards.map((card, index) => (
-                            <div key={`${card.uuid}-${index}`} className="min-w-0">
+                            <div key={`${card.uuid}-${index}`} className="flex flex-col items-center gap-2 w-[8rem] shrink-0">
                                 <GameCard
                                     card={card}
                                     cardback={data.cardback}
