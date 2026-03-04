@@ -55,19 +55,20 @@ function Badge({ className, variant, ...props }: BadgeProps) {
 
 interface FormatBadgeProps {
     format: LorcanaGameFormat;
+    fullLabel?: boolean;
     className?: string;
 }
 
 const formatVariantClasses: Record<LorcanaGameFormat, string> = {
     [LorcanaGameFormat.Constructed]:
-        'border-emerald-500/70 bg-emerald-500/15 text-emerald-200',
+        'border-emerald-500/70 bg-[#082429] text-emerald-200',
     [LorcanaGameFormat.NextSetPreview]:
-        'border-amber-400/70 bg-amber-400/15 text-amber-100',
+        'border-amber-400/70 bg-[#2b2319] text-amber-100',
     [LorcanaGameFormat.Infinity]:
-        'border-violet-500/70 bg-violet-500/15 text-violet-200',
+        'border-violet-500/70 bg-[#1a143d] text-violet-200',
 };
 
-function FormatBadge({ format, className }: FormatBadgeProps) {
+function FormatBadge({ format, fullLabel = false, className }: FormatBadgeProps) {
     const label = FormatLabels[format] ?? format;
     const tag = FormatTagByFormat[format];
     const colorClasses = formatVariantClasses[format];
@@ -82,7 +83,7 @@ function FormatBadge({ format, className }: FormatBadgeProps) {
             )}
             title={label}
         >
-            {tag}
+            {fullLabel ? label : tag}
         </Badge>
     );
 }

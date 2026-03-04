@@ -1,4 +1,5 @@
 import { DeckSource, IDeckCard } from '@/app/_hooks/data/cards';
+import { LorcanaGameFormat } from '@/app/_constants/constants';
 import { ValueOf } from 'next/dist/shared/lib/constants';
 
 export type GameCardData = ICardData | IServerCardData | IOpponentHiddenCardData | IPromptDisplayCardData;
@@ -215,6 +216,7 @@ export interface IDeckDetailedData {
         deckJSON: IDeckCard[];
         source?: string;
         ink_colors: string[];
+        format?: LorcanaGameFormat[];
     };
     stats?: IDeckStats;
     // Note: the backend currently returns lightweight objects { id, name } here
@@ -235,6 +237,7 @@ export interface StoredDeck {
     ink_colors: string[];
     // Optional list of unimplemented cards in this deck (from backend)
     unimplementedCards?: { id: string; name: string }[];
+    format?: LorcanaGameFormat[];
 }
 
 export interface DisplayDeck {
@@ -247,6 +250,8 @@ export interface DisplayDeck {
     ink_colors: string[];
     // Optional list of unimplemented cards, propagated from StoredDeck
     unimplementedCards?: { id: string; name: string }[];
+    // Optional game format(s) for this deck
+    format?: LorcanaGameFormat[];
 }
 
 export interface IGameState {

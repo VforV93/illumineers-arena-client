@@ -40,6 +40,8 @@ import { IDeckCard, IDeckData, DeckSource } from '@/app/_hooks/data/cards';
 import { Pencil } from 'lucide-react';
 import { s3CardImageURL } from '@/app/_utils/s3Utils';
 import PreviewCardWithVariant from '@/app/_components/_sharedcomponents/Cards/PreviewCardWithVariant';
+import { LorcanaGameFormat } from '@/app/_constants/constants';
+import { FormatBadge } from '@/app/_components/ui/badge';
 
 const DeckDetails: React.FC = () => {
     const router = useRouter();
@@ -143,6 +145,12 @@ const DeckDetails: React.FC = () => {
         });
         return Array.from(colors);
     }, [currentDeckCards]);
+
+    const deckFormats: LorcanaGameFormat[] = useMemo(() => {
+        if (!deck) return [];
+        const rawFormat = deck.deck.format ?? [LorcanaGameFormat.Constructed, LorcanaGameFormat.Infinity];
+        return Array.isArray(rawFormat) ? rawFormat : [rawFormat];
+    }, [deck]);
 
     const implementedCardIds = useMemo(
         () => new Set(implementedCards.map((card) => card.id)),
@@ -520,6 +528,18 @@ const DeckDetails: React.FC = () => {
                                 <h3 className="mb-0 text-[1.8rem] font-semibold leading-none tracking-tight text-foreground">
                                     {deck?.deck.name}
                                 </h3>
+                            )}
+                            {deckFormats.length > 0 && (
+                                <div className="flex flex-wrap items-center gap-1">
+                                    {deckFormats.map((format) => (
+                                        <FormatBadge
+                                            key={format}
+                                            format={format}
+                                            fullLabel
+                                            className="text-[10px]"
+                                        />
+                                    ))}
+                                </div>
                             )}
                             <div className="flex items-center gap-1">
                                 {displayInkColors.map((color, index) => (

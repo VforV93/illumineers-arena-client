@@ -1,8 +1,8 @@
- 'use client';
- import React, { useState, useEffect, useRef } from 'react';
- import { useRouter } from 'next/navigation';
- import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
- import { Loader2, Trash2, Plus } from 'lucide-react';
+'use client';
+import React, { useState, useEffect, useRef } from 'react';
+import { useRouter } from 'next/navigation';
+import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
+import { Loader2, Trash2, Plus } from 'lucide-react';
 import { IDeckData } from '@/app/_hooks/data/cards';
 import AddDeckDialog from '@/app/_components/_sharedcomponents/DeckPage/AddDeckDialog';
 import ConfirmationDialog from '@/app/_components/_sharedcomponents/DeckPage/ConfirmationDialog';
@@ -12,6 +12,8 @@ import { BlackTooltip } from '../_components/_sharedcomponents/Cards/BlackToolti
 import { PageContainer } from '@/app/_components/_sharedcomponents/PageContainer/PageContainer';
 import { Card, CardHeader, CardContent } from '@/app/_components/ui/card';
 import { AppTabs } from '@/app/_components/ui/AppTabs/AppTabs';
+import { FormatBadge } from '@/app/_components/ui/badge';
+import { LorcanaGameFormat } from '../_constants/constants';
 
 const inkColorMap = {
     sapphire: '#0389c3',
@@ -173,6 +175,7 @@ const DeckPage: React.FC = () => {
                 </div>
             ) : decks.length > 0 ? (
                 decks.map((deck: DisplayDeck) => {
+                    const formats = deck.format ?? [LorcanaGameFormat.Constructed, LorcanaGameFormat.Infinity];
                     const gradientColors = deck.ink_colors.length > 0
                         ? deck.ink_colors.sort().map(color => {
                             const hexColor = inkColorMap[color as keyof typeof inkColorMap];
@@ -203,11 +206,12 @@ const DeckPage: React.FC = () => {
                                     backgroundColor: 'rgba(0,0,0,0.2)',
                                 }}
                             >
-                                {/* Header with deck name and stats */}
-                                <div className="flex justify-between items-start mb-1">
+                                {/* Header with deck name, format badges, and stats */}
+                                <div className="flex items-start mb-1 gap-2">
                                     <ScrollableTitle>
                                         {deck.metadata.name}
                                     </ScrollableTitle>
+
                                     <div className="flex items-center gap-1">
                                         {/* Card count icon */}
                                         {deck.unimplementedCards && deck.unimplementedCards.length > 0 && (
@@ -231,7 +235,20 @@ const DeckPage: React.FC = () => {
                                         </div>
                                     </div>
                                 </div>
-
+                                {/* Format badges */}
+                                <div className="flex items-start gap-1">
+                                    {formats.length > 0 && (
+                                        <div className="flex-1 flex gap-1">
+                                            {formats.map((format) => (
+                                                <FormatBadge
+                                                    key={format}
+                                                    format={format}
+                                                    className="text-[10px]"
+                                                />
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
                                 {/* Ink colors section */}
                                 <div className="flex justify-between items-end h-[36px] shrink-0">
                                     <div className="flex items-end gap-0.5 shrink-0">
