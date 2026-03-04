@@ -224,5 +224,6 @@ body {
     background-image: url(/lorcana/default-background.webp);
     background-size: cover;
     background-position: center;
+    background-attachment: fixed;
   }
 }
