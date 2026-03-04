@@ -1,0 +1,93 @@
+import * as React from 'react';
+import { cva, type VariantProps } from 'class-variance-authority';
+import { cn } from '@/lib/utils';
+import {
+    LorcanaGameFormat,
+    FormatLabels,
+} from '@/app/_constants/constants';
+
+
+/** Short tags used in UI badges for formats */
+enum LorcanaGameFormatTag {
+    Core = 'core',
+    Prev = 'prev',
+    Infy = 'infy',
+}
+
+const FormatTagByFormat: Record<LorcanaGameFormat, LorcanaGameFormatTag> = {
+    [LorcanaGameFormat.Constructed]: LorcanaGameFormatTag.Core,
+    [LorcanaGameFormat.NextSetPreview]: LorcanaGameFormatTag.Prev,
+    [LorcanaGameFormat.Infinity]: LorcanaGameFormatTag.Infy,
+};
+
+const badgeVariants = cva(
+    'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2',
+    {
+        variants: {
+            variant: {
+                default:
+                    'border-transparent bg-primary text-primary-foreground shadow hover:bg-primary/80',
+                secondary:
+                    'border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80',
+                destructive:
+                    'border-transparent bg-destructive text-destructive-foreground shadow hover:bg-destructive/80',
+                outline: 'text-foreground',
+            },
+        },
+        defaultVariants: {
+            variant: 'default',
+        },
+    }
+);
+
+export interface BadgeProps
+    extends React.HTMLAttributes<HTMLDivElement>,
+        VariantProps<typeof badgeVariants> {}
+
+function Badge({ className, variant, ...props }: BadgeProps) {
+    return (
+        <div
+            className={cn(badgeVariants({ variant }), className)}
+            {...props}
+        />
+    );
+}
+
+interface FormatBadgeProps {
+    format: LorcanaGameFormat;
+    className?: string;
+}
+
+const formatVariantClasses: Record<LorcanaGameFormat, string> = {
+    [LorcanaGameFormat.Constructed]:
+        'border-emerald-500/70 bg-emerald-500/15 text-emerald-200',
+    [LorcanaGameFormat.NextSetPreview]:
+        'border-amber-400/70 bg-amber-400/15 text-amber-100',
+    [LorcanaGameFormat.Infinity]:
+        'border-violet-500/70 bg-violet-500/15 text-violet-200',
+};
+
+function FormatBadge({ format, className }: FormatBadgeProps) {
+    const label = FormatLabels[format] ?? format;
+    const tag = FormatTagByFormat[format];
+    const colorClasses = formatVariantClasses[format];
+
+    return (
+        <Badge
+            variant="outline"
+            className={cn(
+                'uppercase tracking-wide',
+                colorClasses,
+                className
+            )}
+            title={label}
+        >
+            {tag}
+        </Badge>
+    );
+}
+
+export { Badge, badgeVariants, FormatBadge };
+
+
+

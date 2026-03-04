@@ -17,6 +17,10 @@ import {
 import { TITLE_LOWER } from '@/app/_utils/commonStrings';
 import FavoriteDeckSelector from '../FavoriteDeckSelector';
 import { useOngoingGamesQuery } from '@/app/_hooks/queries/useOngoingGamesQuery';
+import { useMatchSettings } from '@/app/_hooks/useMatchSettings';
+import { useFavouriteDeckState } from '@/app/_hooks/useFavouriteDeckState';
+import MatchRulesLabel from '@/app/_components/_sharedcomponents/MatchRulesLabel/MatchRulesLabel';
+import { MatchSettingsGroup } from '@/app/_components/_sharedcomponents/MatchSettingsGroup/MatchSettingsGroup';
 
 interface IQuickGameFormProps {
     format?: string | null;
@@ -35,36 +39,30 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
     const { user } = useUser();
     const { data: ongoingGamesData } = useOngoingGamesQuery();
     const playersInQueue = ongoingGamesData?.queueLengths?.[0]?.length ?? 0;
+    const matchesInProgress = ongoingGamesData?.numberOfOngoingGames ?? 0;
 
-    // Use external props if provided, otherwise use internal state
-    const savedDecks = externalSavedDecks || [];
-    const [internalFavouriteDeck, setInternalFavouriteDeck] = useState<string>('');
-    const rawFavouriteDeck = externalFavouriteDeck !== undefined ? externalFavouriteDeck : internalFavouriteDeck;
-    // Only use the favouriteDeck value if it exists in savedDecks to avoid MUI Select out-of-range warning
-    const favouriteDeck = savedDecks.some(deck => deck.deckID === rawFavouriteDeck) ? rawFavouriteDeck : '';
-    const setFavouriteDeck = externalSetFavouriteDeck || setInternalFavouriteDeck;
+    const {
+        savedDecks,
+        favouriteDeck,
+        setFavouriteDeck,
+    } = useFavouriteDeckState({
+        savedDecks: externalSavedDecks,
+        externalFavouriteDeck,
+        externalSetFavouriteDeck,
+    });
 
     // Common State
     const [deckList] = useState<string>('');
     const [queueState, setQueueState] = useState<boolean>(false)
 
-    const formatOptions = Object.values(LorcanaGameFormat);
-    const rawFormat = typeof window !== 'undefined'
-        ? localStorage.getItem('format') || LorcanaGameFormat.Constructed
-        : LorcanaGameFormat.Constructed;
-    const savedFormat = Object.values(LorcanaGameFormat).includes(rawFormat as LorcanaGameFormat)
-        ? rawFormat
-        : LorcanaGameFormat.Constructed;
-    const [format, setFormat] = useState<string>(savedFormat);
-
-    const gamesToWinOptions = Object.values(GamesToWinMode);
-    const rawGamesToWin = (typeof window !== 'undefined'
-        ? (localStorage.getItem('gamesToWinMode') as GamesToWinMode)
-        : GamesToWinMode.BestOfOne) || GamesToWinMode.BestOfOne;
-    const savedGamesToWin = gamesToWinOptions.includes(rawGamesToWin)
-        ? rawGamesToWin
-        : GamesToWinMode.BestOfOne;
-    const [gamesToWinMode, setGamesToWinMode] = useState<GamesToWinMode>(savedGamesToWin);
+    const {
+        format,
+        gamesToWinMode,
+        setFormatAndPersist,
+        setGamesToWinModeAndPersist,
+        formatOptions,
+        gamesToWinOptions,
+    } = useMatchSettings();
 
     // error states
     const [errorModalOpen, setErrorModalOpen] = useState(false);
@@ -79,18 +77,12 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
         router.push('/DeckPage');
     }
 
-    const handleChangeFormat = (format: LorcanaGameFormat) => {
-        if (typeof window !== 'undefined') {
-            localStorage.setItem('format', format);
-        }
-        setFormat(format);
+    const handleChangeFormat = (nextFormat: LorcanaGameFormat) => {
+        setFormatAndPersist(nextFormat);
     };
 
     const handleChangeGamesToWinMode = (mode: GamesToWinMode) => {
-        if (typeof window !== 'undefined') {
-            localStorage.setItem('gamesToWinMode', mode);
-        }
-        setGamesToWinMode(mode);
+        setGamesToWinModeAndPersist(mode);
     };
 
     // Handle Create Game Submission
@@ -204,20 +196,12 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
         }
     };
 
-    const formatSelectOptions = formatOptions.map((fmt) => ({
-        value: fmt,
-        label: FormatLabels[fmt] || fmt,
-    }));
-    const gamesToWinSelectOptions = gamesToWinOptions.map((mode) => ({
-        value: mode,
-        label: mode === GamesToWinMode.BestOfThree ? 'Best of Three' : 'Best of One',
-    }));
-
     return (
         <div className="space-y-4">
             <h2 className="text-2xl font-semibold text-foreground">
                 Join Matchmaking Queue
             </h2>
+            <MatchRulesLabel variant="quick" />
             <form onSubmit={handleJoinGameQueue} className="space-y-4">
                 <FavoriteDeckSelector
                     savedDecks={savedDecks}
@@ -274,17 +258,13 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
                 </FormControl> */}
 
                 <div className="mb-4 w-full space-y-3">
-                    <AppSelect
-                        value={format}
-                        onValueChange={(value) => handleChangeFormat(value as LorcanaGameFormat)}
-                        placeholder="Format"
-                        options={formatSelectOptions}
-                    />
-                    <AppSelect
-                        value={gamesToWinMode}
-                        onValueChange={(value) => handleChangeGamesToWinMode(value as GamesToWinMode)}
-                        placeholder="Match length"
-                        options={gamesToWinSelectOptions}
+                    <MatchSettingsGroup
+                        format={format as LorcanaGameFormat}
+                        onFormatChange={handleChangeFormat}
+                        gamesToWinMode={gamesToWinMode as GamesToWinMode}
+                        onGamesToWinModeChange={handleChangeGamesToWinMode}
+                        matchesInProgress={matchesInProgress}
+                        playersInQueue={playersInQueue}
                     />
                 </div>
 

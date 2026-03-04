@@ -121,7 +121,7 @@ const HomePagePlayMode: React.FC = () => {
         }
         items.push({
             value: TAB_CREATE,
-            label: 'Create Lobby',
+            label: 'Private Lobby',
             content: (
                 <CreateGameForm
                     savedDecks={savedDecks}
