@@ -66,6 +66,13 @@ export const FormatLabels: Record<LorcanaGameFormat, string> = {
     [LorcanaGameFormat.Infinity]: 'Infinity',
 };
 
+/** Central place to control which formats are currently enabled/selectable in the UI */
+export const ENABLED_LORCANA_GAME_FORMATS: LorcanaGameFormat[] = [
+    LorcanaGameFormat.Constructed,
+    // LorcanaGameFormat.NextSetPreview,
+    // LorcanaGameFormat.Infinity,
+];
+
 export enum ZoneName {
     Base = 'base',
     Capture = 'capture',

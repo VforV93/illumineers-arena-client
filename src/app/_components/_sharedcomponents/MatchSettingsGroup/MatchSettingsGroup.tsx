@@ -3,10 +3,18 @@ import { AppSelect } from '@/app/_components/ui/AppSelect';
 import {
     GamesToWinMode,
     LorcanaGameFormat,
-    FormatLabels,
+    ENABLED_LORCANA_GAME_FORMATS,
 } from '@/app/_constants/constants';
 import { cn } from '@/lib/utils';
 import { Gamepad2, User } from 'lucide-react';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/app/_components/ui/select';
+import { FormatBadge } from '@/app/_components/ui/badge';
 
 interface MatchSettingsGroupProps {
     format: LorcanaGameFormat;
@@ -28,11 +36,6 @@ export const MatchSettingsGroup: React.FC<MatchSettingsGroupProps> = ({
     playersInQueue,
     className,
 }) => {
-    const formatSelectOptions = Object.values(LorcanaGameFormat).map((fmt) => ({
-        value: fmt,
-        label: FormatLabels[fmt] || fmt,
-    }));
-
     const gamesToWinSelectOptions = Object.values(GamesToWinMode).map((mode) => ({
         value: mode,
         label: mode === GamesToWinMode.BestOfThree ? 'Best of Three' : 'Best of One',
@@ -48,15 +51,31 @@ export const MatchSettingsGroup: React.FC<MatchSettingsGroupProps> = ({
         >
             <div className="flex h-9 w-full items-stretch">
                 <div className="flex flex-1 min-w-0 items-center border-r border-border/60 px-3">
-                    <AppSelect
+                    <Select
                         value={format}
                         onValueChange={(value) =>
                             onFormatChange(value as LorcanaGameFormat)
                         }
-                        placeholder="Format"
-                        options={formatSelectOptions}
-                        className="h-7 w-full border-none bg-transparent px-0 py-0 text-xs shadow-none focus:ring-0 focus:ring-offset-0"
-                    />
+                    >
+                        <SelectTrigger className="h-7 w-full border-none bg-transparent px-0 py-0 text-xs shadow-none focus:ring-0 focus:ring-offset-0">
+                            <SelectValue placeholder="Format" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {Object.values(LorcanaGameFormat).map((fmt) => (
+                                <SelectItem
+                                    key={fmt}
+                                    value={fmt}
+                                    disabled={!ENABLED_LORCANA_GAME_FORMATS.includes(fmt)}
+                                >
+                                    <FormatBadge
+                                        format={fmt}
+                                        fullLabel
+                                        className="text-[10px]"
+                                    />
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
                 </div>
                 <div className="flex flex-1 min-w-0 items-center px-3">
                     <AppSelect

@@ -208,14 +208,13 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
                     favouriteDeck={favouriteDeck}
                     setFavouriteDeck={setFavouriteDeck}
                 />
-                <div className="flex justify-start w-full mb-4">
+                <div className="flex justify-start w-full mb-8">
                     <AppButton
                         type="button"
                         variant="secondary"
                         onClick={handleDeckManagement}
-                        className="mt-4"
                     >
-                        Manage&nbsp;Decks
+                        Manage Decks
                     </AppButton>
                 </div>
                 {/* Deck Link Input */}
