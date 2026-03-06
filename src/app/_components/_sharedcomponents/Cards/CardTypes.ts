@@ -237,7 +237,7 @@ export interface StoredDeck {
     ink_colors: string[];
     // Optional list of unimplemented cards in this deck (from backend)
     unimplementedCards?: { id: string; name: string }[];
-    format?: LorcanaGameFormat[];
+    gameFormats?: LorcanaGameFormat[];
 }
 
 export interface DisplayDeck {
@@ -251,7 +251,7 @@ export interface DisplayDeck {
     // Optional list of unimplemented cards, propagated from StoredDeck
     unimplementedCards?: { id: string; name: string }[];
     // Optional game format(s) for this deck
-    format?: LorcanaGameFormat[];
+    gameFormats?: LorcanaGameFormat[];
 }
 
 export interface IGameState {

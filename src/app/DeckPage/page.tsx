@@ -175,7 +175,7 @@ const DeckPage: React.FC = () => {
                 </div>
             ) : decks.length > 0 ? (
                 decks.map((deck: DisplayDeck) => {
-                    const formats = deck.format ?? [LorcanaGameFormat.Constructed, LorcanaGameFormat.Infinity];
+                    const formats = (deck.gameFormats && deck.gameFormats.length > 0) ? deck.gameFormats : [LorcanaGameFormat.Invalid];
                     const gradientColors = deck.ink_colors.length > 0
                         ? deck.ink_colors.sort().map(color => {
                             const hexColor = inkColorMap[color as keyof typeof inkColorMap];

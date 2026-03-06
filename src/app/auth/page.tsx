@@ -64,8 +64,8 @@ const Auth: React.FC = () => {
                                     with other players through our community features.
                                 </p>
                                 <p>
-                                    Matchmaking currently pairs you for single games, and we’re actively working on
-                                    best-of-three and ranked ladders, which will be available soon.
+                                    Matchmaking currently supports both single games and best-of-three matches, and we’re actively working on
+                                    ranked ladders, which will be available soon.
                                 </p>
                                 <div className="pt-2 flex justify-start">
                                     <a

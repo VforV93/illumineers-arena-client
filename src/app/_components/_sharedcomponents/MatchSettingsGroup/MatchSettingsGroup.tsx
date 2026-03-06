@@ -4,6 +4,7 @@ import {
     GamesToWinMode,
     LorcanaGameFormat,
     ENABLED_LORCANA_GAME_FORMATS,
+    LORCANA_GAME_FORMATS,
 } from '@/app/_constants/constants';
 import { cn } from '@/lib/utils';
 import { Gamepad2, User } from 'lucide-react';
@@ -61,7 +62,7 @@ export const MatchSettingsGroup: React.FC<MatchSettingsGroupProps> = ({
                             <SelectValue placeholder="Format" />
                         </SelectTrigger>
                         <SelectContent>
-                            {Object.values(LorcanaGameFormat).map((fmt) => (
+                            {LORCANA_GAME_FORMATS.map((fmt) => (
                                 <SelectItem
                                     key={fmt}
                                     value={fmt}

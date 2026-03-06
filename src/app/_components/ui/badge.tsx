@@ -12,12 +12,14 @@ enum LorcanaGameFormatTag {
     Core = 'core',
     Prev = 'prev',
     Infy = 'infy',
+    Invalid = 'No format',
 }
 
 const FormatTagByFormat: Record<LorcanaGameFormat, LorcanaGameFormatTag> = {
     [LorcanaGameFormat.Constructed]: LorcanaGameFormatTag.Core,
     [LorcanaGameFormat.NextSetPreview]: LorcanaGameFormatTag.Prev,
     [LorcanaGameFormat.Infinity]: LorcanaGameFormatTag.Infy,
+    [LorcanaGameFormat.Invalid]: LorcanaGameFormatTag.Invalid,
 };
 
 const badgeVariants = cva(
@@ -66,6 +68,8 @@ const formatVariantClasses: Record<LorcanaGameFormat, string> = {
         'border-amber-400/70 bg-[#2b2319] text-amber-100',
     [LorcanaGameFormat.Infinity]:
         'border-violet-500/70 bg-[#1a143d] text-violet-200',
+    [LorcanaGameFormat.Invalid]:
+        'border-red-500/70 bg-[#bb0707] text-red-200',
 };
 
 function FormatBadge({ format, fullLabel = false, className }: FormatBadgeProps) {
