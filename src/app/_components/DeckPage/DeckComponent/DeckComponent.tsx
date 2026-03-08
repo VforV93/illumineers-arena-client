@@ -174,7 +174,7 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
                                 return (
                                     <div key={card.id} className="flex flex-col items-center gap-1">
                                         {cardContent}
-                                        {isEditMode && variantMap.length === 0 && (
+                                        {/* {isEditMode && variantMap.length === 0 && (
                                             <div className="flex flex-col items-center gap-1">
                                                 <div className="flex items-center gap-1">
                                                     {onDecrementCard && (
@@ -197,7 +197,7 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
                                                     )}
                                                 </div>
                                             </div>
-                                        )}
+                                        )} */}
                                     </div>
                                 );
                             })}

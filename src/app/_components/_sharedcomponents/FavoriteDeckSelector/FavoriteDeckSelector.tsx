@@ -1,16 +1,62 @@
 import React, { useMemo, useState } from 'react';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/app/_components/ui/select';
+import { ChevronDown } from 'lucide-react';
 import { StoredDeck } from '../Cards/CardTypes';
-import { LorcanaGameFormat } from '@/app/_constants/constants';
-import { AppDialog } from '@/app/_components/ui/AppDialog';
+import { LorcanaGameFormat, SetCodeMap } from '@/app/_constants/constants';
 import { FormatBadge } from '@/app/_components/ui/badge';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuGroup,
+    DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
+    DropdownMenuSub,
+    DropdownMenuSubContent,
+    DropdownMenuSubTrigger,
+    DropdownMenuTrigger,
+} from '@/app/_components/ui/dropdown-menu';
+import { parseSetId } from '../Cards/cardUtils';
 import { cn } from '@/lib/utils';
+
+const SET_CODE_ORDER = Object.keys(SetCodeMap);
+const OTHER_SET = 'Other';
+
+function getSetCodeFromDeck(deck: StoredDeck): string {
+    if (!deck.deckJSON?.length) return OTHER_SET;
+    const counts: Record<string, number> = {};
+    for (const card of deck.deckJSON) {
+        if (card?.id) {
+            const { set } = parseSetId(card.id);
+            if (set) counts[set] = (counts[set] ?? 0) + 1;
+        }
+    }
+    const entries = Object.entries(counts);
+    if (entries.length === 0) return OTHER_SET;
+    return entries.reduce((a, b) => (a[1] >= b[1] ? a : b))[0];
+}
+
+function groupBuiltInDecksBySet(decks: StoredDeck[]): { setCode: string; setLabel: string; decks: StoredDeck[] }[] {
+    const bySet: Record<string, StoredDeck[]> = {};
+    for (const deck of decks) {
+        const setCode = getSetCodeFromDeck(deck);
+        if (!bySet[setCode]) bySet[setCode] = [];
+        bySet[setCode].push(deck);
+    }
+    const ordered: { setCode: string; setLabel: string; decks: StoredDeck[] }[] = [];
+    for (const code of SET_CODE_ORDER) {
+        if (bySet[code]?.length) {
+            ordered.push({
+                setCode: code,
+                setLabel: SetCodeMap[code]?.name ?? code,
+                decks: bySet[code],
+            });
+        }
+    }
+    if (bySet[OTHER_SET]?.length) {
+        ordered.push({ setCode: OTHER_SET, setLabel: OTHER_SET, decks: bySet[OTHER_SET] });
+    }
+    return ordered;
+}
 
 interface IFavoriteDeckSelectorProps {
     savedDecks: StoredDeck[];
@@ -64,130 +110,107 @@ const FavoriteDeckSelector: React.FC<IFavoriteDeckSelectorProps> = ({
     setFavouriteDeck,
     className,
 }) => {
-    const [showAllDecks, setShowAllDecks] = useState(false);
     const selectedDeck = savedDecks.find((d) => d.deckID === favouriteDeck);
 
-    const { primaryDecks, remainingDecks, builtInDecks, customDecks } = useMemo(() => {
-        const primary = savedDecks.slice(0, 5);
-        const remaining = savedDecks.slice(5);
-        const builtIn = savedDecks.filter((deck) => deck.isBuiltInDeck);
-        const custom = savedDecks.filter((deck) => !deck.isBuiltInDeck);
+    const [customDecksToShow, setCustomDecksToShow] = useState(4);
 
-        return {
-            primaryDecks: primary,
-            remainingDecks: remaining,
-            builtInDecks: builtIn,
-            customDecks: custom,
-        };
+    const { customDecks, builtInBySet } = useMemo(() => {
+        const builtIn = savedDecks.filter((deck) => deck.isBuiltInDeck && deck.gameFormats && deck.gameFormats.length !== 0);
+        const custom = savedDecks.filter((deck) => !deck.isBuiltInDeck && (deck.gameFormats && deck.gameFormats.length !== 0));
+        const bySet = groupBuiltInDecksBySet(builtIn);
+        return { customDecks: custom, builtInBySet: bySet };
     }, [savedDecks]);
 
-    const MORE_VALUE = '__more_decks__';
+    const visibleCustomDecks = customDecks.slice(0, customDecksToShow);
+    const remainingCustomCount = customDecks.length - customDecksToShow;
 
-    const handleSelectChange = (value: string) => {
-        if (value === MORE_VALUE) {
-            setShowAllDecks(true);
-            return;
-        }
-        setFavouriteDeck(value);
-    };
-
-    const handleSelectFromDialog = (deckId: string) => {
-        setFavouriteDeck(deckId);
-        setShowAllDecks(false);
-    };
+    const hasBuiltIn = builtInBySet.length > 0;
+    const hasCustom = customDecks.length > 0;
 
     return (
         <div className={cn('w-full mb-4', className)}>
-            <Select
-                value={favouriteDeck || undefined}
-                onValueChange={handleSelectChange}
-                disabled={savedDecks.length === 0}
+            <DropdownMenu
+                onOpenChange={(open) => {
+                    if (!open) setCustomDecksToShow(4);
+                }}
             >
-                <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Favorite Decks">
-                        {selectedDeck ? (
-                            <DeckOptionContent deck={selectedDeck} />
-                        ) : null}
-                    </SelectValue>
-                </SelectTrigger>
-                <SelectContent>
+                <DropdownMenuTrigger asChild>
+                    <button
+                        type="button"
+                        disabled={savedDecks.length === 0}
+                        aria-label="Choose favorite deck"
+                        className="flex h-9 w-full items-center justify-between rounded-md border border-white/50 bg-background px-3 py-2 text-sm text-foreground shadow-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 [&>span]:flex [&>span]:w-full [&>span]:items-center [&>span]:line-clamp-1"
+                    >
+                        <span className="flex min-w-0 flex-1 items-center">
+                            {selectedDeck ? (
+                                <DeckOptionContent deck={selectedDeck} />
+                            ) : (
+                                <span className="text-muted-foreground">Favorite Decks</span>
+                            )}
+                        </span>
+                        <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                    </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                    align="start"
+                    className="max-h-[70vh] min-w-[18rem] overflow-y-auto"
+                >
                     {savedDecks.length === 0 ? (
-                        <SelectItem value="__no_decks__" disabled>
-                            No saved decks found
-                        </SelectItem>
+                        <DropdownMenuItem disabled>No saved decks found</DropdownMenuItem>
                     ) : (
                         <>
-                            {primaryDecks.map((deck) => (
-                                <SelectItem key={deck.deckID} value={deck.deckID}>
+                            {hasBuiltIn && (
+                                <DropdownMenuSub>
+                                    <DropdownMenuSubTrigger className="cursor-pointer">
+                                        <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                                            Built-in decks
+                                        </span>
+                                    </DropdownMenuSubTrigger>
+                                    <DropdownMenuSubContent className="max-h-[70vh] min-w-[18rem] overflow-y-auto">
+                                        {builtInBySet.map(({ setCode, setLabel, decks }) => (
+                                            <DropdownMenuGroup key={setCode}>
+                                                <DropdownMenuLabel>{setLabel}</DropdownMenuLabel>
+                                                {decks.map((deck) => (
+                                                    <DropdownMenuItem
+                                                        key={deck.deckID}
+                                                        className="cursor-pointer"
+                                                        onSelect={() => setFavouriteDeck(deck.deckID)}
+                                                    >
+                                                        <DeckOptionContent deck={deck} />
+                                                    </DropdownMenuItem>
+                                                ))}
+                                            </DropdownMenuGroup>
+                                        ))}
+                                    </DropdownMenuSubContent>
+                                </DropdownMenuSub>
+                            )}
+                            {hasBuiltIn && hasCustom && <DropdownMenuSeparator />}
+                            {visibleCustomDecks.map((deck) => (
+                                <DropdownMenuItem
+                                    key={deck.deckID}
+                                    className="cursor-pointer"
+                                    onSelect={() => setFavouriteDeck(deck.deckID)}
+                                >
                                     <DeckOptionContent deck={deck} />
-                                </SelectItem>
+                                </DropdownMenuItem>
                             ))}
-                            {remainingDecks.length > 0 && (
-                                <SelectItem value={MORE_VALUE}>
-                                    <span className="flex w-full items-center justify-center text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                                        View more decks...
+                            {remainingCustomCount > 0 && (
+                                <DropdownMenuItem
+                                    className="cursor-pointer text-muted-foreground"
+                                    onSelect={(e) => {
+                                        e.preventDefault();
+                                        setCustomDecksToShow((prev) => prev + 5);
+                                    }}
+                                >
+                                    <span className="flex w-full items-center justify-center text-xs font-semibold uppercase tracking-wide">
+                                        Show more
                                     </span>
-                                </SelectItem>
+                                </DropdownMenuItem>
                             )}
                         </>
                     )}
-                </SelectContent>
-            </Select>
-            <AppDialog
-                open={showAllDecks}
-                onOpenChange={setShowAllDecks}
-                title="Choose a deck"
-                description="Select from your full list of decks, including built-in options."
-            >
-                <div className="space-y-4">
-                    {builtInDecks.length > 0 && (
-                        <div>
-                            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                                Built-in decks
-                            </h3>
-                            <div className="space-y-1">
-                                {builtInDecks.map((deck) => (
-                                    <button
-                                        key={deck.deckID}
-                                        type="button"
-                                        className={cn(
-                                            'flex w-full items-center justify-between rounded-md border border-border bg-black/40 px-3 py-2 text-left text-sm hover:bg-black/60',
-                                            favouriteDeck === deck.deckID &&
-                                                'border-primary/60 bg-primary/10'
-                                        )}
-                                        onClick={() => handleSelectFromDialog(deck.deckID)}
-                                    >
-                                        <DeckOptionContent deck={deck} />
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-                    )}
-                    {customDecks.length > 0 && (
-                        <div>
-                            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                                Your decks
-                            </h3>
-                            <div className="space-y-1">
-                                {customDecks.map((deck) => (
-                                    <button
-                                        key={deck.deckID}
-                                        type="button"
-                                        className={cn(
-                                            'flex w-full items-center justify-between rounded-md border border-border bg-black/40 px-3 py-2 text-left text-sm hover:bg-black/60',
-                                            favouriteDeck === deck.deckID &&
-                                                'border-primary/60 bg-primary/10'
-                                        )}
-                                        onClick={() => handleSelectFromDialog(deck.deckID)}
-                                    >
-                                        <DeckOptionContent deck={deck} />
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-                    )}
-                </div>
-            </AppDialog>
+                </DropdownMenuContent>
+            </DropdownMenu>
         </div>
     );
 };
