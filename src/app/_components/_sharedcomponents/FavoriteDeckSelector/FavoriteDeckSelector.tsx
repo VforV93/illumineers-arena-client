@@ -20,12 +20,7 @@ interface IFavoriteDeckSelectorProps {
 }
 
 function DeckOptionContent({ deck }: { deck: StoredDeck }) {
-    const rawFormat = (deck as unknown as { format?: LorcanaGameFormat | LorcanaGameFormat[] }).format;
-    const formats: LorcanaGameFormat[] = Array.isArray(rawFormat)
-        ? rawFormat
-        : rawFormat
-            ? [rawFormat]
-            : [LorcanaGameFormat.Constructed, LorcanaGameFormat.NextSetPreview, LorcanaGameFormat.Infinity];
+    const formats: LorcanaGameFormat[] = (deck.gameFormats && deck.gameFormats.length > 0) ? deck.gameFormats : [LorcanaGameFormat.Invalid];
 
     return (
         <span className="flex w-full items-center justify-between gap-2">

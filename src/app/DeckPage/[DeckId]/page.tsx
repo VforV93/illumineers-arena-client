@@ -148,7 +148,7 @@ const DeckDetails: React.FC = () => {
 
     const deckFormats: LorcanaGameFormat[] = useMemo(() => {
         if (!deck) return [];
-        const rawFormat = deck.deck.format ?? [LorcanaGameFormat.Constructed, LorcanaGameFormat.Infinity];
+        const rawFormat = (deck.deck.gameFormats && deck.deck.gameFormats.length > 0) ? deck.deck.gameFormats : [LorcanaGameFormat.Invalid];
         return Array.isArray(rawFormat) ? rawFormat : [rawFormat];
     }, [deck]);
 

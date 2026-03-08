@@ -216,7 +216,7 @@ export interface IDeckDetailedData {
         deckJSON: IDeckCard[];
         source?: string;
         ink_colors: string[];
-        format?: LorcanaGameFormat[];
+        gameFormats?: LorcanaGameFormat[];
     };
     stats?: IDeckStats;
     // Note: the backend currently returns lightweight objects { id, name } here
