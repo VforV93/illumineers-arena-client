@@ -20,8 +20,9 @@ import Keywords from './Keywords';
 import CardValueAdjuster from './CardValueAdjuster';
 import { BlackTooltip } from './BlackTooltip';
 import UnderCardsIndicator from './UnderCardsIndicator';
-import { cardHoloStyle } from './HoloStyle';
+import { cardHoloStyle } from './HoloUtils';
 import { useUnderCards } from '@/app/_hooks/useUnderCards';
+import { isHolo as isHoloChecker } from './HoloUtils';
 interface IGameCardProps {
     card: ICardData;
     onClick?: () => void;
@@ -53,7 +54,7 @@ const GameCard: React.FC<IGameCardProps> = ({
     const cardInOpponentsHand = card.controllerId !== connectedPlayer && card.zone === 'hand';
     const cardInOpponentsInkwellNotVisible = card.zone === 'inkwell' && !card.id;
 
-    const isHolo = card.variant && (card.variant.rarity === 'enchanted' || card.variant.rarity === 'iconic');
+    const isHolo = card.variant && isHoloChecker(card.variant.rarity);
 
     const cardUrl = s3URLByCard(card, cardStyle, cardback);
     const fullCardUrl = s3URLByCard(card, CardStyle.Plain, cardback);

@@ -28,3 +28,35 @@ export const cardHoloStyle = {
     },
 };
 
+
+export enum Rarity {
+    Common = 'common',
+    Uncommon = 'uncommon',
+    Rare = 'rare',
+    SuperRare = 'super_rare',
+    Legendary = 'legendary',
+    Enchanted = 'enchanted',
+    D100 = 'd100',
+    D23 = 'd23',
+    Epic = 'epic',
+    Iconic = 'iconic',
+    Special = 'special',
+    SpecialCruise = 'special_cruise',
+    SpecialDark = 'special_dark',
+    SpecialSands = 'special_sands',
+    SpecialStars = 'special_stars',
+    SpecialGlitter = 'special_glitter',
+    SpecialLocation = 'special_location',
+    SpecialChallenge = 'special_challenge',
+    SpecialTentacles = 'special_tentacles',
+    SpecialBorderBook = 'special_border_book',
+    SpecialChallengeBook = 'special_challenge_book',
+    SpecialChallengeEnchanted = 'special_challenge_enchanted',
+}
+
+
+export const isHolo = (rarity: Rarity) => {
+    return rarity === Rarity.Enchanted ||
+     rarity === Rarity.Iconic ||
+     rarity === Rarity.SpecialChallengeEnchanted
+}

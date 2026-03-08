@@ -42,6 +42,7 @@ import { s3CardImageURL } from '@/app/_utils/s3Utils';
 import PreviewCardWithVariant from '@/app/_components/_sharedcomponents/Cards/PreviewCardWithVariant';
 import { LorcanaGameFormat } from '@/app/_constants/constants';
 import { FormatBadge } from '@/app/_components/ui/badge';
+import { Rarity } from '@/app/_components/_sharedcomponents/Cards/HoloUtils';
 
 const DeckDetails: React.FC = () => {
     const router = useRouter();
@@ -192,7 +193,7 @@ const DeckDetails: React.FC = () => {
         router.push('/DeckPage');
     }
 
-    const handleVariantChange = async (cardId: string, newVariantId: string, rarity: string) => {
+    const handleVariantChange = async (cardId: string, newVariantId: string, rarity: Rarity) => {
         try {
             await saveVariantPreferenceMutation.mutateAsync({
                 cardId,

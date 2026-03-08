@@ -20,6 +20,7 @@ import { Button } from '@/app/_components/ui/button';
 import { cn } from '@/lib/utils';
 import UpgradeButton from '../UpgradeButton';
 import { Role } from '@/app/_utils/roleUtils';
+import { isHolo, Rarity } from './HoloUtils';
 
 interface PreviewCardWithVariantProps {
     type: string;
@@ -28,7 +29,7 @@ interface PreviewCardWithVariantProps {
     cardId?: string;
     variantMap?: ICardVariantMap;
     selectedVariantId?: string;
-    onVariantChange?: (cardId: string, newVariantId: string, rarity: string) => void;
+    onVariantChange?: (cardId: string, newVariantId: string, rarity: Rarity) => void;
     onRemoveCard?: (cardId: string) => void;
     onIncrementCard?: (cardId: string) => void;
     onDecrementCard?: (cardId: string) => void;
@@ -92,7 +93,7 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
         setVariantDialogOpen(true);
     };
 
-    const handleSelectVariant = (variantId: string, rarity: string) => {
+    const handleSelectVariant = (variantId: string, rarity: Rarity) => {
         setSelectedVariant(variantId);
         if (cardId) {
             onVariantChange?.(cardId, variantId, rarity);
@@ -294,7 +295,7 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
                                         style={{ backgroundImage: `url(${s3URLByCardId(variant.id)})` }}
                                     />
                                     <div className="flex-1 flex flex-col gap-1 min-w-0">
-                                        {variant.rarity === 'enchanted' && (
+                                        { isHolo(variant.rarity) && (
                                             <BlackTooltip title="holo effect in game" placement="right">
                                                 <span className="card-holo-tag text-[0.625rem] font-bold relative z-[2]">
                                                     ✨ Holographic ✨
@@ -329,8 +330,8 @@ const extractInfoFromCardId = (cardId: string): { number: string; set: string } 
     return { number, set: SetCodeMap[setCode as keyof typeof SetCodeMap].name };
 };
 
-const rarityName = (rarity: string): string => {
-    return rarity.split('_').map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+const rarityName = (rarity: Rarity): string => {
+    return rarity.toString().split('_').map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
 };
 
 const _getVariantsForCard = (cardId: string, variantMap: ICardVariantMap): IVariantArt[] => {

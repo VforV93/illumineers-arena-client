@@ -1,6 +1,7 @@
 import { DeckSource, IDeckCard } from '@/app/_hooks/data/cards';
 import { LorcanaGameFormat } from '@/app/_constants/constants';
 import { ValueOf } from 'next/dist/shared/lib/constants';
+import { Rarity } from './HoloUtils';
 
 export type GameCardData = ICardData | IServerCardData | IOpponentHiddenCardData | IPromptDisplayCardData;
 
@@ -60,7 +61,7 @@ export interface ICardData {
     parentCardId?: string;
     count?: number;
     id?: string;
-    variant?: { variantCardId: string; rarity: string };
+    variant?: { variantCardId: string; rarity: Rarity };
     name?: string;
     subtitle?: string;
     unimplemented?: boolean;

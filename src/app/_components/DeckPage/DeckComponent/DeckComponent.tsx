@@ -7,13 +7,14 @@ import PreviewCardWithVariant from '../../_sharedcomponents/Cards/PreviewCardWit
 import { s3URLByServerCardData } from '@/app/_utils/s3Utils';
 import { ICardVariantMap, IVariantPreferencesResponse } from '@/app/_hooks/data/variants';
 import { Role } from '@/app/_utils/roleUtils';
+import { Rarity } from '../../_sharedcomponents/Cards/HoloUtils';
 
 interface DeckComponentProps {
     mainDeck: IDeckDetailedData | undefined;
     variantMap?: ICardVariantMap;
     variantMapLoading?: boolean;
     userVariantPreferences?: IVariantPreferencesResponse | null;
-    onVariantChange?: (cardId: string, newVariantId: string, rarity: string) => void;
+    onVariantChange?: (cardId: string, newVariantId: string, rarity: Rarity) => void;
     role?: Role;
     isEditMode?: boolean;
     onRemoveCard?: (cardId: string) => void;
