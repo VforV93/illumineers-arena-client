@@ -15,32 +15,18 @@ import {
     DropdownMenuSubTrigger,
     DropdownMenuTrigger,
 } from '@/app/_components/ui/dropdown-menu';
-import { parseSetId } from '../Cards/cardUtils';
 import { cn } from '@/lib/utils';
 
 const SET_CODE_ORDER = Object.keys(SetCodeMap);
 const OTHER_SET = 'Other';
 
-function getSetCodeFromDeck(deck: StoredDeck): string {
-    if (!deck.deckJSON?.length) return OTHER_SET;
-    const counts: Record<string, number> = {};
-    for (const card of deck.deckJSON) {
-        if (card?.id) {
-            const { set } = parseSetId(card.id);
-            if (set) counts[set] = (counts[set] ?? 0) + 1;
-        }
-    }
-    const entries = Object.entries(counts);
-    if (entries.length === 0) return OTHER_SET;
-    return entries.reduce((a, b) => (a[1] >= b[1] ? a : b))[0];
-}
-
-function groupBuiltInDecksBySet(decks: StoredDeck[]): { setCode: string; setLabel: string; decks: StoredDeck[] }[] {
+/** Groups built-in decks by deck.setCode (SetCodeMap key). Decks with missing/unknown setCode go to "Other". */
+function groupBuiltInDecksBySetCode(decks: StoredDeck[]): { setCode: string; setLabel: string; decks: StoredDeck[] }[] {
     const bySet: Record<string, StoredDeck[]> = {};
     for (const deck of decks) {
-        const setCode = getSetCodeFromDeck(deck);
-        if (!bySet[setCode]) bySet[setCode] = [];
-        bySet[setCode].push(deck);
+        const code = deck.setCode && SetCodeMap[deck.setCode] ? deck.setCode : OTHER_SET;
+        if (!bySet[code]) bySet[code] = [];
+        bySet[code].push(deck);
     }
     const ordered: { setCode: string; setLabel: string; decks: StoredDeck[] }[] = [];
     for (const code of SET_CODE_ORDER) {
@@ -117,7 +103,7 @@ const FavoriteDeckSelector: React.FC<IFavoriteDeckSelectorProps> = ({
     const { customDecks, builtInBySet } = useMemo(() => {
         const builtIn = savedDecks.filter((deck) => deck.isBuiltInDeck && deck.gameFormats && deck.gameFormats.length !== 0);
         const custom = savedDecks.filter((deck) => !deck.isBuiltInDeck && (deck.gameFormats && deck.gameFormats.length !== 0));
-        const bySet = groupBuiltInDecksBySet(builtIn);
+        const bySet = groupBuiltInDecksBySetCode(builtIn);
         return { customDecks: custom, builtInBySet: bySet };
     }, [savedDecks]);
 

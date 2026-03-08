@@ -13,7 +13,34 @@ import { PageContainer } from '@/app/_components/_sharedcomponents/PageContainer
 import { Card, CardHeader, CardContent } from '@/app/_components/ui/card';
 import { AppTabs } from '@/app/_components/ui/AppTabs/AppTabs';
 import { FormatBadge } from '@/app/_components/ui/badge';
-import { LorcanaGameFormat } from '../_constants/constants';
+import { LorcanaGameFormat, SetCodeMap } from '../_constants/constants';
+
+const SET_CODE_ORDER = Object.keys(SetCodeMap);
+const OTHER_SET = 'Other';
+
+/** Groups built-in decks by deck.setCode (SetCodeMap key). Order follows SetCodeMap; decks with missing/unknown setCode go to "Other". */
+function groupBuiltInDecksBySetCode(decks: DisplayDeck[]): { setCode: string; setLabel: string; decks: DisplayDeck[] }[] {
+    const bySet: Record<string, DisplayDeck[]> = {};
+    for (const deck of decks) {
+        const code = deck.setCode && SetCodeMap[deck.setCode] ? deck.setCode : OTHER_SET;
+        if (!bySet[code]) bySet[code] = [];
+        bySet[code].push(deck);
+    }
+    const result: { setCode: string; setLabel: string; decks: DisplayDeck[] }[] = [];
+    for (const code of SET_CODE_ORDER) {
+        if (bySet[code]?.length) {
+            result.push({
+                setCode: code,
+                setLabel: SetCodeMap[code].name,
+                decks: bySet[code],
+            });
+        }
+    }
+    if (bySet[OTHER_SET]?.length) {
+        result.push({ setCode: OTHER_SET, setLabel: OTHER_SET, decks: bySet[OTHER_SET] });
+    }
+    return result;
+}
 
 const inkColorMap = {
     sapphire: '#0389c3',
@@ -168,13 +195,15 @@ const DeckPage: React.FC = () => {
     };
 
     const renderDeckGrid = (type: DeckGroup, decks: DisplayDeck[] = []) => (
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4 overflow-y-auto min-h-[200px]">
+        <>
             {isLoading ? (
                 <div className="flex justify-center items-center w-full min-h-[110px]">
                     <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
                 </div>
             ) : decks.length > 0 ? (
-                decks.map((deck: DisplayDeck) => {
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4 overflow-y-auto">
+                    {decks.map((deck: DisplayDeck) => {
                     const formats = (deck.gameFormats && deck.gameFormats.length > 0) ? deck.gameFormats : [LorcanaGameFormat.Invalid];
                     const gradientColors = deck.ink_colors.length > 0
                         ? deck.ink_colors.sort().map(color => {
@@ -292,7 +321,8 @@ const DeckPage: React.FC = () => {
                             </div>
                         </div>
                     );
-                })
+                    })}
+                </div>
             ) : (
                 <div className="w-full flex items-center justify-center">
                     <h3 className="text-foreground text-center text-2xl">
@@ -300,8 +330,8 @@ const DeckPage: React.FC = () => {
                     </h3>
                 </div>
             )}
-        </div>
-    );
+            </>
+        );
 
     return (
         <>
@@ -337,7 +367,24 @@ const DeckPage: React.FC = () => {
                                 {
                                     value: STRUCTURED_DECK_GROUP,
                                     label: <>Built-in decks ({structuredDecks?.length ?? 0})</>,
-                                    content: renderDeckGrid(STRUCTURED_DECK_GROUP, structuredDecks || []),
+                                    content: (() => {
+                                        const groups = groupBuiltInDecksBySetCode(structuredDecks || []);
+                                        if (groups.length === 0) {
+                                            return renderDeckGrid(STRUCTURED_DECK_GROUP, []);
+                                        }
+                                        return (
+                                            <div className="space-y-8">
+                                                {groups.map(({ setCode, setLabel, decks }) => (
+                                                    <div key={setCode}>
+                                                        <h3 className="text-lg font-semibold text-foreground mb-3">
+                                                            {setLabel}
+                                                        </h3>
+                                                        {renderDeckGrid(STRUCTURED_DECK_GROUP, decks)}
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        );
+                                    })(),
                                 }
                             ]}
                         />

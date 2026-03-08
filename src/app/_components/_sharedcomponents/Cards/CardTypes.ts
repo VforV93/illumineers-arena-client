@@ -236,6 +236,8 @@ export interface StoredDeck {
     source: DeckSource;
     deckJSON: IDeckCard[];
     ink_colors: string[];
+    /** Set code key (e.g. "TFC", "ROF") for built-in decks; from API, used with SetCodeMap for section grouping */
+    setCode?: string;
     // Optional list of unimplemented cards in this deck (from backend)
     unimplementedCards?: { id: string; name: string }[];
     gameFormats?: LorcanaGameFormat[];
@@ -249,6 +251,8 @@ export interface DisplayDeck {
     deckJSON: IDeckCard[];
     source: DeckSource;
     ink_colors: string[];
+    /** Set code key (e.g. "TFC", "ROF") for built-in decks; from API, used with SetCodeMap for section grouping */
+    setCode?: string;
     // Optional list of unimplemented cards, propagated from StoredDeck
     unimplementedCards?: { id: string; name: string }[];
     // Optional game format(s) for this deck
