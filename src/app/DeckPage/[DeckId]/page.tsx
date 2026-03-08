@@ -150,6 +150,8 @@ const DeckDetails: React.FC = () => {
         return Array.from(colors);
     }, [currentDeckCards]);
 
+    const isBuiltInDeck = deck?.deck?.isBuiltInDeck ?? false;
+
     const deckFormats: LorcanaGameFormat[] = useMemo(() => {
         if (!deck) return [];
         const rawFormat = (deck.deck.gameFormats && deck.deck.gameFormats.length > 0) ? deck.deck.gameFormats : [LorcanaGameFormat.Invalid];
@@ -577,41 +579,43 @@ const DeckDetails: React.FC = () => {
                                     {displayCardCount} cards
                                 </p>
                             )}
-                            {!isEditMode ? (
-                                <AppButton onClick={handleEditDeck}>
-                                    <Pencil className="mr-2 h-4 w-4" />
-                                    Edit deck
-                                </AppButton>
-                            ) : (
-                                <div className="flex flex-col items-center gap-2">
-                                    <div className="flex gap-2">
-                                        <AppButton
-                                            variant="secondary"
-                                            onClick={handleDiscardClick}
-                                            disabled={isSaving}
-                                        >
-                                            Discard
-                                        </AppButton>
-                                        <AppButton
-                                            onClick={handleSaveClick}
-                                            disabled={isSaving || displayCardCount < 60 || displayInkColors.length > 2}
-                                        >
-                                            {isSaving ? 'Saving...' : 'Save'}
-                                        </AppButton>
-                                    </div>
-                                    <AppButton
-                                        variant="ghost"
-                                        onClick={() => setIsEditDialogOpen(true)}
-                                    >
-                                        <span className="mr-1 h-3 w-3 flex items-center justify-center text-success-foreground font-bold">＋</span> 
-                                        Add card
+                            {!isBuiltInDeck && (
+                                !isEditMode ? (
+                                    <AppButton onClick={handleEditDeck}>
+                                        <Pencil className="mr-2 h-4 w-4" />
+                                        Edit deck
                                     </AppButton>
-                                    {editValidationError && (
-                                        <p className="text-xs text-destructive text-center max-w-[240px]">
-                                            {editValidationError}
-                                        </p>
-                                    )}
-                                </div>
+                                ) : (
+                                    <div className="flex flex-col items-center gap-2">
+                                        <div className="flex gap-2">
+                                            <AppButton
+                                                variant="secondary"
+                                                onClick={handleDiscardClick}
+                                                disabled={isSaving}
+                                            >
+                                                Discard
+                                            </AppButton>
+                                            <AppButton
+                                                onClick={handleSaveClick}
+                                                disabled={isSaving || displayCardCount < 60 || displayInkColors.length > 2}
+                                            >
+                                                {isSaving ? 'Saving...' : 'Save'}
+                                            </AppButton>
+                                        </div>
+                                        <AppButton
+                                            variant="ghost"
+                                            onClick={() => setIsEditDialogOpen(true)}
+                                        >
+                                            <span className="mr-1 h-3 w-3 flex items-center justify-center text-success-foreground font-bold">＋</span>
+                                            Add card
+                                        </AppButton>
+                                        {editValidationError && (
+                                            <p className="text-xs text-destructive text-center max-w-[240px]">
+                                                {editValidationError}
+                                            </p>
+                                        )}
+                                    </div>
+                                )
                             )}
                         </div>
                     </div>
@@ -627,12 +631,12 @@ const DeckDetails: React.FC = () => {
                                 userVariantPreferences={userVariantPreferences}
                                 onVariantChange={handleVariantChange}
                                 role={user?.role}
-                                isEditMode={isEditMode}
+                                isEditMode={isEditMode && !isBuiltInDeck}
                                 onRemoveCard={handleRemoveCard}
                                 onIncrementCard={handleIncrementCard}
                                 onDecrementCard={handleDecrementCard}
                                 cardCountAlert={null}
-                                newCardIds={isEditMode ? newCardIds : []}
+                                newCardIds={isEditMode && !isBuiltInDeck ? newCardIds : []}
                             />
                         </div>
                     </div>
@@ -647,18 +651,18 @@ const DeckDetails: React.FC = () => {
                                 userVariantPreferences={userVariantPreferences}
                                 onVariantChange={handleVariantChange}
                                 role={user?.role}
-                                isEditMode={isEditMode}
+                                isEditMode={isEditMode && !isBuiltInDeck}
                                 onRemoveCard={handleRemoveCard}
                                 onIncrementCard={handleIncrementCard}
                                 onDecrementCard={handleDecrementCard}
                                 cardCountAlert={null}
-                                newCardIds={isEditMode ? newCardIds : []}
+                                newCardIds={isEditMode && !isBuiltInDeck ? newCardIds : []}
                             />
                         </div>
                     </div>
                 </CardContent>
             </Card>
-            {isEditMode && (
+            {isEditMode && !isBuiltInDeck && (
                 <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
                     <DialogContent className="max-w-[1000px] w-full max-h-[85vh] overflow-y-auto">
                         <DialogHeader>

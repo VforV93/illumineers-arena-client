@@ -214,6 +214,7 @@ export interface IDeckDetailedData {
     deck: {
         name: string;
         favourite: boolean;
+        isBuiltInDeck?: boolean;
         deckJSON: IDeckCard[];
         source?: string;
         ink_colors: string[];
