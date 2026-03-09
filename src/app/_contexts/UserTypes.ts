@@ -7,6 +7,7 @@ export interface IUser {
     // provider: string | null;
     // providerId: string | null;
     showWelcomeMessage?: boolean;
+    createdAt?: string; // ISO date string
     authenticated: boolean;
     preferences: Preferences;
     role: Role;
