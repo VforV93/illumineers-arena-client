@@ -29,16 +29,16 @@ const Players: React.FC<IPlayersProps> = ({ isLobbyView }) => {
 
     return (
         <Card
-            className={`flex h-full w-full items-center rounded-[1.1em] border-0 bg-black/50 px-4 py-3 backdrop-blur-[30px] ${
+            className={`flex h-full w-full items-center rounded-[1.1em] border-0 bg-black/50 px-3 py-2 sm:px-4 sm:py-3 backdrop-blur-[30px] ${
                 isLobbyView ? '' : 'lg:flex-row'
             }`}
         >
-            <div className="flex w-full flex-col items-center justify-center gap-4 sm:flex-row sm:justify-between">
+            <div className="flex w-full flex-col items-center justify-center gap-3 sm:flex-row sm:justify-between">
                 {/* Connected player */}
-                <div className="flex flex-1 flex-col items-center gap-2.5 sm:flex-row sm:justify-start">
-                    <PlayerAvatar avatar={connectedUser?.avatar} size={80} role={connectedUser?.role} />
+                <div className="flex flex-1 flex-col items-center gap-2 sm:flex-row sm:justify-start">
+                    <PlayerAvatar avatar={connectedUser?.avatar} size={64} role={connectedUser?.role} />
                     <p
-                        className="text-center font-barlow text-lg font-semibold text-foreground sm:text-left md:text-xl"
+                        className="text-center font-barlow text-base font-semibold text-foreground sm:text-left sm:text-lg md:text-xl"
                         style={connectedUser?.ready ? { color: 'green' } : undefined}
                     >
                         {connectedUser ? connectedUser.username : connectedPlayer}
@@ -49,10 +49,10 @@ const Players: React.FC<IPlayersProps> = ({ isLobbyView }) => {
                 <p className="text-center text-xl font-bold text-foreground/90 md:text-2xl">vs</p>
 
                 {/* Opponent */}
-                <div className="flex flex-1 flex-col items-center gap-2.5 sm:flex-row sm:justify-end">
-                    <PlayerAvatar avatar={opponentUser?.avatar} size={80} role={opponentUser?.role} />
+                <div className="flex flex-1 flex-col items-center gap-2 sm:flex-row sm:justify-end">
+                    <PlayerAvatar avatar={opponentUser?.avatar} size={64} role={opponentUser?.role} />
                     <p
-                        className={`text-center font-barlow text-lg font-semibold sm:text-right md:text-xl ${
+                        className={`text-center font-barlow text-base font-semibold sm:text-right sm:text-lg md:text-xl ${
                             opponentUser ? 'text-foreground' : 'text-foreground/20'
                         }`}
                         style={opponentUser?.ready ? { color: 'green' } : undefined}

@@ -46,11 +46,11 @@ const Bo3ScoreCard: React.FC<IBo3ScoreCardProps> = ({
     }
 
     return (
-        <div className="flex max-h-[45vh] flex-col gap-3 rounded-xl border border-border p-5">
+        <div className="flex max-h-[45vh] flex-col gap-3 rounded-xl p-5 bg-black/50 backdrop-blur-[30px]">
             {!opponentUser ? (
                 <div className="flex items-center justify-center px-4 py-6">
                     <p className="mt-1 text-base font-medium text-foreground">
-                        Waiting for opponent to rejoin...
+                        Waiting for opponent to join...
                     </p>
                 </div>
             ) : (

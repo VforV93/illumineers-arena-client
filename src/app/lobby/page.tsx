@@ -13,7 +13,7 @@ import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
 const Lobby = () => {
     const pathname = usePathname();
     const isLobbyView = pathname === '/lobby';
-    const { lobbyState, sendLobbyMessage } = useGame();
+    const { lobbyState, sendLobbyMessage, sendMessage } = useGame();
     const router = useRouter();
     const [chatMessage, setChatMessage] = useState('');
     const [isDeckOpen, setIsDeckOpen] = useState(false);
@@ -36,16 +36,20 @@ const Lobby = () => {
         }
     };
 
+    const handleExitLobby = () => {
+        sendMessage('manualDisconnect');
+        router.push('/');
+    };
+
     return (
-        <div className="flex h-[100dvh] flex-col overflow-hidden text-foreground">
+        <div className="relative flex h-[100dvh] flex-col overflow-y-auto text-foreground">
             <div className="flex flex-1 flex-col gap-4 p-4">
                 {/* Central main panel */}
                 <div className="flex h-full min-h-0 flex-row gap-4">
                     <div className="flex flex-1 justify-center">
-                        <div className="flex h-full w-full max-w-5xl flex-col rounded-[1.1em] border border-border/40 p-4 backdrop-blur-[20px]">
+                        <div className="flex h-full w-full max-w-5xl flex-col p-4">
                         {/* Top utility bar: title + actions */}
-                        <div className="mb-3 flex items-center justify-between gap-2">
-                            <span className="text-sm font-medium text-muted-foreground">Lobby</span>
+                        <div className="mb-3 flex items-center justify-end gap-2">
                             <div className="flex gap-2">
                                 <AppButton
                                     type="button"
@@ -59,12 +63,12 @@ const Lobby = () => {
                                 </AppButton>
                                 <AppButton
                                     type="button"
-                                    variant="primary"
+                                    variant="secondary"
                                     size="sm"
-                                    onClick={() => setIsDeckOpen(true)}
-                                    aria-label="Open deck dialog"
+                                    onClick={handleExitLobby}
+                                    aria-label="Exit game lobby"
                                 >
-                                    View Deck
+                                    Exit Game Lobby
                                 </AppButton>
                             </div>
                         </div>
@@ -74,16 +78,28 @@ const Lobby = () => {
                                 <div className="flex-shrink-0">
                                     <Players isLobbyView={isLobbyView} />
                                 </div>
-                                <div className="flex min-h-0 flex-1 overflow-hidden">
-                                    <SetUp />
+                                <div className="flex min-h-0 flex-1 overflow-y-auto">
+                                    <SetUp onViewDeck={() => setIsDeckOpen(true)} />
                                 </div>
                             </div>
                         </div>
                     </div>
                     {/* Chat sidebar on the right */}
                     {isChatOpen && (
-                        <div className="hidden h-full w-80 flex-col rounded-[1.1em] border border-border/40 bg-black/50 p-3 backdrop-blur-[30px] md:flex">
-                            <div className="flex min-h-0 flex-1 flex-col">
+                        <div className="hidden h-[100dvh] w-80 flex-col overflow-hidden rounded-[1.1em] border border-border/60 bg-black/70 p-3 backdrop-blur-[30px] md:flex">
+                            <div className="mb-2 flex items-center justify-between gap-2">
+                                <span className="text-sm font-medium text-muted-foreground">Lobby Chat</span>
+                                <AppButton
+                                    type="button"
+                                    variant="secondary"
+                                    size="sm"
+                                    onClick={() => setIsChatOpen(false)}
+                                    aria-label="Hide chat"
+                                >
+                                    Close
+                                </AppButton>
+                            </div>
+                            <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
                                 <Chat
                                     chatHistory={lobbyState.gameChat?.messages || []}
                                     chatMessage={chatMessage}
@@ -96,18 +112,29 @@ const Lobby = () => {
                 </div>
             </div>
 
-            {/* Floating chat button on small screens when sidebar is closed */}
-            {!isChatOpen && (
-                <div className="fixed right-4 top-1/2 -translate-y-1/2 md:hidden">
-                    <AppButton
-                        type="button"
-                        variant="secondary"
-                        size="sm"
-                        onClick={() => setIsChatOpen(true)}
-                        aria-label="Open chat sidebar"
-                    >
-                        Chat
-                    </AppButton>
+            {/* Mobile chat overlay */}
+            {isChatOpen && (
+                <div className="fixed inset-y-0 right-0 z-40 max-h-[100dvh] w-[80vw] max-w-xs overflow-hidden rounded-l-[1.1em] border border-border/60 bg-black/70 p-3 backdrop-blur-[30px] md:hidden">
+                    <div className="mb-2 flex items-center justify-between gap-2">
+                        <span className="text-sm font-medium text-muted-foreground">Lobby Chat</span>
+                        <AppButton
+                            type="button"
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => setIsChatOpen(false)}
+                            aria-label="Close chat"
+                        >
+                            Close
+                        </AppButton>
+                    </div>
+                    <div className="flex h-[calc(100dvh-4rem)] min-h-0 flex-1 flex-col overflow-y-auto">
+                        <Chat
+                            chatHistory={lobbyState.gameChat?.messages || []}
+                            chatMessage={chatMessage}
+                            setChatMessage={setChatMessage}
+                            handleChatSubmit={handleChatSubmit}
+                        />
+                    </div>
                 </div>
             )}
 
