@@ -3,7 +3,7 @@
 import React from 'react';
 import { Box } from '@mui/material';
 import { motion } from 'framer-motion';
-import { useDragLayer, type XYCoord } from 'react-dnd';
+import { useDragLayer, useDrop, type XYCoord } from 'react-dnd';
 import type { ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import { CardStyle } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import GameCard from '@/app/_components/_sharedcomponents/Cards/GameCard';
@@ -38,6 +38,29 @@ export default function DragPreviewLayer() {
         isDragging: monitor.isDragging(),
         clientOffset: monitor.getClientOffset(),
     }));
+
+    // Global "catch-all" drop target on the document body to work around
+    // the HTML5Backend snap-back delay on unsuccessful drops, as suggested in
+    // https://github.com/react-dnd/react-dnd/issues/3115.
+    const [, bodyDropRef] = useDrop(
+        () => ({
+            accept: GAME_CARD_DRAG_TYPE,
+            drop: () => {
+                // No-op: we just want the backend to consider the drop "handled"
+                // so that the drag ends immediately even if not over a zone.
+                return undefined;
+            },
+        }),
+        [],
+    );
+
+    React.useEffect(() => {
+        if (typeof document === 'undefined') return;
+        bodyDropRef(document.body as unknown as HTMLElement);
+        return () => {
+            bodyDropRef(null);
+        };
+    }, [bodyDropRef]);
 
     // Tracciamo l'offset precedente per ricavare la direzione di movimento
     const prevOffsetRef = React.useRef<XYCoord | null>(null);
