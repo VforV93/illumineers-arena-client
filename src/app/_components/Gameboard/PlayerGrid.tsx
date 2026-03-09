@@ -157,20 +157,27 @@ const CharacterDropTarget: React.FC<CharacterDropTargetProps> = ({ character, is
             return !!targets && targets.includes(character.uuid);
         }
 
+        const isFromHand = c.zone === 'hand';
+
         // Dragging a song from hand onto our character to play with sing
-        if (
-            !hasLegalAction(
-                c,
-                CardActionType.PlayWithSing,
-                CardActionType.PlayWithSingTogether
-            ) ||
-            c.zone !== 'hand'
-        ) {
-            return false;
+        const hasSingAction = hasLegalAction(
+            c,
+            CardActionType.PlayWithSing,
+            CardActionType.PlayWithSingTogether
+        );
+        if (isFromHand && hasSingAction) {
+            const singerTargets = c.legalActionDetails?.playWithSing?.legalSingerUuids;
+            return !!singerTargets && singerTargets.includes(character.uuid);
         }
 
-        const singerTargets = c.legalActionDetails?.playWithSing?.legalSingerUuids;
-        return !!singerTargets && singerTargets.includes(character.uuid);
+        // Dragging a shift character from hand onto our character to play with shift
+        const hasShiftAction = hasLegalAction(c, CardActionType.PlayWithShift);
+        if (isFromHand && hasShiftAction) {
+            const shiftTargets = c.legalActionDetails?.playShift?.legalTargetUuids;
+            return !!shiftTargets && shiftTargets.includes(character.uuid);
+        }
+
+        return false;
     };
 
     const [{ canDrop, isOver }, dropRef] = useDrop({
@@ -189,12 +196,18 @@ const CharacterDropTarget: React.FC<CharacterDropTargetProps> = ({ character, is
                     },
                 ]);
             } else {
+                const c = item.card;
+                const isFromHand = c.zone === 'hand';
+                const hasShiftAction = hasLegalAction(c, CardActionType.PlayWithShift);
+                const actionType =
+                    isFromHand && hasShiftAction ? 'playWithShift' : 'playWithSing';
+
                 sendGameMessage([
                     'directAction',
                     {
-                        sourceCardUuid: item.card.uuid,
+                        sourceCardUuid: c.uuid,
                         targetCardUuids: [character.uuid],
-                        actionType: 'playWithSing',
+                        actionType,
                     },
                 ]);
             }
