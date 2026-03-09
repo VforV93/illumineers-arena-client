@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, ChevronRight } from 'lucide-react';
 import { StoredDeck } from '../Cards/CardTypes';
 import { LorcanaGameFormat, SetCodeMap } from '@/app/_constants/constants';
 import { FormatBadge } from '@/app/_components/ui/badge';
@@ -8,11 +8,7 @@ import {
     DropdownMenuContent,
     DropdownMenuGroup,
     DropdownMenuItem,
-    DropdownMenuLabel,
     DropdownMenuSeparator,
-    DropdownMenuSub,
-    DropdownMenuSubContent,
-    DropdownMenuSubTrigger,
     DropdownMenuTrigger,
 } from '@/app/_components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
@@ -99,6 +95,8 @@ const FavoriteDeckSelector: React.FC<IFavoriteDeckSelectorProps> = ({
     const selectedDeck = savedDecks.find((d) => d.deckID === favouriteDeck);
 
     const [customDecksToShow, setCustomDecksToShow] = useState(4);
+    const [builtInOpen, setBuiltInOpen] = useState(false);
+    const [openBuiltInSets, setOpenBuiltInSets] = useState<Record<string, boolean>>({});
 
     const { customDecks, builtInBySet } = useMemo(() => {
         const builtIn = savedDecks.filter((deck) => deck.isBuiltInDeck && deck.gameFormats && deck.gameFormats.length !== 0);
@@ -117,7 +115,11 @@ const FavoriteDeckSelector: React.FC<IFavoriteDeckSelectorProps> = ({
         <div className={cn('w-full mb-4', className)}>
             <DropdownMenu
                 onOpenChange={(open) => {
-                    if (!open) setCustomDecksToShow(4);
+                    if (!open) {
+                        setCustomDecksToShow(4);
+                        setBuiltInOpen(false);
+                        setOpenBuiltInSets({});
+                    }
                 }}
             >
                 <DropdownMenuTrigger asChild>
@@ -146,51 +148,93 @@ const FavoriteDeckSelector: React.FC<IFavoriteDeckSelectorProps> = ({
                     ) : (
                         <>
                             {hasBuiltIn && (
-                                <DropdownMenuSub>
-                                    <DropdownMenuSubTrigger className="cursor-pointer">
-                                        <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                                            Built-in decks
+                                <>
+                                    <DropdownMenuItem
+                                        className="cursor-pointer flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+                                        onSelect={(e) => {
+                                            e.preventDefault();
+                                            setBuiltInOpen((prev) => !prev);
+                                        }}
+                                    >
+                                        <span className="flex items-center gap-1">
+                                            <ChevronRight
+                                                className={cn(
+                                                    'h-3 w-3 transition-transform',
+                                                    builtInOpen && 'rotate-90'
+                                                )}
+                                            />
+                                            <span>Built-in decks</span>
                                         </span>
-                                    </DropdownMenuSubTrigger>
-                                    <DropdownMenuSubContent className="max-h-[70vh] min-w-[18rem] overflow-y-auto">
-                                        {builtInBySet.map(({ setCode, setLabel, decks }) => (
-                                            <DropdownMenuGroup key={setCode}>
-                                                <DropdownMenuLabel>{setLabel}</DropdownMenuLabel>
-                                                {decks.map((deck) => (
+                                    </DropdownMenuItem>
+                                    {builtInOpen &&
+                                        builtInBySet.map(({ setCode, setLabel, decks }) => {
+                                            const isOpen = !!openBuiltInSets[setCode];
+                                            return (
+                                                <DropdownMenuGroup key={setCode}>
                                                     <DropdownMenuItem
-                                                        key={deck.deckID}
-                                                        className="cursor-pointer"
-                                                        onSelect={() => setFavouriteDeck(deck.deckID)}
+                                                        className="cursor-pointer flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+                                                        onSelect={(e) => {
+                                                            e.preventDefault();
+                                                            setOpenBuiltInSets((prev) => ({
+                                                                ...prev,
+                                                                [setCode]: !prev[setCode],
+                                                            }));
+                                                        }}
                                                     >
-                                                        <DeckOptionContent deck={deck} />
+                                                        <span>
+                                                            {setLabel} ({decks.length})
+                                                        </span>
+                                                        <ChevronDown
+                                                            className={cn(
+                                                                'h-3 w-3 transition-transform',
+                                                                isOpen && 'rotate-180'
+                                                            )}
+                                                        />
                                                     </DropdownMenuItem>
-                                                ))}
-                                            </DropdownMenuGroup>
-                                        ))}
-                                    </DropdownMenuSubContent>
-                                </DropdownMenuSub>
+                                                    {isOpen &&
+                                                        decks.map((deck) => (
+                                                            <DropdownMenuItem
+                                                                key={deck.deckID}
+                                                                className="cursor-pointer pl-4"
+                                                                onSelect={() => setFavouriteDeck(deck.deckID)}
+                                                            >
+                                                                <DeckOptionContent deck={deck} />
+                                                            </DropdownMenuItem>
+                                                        ))}
+                                                </DropdownMenuGroup>
+                                            );
+                                        })}
+                                </>
                             )}
                             {hasBuiltIn && hasCustom && <DropdownMenuSeparator />}
-                            {visibleCustomDecks.map((deck) => (
-                                <DropdownMenuItem
-                                    key={deck.deckID}
-                                    className="cursor-pointer"
-                                    onSelect={() => setFavouriteDeck(deck.deckID)}
-                                >
-                                    <DeckOptionContent deck={deck} />
-                                </DropdownMenuItem>
-                            ))}
-                            {remainingCustomCount > 0 && (
-                                <DropdownMenuItem
-                                    className="cursor-pointer text-muted-foreground"
-                                    onSelect={(e) => {
-                                        e.preventDefault();
-                                        setCustomDecksToShow((prev) => prev + 5);
-                                    }}
-                                >
-                                    <span className="flex w-full items-center justify-center text-xs font-semibold uppercase tracking-wide">
-                                        Show more
-                                    </span>
+                            {hasCustom ? (
+                                <>
+                                    {visibleCustomDecks.map((deck) => (
+                                        <DropdownMenuItem
+                                            key={deck.deckID}
+                                            className="cursor-pointer"
+                                            onSelect={() => setFavouriteDeck(deck.deckID)}
+                                        >
+                                            <DeckOptionContent deck={deck} />
+                                        </DropdownMenuItem>
+                                    ))}
+                                    {remainingCustomCount > 0 && (
+                                        <DropdownMenuItem
+                                            className="cursor-pointer text-muted-foreground"
+                                            onSelect={(e) => {
+                                                e.preventDefault();
+                                                setCustomDecksToShow((prev) => prev + 5);
+                                            }}
+                                        >
+                                            <span className="flex w-full items-center justify-center text-xs font-semibold uppercase tracking-wide">
+                                                Show more
+                                            </span>
+                                        </DropdownMenuItem>
+                                    )}
+                                </>
+                            ) : (
+                                <DropdownMenuItem disabled>
+                                    No custom decks available
                                 </DropdownMenuItem>
                             )}
                         </>
