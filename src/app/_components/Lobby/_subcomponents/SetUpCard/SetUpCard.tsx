@@ -192,7 +192,7 @@ const SetUpCard: React.FC<ISetUpProps> = ({
     };
 
     return (
-        <Card className="flex max-h-[45vh] flex-col border-0 bg-[#18325199] p-5 pb-[4vh] backdrop-blur-[20px]">
+        <Card className="flex max-h-[45vh] flex-col rounded-[1.1em] border-0 bg-black/50 p-5 pb-[4vh] backdrop-blur-[30px]">
             <h2 className="self-start text-2xl font-extrabold text-white">Set Up</h2>
 
             {!opponentUser ? (

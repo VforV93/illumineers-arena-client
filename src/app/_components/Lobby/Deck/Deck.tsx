@@ -59,18 +59,18 @@ const Deck: React.FC = () => {
 
     // Calculate the total counts
     const deckCount = userMain.reduce(
-        (sum: number, item: { count: number; }) => sum + (item.count || 0),
+        (sum: number, item: { count: number }) => sum + (item.count || 0),
         0
     ) ?? 0;
 
-    const mainContainerClassName = 'flex flex-wrap gap-4 p-4 text-wrap';
+    const mainContainerClassName = 'flex flex-wrap gap-3 p-3 text-wrap';
 
     return (
         <div className="h-full w-full">
-            <Card className="flex h-full w-full flex-col rounded-[1.1em] border-0 bg-black/50 pt-3 backdrop-blur-[30px]">
+            <div className="flex h-full w-full flex-col border-0 pt-3">
                 <div className="sticky top-0 z-10 flex h-[50px] w-full items-center justify-between">
-                    <h2 className="ml-2.5 text-2xl font-bold text-white">Your Deck</h2>
-                    <div className="mr-4 flex items-center text-sm text-white">
+                    <h2 className="ml-2.5 text-2xl font-bold text-foreground">Your Deck</h2>
+                    <div className="mr-4 flex items-center text-sm text-foreground">
                         <span
                             className="mr-1 h-[45px] w-[45px] bg-contain bg-center bg-no-repeat"
                             style={{ backgroundImage: 'url(/cards.svg)' }}
@@ -108,6 +108,7 @@ const Deck: React.FC = () => {
                                         count={card.count ?? 0}
                                         notImplemented={isCardNotImplemented(card.id)}
                                         url={s3URLByCard(card)}
+                                        size="sm"
                                     />
                                 ))}
                             </>
@@ -122,11 +123,12 @@ const Deck: React.FC = () => {
                                 count={card.count ?? 0}
                                 notImplemented={isCardNotImplemented(card.id)}
                                 url={s3URLByCard(card)}
+                                size="sm"
                             />
                         ))}
                     </div>
                 )}
-            </Card>
+            </div>
         </div>
     );
 };

@@ -3,7 +3,7 @@ import { useGame } from '@/app/_contexts/Game.context';
 import { GamesToWinMode, IBo3SetEndResult } from '@/app/_constants/constants';
 import { ILobbyUserProps } from '@/app/_components/Lobby/LobbyTypes';
 import LobbyReadyButtons from '@/app/_components/Lobby/_subcomponents/LobbyReadyButtons/LobbyReadyButtons';
-import { scoreTableStyles, sortPlayersConnectedFirst } from '@/app/_components/_sharedcomponents/Bo3/Bo3ScoreTable.styles';
+import { sortPlayersConnectedFirst } from '@/app/_components/_sharedcomponents/Bo3/Bo3ScoreTable.styles';
 
 interface IBo3ScoreCardProps {
     readyStatus: boolean;
@@ -46,7 +46,7 @@ const Bo3ScoreCard: React.FC<IBo3ScoreCardProps> = ({
     }
 
     return (
-        <div className="flex max-h-[45vh] flex-col gap-3 rounded-xl border border-border bg-black/90 p-5 backdrop-blur-2xl">
+        <div className="flex max-h-[45vh] flex-col gap-3 rounded-xl border border-border p-5">
             {!opponentUser ? (
                 <div className="flex items-center justify-center px-4 py-6">
                     <p className="mt-1 text-base font-medium text-foreground">

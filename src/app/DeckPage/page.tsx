@@ -236,7 +236,7 @@ const DeckPage: React.FC = () => {
                                 }}
                             >
                                 {/* Header with deck name, format badges, and stats */}
-                                <div className="flex items-start mb-1 gap-2">
+                                <div className="flex items-start justify-between mb-1 gap-2">
                                     <ScrollableTitle>
                                         {deck.metadata.name}
                                     </ScrollableTitle>
