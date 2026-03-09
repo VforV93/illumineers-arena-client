@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Box, PopoverOrigin, Typography } from '@mui/material';
 import Image, { ImageProps } from 'next/image';
-import { useDrag } from 'react-dnd';
+import { useDrag, useDragLayer } from 'react-dnd';
 import { getEmptyImage } from 'react-dnd-html5-backend';
 import { CardActionType, CardStyle, ICardData, Keyword, KeywordName } from './CardTypes';
 import { GAME_CARD_DRAG_TYPE } from '@/app/_constants/constants';
@@ -80,6 +80,11 @@ const GameCard: React.FC<IGameCardProps> = ({
     const [isShaking, setIsShaking] = React.useState<boolean>(false);
 
     const cardInPlay = cardStyle === CardStyle.InPlay;
+
+    // Global drag state: true if any card is currently being dragged
+    const { isAnyCardDragging } = useDragLayer((monitor) => ({
+        isAnyCardDragging: monitor.isDragging(),
+    }));
 
     // Track damage changes to trigger hit effect
     const prevDamageRef = React.useRef<number | undefined>(undefined);
@@ -248,8 +253,8 @@ const GameCard: React.FC<IGameCardProps> = ({
         },
         card: {
             borderRadius: '0.5rem',
-            border: borderColor && card.selected && card.zone !== 'hand' ? `2px solid ${borderColor}` : isOpponentEffect && card.selectable ? '2px solid rgba(198, 4, 198, 1)' : borderColor ? `2px solid ${borderColor}` : '0px solid transparent',
-            boxShadow: borderColor && card.selected && card.zone !== 'hand' ? `0 0 7px 3px ${borderColor}` : 'none',
+            border: isAnyCardDragging ? '0px solid transparent' : borderColor && card.selected && card.zone !== 'hand' ? `2px solid ${borderColor}` : isOpponentEffect && card.selectable ? '2px solid rgba(198, 4, 198, 1)' : borderColor ? `2px solid ${borderColor}` : '0px solid transparent',
+            boxShadow: isAnyCardDragging ? 'none' : borderColor && card.selected && card.zone !== 'hand' ? `0 0 7px 3px ${borderColor}` : 'none',
             boxSizing: 'border-box',
             display: cardInPlay ? 'grid' : 'flex',
             '&:hover': {

@@ -62,31 +62,61 @@ const LocationDropTarget: React.FC<LocationDropTargetProps> = ({
         return !!targets && targets.includes(location.uuid);
     };
 
+    const canDropChallengeLocation = (item: { card: ICardData }) => {
+        if (!isOpponent) return false;
+        const c = item.card;
+        const promptType = gameState?.players[connectedPlayer]?.promptState?.promptType;
+
+        if (!promptType || promptType !== 'actionWindow') return false;
+        if (!c.selectable || c.controllerId !== connectedPlayer) return false;
+        if (!hasLegalAction(c, CardActionType.Challenge) || c.zone !== 'character') return false;
+
+        const targets = c.legalActionDetails?.challenge?.legalTargetUuids;
+        return !!targets && targets.includes(location.uuid);
+    };
+
+    const canDropOnLocation = (item: { card: ICardData }) =>
+        isOpponent ? canDropChallengeLocation(item) : canDropMoveToLocation(item);
+
     const [{ canDrop, isOver }, dropRef] = useDrop({
         accept: GAME_CARD_DRAG_TYPE,
-        canDrop: canDropMoveToLocation,
+        canDrop: canDropOnLocation,
         drop: (item: { card: ICardData }) => {
-            if (!canDropMoveToLocation(item)) return;
-            sendGameMessage([
-                'directAction',
-                {
-                    sourceCardUuid: item.card.uuid,
-                    targetCardUuids: [location.uuid],
-                    actionType: 'moveToLocation',
-                },
-            ]);
+            if (!canDropOnLocation(item)) return;
+
+            if (isOpponent) {
+                sendGameMessage([
+                    'directAction',
+                    {
+                        sourceCardUuid: item.card.uuid,
+                        targetCardUuids: [location.uuid],
+                        actionType: 'challenge',
+                    },
+                ]);
+            } else {
+                sendGameMessage([
+                    'directAction',
+                    {
+                        sourceCardUuid: item.card.uuid,
+                        targetCardUuids: [location.uuid],
+                        actionType: 'moveToLocation',
+                    },
+                ]);
+            }
         },
         collect: (monitor) => ({ canDrop: monitor.canDrop(), isOver: monitor.isOver() }),
     });
 
-    const showDropHighlight = !isOpponent && isOver && canDrop;
+    const showDropHighlight = isOver && canDrop;
 
     const highlightStyles = showDropHighlight
         ? {
-              outline: '2px solid var(--selection-green)',
+              outline: `2px solid ${isOpponent ? 'var(--selection-red)' : 'var(--selection-green)'}`,
               outlineOffset: '2px',
               borderRadius: '0.5rem',
-              boxShadow: '0 0 12px rgba(114, 249, 121, 0.4)',
+              boxShadow: isOpponent
+                  ? '0 0 12px rgba(255, 80, 80, 0.6)'
+                  : '0 0 12px rgba(114, 249, 121, 0.4)',
           }
         : {};
 
