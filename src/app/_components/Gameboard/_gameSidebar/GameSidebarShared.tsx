@@ -341,12 +341,12 @@ export function usePassConfirmation(sendGameMessage: (msg: unknown[]) => void) {
             className="sm:max-w-xl"
             footer={
                 <div className="flex flex-wrap justify-center gap-2">
-                    <AppButton variant="secondary" onClick={cancelPass} className="min-w-[120px]">
-                        Cancel (Esc)
+                    <AppButton variant="cancel" onClick={cancelPass} className="min-w-[120px]">
+                        Cancel
                     </AppButton>
                     {pendingPassButton && (
                         <AppButton variant="pass" onClick={confirmPass} className="min-w-[120px]">
-                            {pendingPassButton.text} (␣)
+                            {pendingPassButton.text}
                         </AppButton>
                     )}
                 </div>

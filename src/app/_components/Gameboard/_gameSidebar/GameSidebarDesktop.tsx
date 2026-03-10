@@ -20,7 +20,6 @@ import {
     formatTime,
     PlayerAvatarWithName,
     controlButtonSx,
-    useShowPassButton,
     useGameSidebarData,
     usePassConfirmation,
     GameSidebarFullOverlay,
@@ -70,8 +69,7 @@ export default function GameSidebarDesktop({
         gameState,
         playerState,
     } = useGameSidebarData();
-    const { show: showPassButton, passButton } = useShowPassButton(playerState);
-    const { passImmediately, passConfirmDialog } = usePassConfirmation(sendGameMessage);
+    const { passConfirmDialog } = usePassConfirmation(sendGameMessage);
 
     const { openPopup } = usePopup();
     const router = useRouter();
@@ -174,13 +172,6 @@ export default function GameSidebarDesktop({
             letterSpacing: '0.05em',
             marginBottom: '0.75rem',
         },
-        sidebarFooter: {
-            padding: '0.75rem',
-            borderTop: '1px solid rgba(255, 255, 255, 0.1)',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '0.5rem',
-        },
         controlsColumn: {
             display: 'flex',
             flexDirection: 'column' as const,
@@ -248,23 +239,12 @@ export default function GameSidebarDesktop({
         </Box>
     );
 
-    const passFooterContent = (
-        <Box sx={styles.sidebarFooter}>
-            {showPassButton && passButton && (
-                <AppButton variant="pass" onClick={() => passImmediately(passButton)} disabled={passButton.disabled} className="w-full min-w-0">
-                    {passButton.text} (␣)
-                </AppButton>
-            )}
-        </Box>
-    );
-
     return (
         <>
             {initialCompact && overlayOpen && (
                 <GameSidebarFullOverlay onClose={() => setOverlayOpen(false)} controlsButtons={controlsButtons}>
                     <Box sx={{ padding: '1rem', borderBottom: '1px solid rgba(255, 255, 255, 0.1)' }}>{playersCardsContent}</Box>
                     {chatSectionContent}
-                    {passFooterContent}
                 </GameSidebarFullOverlay>
             )}
             <Box sx={styles.sidebar}>
@@ -357,28 +337,6 @@ export default function GameSidebarDesktop({
                             justifyContent: 'center',
                         }}
                     >
-                        {showPassButton && passButton && (
-                            <AppButton
-                                variant="pass"
-                                onClick={() => passImmediately(passButton)}
-                                disabled={passButton.disabled}
-                                className="min-w-0 w-full"
-                                style={{
-                                    borderRadius: '0.375rem',
-                                    padding: '6px 4px',
-                                    fontSize: '0.7rem',
-                                    fontWeight: 600,
-                                    textTransform: 'none',
-                                    width: '100%',
-                                    maxWidth: '100%',
-                                    overflow: 'hidden',
-                                    textOverflow: 'ellipsis',
-                                    whiteSpace: 'nowrap',
-                                }}
-                            >
-                                {passButton.text}
-                            </AppButton>
-                        )}
                         <IconButton
                             size="small"
                             onClick={() => (initialCompact ? setOverlayOpen(true) : setCompact(!compact))}
@@ -395,7 +353,6 @@ export default function GameSidebarDesktop({
                 <>
                     <Box>{playersCardsContent}</Box>
                     {chatSectionContent}
-                    {passFooterContent}
                 </>
             )}
             <BugReportDialog open={bugReportOpen} onClose={handleCloseBugReport} />

@@ -11,6 +11,7 @@ import PlayZone from '../_components/Gameboard/PlayZone';
 import PopupShell from '../_components/_sharedcomponents/Popup/Popup';
 import PreferencesComponent from '../_components/_sharedcomponents/Preferences/PreferencesComponent';
 import MessageBoxCenter from '../_components/Gameboard/_subcomponents/MessageBoxCenter';
+import CardActionTrayNew from '../_components/Gameboard/_subcomponents/PlayerTray/CardActionTrayNew';
 import HandZoneFanScroll from '../_components/Gameboard/HandZoneFanScroll';
 import ActionAnimation from '../_components/Gameboard/_subcomponents/Animation/ActionAnimation';
 import type { GameBoardLayoutProps } from './GameBoard.types';
@@ -83,7 +84,7 @@ const styles = {
     },
     playerZonesRow: {
         display: 'grid',
-        gridTemplateColumns: 'auto 0.85fr 1fr',
+        gridTemplateColumns: 'auto 0.85fr 1fr auto',
         gap: '0.375rem',
         minHeight: 0,
     },
@@ -190,7 +191,7 @@ export default function GameBoardDesktop(props: GameBoardLayoutProps) {
                         newShiftedParentIds={newShiftedParentIds}
                     />
 
-                    {/* Row 5: Player Zones */}
+                    {/* Row 5: Player Zones + Action Tray */}
                     <Box sx={styles.playerZonesRow}>
                         <LoreCounter count={playerLore} />
                         <InkwellZone
@@ -201,6 +202,9 @@ export default function GameBoardDesktop(props: GameBoardLayoutProps) {
                             cardback={playerCardback}
                         />
                         <ItemsZone items={displayPlayerItems} newShiftedParentIds={newShiftedParentIds} />
+                        <Box sx={{ display: 'flex', alignItems: 'stretch', justifyContent: 'flex-end' }}>
+                            <CardActionTrayNew isChatFocused={false} />
+                        </Box>
                     </Box>
 
                     {/* Row 6: Player Hand Area */}

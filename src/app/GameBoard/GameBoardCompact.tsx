@@ -10,6 +10,7 @@ import PlayZone from '../_components/Gameboard/PlayZone';
 import PopupShell from '../_components/_sharedcomponents/Popup/Popup';
 import PreferencesComponent from '../_components/_sharedcomponents/Preferences/PreferencesComponent';
 import MessageBoxCenter from '../_components/Gameboard/_subcomponents/MessageBoxCenter';
+import CardActionTrayNew from '../_components/Gameboard/_subcomponents/PlayerTray/CardActionTrayNew';
 import HandZoneFanScroll from '../_components/Gameboard/HandZoneFanScroll';
 import ActionAnimation from '../_components/Gameboard/_subcomponents/Animation/ActionAnimation';
 import type { GameBoardLayoutProps } from './GameBoard.types';
@@ -189,9 +190,16 @@ export default function GameBoardCompact(props: GameBoardLayoutProps) {
                         newShiftedParentIds={newShiftedParentIds}
                     />
 
-                    {/* Row 5: Player Zones - Compact: only ItemsZone */}
+                    {/* Row 5: Player Zones - Compact: ItemsZone + Action Tray */}
                     <Box sx={styles.playerZonesRowCompact}>
-                        <ItemsZone items={displayPlayerItems} newShiftedParentIds={newShiftedParentIds} />
+                        <Box sx={{ display: 'flex', gap: '0.375rem', alignItems: 'stretch' }}>
+                            <Box sx={{ flex: 1, minWidth: 0 }}>
+                                <ItemsZone items={displayPlayerItems} newShiftedParentIds={newShiftedParentIds} />
+                            </Box>
+                            <Box sx={{ flexShrink: 0, display: 'flex', alignItems: 'stretch' }}>
+                                <CardActionTrayNew isChatFocused={false} />
+                            </Box>
+                        </Box>
                     </Box>
 
                     {/* Row 6: Player Hand Area - Compact: Discard + Inkwell (compact) + Hand + Deck */}

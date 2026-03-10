@@ -1,9 +1,11 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Box } from '@mui/material';
-import CardActionTrayNew from './PlayerTray/CardActionTrayNew';
+import AddIcon from '@mui/icons-material/Add';
+import RemoveIcon from '@mui/icons-material/Remove';
 import { debugBorder } from '@/app/_utils/debug';
 import { useGame } from '@/app/_contexts/Game.context';
 import FormattedText from '../../_sharedcomponents/FormattedText';
+import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
 
 
 interface IMessageBoxCenterProps {
@@ -17,6 +19,11 @@ const MessageBoxCenter: React.FC<IMessageBoxCenterProps> = ({ isChatFocused }) =
     const [isExpanded, setIsExpanded] = useState(false);
     const [hasOverflow, setHasOverflow] = useState(false);
     const textRef = useRef<HTMLSpanElement | null>(null);
+
+    useEffect(() => {
+        // Reset to collapsed when the menu title changes
+        setIsExpanded(false);
+    }, [menuTitle]);
 
     useEffect(() => {
         const checkOverflow = () => {
@@ -75,14 +82,6 @@ const MessageBoxCenter: React.FC<IMessageBoxCenterProps> = ({ isChatFocused }) =
             width: 'min(6%, 128px)',
             flexShrink: 0,
         },
-        actionTrayContainer: {
-            minWidth: 'min(6%, 128px)',
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            flexShrink: 0,
-            pointerEvents: 'auto',
-        },
         centralPromptContainer: {
             display: 'inline-flex',
             justifyContent: 'center',
@@ -103,20 +102,6 @@ const MessageBoxCenter: React.FC<IMessageBoxCenterProps> = ({ isChatFocused }) =
             position: 'absolute' as const,
             top: '0.15rem',
             left: '0.35rem',
-            width: '1.4rem',
-            height: '1.4rem',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontSize: '0.9em',
-            cursor: 'pointer',
-            background: 'rgba(0, 0, 0, 0.7)',
-            border: '1px solid rgba(255, 255, 255, 0.8)',
-            borderRadius: '999px',
-            color: '#fff',
-            padding: 0,
-            lineHeight: 1,
-            boxShadow: '0 0 6px rgba(0,0,0,0.7)',
             zIndex: 2,
         },
     };
@@ -125,16 +110,19 @@ const MessageBoxCenter: React.FC<IMessageBoxCenterProps> = ({ isChatFocused }) =
         <Box sx={styles.messageBoxStyle}>
             <Box sx={styles.spacerBox} />
             {hasOverflow && (
-                <button
-                    type="button"
-                    onClick={(e) => {
-                        e.stopPropagation();
-                        setIsExpanded((prev) => !prev);
-                    }}
-                    style={styles.expandButton}
-                >
-                    {isExpanded ? '−' : '+'}
-                </button>
+                <Box sx={styles.expandButton}>
+                    <AppButton
+                        variant="ghost"
+                        size="icon"
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            setIsExpanded((prev) => !prev);
+                        }}
+                        className="bg-black/70 border border-white/80 text-white shadow-[0_0_6px_rgba(0,0,0,0.7)] hover:bg-black/80"
+                    >
+                        {isExpanded ? <RemoveIcon fontSize="small" /> : <AddIcon fontSize="small" />}
+                    </AppButton>
+                </Box>
             )}
             <Box sx={styles.messageBoxContent}>
                 <Box sx={styles.centralPromptContainer}>
@@ -167,9 +155,7 @@ const MessageBoxCenter: React.FC<IMessageBoxCenterProps> = ({ isChatFocused }) =
                 </Box>
 
             </Box>
-            <Box sx={styles.actionTrayContainer}>
-                <CardActionTrayNew isChatFocused={isChatFocused} />
-            </Box>
+            
         </Box>
     );
 };

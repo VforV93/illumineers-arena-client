@@ -147,16 +147,14 @@ const CardActionTrayNew: React.FC<ICardActionTrayProps> = ({ isChatFocused }) =>
 
                 <Box sx={styles.buttonsContainer}>
                     {showTrayButtons() &&
-                        playerState.promptState.buttons
-                            .filter((button: IButtonsProps) => button.arg !== 'pass')
-                            .map((button: IButtonsProps) => (
-                                <PromptButton
-                                    key={button.arg}
-                                    button={button}
-                                    sendGameMessage={sendGameMessage}
-                                    disabled={button.disabled}
-                                />
-                            ))}
+                        playerState.promptState.buttons.map((button: IButtonsProps) => (
+                            <PromptButton
+                                key={button.arg}
+                                button={button}
+                                sendGameMessage={sendGameMessage}
+                                disabled={button.disabled}
+                            />
+                        ))}
                 </Box>
             </Box>
         </>
@@ -186,9 +184,6 @@ const PromptButton: React.FC<IPromptButtonProps> = ({ button, sendGameMessage, d
             className="flex-1 min-w-[4.5rem]"
         >
             {button.text}
-            {(button.arg === 'pass' || button.arg === 'passAbility') && ' (␣)'}
-            {button.arg === 'done' && ' (↵)'}
-            {button.arg === 'cancel' && ' (esc)'}
         </AppButton>
     );
 };
