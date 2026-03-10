@@ -22,12 +22,13 @@ export const PilePopupModal = ({ data }: ButtonProps) => {
     };
 
     return (
-        <div className="flex flex-col gap-4 w-full min-w-0">
-            <header className="sticky top-0 z-10 flex items-center justify-center gap-2 relative w-full shrink-0 bg-card pb-2">
-                <h2 className="text-base sm:text-lg font-medium text-center text-foreground flex-1 min-w-0 truncate pr-12">
+        <div className="flex flex-col w-full min-w-0 max-h-[80vh]">
+            <header className="grid grid-cols-[1fr,auto,1fr] items-center w-full shrink-0 bg-card pb-2">
+                <div className="h-0" />
+                <h2 className="text-base sm:text-lg font-medium text-center text-foreground min-w-0 truncate px-3">
                     {data.title}
                 </h2>
-                <div className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center gap-1 pr-1">
+                <div className="flex items-center justify-end gap-1 pr-1">
                     <button
                         type="button"
                         className="p-1 rounded text-muted-foreground hover:text-foreground"
@@ -41,34 +42,36 @@ export const PilePopupModal = ({ data }: ButtonProps) => {
 
             {!isMinimized && (
                 <>
-                    {data.subtitle && (
-                        <p className="text-sm text-muted-foreground break-words">
-                            <FormattedText text={data.subtitle} />
-                        </p>
-                    )}
+                    <div className="flex-1 min-h-0 overflow-y-auto pt-2 space-y-2">
+                        {data.subtitle && (
+                            <p className="text-sm text-muted-foreground break-words">
+                                <FormattedText text={data.subtitle} />
+                            </p>
+                        )}
 
-                    <div className="flex flex-row flex-wrap gap-3 w-full py-2 justify-center">
-                        {data.cards.map((card, index) => (
-                            <div
-                                key={`${card.uuid}-${index}`}
-                                className="flex flex-col items-center gap-2 w-[8rem] shrink-0"
-                            >
-                                <GameCard
-                                    card={card}
-                                    cardback={data.cardback}
-                                    preservePopupsOnClick={Boolean(data.isPlayableInside)}
-                                />
-                            </div>
-                        ))}
+                        <div className="flex flex-row flex-wrap gap-3 w-full py-2 justify-center">
+                            {data.cards.map((card, index) => (
+                                <div
+                                    key={`${card.uuid}-${index}`}
+                                    className="flex flex-col items-center gap-2 w-[8rem] shrink-0"
+                                >
+                                    <GameCard
+                                        card={card}
+                                        cardback={data.cardback}
+                                        preservePopupsOnClick={Boolean(data.isPlayableInside)}
+                                    />
+                                </div>
+                            ))}
+                        </div>
+
+                        {data.cards.length === 0 && (
+                            <p className="text-sm text-muted-foreground text-center py-4">
+                                No cards to display
+                            </p>
+                        )}
                     </div>
 
-                    {data.cards.length === 0 && (
-                        <p className="text-sm text-muted-foreground text-center py-4">
-                            No cards to display
-                        </p>
-                    )}
-
-                    <div className="flex flex-wrap gap-2 justify-center pt-2">
+                    <footer className="flex flex-wrap gap-2 justify-center pt-2 shrink-0">
                         {data.buttons !== null ? (
                             data.buttons.map((button: PopupButton, index: number) => (
                                 <AppButton
@@ -87,7 +90,7 @@ export const PilePopupModal = ({ data }: ButtonProps) => {
                                 Close
                             </AppButton>
                         )}
-                    </div>
+                    </footer>
                 </>
             )}
         </div>
