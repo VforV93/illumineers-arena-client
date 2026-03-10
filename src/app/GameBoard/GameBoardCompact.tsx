@@ -59,7 +59,7 @@ const styles = {
     gameGrid: {
         display: 'grid',
         gridTemplateColumns: 'minmax(0, 1fr)',
-        gridTemplateRows: '1fr 1fr 2fr 2fr 1fr 1fr',
+        // rows are set dynamically in the component based on prompt state
         height: '100%',
         width: '100%',
         minWidth: 0,
@@ -129,14 +129,19 @@ export default function GameBoardCompact(props: GameBoardLayoutProps) {
         isPreferenceOpen,
         onPreferenceToggle,
         gameEndState,
+        isActivePrompt,
     } = props;
+
+    const gridTemplateRows = isActivePrompt
+        ? '1fr 1fr 1.8fr auto 2fr 1fr 1fr'
+        : '1fr 1fr 2fr 2fr 1fr 1fr';
 
     return (
         <Box sx={styles.container} onContextMenu={(e) => e.preventDefault()}>
-            <Box sx={styles.mainContent}>
+                <Box sx={styles.mainContent}>
                 <Box sx={{ ...styles.opponentTurnAura, boxShadow: opponentAuraBoxShadow }} />
                 <Box sx={{ ...styles.playerTurnAura, boxShadow: playerAuraBoxShadow }} />
-                <Box sx={styles.gameGrid}>
+                <Box sx={{ ...styles.gameGrid, gridTemplateRows }}>
                     {/* Row 1: Opponent Hand Area - Compact: Discard + Inkwell (compact) + Hand + Deck */}
                     <Box sx={styles.opponentHandRow}>
                         <DiscardPile trayPlayer={opponentPlayer} isOpponent sx={{ marginTop: '0.375rem', flexShrink: 0 }} />
@@ -169,7 +174,14 @@ export default function GameBoardCompact(props: GameBoardLayoutProps) {
                         newShiftedParentIds={newShiftedParentIds}
                     />
 
-                    {/* Row 4: Player Field */}
+                    {/* Row 4 (conditional): Center Message */}
+                    {isActivePrompt && (
+                        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 0 }}>
+                            <MessageBoxCenter isChatFocused={false} />
+                        </Box>
+                    )}
+
+                    {/* Row 4/5: Player Field */}
                     <PlayZone
                         characters={displayPlayerCharacters}
                         locations={displayPlayerLocations}
@@ -201,7 +213,6 @@ export default function GameBoardCompact(props: GameBoardLayoutProps) {
                     </Box>
                     <ActionAnimation />
                 </Box>
-                <MessageBoxCenter isChatFocused={false} />
             </Box>
 
             <PopupShell sidebarOpen={sidebarOpen} />

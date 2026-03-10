@@ -197,6 +197,13 @@ function GameBoardNewLayout() {
     const playerSelectableInk = playerInkwell.some((item: { selectable?: boolean }) => item.selectable === true);
     const opponentSelectableInk = opponentInkwell.some((item: { selectable?: boolean }) => item.selectable === true);
 
+
+
+    const menuTitle = gameState?.players[connectedPlayer].promptState.menuTitle;
+
+    const hiddenPrompt = ['Choose an action', 'Choose an ability:'];
+    const isActivePrompt = !!menuTitle && !hiddenPrompt.includes(menuTitle);
+
     const isActionPhaseActivePlayer = gameState.players[connectedPlayer].isActionPhaseActivePlayer;
     const phase = gameState.phase;
     const isSetupOrRegroup = phase === 'regroup' || phase === 'setup';
@@ -246,6 +253,7 @@ function GameBoardNewLayout() {
         isPreferenceOpen,
         onPreferenceToggle: handlePreferenceToggle,
         gameEndState,
+        isActivePrompt,
     };
 
     const showConfetti = winners && winners.length === 1 && winners[0] === gameState.players[connectedPlayer]?.name;
