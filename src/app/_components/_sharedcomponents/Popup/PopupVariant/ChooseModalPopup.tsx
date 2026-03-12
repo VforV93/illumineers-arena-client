@@ -32,8 +32,17 @@ export const ChooseModalPopupModal = ({ data }: ChooseModalPopupModalProps) => {
 
     const card = useMemo(() => {
         const opponent = getOpponent(connectedPlayer);
-        if (!data.gameObject || !gameState?.players?.[opponent]?.cardPiles) return undefined;
-        return findCardInPlayerPiles(gameState?.players?.[opponent]?.cardPiles, data.gameObject);
+        if (!data.gameObject || !gameState?.players) return undefined;
+
+        const playerIdsToSearch = [connectedPlayer, opponent].filter(Boolean);
+        for (const playerId of playerIdsToSearch) {
+            const card = findCardInPlayerPiles(gameState.players?.[playerId]?.cardPiles, data.gameObject);
+            if (card) {
+                return card;
+            }
+        }
+
+        return undefined;
     }, [gameState, connectedPlayer, data.gameObject, getOpponent]);
 
     const handleMinimize = (e: MouseEvent<HTMLButtonElement>) => {
