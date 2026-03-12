@@ -1,4 +1,4 @@
-import type { StorybookConfig } from '@storybook/nextjs';
+import type { StorybookConfig } from '@storybook/nextjs-vite';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
@@ -11,18 +11,18 @@ const config: StorybookConfig = {
   ],
   "addons": [
     "@storybook/addon-a11y",
-    "@storybook/addon-docs",
-    "@storybook/addon-postcss"
+    "@storybook/addon-docs"
   ],
-  "framework": "@storybook/nextjs",
+  "framework": "@storybook/nextjs-vite",
   "staticDirs": [
     "../public"
   ],
-  webpackFinal: async (config) => {
+  viteFinal: async (config) => {
     const resolve = config.resolve ?? {};
-    const alias = typeof resolve.alias === 'object' && !Array.isArray(resolve.alias)
-      ? { ...resolve.alias, '@': path.resolve(__dirname, '../src') }
-      : { '@': path.resolve(__dirname, '../src') };
+    const alias =
+      typeof resolve.alias === 'object' && !Array.isArray(resolve.alias)
+        ? { ...resolve.alias, '@': path.resolve(__dirname, '../src') }
+        : { '@': path.resolve(__dirname, '../src') };
     config.resolve = { ...resolve, alias };
     return config;
   },
