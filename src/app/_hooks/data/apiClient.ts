@@ -35,8 +35,6 @@ class ApiClient {
                     this.handleAuthError();
                     throw new Error('Authentication failed. Please sign in again.');
                 }
-
-                // Check for error message in various possible fields
                 const errorMessage = (data && (data.error || data.message || data.errors)) || 'Unknown error';
                 throw new Error(errorMessage);
             }
@@ -85,6 +83,21 @@ class ApiClient {
 
     async delete<T = unknown>(endpoint: string, options: ApiClientOptions = {}): Promise<T> {
         return this.request<T>(endpoint, { ...options, method: 'DELETE' });
+    }
+
+    /**
+     * POST that resolves with { status, data } and never throws (caller handles 4xx/5xx).
+     * Use for flows that handle expected 4xx (e.g. 409) without triggering the dev error overlay.
+     */
+    async postWithStatus<T = unknown>(endpoint: string, body: unknown): Promise<{ status: number; data: T }> {
+        const response = await fetch(`${this.baseUrl}${endpoint}`, {
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            method: 'POST',
+            body: JSON.stringify(body),
+        });
+        const data = await response.json().catch(() => ({}));
+        return { status: response.status, data: data as T };
     }
 }
 
