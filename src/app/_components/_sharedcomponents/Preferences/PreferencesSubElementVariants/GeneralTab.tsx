@@ -410,7 +410,7 @@ function GeneralTab() {
                 open={benefitsDialogOpen}
                 onOpenChange={setBenefitsDialogOpen}
                 title="Role benefits"
-                className="max-w-2xl bg-card text-card-foreground"
+                className="max-w-2xl bg-card text-card-foreground max-h-[90vh] overflow-y-auto"
                 footer={
                     <AppButton
                         variant="secondary"

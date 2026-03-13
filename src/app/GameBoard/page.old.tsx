@@ -16,6 +16,7 @@ import Confetti from 'react-confetti';
 import { useSoundHandler } from '../_hooks/useSoundHandler';
 import PlayerAvatar from '@/app/_components/_sharedcomponents/PlayerAvatar';
 import { Role } from '../_utils/roleUtils';
+import ActionAnimation from '../_components/Gameboard/_subcomponents/Animation/ActionAnimation';
 
 
 export default function GameBoardNewLayout() {
@@ -244,6 +245,7 @@ export default function GameBoardNewLayout() {
                             <PlayerAvatarWithName name={opponentName} avatar={opponentAvatar} position="top" role={opponentRole as Role} />
                             <PlayerAvatarWithName name={playerName} avatar={playerAvatar} position="bottom" role={playerRole as Role} />
                         </Box>
+                        <ActionAnimation />
                         <Board
                             sidebarOpen={sidebarOpen}
                             isChatFocused={isChatFocused}

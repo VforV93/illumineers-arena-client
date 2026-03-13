@@ -35,6 +35,8 @@ export const convertToDisplayDecks = (storedDecks: StoredDeck[]): DisplayDeck[] 
         favourite: deck.favourite,
         source: deck.source,
         ink_colors: deck.ink_colors,
+        setCode: deck.setCode,
         unimplementedCards: deck.unimplementedCards,
+        gameFormats: deck.gameFormats || [],
     }));
 };

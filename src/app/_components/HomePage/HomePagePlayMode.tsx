@@ -16,6 +16,14 @@ const TAB_QUICK = 'quick';
 const TAB_CREATE = 'create';
 const TAB_TEST = 'test';
 
+const oneHourMs = 60 * 60 * 1000;
+const isCreatedWithinLastHour = (createdAt: string | undefined): boolean => {
+    if (!createdAt) return false;
+    const created = new Date(createdAt).getTime();
+    const now = Date.now();
+    return Math.abs(now - created) <= oneHourMs;
+};
+
 const HomePagePlayMode: React.FC = () => {
     const router = useRouter();
     const [value, setValue] = React.useState(() =>
@@ -76,8 +84,12 @@ const HomePagePlayMode: React.FC = () => {
     }
 
     useEffect(() => {
-        if(user && user.showWelcomeMessage && !showUpdatePopup){
-            setShowWelcomePopup(true);
+        if (user && user.showWelcomeMessage && !showUpdatePopup) {
+            if (isCreatedWithinLastHour(user.createdAt)) {
+                setShowWelcomePopup(true);
+            } else {
+                setShowUpdatePopup(true);
+            }
         }
         if (process.env.NODE_ENV !== 'development') return;
         const fetchGameList = async () => {
@@ -121,7 +133,7 @@ const HomePagePlayMode: React.FC = () => {
         }
         items.push({
             value: TAB_CREATE,
-            label: 'Create Lobby',
+            label: 'Private Lobby',
             content: (
                 <CreateGameForm
                     savedDecks={savedDecks}

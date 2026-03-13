@@ -28,6 +28,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/app/_components/ui/dialog';
+import { AppDialog } from '@/app/_components/ui/AppDialog';
 import {
     Combobox,
     ComboboxContent,
@@ -40,6 +41,10 @@ import { IDeckCard, IDeckData, DeckSource } from '@/app/_hooks/data/cards';
 import { Pencil } from 'lucide-react';
 import { s3CardImageURL } from '@/app/_utils/s3Utils';
 import PreviewCardWithVariant from '@/app/_components/_sharedcomponents/Cards/PreviewCardWithVariant';
+import { LorcanaGameFormat } from '@/app/_constants/constants';
+import { FormatBadge } from '@/app/_components/ui/badge';
+import { BlackTooltip } from '@/app/_components/_sharedcomponents/Cards/BlackTooltip';
+import { Rarity } from '@/app/_components/_sharedcomponents/Cards/HoloUtils';
 
 const DeckDetails: React.FC = () => {
     const router = useRouter();
@@ -85,6 +90,7 @@ const DeckDetails: React.FC = () => {
     // Editing state
     const [isEditMode, setIsEditMode] = useState(false);
     const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+    const [unimplementedDialogOpen, setUnimplementedDialogOpen] = useState(false);
     const [editedDeckCards, setEditedDeckCards] = useState<IDeckCard[]>([]);
     const [originalDeckCards, setOriginalDeckCards] = useState<IDeckCard[]>([]);
     const [selectedImplementedCardId, setSelectedImplementedCardId] = useState<string | null>(null);
@@ -144,6 +150,14 @@ const DeckDetails: React.FC = () => {
         return Array.from(colors);
     }, [currentDeckCards]);
 
+    const isBuiltInDeck = deck?.deck?.isBuiltInDeck ?? false;
+
+    const deckFormats: LorcanaGameFormat[] = useMemo(() => {
+        if (!deck) return [];
+        const rawFormat = (deck.deck.gameFormats && deck.deck.gameFormats.length > 0) ? deck.deck.gameFormats : [LorcanaGameFormat.Invalid];
+        return Array.isArray(rawFormat) ? rawFormat : [rawFormat];
+    }, [deck]);
+
     const implementedCardIds = useMemo(
         () => new Set(implementedCards.map((card) => card.id)),
         [implementedCards],
@@ -184,7 +198,7 @@ const DeckDetails: React.FC = () => {
         router.push('/DeckPage');
     }
 
-    const handleVariantChange = async (cardId: string, newVariantId: string, rarity: string) => {
+    const handleVariantChange = async (cardId: string, newVariantId: string, rarity: Rarity) => {
         try {
             await saveVariantPreferenceMutation.mutateAsync({
                 cardId,
@@ -332,14 +346,10 @@ const DeckDetails: React.FC = () => {
 
     const hasUnimplementedCards = (deck?.unimplementedCards?.length ?? 0) > 0;
 
-    const cardCountAlert =
-        isEditMode && displayCardCount < 60
-            ? (
-                <p className="text-xs text-yellow-400 text-center">
-                    This deck has only {displayCardCount} cards. Most formats require at least 60 and cannot be saved yet.
-                </p>
-            )
-            : null;
+    const cardCountWarning = isEditMode && displayCardCount < 60;
+    const cardCountTooltipMessage = cardCountWarning
+        ? `This deck has only ${displayCardCount} cards. Most formats require at least 60 and cannot be saved yet.`
+        : null;
 
     const inkColorsAlert =
         isEditMode && displayInkColors.length > 2
@@ -350,10 +360,9 @@ const DeckDetails: React.FC = () => {
             )
             : null;
 
-    const hasEditWarnings = Boolean(cardCountAlert || inkColorsAlert);
+    const hasEditWarnings = Boolean(inkColorsAlert);
     const editWarningsBlock = hasEditWarnings ? (
         <div className="w-full flex flex-col gap-1 mb-2 p-2 rounded-lg bg-muted/60 border border-yellow-500/40">
-            {cardCountAlert}
             {inkColorsAlert}
         </div>
     ) : null;
@@ -509,17 +518,41 @@ const DeckDetails: React.FC = () => {
                     {editWarningsBlock}
                     <div className="flex flex-row flex-wrap items-start justify-between gap-4">
                         <div className="flex flex-col gap-2 items-start min-w-0">
-                            {isEditMode ? (
-                                <AppInput
-                                    value={editedDeckName}
-                                    onChange={(e) => setEditedDeckName(e.target.value)}
-                                    placeholder="Deck name"
-                                    className="text-[1.8rem] font-semibold leading-none tracking-tight h-auto py-1 px-2 -mx-2"
-                                />
-                            ) : (
-                                <h3 className="mb-0 text-[1.8rem] font-semibold leading-none tracking-tight text-foreground">
-                                    {deck?.deck.name}
-                                </h3>
+                            <div className="flex items-center gap-2">
+                                {isEditMode ? (
+                                    <AppInput
+                                        value={editedDeckName}
+                                        onChange={(e) => setEditedDeckName(e.target.value)}
+                                        placeholder="Deck name"
+                                        className="text-[1.8rem] font-semibold leading-none tracking-tight h-auto py-1 px-2 -mx-2"
+                                    />
+                                ) : (
+                                    <h3 className="mb-0 text-[1.8rem] font-semibold leading-none tracking-tight text-foreground">
+                                        {deck?.deck.name}
+                                    </h3>
+                                )}
+                                {hasUnimplementedCards && (
+                                    <button
+                                        type="button"
+                                        onClick={() => setUnimplementedDialogOpen(true)}
+                                        className="w-6 h-6 flex-shrink-0 bg-contain bg-no-repeat bg-center cursor-pointer rounded focus:outline-none focus:ring-2 focus:ring-foreground/20"
+                                        style={{ backgroundImage: 'url(/not-implemented.svg)' }}
+                                        title="Unimplemented cards"
+                                        aria-label="View unimplemented cards info"
+                                    />
+                                )}
+                            </div>
+                            {deckFormats.length > 0 && (
+                                <div className="flex flex-wrap items-center gap-1">
+                                    {deckFormats.map((format) => (
+                                        <FormatBadge
+                                            key={format}
+                                            format={format}
+                                            fullLabel
+                                            className="text-[10px]"
+                                        />
+                                    ))}
+                                </div>
                             )}
                             <div className="flex items-center gap-1">
                                 {displayInkColors.map((color, index) => (
@@ -534,56 +567,55 @@ const DeckDetails: React.FC = () => {
                                 ))}
                             </div>
                         </div>
-                        {hasUnimplementedCards && (
-                            <div className="flex-1 flex items-start gap-2 p-3 rounded-lg bg-muted border border-border">
-                                <div
-                                    className="w-6 h-6 flex-shrink-0 bg-contain bg-no-repeat bg-center mt-0.5"
-                                    style={{ backgroundImage: 'url(/not-implemented.svg)' }}
-                                />
-                                <p className="text-muted-foreground text-sm">
-                                    Some cards in this deck are not yet implemented in the game. You can still play with them, but they might not behave correctly in games. <br />Join our Discord if you want to request specific cards to be implemented.
-                                </p>
-                            </div>
-                        )}
                         <div className="flex flex-col items-center gap-3 flex-wrap">
-                            <p className="text-sm text-muted-foreground">
-                                {displayCardCount} cards
-                            </p>
-                            {!isEditMode ? (
-                                <AppButton onClick={handleEditDeck}>
-                                    <Pencil className="mr-2 h-4 w-4" />
-                                    Edit deck
-                                </AppButton>
+                            {cardCountTooltipMessage ? (
+                                <BlackTooltip title={cardCountTooltipMessage} placement="top">
+                                    <p className="text-sm text-yellow-400 cursor-default">
+                                        {displayCardCount} cards
+                                    </p>
+                                </BlackTooltip>
                             ) : (
-                                <div className="flex flex-col items-center gap-2">
-                                    <div className="flex gap-2">
-                                        <AppButton
-                                            variant="secondary"
-                                            onClick={handleDiscardClick}
-                                            disabled={isSaving}
-                                        >
-                                            Discard
-                                        </AppButton>
-                                        <AppButton
-                                            onClick={handleSaveClick}
-                                            disabled={isSaving || displayCardCount < 60 || displayInkColors.length > 2}
-                                        >
-                                            {isSaving ? 'Saving...' : 'Save'}
-                                        </AppButton>
-                                    </div>
-                                    <AppButton
-                                        variant="ghost"
-                                        onClick={() => setIsEditDialogOpen(true)}
-                                    >
-                                        <span className="mr-1 h-3 w-3 flex items-center justify-center text-success-foreground font-bold">＋</span> 
-                                        Add card
+                                <p className="text-sm text-muted-foreground">
+                                    {displayCardCount} cards
+                                </p>
+                            )}
+                            {!isBuiltInDeck && (
+                                !isEditMode ? (
+                                    <AppButton onClick={handleEditDeck}>
+                                        <Pencil className="mr-2 h-4 w-4" />
+                                        Edit deck
                                     </AppButton>
-                                    {editValidationError && (
-                                        <p className="text-xs text-destructive text-center max-w-[240px]">
-                                            {editValidationError}
-                                        </p>
-                                    )}
-                                </div>
+                                ) : (
+                                    <div className="flex flex-col items-center gap-2">
+                                        <div className="flex gap-2">
+                                            <AppButton
+                                                variant="secondary"
+                                                onClick={handleDiscardClick}
+                                                disabled={isSaving}
+                                            >
+                                                Discard
+                                            </AppButton>
+                                            <AppButton
+                                                onClick={handleSaveClick}
+                                                disabled={isSaving || displayCardCount < 60 || displayInkColors.length > 2}
+                                            >
+                                                {isSaving ? 'Saving...' : 'Save'}
+                                            </AppButton>
+                                        </div>
+                                        <AppButton
+                                            variant="ghost"
+                                            onClick={() => setIsEditDialogOpen(true)}
+                                        >
+                                            <span className="mr-1 h-3 w-3 flex items-center justify-center text-success-foreground font-bold">＋</span>
+                                            Add card
+                                        </AppButton>
+                                        {editValidationError && (
+                                            <p className="text-xs text-destructive text-center max-w-[240px]">
+                                                {editValidationError}
+                                            </p>
+                                        )}
+                                    </div>
+                                )
                             )}
                         </div>
                     </div>
@@ -599,12 +631,12 @@ const DeckDetails: React.FC = () => {
                                 userVariantPreferences={userVariantPreferences}
                                 onVariantChange={handleVariantChange}
                                 role={user?.role}
-                                isEditMode={isEditMode}
+                                isEditMode={isEditMode && !isBuiltInDeck}
                                 onRemoveCard={handleRemoveCard}
                                 onIncrementCard={handleIncrementCard}
                                 onDecrementCard={handleDecrementCard}
                                 cardCountAlert={null}
-                                newCardIds={isEditMode ? newCardIds : []}
+                                newCardIds={isEditMode && !isBuiltInDeck ? newCardIds : []}
                             />
                         </div>
                     </div>
@@ -619,18 +651,18 @@ const DeckDetails: React.FC = () => {
                                 userVariantPreferences={userVariantPreferences}
                                 onVariantChange={handleVariantChange}
                                 role={user?.role}
-                                isEditMode={isEditMode}
+                                isEditMode={isEditMode && !isBuiltInDeck}
                                 onRemoveCard={handleRemoveCard}
                                 onIncrementCard={handleIncrementCard}
                                 onDecrementCard={handleDecrementCard}
                                 cardCountAlert={null}
-                                newCardIds={isEditMode ? newCardIds : []}
+                                newCardIds={isEditMode && !isBuiltInDeck ? newCardIds : []}
                             />
                         </div>
                     </div>
                 </CardContent>
             </Card>
-            {isEditMode && (
+            {isEditMode && !isBuiltInDeck && (
                 <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
                     <DialogContent className="max-w-[1000px] w-full max-h-[85vh] overflow-y-auto">
                         <DialogHeader>
@@ -642,6 +674,19 @@ const DeckDetails: React.FC = () => {
                     </DialogContent>
                 </Dialog>
             )}
+            <AppDialog
+                open={unimplementedDialogOpen}
+                onOpenChange={setUnimplementedDialogOpen}
+                title="Unimplemented cards"
+                description="Some cards in this deck are not yet implemented in the game. You can still play with them, but they might not behave correctly in games. Join our Discord if you want to request specific cards to be implemented."
+                footer={
+                    <AppButton onClick={() => setUnimplementedDialogOpen(false)}>
+                        OK
+                    </AppButton>
+                }
+            >
+                {null}
+            </AppDialog>
             <ErrorModal
                 open={errorModalOpen}
                 onClose={onCloseError}

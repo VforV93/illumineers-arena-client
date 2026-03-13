@@ -11,13 +11,14 @@ import PopupShell from '../_components/_sharedcomponents/Popup/Popup';
 import PreferencesComponent from '../_components/_sharedcomponents/Preferences/PreferencesComponent';
 import MessageBoxCenter from '../_components/Gameboard/_subcomponents/MessageBoxCenter';
 import HandZoneFanScroll from '../_components/Gameboard/HandZoneFanScroll';
+import ActionAnimation from '../_components/Gameboard/_subcomponents/Animation/ActionAnimation';
 import type { GameBoardLayoutProps } from './GameBoard.types';
 
 const styles = {
     container: {
         display: 'flex',
         flexDirection: 'column' as const,
-        height: '100vh',
+        height: '100dvh',
         width: '100%',
         overflow: 'hidden',
         userSelect: 'none' as const,
@@ -32,6 +33,28 @@ const styles = {
         minWidth: 0,
         overflow: 'hidden',
         position: 'relative' as const,
+    },
+    opponentTurnAura: {
+        height: '10rem',
+        width: '100%',
+        position: 'absolute' as const,
+        top: '-10rem',
+        left: 0,
+        right: 0,
+        marginInline: 'auto',
+        pointerEvents: 'none' as const,
+        transition: 'box-shadow .5s',
+    },
+    playerTurnAura: {
+        height: '10rem',
+        width: '100%',
+        position: 'absolute' as const,
+        bottom: '-10rem',
+        left: 0,
+        right: 0,
+        marginInline: 'auto',
+        pointerEvents: 'none' as const,
+        transition: 'box-shadow .5s',
     },
     gameGrid: {
         display: 'grid',
@@ -86,14 +109,14 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
         opponentAvailableInk,
         playerSelectableInk,
         opponentSelectableInk,
-        winners,
         preferenceTabs,
+        playerAuraBoxShadow,
+        opponentAuraBoxShadow,
         sidebarOpen,
         compactSidebarExpanded,
         onCompactSidebarToggle,
         isPreferenceOpen,
         onPreferenceToggle,
-        getWinnerDisplayName,
         gameEndState,
     } = props;
 
@@ -111,6 +134,8 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
             />
 
             <Box sx={styles.mainContent}>
+                <Box sx={{ ...styles.opponentTurnAura, boxShadow: opponentAuraBoxShadow }} />
+                <Box sx={{ ...styles.playerTurnAura, boxShadow: playerAuraBoxShadow }} />
                 <Box sx={styles.gameGrid}>
                     {/* Row 1: Opponent Hand - solo HandZone */}
                     <Box sx={styles.opponentHandRow}>
@@ -120,7 +145,7 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
                     </Box>
 
                     {/* Row 2: Discard + Inkwell + Deck opponent */}
-                    <Box sx={{ display: 'flex', gap: '0.375rem', alignItems: 'center', minHeight: 0 }}>
+                    <Box sx={{ display: 'flex', gap: '0.375rem', alignItems: 'center', minHeight: '100%' }}>
                         <DiscardPile trayPlayer={opponentPlayer} isOpponent compactSize sx={{ flexShrink: 0 }} />
                         <Box sx={{ flex: 1, minWidth: 0 }}>
                             <InkwellZone
@@ -140,7 +165,7 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
                     <Box sx={{ display: 'flex', flexDirection: 'column', gap: '0.375rem', minHeight: 0, height: '100%' }}>
                         {displayOpponentItems.length > 0 && (
                             <Box sx={{ flexShrink: 0, minWidth: 0, overflow: 'hidden' }}>
-                                <ItemsZone items={displayOpponentItems} newShiftedParentIds={newShiftedParentIds} />
+                                <ItemsZone items={displayOpponentItems} newShiftedParentIds={newShiftedParentIds} isOpponent />
                             </Box>
                         )}
                         <Box sx={{ flex: 1, minHeight: 0, minWidth: 0 }}>
@@ -156,11 +181,6 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
 
                     {/* Row 4: Player Field - PlayZone full height; if items, ItemsZone above and PlayZone shrinks */}
                     <Box sx={{ display: 'flex', flexDirection: 'column', gap: '0.375rem', minHeight: 0, height: '100%' }}>
-                        {displayPlayerItems.length > 0 && (
-                            <Box sx={{ flexShrink: 0, minWidth: 0, overflow: 'hidden' }}>
-                                <ItemsZone items={displayPlayerItems} newShiftedParentIds={newShiftedParentIds} />
-                            </Box>
-                        )}
                         <Box sx={{ flex: 1, minHeight: 0, minWidth: 0 }}>
                             <PlayZone
                                 characters={displayPlayerCharacters}
@@ -169,6 +189,11 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
                                 newShiftedParentIds={newShiftedParentIds}
                             />
                         </Box>
+                        {displayPlayerItems.length > 0 && (
+                            <Box sx={{ flexShrink: 0, minWidth: 0, overflow: 'hidden' }}>
+                                <ItemsZone items={displayPlayerItems} newShiftedParentIds={newShiftedParentIds} />
+                            </Box>
+                        )}
                     </Box>
 
                     {/* Row 5: Discard + Inkwell + Deck player */}
@@ -193,6 +218,7 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
                             <HandZoneFanScroll cardback={playerCardback} cards={playerHand} />
                         </Box>
                     </Box>
+                    <ActionAnimation />
                 </Box>
                 <MessageBoxCenter isChatFocused={false} />
             </Box>

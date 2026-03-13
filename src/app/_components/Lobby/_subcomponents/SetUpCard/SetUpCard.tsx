@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Card, CardContent } from '@/app/_components/ui/card';
 import { useGame } from '@/app/_contexts/Game.context';
 import { ILobbyUserProps, ISetUpProps } from '@/app/_components/Lobby/LobbyTypes';
@@ -14,10 +14,7 @@ import { DeckJSON, parseInputAsDeckData } from '@/app/_utils/checkJson';
 import { useDecksQuery, useFavouriteDeck } from '@/app/_hooks/queries';
 import FavoriteDeckSelector from '@/app/_components/_sharedcomponents/FavoriteDeckSelector';
 
-const SetUpCard: React.FC<ISetUpProps> = ({
-    readyStatus,
-    owner,
-}) => {
+const SetUpCard: React.FC<ISetUpProps> = ({ readyStatus, owner, onViewDeck }) => {
     const { lobbyState, connectedPlayer, sendLobbyMessage } = useGame();
     const [deckList, setDeckList] = useState<string>('');
     const [showTooltip, setShowTooltip] = useState(false);
@@ -47,12 +44,16 @@ const SetUpCard: React.FC<ISetUpProps> = ({
         setshowLink(!showLink);
     };
 
-    const handleOnChangeDeck = async () => {
-        if ((!favouriteDeck && !deckList) || readyStatus) return;
+    const handleOnChangeDeck = async (deckIdOverride?: string) => {
+        const activeFavouriteDeck = deckIdOverride ?? favouriteDeck;
+
+        if ((!activeFavouriteDeck && !deckList) || readyStatus) return;
         let userDeck;
         setDeckImportErrorsSeen(false);
-        if (favouriteDeck) {
-            const selectedDeck = (savedDecks as { deckID: string; deckJSON?: unknown }[]).find(deck => deck.deckID === favouriteDeck);
+        if (activeFavouriteDeck) {
+            const selectedDeck = (savedDecks as { deckID: string; deckJSON?: unknown }[]).find(
+                (deck) => deck.deckID === activeFavouriteDeck
+            );
             if (selectedDeck?.deckJSON && !deckList) {
                 userDeck = selectedDeck?.deckJSON as unknown as DeckJSON;
             } else {
@@ -123,6 +124,26 @@ const SetUpCard: React.FC<ISetUpProps> = ({
         }
     };
 
+    const handleFavouriteDeckChange = (deckId: string) => {
+        setFavouriteDeck(deckId);
+        void handleOnChangeDeck(deckId);
+    };
+
+    // Auto-load favourite deck once an opponent joins the lobby
+    const hasAutoLoadedRef = useRef(false);
+    useEffect(() => {
+        if (
+            opponentUser &&
+            favouriteDeck &&
+            !connectedUser?.deck &&
+            !hasAutoLoadedRef.current &&
+            !readyStatus
+        ) {
+            hasAutoLoadedRef.current = true;
+            void handleOnChangeDeck(favouriteDeck);
+        }
+    }, [opponentUser, favouriteDeck, connectedUser?.deck, readyStatus]);
+
     // ------------------ Listen for changes to deckErrors ------------------ //
     useEffect(() => {
         // get error messages
@@ -192,7 +213,7 @@ const SetUpCard: React.FC<ISetUpProps> = ({
     };
 
     return (
-        <Card className="flex max-h-[45vh] flex-col border-0 bg-[#18325199] p-5 pb-[4vh] backdrop-blur-[20px]">
+        <Card className="flex flex-col rounded-[1.1em] border-0 bg-black/50 p-5 pb-5 backdrop-blur-[30px]">
             <h2 className="self-start text-2xl font-extrabold text-white">Set Up</h2>
 
             {!opponentUser ? (
@@ -207,7 +228,7 @@ const SetUpCard: React.FC<ISetUpProps> = ({
                             value={lobbyState ? lobbyState.connectionLink : ''}
                         />
                         <div className="relative">
-                            <AppButton variant="secondary" onClick={handleCopyLink} className="min-w-[9rem]">
+                            <AppButton size="lg" variant="secondary" onClick={handleCopyLink} className="min-w-[9rem]">
                                 Copy Invite Link
                             </AppButton>
                             {showTooltip && (
@@ -267,7 +288,7 @@ const SetUpCard: React.FC<ISetUpProps> = ({
                         <FavoriteDeckSelector
                             savedDecks={savedDecks as any}
                             favouriteDeck={favouriteDeck}
-                            setFavouriteDeck={setFavouriteDeck}
+                            setFavouriteDeck={handleFavouriteDeckChange}
                             className="mt-4"
                         />
                     ) : (
@@ -354,14 +375,24 @@ const SetUpCard: React.FC<ISetUpProps> = ({
                             )}
                         </p>
                     )}
-                    <AppButton
-                        type="button"
-                        onClick={handleOnChangeDeck}
-                        disabled={readyStatus}
-                        className="mx-auto mt-2.5 block"
-                    >
-                        {savedDecks && !showLink ? 'Load Deck' : 'Import Deck'}
-                    </AppButton>
+                    <div className="mt-4 flex flex-col items-center justify-between gap-3 sm:flex-row">
+                        <AppButton
+                            type="button"
+                            onClick={onViewDeck}
+                            variant="secondary"
+                        >
+                            View Deck
+                        </AppButton>
+                        {(!savedDecks || showLink) && (
+                            <AppButton
+                                type="button"
+                                onClick={() => handleOnChangeDeck()}
+                                disabled={readyStatus}
+                            >
+                                Import Deck
+                            </AppButton>
+                        )}
+                    </div>
                 </>
             )}
             {deckErrorDetails && (

@@ -12,13 +12,14 @@ import PopupShell from '../_components/_sharedcomponents/Popup/Popup';
 import PreferencesComponent from '../_components/_sharedcomponents/Preferences/PreferencesComponent';
 import MessageBoxCenter from '../_components/Gameboard/_subcomponents/MessageBoxCenter';
 import HandZoneFanScroll from '../_components/Gameboard/HandZoneFanScroll';
+import ActionAnimation from '../_components/Gameboard/_subcomponents/Animation/ActionAnimation';
 import type { GameBoardLayoutProps } from './GameBoard.types';
 
 const styles = {
     container: {
         display: 'flex',
         flexDirection: 'row' as const,
-        height: '100vh',
+        height: '100dvh',
         width: '100%',
         overflow: 'hidden',
         userSelect: 'none' as const,
@@ -33,6 +34,28 @@ const styles = {
         minWidth: 0,
         overflow: 'hidden',
         position: 'relative' as const,
+    },
+    opponentTurnAura: {
+        height: '10rem',
+        width: '100%',
+        position: 'absolute' as const,
+        top: '-10rem',
+        left: 0,
+        right: 0,
+        marginInline: 'auto',
+        pointerEvents: 'none' as const,
+        transition: 'box-shadow .5s',
+    },
+    playerTurnAura: {
+        height: '10rem',
+        width: '100%',
+        position: 'absolute' as const,
+        bottom: '-10rem',
+        left: 0,
+        right: 0,
+        marginInline: 'auto',
+        pointerEvents: 'none' as const,
+        transition: 'box-shadow .5s',
     },
     gameGrid: {
         display: 'grid',
@@ -98,20 +121,22 @@ export default function GameBoardDesktop(props: GameBoardLayoutProps) {
         opponentAvailableInk,
         playerSelectableInk,
         opponentSelectableInk,
-        winners,
         preferenceTabs,
+        playerAuraBoxShadow,
+        opponentAuraBoxShadow,
         sidebarOpen,
         compactSidebarExpanded,
         onCompactSidebarToggle,
         isPreferenceOpen,
         onPreferenceToggle,
-        getWinnerDisplayName,
         gameEndState,
     } = props;
 
     return (
         <Box sx={styles.container} onContextMenu={(e) => e.preventDefault()}>
             <Box sx={styles.mainContent}>
+                <Box sx={{ ...styles.opponentTurnAura, boxShadow: opponentAuraBoxShadow }} />
+                <Box sx={{ ...styles.playerTurnAura, boxShadow: playerAuraBoxShadow }} />
                 <Box sx={styles.gameGrid}>
                     {/* Row 1: Opponent Hand Area */}
                     <Box sx={styles.opponentHandRow}>
@@ -124,7 +149,7 @@ export default function GameBoardDesktop(props: GameBoardLayoutProps) {
 
                     {/* Row 2: Opponent Zones */}
                     <Box sx={styles.opponentZonesRow}>
-                        <LoreCounter count={opponentLore} />
+                        <LoreCounter count={opponentLore} isOpponent />
                         <InkwellZone
                             available={opponentAvailableInk}
                             total={opponentInkwell.length}
@@ -133,7 +158,7 @@ export default function GameBoardDesktop(props: GameBoardLayoutProps) {
                             isOpponent
                             cardback={opponentCardback}
                         />
-                        <ItemsZone items={displayOpponentItems} newShiftedParentIds={newShiftedParentIds} />
+                        <ItemsZone items={displayOpponentItems} newShiftedParentIds={newShiftedParentIds} isOpponent />
                     </Box>
 
                     {/* Row 3: Opponent Field */}
@@ -174,6 +199,7 @@ export default function GameBoardDesktop(props: GameBoardLayoutProps) {
                         </Box>
                         <DeckPile cardback={playerCardback} cardCount={53} sx={{ marginBottom: '0.375rem', flexShrink: 0 }} />
                     </Box>
+                    <ActionAnimation />
                 </Box>
                 <MessageBoxCenter isChatFocused={false} />
             </Box>

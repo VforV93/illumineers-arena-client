@@ -54,17 +54,33 @@ export type IBo3SetEndResult =
     | IBo3BothPlayersTimeoutResult
     | IBo3WonGamesResult;
 
-export enum LorcanaGameFormat {
-    Constructed = 'constructed',
-    // NextSetPreview = 'nextSetPreview',
-    // Infinity = 'infinity',
-}
+    export enum LorcanaGameFormat {
+        Constructed = 'constructed',
+        NextSetPreview = 'nextSetPreview',
+        Infinity = 'infinity',
+        Invalid = 'invalid',
+    }
 
 export const FormatLabels: Record<LorcanaGameFormat, string> = {
     [LorcanaGameFormat.Constructed]: 'Constructed',
-    // [LorcanaGameFormat.NextSetPreview]: 'Next Set Preview',
-    // [LorcanaGameFormat.Infinity]: 'Infinity',
+    [LorcanaGameFormat.NextSetPreview]: 'Next Set Preview',
+    [LorcanaGameFormat.Infinity]: 'Infinity',
+    [LorcanaGameFormat.Invalid]: 'No format playable',
 };
+
+
+export const LORCANA_GAME_FORMATS: LorcanaGameFormat[] = [
+    LorcanaGameFormat.Constructed,
+    // LorcanaGameFormat.NextSetPreview,  // TODO: Add back when we have a next set preview format
+    LorcanaGameFormat.Infinity,
+];
+
+/** Central place to control which formats are currently enabled/selectable in the UI */
+export const ENABLED_LORCANA_GAME_FORMATS: LorcanaGameFormat[] = [
+    LorcanaGameFormat.Constructed,
+    // LorcanaGameFormat.NextSetPreview, // TODO: Add back when we have a next set preview format
+    // LorcanaGameFormat.Infinity, // TODO: Add back when we have a infinity format
+];
 
 export enum ZoneName {
     Base = 'base',
@@ -155,3 +171,6 @@ export const cardbacks = [
 export const GAME_BOARD_LAYOUT_KEY = 'illumineers-game-board-layout';
 
 export type GameBoardLayoutPreference = 'new' | 'old';
+
+/** Drag type for react-dnd: game card dragged onto zones */
+export const GAME_CARD_DRAG_TYPE = 'GAME_CARD';

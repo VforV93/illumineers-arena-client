@@ -64,7 +64,7 @@ const DeckScrollableBox: React.FC<DeckScrollableBoxProps> = ({
             ) : (
                 <Box sx={styles?.mainContainerStyle}>
                     {groups.map((group) => (
-                        <Box key={group} sx={{ marginBottom: '2em' }}>
+                        <Box key={group} sx={{ marginBottom: '2em', alignSelf: 'flex-start' }}>
                             <Box
                                 sx={{
                                     fontSize: '1em',

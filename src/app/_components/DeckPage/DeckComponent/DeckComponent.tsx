@@ -7,13 +7,14 @@ import PreviewCardWithVariant from '../../_sharedcomponents/Cards/PreviewCardWit
 import { s3URLByServerCardData } from '@/app/_utils/s3Utils';
 import { ICardVariantMap, IVariantPreferencesResponse } from '@/app/_hooks/data/variants';
 import { Role } from '@/app/_utils/roleUtils';
+import { Rarity } from '../../_sharedcomponents/Cards/HoloUtils';
 
 interface DeckComponentProps {
     mainDeck: IDeckDetailedData | undefined;
     variantMap?: ICardVariantMap;
     variantMapLoading?: boolean;
     userVariantPreferences?: IVariantPreferencesResponse | null;
-    onVariantChange?: (cardId: string, newVariantId: string, rarity: string) => void;
+    onVariantChange?: (cardId: string, newVariantId: string, rarity: Rarity) => void;
     role?: Role;
     isEditMode?: boolean;
     onRemoveCard?: (cardId: string) => void;
@@ -173,7 +174,7 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
                                 return (
                                     <div key={card.id} className="flex flex-col items-center gap-1">
                                         {cardContent}
-                                        {isEditMode && variantMap.length === 0 && (
+                                        {/* {isEditMode && variantMap.length === 0 && (
                                             <div className="flex flex-col items-center gap-1">
                                                 <div className="flex items-center gap-1">
                                                     {onDecrementCard && (
@@ -196,7 +197,7 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
                                                     )}
                                                 </div>
                                             </div>
-                                        )}
+                                        )} */}
                                     </div>
                                 );
                             })}

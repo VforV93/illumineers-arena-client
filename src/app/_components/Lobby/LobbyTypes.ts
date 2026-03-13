@@ -7,6 +7,7 @@ export interface IPlayersProps {
 export interface ISetUpProps {
     readyStatus: boolean;
     owner: boolean;
+    onViewDeck?: () => void;
 }
 
 export interface ILobbyDeckData {

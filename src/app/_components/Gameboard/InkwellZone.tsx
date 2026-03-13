@@ -1,10 +1,10 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Box, Typography } from '@mui/material';
 import Image from 'next/image';
+import { useDrop } from 'react-dnd';
 import { s3TokenImageURL, s3URLByCard } from '@/app/_utils/s3Utils';
-import { CardStyle } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
+import { CardStyle, CardActionType } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import type { ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import GameCard from '@/app/_components/_sharedcomponents/Cards/GameCard';
 import { useCardPreview } from '@/app/_hooks/useCardPreview';
@@ -12,6 +12,8 @@ import CardPreviewPopover from '@/app/_components/_sharedcomponents/Cards/CardPr
 import { useGame } from '@/app/_contexts/Game.context';
 import { usePopup } from '@/app/_contexts/Popup.context';
 import { PopupSource } from '@/app/_components/_sharedcomponents/Popup/Popup.types';
+import { GAME_CARD_DRAG_TYPE } from '@/app/_constants/constants';
+import { hasLegalAction } from '../_sharedcomponents/Cards/cardUtils';
 
 interface InkwellZoneProps {
     available: number;
@@ -26,7 +28,7 @@ interface InkwellZoneProps {
     trayPlayer?: string;
 }
 
-export default function InkwellZone({
+function InkwellZone({
     available,
     total,
     isCompact = false,
@@ -37,8 +39,42 @@ export default function InkwellZone({
     trayPlayer,
 }: InkwellZoneProps) {
     const [previewCardType, setPreviewCardType] = useState<string>('character');
-    const { connectedPlayer } = useGame();
+    const { connectedPlayer, sendGameMessage, gameState } = useGame();
     const { togglePopup, popups } = usePopup();
+
+    const canDropInk = (item: { card: ICardData }) => {
+        if (isOpponent) return false;
+        const c = item.card;
+        return (
+            hasLegalAction(c, CardActionType.Ink) &&
+            c.zone === 'hand' &&
+            c.selectable &&
+            c.controllerId === connectedPlayer &&
+            (gameState?.players[connectedPlayer]?.promptState?.promptType === 'ink' ||
+                gameState?.players[connectedPlayer]?.promptState?.promptType === 'actionWindow')
+        );
+    };
+
+    const [{ canDrop, isOver }, dropRef] = useDrop({
+        accept: GAME_CARD_DRAG_TYPE,
+        canDrop: canDropInk,
+        drop: (item: { card: ICardData }) => {
+            if (!canDropInk(item)) return;
+            const promptType = gameState?.players[connectedPlayer]?.promptState?.promptType;
+            const promptUuid = gameState?.players[connectedPlayer]?.promptState?.promptUuid;
+            const buttons = gameState?.players[connectedPlayer]?.promptState?.buttons as { command: string; arg: string; uuid: string }[] | undefined;
+            if (promptType === 'ink' && promptUuid && buttons) {
+                sendGameMessage(['cardClicked', item.card.uuid]);
+                const doneButton = buttons.find((b) => b.arg === 'done');
+                if (doneButton) sendGameMessage([doneButton.command, doneButton.arg, doneButton.uuid]);
+            } else if (promptType === 'actionWindow') {
+                sendGameMessage(['directAction', { sourceCardUuid: item.card.uuid, actionType: 'ink' }]);
+            }
+        },
+        collect: (monitor) => ({ canDrop: monitor.canDrop(), isOver: monitor.isOver() }),
+    });
+
+    const showDropHighlight = !isOpponent && isOver && canDrop;
 
     const handleInkwellToggle = () => {
         if (!trayPlayer) return;
@@ -100,10 +136,13 @@ export default function InkwellZone({
             minWidth: 0,
             width: isCompact ? '70px' : 'auto',
             flexShrink: isCompact ? 0 : 1,
+            // keep a consistent height even when there are no cards
+            minHeight: '100%', // isCompact ? '59px' : 'calc(3rem * 1.4 + 0.5rem)',
             // non-compact: bordo su tutta la zone
             ...(!isCompact && {
                 border: selectableInk ? '2px solid var(--selection-green)' : '1px solid rgba(255, 255, 255, 0.22)',
             }),
+            transition: 'border 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease',
         },
         // --- Compact: icona sopra, testo sotto (cliccabile come DiscardPile per aprire lista) ---
         inkwellCompact: {
@@ -116,7 +155,8 @@ export default function InkwellZone({
             borderRadius: '5px',
             background: selectableInk ? 'rgba(114, 249, 121, 0.08)' : 'transparent',
             border: selectableInk ? '2px solid var(--selection-green)' : '1px solid rgba(255, 255, 255, 0.22)',
-            transition: 'background-color 0.3s ease',
+            transition:
+                'background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease',
             width: '100%',
             height: '100%',
             ...(trayPlayer && {
@@ -146,7 +186,8 @@ export default function InkwellZone({
         nonCompactCountText: {
             position: 'absolute',
             right: '0.5rem',
-            bottom: '0',
+            top: '50%',
+            transform: 'translateY(-50%)',
             lineHeight: '1',
             pointerEvents: 'none',
             fontFamily: 'var(--font-barlow), sans-serif',
@@ -167,13 +208,14 @@ export default function InkwellZone({
             zIndex: 1,
             flex: 1,
             minWidth: 0,
+            height: '100%',
             display: 'flex',
             flexWrap: 'wrap',
             alignItems: 'center',
             justifyContent: 'flex-start',
             paddingLeft: '0.5rem',
             gap: '0.35rem',
-            overflow: 'auto',
+            overflow: 'hidden',
         },
         // Altezza fissa dal ratio InPlay (367/376) per evitare stretch in flex
         gameCardWrapper: {
@@ -197,6 +239,7 @@ export default function InkwellZone({
             alignItems: 'center',
             justifyContent: 'center',
             position: 'relative' as const,
+            transition: 'transform 0.2s ease',
         },
         pileCardBack: (cardbackUrl: string, exerted: boolean) => ({
             width: '3rem',
@@ -211,6 +254,7 @@ export default function InkwellZone({
             filter: exerted ? 'grayscale(100%)' : 'none',
             rotate: exerted ? '90deg' : '0deg',
             margin: exerted ? ' 0 0.5rem' : '0',
+            transition: 'rotate 0.2s ease, filter 0.2s ease, margin 0.2s ease, box-shadow 0.2s ease',
         }),
         pileCount: {
             position: 'absolute' as const,
@@ -218,6 +262,7 @@ export default function InkwellZone({
             fontWeight: 'bold',
             color: 'white',
             textShadow: '0 0 8px rgba(0,0,0,0.9), 0 2px 4px rgba(0,0,0,0.8)',
+            transition: 'transform 0.2s ease',
         },
         zonePlaceholder: {
             fontSize: '0.75rem',
@@ -226,14 +271,29 @@ export default function InkwellZone({
         },
     };
 
+    const exertedTrueScale = 1 + Math.min(exertedTrue.length, 5) * 0.03;
+    const exertedFalseScale = 1 + Math.min(exertedFalse.length, 5) * 0.03;
+
     return (
-        <Box sx={styles.inkwellZone}>
+        <div
+            ref={dropRef as unknown as React.Ref<HTMLDivElement>}
+            style={{
+                ...styles.inkwellZone,
+                ...(showDropHighlight && {
+                    border: '2px solid var(--selection-green)',
+                    boxShadow: '0 0 12px rgba(114, 249, 121, 0.4)',
+                }),
+            }}
+        >
             {isCompact ? (
-                <Box
-                    sx={styles.inkwellCompact}
+                <div
                     onClick={trayPlayer ? handleInkwellToggle : undefined}
                     role={trayPlayer ? 'button' : undefined}
                     aria-label={trayPlayer ? 'Show inkwell cards' : undefined}
+                    style={{
+                        ...((styles.inkwellCompact as unknown) as React.CSSProperties),
+                        ...(trayPlayer && { cursor: 'pointer' as const }),
+                    }}
                 >
                     <Image
                         src={s3TokenImageURL('resource-icon')}
@@ -242,73 +302,101 @@ export default function InkwellZone({
                         height={48}
                         width={48}
                     />
-                    <Typography sx={styles.inkTextCompact}>
-                        {available}/
-                        <Typography component="span" sx={styles.inkTextCompact}>
-                            {total}
-                        </Typography>
-                    </Typography>
-                </Box>
+                    <span style={styles.inkTextCompact}>
+                        {available}/<span style={styles.inkTextCompact}>{total}</span>
+                    </span>
+                </div>
             ) : (
-                <Box sx={styles.nonCompactRoot}>
-                    <Typography component="span" className="countTotal" sx={styles.nonCompactCountText}>
+                <div style={styles.nonCompactRoot as React.CSSProperties}>
+                    <span style={styles.nonCompactCountText as React.CSSProperties}>
                         {available}/{total}
-                    </Typography>
-                    <Box sx={styles.visibleCardsContainer}>
+                    </span>
+                    <div style={styles.visibleCardsContainer as React.CSSProperties}>
                         {cards.length > 0 ? (
                             <>
                                 {exertedTrue.length > 0 && (
-                                    <Box sx={styles.pileContainer}>
-                                        <Box sx={styles.pileCardBack(cardbackUrl, true)} />
-                                        <Typography sx={styles.pileCount}>{exertedTrue.length}</Typography>
-                                    </Box>
+                                    <div
+                                        style={{
+                                            ...styles.pileContainer,
+                                            transform: `scale(${exertedTrueScale})`,
+                                        }}
+                                    >
+                                        <div style={styles.pileCardBack(cardbackUrl, true)} />
+                                        <span
+                                            style={{
+                                                ...styles.pileCount,
+                                                transform: `scale(${exertedTrueScale})`,
+                                            }}
+                                        >
+                                            {exertedTrue.length}
+                                        </span>
+                                    </div>
                                 )}
                                 {exertedFalse.length > 0 && (
-                                    <Box sx={styles.pileContainer}>
-                                        <Box sx={styles.pileCardBack(cardbackUrl, false)} />
-                                        <Typography sx={styles.pileCount}>{exertedFalse.length}</Typography>
-                                    </Box>
+                                    <div
+                                        style={{
+                                            ...styles.pileContainer,
+                                            transform: `scale(${exertedFalseScale})`,
+                                        }}
+                                    >
+                                        <div style={styles.pileCardBack(cardbackUrl, false)} />
+                                        <span
+                                            style={{
+                                                ...styles.pileCount,
+                                                transform: `scale(${exertedFalseScale})`,
+                                            }}
+                                        >
+                                            {exertedFalse.length}
+                                        </span>
+                                    </div>
                                 )}
                                 {visibleUngroupedExertedTrue.map((card: ICardData) => (
-                                    <Box
+                                    <div
                                         key={card.uuid ?? card.id}
-                                        sx={{
+                                        style={{
                                             ...styles.pileCardBack(s3URLByCard(card, CardStyle.Plain), true),
                                             cursor: 'pointer',
                                         }}
-                                        onMouseEnter={(e) => openPreviewForCard(e, card)}
+                                        onMouseEnter={(e: React.MouseEvent<HTMLDivElement>) =>
+                                            openPreviewForCard(e, card)
+                                        }
                                         onMouseLeave={handlePreviewClose}
                                     />
                                 ))}
                                 {visibleUngroupedExertedFalse.map((card: ICardData) => (
-                                    <Box
+                                    <div
                                         key={card.uuid ?? card.id}
-                                        sx={{
+                                        style={{
                                             ...styles.pileCardBack(s3URLByCard(card, CardStyle.Plain), false),
                                             cursor: 'pointer',
                                         }}
-                                        onMouseEnter={(e) => openPreviewForCard(e, card)}
+                                        onMouseEnter={(e: React.MouseEvent<HTMLDivElement>) =>
+                                            openPreviewForCard(e, card)
+                                        }
                                         onMouseLeave={handlePreviewClose}
                                     />
                                 ))}
                             </>
                         ) : (
-                            <Typography sx={styles.zonePlaceholder}>Inkwell</Typography>
+                            <span style={styles.zonePlaceholder as React.CSSProperties}>Inkwell</span>
                         )}
-                    </Box>
-                    {!isCompact && (visibleUngroupedExertedTrue.length > 0 || visibleUngroupedExertedFalse.length > 0) && (
-                        <CardPreviewPopover
-                            open={open}
-                            anchorElement={anchorElement}
-                            onClose={handlePreviewClose}
-                            cardType={previewCardType}
-                            previewImage={previewImage}
-                            anchorOrigin={popoverConfig().anchorOrigin}
-                            transformOrigin={popoverConfig().transformOrigin}
-                        />
-                    )}
-                </Box>
+                    </div>
+                    {!isCompact &&
+                        (visibleUngroupedExertedTrue.length > 0 || visibleUngroupedExertedFalse.length > 0) && (
+                            <CardPreviewPopover
+                                open={open}
+                                anchorElement={anchorElement}
+                                onClose={handlePreviewClose}
+                                cardType={previewCardType}
+                                previewImage={previewImage}
+                                anchorOrigin={popoverConfig().anchorOrigin}
+                                transformOrigin={popoverConfig().transformOrigin}
+                            />
+                        )}
+                </div>
             )}
-        </Box>
+        </div>
     );
 }
+
+export default React.memo(InkwellZone);

@@ -1,11 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { Box, PopoverOrigin, Typography } from '@mui/material';
 import Image, { ImageProps } from 'next/image';
-import { CardStyle, ICardData, Keyword, KeywordName } from './CardTypes';
+import { useDrag, useDragLayer } from 'react-dnd';
+import { getEmptyImage } from 'react-dnd-html5-backend';
+import { CardActionType, CardStyle, ICardData, Keyword, KeywordName } from './CardTypes';
+import { GAME_CARD_DRAG_TYPE } from '@/app/_constants/constants';
 import { useGame } from '@/app/_contexts/Game.context';
 import { usePopup } from '@/app/_contexts/Popup.context';
 import { s3URLByCard } from '@/app/_utils/s3Utils';
-import { getBorderColor } from './cardUtils';
+import { getBorderColor, hasLegalAction } from './cardUtils';
 import { DistributionEntry } from '@/app/_hooks/useDistributionPrompt';
 import { lorcanaNumberFont } from '@/app/fonts';
 import { useCardPreview } from '@/app/_hooks/useCardPreview';
@@ -17,8 +20,9 @@ import Keywords from './Keywords';
 import CardValueAdjuster from './CardValueAdjuster';
 import { BlackTooltip } from './BlackTooltip';
 import UnderCardsIndicator from './UnderCardsIndicator';
-import { cardHoloStyle } from './HoloStyle';
+import { cardHoloStyle } from './HoloUtils';
 import { useUnderCards } from '@/app/_hooks/useUnderCards';
+import { isHolo as isHoloChecker } from './HoloUtils';
 interface IGameCardProps {
     card: ICardData;
     onClick?: () => void;
@@ -50,7 +54,7 @@ const GameCard: React.FC<IGameCardProps> = ({
     const cardInOpponentsHand = card.controllerId !== connectedPlayer && card.zone === 'hand';
     const cardInOpponentsInkwellNotVisible = card.zone === 'inkwell' && !card.id;
 
-    const isHolo = card.variant && (card.variant.rarity === 'enchanted' || card.variant.rarity === 'iconic');
+    const isHolo = card.variant && isHoloChecker(card.variant.rarity);
 
     const cardUrl = s3URLByCard(card, cardStyle, cardback);
     const fullCardUrl = s3URLByCard(card, CardStyle.Plain, cardback);
@@ -76,6 +80,11 @@ const GameCard: React.FC<IGameCardProps> = ({
     const [isShaking, setIsShaking] = React.useState<boolean>(false);
 
     const cardInPlay = cardStyle === CardStyle.InPlay;
+
+    // Global drag state: true if any card is currently being dragged
+    const { isAnyCardDragging } = useDragLayer((monitor) => ({
+        isAnyCardDragging: monitor.isDragging(),
+    }));
 
     // Track damage changes to trigger hit effect
     const prevDamageRef = React.useRef<number | undefined>(undefined);
@@ -170,10 +179,47 @@ const GameCard: React.FC<IGameCardProps> = ({
 
     const { isUnderCardsSelectable, handleUnderCardsClick } = useUnderCards(card, cardback);
 
+    const canDragCard = (): boolean => {
+        if (!card.selectable || disabled) return false;
+        if (card.controllerId !== connectedPlayer) return false;
+        const promptType = getConnectedPlayerPrompt()?.promptType;
+
+        if (card.zone === 'hand') {
+            return promptType === 'ink' || promptType === 'actionWindow';
+        }
+
+        if (card.zone === 'character' || card.zone === 'location') {
+            const hasQuestOrMove =
+                !!card.questValue ||
+                hasLegalAction(card, CardActionType.MoveToLocation);
+
+            return hasQuestOrMove && promptType === 'actionWindow';
+        }
+
+        return false;
+    };
+
+    const cardElementRef = React.useRef<HTMLDivElement | null>(null);
+
+    const [{ isDragging }, dragRef, dragPreview] = useDrag({
+        type: GAME_CARD_DRAG_TYPE,
+        item: () => ({
+            card,
+            originRect: cardElementRef.current?.getBoundingClientRect() ?? null,
+        }),
+        canDrag: canDragCard,
+        collect: (monitor) => ({ isDragging: monitor.isDragging() }),
+    });
+
+    React.useEffect(() => {
+        // Hide the native HTML5 drag ghost; we provide our own preview layer.
+        dragPreview(getEmptyImage(), { captureDraggingState: true });
+    }, [dragPreview]);
+
     const borderColor = getBorderColor(card, connectedPlayer, getConnectedPlayerPrompt()?.promptType, cardStyle);
     const distributionAmount = distributionPromptData?.valueDistribution.find((item: DistributionEntry) => item.uuid === card.uuid)?.amount || 0;
 
-    const styles = {
+    const styles = React.useMemo(() => ({
         cardContainer: {
             position: 'relative',
             backgroundColor: card.keywords && card.keywords.length > 0 ? 'black' : 'transparent',
@@ -184,8 +230,6 @@ const GameCard: React.FC<IGameCardProps> = ({
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
-            transform: card.exerted && (card.zone !== 'inkwell' && card.zone !== 'location') ? 'rotate(4deg)' : 'none',
-            transition: 'transform 0.15s ease',
             '&:hover': {
                 cursor: clickDisabled() ? 'normal' : 'pointer',
                 '& .zoom-icon': {
@@ -209,8 +253,8 @@ const GameCard: React.FC<IGameCardProps> = ({
         },
         card: {
             borderRadius: '0.5rem',
-            border: borderColor && card.selected && card.zone !== 'hand' ? `2px solid ${borderColor}` : isOpponentEffect && card.selectable ? '2px solid rgba(198, 4, 198, 1)' : borderColor ? `2px solid ${borderColor}` : '0px solid transparent',
-            boxShadow: borderColor && card.selected && card.zone !== 'hand' ? `0 0 7px 3px ${borderColor}` : 'none',
+            border: isAnyCardDragging ? '0px solid transparent' : borderColor && card.selected && card.zone !== 'hand' ? `2px solid ${borderColor}` : isOpponentEffect && card.selectable ? '2px solid rgba(198, 4, 198, 1)' : borderColor ? `2px solid ${borderColor}` : '0px solid transparent',
+            boxShadow: isAnyCardDragging ? 'none' : borderColor && card.selected && card.zone !== 'hand' ? `0 0 7px 3px ${borderColor}` : 'none',
             boxSizing: 'border-box',
             display: cardInPlay ? 'grid' : 'flex',
             '&:hover': {
@@ -511,10 +555,9 @@ const GameCard: React.FC<IGameCardProps> = ({
             alignItems: 'center',
             justifyContent: 'center',
         },
-        // Hit effect styles
         hitEffect: {
-            animation: isHit ? 'hit-flash 220ms ease forwards' : 'none',
-            zIndex: isHit ? 5 : 'auto',
+            animation: 'hit-flash 220ms ease forwards',
+            zIndex: 5,
             '&::after': {
                 content: '""',
                 position: 'absolute',
@@ -523,20 +566,42 @@ const GameCard: React.FC<IGameCardProps> = ({
                 background: 'rgba(188, 4, 4, 0.97)',
                 mixBlendMode: 'screen',
                 pointerEvents: 'none',
-                animation: isHit ? 'flashFade 260ms ease' : 'none',
+                animation: 'flashFade 260ms ease',
             },
         },
         shakeEffect: {
             animation: 'shake 300ms cubic-bezier(.4,.2,.8,.9)',
         },
         fadeOutEffect: {
-            animation: isFading ? 'fadeOut 500ms ease forwards' : 'none',
+            animation: 'fadeOut 500ms ease forwards',
             pointerEvents: 'none',
         },
-    }
+    }), [borderColor, card, cardInPlay, distributeHealing, isOpponentEffect, clickDisabled]);
+
+    const baseRotate =
+        card.exerted && card.zone !== 'inkwell' && card.zone !== 'location' ? 4 : 0;
+
+    const combinedRef = React.useCallback(
+        (node: HTMLDivElement | null) => {
+            cardElementRef.current = node;
+            (dragRef as unknown as (instance: HTMLDivElement | null) => void)(node);
+        },
+        [dragRef],
+    );
 
     return (
-        <Box sx={{ ...styles.cardContainer, ...(isFading && styles.fadeOutEffect) }}>
+        <Box
+            ref={combinedRef}
+            sx={{
+                ...styles.cardContainer,
+                ...(isFading && styles.fadeOutEffect),
+                transform: isDragging
+                    ? `rotate(${baseRotate}deg) scale(0.9)`
+                    : `rotate(${baseRotate}deg)`,
+                opacity: isDragging ? 0.7 : 1,
+                transition: 'transform 150ms ease-out, opacity 220ms ease-out',
+            }}
+        >
             <Box
                 sx={{
                     ...styles.card,
@@ -726,7 +791,7 @@ const GameCard: React.FC<IGameCardProps> = ({
     );
 };
 
-export default GameCard;
+export default React.memo(GameCard);
 
 
 
@@ -751,7 +816,6 @@ const ImageWithFallback = (props: ImageProps) => {
         useEffect(() => {
           setError(null)
         }, [props.src])
-      
         return (
           <Image
           {...props}
@@ -760,5 +824,4 @@ const ImageWithFallback = (props: ImageProps) => {
           />
         )
       }
-      
 

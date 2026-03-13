@@ -5,7 +5,7 @@ import { s3URLByCard } from '@/app/_utils/s3Utils';
 import MusicalNotesAnimation from './MusicalNotesAnimation';
 import { useGame } from '@/app/_contexts/Game.context';
 import { ICardData, IInkColor } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
-import { cardHoloStyle } from '@/app/_components/_sharedcomponents/Cards/HoloStyle';
+import { cardHoloStyle } from '@/app/_components/_sharedcomponents/Cards/HoloUtils';
 
 interface ILastPlayedCard {
     setId: {

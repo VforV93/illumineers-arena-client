@@ -26,14 +26,16 @@ export interface GameBoardLayoutProps {
     opponentAvailableInk: number;
     playerSelectableInk: boolean;
     opponentSelectableInk: boolean;
-    winners: string[] | undefined;
     preferenceTabs: string[];
+    /** Box-shadow CSS value for the player's turn aura (bottom of board). */
+    playerAuraBoxShadow: string;
+    /** Box-shadow CSS value for the opponent's turn aura (top of board). */
+    opponentAuraBoxShadow: string;
     sidebarOpen: boolean;
     compactSidebarExpanded: boolean;
     onCompactSidebarToggle: () => void;
     isPreferenceOpen: boolean;
     onPreferenceToggle: () => void;
-    getWinnerDisplayName: (winnerName: string) => string;
     /** When set, PreferencesComponent shows game-end title/subtitle (Bo3, win/loss, etc.). */
     gameEndState?: IGameEndState;
 }

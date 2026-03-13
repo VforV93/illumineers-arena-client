@@ -265,7 +265,7 @@ const PreferencesComponent: React.FC<IPreferenceProps> = ({
     }
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm">
+        <div className="fixed inset-0 z-[2000] flex items-center justify-center bg-background/80 backdrop-blur-sm">
             <div className="flex flex-col w-full max-w-5xl h-[min(90vh,720px)] rounded-xl border border-border bg-card text-card-foreground shadow-xl overflow-hidden">
                 {layout}
             </div>

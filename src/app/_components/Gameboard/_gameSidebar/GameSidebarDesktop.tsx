@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Box, Typography, IconButton } from '@mui/material';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
-import { SettingsOutlined, Flag, BugReport, ChatBubbleOutline } from '@mui/icons-material';
+import { SettingsOutlined, Flag, BugReport, ChatBubbleOutline, Fullscreen, FullscreenExit } from '@mui/icons-material';
 import Chat from '@/app/_components/_sharedcomponents/Chat/Chat';
 import BugReportDialog from '@/app/_components/_sharedcomponents/Preferences/_subComponents/BugReportDialog';
 import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
@@ -25,6 +25,7 @@ import {
     usePassConfirmation,
     GameSidebarFullOverlay,
 } from './GameSidebarShared';
+import { useFullscreen } from '@/app/_hooks/useFullscreen';
 
 export interface GameSidebarDesktopProps {
     open: boolean;
@@ -53,6 +54,7 @@ export default function GameSidebarDesktop({
     const [chatMessage, setChatMessage] = useState('');
 
     const { sendGameMessage, isSpectator } = useGame();
+    const { isFullscreen, toggleFullscreen } = useFullscreen();
     const {
         playerName,
         playerAvatar,
@@ -126,7 +128,7 @@ export default function GameSidebarDesktop({
             gap: '0.5rem',
             padding: '0.5rem',
             marginBottom: '0.5rem',
-            backgroundColor: 'rgba(99, 102, 241, 0.15)',
+            backgroundColor: 'rgba(255, 255, 255, 0.05)',
             transition: 'all 0.2s',
         },
         opponentCard: {
@@ -141,6 +143,7 @@ export default function GameSidebarDesktop({
         timer: {
             fontFamily: 'monospace',
             fontWeight: 'bold',
+            fontSize: '0.875rem',
             color: '#10b981',
         },
         chatSection: {
@@ -194,6 +197,14 @@ export default function GameSidebarDesktop({
             </IconButton>
             <IconButton size="small" onClick={() => preferenceToggle?.()} sx={controlButtonSx} aria-label="Preferences">
                 <SettingsOutlined fontSize="small" />
+            </IconButton>
+            <IconButton
+                size="small"
+                onClick={toggleFullscreen}
+                sx={controlButtonSx}
+                aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+            >
+                {isFullscreen ? <FullscreenExit fontSize="small" /> : <Fullscreen fontSize="small" />}
             </IconButton>
             <IconButton size="small" onClick={handleExitButton} sx={controlButtonSx} aria-label="Exit">
                 <Flag fontSize="small" />
@@ -295,7 +306,7 @@ export default function GameSidebarDesktop({
                     >
                         <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: '4px', overflow: 'visible', width: '100%' }}>
                             <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
-                                {initialCompact && <LoreCounter count={opponentLore} isCompact />}
+                                {initialCompact && <LoreCounter count={opponentLore} isCompact isOpponent />}
                                 {opponentTimeRemaining !== undefined && opponentCountdown !== undefined && opponentCountdown >= 0 && (
                                     <Typography sx={{ fontFamily: 'monospace', fontWeight: 'bold', fontSize: '0.7rem', color: 'rgba(255, 255, 255, 0.5)', marginBottom: 0 }}>{formatTime(opponentCountdown)}</Typography>
                                 )}

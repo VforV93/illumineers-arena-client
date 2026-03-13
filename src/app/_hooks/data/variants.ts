@@ -1,12 +1,13 @@
 // Variant preference and card variant map API helpers
 
+import { Rarity } from '@/app/_components/_sharedcomponents/Cards/HoloUtils';
 import { apiClient } from './apiClient';
 
 // ---------- Card variant map ----------
 
 export interface IVariantArt {
     id: string;
-    rarity: string;
+    rarity: Rarity;
 }
 
 export interface ICardVariantMapEntry {
@@ -19,7 +20,7 @@ export type ICardVariantMap = ICardVariantMapEntry[];
 export interface IVariantPreference {
     cardId: string;
     variantCardId: string;
-    rarity: string;
+    rarity: Rarity;
 }
 
 export interface IVariantPreferencesResponse {
@@ -52,7 +53,7 @@ export const fetchCardVariantMap = async (): Promise<ICardVariantMap> => {
 export const saveCardVariantPreference = async (
     cardId: string,
     variantCardId: string,
-    rarity: string
+    rarity: Rarity
 ): Promise<{ success: boolean; message: string }> => {
     try {
         const response = await apiClient.post<{ success: boolean; message: string }>('/save-card-variant', {

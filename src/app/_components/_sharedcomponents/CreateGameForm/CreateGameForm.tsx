@@ -15,6 +15,10 @@ import {
     getUserPayload,
 } from '@/app/_utils/DeckStorageUtils';
 import FavoriteDeckSelector from '../FavoriteDeckSelector';
+import { useMatchSettings } from '@/app/_hooks/useMatchSettings';
+import { useFavouriteDeckState } from '@/app/_hooks/useFavouriteDeckState';
+import MatchRulesLabel from '@/app/_components/_sharedcomponents/MatchRulesLabel/MatchRulesLabel';
+import { MatchSettingsGroup } from '@/app/_components/_sharedcomponents/MatchSettingsGroup/MatchSettingsGroup';
 
 interface ICreateGameFormProps {
     savedDecks?: StoredDeck[];
@@ -32,35 +36,28 @@ const CreateGameForm: React.FC<ICreateGameFormProps> = ({
     const isCreateGamePath = pathname === '/creategame';
     const { user } = useUser();
 
-    // Use external props if provided, otherwise use internal state
-    const savedDecks = externalSavedDecks || [];
-    const [internalFavouriteDeck, setInternalFavouriteDeck] = useState<string>('');
-    const rawFavouriteDeck = externalFavouriteDeck !== undefined ? externalFavouriteDeck : internalFavouriteDeck;
-    // Only use the favouriteDeck value if it exists in savedDecks to avoid MUI Select out-of-range warning
-    const favouriteDeck = savedDecks.some(deck => deck.deckID === rawFavouriteDeck) ? rawFavouriteDeck : '';
-    const setFavouriteDeck = externalSetFavouriteDeck || setInternalFavouriteDeck;
+    const {
+        savedDecks,
+        favouriteDeck,
+        setFavouriteDeck,
+    } = useFavouriteDeckState({
+        savedDecks: externalSavedDecks,
+        externalFavouriteDeck,
+        externalSetFavouriteDeck,
+    });
 
     // Common State
     const [deckList] = useState<string>('');
     const [errorModalOpen, setErrorModalOpen] = useState(false);
     const [errorTitle, setErrorTitle] = useState<string>('Deck Validation Error');
-    const formatOptions = Object.values(LorcanaGameFormat);
-    const rawFormat = typeof window !== 'undefined'
-        ? localStorage.getItem('format') || LorcanaGameFormat.Constructed
-        : LorcanaGameFormat.Constructed;
-    const savedFormat = Object.values(LorcanaGameFormat).includes(rawFormat as LorcanaGameFormat)
-        ? rawFormat
-        : LorcanaGameFormat.Constructed;
-    const [format, setFormat] = useState<string>(savedFormat);
-
-    const gamesToWinOptions = Object.values(GamesToWinMode);
-    const rawGamesToWin = (typeof window !== 'undefined'
-        ? (localStorage.getItem('gamesToWinMode') as GamesToWinMode)
-        : GamesToWinMode.BestOfOne) || GamesToWinMode.BestOfOne;
-    const savedGamesToWin = gamesToWinOptions.includes(rawGamesToWin)
-        ? rawGamesToWin
-        : GamesToWinMode.BestOfOne;
-    const [gamesToWinMode, setGamesToWinMode] = useState<GamesToWinMode>(savedGamesToWin);
+    const {
+        format,
+        gamesToWinMode,
+        setFormatAndPersist,
+        setGamesToWinModeAndPersist,
+        formatOptions,
+        gamesToWinOptions,
+    } = useMatchSettings();
 
     // For the raw/technical error details
     const [deckErrorDetails, setDeckErrorDetails] = useState<IDeckValidationFailures | string | undefined>(undefined);
@@ -74,18 +71,12 @@ const CreateGameForm: React.FC<ICreateGameFormProps> = ({
     const handleDeckManagement = () => {
         router.push('/DeckPage');
     }
-    const handleChangeFormat = (format: LorcanaGameFormat) => {
-        if (typeof window !== 'undefined') {
-            localStorage.setItem('format', format);
-        }
-        setFormat(format);
+    const handleChangeFormat = (nextFormat: LorcanaGameFormat) => {
+        setFormatAndPersist(nextFormat);
     };
 
     const handleChangeGamesToWinMode = (mode: GamesToWinMode) => {
-        if (typeof window !== 'undefined') {
-            localStorage.setItem('gamesToWinMode', mode);
-        }
-        setGamesToWinMode(mode);
+        setGamesToWinModeAndPersist(mode);
     };
 
     // Handle Create Game Submission
@@ -249,20 +240,22 @@ const CreateGameForm: React.FC<ICreateGameFormProps> = ({
     return (
         <div className="space-y-4">
             <h2 className="text-2xl font-semibold text-foreground">
-                {isCreateGamePath ? 'Choose Your Deck' : 'Create New Lobby'}
+                {isCreateGamePath ? 'Choose Your Deck' : 'Create New Private Lobby'}
             </h2>
+            {!isCreateGamePath && (
+                <MatchRulesLabel variant="lobby" />
+            )}
             <form onSubmit={handleCreateGameSubmit} className="space-y-4">
                 <FavoriteDeckSelector
                     savedDecks={savedDecks}
                     favouriteDeck={favouriteDeck}
                     setFavouriteDeck={setFavouriteDeck}
                 />
-                <div className="flex justify-start w-full mb-4">
+                <div className="flex justify-start w-full mb-8">
                     <AppButton
                         type="button"
                         variant="secondary"
                         onClick={handleDeckManagement}
-                        className="mt-4"
                     >
                         Manage&nbsp;Decks
                     </AppButton>
@@ -345,23 +338,11 @@ const CreateGameForm: React.FC<ICreateGameFormProps> = ({
 
                         {/* Format Selection */}
                         <div className="mb-4 w-full space-y-3">
-                            <AppSelect
-                                value={format}
-                                onValueChange={(value) => handleChangeFormat(value as LorcanaGameFormat)}
-                                placeholder="Format"
-                                options={formatOptions.map((fmt) => ({
-                                    value: fmt,
-                                    label: FormatLabels[fmt] || fmt,
-                                }))}
-                            />
-                            <AppSelect
-                                value={gamesToWinMode}
-                                onValueChange={(value) => handleChangeGamesToWinMode(value as GamesToWinMode)}
-                                placeholder="Match length"
-                                options={[
-                                    { value: GamesToWinMode.BestOfOne, label: 'Best of One' },
-                                    { value: GamesToWinMode.BestOfThree, label: 'Best of Three' },
-                                ]}
+                            <MatchSettingsGroup
+                                format={format as LorcanaGameFormat}
+                                onFormatChange={handleChangeFormat}
+                                gamesToWinMode={gamesToWinMode as GamesToWinMode}
+                                onGamesToWinModeChange={handleChangeGamesToWinMode}
                             />
                         </div>
                         {/* Privacy Selection */}
