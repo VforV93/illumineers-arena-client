@@ -1,9 +1,16 @@
 'use client';
 
 import { useState } from 'react';
-import { Box, Typography, IconButton } from '@mui/material';
+import { Box, Typography, IconButton, keyframes } from '@mui/material';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import { SettingsOutlined, Flag, BugReport, ChatBubbleOutline, Fullscreen, FullscreenExit } from '@mui/icons-material';
+import { useOpponentChatNotification } from '@/app/_hooks/useOpponentChatNotification';
+
+const pulseChat = keyframes`
+  0%   { background: transparent; color: rgba(255,255,255,0.7); }
+  50%  { background: rgba(189,198,17,0.6); box-shadow: 0 0 16px rgba(172,220,0,0.7); color: white; }
+  100% { background: transparent; color: rgba(255,255,255,0.7); }
+`;
 import Chat from '@/app/_components/_sharedcomponents/Chat/Chat';
 import BugReportDialog from '@/app/_components/_sharedcomponents/Preferences/_subComponents/BugReportDialog';
 import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
@@ -48,6 +55,7 @@ export default function GameSidebarDesktop({
 }: GameSidebarDesktopProps) {
     const [compact, setCompact] = useState(initialCompact);
     const [overlayOpen, setOverlayOpen] = useState(false);
+    const { shouldAnimate: chatShouldAnimate } = useOpponentChatNotification(!compact);
     const [expandedCompactId, setExpandedCompactId] = useState<'opponent' | 'player' | null>(null);
     const [bugReportOpen, setBugReportOpen] = useState(false);
     const [chatMessage, setChatMessage] = useState('');
@@ -340,7 +348,12 @@ export default function GameSidebarDesktop({
                         <IconButton
                             size="small"
                             onClick={() => (initialCompact ? setOverlayOpen(true) : setCompact(!compact))}
-                            sx={{ color: 'rgba(255, 255, 255, 0.7)', '&:hover': { color: '#6366f1' } }}
+                            sx={{
+                                color: 'rgba(255, 255, 255, 0.7)',
+                                borderRadius: '0.5rem',
+                                animation: chatShouldAnimate ? `${pulseChat} 3s infinite ease-in-out` : 'none',
+                                '&:hover': { color: '#6366f1' },
+                            }}
                             aria-label={initialCompact ? 'Open chat' : 'Expand sidebar'}
                         >
                             <ChatBubbleOutline />

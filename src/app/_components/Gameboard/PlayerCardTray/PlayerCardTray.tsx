@@ -51,11 +51,13 @@ export function PlayerCardTray({ trayPlayer, sidebarOpen, toggleSidebar }: Playe
 
     const lastMessageDate = opponentMessages[opponentMessages.length - 1]?.date;
 
-    // Track when lastMessageDate changes (only triggers when sidebar is closed)
+    // Track when lastMessageDate changes — play sound for every new opponent message
     useEffect(() => {
-        if ((lastMessageDate && lastMessageDate !== prevLastMessageDateRef.current) && !sidebarOpenRef.current) {
+        if (lastMessageDate && lastMessageDate !== prevLastMessageDateRef.current) {
             prevLastMessageDateRef.current = lastMessageDate;
-            setShouldAnimate(true);
+            if (!sidebarOpenRef.current) {
+                setShouldAnimate(true);
+            }
             playIncomingMessageSound();
         }
     }, [lastMessageDate]);
