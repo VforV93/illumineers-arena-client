@@ -10,6 +10,7 @@ import { s3URLByCard } from '@/app/_utils/s3Utils';
 import { ICardData } from '../Cards/CardTypes';
 import { AppSelect } from '@/app/_components/ui/AppSelect/AppSelect';
 import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
+import FormattedText from '../FormattedText';
 
 const PREDEFINED_MESSAGES = [
     'Good luck!',
@@ -134,7 +135,7 @@ const Chat: React.FC<IChatProps> = ({
                 </span>
             );
         }
-        if (typeof item === 'string' || typeof item === 'number') return item;
+        if (typeof item === 'string' || typeof item === 'number') return <FormattedText text={item.toString()} />;
         return '[invalid]';
     };
 
