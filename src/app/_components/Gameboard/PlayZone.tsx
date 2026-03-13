@@ -331,25 +331,25 @@ function PlayZone({
         cardItem: {
             flex: '0 1 80px',
             minWidth: 62,
-            maxWidth: 138,
-            [theme.breakpoints.up('sm')]: { flexBasis: 92, minWidth: 72, maxWidth: 148 },
-            [theme.breakpoints.up('md')]: { flexBasis: 102, minWidth: 82, maxWidth: 162 },
-            [theme.breakpoints.up('lg')]: { flexBasis: 120, minWidth: 98, maxWidth: 192 },
-            [theme.breakpoints.up('xl')]: { flexBasis: 138, minWidth: 112, maxWidth: 212 },
-            [theme.breakpoints.up('xxl')]: { flexBasis: 152, minWidth: 124, maxWidth: 232 },
-            [theme.breakpoints.up('xxxl')]: { flexBasis: 172, minWidth: 140, maxWidth: 260 },
+            maxWidth: 80,
+            [theme.breakpoints.up('sm')]: { flexBasis: 92, minWidth: 72, maxWidth: 92 },
+            [theme.breakpoints.up('md')]: { flexBasis: 102, minWidth: 82, maxWidth: 102 },
+            [theme.breakpoints.up('lg')]: { flexBasis: 120, minWidth: 98, maxWidth: 120 },
+            [theme.breakpoints.up('xl')]: { flexBasis: 138, minWidth: 112, maxWidth: 138 },
+            [theme.breakpoints.up('xxl')]: { flexBasis: 152, minWidth: 124, maxWidth: 152 },
+            [theme.breakpoints.up('xxxl')]: { flexBasis: 172, minWidth: 140, maxWidth: 172 },
         },
         /** Location in cardsFlex: larghezza = 2 character */
         locationCardItem: {
             flex: '0 1 160px',
             minWidth: 124,
-            maxWidth: 276,
-            [theme.breakpoints.up('sm')]: { flexBasis: 184, minWidth: 144, maxWidth: 296 },
-            [theme.breakpoints.up('md')]: { flexBasis: 204, minWidth: 164, maxWidth: 324 },
-            [theme.breakpoints.up('lg')]: { flexBasis: 240, minWidth: 196, maxWidth: 384 },
-            [theme.breakpoints.up('xl')]: { flexBasis: 276, minWidth: 224, maxWidth: 424 },
-            [theme.breakpoints.up('xxl')]: { flexBasis: 304, minWidth: 248, maxWidth: 464 },
-            [theme.breakpoints.up('xxxl')]: { flexBasis: 344, minWidth: 280, maxWidth: 520 },
+            maxWidth: 160,
+            [theme.breakpoints.up('sm')]: { flexBasis: 184, minWidth: 144, maxWidth: 184 },
+            [theme.breakpoints.up('md')]: { flexBasis: 204, minWidth: 164, maxWidth: 204 },
+            [theme.breakpoints.up('lg')]: { flexBasis: 240, minWidth: 196, maxWidth: 240 },
+            [theme.breakpoints.up('xl')]: { flexBasis: 276, minWidth: 224, maxWidth: 276 },
+            [theme.breakpoints.up('xxl')]: { flexBasis: 304, minWidth: 248, maxWidth: 304 },
+            [theme.breakpoints.up('xxxl')]: { flexBasis: 344, minWidth: 280, maxWidth: 344 },
         },
         locationsColumn: {
             display: 'flex',
@@ -538,7 +538,11 @@ function PlayZone({
                         />
                     </Box>
                 ))} */}
-                {locationsGrouped.map(({ location, characters }) => renderLocationGroupCard(location, characters))}
+                {locationsGrouped.map(({ location, characters }) => (
+                    <React.Fragment key={location.uuid}>
+                        {renderLocationGroupCard(location, characters)}
+                    </React.Fragment>
+                ))}
                 {locations.map((card) => renderLocationCard(card))}
                 {characters.map((card) => renderCharacterCard(card))}
             </Box>
