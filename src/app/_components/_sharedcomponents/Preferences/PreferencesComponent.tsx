@@ -17,15 +17,58 @@ import {
 
 const SIDEBAR_WIDTH = '16rem';
 
+function getGameEndTitleAndSubtitle(gameEndState: IPreferenceProps['gameEndState']): { title: string; subtitle: string | undefined } {
+    let preferencesTitle = 'PREFERENCES';
+    let preferencesSubtitle: string | undefined;
+
+    if (!gameEndState) {
+        return { title: preferencesTitle, subtitle: preferencesSubtitle };
+    }
+
+    const {
+        winners,
+        isBo3Mode,
+        isBo3SetComplete,
+        isPlayerWinner,
+        currentGameNumber,
+        gameEndedTitleBase,
+        isSpectator,
+        getWinnerDisplayName,
+    } = gameEndState;
+
+    if (winners.length > 1) {
+        preferencesTitle = isBo3Mode
+            ? `${gameEndedTitleBase} in a draw`
+            : 'Game ended in a draw';
+    } else if (winners.length === 1) {
+        if (!isSpectator) {
+            if (isBo3Mode) {
+                preferencesTitle = isBo3SetComplete
+                    ? (isPlayerWinner ? 'YOU WON THE SET! 🎉' : 'YOU LOST THE SET 😢')
+                    : (isPlayerWinner ? `YOU WON GAME ${currentGameNumber}! 🎉` : `YOU LOST GAME ${currentGameNumber} 😢`);
+            } else {
+                preferencesTitle = isPlayerWinner ? 'YOU WON! 🎉' : 'YOU LOST 😢';
+            }
+            preferencesSubtitle = `Winner: ${getWinnerDisplayName(winners[0])}`;
+        } else {
+            preferencesTitle = gameEndedTitleBase;
+            preferencesSubtitle = `Winner is ${getWinnerDisplayName(winners[0])}`;
+        }
+    }
+
+    return { title: preferencesTitle, subtitle: preferencesSubtitle };
+}
+
 const PreferencesComponent: React.FC<IPreferenceProps> = ({
     isPreferenceOpen,
     sidebarOpen,
     preferenceToggle,
     tabs = [],
-    title,
+    title: titleProp,
     variant = 'gameBoard',
-    subtitle,
-    titleVariant = 'default'
+    subtitle: subtitleProp,
+    titleVariant: titleVariantProp = 'default',
+    gameEndState,
 }) => {
     const router = useRouter();
     const visibleTabs = tabs.filter((t) => t !== 'logout');
@@ -41,6 +84,11 @@ const PreferencesComponent: React.FC<IPreferenceProps> = ({
     };
 
     if (!isPreferenceOpen) return null;
+
+    const { title: gameEndTitle, subtitle: gameEndSubtitle } = getGameEndTitleAndSubtitle(gameEndState);
+    const title = gameEndState ? gameEndTitle : (titleProp ?? 'PREFERENCES');
+    const subtitle = gameEndState ? gameEndSubtitle : subtitleProp;
+    const titleVariant = gameEndState ? 'gameEnd' : titleVariantProp;
 
     const currentLabel = getTabLabel(tabValue) ?? 'Preferences';
     const isGameEndTitle = titleVariant === 'gameEnd';
@@ -216,15 +264,8 @@ const PreferencesComponent: React.FC<IPreferenceProps> = ({
         );
     }
 
-    const overlayStyle = sidebarOpen
-        ? { left: 'min(20%, 280px)', width: 'calc(100% - min(20%, 280px))' }
-        : undefined;
-
     return (
-        <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm"
-            style={overlayStyle}
-        >
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm">
             <div className="flex flex-col w-full max-w-5xl h-[min(90vh,720px)] rounded-xl border border-border bg-card text-card-foreground shadow-xl overflow-hidden">
                 {layout}
             </div>

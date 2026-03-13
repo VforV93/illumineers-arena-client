@@ -60,7 +60,7 @@ const PopupShell: React.FC<IPopupShellProps> = ({ sidebarOpen = false }) => {
 
     const overlayClass = cn(
         'fixed inset-0 z-[50] flex items-center justify-center p-2 sm:p-4',
-        'bg-black/60',
+        !showOnlyList && 'bg-black/60',
         sidebarOpen && 'md:pl-[266px]'
     );
 

@@ -184,28 +184,18 @@ export default function GameBoardNewLayout() {
     const isSingleWinner = winners && winners.length === 1;
     const isPlayerWinner = isSingleWinner && winners[0] === gameState.players[connectedPlayer]?.name;
 
-    let preferencesTitle = 'PREFERENCES';
-    let preferencesSubtitle: string | undefined;
-
-    if (winners) {
-        if (winners.length > 1) {
-            preferencesTitle = isBo3Mode
-                ? `${gameEndedTitleBase} in a draw`
-                : 'Game ended in a draw';
-        } else if (!isSpectator) {
-            if (isBo3Mode) {
-                preferencesTitle = isBo3SetComplete
-                    ? (isPlayerWinner ? 'YOU WON THE SET! 🎉' : 'YOU LOST THE SET 😢')
-                    : (isPlayerWinner ? `YOU WON GAME ${currentGameNumber}! 🎉` : `YOU LOST GAME ${currentGameNumber} 😢`);
-            } else {
-                preferencesTitle = isPlayerWinner ? 'YOU WON! 🎉' : 'YOU LOST 😢';
-            }
-            preferencesSubtitle = `Winner: ${getWinnerDisplayName(winners[0])}`;
-        } else {
-            preferencesTitle = gameEndedTitleBase;
-            preferencesSubtitle = `Winner is ${getWinnerDisplayName(winners[0])}`;
-        }
-    }
+    const gameEndState = winners
+        ? {
+              winners,
+              isBo3Mode,
+              isBo3SetComplete,
+              isPlayerWinner,
+              currentGameNumber,
+              gameEndedTitleBase,
+              isSpectator,
+              getWinnerDisplayName,
+          }
+        : undefined;
 
     return (
         <Box sx={styles.container}>
@@ -324,9 +314,7 @@ export default function GameBoardNewLayout() {
                 isPreferenceOpen={isPreferenceOpen}
                 preferenceToggle={handlePreferenceToggle}
                 tabs={preferenceTabs}
-                title={preferencesTitle}
-                subtitle={preferencesSubtitle}
-                titleVariant={winners ? 'gameEnd' : 'default'}
+                gameEndState={gameEndState}
             />
         </Box>
     );

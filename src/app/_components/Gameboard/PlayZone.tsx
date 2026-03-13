@@ -1,0 +1,282 @@
+'use client';
+
+import { Box, Typography, useTheme } from '@mui/material';
+import { keyframes } from '@mui/system';
+import GameCard from '@/app/_components/_sharedcomponents/Cards/GameCard';
+import { CardStyle } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
+import type { ICardDataWithFade, LocationGroup } from './_subcomponents/useHandleCards';
+
+interface PlayZoneProps {
+    /** When true, uses opponent field styling; when false, player field. */
+    isOpponent?: boolean;
+    /** Characters in play (no parent location). */
+    characters?: ICardDataWithFade[];
+    /** Locations in play (standalone, no characters on them). */
+    locations?: ICardDataWithFade[];
+    /** Location groups (location + characters on it) for grouped rendering. */
+    locationsGrouped?: LocationGroup[];
+    /** Set of card uuids that should play the "just shifted" animation. */
+    newShiftedParentIds?: Set<string>;
+    sx?: object;
+}
+
+const dropCardAnimation = keyframes`
+    0% {
+        transform: translateY(-80px) scale(0.95) rotateX(15deg);
+        opacity: 0;
+        box-shadow: 0 0 0 rgba(255,255,255,0);
+    }
+    60% {
+        transform: translateY(5px) scale(1.02);
+        opacity: 1;
+        box-shadow: 0 25px 40px rgba(255,255,255,0.3);
+    }
+    80% {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+        box-shadow: 0 25px 40px rgba(255,255,255,0.3);
+    }
+    100% {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+    }
+`;
+
+export default function PlayZone({
+    isOpponent = false,
+    characters = [],
+    locations = [],
+    locationsGrouped = [],
+    newShiftedParentIds = new Set(),
+    sx = {},
+}: PlayZoneProps) {
+    const theme = useTheme();
+    const styles = {
+        fieldRow: {
+            height: '100%',
+            minHeight: 0,
+            borderRadius: '0.5rem',
+            // padding: '0.75rem',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            overflow: 'hidden',
+        },
+        zonePlaceholder: {
+            fontSize: '0.75rem',
+            color: 'rgba(255, 255, 255, 0.3)',
+            textAlign: 'center',
+        },
+        cardsFlex: {
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: '0.35rem',
+            alignContent: 'flex-start',
+            alignItems: 'flex-start',
+            justifyContent: 'center',
+            width: '100%',
+            height: '100%',
+            minWidth: 0, // consente al contenitore di restringersi e al flex di andare a capo
+            overflow: 'auto',
+            padding: '0.25rem',
+            borderRadius: '0.5rem',
+            border: '2px solid rgba(0, 0, 0, 0.1)',
+            backgroundColor: 'rgba(0, 0, 0, 0.1)',
+        },
+        cardItem: {
+            flex: '0 1 80px',
+            minWidth: 62,
+            maxWidth: 138,
+            [theme.breakpoints.up('sm')]: { flexBasis: 92, minWidth: 72, maxWidth: 148 },
+            [theme.breakpoints.up('md')]: { flexBasis: 102, minWidth: 82, maxWidth: 162 },
+            [theme.breakpoints.up('lg')]: { flexBasis: 120, minWidth: 98, maxWidth: 192 },
+            [theme.breakpoints.up('xl')]: { flexBasis: 138, minWidth: 112, maxWidth: 212 },
+            [theme.breakpoints.up('xxl')]: { flexBasis: 152, minWidth: 124, maxWidth: 232 },
+            [theme.breakpoints.up('xxxl')]: { flexBasis: 172, minWidth: 140, maxWidth: 260 },
+        },
+        /** Location in cardsFlex: larghezza = 2 character */
+        locationCardItem: {
+            flex: '0 1 160px',
+            minWidth: 124,
+            maxWidth: 276,
+            [theme.breakpoints.up('sm')]: { flexBasis: 184, minWidth: 144, maxWidth: 296 },
+            [theme.breakpoints.up('md')]: { flexBasis: 204, minWidth: 164, maxWidth: 324 },
+            [theme.breakpoints.up('lg')]: { flexBasis: 240, minWidth: 196, maxWidth: 384 },
+            [theme.breakpoints.up('xl')]: { flexBasis: 276, minWidth: 224, maxWidth: 424 },
+            [theme.breakpoints.up('xxl')]: { flexBasis: 304, minWidth: 248, maxWidth: 464 },
+            [theme.breakpoints.up('xxxl')]: { flexBasis: 344, minWidth: 280, maxWidth: 520 },
+        },
+        locationsColumn: {
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '0.35rem',
+            alignSelf: 'stretch',
+            overflowY: 'auto',
+            overflowX: 'hidden',
+            padding: '0.25rem',
+            borderRadius: '0.5rem',
+            border: '2px solid rgba(0, 0, 0, 0.1)',
+            backgroundColor: 'rgba(0, 0, 0, 0.1)',
+            flex: '0 0 auto',
+            width: 'auto',
+            [theme.breakpoints.up('sm')]: { width: 144 },
+            [theme.breakpoints.up('md')]: { width: 164 },
+            [theme.breakpoints.up('lg')]: { width: 196 },
+            [theme.breakpoints.up('xl')]: { width: 224 },
+            [theme.breakpoints.up('xxl')]: { width: 248 },
+            [theme.breakpoints.up('xxxl')]: { width: 280 },
+        },
+        locationItem: {
+            width: '100%',
+            minWidth: 0,
+        },
+        charactersFlex: {
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: '0.35rem',
+            alignContent: 'flex-start',
+            alignItems: 'flex-start',
+            flex: 1,
+            minWidth: 0,
+            overflow: 'auto',
+            padding: '0.2rem',
+            borderRadius: '0.5rem',
+            border: '2px solid rgba(0, 0, 0, 0.1)',
+            backgroundColor: 'rgba(0, 0, 0, 0.1)',
+        },
+        innerRow: {
+            display: 'flex',
+            flex: 1,
+            minHeight: 0,
+            minWidth: 0, // consente alla riga di restringersi così charactersFlex può andare a capo
+            gap: '0.35rem',
+            width: '100%',
+            height: '100%',
+        },
+        shiftedCardAnimation: {
+            animation: `${dropCardAnimation} 1s ease forwards`,
+            borderRadius: '0.5rem',
+        },
+    };
+
+    const hasGroupedLocations = locationsGrouped.length > 0;
+    const hasCards =
+        characters.length > 0 ||
+        locations.length > 0 ||
+        hasGroupedLocations;
+
+    const renderCard = (card: ICardDataWithFade) => (
+        <Box
+            key={card.uuid}
+            sx={[
+                styles.cardItem,
+                newShiftedParentIds.has(card.uuid)
+                    ? styles.shiftedCardAnimation
+                    : { borderRadius: '0.5rem' },
+            ]}
+        >
+            <GameCard
+                card={card}
+                subcards={card.subcards}
+                cardStyle={CardStyle.InPlay}
+                isFading={card.isFading}
+            />
+        </Box>
+    );
+
+    const renderLocationCard = (card: ICardDataWithFade) => (
+        <Box
+            key={card.uuid}
+            sx={[
+                styles.locationCardItem,
+                newShiftedParentIds.has(card.uuid)
+                    ? styles.shiftedCardAnimation
+                    : { borderRadius: '0.5rem' },
+            ]}
+        >
+            
+            <GameCard
+                card={card}
+                subcards={card.subcards}
+                cardStyle={CardStyle.InPlay}
+                isFading={card.isFading}
+            />
+        </Box>
+    );
+
+    const renderLocationGroupCard = (card: ICardDataWithFade, locChars: ICardDataWithFade[]) => (
+        <Box sx={{ border: '2px dotted rgba(255, 255, 255, 0.8)', borderRadius: '0.5rem', padding: '0.2rem', display: 'flex', flexDirection: 'row', flexWrap: 'wrap', gap: '0.3rem', alignItems: 'flex-start' }}>
+
+        <Box
+            key={card.uuid}
+            sx={[
+                styles.locationCardItem,
+                newShiftedParentIds.has(card.uuid)
+                    ? styles.shiftedCardAnimation
+                    : { borderRadius: '0.5rem' },
+            ]}
+        >
+                <GameCard
+                    card={card}
+                    subcards={card.subcards}
+                    cardStyle={CardStyle.InPlay}
+                    isFading={card.isFading}
+                />
+                </Box>
+                {locChars.map((c) => renderCard(c))}
+        </Box>
+    );
+
+    if (!hasCards) {
+        return (
+            <Box sx={{ ...styles.fieldRow, ...sx }}>
+                <Typography sx={styles.zonePlaceholder}>No cards in play</Typography>
+            </Box>
+        );
+    }
+
+    // if (hasGroupedLocations) {
+    //     return (
+    //         <Box sx={{ ...styles.fieldRow, ...fieldStyle, ...sx }}>
+    //             <Box sx={styles.innerRow}>
+    //                 <Box sx={styles.locationsColumn}>
+    //                     {locationsGrouped.map(({ location, characters: locChars }) => (
+    //                         <Box key={location.uuid}>
+    //                             <GameCard
+    //                                 card={location}
+    //                                 subcards={locChars as import('@/app/_components/_sharedcomponents/Cards/CardTypes').ICardData[]}
+    //                                 cardStyle={CardStyle.InPlay}
+    //                                 isFading={location.isFading}
+    //                             />
+    //                         </Box>
+    //                     ))}
+    //                 </Box>
+    //                 <Box sx={styles.charactersFlex}>
+    //                     {locations.map((card) => renderLocationCard(card))}
+    //                     {characters.map((card) => renderCard(card))}
+    //                 </Box>
+    //             </Box>
+    //         </Box>
+    //     );
+    // }
+
+    return (
+        <Box sx={{ ...styles.fieldRow, ...sx }}>
+            <Box sx={styles.cardsFlex}>
+                {/* {locationsGrouped.map(({ location, characters: locChars }) => (
+                    <Box key={location.uuid}>
+                        <GameCard
+                            card={location}
+                            subcards={locChars as import('@/app/_components/_sharedcomponents/Cards/CardTypes').ICardData[]}
+                            cardStyle={CardStyle.InPlay}
+                            isFading={location.isFading}
+                        />
+                    </Box>
+                ))} */}
+                {locationsGrouped.map(({ location, characters }) => renderLocationGroupCard(location, characters))}
+                {locations.map((card) => renderLocationCard(card))}
+                {characters.map((card) => renderCard(card))}
+            </Box>
+        </Box>
+    );
+}

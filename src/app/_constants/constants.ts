@@ -150,3 +150,8 @@ export const cardbacks = [
     { id: '6', source: 'Whispers in the Well' },
     { id: '7', source: 'Winterspell' },
 ];
+
+/** localStorage key for user preference: which game board layout to use */
+export const GAME_BOARD_LAYOUT_KEY = 'illumineers-game-board-layout';
+
+export type GameBoardLayoutPreference = 'new' | 'old';
