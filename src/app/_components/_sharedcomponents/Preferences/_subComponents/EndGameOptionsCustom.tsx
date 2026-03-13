@@ -1,176 +1,269 @@
-import * as React from 'react';
-import Box from '@mui/material/Box';
-import Typography from '@mui/material/Typography';
-import { Divider } from '@mui/material';
-// import MuiLink from '@mui/material/Link';
-import PreferenceButton from '@/app/_components/_sharedcomponents/Preferences/_subComponents/PreferenceButton';
+'use client';
+
+import React from 'react';
+import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
 import { useRouter } from 'next/navigation';
 import { useGame } from '@/app/_contexts/Game.context';
+import Bo3ScoreDisplay from './Bo3ScoreDisplay';
+import { GamesToWinMode, IBo3SetEndResult, RematchMode } from '@/app/_constants/constants';
 
 function EndGameOptionsCustom() {
     const router = useRouter();
-    const { sendLobbyMessage, sendMessage, lobbyState, connectedPlayer, isSpectator } = useGame();
+    const {
+        sendLobbyMessage,
+        sendMessage,
+        lobbyState,
+        connectedPlayer,
+        isSpectator,
+    } = useGame();
 
-    // ------------------------ Additional button functions ------------------------//
+    const [confirmConcedeBo3, setConfirmConcedeBo3] = React.useState(false);
 
     const handleReturnHome = () => {
         sendMessage('manualDisconnect');
         router.push('/');
-    }
-    const rematchRequest = lobbyState?.rematchRequest || null;
-    const isInitiator = rematchRequest && rematchRequest.initiator === connectedPlayer;
+    };
 
-    // For the Reset Game/Quick Rematch:
-    // - If no rematch request is active, send a request with mode "reset".
-    // - If a reset request is active and the current user is not the initiator,
-    //   then confirm by sending the actual reset command.
+    const winHistory = lobbyState?.winHistory || null;
+    const gamesToWinMode = winHistory?.gamesToWinMode || GamesToWinMode.BestOfOne;
+    const winsPerPlayer: Record<string, number> = winHistory?.winsPerPlayer || {};
+    const currentGameNumber = winHistory?.currentGameNumber || 1;
+    const hasConfirmedNextGame = lobbyState?.hasConfirmedNextGame || false;
+    const setEndResult: IBo3SetEndResult | null = winHistory?.setEndResult || null;
+
+    const isBo3Mode = gamesToWinMode === GamesToWinMode.BestOfThree;
+    const isBo3SetComplete = isBo3Mode && !!setEndResult;
+
+    const rematchRequest = lobbyState?.rematchRequest ?? null;
+    const isInitiator =
+        rematchRequest && rematchRequest.initiator === connectedPlayer;
+
+    React.useEffect(() => {
+        if (confirmConcedeBo3) {
+            const timer = setTimeout(() => setConfirmConcedeBo3(false), 5000);
+            return () => clearTimeout(timer);
+        }
+    }, [confirmConcedeBo3]);
+
     const handleResetRequestOrConfirm = () => {
         if (!rematchRequest) {
-            // Send a request for a reset-type rematch.
-            sendLobbyMessage(['requestRematch', 'reset']);
-        } else if (rematchRequest.mode === 'reset' && !isInitiator) {
-            // Confirm the reset request.
-            sendLobbyMessage(['onStartGameAsync']);
+            sendLobbyMessage(['requestRematch', RematchMode.Reset]);
+        } else if (
+            rematchRequest.mode === RematchMode.Reset &&
+            !isInitiator
+        ) {
+            sendLobbyMessage(['startGameAsync']);
         }
     };
 
-    // For the Regular Rematch:
-    // - If no request active, send a request with mode "regular".
-    // - If a regular rematch request is active and the user is not the initiator,
-    //   then confirm it.
     const handleRegularRequestOrConfirm = () => {
         if (!rematchRequest) {
-            sendLobbyMessage(['requestRematch', 'regular']);
-        } else if (rematchRequest.mode === 'regular' && !isInitiator) {
+            sendLobbyMessage(['requestRematch', RematchMode.Regular]);
+        } else if (
+            rematchRequest.mode === RematchMode.Regular &&
+            !isInitiator
+        ) {
             sendLobbyMessage(['rematch']);
         }
     };
 
-    // --- Determine Button State & Text ---
-    // For Reset Game:
+    const handleProceedToNextGame = () => {
+        sendLobbyMessage(['proceedToNextBo3Game']);
+    };
+
+    const handleConcedeBo3 = () => {
+        if (!confirmConcedeBo3) {
+            setConfirmConcedeBo3(true);
+        } else {
+            sendLobbyMessage(['concedeBo3']);
+            setConfirmConcedeBo3(false);
+        }
+    };
+
+    const handleNewBo3RequestOrConfirm = () => {
+        if (!rematchRequest) {
+            sendLobbyMessage(['requestRematch', RematchMode.NewBo3]);
+        } else if (rematchRequest.mode === RematchMode.NewBo3 && !isInitiator) {
+            sendLobbyMessage(['rematch']);
+        }
+    };
+
     let resetButtonText = 'Reset Game/Quick Rematch';
     let resetButtonDisabled = false;
     if (rematchRequest) {
-        if (rematchRequest.mode !== 'reset') {
-            // If the other mode is active, we disable this button.
+        if (rematchRequest.mode !== RematchMode.Reset) {
             resetButtonDisabled = true;
             resetButtonText = 'Disabled';
+        } else if (isInitiator) {
+            resetButtonText = 'Waiting for confirmation...';
+            resetButtonDisabled = true;
         } else {
-            // A reset request is active.
-            if (isInitiator) {
-                resetButtonText = 'Waiting for confirmation...';
-                resetButtonDisabled = true;
-            } else {
-                resetButtonText = 'Confirm Reset';
-            }
+            resetButtonText = 'Confirm Reset';
         }
     }
 
-    // For Regular Rematch:
     let regularButtonText = 'Regular Rematch';
     let regularButtonDisabled = false;
     if (rematchRequest) {
-        if (rematchRequest.mode !== 'regular') {
-            // If a different mode is active, disable this button.
+        if (rematchRequest.mode !== RematchMode.Regular) {
             regularButtonDisabled = true;
             regularButtonText = 'Disabled';
+        } else if (isInitiator) {
+            regularButtonText = 'Waiting for confirmation...';
+            regularButtonDisabled = true;
         } else {
-            // A regular request is active.
+            regularButtonText = 'Confirm Rematch';
+        }
+    }
+
+    let newBo3ButtonText = 'Rematch Best-of-Three';
+    let newBo3ButtonDisabled = isBo3Mode ? isBo3SetComplete === false : false;
+    if (rematchRequest) {
+        if (rematchRequest.mode === RematchMode.NewBo3) {
             if (isInitiator) {
-                regularButtonText = 'Waiting for confirmation...';
-                regularButtonDisabled = true;
+                newBo3ButtonText = 'Waiting for confirmation...';
+                newBo3ButtonDisabled = true;
             } else {
-                regularButtonText = 'Confirm Rematch';
+                newBo3ButtonText = 'Confirm New Best-of-Three';
             }
+        } else if (isBo3Mode) {
+            newBo3ButtonDisabled = true;
         }
     }
 
-    // ------------------------ Styles ------------------------//
+    const readyForNextGameText = hasConfirmedNextGame ? 'Waiting for opponent…' : 'Ready for Next Game';
+    const readyForNextGameDisabled = hasConfirmedNextGame;
 
-    const styles = {
-        typographyContainer: {
-            mb: '0.5rem',
-        },
-        functionContainer: {
-            mb: '3.5rem',
-        },
-        typeographyStyle: {
-            ml: '2rem',
-            color: '#878787',
-            lineHeight: '15.6px',
-            size: '13px',
-            weight: '500',
-        },
-        contentContainer: {
-            display: 'flex',
-            flexDirection: 'row',
-            alignItems: 'center'
-        }
-    }
+    const sectionClass = 'mb-14';
+    const descClass = 'ml-8 text-muted-foreground text-sm font-medium leading-tight';
+
+    const playersForScore =
+        (lobbyState?.users as Array<{ id: string; username: string }> | undefined)?.reduce(
+            (acc, user) => {
+                acc[user.id] = { user: { username: user.username } };
+                return acc;
+            },
+            {} as Record<string, { user?: { username?: string } }>
+        ) || {};
+
     return (
         <>
-            <Box sx={styles.functionContainer}>
-                <Typography sx={styles.typographyContainer} variant={'h3'}>Home</Typography>
-                <Divider sx={{ mb: '20px' }} />
-                <Box sx={{ ...styles.contentContainer, mb: '20px' }}>
-                    <PreferenceButton variant={'concede'} text={'Return Home'} buttonFnc={handleReturnHome} />
-                    <Typography sx={styles.typeographyStyle}>
-                        Return to main page.
-                    </Typography>
-                </Box>
-            </Box>
-            {process.env.NEXT_PUBLIC_DISABLE_CREATE_GAMES === 'false' ? // TODO: change to true
-                <Box sx={styles.functionContainer}>
-                    <Typography sx={styles.typographyContainer} variant={'h3'}>Maintenance</Typography>
-                    <Divider sx={{ mb: '20px' }} />
-                    <Typography sx={styles.typeographyStyle}>
+            {isBo3Mode && (
+                <section className={sectionClass}>
+                    <Bo3ScoreDisplay
+                        currentGameNumber={currentGameNumber}
+                        winsPerPlayer={winsPerPlayer}
+                        players={playersForScore}
+                        connectedPlayer={connectedPlayer}
+                        isBo3SetComplete={isBo3SetComplete}
+                        setEndResult={setEndResult}
+                        isSpectator={isSpectator}
+                        playerNames={winHistory?.playerNames || {}}
+                    />
+                </section>
+            )}
+
+            <section className={sectionClass}>
+                <h3 className="mb-2 text-lg font-semibold">Home</h3>
+                <hr className="mb-5 border-border" />
+                <div className="flex flex-row items-center mb-5">
+                    <AppButton variant="danger" onClick={handleReturnHome}>
+                        Return Home
+                    </AppButton>
+                    <span className={descClass}>Return to main page.</span>
+                </div>
+            </section>
+            {process.env.NEXT_PUBLIC_DISABLE_CREATE_GAMES === 'true' ? (
+                <section className={sectionClass}>
+                    <h3 className="mb-2 text-lg font-semibold">Maintenance</h3>
+                    <hr className="mb-5 border-border" />
+                    <span className={descClass}>
                         Rematching has been disabled as we are about to begin a quick maintenance. Be back soon!
-                    </Typography>
-                </Box>
-                : (!isSpectator &&
-                    <Box sx={styles.functionContainer}>
-                        <Typography sx={styles.typographyContainer} variant={'h3'}>Rematch</Typography>
-                        <Divider sx={{ mb: '20px' }} />
-                        <Box sx={{ ...styles.contentContainer, mb: '20px' }}>
-                            <PreferenceButton
-                                variant={'standard'}
-                                text={resetButtonText}
-                                buttonFnc={handleResetRequestOrConfirm}
-                                disabled={resetButtonDisabled}
-                            />
-                            <Typography sx={styles.typeographyStyle}>
-                                Restart the current game with no deck changes.
-                            </Typography>
-                        </Box>
-                        <Box sx={{ ...styles.contentContainer, mb: '20px' }}>
-                            <PreferenceButton
-                                variant={'standard'}
-                                text={regularButtonText}
-                                buttonFnc={handleRegularRequestOrConfirm}
-                                disabled={regularButtonDisabled}
-                            />
-                            <Typography sx={styles.typeographyStyle}>
-                                Return to lobby to start a new game with the same opponent.
-                            </Typography>
-                        </Box>
-                    </Box>)
-            }
-            {/* <Box sx={{ ...styles.functionContainer, mb:'0px' }}>
-                <Typography sx={styles.typographyContainer} variant={'h3'}>Thanks for playing</Typography>
-                <Divider sx={{ mb: '20px' }}/>
-                <Typography sx={styles.typeographyStyle}>
-                    If you run into any issues, please let us know in
-                    <MuiLink
-                        href="https://discord.gg/hKRaqHND4v"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        sx={{ ml: '4px' }}
-                    >
-                        Discord
-                    </MuiLink>. Thanks!
-                </Typography>
-            </Box> */}
+                    </span>
+                </section>
+            ) : (
+                !isSpectator && (
+                    <section className={sectionClass}>
+                        <h3 className="mb-2 text-lg font-semibold">
+                            {isBo3Mode ? 'Best-of-Three' : 'Rematch'}
+                        </h3>
+                        <hr className="mb-5 border-border" />
+
+                        {isBo3Mode ? (
+                            <>
+                                {!isBo3SetComplete && (
+                                    <div className="flex flex-row items-center mb-5">
+                                        <AppButton
+                                            variant="primary"
+                                            onClick={handleProceedToNextGame}
+                                            disabled={readyForNextGameDisabled}
+                                        >
+                                            {readyForNextGameText}
+                                        </AppButton>
+                                        <span className={descClass}>
+                                            Confirm you are ready to start the next game of this set.
+                                        </span>
+                                    </div>
+                                )}
+                                <div className="flex flex-row items-center mb-5">
+                                    <AppButton
+                                        variant="danger"
+                                        onClick={handleConcedeBo3}
+                                    >
+                                        {confirmConcedeBo3 ? 'Are you sure?' : 'Concede Best-of-Three'}
+                                    </AppButton>
+                                    <span className={descClass}>
+                                        Concede the remaining games in this best-of-three set.
+                                    </span>
+                                </div>
+                                {isBo3SetComplete && (
+                                    <div className="flex flex-row items-center mb-5">
+                                        <AppButton
+                                            variant="primary"
+                                            onClick={handleNewBo3RequestOrConfirm}
+                                            disabled={newBo3ButtonDisabled}
+                                        >
+                                            {newBo3ButtonText}
+                                        </AppButton>
+                                        <span className={descClass}>
+                                            Start another best-of-three with your opponent.
+                                        </span>
+                                    </div>
+                                )}
+                            </>
+                        ) : (
+                            <>
+                                <div className="flex flex-row items-center mb-5">
+                                    <AppButton
+                                        variant="primary"
+                                        onClick={handleResetRequestOrConfirm}
+                                        disabled={resetButtonDisabled}
+                                    >
+                                        {resetButtonText}
+                                    </AppButton>
+                                    <span className={descClass}>
+                                        Restart the current game with no deck changes.
+                                    </span>
+                                </div>
+                                <div className="flex flex-row items-center mb-5">
+                                    <AppButton
+                                        variant="primary"
+                                        onClick={handleRegularRequestOrConfirm}
+                                        disabled={regularButtonDisabled}
+                                    >
+                                        {regularButtonText}
+                                    </AppButton>
+                                    <span className={descClass}>
+                                        Return to lobby to start a new game with the same opponent.
+                                    </span>
+                                </div>
+                            </>
+                        )}
+                    </section>
+                )
+            )}
         </>
     );
 }
+
 export default EndGameOptionsCustom;

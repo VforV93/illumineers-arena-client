@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import React from 'react';
 import ClientLayout from './ClientLayout';
 import './_utils/s3Utils';
+import './globals.css';
 import { SUBTITLE, TITLE_LOWER } from './_utils/commonStrings';
 import { barlow } from './fonts';
 
@@ -33,11 +34,16 @@ export const metadata: Metadata = {
         index: true,
         follow: true,
     },
+    icons: {
+        icon: '/favicon.ico',
+        apple: '/apple-icon.png',
+    },
+    manifest: '/site.webmanifest',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
     return (
-        <html lang="en" className={`${barlow.variable} font-barlow`}>
+        <html lang="en" className={`dark ${barlow.variable} font-barlow`}>
             <body>
                 <ClientLayout>{children}</ClientLayout>
             </body>

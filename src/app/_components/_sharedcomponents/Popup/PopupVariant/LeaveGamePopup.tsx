@@ -1,15 +1,7 @@
 import { useGame } from '@/app/_contexts/Game.context';
 import { usePopup } from '@/app/_contexts/Popup.context';
-import { Box, Typography } from '@mui/material';
 import { useRouter } from 'next/navigation';
-import {
-    containerStyle,
-    footerStyle,
-    headerStyle,
-    textStyle,
-    titleStyle,
-} from '../Popup.styles';
-import PreferenceButton from '@/app/_components/_sharedcomponents/Preferences/_subComponents/PreferenceButton';
+import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
 
 interface LeaveGamePopupProps {
     uuid: string;
@@ -19,7 +11,8 @@ export const LeaveGamePopupModule = ({ uuid }: LeaveGamePopupProps) => {
     const { sendMessage, gameState } = useGame();
     const { closePopup } = usePopup();
     const router = useRouter();
-    const hasWinner = !!gameState?.winners.length;
+    const hasWinner = !!gameState?.winners?.length;
+
     const handleConfirm = () => {
         sendMessage('manualDisconnect');
         closePopup(uuid);
@@ -31,26 +24,21 @@ export const LeaveGamePopupModule = ({ uuid }: LeaveGamePopupProps) => {
     };
 
     return (
-        <Box sx={containerStyle}>
-            <Box sx={headerStyle(false)}>
-                <Typography sx={titleStyle}>Leave Game</Typography>
-            </Box>
-            <Typography sx={textStyle}>
-                {hasWinner ? 'Leave the game and return to homescreen?' : 'Leaving the game will concede.'}
-            </Typography>
-            <Box sx={footerStyle}>
-                <PreferenceButton
-                    variant={'standard'}
-                    buttonFnc={handleCancel}
-                    text={'Cancel'}
-                />
-                <PreferenceButton
-                    variant={'concede'}
-                    buttonFnc={handleConfirm}
-                    text={'Leave game'}
-                />
-
-            </Box>
-        </Box>
+        <div className="flex flex-col gap-4 w-full min-w-0">
+            <h2 className="text-lg font-medium text-center text-foreground">Leave Game</h2>
+            <p className="text-sm text-muted-foreground text-center">
+                {hasWinner
+                    ? 'Leave the game and return to homescreen?'
+                    : 'Leaving the game will concede.'}
+            </p>
+            <div className="flex flex-wrap gap-2 justify-center">
+                <AppButton variant="secondary" onClick={handleCancel}>
+                    Cancel
+                </AppButton>
+                <AppButton variant="danger" onClick={handleConfirm}>
+                    Leave game
+                </AppButton>
+            </div>
+        </div>
     );
 };

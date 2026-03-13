@@ -21,13 +21,14 @@ const ChatDrawer: React.FC<IChatDrawerProps> = ({ sidebarOpen, toggleSidebar, se
         drawerStyle: {
             flexShrink: 0,
             '& .MuiDrawer-paper': {
-                backgroundColor: '#000000CC',
+                backgroundColor: 'rgba(0, 0, 0, 0.6)',
                 color: '#fff',
                 display: 'flex',
                 flexDirection: 'column',
                 width: 'min(20%, 280px)',
                 padding: '0.75em',
                 overflow: 'hidden',
+                zIndex: 1,
             },
         },
         headerBoxStyle: {

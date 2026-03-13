@@ -1,18 +1,8 @@
 import { usePopup } from '@/app/_contexts/Popup.context';
-import { Box, Button, IconButton, Typography } from '@mui/material';
 import { useState } from 'react';
 import { BiMinus, BiPlus } from 'react-icons/bi';
 import GameCard from '../../Cards/GameCard';
-import GradientBorderButton from '../../_styledcomponents/GradientBorderButton';
-import {
-    buttonStyle,
-    containerStyle,
-    footerStyle,
-    headerStyle,
-    minimizeButtonStyle,
-    titleStyle,
-    subtitleStyle,
-} from '../Popup.styles';
+import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
 import { PilePopup, PopupButton } from '../Popup.types';
 import { useGame } from '@/app/_contexts/Game.context';
 import FormattedText from '../../FormattedText';
@@ -21,70 +11,10 @@ interface ButtonProps {
     data: PilePopup;
 }
 
-export const gridContainerStyle = {
-    maxHeight: '60vh',
-    overflowY: 'auto',
-    marginTop: '1rem',
-    display: 'grid',
-    gridTemplateColumns: {
-        xs: 'repeat(auto-fit, minmax(4rem, 5rem))',
-        lg: 'repeat(auto-fit, minmax(5rem, 6rem))',
-        xl: 'repeat(auto-fit, minmax(5rem, 7rem))',
-    },
-    gap: '10px',
-    width: '100%',
-    justifyContent: 'center',
-};
-
 export const PilePopupModal = ({ data }: ButtonProps) => {
     const { closePopup } = usePopup();
     const { sendGameMessage } = useGame();
-
     const [isMinimized, setIsMinimized] = useState(false);
-
-    const renderPopupContent = () => {
-        if (isMinimized) return null;
-        return (
-            <>
-                <Box
-                    sx={gridContainerStyle}
-                >
-                    {data.cards.map((card, index) => (
-                        <Box key={index}>
-                            <GameCard
-                                card={card}
-                                cardback={data.cardback}
-                                preservePopupsOnClick={Boolean(data.isPlayableInside)}
-                            />
-                        </Box>
-                    ))}
-                </Box>
-
-                {data.cards.length === 0 && <Typography>No cards to display</Typography>}
-
-                <Box sx={footerStyle}>
-                    {data.buttons !== null ?
-                        data.buttons.map((button: PopupButton, index: number) => (
-                            <GradientBorderButton
-                                key={`${button.uuid}:${index}`}
-                                fillColor={button.selected ? '#666' : undefined}
-                                disabled={button.disabled}
-                                onClickHandler={() => {
-                                    sendGameMessage([button.command, button.arg, button.uuid]);
-                                }}
-                            >
-                                {button.text}
-                            </GradientBorderButton>
-                        ))
-                        :
-                        <Button onClick={() => closePopup(data.uuid)} sx={buttonStyle}>
-                            Close
-                        </Button>
-                    }
-                </Box>
-            </>
-        );
-    };
 
     const handleMinimize = (e: React.MouseEvent<HTMLButtonElement>) => {
         e.stopPropagation();
@@ -92,20 +22,73 @@ export const PilePopupModal = ({ data }: ButtonProps) => {
     };
 
     return (
-        <Box sx={containerStyle}>
-            <Box sx={headerStyle(isMinimized)}>
-                <Typography sx={titleStyle}>{data.title}</Typography>
-                <IconButton
-                    sx={minimizeButtonStyle}
-                    aria-label="minimize"
+        <div className="flex flex-col gap-4 w-full min-w-0">
+            <header className="flex items-center justify-center gap-2 relative w-full shrink-0">
+                <h2 className="text-lg font-medium text-center text-foreground flex-1 min-w-0 truncate pr-8">
+                    {data.title}
+                </h2>
+                <button
+                    type="button"
+                    className="absolute right-0 top-1/2 -translate-y-1/2 p-1 rounded text-muted-foreground hover:text-foreground"
+                    aria-label={isMinimized ? 'Expand' : 'Minimize'}
                     onClick={handleMinimize}
                 >
-                    {isMinimized ? <BiPlus /> : <BiMinus />}
-                </IconButton>
-            </Box>
-            <Typography sx={subtitleStyle} hidden={isMinimized}><FormattedText text={data.subtitle ?? ''}/></Typography>
+                    {isMinimized ? <BiPlus size={20} /> : <BiMinus size={20} />}
+                </button>
+            </header>
 
-            {renderPopupContent()}
-        </Box>
+            {!isMinimized && data.subtitle && (
+                <p className="text-sm text-muted-foreground break-words">
+                    <FormattedText text={data.subtitle} />
+                </p>
+            )}
+
+            {!isMinimized && (
+                <>
+                    <div
+                        className="grid gap-2 w-full overflow-y-auto overflow-x-hidden"
+                        style={{
+                            gridTemplateColumns: 'repeat(auto-fill, minmax(4rem, 1fr))',
+                            maxHeight: 'min(60vh, 400px)',
+                        }}
+                    >
+                        {data.cards.map((card, index) => (
+                            <div key={`${card.uuid}-${index}`} className="min-w-0">
+                                <GameCard
+                                    card={card}
+                                    cardback={data.cardback}
+                                    preservePopupsOnClick={Boolean(data.isPlayableInside)}
+                                />
+                            </div>
+                        ))}
+                    </div>
+
+                    {data.cards.length === 0 && (
+                        <p className="text-sm text-muted-foreground">No cards to display</p>
+                    )}
+
+                    <div className="flex flex-wrap gap-2 justify-center shrink-0 pt-2">
+                        {data.buttons !== null ? (
+                            data.buttons.map((button: PopupButton, index: number) => (
+                                <AppButton
+                                    key={`${button.uuid}:${index}`}
+                                    variant={button.selected ? 'secondary' : 'primary'}
+                                    disabled={button.disabled}
+                                    onClick={() => {
+                                        sendGameMessage([button.command, button.arg, button.uuid]);
+                                    }}
+                                >
+                                    {button.text}
+                                </AppButton>
+                            ))
+                        ) : (
+                            <AppButton variant="secondary" onClick={() => closePopup(data.uuid)}>
+                                Close
+                            </AppButton>
+                        )}
+                    </div>
+                </>
+            )}
+        </div>
     );
 };

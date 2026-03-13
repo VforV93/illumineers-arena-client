@@ -39,7 +39,7 @@ interface IGameContextType {
     createNewSocket: () => Socket | undefined;
 }
 
-const GameContext = createContext<IGameContextType | undefined>(undefined);
+export const GameContext = createContext<IGameContextType | undefined>(undefined);
 
 export const GameProvider = ({ children }: { children: ReactNode }) => {
     const [gameState, setGameState] = useState<any>(null);
@@ -119,7 +119,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
                     playSound('yourTurn');
                 }
 
-                const { buttons, menuTitle, promptTitle, promptUuid, selectCardMode, promptType, dropdownListOptions, perCardButtons, displayCards } = promptState;
+                const { buttons, menuTitle, promptTitle, promptUuid, selectCardMode, promptType, dropdownListOptions, perCardButtons, displayCards, gameObject } = promptState;
                 prunePromptStatePopups(promptUuid);
                 if (promptType === 'actionWindow') return;
                 else if (promptType === 'distributeAmongTargets') {
@@ -144,9 +144,19 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
                     });
                 }
                 else if (promptType === 'bag') {
-                    return openPopup('default', {
+                    return openPopup('bag', {
                         uuid: promptUuid,
                         title: menuTitle,
+                        buttons,
+                        source: PopupSource.PromptState
+                    });
+                }
+                else if (promptType === 'chooseModal') {
+                    return openPopup('chooseModal', {
+                        uuid: promptUuid,
+                        title: menuTitle,
+                        description: promptTitle,
+                        gameObject,
                         buttons,
                         source: PopupSource.PromptState
                     });

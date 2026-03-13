@@ -1,37 +1,18 @@
-import * as React from 'react';
-import Box from '@mui/material/Box';
-import Typography from '@mui/material/Typography';
+'use client';
+
+import React from 'react';
 import { IBlockedUser } from '@/app/_components/_sharedcomponents/Preferences/Preferences.types';
-import { Button } from '@mui/material';
+import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
 
-const BlockedUser:React.FC<IBlockedUser> = ({
-    username,
-})=>{
-    const styles = {
-        contentContainer:{
-            display:'flex',
-            flexDirection:'row',
-            alignItems: 'center',
-            mb:'10px'
-        },
-        typeographyStyle:{
-            fontWeight: '500',
-            size:'1rem',
-            mb:'0px',
-            lineHeight:'15.6px',
-            color:'#878787',
-            ml: '10px',
-            width:'15.5rem'
-        },
-    }
+const BlockedUser: React.FC<IBlockedUser> = ({ username }) => (
+    <div className="flex flex-row items-center mb-2.5 gap-2">
+        <span className="font-medium text-base leading-tight text-muted-foreground ml-2 w-60">
+            {username}
+        </span>
+        <AppButton variant="secondary" size="sm">
+            Unblock
+        </AppButton>
+    </div>
+);
 
-    return (
-        <>
-            <Box sx={styles.contentContainer}>
-                <Typography sx={styles.typeographyStyle}>{username}</Typography>
-                <Button variant="contained" >Unblock</Button>
-            </Box>
-        </>
-    );
-}
 export default BlockedUser;

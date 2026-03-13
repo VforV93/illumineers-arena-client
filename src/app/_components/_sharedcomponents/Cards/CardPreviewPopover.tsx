@@ -54,6 +54,7 @@ const CardPreviewPopover: React.FC<CardPreviewPopoverProps> = ({
             open={open}
             anchorEl={anchorElement}
             onClose={onClose}
+            disableScrollLock
             disableRestoreFocus
             disableAutoFocus
             disableEnforceFocus

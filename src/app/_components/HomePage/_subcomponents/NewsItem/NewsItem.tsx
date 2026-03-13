@@ -1,56 +1,27 @@
 import React from 'react';
-import {
-    CardContent,
-    CardMedia,
-    Divider,
-    Typography,
-    Box,
-} from '@mui/material';
 import { INewsItemProps } from '../../HomePageTypes';
 import parse from 'html-react-parser';
 
-const NewsItem: React.FC<INewsItemProps> = ({ article }) => {
-    const styles = {
-        box: {
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'flex-end',
-            mt: '1rem',
-        },
-        divider: {
-            mt: '.5vh',
-            mb: '1vh',
-        },
-        contentText: {
-            color: '#fff',
-        },
-        newsImage: {
-            borderRadius: '.5rem',
-            maxHeight: '16rem',
-        },
-    };
-
-    return (
-        <>
-            <CardMedia
-                component="img"
-                height="auto"
-                image={article.image}
-                alt={article.imageAlt}
-                sx={styles.newsImage}
+const NewsItem: React.FC<INewsItemProps> = ({ article, titleId }) => (
+    <article className="mt-4 first:mt-0">
+        {article.image && (
+            <img
+                src={article.image}
+                alt={article.imageAlt ?? ''}
+                className="rounded-lg max-h-64 w-full object-cover"
             />
-            <CardContent>
-                <Box sx={styles.box}>
-                    <Typography variant="h3">{article.title}</Typography>
-                    <Typography variant="h3" sx={{ fontWeight:400 }}>{article.date}</Typography>
-                </Box>
-                <Divider sx={styles.divider} />
-                <Box sx={styles.contentText} className="news-content">
-                    {parse(article.content)}
-                </Box>
-            </CardContent>
-        </>
-    );
-};
+        )}
+        <div className={article.image ? 'mt-4' : ''}>
+            <div className="flex justify-between items-end">
+                <h3 id={titleId} className="text-lg font-semibold text-foreground">{article.title}</h3>
+                <span className="text-lg font-normal text-muted-foreground">{article.date}</span>
+            </div>
+            <hr className="my-2 border-border" />
+            <div className="text-foreground news-content [&_a]:text-primary [&_a]:underline">
+                {parse(article.content)}
+            </div>
+        </div>
+    </article>
+);
 
 export default NewsItem;

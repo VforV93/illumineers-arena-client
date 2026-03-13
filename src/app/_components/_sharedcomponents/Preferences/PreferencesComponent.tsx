@@ -1,10 +1,21 @@
-import React from 'react';
-import { Box, Typography } from '@mui/material';
-import { CloseOutlined } from '@mui/icons-material';
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import { X, Menu } from 'lucide-react';
 import VerticalTabs from '@/app/_components/_sharedcomponents/Preferences/_subComponents/VerticalTabs';
+import { getTabLabel } from '@/app/_components/_sharedcomponents/Preferences/_subComponents/VerticalTabs';
 import { IPreferenceProps } from '@/app/_components/_sharedcomponents/Preferences/Preferences.types';
-import PreferenceButton from '@/app/_components/_sharedcomponents/Preferences/_subComponents/PreferenceButton';
+import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
 import { useRouter } from 'next/navigation';
+import { cn } from '@/lib/utils';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from '@/app/_components/ui/dropdown-menu';
+
+const SIDEBAR_WIDTH = '16rem';
 
 const PreferencesComponent: React.FC<IPreferenceProps> = ({
     isPreferenceOpen,
@@ -13,100 +24,211 @@ const PreferencesComponent: React.FC<IPreferenceProps> = ({
     tabs = [],
     title,
     variant = 'gameBoard',
-    subtitle = undefined,
+    subtitle,
+    titleVariant = 'default'
 }) => {
     const router = useRouter();
+    const visibleTabs = tabs.filter((t) => t !== 'logout');
+    const firstTab = visibleTabs[0] ?? 'general';
+    const [tabValue, setTabValue] = useState(firstTab);
+
+    useEffect(() => {
+        if (isPreferenceOpen) setTabValue(firstTab);
+    }, [isPreferenceOpen, firstTab]);
+
     const handleBackButton = () => {
         router.push('/');
     };
 
-    // ------------------------STYLES------------------------//
-    const styles = {
-        containerStyle:{
-            display: isPreferenceOpen ? 'block' : 'none',
-            position: 'absolute',
-            width: sidebarOpen ? 'calc(100% - min(20%, 280px))' : '100%',
-            height: '100%',
-            backgroundColor: variant ==='gameBoard' ? 'rgba(0, 0, 0, 0.5)' : 'none',
-            zIndex: variant === 'homePage' ? 1 : 999,
-            padding: variant === 'homePage' ? '7rem' : '2rem',
-            boxSizing: 'border-box',
-        },
-        overlayStyle:{
-            display: isPreferenceOpen ? 'block' : 'none',
-            padding: '30px',
-            maxWidth: '105em',
-            maxHeight: '65em',
-            margin: '0 auto',
-            zIndex: 10,
-            backgroundColor: 'rgba(0, 0, 0, 0.6)',
-            border: '3px solid transparent',
-            backdropFilter: 'blur(30px)',
-            borderRadius:'15px',
-            ...(variant === 'homePage' ? {
-                width: '100%',
-                justifySelf:'center',
-                height: '81vh',
-                overflow: 'hidden',
-            } : {
-                borderColor: '#30434B',
-                height: '100%',
-                width: '100%',
-                overflow: 'hidden',
-            })
-        },
-        headerBox:{
-            height: '3rem',
-            width: '100%',
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'center',
-            alignItems: 'center',
-        },
-        closeButton:{
-            position: 'absolute',
-            right:'30px',
-            top:'30px',
-        },
-        tabContainer:{
-            mt: '10px',
-            height:'100%',
-            overflow: 'auto',
-            background: 'transparent',
-        },
-        titleContainer:{
-            width:'6rem',
-            display: 'flex',
-            flexDirection: 'row',
-            alignItems: 'center',
-            height: '7%',
-            minHeight:'3rem',
-        },
-    }
-    return (
+    if (!isPreferenceOpen) return null;
+
+    const currentLabel = getTabLabel(tabValue) ?? 'Preferences';
+    const isGameEndTitle = titleVariant === 'gameEnd';
+    const titleClassName = isGameEndTitle
+        ? 'text-3xl md:text-4xl font-bold tracking-tight'
+        : 'text-sm font-semibold tracking-tight';
+
+    // Mobile: header con hamburger + dropdown e solo contenuto
+    const mobileLayout = (
         <>
-            <Box sx={styles.containerStyle}>
-                <Box sx={styles.overlayStyle}>
+            <header className="flex md:hidden shrink-0 items-center justify-between gap-2 border-b border-border px-4 py-3">
+                <div className="flex min-w-0 flex-1 items-center gap-2">
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <button
+                                type="button"
+                                className={cn(
+                                    'inline-flex size-10 items-center justify-center rounded-md',
+                                    'text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+                                )}
+                                aria-label="Open preferences menu"
+                            >
+                                <Menu className="size-5" />
+                            </button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="start" className="w-56">
+                            {visibleTabs.map((tabName) => {
+                                const label = getTabLabel(tabName);
+                                if (!label) return null;
+                                const isActive = tabValue === tabName;
+                                return (
+                                    <DropdownMenuItem
+                                        key={tabName}
+                                        onClick={() => setTabValue(tabName)}
+                                        className={cn(
+                                            isActive && 'bg-accent font-medium'
+                                        )}
+                                    >
+                                        {label}
+                                    </DropdownMenuItem>
+                                );
+                            })}
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                    <div className="min-w-0 flex-1">
+                        {title && !isGameEndTitle && (
+                            <h1 className={cn('truncate', titleClassName)}>
+                                {title}
+                            </h1>
+                        )}
+                        <p className="truncate text-xs text-muted-foreground">
+                            {currentLabel}
+                        </p>
+                    </div>
+                </div>
+                <div className="flex shrink-0 items-center gap-1">
                     {variant === 'homePage' && (
-                        <Box sx={styles.titleContainer}>
-                            <PreferenceButton variant={'standard'} buttonFnc={handleBackButton}/>
-                        </Box>
+                        <AppButton
+                            variant="secondary"
+                            size="sm"
+                            onClick={handleBackButton}
+                        >
+                            Back
+                        </AppButton>
                     )}
-                    {title && (
-                        <Box sx={styles.headerBox}>
-                            <Typography variant="h1">{title}</Typography>
-                            <Typography variant="h2">{subtitle}</Typography>
-                        </Box>
+                    {variant === 'gameBoard' && preferenceToggle && (
+                        <button
+                            type="button"
+                            onClick={preferenceToggle}
+                            className={cn(
+                                'inline-flex size-9 items-center justify-center rounded-md',
+                                'text-muted-foreground hover:bg-muted hover:text-foreground',
+                                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+                            )}
+                            aria-label="Close preferences"
+                        >
+                            <X className="size-4" />
+                        </button>
                     )}
-                    {variant === 'gameBoard' && (
-                        <CloseOutlined onClick={preferenceToggle} sx={{ ...styles.closeButton, cursor:'pointer' }}/>
-                    )}
-                    <Box sx={styles.tabContainer}>
-                        <VerticalTabs tabs={tabs} variant={variant}/>
-                    </Box>
-                </Box>
-            </Box>
+                </div>
+            </header>
+            <main className="flex-1 min-h-0 flex flex-col overflow-hidden bg-background md:flex-1">
+                {isGameEndTitle && title && (
+                    <div className="flex shrink-0 flex-col items-center justify-center gap-1 px-4 py-6 text-center">
+                        <p className="text-3xl md:text-4xl font-bold tracking-tight">
+                            {title}
+                        </p>
+                        {subtitle && (
+                            <p className="text-sm text-muted-foreground">{subtitle}</p>
+                        )}
+                    </div>
+                )}
+                <VerticalTabs
+                    tabs={visibleTabs}
+                    variant={variant}
+                    contentOnly
+                    value={tabValue}
+                    onValueChange={setTabValue}
+                />
+            </main>
         </>
+    );
+
+    // Desktop: sidebar (nav) + main content
+    const sidebarLayout = (
+        <aside
+            className={cn(
+                'hidden md:flex flex-col shrink-0 border-r transition-[width] ease-linear',
+                'bg-[var(--sidebar)] text-[var(--sidebar-foreground)] border-[var(--sidebar-border)]'
+            )}
+            style={{ width: SIDEBAR_WIDTH }}
+        >
+            <div className="flex flex-col gap-1 p-4 border-b border-[var(--sidebar-border)]">
+                {title && !isGameEndTitle && (
+                    <h1 className="text-sm font-semibold tracking-tight">
+                        {title}
+                    </h1>
+                )}
+                {subtitle && !isGameEndTitle && (
+                    <p className="text-xs opacity-80">{subtitle}</p>
+                )}
+                <div className="mt-2 flex items-center gap-2">
+                    {variant === 'homePage' && (
+                        <AppButton
+                            variant="secondary"
+                            size="sm"
+                            onClick={handleBackButton}
+                        >
+                            Back
+                        </AppButton>
+                    )}
+                    {variant === 'gameBoard' && preferenceToggle && (
+                        <button
+                            type="button"
+                            onClick={preferenceToggle}
+                            className={cn(
+                                'inline-flex items-center justify-center rounded-md p-2 opacity-80',
+                                'hover:bg-[var(--sidebar-accent)] hover:opacity-100',
+                                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sidebar-ring)]'
+                            )}
+                            aria-label="Close preferences"
+                        >
+                            <X className="h-4 w-4" />
+                        </button>
+                    )}
+                </div>
+            </div>
+            <VerticalTabs
+                tabs={visibleTabs}
+                variant={variant}
+                sidebarStyle
+                value={tabValue}
+                onValueChange={setTabValue}
+            />
+        </aside>
+    );
+
+    const layout = (
+        <div className="flex flex-1 min-h-0 w-full flex-col md:flex-row">
+            {sidebarLayout}
+            {/* Mobile: header + content; Desktop: solo content (la sidebar è a sinistra) */}
+            {mobileLayout}
+        </div>
+    );
+
+    if (variant === 'homePage') {
+        return (
+            <div className="relative z-10 flex w-full justify-center items-start pt-2 md:pt-4 pb-12 px-2 md:px-4">
+                <div className="w-full max-w-5xl flex flex-col rounded-xl border border-border bg-card text-card-foreground shadow-lg overflow-hidden md:min-h-[min(80vh,640px)]">
+                    {layout}
+                </div>
+            </div>
+        );
+    }
+
+    const overlayStyle = sidebarOpen
+        ? { left: 'min(20%, 280px)', width: 'calc(100% - min(20%, 280px))' }
+        : undefined;
+
+    return (
+        <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm"
+            style={overlayStyle}
+        >
+            <div className="flex flex-col w-full max-w-5xl h-[min(90vh,720px)] rounded-xl border border-border bg-card text-card-foreground shadow-xl overflow-hidden">
+                {layout}
+            </div>
+        </div>
     );
 };
 

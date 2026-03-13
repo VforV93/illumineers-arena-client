@@ -1,3 +1,7 @@
+/**
+ * MUI theme used by the Gameboard only. This theme is applied via ThemeContextProvider
+ * when the route is /GameBoard. The rest of the app uses shadcn/Tailwind.
+ */
 import { Height } from '@mui/icons-material';
 import { Theme, createTheme } from '@mui/material/styles';
 
@@ -144,12 +148,12 @@ export const theme: Theme = createTheme({
                     '100%': { opacity: 0, transform: 'scale(0.3) rotate(10deg)' },
                 },
                 body: {
-                    backgroundSize: 'cover',
+                    //backgroundSize: 'cover',
                     backgroundColor: '#272e64',
-                    backgroundPosition: 'center',
-                    backgroundImage: 'url(/lorcana/default-background.webp)',
-                    width: '100vw',
-                    height: '100vh',
+                    //backgroundPosition: 'center',
+                    //backgroundImage: 'url(/lorcana/default-background.webp)',
+                    //width: '100vw',
+                    //height: '100vh',
                     margin: '0',
                 },
                 b: {

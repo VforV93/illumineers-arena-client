@@ -1,6 +1,6 @@
 'use client';
 import React, { useEffect, useRef, useState } from 'react';
-import { Box, Card, Typography } from '@mui/material';
+import { Card } from '@/app/_components/ui/card';
 import { useGame } from '@/app/_contexts/Game.context';
 import { ILobbyUserProps } from '@/app/_components/Lobby/LobbyTypes';
 import { useRouter } from 'next/navigation'
@@ -18,6 +18,7 @@ const FoundGame: React.FC = () => {
     const titleOpponent = opponentUser ? opponentUser.username : null;
     const router = useRouter();
     const [countdownText, setCountdownText] = useState('Connecting...');
+    const [startAnimation, setStartAnimation] = useState(false);
 
     const hasPlayedSoundRef = useRef(false);
     const { playFoundOpponentSound } = useSoundHandler();
@@ -32,114 +33,89 @@ const FoundGame: React.FC = () => {
     }, [router, gameState, lobbyState]);
 
     useEffect(() => {
+        const timer = setTimeout(() => setStartAnimation(true), 50);
+        return () => clearTimeout(timer);
+    }, []);
+
+    useEffect(() => {
         if (!hasPlayedSoundRef.current) {
             playFoundOpponentSound();
             hasPlayedSoundRef.current = true;
         }
     }, [playFoundOpponentSound]);
 
-    // ------------------------STYLES------------------------//
-
-    const styles = {
-        searchBox: {
-            width: '42rem',
-            backgroundColor: '#122237',
-            border: '3px solid #122237',
-            borderRadius: '15px',
-            padding: '30px',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-        },
-        connectingText: {
-            fontFamily: 'var(--font-barlow), sans-serif',
-            fontWeight: '600',
-            fontSize: '2.0em',
-            textAlign: 'center',
-        },
-        playerText: {
-            fontFamily: 'var(--font-barlow), sans-serif',
-            fontWeight: '600',
-            fontSize: '1.5em',
-            textAlign: 'center',
-        },
-        buttonsContainerStyle: {
-            display: 'flex',
-            justifyContent: 'center',
-            width: '100%',
-        },
-        readyImg: {
-            width: '15px',
-            height: '15px',
-            backgroundImage: 'url(/ready.png)',
-            backgroundSize: 'contain',
-            backgroundRepeat: 'no-repeat',
-            marginTop: '7px',
-            marginRight: '5px'
-        },
-        parentBoxStyling: {
-            position:'absolute',
-            display:'flex',
-            width:'100%',
-            justifyContent:'center'
-        },
-        CardSetContainerStyle:{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            position: 'relative',
-            width: '14.2rem',
-            height: '12.1rem',
-        },
-        playersContainer:{
-            display: 'flex',
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            width: '100%',
-            height: '12.1rem',
-            paddingLeft: '15px',
-            marginTop:'20px'
-        },
-        baseParent:{
-            display:'flex',
-            justifyContent: 'center',
-        }
-    };
-
     return (
-        <Card sx={styles.searchBox}>
-            <Box>
-                <Typography sx={styles.connectingText}>
-                    Match found!
-                </Typography>
-                <Typography sx={styles.playerText}>{countdownText}</Typography>
-            </Box>
-            <Box sx={styles.playersContainer}>
-                <Box sx={styles.CardSetContainerStyle}>
-                    <PlayerAvatar 
-                        avatar={connectedUser?.avatar} 
-                        size={100}
-                        role={connectedUser?.role as Role}
-                    />
-                    <Typography sx={{ ...styles.playerText, marginTop:'12px' }}>
-                        {connectedUser?.username}
-                    </Typography>
-                </Box>
-                <Typography sx={{ ...styles.connectingText, display:'flex',alignItems:'center' }}>
-                    Vs
-                </Typography>
-                <Box sx={styles.CardSetContainerStyle}>
-                    <PlayerAvatar 
-                        avatar={opponentUser?.avatar} 
-                        size={100}
-                        role={opponentUser?.role as Role}
-                    />
-                    <Typography sx={{ ...styles.playerText, marginTop:'12px' }}>
-                        {titleOpponent ?? 'Opponent'}
-                    </Typography>
-                </Box>
-            </Box>
-        </Card>
+        <div className="flex w-full items-center justify-center pb-10">
+            <Card className="w-full max-w-3xl text-sm text-foreground/90 rounded-2xl border border-border bg-black/60 py-6 md:py-7 leading-relaxed shadow-lg flex flex-col items-center overflow-hidden">
+                <div className="flex flex-col items-center gap-1 mb-6">
+                    <h2 className="font-barlow font-extrabold text-[2.1em] text-center text-foreground tracking-[0.18em] uppercase">
+                        Match found!
+                    </h2>
+                    <p className="font-barlow font-medium text-[1.05em] text-center text-amber-300  tracking-[0.12em] uppercase flex items-baseline gap-2">
+                        {countdownText}
+                    </p>
+                </div>
+
+                <div className="relative w-full h-[12.1rem]">
+                    {/* Left player sliding from left */}
+                    <div
+                        className={`absolute inset-y-0 left-0 flex items-center transition-transform duration-700 ease-out -translate-y-8 ${startAnimation ? 'translate-x-[0%]' : '-translate-x-[160%]'
+                            }`}
+                    >
+                        <div className="flex flex-col items-center w-[14.2rem] h-[12.1rem]">
+                            <PlayerAvatar
+                                avatar={connectedUser?.avatar}
+                                size={100}
+                                role={connectedUser?.role as Role}
+                            />
+                            <div className="mt-3 w-full">
+                                <div
+                                    className="relative flex items-center pl-3 pr-8 py-1.5 bg-slate-800/80 min-h-[2rem]"
+                                    style={{ clipPath: 'polygon(0 0, 0 100%, calc(100% - 3.25rem) 100%, 100% 0%, calc(100% - 3.25rem) 0)' }}
+                                >
+                                    <span className="font-barlow font-semibold text-[1.1em] text-slate-100 whitespace-nowrap">
+                                        {connectedUser?.username}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Right player sliding from right */}
+                    <div
+                        className={`absolute inset-y-0 right-0 flex items-center transition-transform duration-700 ease-out translate-y-8 ${startAnimation ? '-translate-x-[0%]' : 'translate-x-[160%]'
+                            }`}
+                    >
+                        <div className="flex flex-col items-center w-[14.2rem] h-[12.1rem]">
+                            <PlayerAvatar
+                                avatar={opponentUser?.avatar}
+                                size={100}
+                                role={opponentUser?.role as Role}
+                            />
+                            <div className="mt-3 w-full">
+                                <div
+                                    className="relative flex items-center justify-end pr-3 pl-8 py-1.5 bg-slate-800/80 min-h-[2rem]"
+                                    style={{ clipPath: 'polygon(0 100%, 3.25rem 0, 100% 0, 100% 100%, 3.25rem 100%)' }}
+                                >
+                                    <span className="font-barlow font-semibold text-[1.1em] text-slate-100 whitespace-nowrap">
+                                        {titleOpponent ?? 'Opponent'}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Central VS */}
+                    <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                        <div className="relative flex items-center justify-center mb-1">
+                            <span className="font-barlow font-extrabold text-[3.1em] tracking-[0.22em] uppercase text-amber-300">
+                                VS
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </Card>
+        </div>
     );
 };
 

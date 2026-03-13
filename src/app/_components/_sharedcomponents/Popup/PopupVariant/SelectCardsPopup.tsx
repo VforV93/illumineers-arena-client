@@ -1,60 +1,13 @@
-
-import { Box, Button, IconButton, Typography } from '@mui/material';
 import { MouseEvent, useState } from 'react';
-import {
-    containerStyle,
-    headerStyle,
-    minimizeButtonStyle,
-    perCardButtonStyle,
-    textStyle,
-    titleStyle,
-} from '../Popup.styles';
+import { BiMinus, BiPlus } from 'react-icons/bi';
+import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
 import { PerCardButton, SelectCardsPopup } from '../Popup.types';
 import { useGame } from '@/app/_contexts/Game.context';
-import { BiMinus, BiPlus } from 'react-icons/bi';
 import { CardStyle } from '../../Cards/CardTypes';
 import GameCard from '../../Cards/GameCard';
 
 interface ButtonProps {
     data: SelectCardsPopup;
-}
-
-const styles = {
-    selectableCardsContainer: {
-        display: 'grid',
-        gap: '10px',
-        padding: '1rem 0.5rem',
-        gridTemplateColumns: {
-            xs: 'repeat(auto-fit, minmax(4rem, 5rem))',
-            lg: 'repeat(auto-fit, minmax(5rem, 6rem))',
-            xl: 'repeat(auto-fit, minmax(5rem, 7rem))',
-        },
-        width: '100%',
-        overflowY: 'auto',
-        justifyContent: 'center',
-    },
-    selectionDot: {
-        height: '1rem',
-        width: '100%',
-        display: 'flex',
-        justifyContent: 'center',
-        '::before': {
-            content: '""',
-            width: '6px',
-            height: '6px',
-            borderRadius: '50%',
-            backgroundColor: 'green',
-        }
-    },
-    selectableCard: {
-        alignItems: 'center',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '1rem',
-    },
-    invalidCard: {
-        filter: 'brightness(0.5)',
-    }
 }
 
 export const SelectCardsPopupModal = ({ data }: ButtonProps) => {
@@ -68,78 +21,15 @@ export const SelectCardsPopupModal = ({ data }: ButtonProps) => {
         !data.cards.every((card) => card.selectionState === 'viewOnly') &&
         !data.perCardButtons.length;
 
-
     const selectableCards = data.cards.filter((card) => card.selectionState !== 'invalid');
     const invalidCards = data.cards.filter((card) => card.selectionState === 'invalid');
 
-    const clickDisabled = () => {
-        return data.perCardButtons.length > 0;
-    }
+    const clickDisabled = () => data.perCardButtons.length > 0;
 
     const handleCardClick = (cardUuid: string) => {
         if (!clickDisabled()) {
-            sendGameMessage(['menuButton', cardUuid, data.uuid])
+            sendGameMessage(['menuButton', cardUuid, data.uuid]);
         }
-    }
-
-    const renderPopupContent = () => {
-        if (isMinimized) return null;
-        return (
-            <>
-                {data.description && (
-                    <Typography sx={textStyle}>{data.description}</Typography>
-                )}
-                <Box sx={styles.selectableCardsContainer}>
-                    {selectableCards.map((card) => {
-                        return (
-                            <Box key={card.uuid} sx={{ ...styles.selectableCard, filter: card.selectionState === 'unselectable' ? 'brightness(0.75)' : '' }}>
-                                <GameCard
-                                    key={card.uuid}
-                                    cardStyle={CardStyle.Prompt}
-                                    card={{ ...card, selectable: card.selectionState === 'selectable' || card.selectionState === 'selected', selected: card.selectionState === 'selected' }}
-                                    onClick={() => handleCardClick(card.uuid)}
-                                    disabled={clickDisabled()}
-                                />
-                                <Typography>{card.displayText}</Typography>
-                                {selectingCards && (
-                                    <Box
-                                        sx={{
-                                            ...styles.selectionDot,
-                                            '&::before': {
-                                                backgroundColor: card.selectionState === 'selected' ? 'var(--selection-blue)' : 'var(--selection-grey)',
-                                            }
-                                        }}
-                                    />
-                                )}
-                                {renderButtons(card.uuid, data.perCardButtons)}
-                            </Box>
-                        )
-                    })}
-                    {invalidCards.map((card) => {
-                        return (
-                            <Box key={card.uuid} sx={styles.invalidCard}>
-                                <GameCard key={card.uuid} disabled={true} cardStyle={CardStyle.Prompt} card={{ ...card, selectable: false, selected: false }} />
-                            </Box>
-                        )
-                    })}
-                </Box>
-                <Box>
-                    {data.buttons.map((button, index) =>
-                        <Button
-                            key={`${button.arg}:${index}`}
-                            sx={perCardButtonStyle}
-                            variant="contained"
-                            disabled={button.disabled}
-                            onClick={() => {
-                                sendGameMessage([button.command, button.arg, data.uuid]);
-                            }}
-                        >
-                            {button.text}
-                        </Button>
-                    )}
-                </Box>
-            </>
-        );
     };
 
     const handleMinimize = (e: MouseEvent<HTMLButtonElement>) => {
@@ -147,39 +37,117 @@ export const SelectCardsPopupModal = ({ data }: ButtonProps) => {
         setIsMinimized(!isMinimized);
     };
 
-    const renderButtons = (cardUuid: string, buttons: PerCardButton[]) => {
+    const renderButtons = (cardUuid: string, buttons: PerCardButton[]) => (
+        <div className="flex flex-col gap-2">
+            {buttons.map((button, index) => (
+                <AppButton
+                    key={`${button.arg}:${index}`}
+                    variant="secondary"
+                    onClick={() => {
+                        sendGameMessage([button.command, button.arg, cardUuid, data.uuid]);
+                    }}
+                >
+                    {button.text}
+                </AppButton>
+            ))}
+        </div>
+    );
+
+    if (isMinimized) {
         return (
-            <Box sx={{ gap: '1rem', flexDirection: 'column', display: 'flex' }}>
-                {buttons.map((button, index) =>
-                    <Button
+            <div className="flex flex-col gap-4 w-full min-w-0">
+                <header className="flex items-center justify-center gap-2 relative w-full shrink-0">
+                    <h2 className="text-base sm:text-lg font-medium text-center text-foreground flex-1 min-w-0 truncate pr-8">
+                        {data.title}
+                    </h2>
+                    <button
+                        type="button"
+                        className="absolute right-0 top-1/2 -translate-y-1/2 p-1 rounded text-muted-foreground hover:text-foreground"
+                        aria-label="Expand"
+                        onClick={handleMinimize}
+                    >
+                        <BiPlus size={20} />
+                    </button>
+                </header>
+            </div>
+        );
+    }
+
+    return (
+        <div className="flex flex-col gap-4 w-full min-w-0">
+            <header className="flex items-center justify-center gap-2 relative w-full shrink-0">
+                <h2 className="text-base sm:text-lg font-medium text-center text-foreground flex-1 min-w-0 truncate pr-8">
+                    {data.title}
+                </h2>
+                <button
+                    type="button"
+                    className="absolute right-0 top-1/2 -translate-y-1/2 p-1 rounded text-muted-foreground hover:text-foreground"
+                    aria-label="Minimize"
+                    onClick={handleMinimize}
+                >
+                    <BiMinus size={20} />
+                </button>
+            </header>
+
+            {data.description && (
+                <p className="text-base sm:text-sm text-muted-foreground break-words">
+                    {data.description}
+                </p>
+            )}
+
+            <div
+                className="flex flex-row flex-wrap gap-3 w-full overflow-y-auto overflow-x-hidden py-2 justify-center max-h-[55vh] sm:max-h-[520px]"
+            >
+                {selectableCards.map((card) => (
+                    <div
+                        key={card.uuid}
+                        className={`flex flex-col items-center gap-2 w-[7rem] shrink-0 ${card.selectionState === 'unselectable' ? 'opacity-75' : ''}`}
+                    >
+                        <GameCard
+                            cardStyle={CardStyle.Prompt}
+                            card={{
+                                ...card,
+                                selectable:
+                                    card.selectionState === 'selectable' ||
+                                    card.selectionState === 'selected',
+                                selected: card.selectionState === 'selected',
+                            }}
+                            onClick={() => handleCardClick(card.uuid)}
+                            disabled={clickDisabled()}
+                        />
+                        {card.displayText && (
+                            <span className="text-xs text-center text-muted-foreground truncate w-full">
+                                {card.displayText}
+                            </span>
+                        )}
+                        {renderButtons(card.uuid, data.perCardButtons)}
+                    </div>
+                ))}
+                {invalidCards.map((card) => (
+                    <div key={card.uuid} className="w-[7rem] shrink-0 opacity-50">
+                        <GameCard
+                            disabled
+                            cardStyle={CardStyle.Prompt}
+                            card={{ ...card, selectable: false, selected: false }}
+                        />
+                    </div>
+                ))}
+            </div>
+
+            <div className="flex flex-wrap gap-2 justify-center shrink-0">
+                {data.buttons.map((button, index) => (
+                    <AppButton
                         key={`${button.arg}:${index}`}
-                        sx={perCardButtonStyle}
-                        variant="contained"
+                        variant="primary"
+                        disabled={button.disabled}
                         onClick={() => {
-                            sendGameMessage([button.command, button.arg, cardUuid, data.uuid]);
+                            sendGameMessage([button.command, button.arg, data.uuid]);
                         }}
                     >
                         {button.text}
-                    </Button>
-                )}</Box>
-        )
-    }
-
-
-
-    return (
-        <Box sx={containerStyle}>
-            <Box sx={headerStyle(isMinimized)}>
-                <Typography sx={titleStyle}>{data.title}</Typography>
-                <IconButton
-                    sx={minimizeButtonStyle}
-                    aria-label="minimize"
-                    onClick={handleMinimize}
-                >
-                    {isMinimized ? <BiPlus /> : <BiMinus />}
-                </IconButton>
-            </Box>
-            {renderPopupContent()}
-        </Box>
+                    </AppButton>
+                ))}
+            </div>
+        </div>
     );
 };

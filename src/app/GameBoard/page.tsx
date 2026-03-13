@@ -11,7 +11,7 @@ import ChatDrawer from '../_components/Gameboard/_subcomponents/Overlays/ChatDra
 import PopupShell from '../_components/_sharedcomponents/Popup/Popup';
 import PreferencesComponent from '../_components/_sharedcomponents/Preferences/PreferencesComponent';
 import PlayerHand from '../_components/Gameboard/_subcomponents/PlayerTray/PlayerHand';
-import { MatchType } from '../_constants/constants';
+import { GamesToWinMode, MatchType } from '../_constants/constants';
 import Confetti from 'react-confetti';
 import { useSoundHandler } from '../_hooks/useSoundHandler';
 import PlayerAvatar from '@/app/_components/_sharedcomponents/PlayerAvatar';
@@ -27,14 +27,38 @@ export default function GameBoardNewLayout() {
     const [isChatFocused, setIsChatFocused] = useState(false);
     const [userClosedWinScreen, setUserClosedWinScreen] = useState(false);
 
-    const { playWinSound } = useSoundHandler();
+    const { playWinSound, playGameOverSound } = useSoundHandler();
     const hasPlayedWinSound = useRef(false);
 
+    const winHistory = lobbyState?.winHistory;
+    const isBo3Mode = winHistory?.gamesToWinMode === GamesToWinMode.BestOfThree;
+    const currentGameNumber = winHistory?.currentGameNumber || 1;
+    const setEndResult = winHistory?.setEndResult || null;
+    const isBo3SetComplete = isBo3Mode && !!setEndResult;
+    const gameEndedTitleBase = isBo3Mode
+        ? (isBo3SetComplete ? 'Best-of-Three Set Ended' : `Game ${currentGameNumber} ended`)
+        : 'Game ended';
+
+    // For Custom/Lobby matches, redirect to /lobby when the game is over, unless we're between games in a Bo3 set.
+    // "Bo3 between games" = set not complete AND at least one game in the set has been played (between game 1&2 or 2&3).
+    // After a "Rematch Best-of-Three" (NewBo3) the set has no games played yet (currentGameNumber 1, no wins) → redirect to lobby.
+    const winsPerPlayer = winHistory?.winsPerPlayer ?? {};
+    const hasAtLeastOneGameInSet =
+        (currentGameNumber >= 2) || Object.values(winsPerPlayer).some((w) => Number(w) > 0);
+    const isCustomMatch = lobbyState?.gameType !== undefined && lobbyState.gameType !== MatchType.Quick;
+    const isBo3BetweenGames = isBo3Mode && !isBo3SetComplete && hasAtLeastOneGameInSet;
+    const shouldRedirectToLobby =
+        isCustomMatch &&
+        lobbyState &&
+        !lobbyState.gameOngoing &&
+        !lobbyState.bo3Transitioning &&
+        !isBo3BetweenGames;
+
     useEffect(() => {
-        if (lobbyState && !lobbyState.gameOngoing && lobbyState.gameType !== MatchType.Quick) {
+        if (shouldRedirectToLobby) {
             router.push('/lobby');
         }
-    }, [lobbyState, router]);
+    }, [shouldRedirectToLobby, router]);
 
     useEffect(() => {
         const hasWinners = !!gameState?.winners.length;
@@ -45,6 +69,15 @@ export default function GameBoardNewLayout() {
             setUserClosedWinScreen(false);
         }
     }, [gameState?.winners, userClosedWinScreen]);
+
+    const prevGameNumber = useRef(currentGameNumber);
+    useEffect(() => {
+        if (isBo3Mode && currentGameNumber !== prevGameNumber.current) {
+            setPreferenceOpen(false);
+            setUserClosedWinScreen(false);
+            prevGameNumber.current = currentGameNumber;
+        }
+    }, [currentGameNumber, isBo3Mode]);
 
     const toggleSidebar = () => {
         localStorage.setItem('sidebarState', !sidebarOpen ? 'true' : 'false');
@@ -66,12 +99,15 @@ export default function GameBoardNewLayout() {
         if (winners && winners[0] === gameState.players[connectedPlayer]?.name && !hasPlayedWinSound.current) {
             playWinSound();
             hasPlayedWinSound.current = true;
+        } else if (winners && winners[0] !== gameState.players[connectedPlayer]?.name && !hasPlayedWinSound.current) {
+            playGameOverSound();
+            hasPlayedWinSound.current = true;
         }
         // Reset when there's no winner (new game)
         if (!winners) {
             hasPlayedWinSound.current = false;
         }
-    }, [gameState?.winners, playWinSound, winners, connectedPlayer, gameState?.players]);
+    }, [gameState?.winners, playWinSound, playGameOverSound, winners, connectedPlayer, gameState?.players]);
 
     // Get display name for winner (spectator-aware)
     const getWinnerDisplayName = (winnerName: string): string => {
@@ -104,6 +140,10 @@ export default function GameBoardNewLayout() {
             display: 'flex',
             height: '100vh',
             width: '100%',
+            userSelect: 'none' as const,
+            WebkitUserSelect: 'none' as const,
+            WebkitTouchCallout: 'none' as const,
+            WebkitTapHighlightColor: 'transparent',
         },
         mainContent: {
             flex: 1,
@@ -141,12 +181,37 @@ export default function GameBoardNewLayout() {
 
     };
 
+    const isSingleWinner = winners && winners.length === 1;
+    const isPlayerWinner = isSingleWinner && winners[0] === gameState.players[connectedPlayer]?.name;
+
+    let preferencesTitle = 'PREFERENCES';
+    let preferencesSubtitle: string | undefined;
+
+    if (winners) {
+        if (winners.length > 1) {
+            preferencesTitle = isBo3Mode
+                ? `${gameEndedTitleBase} in a draw`
+                : 'Game ended in a draw';
+        } else if (!isSpectator) {
+            if (isBo3Mode) {
+                preferencesTitle = isBo3SetComplete
+                    ? (isPlayerWinner ? 'YOU WON THE SET! 🎉' : 'YOU LOST THE SET 😢')
+                    : (isPlayerWinner ? `YOU WON GAME ${currentGameNumber}! 🎉` : `YOU LOST GAME ${currentGameNumber} 😢`);
+            } else {
+                preferencesTitle = isPlayerWinner ? 'YOU WON! 🎉' : 'YOU LOST 😢';
+            }
+            preferencesSubtitle = `Winner: ${getWinnerDisplayName(winners[0])}`;
+        } else {
+            preferencesTitle = gameEndedTitleBase;
+            preferencesSubtitle = `Winner is ${getWinnerDisplayName(winners[0])}`;
+        }
+    }
+
     return (
         <Box sx={styles.container}>
             {/* Main Content Area */}
             <Box sx={styles.mainContent}>
                 {/* Game Table */}
-
                 <main id={`game-table-root-${sidebarOpen}`} style={{
                     width: `calc(100% - ${sidebarOpen ? 'min(20%, 280px)' : '0px'})`,
                     position: 'relative',
@@ -166,6 +231,24 @@ export default function GameBoardNewLayout() {
 
                     {/* Center Section - Game Board */}
                     <Box sx={styles.centerSection}>
+                        {lobbyState?.bo3Transitioning && (
+                            <Box
+                                sx={{
+                                    position: 'absolute',
+                                    inset: 0,
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    backgroundColor: 'rgba(0,0,0,0.35)',
+                                    zIndex: 20,
+                                    color: '#fff',
+                                    fontWeight: 700,
+                                    fontSize: '1.1rem',
+                                }}
+                            >
+                                Preparing next game...
+                            </Box>
+                        )}
                         {/* Player Names */}
                         <Box sx={styles.playerNames}>
                             <PlayerAvatarWithName name={opponentName} avatar={opponentAvatar} position="top" role={opponentRole as Role} />
@@ -241,8 +324,9 @@ export default function GameBoardNewLayout() {
                 isPreferenceOpen={isPreferenceOpen}
                 preferenceToggle={handlePreferenceToggle}
                 tabs={preferenceTabs}
-                title={winners ? 'Game ended' : 'PREFERENCES'}
-                subtitle={winners ? winners.length > 1 ? 'Game ended in a draw' : `Winner is ${getWinnerDisplayName(winners[0])}` : undefined}
+                title={preferencesTitle}
+                subtitle={preferencesSubtitle}
+                titleVariant={winners ? 'gameEnd' : 'default'}
             />
         </Box>
     );

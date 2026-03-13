@@ -1,5 +1,4 @@
-import React, { useEffect, useState } from 'react';
-import { Typography, Box, Tab, Tabs, Card, CardContent, Button } from '@mui/material';
+import React, { useEffect, useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import CreateGameForm from '../_sharedcomponents/CreateGameForm/CreateGameForm';
 import { useUser } from '@/app/_contexts/User.context';
@@ -9,11 +8,20 @@ import UpdatePopup from '@/app/_components/_sharedcomponents/HomescreenWelcome/U
 import { TITLE_LOWER } from '@/app/_utils/commonStrings';
 import { useDecksQuery } from '@/app/_hooks/queries';
 import { useFavouriteDeck } from '@/app/_hooks/queries';
+import { AppCard, CardContent } from '@/app/_components/ui/AppCard';
+import { AppTabs, TabItem } from '@/app/_components/ui/AppTabs';
+import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
+
+const TAB_QUICK = 'quick';
+const TAB_CREATE = 'create';
+const TAB_TEST = 'test';
 
 const HomePagePlayMode: React.FC = () => {
     const router = useRouter();
-    const [value, setValue] = React.useState(0);
-    const [testGameList, setTestGameList] = React.useState([]);
+    const [value, setValue] = React.useState(() =>
+        process.env.NEXT_PUBLIC_DISABLE_LOCAL_QUICK_MATCH === 'true' ? TAB_CREATE : TAB_QUICK
+    );
+    const [testGameList, setTestGameList] = React.useState<string[]>([]);
     const [showWelcomePopup, setShowWelcomePopup] = useState(false);
     const [showUpdatePopup, setShowUpdatePopup] = useState(false);
     const { user, updateWelcomeMessage } = useUser();
@@ -37,9 +45,9 @@ const HomePagePlayMode: React.FC = () => {
     const showTestGames = process.env.NODE_ENV === 'development' && (user?.id === 'dev_exe66' || user?.id === 'dev_th3w4y');
     const showQuickMatch = process.env.NEXT_PUBLIC_DISABLE_LOCAL_QUICK_MATCH !== 'true';
 
-    const handleChange = (event: React.SyntheticEvent, newValue: number) => {
+    const handleTabChange = (newValue: string) => {
         setValue(newValue);
-    }
+    };
 
     const handleStartTestGame = async (filename: string) => {
         try {
@@ -96,99 +104,91 @@ const HomePagePlayMode: React.FC = () => {
         fetchGameList();
     }, [user]);
 
-    const styles = {
-        wrapper: {
-            height: '100%',
-        },
-        tabStyles: {
-            color: 'white',
-            fontWeight: 'bold',
-            typography: 'h3',
-            '&.Mui-selected': {
-                color: '#767ccc',
-            },
+    const tabItems = useMemo((): TabItem[] => {
+        const items: TabItem[] = [];
+        if (showQuickMatch) {
+            items.push({
+                value: TAB_QUICK,
+                label: 'Quick Match',
+                content: (
+                    <QuickGameForm
+                        savedDecks={savedDecks}
+                        favouriteDeck={favouriteDeck}
+                        setFavouriteDeck={setFavouriteDeck}
+                    />
+                ),
+            });
         }
-    };
+        items.push({
+            value: TAB_CREATE,
+            label: 'Create Lobby',
+            content: (
+                <CreateGameForm
+                    savedDecks={savedDecks}
+                    favouriteDeck={favouriteDeck}
+                    setFavouriteDeck={setFavouriteDeck}
+                />
+            ),
+        });
+        if (showTestGames) {
+            items.push({
+                value: TAB_TEST,
+                label: 'Test',
+                content: (
+                    <div className="space-y-4">
+                        <h2 className="text-xl font-semibold text-foreground">Test Game Setups</h2>
+                        <div className="flex flex-col gap-2">
+                            {testGameList.map((filename, index) => (
+                                <AppButton
+                                    key={index}
+                                    variant="secondary"
+                                    onClick={() => handleStartTestGame(filename)}
+                                >
+                                    {filename}
+                                </AppButton>
+                            ))}
+                        </div>
+                        <AppButton variant="secondary" onClick={() => router.push('/GameBoard')}>
+                            Join Test Game
+                        </AppButton>
+                    </div>
+                ),
+            });
+        }
+        return items;
+    }, [showQuickMatch, showTestGames, savedDecks, favouriteDeck, setFavouriteDeck, testGameList]);
+
+    const defaultTab = tabItems[0]?.value ?? TAB_CREATE;
 
     return (
         <>
-            <Card variant="black" sx={styles.wrapper}>
-                { process.env.NEXT_PUBLIC_DISABLE_CREATE_GAMES === 'true' ?
-                    <CardContent>
-                        <Typography variant="h2">MAINTENANCE</Typography>
-                        <Typography variant="h3" sx={{ mb: 1 }}>{TITLE_LOWER} is currently under maintenance.</Typography>
-                        <Typography variant="h3">Be back soon!</Typography>
+            <AppCard
+                className="h-full bg-black/60 backdrop-blur-[20px] p-0 border-border text-card-foreground"
+            >
+                {process.env.NEXT_PUBLIC_DISABLE_CREATE_GAMES === 'true' ? (
+                    <CardContent className="p-6">
+                        <h2 className="text-2xl font-bold text-foreground">MAINTENANCE</h2>
+                        <p className="text-lg mt-1 text-muted-foreground">
+                            {TITLE_LOWER} is currently under maintenance.
+                        </p>
+                        <p className="text-lg text-muted-foreground">Be back soon!</p>
                     </CardContent>
-                    :
-                    <CardContent>
-                        <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: '1rem' }}>
-                            <Tabs value={value} variant="fullWidth" onChange={handleChange} TabIndicatorProps={{ style: { backgroundColor: '#767ccc' } }}
-                            >
-                                {showQuickMatch && <Tab sx={styles.tabStyles} label="Quick Match" />}
-                                <Tab sx={styles.tabStyles} label="Create Lobby"/>
-                                {showTestGames && <Tab sx={styles.tabStyles} label="Test" />}
-                            </Tabs>
-                        </Box>
-                        {showQuickMatch && 
-                        <TabPanel index={0} value={value}>
-                            <QuickGameForm
-                                savedDecks={savedDecks}
-                                favouriteDeck={favouriteDeck}
-                                setFavouriteDeck={setFavouriteDeck}
-                            />
-                        </TabPanel>}
-                        <TabPanel index={showQuickMatch ? 1 : 0} value={value}>
-                            <CreateGameForm 
-                                savedDecks={savedDecks}
-                                favouriteDeck={favouriteDeck}
-                                setFavouriteDeck={setFavouriteDeck}
-                            />
-                        </TabPanel>
-                        {showTestGames &&
-                        <TabPanel index={showQuickMatch ? 2 : 1} value={value}>
-                            <Box>
-                                <Typography variant="h2">Test Game Setups</Typography>
-                                {testGameList.map((filename, index) => {
-                                    return (
-                                        <Box key={index}>
-                                            <Button sx={{ marginBottom: 2 }} key={index} onClick={() => handleStartTestGame(filename)}>
-                                                {filename}
-                                            </Button>
-                                        </Box>
-                                    );
-                                })}
-                                <Button onClick={() => router.push('/GameBoard')}>Join Test Game</Button>
-                            </Box>
-                        </TabPanel>
-                        }
+                ) : (
+                    <CardContent className="p-0 flex flex-col h-full overflow-hidden">
+                        <AppTabs
+                            tabs={tabItems}
+                            value={value}
+                            onValueChange={handleTabChange}
+                            defaultValue={defaultTab}
+                            listClassName="px-4 pt-4 pb-0 border-border"
+                            contentClassName="px-6 pb-6 min-h-0 overflow-auto"
+                        />
                     </CardContent>
-                }
-            </Card>
+                )}
+            </AppCard>
             <WelcomePopup open={showWelcomePopup} onClose={closeWelcomePopup} />
             <UpdatePopup open={showUpdatePopup} onClose={closeUpdatePopup} />
         </>
-    );
-};
-
-interface ITabPanelProps {
-    children?: React.ReactNode;
-    index: number;
-    value: number;
-}
-
-const TabPanel: React.FC<ITabPanelProps> = (props) => {
-    const { children, value, index } = props;
-
-    return (
-        <Box
-            component="div"
-            role="tabpanel"
-            hidden={value !== index}
-            id={`simple-tabpanel-${index}`}
-            aria-labelledby={`simple-tab-${index}`}
-        >
-            {children}
-        </Box>
     );
 };
 

@@ -1,10 +1,15 @@
+'use client';
+
 import React from 'react';
-import { Avatar, AvatarProps } from '@mui/material';
 import { Role, roles_colors } from '@/app/_utils/roleUtils';
+import { cn } from '@/lib/utils';
 
 const FALLBACK_AVATAR = '/lorcana/avatar/profile-empty.webp';
 
-export interface PlayerAvatarProps extends Omit<AvatarProps, 'src' | 'children'> {
+/** MUI-like sx shape for Gameboard compatibility (optional) */
+export type PlayerAvatarSx = Record<string, React.CSSProperties | string | number>;
+
+export interface PlayerAvatarProps {
     /**
      * Avatar path (e.g., '/common/1') or undefined for empty image avatar
      */
@@ -16,57 +21,82 @@ export interface PlayerAvatarProps extends Omit<AvatarProps, 'src' | 'children'>
     size?: number | string;
     /**
      * Size of the border in pixels or CSS string (e.g., '3px', '8px')
-     * Defaults to 3px if not specified
+     * Defaults to 4px if not specified. Ignored when borderClassName is set.
      */
     borderSize?: number | string;
     /**
      * Role of the player
-     * Defaults to 'Common' if not specified
+     * Defaults to 'Common' if not specified. Border color from role is ignored when borderClassName is set.
      */
     role?: Role;
+    /**
+     * Optional Tailwind (or custom) border classes; when set, overrides the default role-based border.
+     */
+    borderClassName?: string;
+    className?: string;
+    /**
+     * Optional MUI-like sx prop for Gameboard compatibility; merged into the root style.
+     */
+    sx?: PlayerAvatarSx;
+    'aria-label'?: string;
 }
 
 /**
  * Unified PlayerAvatar component for displaying player avatars across the application.
- * Handles avatar path generation and default/empty state.
- *
- * Uses a custom <img> as Avatar children (instead of Avatar's src) so onError works:
- * MUI Avatar's useLoaded hook preloads with new Image() and never renders the img when
- * it fails, so slotProps.img onError is never called. Rendering our own img gives
- * full control over the fallback.
+ * Handles avatar path generation and default/empty state. Uses a custom img with
+ * onError fallback to show the empty avatar when the image fails to load.
  */
-const PlayerAvatar: React.FC<PlayerAvatarProps> = ({ 
+function flattenSx(sx: PlayerAvatarSx): React.CSSProperties {
+    const out: React.CSSProperties = {};
+    for (const key of Object.keys(sx)) {
+        const v = sx[key];
+        if (typeof v === 'object' && v !== null && !Array.isArray(v)) {
+            Object.assign(out, v);
+        } else if (typeof v === 'string' || typeof v === 'number') {
+            (out as any)[key] = v;
+        }
+    }
+    return out;
+}
+
+const PlayerAvatar: React.FC<PlayerAvatarProps> = ({
     avatar,
     size = 80,
     borderSize = 4,
     role = Role.Common,
+    borderClassName,
+    className,
     sx,
-    ...otherProps 
+    ...rest
 }) => {
     const avatarPath = avatar
         ? `/lorcana/avatar/${avatar}.webp`
         : FALLBACK_AVATAR;
-    
+
     const sizeValue = typeof size === 'number' ? `${size}px` : size;
-    
-    const combinedSx = {
+    const borderSizeValue = typeof borderSize === 'number' ? `${borderSize}px` : borderSize;
+    const borderColor = roles_colors[role as Role];
+
+    const style: React.CSSProperties = {
         width: sizeValue,
         height: sizeValue,
-        border: `${borderSize}px solid ${roles_colors[role as Role]}`,
-        ...sx,
     };
+    if (!borderClassName) {
+        style.border = `${borderSizeValue} solid ${borderColor}`;
+    }
+    if (sx) Object.assign(style, flattenSx(sx));
 
     return (
-        <Avatar sx={combinedSx} {...otherProps}>
+        <div
+            className={cn('overflow-hidden rounded-full flex-shrink-0', borderClassName, className)}
+            style={style}
+            role="img"
+            aria-label={rest['aria-label'] ?? 'Player avatar'}
+        >
             <img
                 src={avatarPath}
                 alt=""
-                style={{
-                    width: '100%',
-                    height: '100%',
-                    objectFit: 'cover',
-                    color: 'transparent',
-                }}
+                className="w-full h-full object-cover text-transparent"
                 onError={(e) => {
                     const img = e.currentTarget;
                     if (!img.src.includes('profile-empty.webp')) {
@@ -74,9 +104,8 @@ const PlayerAvatar: React.FC<PlayerAvatarProps> = ({
                     }
                 }}
             />
-        </Avatar>
+        </div>
     );
 };
 
 export default PlayerAvatar;
-

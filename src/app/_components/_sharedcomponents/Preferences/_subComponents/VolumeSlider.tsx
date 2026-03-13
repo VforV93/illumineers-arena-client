@@ -1,43 +1,9 @@
+'use client';
+
 import React, { useEffect, useState } from 'react';
-import { Box, Typography, Slider } from '@mui/material';
-import { styled } from '@mui/material/styles';
+import { cn } from '@/lib/utils';
 
-// Custom styled slider matching preference button gold theme
-const StarWarsSlider = styled(Slider)(({ theme }) => ({
-    color: '#ae904c',
-    height: 10,
-    padding: '13px 0',
-    '& .MuiSlider-track': {
-        border: '1px solid transparent',
-        background:
-            'linear-gradient(#ae904c, rgb(211, 204, 25)) padding-box, linear-gradient(#404040,rgb(234, 247, 90)) border-box',
-        boxShadow: '0 0 6px rgb(211, 204, 25)',
-    },
-    '& .MuiSlider-rail': {
-        color: '#2A2A2A',
-        opacity: 1,
-        height: 10,
-        borderRadius: 5,
-        background: '#1A1A1A',
-        border: '1px solid #444',
-    },
-    '& .MuiSlider-thumb': {
-        height: 22,
-        width: 22,
-        background:
-            'linear-gradient(#ae904c, rgb(211, 204, 25)) padding-box, linear-gradient(#404040,rgb(234, 247, 90)) border-box',
-        border: '1px solid transparent',
-        boxShadow: '0 0 10px rgb(211, 204, 25)',
-        '&:before': {
-            display: 'none',
-        },
-        '&:hover, &.Mui-focusVisible': {
-            boxShadow: '0 0 12px rgb(234, 247, 90)',
-        },
-    },
-}));
-
-interface VolumeSliderProps {
+export interface VolumeSliderProps {
     label: string;
     description: string;
     defaultValue?: number;
@@ -46,85 +12,62 @@ interface VolumeSliderProps {
     disabled?: boolean;
 }
 
-function VolumeSlider({ label, description, defaultValue = 75, onChange, onChangeCommitted, disabled = false }: VolumeSliderProps) {
-    const [volume, setVolume] = useState(defaultValue);
+function VolumeSlider({
+    label,
+    description,
+    defaultValue = 75,
+    onChange,
+    onChangeCommitted,
+    disabled = false,
+}: VolumeSliderProps) {
+    const [volume, setVolume] = useState(disabled ? 0 : defaultValue);
 
     useEffect(() => {
         setVolume(disabled ? 0 : defaultValue);
-    },[defaultValue, disabled]);
+    }, [defaultValue, disabled]);
 
-    const handleVolumeChange = (event: Event, newValue: number | number[]) => {
-        const value = Array.isArray(newValue) ? newValue[0] : newValue;
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const value = Number(e.target.value);
         setVolume(value);
         onChange?.(value);
     };
 
-    const styles = {
-        container: {
-            display: 'flex',
-            flexDirection: 'row',
-            alignItems: 'center',
-            mb: '1rem',
-        },
-        labelContainer: {
-            display: 'flex',
-            flexDirection: 'column',
-            width: '13.8rem',
-            mr:'2rem'
-        },
-        settingStyle: {
-            fontSize: '1.2rem',
-            fontWeight: '600',
-            lineHeight: '16.8px',
-            textAlign: 'left',
-            textUnderlinePosition: 'from-font',
-            textDecorationSkipInk: 'none',
-            mb: '10px',
-        },
-        descriptionStyle: {
-            color: '#878787',
-            fontSize: '0.9rem',
-            fontWeight: '500',
-            lineHeight: '14px',
-            textAlign: 'left',
-            textUnderlinePosition: 'from-font',
-            textDecorationSkipInk: 'none',
-        },
-        sliderContainer: {
-            flex: 1,
-            maxWidth: '300px',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '1rem',
-        },
-        volumeDisplay: {
-            minWidth: '40px',
-            color: ' rgb(211, 204, 25)',
-            fontSize: '1rem',
-            fontWeight: '600',
-            textAlign: 'center',
-        },
+    const handleMouseUp = () => {
+        onChangeCommitted?.(volume);
     };
 
     return (
-        <Box sx={styles.container}>
-            <Box sx={styles.labelContainer}>
-                <Typography sx={styles.settingStyle}>{label}</Typography>
-                <Typography sx={styles.descriptionStyle}>{description}</Typography>
-            </Box>
-            <Box sx={styles.sliderContainer}>
-                <StarWarsSlider
-                    value={disabled ? 0 : volume}
-                    onChange={handleVolumeChange}
-                    disabled={disabled}
-                    onChangeCommitted={(_, value) => onChangeCommitted?.(value as number)}
+        <div className="flex flex-row items-center mb-4">
+            <div className="flex flex-col w-[13.8rem] mr-8">
+                <span className="text-base font-semibold leading-tight text-left mb-2">
+                    {label}
+                </span>
+                <span className="text-sm font-medium text-muted-foreground leading-tight text-left">
+                    {description}
+                </span>
+            </div>
+            <div className="flex-1 max-w-[300px] flex items-center gap-4">
+                <input
+                    type="range"
                     min={0}
                     max={100}
                     step={1}
+                    value={disabled ? 0 : volume}
+                    onChange={handleChange}
+                    onMouseUp={handleMouseUp}
+                    onTouchEnd={handleMouseUp}
+                    disabled={disabled}
+                    className={cn(
+                        'flex-1 h-2.5 rounded-full appearance-none cursor-pointer',
+                        'bg-muted accent-primary',
+                        disabled && 'opacity-50 cursor-not-allowed'
+                    )}
                 />
-                <Typography sx={styles.volumeDisplay}>{volume}%</Typography>
-            </Box>
-        </Box>
+                <span className="min-w-[40px] text-center text-sm font-semibold text-primary">
+                    {volume}%
+                </span>
+            </div>
+        </div>
     );
 }
 
