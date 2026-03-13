@@ -127,6 +127,33 @@ body {
     --sidebar-ring: #1d4ed8;
 }
 
+@keyframes timer-pulse-yellow {
+  0%, 100% { background: rgba(0, 0, 0, 0.3); }
+  50% { background: rgba(251, 211, 13, 0.6); box-shadow: 0 0 16px rgba(220, 185, 0, 0.7); }
+}
+
+.animate-timer-pulse-yellow {
+  animation: timer-pulse-yellow 3s ease-in-out infinite;
+}
+
+@keyframes timer-pulse-red {
+  0%, 100% { background: rgba(0, 0, 0, 0.3); }
+  50% { background: rgba(255, 0, 0, 0.6); box-shadow: 0 0 16px rgba(255, 0, 0, 0.7); }
+}
+
+.animate-timer-pulse-red {
+  animation: timer-pulse-red 3s ease-in-out infinite;
+}
+
+@keyframes timer-pulse-text {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.75; }
+}
+
+.animate-timer-pulse-text {
+  animation: timer-pulse-text 1.5s ease-in-out infinite;
+}
+
 @keyframes banner-scroll-left {
   from {
     transform: translateX(0);

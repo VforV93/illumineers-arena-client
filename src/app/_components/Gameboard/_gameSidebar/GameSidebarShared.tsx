@@ -6,6 +6,7 @@ import { keyframes } from '@mui/system';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import PlayerAvatar from '@/app/_components/_sharedcomponents/PlayerAvatar';
 import { useGame } from '@/app/_contexts/Game.context';
+import { usePlayerTimer } from '@/app/_hooks/usePlayerTimer';
 import { Role } from '@/app/_utils/roleUtils';
 import { AppDialog } from '@/app/_components/ui/AppDialog/AppDialog';
 import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
@@ -204,28 +205,13 @@ export function useGameSidebarData() {
 
     const playerTimeRemaining = playerState?.timeRemaining;
     const opponentTimeRemaining = gameState?.players?.[opponentPlayer]?.timeRemaining;
-    const [playerCountdown, setPlayerCountdown] = useState<number | undefined>(playerTimeRemaining);
-    const [opponentCountdown, setOpponentCountdown] = useState<number | undefined>(opponentTimeRemaining);
 
-    useEffect(() => {
-        if (playerTimeRemaining !== undefined) setPlayerCountdown(playerTimeRemaining);
-    }, [playerTimeRemaining]);
-    useEffect(() => {
-        if (opponentTimeRemaining !== undefined) setOpponentCountdown(opponentTimeRemaining);
-    }, [opponentTimeRemaining]);
-    useEffect(() => {
-        if (playerCountdown === undefined || playerCountdown <= 0) return;
-        const t = setInterval(() => setPlayerCountdown((p) => (p === undefined || p <= 0 ? 0 : p - 1)), 1000);
-        return () => clearInterval(t);
-    }, [playerCountdown]);
-    useEffect(() => {
-        if (opponentCountdown === undefined || opponentCountdown <= 0) return;
-        const t = setInterval(() => setOpponentCountdown((p) => (p === undefined || p <= 0 ? 0 : p - 1)), 1000);
-        return () => clearInterval(t);
-    }, [opponentCountdown]);
+    const { countdown: playerCountdown, isWarning: timerWarning, isDanger: timerDanger } = usePlayerTimer(
+        playerTimeRemaining,
+        playerState?.timeRemainingStatus
+    );
+    const { countdown: opponentCountdown } = usePlayerTimer(opponentTimeRemaining);
 
-    const timerWarning = playerState?.timeRemainingStatus === 'Warning';
-    const timerDanger = playerState?.timeRemainingStatus === 'Danger';
     const playerTimerSx = useMemo(
         () => ({
             fontFamily: 'monospace',
