@@ -7,6 +7,7 @@ import { RUNTIME_SETTINGS_QUERY_KEYS } from './queryKeys';
 export type RuntimeSettings = {
     maxOngoingGames: number;
     maintenanceAt: string | null;
+    gameFormatLastUpdatedAt: string | null;
 };
 
 /** Alias for mutation payload; same shape as RuntimeSettings. */
@@ -70,8 +71,10 @@ export type RuntimeSettingsFormState = {
     settings: RuntimeSettings | null;
     maxOngoingGames: string;
     maintenanceAtLocal: string;
+    gameFormatLastUpdatedAtLocal: string;
     setMaxOngoingGames: (v: string) => void;
     setMaintenanceAtLocal: (v: string) => void;
+    setGameFormatLastUpdatedAtLocal: (v: string) => void;
 };
 
 /**
@@ -81,20 +84,24 @@ export function useRuntimeSettingsFormState(data: RuntimeSettings | undefined): 
     const [settings, setSettings] = useState<RuntimeSettings | null>(null);
     const [maxOngoingGames, setMaxOngoingGames] = useState<string>('');
     const [maintenanceAtLocal, setMaintenanceAtLocal] = useState<string>('');
+    const [gameFormatLastUpdatedAtLocal, setGameFormatLastUpdatedAtLocal] = useState<string>('');
 
     useEffect(() => {
         if (!data) return;
         setSettings(data);
         setMaxOngoingGames(String(data.maxOngoingGames));
         setMaintenanceAtLocal(data.maintenanceAt ? isoToDateTimeLocal(data.maintenanceAt) : '');
+        setGameFormatLastUpdatedAtLocal(data.gameFormatLastUpdatedAt ? isoToDateTimeLocal(data.gameFormatLastUpdatedAt) : '');
     }, [data]);
 
     return {
         settings,
         maxOngoingGames,
         maintenanceAtLocal,
+        gameFormatLastUpdatedAtLocal,
         setMaxOngoingGames,
         setMaintenanceAtLocal,
+        setGameFormatLastUpdatedAtLocal,
     };
 }
 
