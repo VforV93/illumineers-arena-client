@@ -19,7 +19,7 @@ import {
 import { Button } from '@/app/_components/ui/button';
 import { cn } from '@/lib/utils';
 import UpgradeButton from '../UpgradeButton';
-import { Role } from '@/app/_utils/roleUtils';
+import { isCardVariantMapAvailable, Role } from '@/app/_utils/roleUtils';
 import { isHolo, Rarity } from './HoloUtils';
 
 interface PreviewCardWithVariantProps {
@@ -278,7 +278,7 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
                             return (
                                 <button
                                     type="button"
-                                    disabled={role !== Role.Enchanted}
+                                    disabled={!isCardVariantMapAvailable(role)}
                                     key={variant.id}
                                     className={cn(
                                         'w-full py-4 my-2 px-4 rounded-lg border cursor-pointer transition-colors flex gap-4 items-center text-left',

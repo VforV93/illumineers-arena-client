@@ -88,7 +88,9 @@ export const theme: Theme = createTheme({
                     '--selection-blue': '#66E5FF',
                     '--selection-grey': '#9DB4A0',
                     '--initiative-blue': '#008aff', // '#00BAFF',
+                    '--initiative-blue-faded': '#008aff99',
                     '--initiative-red': '#ff2945',
+                    '--initiative-red-faded': '#ff294599',
                     /* Base font per media query: 1rem = questo valore. Usare rem per testo e icone. */
                     '--font-size-xs': '12px',
                     '--font-size-sm': '14px',

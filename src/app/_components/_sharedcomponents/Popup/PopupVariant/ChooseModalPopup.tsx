@@ -2,7 +2,7 @@ import { useGame } from '@/app/_contexts/Game.context';
 import { useUser } from '@/app/_contexts/User.context';
 import { MouseEvent, useMemo, useState } from 'react';
 import { BiMinus, BiPlus } from 'react-icons/bi';
-import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
+import { AppButtonPrompt } from '@/app/_components/ui/AppButton/AppButton';
 import { ChooseModalPopup as ChooseModalPopupType, PopupButton } from '../Popup.types';
 import FormattedText from '../../FormattedText';
 import GameCard from '../../Cards/GameCard';
@@ -83,7 +83,7 @@ export const ChooseModalPopupModal = ({ data }: ChooseModalPopupModalProps) => {
                         )} */}
                         <div className="flex flex-col gap-2">
                             {data.buttons.map((button: PopupButton, index: number) => (
-                                <AppButton
+                                <AppButtonPrompt
                                     key={`${button.uuid}:${index}`}
                                     variant={'secondary'}
                                     disabled={button.disabled}
@@ -93,7 +93,7 @@ export const ChooseModalPopupModal = ({ data }: ChooseModalPopupModalProps) => {
                                     }}
                                 >
                                     <FormattedText text={button.text} />
-                                </AppButton>
+                                </AppButtonPrompt>
                             ))}
                         </div>
                     </div>
