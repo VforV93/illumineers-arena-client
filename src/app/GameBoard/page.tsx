@@ -199,10 +199,10 @@ function GameBoardNewLayout() {
 
 
 
-    const menuTitle = gameState?.players[connectedPlayer].promptState.menuTitle;
+    const promptTitle: string = gameState?.players[connectedPlayer].promptState.promptTitle || '';
+    const menuTitle: string = gameState?.players[connectedPlayer].promptState.menuTitle || '';
+    const hideMenuTitle: boolean = gameState?.players[connectedPlayer].promptState.hideMenuTitle || false;
 
-    const hiddenPrompt = ['Choose an action', 'Choose an ability:'];
-    const isActivePrompt = !!menuTitle && !hiddenPrompt.includes(menuTitle);
 
     const isActionPhaseActivePlayer = gameState.players[connectedPlayer].isActionPhaseActivePlayer;
     const phase = gameState.phase;
@@ -253,7 +253,9 @@ function GameBoardNewLayout() {
         isPreferenceOpen,
         onPreferenceToggle: handlePreferenceToggle,
         gameEndState,
-        isActivePrompt,
+        promptTitle,
+        menuTitle,
+        hideMenuTitle,
     };
 
     const showConfetti = winners && winners.length === 1 && winners[0] === gameState.players[connectedPlayer]?.name;

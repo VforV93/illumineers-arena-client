@@ -10,12 +10,11 @@ import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
 
 interface IMessageBoxCenterProps {
     isChatFocused: boolean;
+    promptTitle: string;
+    menuTitle: string;
 }
 
-const MessageBoxCenter: React.FC<IMessageBoxCenterProps> = ({ isChatFocused }) => {
-    const { gameState, connectedPlayer } = useGame();
-    const promptTitle = gameState?.players[connectedPlayer].promptState.promptTitle;
-    const menuTitle = gameState?.players[connectedPlayer].promptState.menuTitle;
+const MessageBoxCenter: React.FC<IMessageBoxCenterProps> = ({ isChatFocused, promptTitle, menuTitle }) => {
     const [isExpanded, setIsExpanded] = useState(false);
     const [hasOverflow, setHasOverflow] = useState(false);
     const textRef = useRef<HTMLSpanElement | null>(null);
