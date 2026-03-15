@@ -70,13 +70,22 @@ const ActionAnimation: React.FC = () => {
     const [actionCardAnimation, setActionCardAnimation] = React.useState<IActionCardAnimation | null>(null);
     const animationTimeoutRef = React.useRef<number | null>(null);
 
-    // Track previous discard piles to detect changes
+    // Track previous last played card to detect changes
     const prevLastplayedCardRef = React.useRef<ILastPlayedCard | undefined>(undefined);
+    const isFirstRunRef = React.useRef(true);
 
     React.useEffect(() => {
         if (!gameState) return;
 
         const currentLastPlayed = gameState.clientUIProperties?.lastPlayedCard as ILastPlayedCard | undefined;
+
+        // On first run, seed the ref with whatever is already in state so we
+        // don't replay an animation that already happened before this mount.
+        if (isFirstRunRef.current) {
+            isFirstRunRef.current = false;
+            prevLastplayedCardRef.current = currentLastPlayed;
+            return;
+        }
 
         const prevLastPlayed: ILastPlayedCard | undefined = prevLastplayedCardRef.current;
 
