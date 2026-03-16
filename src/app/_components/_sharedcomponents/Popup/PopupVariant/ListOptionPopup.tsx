@@ -2,7 +2,6 @@ import { useGame } from '@/app/_contexts/Game.context';
 import { useEffect, useRef, useState } from 'react';
 import { DefaultPopup, PopupButton, PilePopup } from '../Popup.types';
 import FormattedText from '../../FormattedText';
-import { BlackTooltip } from '../../Cards/BlackTooltip';
 import { usePopup } from '@/app/_contexts/Popup.context';
 import {
     DropdownMenu,
@@ -11,15 +10,6 @@ import {
     DropdownMenuTrigger,
     DropdownMenuShortcut,
 } from '@/app/_components/ui/dropdown-menu';
-
-const MAX_TEXT_LENGTH = 50;
-
-const truncateText = (text: string, maxLength: number): { truncated: string; isTruncated: boolean } => {
-    if (text.length <= maxLength) {
-        return { truncated: text, isTruncated: false };
-    }
-    return { truncated: text.slice(0, maxLength) + '...', isTruncated: true };
-};
 
 // Track last click position (left or right) so we can open the menu at click position
 let __lastClickPosition: { top: number; left: number } = { top: 0, left: 0 };
@@ -154,7 +144,7 @@ export const ListOptionPopupModal = ({ data }: ButtonProps) => {
             <DropdownMenuContent
                 align="start"
                 sideOffset={4}
-                className="min-w-[12rem]"
+                className="min-w-[12rem] max-w-[18rem] z-[1999]"
                 onCloseAutoFocus={(e) => e.preventDefault()}
             >
                 {data.buttons.map((button: PopupButton, index: number) => {
@@ -173,30 +163,11 @@ export const ListOptionPopupModal = ({ data }: ButtonProps) => {
                                     closeDiscardPilePopups();
                                 }
                             }}
-                            className="flex items-center gap-2"
+                            className="flex items-start gap-2"
                         >
-                            {(() => {
-                                const { truncated, isTruncated } = truncateText(button.text, MAX_TEXT_LENGTH);
-                                const textContent = (
-                                    <span className="mr-5">
-                                        <FormattedText text={truncated} />
-                                    </span>
-                                );
-
-                                return isTruncated ? (
-                                    <BlackTooltip
-                                        sx={{ left: '20px' }}
-                                        title={
-                                            <span style={{ whiteSpace: 'pre-wrap', display: 'block', maxWidth: '300px' }}>
-                                                <FormattedText text={button.text} />
-                                            </span>
-                                        }
-                                        placement="right"
-                                    >
-                                        {textContent}
-                                    </BlackTooltip>
-                                ) : textContent;
-                            })()}
+                            <span className="flex-1 min-w-0 whitespace-normal break-words">
+                                <FormattedText text={button.text} />
+                            </span>
                             {shortcut && (
                                 <DropdownMenuShortcut>{shortcut}</DropdownMenuShortcut>
                             )}

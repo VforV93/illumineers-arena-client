@@ -23,7 +23,7 @@ export const DefaultPopupModal = ({ data }: ButtonProps) => {
     return (
         <div className="flex flex-col gap-4 w-full min-w-0">
             <header className="flex items-center justify-center gap-2 relative w-full shrink-0">
-                <h2 className="text-lg font-medium text-center text-foreground flex-1 min-w-0 truncate pr-8">
+                <h2 className="text-lg font-medium text-center text-foreground flex-1 min-w-0 pr-8 whitespace-normal break-words">
                     <FormattedText text={data.title} />
                 </h2>
                 <button
