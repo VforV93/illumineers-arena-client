@@ -14,7 +14,6 @@ import { SettingsOutlined, Flag, BugReport, Fullscreen, FullscreenExit } from '@
 import Chat from '@/app/_components/_sharedcomponents/Chat/Chat';
 import PlayerAvatar from '@/app/_components/_sharedcomponents/PlayerAvatar';
 import BugReportDialog from '@/app/_components/_sharedcomponents/Preferences/_subComponents/BugReportDialog';
-import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
 import { useGame } from '@/app/_contexts/Game.context';
 import { usePopup } from '@/app/_contexts/Popup.context';
 import { PopupSource } from '@/app/_components/_sharedcomponents/Popup/Popup.types';
