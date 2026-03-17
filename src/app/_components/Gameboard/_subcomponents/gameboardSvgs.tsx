@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 
-const challengeArrowPulse = `
-@keyframes challenge-arrow-pulse {
-    0%, 100% { opacity: 1; stroke-width: 3; }
-    50% { opacity: 0.4; stroke-width: 5; }
+const challengeArrowStyles = `
+@keyframes challenge-arrow-flow {
+    0% { stroke-dashoffset: 32; }
+    100% { stroke-dashoffset: 0; }
 }
 `;
 
@@ -12,7 +12,7 @@ export interface ChallengeArrowProps {
     toRect: DOMRect;
 }
 
-/** Pulsing red arrow from source to target, used during challenge drag-and-drop. */
+/** Dotted red arrow from source to target with flow animation, used during challenge drag-and-drop. */
 export const ChallengeArrow: React.FC<ChallengeArrowProps> = ({ fromRect, toRect }) => {
     const [viewport, setViewport] = useState({ w: 0, h: 0 });
     useEffect(() => {
@@ -59,7 +59,7 @@ export const ChallengeArrow: React.FC<ChallengeArrowProps> = ({ fromRect, toRect
             }}
             xmlns="http://www.w3.org/2000/svg"
         >
-            <style>{challengeArrowPulse}</style>
+            <style>{challengeArrowStyles}</style>
             <defs>
                 <marker
                     id="challenge-arrowhead"
@@ -76,12 +76,14 @@ export const ChallengeArrow: React.FC<ChallengeArrowProps> = ({ fromRect, toRect
                 d={pathD}
                 fill="none"
                 stroke="#ef4444"
-                strokeWidth="3"
+                strokeWidth="4"
                 strokeLinecap="round"
                 strokeLinejoin="round"
+                strokeDasharray="6 10"
+                strokeDashoffset="0"
                 markerEnd="url(#challenge-arrowhead)"
                 style={{
-                    animation: 'challenge-arrow-pulse 0.8s ease-in-out infinite',
+                    animation: 'challenge-arrow-flow 0.6s linear infinite',
                 }}
             />
         </svg>
