@@ -103,6 +103,7 @@ function ItemsZone({
 
     const styles = {
         itemsZone: {
+            height: '100%',
             borderRadius: '0.5rem',
             backgroundColor: 'rgba(0, 0, 0, 0.3)',
             display: 'flex',
