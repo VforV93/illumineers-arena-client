@@ -148,8 +148,9 @@ function InkwellZone({
             minWidth: 0,
             width: isCompact ? '70px' : 'auto',
             flexShrink: isCompact ? 0 : 1,
-            // keep a consistent height even when there are no cards
-            minHeight: '100%', // isCompact ? '59px' : 'calc(3rem * 1.4 + 0.5rem)',
+            height: '100%',
+            minHeight: isCompact ? '59px' : 'calc(3rem * 1.4 + 0.5rem)',
+            alignSelf: 'stretch',
             // non-compact: bordo su tutta la zone
             ...(!isCompact && {
                 border: selectableInk ? '2px solid var(--selection-green)' : '1px solid rgba(255, 255, 255, 0.22)',

@@ -211,7 +211,7 @@ function GameBoardNewLayout() {
 
     const promptTitle: string = gameState?.players[connectedPlayer].promptState.promptTitle || '';
     const menuTitle: string = gameState?.players[connectedPlayer].promptState.menuTitle || '';
-    const hideMenuTitle: boolean = gameState?.players[connectedPlayer].promptState.hideMenuTitle || false;
+    const hideMenuTitle: boolean = (gameState?.players[connectedPlayer].promptState.hideMenuTitle || menuTitle === '') || false;
 
 
     const isActionPhaseActivePlayer = gameState.players[connectedPlayer].isActionPhaseActivePlayer;
