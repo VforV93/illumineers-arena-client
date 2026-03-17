@@ -79,6 +79,7 @@ const Chat: React.FC<IChatProps> = ({
 }) => {
     const { connectedPlayer, isSpectator, getOpponent, freeChatEnabled, freeChatRequestPending, setFreeChatRequestPending, freeChatRequestSent, setFreeChatRequestSent, sendLobbyMessage } = useGame();
     const chatEndRef = useRef<HTMLDivElement | null>(null);
+    const inputWrapperRef = useRef<HTMLDivElement | null>(null);
     const [previewCardType, setPreviewCardType] = useState<string>('');
 
     const {
@@ -212,6 +213,28 @@ const Chat: React.FC<IChatProps> = ({
         }
     }, [chatHistory]);
 
+    useEffect(() => {
+        const handleMouseDown = (e: MouseEvent) => {
+            const target = e.target as Node;
+            const container = inputWrapperRef.current;
+            if (!container) return;
+
+            if (container.contains(target)) return;
+
+            const el = target as HTMLElement;
+            if (el.closest?.('[data-radix-select-viewport]') || el.closest?.('[data-radix-select-content]')) return;
+            if (el.closest?.('[data-radix-popper-content-wrapper]')) return;
+
+            const active = document.activeElement;
+            if (active && container.contains(active)) {
+                (active as HTMLElement).blur();
+            }
+            setIsFocused?.(false);
+        };
+        document.addEventListener('mousedown', handleMouseDown);
+        return () => document.removeEventListener('mousedown', handleMouseDown);
+    }, [setIsFocused]);
+
     return (
         <>
             <div
@@ -258,6 +281,7 @@ const Chat: React.FC<IChatProps> = ({
                     )}
 
                     <div
+                        ref={inputWrapperRef}
                         className="flex flex-col w-full px-1 md:px-2 mb-2 gap-1"
                         onFocus={() => setIsFocused?.(true)}
                         onBlur={() => setIsFocused?.(false)}
