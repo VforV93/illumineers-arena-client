@@ -5,6 +5,7 @@ import { Box, Typography, useTheme } from '@mui/material';
 import { keyframes } from '@mui/system';
 import { useDrop } from 'react-dnd';
 import { useDragArrow } from '@/app/_contexts/DragArrow.context';
+import { useDropHighlight, DROP_HIGHLIGHT_PRIORITY } from '@/app/_contexts/DropHighlight.context';
 import GameCard from '@/app/_components/_sharedcomponents/Cards/GameCard';
 import { CardStyle, CardActionType } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import type { ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
@@ -59,7 +60,9 @@ interface LocationDropTargetProps {
 const LocationDropTarget: React.FC<LocationDropTargetProps> = ({ location, isOpponent, children, sx }) => {
     const { connectedPlayer, sendGameMessage, gameState } = useGame();
     const { setTargetRect } = useDragArrow();
+    const dropHighlight = useDropHighlight();
     const elementRef = useRef<HTMLDivElement | null>(null);
+    const id = `location-${location.uuid}`;
 
     const canDropMoveToLocation = (item: { card: ICardData }) => {
         if (isOpponent) return false;
@@ -123,7 +126,18 @@ const LocationDropTarget: React.FC<LocationDropTargetProps> = ({ location, isOpp
         collect: (monitor) => ({ canDrop: monitor.canDrop(), isOver: monitor.isOver() }),
     });
 
-    const showDropHighlight = isOver && canDrop;
+    useEffect(() => {
+        if (isOver && canDrop && dropHighlight) {
+            dropHighlight.claimHighlight(DROP_HIGHLIGHT_PRIORITY.CARD_IN_PLAY, id);
+            return () => dropHighlight.releaseHighlight(id);
+        }
+        if (dropHighlight) dropHighlight.releaseHighlight(id);
+    }, [isOver, canDrop, dropHighlight, id]);
+
+    const showDropHighlight =
+        isOver &&
+        canDrop &&
+        (!dropHighlight || dropHighlight.shouldShowHighlight(id));
 
     useEffect(() => {
         const show = isOver && canDrop && isOpponent;
@@ -176,7 +190,9 @@ interface CharacterDropTargetProps {
 const CharacterDropTarget: React.FC<CharacterDropTargetProps> = ({ character, isOpponent, children, sx }) => {
     const { connectedPlayer, sendGameMessage, gameState } = useGame();
     const { setTargetRect } = useDragArrow();
+    const dropHighlight = useDropHighlight();
     const elementRef = useRef<HTMLDivElement | null>(null);
+    const id = `character-${character.uuid}`;
 
     const canDropOnCharacter = (item: { card: ICardData }) => {
         const c = item.card;
@@ -250,7 +266,18 @@ const CharacterDropTarget: React.FC<CharacterDropTargetProps> = ({ character, is
         collect: (monitor) => ({ canDrop: monitor.canDrop(), isOver: monitor.isOver() }),
     });
 
-    const showDropHighlight = isOver && canDrop;
+    useEffect(() => {
+        if (isOver && canDrop && dropHighlight) {
+            dropHighlight.claimHighlight(DROP_HIGHLIGHT_PRIORITY.CARD_IN_PLAY, id);
+            return () => dropHighlight.releaseHighlight(id);
+        }
+        if (dropHighlight) dropHighlight.releaseHighlight(id);
+    }, [isOver, canDrop, dropHighlight, id]);
+
+    const showDropHighlight =
+        isOver &&
+        canDrop &&
+        (!dropHighlight || dropHighlight.shouldShowHighlight(id));
 
     useEffect(() => {
         const show = isOver && canDrop && isOpponent;
@@ -295,6 +322,8 @@ function PlayZone({
 }: PlayZoneProps) {
     const theme = useTheme();
     const { connectedPlayer, sendGameMessage, gameState } = useGame();
+    const dropHighlight = useDropHighlight();
+    const playzoneId = `playzone-${isOpponent ? 'opponent' : 'player'}`;
 
     const canDropPlay = (item: { card: ICardData }) => {
         if (isOpponent) return false;
@@ -327,7 +356,18 @@ function PlayZone({
         collect: (monitor) => ({ canDrop: monitor.canDrop(), isOver: monitor.isOver() }),
     });
 
-    const showDropHighlight = isOver && canDrop;
+    useEffect(() => {
+        if (isOver && canDrop && dropHighlight) {
+            dropHighlight.claimHighlight(DROP_HIGHLIGHT_PRIORITY.PLAYZONE, playzoneId);
+            return () => dropHighlight.releaseHighlight(playzoneId);
+        }
+        if (dropHighlight) dropHighlight.releaseHighlight(playzoneId);
+    }, [isOver, canDrop, dropHighlight, playzoneId]);
+
+    const showDropHighlight =
+        isOver &&
+        canDrop &&
+        (!dropHighlight || dropHighlight.shouldShowHighlight(playzoneId));
 
     const styles = {
         fieldRow: {
