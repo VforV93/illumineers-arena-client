@@ -59,7 +59,7 @@ const styles = {
     gameGrid: {
         display: 'grid',
         gridTemplateColumns: 'minmax(0, 1fr)',
-        gridTemplateRows: '0.5fr 1fr 2fr 2fr 1fr 1fr',
+        // rows are set dynamically in the component based on prompt state
         height: '100%',
         width: '100%',
         minWidth: 0,
@@ -118,7 +118,12 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
         isPreferenceOpen,
         onPreferenceToggle,
         gameEndState,
+        isActivePrompt,
     } = props;
+
+    const gridTemplateRows = isActivePrompt
+        ? '0.4fr 1fr 2fr auto 2fr 1fr 1fr'
+        : '0.5fr 1fr 2fr 2fr 1fr 1fr';
 
     return (
         <Box sx={styles.container} onContextMenu={(e) => e.preventDefault()}>
@@ -133,10 +138,10 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
                 preferenceToggle={onPreferenceToggle}
             />
 
-            <Box sx={styles.mainContent}>
+                <Box sx={styles.mainContent}>
                 <Box sx={{ ...styles.opponentTurnAura, boxShadow: opponentAuraBoxShadow }} />
                 <Box sx={{ ...styles.playerTurnAura, boxShadow: playerAuraBoxShadow }} />
-                <Box sx={styles.gameGrid}>
+                <Box sx={{ ...styles.gameGrid, gridTemplateRows }}>
                     {/* Row 1: Opponent Hand - solo HandZone */}
                     <Box sx={styles.opponentHandRow}>
                         <Box sx={{ flex: 1, minWidth: 0 }}>
@@ -179,7 +184,14 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
                         </Box>
                     </Box>
 
-                    {/* Row 4: Player Field - PlayZone full height; if items, ItemsZone above and PlayZone shrinks */}
+                    {/* Row 4 (conditional): Center Message */}
+                    {isActivePrompt && (
+                        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 0 }}>
+                            <MessageBoxCenter isChatFocused={false} />
+                        </Box>
+                    )}
+
+                    {/* Row 4/5: Player Field - PlayZone full height; if items, ItemsZone above and PlayZone shrinks */}
                     <Box sx={{ display: 'flex', flexDirection: 'column', gap: '0.375rem', minHeight: 0, height: '100%' }}>
                         <Box sx={{ flex: 1, minHeight: 0, minWidth: 0 }}>
                             <PlayZone
@@ -220,7 +232,6 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
                     </Box>
                     <ActionAnimation />
                 </Box>
-                <MessageBoxCenter isChatFocused={false} />
             </Box>
 
             {/* Mobile: barra player in basso */}

@@ -10,6 +10,7 @@ import PlayZone from '../_components/Gameboard/PlayZone';
 import PopupShell from '../_components/_sharedcomponents/Popup/Popup';
 import PreferencesComponent from '../_components/_sharedcomponents/Preferences/PreferencesComponent';
 import MessageBoxCenter from '../_components/Gameboard/_subcomponents/MessageBoxCenter';
+import CardActionTrayNew from '../_components/Gameboard/_subcomponents/PlayerTray/CardActionTrayNew';
 import HandZoneFanScroll from '../_components/Gameboard/HandZoneFanScroll';
 import ActionAnimation from '../_components/Gameboard/_subcomponents/Animation/ActionAnimation';
 import type { GameBoardLayoutProps } from './GameBoard.types';
@@ -59,7 +60,7 @@ const styles = {
     gameGrid: {
         display: 'grid',
         gridTemplateColumns: 'minmax(0, 1fr)',
-        gridTemplateRows: '1fr 1fr 2fr 2fr 1fr 1fr',
+        // rows are set dynamically in the component based on prompt state
         height: '100%',
         width: '100%',
         minWidth: 0,
@@ -129,14 +130,19 @@ export default function GameBoardCompact(props: GameBoardLayoutProps) {
         isPreferenceOpen,
         onPreferenceToggle,
         gameEndState,
+        isActivePrompt,
     } = props;
+
+    const gridTemplateRows = isActivePrompt
+        ? '1fr 1fr 1.8fr auto 2fr 1fr 1fr'
+        : '1fr 1fr 2fr 2fr 1fr 1fr';
 
     return (
         <Box sx={styles.container} onContextMenu={(e) => e.preventDefault()}>
-            <Box sx={styles.mainContent}>
+                <Box sx={styles.mainContent}>
                 <Box sx={{ ...styles.opponentTurnAura, boxShadow: opponentAuraBoxShadow }} />
                 <Box sx={{ ...styles.playerTurnAura, boxShadow: playerAuraBoxShadow }} />
-                <Box sx={styles.gameGrid}>
+                <Box sx={{ ...styles.gameGrid, gridTemplateRows }}>
                     {/* Row 1: Opponent Hand Area - Compact: Discard + Inkwell (compact) + Hand + Deck */}
                     <Box sx={styles.opponentHandRow}>
                         <DiscardPile trayPlayer={opponentPlayer} isOpponent sx={{ marginTop: '0.375rem', flexShrink: 0 }} />
@@ -169,7 +175,14 @@ export default function GameBoardCompact(props: GameBoardLayoutProps) {
                         newShiftedParentIds={newShiftedParentIds}
                     />
 
-                    {/* Row 4: Player Field */}
+                    {/* Row 4 (conditional): Center Message */}
+                    {isActivePrompt && (
+                        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 0 }}>
+                            <MessageBoxCenter isChatFocused={false} />
+                        </Box>
+                    )}
+
+                    {/* Row 4/5: Player Field */}
                     <PlayZone
                         characters={displayPlayerCharacters}
                         locations={displayPlayerLocations}
@@ -177,9 +190,16 @@ export default function GameBoardCompact(props: GameBoardLayoutProps) {
                         newShiftedParentIds={newShiftedParentIds}
                     />
 
-                    {/* Row 5: Player Zones - Compact: only ItemsZone */}
+                    {/* Row 5: Player Zones - Compact: ItemsZone + Action Tray */}
                     <Box sx={styles.playerZonesRowCompact}>
-                        <ItemsZone items={displayPlayerItems} newShiftedParentIds={newShiftedParentIds} />
+                        <Box sx={{ display: 'flex', gap: '0.375rem', alignItems: 'stretch' }}>
+                            <Box sx={{ flex: 1, minWidth: 0 }}>
+                                <ItemsZone items={displayPlayerItems} newShiftedParentIds={newShiftedParentIds} />
+                            </Box>
+                            <Box sx={{ flexShrink: 0, display: 'flex', alignItems: 'stretch' }}>
+                                <CardActionTrayNew isChatFocused={false} />
+                            </Box>
+                        </Box>
                     </Box>
 
                     {/* Row 6: Player Hand Area - Compact: Discard + Inkwell (compact) + Hand + Deck */}
@@ -201,7 +221,6 @@ export default function GameBoardCompact(props: GameBoardLayoutProps) {
                     </Box>
                     <ActionAnimation />
                 </Box>
-                <MessageBoxCenter isChatFocused={false} />
             </Box>
 
             <PopupShell sidebarOpen={sidebarOpen} />

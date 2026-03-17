@@ -322,8 +322,8 @@ const CardActionTray: React.FC<ICardActionTrayProps> = ({ isChatFocused, danger,
                 className="sm:max-w-xl"
                 footer={
                     <div className="flex flex-wrap justify-center gap-2">
-                        <AppButton variant="secondary" onClick={cancelPass} className="min-w-[120px]">
-                            Cancel (Esc)
+                        <AppButton variant="cancel" onClick={cancelPass} className="min-w-[120px]">
+                            Cancel
                         </AppButton>
                         {pendingPassButton && (
                             <AppButton
@@ -373,9 +373,6 @@ const PromptButton: React.FC<IPromptButtonProps> = ({ button, sendGameMessage, d
             className="flex-1 min-w-[4.5rem]"
         >
             {button.text}
-            {(button.arg === 'pass' || button.arg === 'passAbility') && ' (␣)'}
-            {button.arg === 'done' && ' (↵)'}
-            {button.arg === 'cancel' && ' (esc)'}
         </AppButton>
     );
 };

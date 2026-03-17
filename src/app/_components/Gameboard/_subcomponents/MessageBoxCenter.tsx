@@ -1,10 +1,11 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Box } from '@mui/material';
-import CardActionTrayNew from './PlayerTray/CardActionTrayNew';
+import AddIcon from '@mui/icons-material/Add';
+import RemoveIcon from '@mui/icons-material/Remove';
 import { debugBorder } from '@/app/_utils/debug';
 import { useGame } from '@/app/_contexts/Game.context';
 import FormattedText from '../../_sharedcomponents/FormattedText';
-import { BlackTooltip } from '../../_sharedcomponents/Cards/BlackTooltip';
+import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
 
 
 interface IMessageBoxCenterProps {
@@ -15,37 +16,52 @@ const MessageBoxCenter: React.FC<IMessageBoxCenterProps> = ({ isChatFocused }) =
     const { gameState, connectedPlayer } = useGame();
     const promptTitle = gameState?.players[connectedPlayer].promptState.promptTitle;
     const menuTitle = gameState?.players[connectedPlayer].promptState.menuTitle;
-
-    const textRef = useRef<HTMLSpanElement>(null);
-    const [isTruncated, setIsTruncated] = useState(false);
+    const [isExpanded, setIsExpanded] = useState(false);
+    const [hasOverflow, setHasOverflow] = useState(false);
+    const textRef = useRef<HTMLSpanElement | null>(null);
 
     useEffect(() => {
-        const checkTruncation = () => {
-            if (textRef.current) {
-                setIsTruncated(textRef.current.scrollWidth > textRef.current.clientWidth);
+        // Reset to collapsed when the menu title changes
+        setIsExpanded(false);
+    }, [menuTitle]);
+
+    useEffect(() => {
+        const checkOverflow = () => {
+            if (!textRef.current) return;
+            const element = textRef.current;
+
+            // When expanded, we always show the button so user can collapse.
+            if (isExpanded) {
+                setHasOverflow(true);
+                return;
             }
+
+            const isOverflowing =
+                element.scrollHeight > element.clientHeight ||
+                element.scrollWidth > element.clientWidth;
+            setHasOverflow(isOverflowing);
         };
 
-        checkTruncation();
-        window.addEventListener('resize', checkTruncation);
-        return () => window.removeEventListener('resize', checkTruncation);
-    }, [menuTitle]);
+        checkOverflow();
+        window.addEventListener('resize', checkOverflow);
+        return () => window.removeEventListener('resize', checkOverflow);
+    }, [menuTitle, isExpanded]);
 
     const styles = {
         messageBoxStyle: {
             ...debugBorder('yellow'),
             width: '100%',
-            position: 'absolute',
-            left: '50%',
-            top: 'calc(50% - 10px)',
-            transform: 'translate(-50%, -50%)',
-            zIndex: 10,
             display: 'flex',
-            padding: '0.2rem',
-            gap: '4px',
+            padding: '0.3rem 0.5rem',
+            gap: '0.5rem',
             alignItems: 'center',
+            justifyContent: 'center',
             pointerEvents: 'none',
             '& > *:nth-of-type(2), & > *:last-of-type': { pointerEvents: 'auto' },
+            borderRadius: '0.75rem',
+            backgroundColor: 'rgba(0, 0, 0, 0.7)',
+            boxShadow: '0 0 12px rgba(0, 0, 0, 0.6)',
+            position: 'relative',
         },
         messageBoxContent: {
             flex: '1',
@@ -56,7 +72,7 @@ const MessageBoxCenter: React.FC<IMessageBoxCenterProps> = ({ isChatFocused }) =
             pointerEvents: 'auto',
             overflow: 'hidden',
             minWidth: 0,
-            opacity: 0.2,
+            opacity: 1,
             transition: 'opacity 0.25s ease',
             '&:hover': {
                 opacity: 1,
@@ -66,37 +82,48 @@ const MessageBoxCenter: React.FC<IMessageBoxCenterProps> = ({ isChatFocused }) =
             width: 'min(6%, 128px)',
             flexShrink: 0,
         },
-        actionTrayContainer: {
-            minWidth: 'min(6%, 128px)',
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            flexShrink: 0,
-            pointerEvents: 'auto',
-        },
         centralPromptContainer: {
             display: 'inline-flex',
             justifyContent: 'center',
             alignItems: 'center',
             maxWidth: '100%',
-            pointerEvents: 'none',
+            pointerEvents: 'auto',
         },
         promptStyle: {
             textAlign: 'center',
-            fontSize: '1.2em',
+            fontSize: '1em',
             padding: '0.5rem',
             position: 'relative',
-            overflow: 'hidden',
-            whiteSpace: 'nowrap',
-            textOverflow: 'ellipsis',
+            overflow: 'visible',
             textShadow: !menuTitle ? 'none' : promptTitle ? '1px 0 var(--initiative-blue), -1px 0 var(--initiative-blue), 0 1px var(--initiative-blue), 0 -1px var(--initiative-blue), 1px 1px var(--initiative-blue), -1px -1px var(--initiative-blue), 1px -1px var(--initiative-blue), -1px 1px var(--initiative-blue)' : '1px 0 var(--initiative-red), -1px 0 var(--initiative-red), 0 1px var(--initiative-red), 0 -1px var(--initiative-red), 1px 1px var(--initiative-red), -1px -1px var(--initiative-red), 1px -1px var(--initiative-red), -1px 1px var(--initiative-red)',
             filter: !menuTitle ? 'none' : promptTitle ? 'drop-shadow(0.1em 0.1em 0.1em var(--initiative-blue))' : 'drop-shadow(0.1em 0.1em 0.1em var(--initiative-red))',
-        }
+        },
+        expandButton: {
+            position: 'absolute' as const,
+            top: '0.15rem',
+            left: '0.35rem',
+            zIndex: 2,
+        },
     };
 
     return (
         <Box sx={styles.messageBoxStyle}>
             <Box sx={styles.spacerBox} />
+            {hasOverflow && (
+                <Box sx={styles.expandButton}>
+                    <AppButton
+                        variant="ghost"
+                        size="icon"
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            setIsExpanded((prev) => !prev);
+                        }}
+                        className="bg-black/70 border border-white/80 text-white shadow-[0_0_6px_rgba(0,0,0,0.7)] hover:bg-black/80"
+                    >
+                        {isExpanded ? <RemoveIcon fontSize="small" /> : <AddIcon fontSize="small" />}
+                    </AppButton>
+                </Box>
+            )}
             <Box sx={styles.messageBoxContent}>
                 <Box sx={styles.centralPromptContainer}>
                     <Box sx={styles.promptStyle}>
@@ -104,41 +131,31 @@ const MessageBoxCenter: React.FC<IMessageBoxCenterProps> = ({ isChatFocused }) =
                             const textStyle = {
                                 textShadow: !menuTitle ? 'none' : promptTitle ? '1px 0 var(--initiative-blue), -1px 0 var(--initiative-blue), 0 1px var(--initiative-blue), 0 -1px var(--initiative-blue), 1px 1px var(--initiative-blue), -1px -1px var(--initiative-blue), 1px -1px var(--initiative-blue), -1px 1px var(--initiative-blue)' : '1px 0 var(--initiative-red), -1px 0 var(--initiative-red), 0 1px var(--initiative-red), 0 -1px var(--initiative-red), 1px 1px var(--initiative-red), -1px -1px var(--initiative-red), 1px -1px var(--initiative-red), -1px 1px var(--initiative-red)',
                                 filter: !menuTitle ? 'none' : promptTitle ? 'drop-shadow(0.1em 0.1em 0.1em var(--initiative-blue))' : 'drop-shadow(0.1em 0.1em 0.1em var(--initiative-red))',
-                                overflow: 'hidden',
-                                textOverflow: 'ellipsis',
-                                whiteSpace: 'nowrap',
                                 maxWidth: '100%'
                             };
 
-                            const textContent = (
-                                <span
-                                    ref={textRef}
-                                    style={{ pointerEvents: 'auto', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'inline-block', maxWidth: '100%', lineHeight: 'normal' }}
-                                >
+                            const textSpanStyle = {
+                                pointerEvents: 'auto',
+                                display: 'block',
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                maxWidth: '100%',
+                                lineHeight: 1.1,
+                                whiteSpace: 'normal',
+                                maxHeight: isExpanded ? 'none' : '2.4em', // ~2 lines when collapsed
+                            };
+
+                            return (
+                                <span ref={textRef} style={textSpanStyle as React.CSSProperties}>
                                     <FormattedText text={menuTitle} style={textStyle} />
                                 </span>
                             );
-
-                            return isTruncated ? (
-                                <BlackTooltip
-                                    title={
-                                        <span style={{ whiteSpace: 'pre-wrap', display: 'block', maxWidth: '300px' }}>
-                                            <FormattedText text={menuTitle} />
-                                        </span>
-                                    }
-                                    placement="bottom"
-                                >
-                                    {textContent}
-                                </BlackTooltip>
-                            ) : textContent;
                         })()}
                     </Box>
                 </Box>
 
             </Box>
-            <Box sx={styles.actionTrayContainer}>
-                <CardActionTrayNew isChatFocused={isChatFocused} />
-            </Box>
+            
         </Box>
     );
 };

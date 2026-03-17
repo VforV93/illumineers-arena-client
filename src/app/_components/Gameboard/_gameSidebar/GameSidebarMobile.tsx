@@ -18,12 +18,12 @@ import LoreCounter from '@/app/_components/Gameboard/LoreCounter';
 import {
     formatTime,
     controlButtonSx,
-    useShowPassButton,
     useGameSidebarData,
     usePassConfirmation,
     GameSidebarFullOverlay,
 } from './GameSidebarShared';
 import { useFullscreen } from '@/app/_hooks/useFullscreen';
+import CardActionTrayNew from '../_subcomponents/PlayerTray/CardActionTrayNew';
 
 export interface GameSidebarMobileProps {
     /** open = overlay visible (from top bar expand) */
@@ -117,10 +117,8 @@ export default function GameSidebarMobile({
         opponentCountdown,
         playerTimerSx,
         gameState,
-        playerState,
     } = useGameSidebarData();
-    const { show: showPassButton, passButton } = useShowPassButton(playerState);
-    const { passImmediately, passConfirmDialog } = usePassConfirmation(sendGameMessage);
+    const { passConfirmDialog } = usePassConfirmation(sendGameMessage);
 
     const { openPopup } = usePopup();
     const router = useRouter();
@@ -193,16 +191,6 @@ export default function GameSidebarMobile({
         </Box>
     );
 
-    const passFooterContent = (
-        <Box sx={{ padding: '0.75rem', borderTop: '1px solid rgba(255, 255, 255, 0.1)', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-            {showPassButton && passButton && (
-                <AppButton variant="pass" onClick={() => passImmediately(passButton)} disabled={passButton.disabled} className="w-full min-w-0">
-                    {passButton.text} (␣)
-                </AppButton>
-            )}
-        </Box>
-    );
-
     const isTopBar = mobileBarPosition === 'top';
 
     if (open && !isTopBar) return null;
@@ -212,7 +200,6 @@ export default function GameSidebarMobile({
                 <GameSidebarFullOverlay onClose={onToggle} controlsButtons={controlsButtons}>
                     {playersSectionContent}
                     {chatSectionContent}
-                    {passFooterContent}
                 </GameSidebarFullOverlay>
                 <BugReportDialog open={bugReportOpen} onClose={handleCloseBugReport} />
                 {passConfirmDialog}
@@ -256,13 +243,11 @@ export default function GameSidebarMobile({
                     ) : (
                         <>
                             {playerTimeRemaining !== undefined && playerCountdown !== undefined && playerCountdown >= 0 && (
-                                <Typography sx={{ ...playerTimerSx, fontSize: '0.9rem', marginRight: '1rem' }}>{formatTime(playerCountdown)}</Typography>
+                                <Typography sx={{ ...playerTimerSx, fontSize: '0.9rem', marginRight: '0.75rem' }}>{formatTime(playerCountdown)}</Typography>
                             )}
-                            {showPassButton && passButton && (
-                                <AppButton variant="pass" onClick={() => passImmediately(passButton)} disabled={passButton.disabled} style={{ fontSize: '0.75rem', padding: '0.35rem 1rem', minWidth: 'auto' }}>
-                                    {passButton.text}
-                                </AppButton>
-                            )}
+                            <Box sx={{ flexShrink: 1, minWidth: 0 }}>
+                                <CardActionTrayNew isChatFocused={false} />
+                            </Box>
                         </>
                     )}
                 </Box>
