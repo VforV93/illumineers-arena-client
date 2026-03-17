@@ -3,9 +3,9 @@
 import React, { useRef, useEffect } from 'react';
 import { Box, Typography, useTheme } from '@mui/material';
 import { keyframes } from '@mui/system';
-import { useDrop } from 'react-dnd';
+import { useDrop, useDragLayer } from 'react-dnd';
 import { useDragArrow } from '@/app/_contexts/DragArrow.context';
-import { useDropHighlight, DROP_HIGHLIGHT_PRIORITY } from '@/app/_contexts/DropHighlight.context';
+import { useDropHighlight, DROP_HIGHLIGHT_PRIORITY, type DropActionType } from '@/app/_contexts/DropHighlight.context';
 import GameCard from '@/app/_components/_sharedcomponents/Cards/GameCard';
 import { CardStyle, CardActionType } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import type { ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
@@ -128,11 +128,12 @@ const LocationDropTarget: React.FC<LocationDropTargetProps> = ({ location, isOpp
 
     useEffect(() => {
         if (isOver && canDrop && dropHighlight) {
-            dropHighlight.claimHighlight(DROP_HIGHLIGHT_PRIORITY.CARD_IN_PLAY, id);
+            const actionType: DropActionType = isOpponent ? 'challenge' : 'moveToLocation';
+            dropHighlight.claimHighlight(DROP_HIGHLIGHT_PRIORITY.CARD_IN_PLAY, id, actionType);
             return () => dropHighlight.releaseHighlight(id);
         }
         if (dropHighlight) dropHighlight.releaseHighlight(id);
-    }, [isOver, canDrop, dropHighlight, id]);
+    }, [isOver, canDrop, dropHighlight, id, isOpponent]);
 
     const showDropHighlight =
         isOver &&
@@ -193,6 +194,9 @@ const CharacterDropTarget: React.FC<CharacterDropTargetProps> = ({ character, is
     const dropHighlight = useDropHighlight();
     const elementRef = useRef<HTMLDivElement | null>(null);
     const id = `character-${character.uuid}`;
+    const dragItem = useDragLayer((m) =>
+        m.isDragging() ? (m.getItem() as { card: ICardData } | null) : null
+    );
 
     const canDropOnCharacter = (item: { card: ICardData }) => {
         const c = item.card;
@@ -266,13 +270,24 @@ const CharacterDropTarget: React.FC<CharacterDropTargetProps> = ({ character, is
         collect: (monitor) => ({ canDrop: monitor.canDrop(), isOver: monitor.isOver() }),
     });
 
+    const getCharacterActionType = (): DropActionType => {
+        if (isOpponent) return 'challenge';
+        if (!dragItem?.card) return 'challenge';
+        const c = dragItem.card;
+        const isFromHand = c.zone === 'hand';
+        const hasShiftAction = hasLegalAction(c, CardActionType.PlayWithShift);
+        if (isFromHand && hasShiftAction) return 'playWithShift';
+        return 'playWithSing';
+    };
+
     useEffect(() => {
         if (isOver && canDrop && dropHighlight) {
-            dropHighlight.claimHighlight(DROP_HIGHLIGHT_PRIORITY.CARD_IN_PLAY, id);
+            const actionType = getCharacterActionType();
+            dropHighlight.claimHighlight(DROP_HIGHLIGHT_PRIORITY.CARD_IN_PLAY, id, actionType);
             return () => dropHighlight.releaseHighlight(id);
         }
         if (dropHighlight) dropHighlight.releaseHighlight(id);
-    }, [isOver, canDrop, dropHighlight, id]);
+    }, [isOver, canDrop, dropHighlight, id, dragItem, isOpponent]);
 
     const showDropHighlight =
         isOver &&
@@ -358,7 +373,7 @@ function PlayZone({
 
     useEffect(() => {
         if (isOver && canDrop && dropHighlight) {
-            dropHighlight.claimHighlight(DROP_HIGHLIGHT_PRIORITY.PLAYZONE, playzoneId);
+            dropHighlight.claimHighlight(DROP_HIGHLIGHT_PRIORITY.PLAYZONE, playzoneId, 'play');
             return () => dropHighlight.releaseHighlight(playzoneId);
         }
         if (dropHighlight) dropHighlight.releaseHighlight(playzoneId);

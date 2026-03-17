@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Card, Box, Typography } from '@mui/material';
 import Image from 'next/image';
 import { useDrop } from 'react-dnd';
@@ -9,6 +9,7 @@ import { useGame } from '@/app/_contexts/Game.context';
 import { usePopup } from '@/app/_contexts/Popup.context';
 import { PopupSource } from '@/app/_components/_sharedcomponents/Popup/Popup.types';
 import { GAME_CARD_DRAG_TYPE } from '@/app/_constants/constants';
+import { useDropHighlight, DROP_HIGHLIGHT_PRIORITY } from '@/app/_contexts/DropHighlight.context';
 import { CardStyle, CardActionType, ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import { useCardPreview } from '@/app/_hooks/useCardPreview';
 import CardPreviewPopover from '@/app/_components/_sharedcomponents/Cards/CardPreviewPopover';
@@ -30,10 +31,13 @@ import { hasLegalAction } from '@/app/_components/_sharedcomponents/Cards/cardUt
 //     return { shouldUseColumnStyle, isPortrait };
 // };
 
+const INKWELL_ID = 'inkwell-player';
+
 const Inkwell: React.FC<IResourcesProps> = ({
     trayPlayer
 }) => {
     const { gameState, connectedPlayer, sendGameMessage } = useGame();
+    const dropHighlight = useDropHighlight();
     const { togglePopup, popups } = usePopup();
     const isOpponent = trayPlayer !== connectedPlayer;
 
@@ -68,6 +72,14 @@ const Inkwell: React.FC<IResourcesProps> = ({
         },
         collect: (monitor) => ({ canDrop: monitor.canDrop(), isOver: monitor.isOver() }),
     });
+
+    useEffect(() => {
+        if (isOver && canDrop && !isOpponent && dropHighlight) {
+            dropHighlight.claimHighlight(DROP_HIGHLIGHT_PRIORITY.OTHER, INKWELL_ID, 'ink');
+            return () => dropHighlight.releaseHighlight(INKWELL_ID);
+        }
+        if (dropHighlight) dropHighlight.releaseHighlight(INKWELL_ID);
+    }, [isOver, canDrop, isOpponent, dropHighlight]);
 
     const showDropHighlight = !isOpponent && isOver && canDrop;
     // const { shouldUseColumnStyle, isPortrait } = useResourceLayout();

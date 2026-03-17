@@ -7,8 +7,9 @@ import { useDragLayer, useDrop, type XYCoord } from 'react-dnd';
 import type { ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import { CardStyle } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import GameCard from '@/app/_components/_sharedcomponents/Cards/GameCard';
-import { ChallengeArrow } from '@/app/_components/Gameboard/_subcomponents/gameboardSvgs';
+import { ChallengeArrow, DropActionIcon } from '@/app/_components/Gameboard/_subcomponents/gameboardSvgs';
 import { useDragArrow } from '@/app/_contexts/DragArrow.context';
+import { useDropHighlight } from '@/app/_contexts/DropHighlight.context';
 import { GAME_CARD_DRAG_TYPE } from '@/app/_constants/constants';
 
 const DEFAULT_PREVIEW_WIDTH = 120;
@@ -35,6 +36,7 @@ const MotionDiv = motion.div;
 
 export default function DragPreviewLayer() {
     const { targetRect, setTargetRect } = useDragArrow();
+    const dropHighlight = useDropHighlight();
     const { item, itemType, isDragging, clientOffset } = useDragLayer((monitor) => ({
         item: monitor.getItem() as { card: ICardData; originRect: DOMRect | null } | null,
         itemType: monitor.getItemType(),
@@ -198,8 +200,22 @@ export default function DragPreviewLayer() {
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
+                        position: 'relative',
                     }}
                 >
+                    {dropHighlight?.highlightedAction && (
+                        <Box
+                            sx={{
+                                position: 'absolute',
+                                top: -44,
+                                left: '50%',
+                                transform: 'translateX(-50%)',
+                                zIndex: 1,
+                            }}
+                        >
+                            <DropActionIcon action={dropHighlight.highlightedAction} size={36} />
+                        </Box>
+                    )}
                     <Box
                         sx={{
                             width: '100%',

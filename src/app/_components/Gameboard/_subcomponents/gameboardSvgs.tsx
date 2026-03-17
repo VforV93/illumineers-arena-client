@@ -1,4 +1,7 @@
 import React, { useState, useEffect } from 'react';
+import { Box } from '@mui/material';
+import type { DropActionType } from '@/app/_contexts/DropHighlight.context';
+import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 
 const challengeArrowStyles = `
 @keyframes challenge-arrow-flow {
@@ -117,5 +120,51 @@ export const UnitBoardBorder: React.FC<BaseSVGProps> = (props) => {
         <BaseSVG {...props} viewBox="0 0 64 64">
             <line x1="32" y1="16" x2="32" y2="48" strokeWidth="4" />
         </BaseSVG>
+    );
+};
+
+const DROP_ACTION_ICONS: Record<DropActionType, string | null> = {
+    play: null,
+    challenge: '/lorcana/game/challenger.svg',
+    playWithSing: '/lorcana/game/singer.svg',
+    playWithShift: '/lorcana/game/shift.svg',
+    moveToLocation: '/lorcana/game/castle.svg',
+    ink: '/lorcana/game/ink.svg',
+    quest: '/lorcana/ability/Lore.svg',
+};
+
+export interface DropActionIconProps {
+    action: DropActionType;
+    size?: number;
+}
+
+/** Icon shown above the dragged card indicating the drop action (play, challenge, sing, shift, move). */
+export const DropActionIcon: React.FC<DropActionIconProps> = ({ action, size = 40 }) => {
+    if (action === 'play') {
+        return (
+            <PlayArrowIcon
+                sx={{
+                    width: size,
+                    height: size,
+                    color: 'white',
+                    filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.8))',
+                }}
+            />
+        );
+    }
+    const src = DROP_ACTION_ICONS[action];
+    if (!src) return null;
+    return (
+        <Box
+            component="img"
+            src={src}
+            alt=""
+            sx={{
+                width: size,
+                height: size,
+                objectFit: 'contain',
+                filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.8))',
+            }}
+        />
     );
 };

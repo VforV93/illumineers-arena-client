@@ -12,12 +12,24 @@ export const DROP_HIGHLIGHT_PRIORITY = {
     OTHER: 0,
 } as const;
 
-type Claim = { priority: number; id: string; timestamp: number };
+/** Action type shown above dragged card when hovering over a drop zone. */
+export type DropActionType =
+    | 'play'
+    | 'challenge'
+    | 'playWithSing'
+    | 'playWithShift'
+    | 'moveToLocation'
+    | 'ink'
+    | 'quest';
+
+type Claim = { priority: number; id: string; timestamp: number; actionType?: DropActionType };
 
 interface DropHighlightContextValue {
-    claimHighlight: (priority: number, id: string) => void;
+    claimHighlight: (priority: number, id: string, actionType?: DropActionType) => void;
     releaseHighlight: (id: string) => void;
     shouldShowHighlight: (id: string) => boolean;
+    /** Action type of the currently highlighted zone (for showing symbol on dragged card). */
+    highlightedAction: DropActionType | null;
 }
 
 export const DropHighlightContext = createContext<DropHighlightContextValue | undefined>(undefined);
@@ -25,10 +37,10 @@ export const DropHighlightContext = createContext<DropHighlightContextValue | un
 export const DropHighlightProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     const [claims, setClaims] = useState<Map<string, Claim>>(new Map());
 
-    const claimHighlight = useCallback((priority: number, id: string) => {
+    const claimHighlight = useCallback((priority: number, id: string, actionType?: DropActionType) => {
         setClaims((prev) => {
             const next = new Map(prev);
-            next.set(id, { priority, id, timestamp: Date.now() });
+            next.set(id, { priority, id, timestamp: Date.now(), actionType });
             return next;
         });
     }, []);
@@ -41,7 +53,7 @@ export const DropHighlightProvider: React.FC<{ children: React.ReactNode }> = ({
         });
     }, []);
 
-    const winnerId = useMemo(() => {
+    const winnerClaim = useMemo(() => {
         const entries = Array.from(claims.values());
         if (entries.length === 0) return null;
         return entries.reduce<Claim | null>((best, curr) => {
@@ -49,8 +61,11 @@ export const DropHighlightProvider: React.FC<{ children: React.ReactNode }> = ({
             if (curr.priority > best.priority) return curr;
             if (curr.priority < best.priority) return best;
             return curr.timestamp > best.timestamp ? curr : best;
-        }, null)?.id ?? null;
+        }, null);
     }, [claims]);
+
+    const winnerId = winnerClaim?.id ?? null;
+    const highlightedAction = winnerClaim?.actionType ?? null;
 
     const shouldShowHighlight = useCallback(
         (id: string) => winnerId === id,
@@ -58,8 +73,8 @@ export const DropHighlightProvider: React.FC<{ children: React.ReactNode }> = ({
     );
 
     const value = useMemo(
-        () => ({ claimHighlight, releaseHighlight, shouldShowHighlight }),
-        [claimHighlight, releaseHighlight, shouldShowHighlight]
+        () => ({ claimHighlight, releaseHighlight, shouldShowHighlight, highlightedAction }),
+        [claimHighlight, releaseHighlight, shouldShowHighlight, highlightedAction]
     );
 
     return (
