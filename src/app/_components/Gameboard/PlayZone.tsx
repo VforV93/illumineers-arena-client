@@ -1,9 +1,10 @@
 'use client';
 
-import React from 'react';
+import React, { useRef, useEffect } from 'react';
 import { Box, Typography, useTheme } from '@mui/material';
 import { keyframes } from '@mui/system';
 import { useDrop } from 'react-dnd';
+import { useDragArrow } from '@/app/_contexts/DragArrow.context';
 import GameCard from '@/app/_components/_sharedcomponents/Cards/GameCard';
 import { CardStyle, CardActionType } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import type { ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
@@ -57,6 +58,8 @@ interface LocationDropTargetProps {
 
 const LocationDropTarget: React.FC<LocationDropTargetProps> = ({ location, isOpponent, children, sx }) => {
     const { connectedPlayer, sendGameMessage, gameState } = useGame();
+    const { setTargetRect } = useDragArrow();
+    const elementRef = useRef<HTMLDivElement | null>(null);
 
     const canDropMoveToLocation = (item: { card: ICardData }) => {
         if (isOpponent) return false;
@@ -122,6 +125,18 @@ const LocationDropTarget: React.FC<LocationDropTargetProps> = ({ location, isOpp
 
     const showDropHighlight = isOver && canDrop;
 
+    useEffect(() => {
+        const show = isOver && canDrop && isOpponent;
+        if (show && elementRef.current) {
+            // Defer set so it runs after clears from other targets (avoids race)
+            queueMicrotask(() => {
+                if (elementRef.current) setTargetRect(elementRef.current.getBoundingClientRect());
+            });
+        } else {
+            setTargetRect(null);
+        }
+    }, [isOver, canDrop, isOpponent, setTargetRect]);
+
     const highlightStyles = showDropHighlight
         ? {
               outline: `2px solid ${isOpponent ? 'var(--selection-red)' : 'var(--selection-green)'}`,
@@ -135,9 +150,15 @@ const LocationDropTarget: React.FC<LocationDropTargetProps> = ({ location, isOpp
 
     const combinedSx = Array.isArray(sx) ? [...sx, highlightStyles] : [sx || {}, highlightStyles];
 
+    const mergeRefs = (el: HTMLDivElement | null) => {
+        if (typeof dropRef === 'function') dropRef(el);
+        else if (dropRef && typeof dropRef === 'object') (dropRef as React.MutableRefObject<HTMLDivElement | null>).current = el;
+        elementRef.current = el;
+    };
+
     return (
         <Box
-            ref={dropRef as unknown as React.Ref<HTMLDivElement>}
+            ref={mergeRefs}
             sx={combinedSx}
         >
             {children}
@@ -154,6 +175,8 @@ interface CharacterDropTargetProps {
 
 const CharacterDropTarget: React.FC<CharacterDropTargetProps> = ({ character, isOpponent, children, sx }) => {
     const { connectedPlayer, sendGameMessage, gameState } = useGame();
+    const { setTargetRect } = useDragArrow();
+    const elementRef = useRef<HTMLDivElement | null>(null);
 
     const canDropOnCharacter = (item: { card: ICardData }) => {
         const c = item.card;
@@ -229,6 +252,17 @@ const CharacterDropTarget: React.FC<CharacterDropTargetProps> = ({ character, is
 
     const showDropHighlight = isOver && canDrop;
 
+    useEffect(() => {
+        const show = isOver && canDrop && isOpponent;
+        if (show && elementRef.current) {
+            queueMicrotask(() => {
+                if (elementRef.current) setTargetRect(elementRef.current.getBoundingClientRect());
+            });
+        } else {
+            setTargetRect(null);
+        }
+    }, [isOver, canDrop, isOpponent, setTargetRect]);
+
     const highlightStyles = showDropHighlight
         ? {
               outline: `2px solid ${isOpponent ? 'var(--selection-red)' : 'var(--selection-green)'}`,
@@ -243,11 +277,10 @@ const CharacterDropTarget: React.FC<CharacterDropTargetProps> = ({ character, is
     const combinedSx = Array.isArray(sx) ? [...sx, highlightStyles] : [sx || {}, highlightStyles];
 
     return (
-        <Box
-            ref={dropRef as unknown as React.Ref<HTMLDivElement>}
-            sx={combinedSx}
-        >
-            {children}
+        <Box ref={dropRef as unknown as React.Ref<HTMLDivElement>} sx={combinedSx}>
+            <Box ref={elementRef} sx={{ width: '100%', height: '100%', minWidth: 0, minHeight: 0 }}>
+                {children}
+            </Box>
         </Box>
     );
 };

@@ -3,6 +3,7 @@ import { Box, keyframes, useMediaQuery, useTheme } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import { useDrop } from 'react-dnd';
+import { useDragArrow } from '@/app/_contexts/DragArrow.context';
 import { debugBorder } from '@/app/_utils/debug';
 import useScreenOrientation from '@/app/_utils/useScreenOrientation';
 import GameCard from '../_sharedcomponents/Cards/GameCard';
@@ -44,6 +45,8 @@ const LocationDropTarget: React.FC<LocationDropTargetProps> = ({
     className,
 }) => {
     const { connectedPlayer, sendGameMessage, gameState } = useGame();
+    const { setTargetRect } = useDragArrow();
+    const elementRef = useRef<HTMLDivElement | null>(null);
 
     const canDropMoveToLocation = (item: { card: ICardData }) => {
         if (isOpponent) return false;
@@ -109,6 +112,14 @@ const LocationDropTarget: React.FC<LocationDropTargetProps> = ({
 
     const showDropHighlight = isOver && canDrop;
 
+    useEffect(() => {
+        if (isOver && canDrop && isOpponent && elementRef.current) {
+            queueMicrotask(() => setTargetRect(elementRef.current!.getBoundingClientRect()));
+        } else if (isOpponent) {
+            setTargetRect(null);
+        }
+    }, [isOver, canDrop, isOpponent, setTargetRect]);
+
     const highlightStyles = showDropHighlight
         ? {
               outline: `2px solid ${isOpponent ? 'var(--selection-red)' : 'var(--selection-green)'}`,
@@ -122,9 +133,15 @@ const LocationDropTarget: React.FC<LocationDropTargetProps> = ({
 
     const combinedSx = Array.isArray(sx) ? [...sx, highlightStyles] : [sx || {}, highlightStyles];
 
+    const mergeRefs = (el: HTMLDivElement | null) => {
+        if (typeof dropRef === 'function') dropRef(el);
+        else if (dropRef && typeof dropRef === 'object') (dropRef as React.MutableRefObject<HTMLDivElement | null>).current = el;
+        elementRef.current = el;
+    };
+
     return (
         <Box
-            ref={dropRef as unknown as React.Ref<HTMLDivElement>}
+            ref={mergeRefs}
             sx={combinedSx}
             className={className}
         >
@@ -142,6 +159,8 @@ interface CharacterDropTargetProps {
 
 const CharacterDropTarget: React.FC<CharacterDropTargetProps> = ({ character, isOpponent, children, sx }) => {
     const { connectedPlayer, sendGameMessage, gameState } = useGame();
+    const { setTargetRect } = useDragArrow();
+    const elementRef = useRef<HTMLDivElement | null>(null);
 
     const canDropOnCharacter = (item: { card: ICardData }) => {
         const c = item.card;
@@ -217,6 +236,16 @@ const CharacterDropTarget: React.FC<CharacterDropTargetProps> = ({ character, is
 
     const showDropHighlight = isOver && canDrop;
 
+    useEffect(() => {
+        if (isOver && canDrop && isOpponent && elementRef.current) {
+            queueMicrotask(() => {
+                if (elementRef.current) setTargetRect(elementRef.current.getBoundingClientRect());
+            });
+        } else {
+            setTargetRect(null);
+        }
+    }, [isOver, canDrop, isOpponent, setTargetRect]);
+
     const highlightStyles = showDropHighlight
         ? {
               outline: `2px solid ${isOpponent ? 'var(--selection-red)' : 'var(--selection-green)'}`,
@@ -231,11 +260,10 @@ const CharacterDropTarget: React.FC<CharacterDropTargetProps> = ({ character, is
     const combinedSx = Array.isArray(sx) ? [...sx, highlightStyles] : [sx || {}, highlightStyles];
 
     return (
-        <Box
-            ref={dropRef as unknown as React.Ref<HTMLDivElement>}
-            sx={combinedSx}
-        >
-            {children}
+        <Box ref={dropRef as unknown as React.Ref<HTMLDivElement>} sx={combinedSx}>
+            <Box ref={elementRef} sx={{ width: '100%', height: '100%', minWidth: 0, minHeight: 0 }}>
+                {children}
+            </Box>
         </Box>
     );
 };

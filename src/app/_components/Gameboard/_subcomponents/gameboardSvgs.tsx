@@ -1,4 +1,92 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+
+const challengeArrowPulse = `
+@keyframes challenge-arrow-pulse {
+    0%, 100% { opacity: 1; stroke-width: 3; }
+    50% { opacity: 0.4; stroke-width: 5; }
+}
+`;
+
+export interface ChallengeArrowProps {
+    fromRect: DOMRect;
+    toRect: DOMRect;
+}
+
+/** Pulsing red arrow from source to target, used during challenge drag-and-drop. */
+export const ChallengeArrow: React.FC<ChallengeArrowProps> = ({ fromRect, toRect }) => {
+    const [viewport, setViewport] = useState({ w: 0, h: 0 });
+    useEffect(() => {
+        const update = () =>
+            setViewport({ w: window.innerWidth, h: window.innerHeight });
+        update();
+        window.addEventListener('resize', update);
+        return () => window.removeEventListener('resize', update);
+    }, []);
+
+    if (viewport.w === 0 || viewport.h === 0) return null;
+
+    const fromX = fromRect.left + fromRect.width / 2;
+    const fromY = fromRect.top + fromRect.height / 2;
+    const toX = toRect.left + toRect.width / 2;
+    const toY = toRect.top + toRect.height / 2;
+
+    // Parabolic arc: always bulge upward (top-to-bottom curve) whether coming from left or right
+    const dx = toX - fromX;
+    const dy = toY - fromY;
+    const mx = (fromX + toX) / 2;
+    const my = (fromY + toY) / 2;
+    const len = Math.hypot(dx, dy);
+    const bulge = 0.3; // arc intensity (fraction of line length)
+    // Pick perpendicular that points upward (negative y in screen coords)
+    const perpX = dx >= 0 ? dy : -dy;
+    const perpY = dx >= 0 ? -dx : dx;
+    const ctrlX = mx + (perpX / len || 0) * len * bulge;
+    const ctrlY = my + (perpY / len || 0) * len * bulge;
+    const pathD = `M ${fromX} ${fromY} Q ${ctrlX} ${ctrlY} ${toX} ${toY}`;
+
+    return (
+        <svg
+            width={viewport.w}
+            height={viewport.h}
+            viewBox={`0 0 ${viewport.w} ${viewport.h}`}
+            preserveAspectRatio="none"
+            style={{
+                position: 'absolute',
+                left: 0,
+                top: 0,
+                pointerEvents: 'none',
+                zIndex: 1999,
+            }}
+            xmlns="http://www.w3.org/2000/svg"
+        >
+            <style>{challengeArrowPulse}</style>
+            <defs>
+                <marker
+                    id="challenge-arrowhead"
+                    markerWidth="10"
+                    markerHeight="7"
+                    refX="9"
+                    refY="3.5"
+                    orient="auto"
+                >
+                    <polygon points="0 0, 10 3.5, 0 7" fill="#ef4444" />
+                </marker>
+            </defs>
+            <path
+                d={pathD}
+                fill="none"
+                stroke="#ef4444"
+                strokeWidth="3"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                markerEnd="url(#challenge-arrowhead)"
+                style={{
+                    animation: 'challenge-arrow-pulse 0.8s ease-in-out infinite',
+                }}
+            />
+        </svg>
+    );
+};
 
 interface BaseSVGProps extends React.SVGProps<SVGSVGElement> {
     width?: number | string;
