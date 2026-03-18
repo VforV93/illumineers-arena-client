@@ -47,9 +47,12 @@ function HandZoneFanScroll({
     const scrollRef = useRef<HTMLDivElement>(null);
     const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
     const [containerWidth, setContainerWidth] = useState(0);
-    const { isAnyCardDragging } = useDragLayer((monitor) => ({
-        isAnyCardDragging: monitor.isDragging(),
-    }));
+    // Stable refs so the selector returns the same object when value unchanged (avoids extra re-renders).
+    const resultWhenDragging = useRef({ isAnyCardDragging: true as const });
+    const resultWhenNotDragging = useRef({ isAnyCardDragging: false as const });
+    const { isAnyCardDragging } = useDragLayer((monitor) =>
+        monitor.isDragging() ? resultWhenDragging.current : resultWhenNotDragging.current
+    );
     const wasDraggingRef = useRef(false);
     const ignoreHoverUntilMouseMoveRef = useRef(false);
 
