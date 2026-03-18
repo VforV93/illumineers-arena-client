@@ -3,6 +3,21 @@ import {
     StoredDeck
 } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import { IUser } from '@/app/_contexts/UserTypes';
+import type { IDeckCard } from '@/app/_hooks/data/cards';
+
+/**
+ * Deterministic deck ID from card list (same composition => same id).
+ * Used for add-deck and edit-deck; backend expects this value as contentDeckId.
+ */
+export const generateDeterministicDeckID = (deck: IDeckCard[]): string => {
+    const sorted = [...deck].sort((a, b) => a.id.localeCompare(b.id));
+    const deckString = sorted.map((c) => `${c.id}:${c.count}`).join('|');
+    let hash = 5381;
+    for (let i = 0; i < deckString.length; i++) {
+        hash = ((hash << 5) + hash) + deckString.charCodeAt(i);
+    }
+    return (hash >>> 0).toString(36);
+};
 
 /**
  * Gets user information for a payload, using anonymous user if none provided

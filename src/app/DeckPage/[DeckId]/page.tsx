@@ -37,7 +37,8 @@ import {
     ComboboxItem,
     ComboboxList,
 } from '@/app/_components/ui/combobox';
-import { IDeckCard, IDeckData, DeckSource } from '@/app/_hooks/data/cards';
+import { IDeckCard } from '@/app/_hooks/data/cards';
+import { generateDeterministicDeckID } from '@/app/_utils/DeckStorageUtils';
 import { Pencil } from 'lucide-react';
 import { s3CardImageURL } from '@/app/_utils/s3Utils';
 import PreviewCardWithVariant from '@/app/_components/_sharedcomponents/Cards/PreviewCardWithVariant';
@@ -72,7 +73,7 @@ const DeckDetails: React.FC = () => {
 
     // Card map + deck mutations for editing
     const { data: cardMap = [] } = useCardMapQuery();
-    const { saveDeck } = useDecksQuery({ enabled: false });
+    const { saveDeck, editDeck } = useDecksQuery({ enabled: false });
 
     // Implemented cards and filters for add-card panel
     const {
@@ -176,14 +177,14 @@ const DeckDetails: React.FC = () => {
 
     const deckWithUnimplemented = deck
         ? {
-              ...deck,
-              deck: {
-                  ...deck.deck,
-                  deckJSON: currentDeckCards,
-                  ink_colors: displayInkColors,
-              },
-              unimplementedCards: unimplementedCardsInDeck,
-          }
+            ...deck,
+            deck: {
+                ...deck.deck,
+                deckJSON: currentDeckCards,
+                ink_colors: displayInkColors,
+            },
+            unimplementedCards: unimplementedCardsInDeck,
+        }
         : undefined;
 
     const selectedCardOption = useMemo(
@@ -302,34 +303,31 @@ const DeckDetails: React.FC = () => {
             const inkColors = Array.from(
                 new Set(updatedDeckCards.flatMap((card) => card.ink_colors)),
             );
+            const name = editedDeckName || deck.deck.name;
+            const contentDeckId = generateDeterministicDeckID(updatedDeckCards);
 
-            const deckData: IDeckData = {
-                metadata: {
-                    name: editedDeckName || deck.deck.name,
-                    author: undefined,
-                },
-                deck: updatedDeckCards,
-                deckSource: (deck.deck.source as DeckSource) || DeckSource.Lorcana,
-                deckID: deck.id,
-                deckList: '',
-                isBuiltInDeck: false,
+            // Edit existing deck: backend returns 409 for no changes/duplicate; noThrowForStatuses avoids error overlay
+            const result = await editDeck(deck.id, {
+                name,
+                deckJSON: updatedDeckCards,
+                contentDeckId,
                 ink_colors: inkColors,
-            };
+            });
 
-            const newDeckId = await saveDeck(deckData);
-            if (!newDeckId) {
-                throw new Error(
-                    'There was an error when saving the deck to the server.',
-                );
+            if (!result.success) {
+                setDeckErrorDetails(result.message);
+                setErrorModalOpen(true);
+                return;
             }
 
             setOriginalDeckCards(updatedDeckCards);
             setIsEditMode(false);
             setIsEditDialogOpen(false);
-            router.push(`/DeckPage/${newDeckId}`);
+            router.push(`/DeckPage/${result.deckId}`);
         } catch (error) {
             console.error('Failed to save deck:', error);
-            setDeckErrorDetails('Couldn\'t save deck. Please try again later.');
+            const message = error instanceof Error ? error.message : 'Couldn\'t save deck. Please try again later.';
+            setDeckErrorDetails(message);
             setErrorModalOpen(true);
         } finally {
             setIsSaving(false);
@@ -435,9 +433,9 @@ const DeckDetails: React.FC = () => {
                                         backgroundImage: `url(/lorcana/inks/${color}.svg)`,
                                         ...(selectedInkColors.includes(color)
                                             ? {
-                                                  filter:
-                                                      'drop-shadow(0 0 2px rgba(255,255,255,0.9)) drop-shadow(0 0 4px rgba(255,255,255,0.8)) drop-shadow(0 0 8px rgba(255,255,255,0.6))',
-                                              }
+                                                filter:
+                                                    'drop-shadow(0 0 2px rgba(255,255,255,0.9)) drop-shadow(0 0 4px rgba(255,255,255,0.8)) drop-shadow(0 0 8px rgba(255,255,255,0.6))',
+                                            }
                                             : {}),
                                     }}
                                     title={color.charAt(0).toUpperCase() + color.slice(1)}

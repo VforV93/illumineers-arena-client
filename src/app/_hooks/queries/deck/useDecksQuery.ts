@@ -3,7 +3,7 @@ import { useSession } from 'next-auth/react';
 import { useUser } from '@/app/_contexts/User.context';
 import { StoredDeck, DisplayDeck } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import { convertToDisplayDecks } from '@/app/_utils/DeckStorageUtils';
-import { loadDecks, deleteDecks, toggleFavouriteDeck, saveDeckToServer } from '@/app/_hooks/data/decks';
+import { loadDecks, deleteDecks, toggleFavouriteDeck, saveDeckToServer, editDeckOnServer, type EditDeckResult } from '@/app/_hooks/data/decks';
 import { IDeckData } from '@/app/_hooks/data/cards';
 import { DECK_QUERY_KEYS } from '../queryKeys';
 
@@ -46,17 +46,17 @@ export const useDecksQuery = (options: UseDecksQueryOptions = {}) => {
     });
 
     // Convert to display format if requested
-    const decks: DisplayDeck[] | StoredDeck[] = format === 'display' 
+    const decks: DisplayDeck[] | StoredDeck[] = format === 'display'
         ? convertToDisplayDecks(query.data || []) as DisplayDeck[]
         : (query.data || []) as StoredDeck[];
 
     const savedDecks: StoredDeck[] = query.data || [];
 
     // When format is 'display', also return separated userDecks and structuredDecks
-    let userDecks = format === 'display' 
+    let userDecks = format === 'display'
         ? (decks as DisplayDeck[]).filter(deck => !deck.isBuiltInDeck)
         : [];
-    
+
     let structuredDecks = format === 'display'
         ? (decks as DisplayDeck[]).filter(deck => deck.isBuiltInDeck)
         : [];
@@ -126,7 +126,7 @@ export const useDecksQuery = (options: UseDecksQueryOptions = {}) => {
         },
     });
 
-    // Save deck mutation
+    // Save deck mutation (for adding new decks only)
     const saveDeckMutation = useMutation({
         mutationFn: async ({ deckData }: { deckData: IDeckData }) => {
             if (!user) {
@@ -135,12 +135,31 @@ export const useDecksQuery = (options: UseDecksQueryOptions = {}) => {
             return saveDeckToServer(deckData);
         },
         onSuccess: () => {
-            // After saving, refresh decks
             queryClient.invalidateQueries({ queryKey: DECK_QUERY_KEYS.LISTS(role) });
         },
     });
 
-    // Wrapper functions to maintain backward compatibility with existing API
+    // Edit deck mutation (soft-delete old, create new; for editing existing deck)
+    const editDeckMutation = useMutation({
+        mutationFn: async ({
+            deckId,
+            payload,
+        }: {
+            deckId: string;
+            payload: { name: string; deckJSON: unknown[]; contentDeckId: string; ink_colors?: string[] };
+        }): Promise<EditDeckResult> => {
+            if (!user?.authenticated) {
+                throw new Error('User must be authenticated to edit deck');
+            }
+            return editDeckOnServer(deckId, payload);
+        },
+        onSuccess: (result, { deckId }) => {
+            if (!result.success) return;
+            queryClient.invalidateQueries({ queryKey: DECK_QUERY_KEYS.LISTS(role) });
+            queryClient.invalidateQueries({ queryKey: DECK_QUERY_KEYS.DETAIL(deckId) });
+        },
+    });
+
     const deleteDecksHandler = async (deckIds: string[]) => {
         await deleteDecksMutation.mutateAsync(deckIds);
     };
@@ -153,6 +172,13 @@ export const useDecksQuery = (options: UseDecksQueryOptions = {}) => {
         return await saveDeckMutation.mutateAsync({ deckData });
     };
 
+    const editDeckHandler = async (
+        deckId: string,
+        payload: { name: string; deckJSON: unknown[]; contentDeckId: string; ink_colors?: string[] }
+    ): Promise<EditDeckResult> => {
+        return await editDeckMutation.mutateAsync({ deckId, payload });
+    };
+
     return {
         ...query,
         decks,
@@ -162,10 +188,10 @@ export const useDecksQuery = (options: UseDecksQueryOptions = {}) => {
         error: query.error ? (query.error as Error).message || 'An error occurred' : null,
         isLoading: query.isLoading,
         refetch: query.refetch,
-        // Mutation handlers (backward compatible API)
         deleteDecks: deleteDecksHandler,
         toggleFavorite: toggleFavoriteHandler,
         saveDeck: saveDeckHandler,
+        editDeck: editDeckHandler,
     };
 };
 

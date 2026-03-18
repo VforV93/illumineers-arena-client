@@ -6,6 +6,7 @@ import {
     IDeckData,
     fetchCardMap,
 } from '@/app/_hooks/data/cards';
+import { generateDeterministicDeckID } from '@/app/_utils/DeckStorageUtils';
 import { CARD_QUERY_KEYS } from './queryKeys';
 
 interface UseDeckListDataOptions {
@@ -14,30 +15,6 @@ interface UseDeckListDataOptions {
     fetchAll?: boolean;
     enabled?: boolean;
 }
-
-/**
- * Generates a deterministic deck ID based on card IDs and counts
- * The same deck composition will always produce the same ID regardless of order
- */
-const generateDeterministicDeckID = (deck: IDeckCard[]): string => {
-    // Sort cards by id to ensure order-independence
-    const sortedCards = [...deck].sort((a, b) => a.id.localeCompare(b.id));
-    
-    // Create a normalized string representation using only id and count
-    const deckString = sortedCards.map(card => `${card.id}:${card.count}`).join('|');
-    
-    // Simple deterministic hash function (djb2 algorithm)
-    let hash = 5381;
-    for (let i = 0; i < deckString.length; i++) {
-        hash = ((hash << 5) + hash) + deckString.charCodeAt(i); // hash * 33 + char
-        hash = hash & hash; // Convert to 32-bit integer
-    }
-    
-    // Convert to unsigned and then to alphanumeric base36 string
-    const hashStr = (hash >>> 0).toString(36);
-    
-    return hashStr;
-};
 
 const findCardByNames = (cardMap: ICardMapEntry[], cardName: string, cardSubtitle: string): ICardMapEntry | null => {
     return cardMap.find(card =>

@@ -89,6 +89,32 @@ export const saveDeckToServer = async (deckData: IDeckData) => {
     }
 };
 
+export type EditDeckResult = { success: true; deckId: string } | { success: false; message: string };
+
+/**
+ * Edits an existing deck. Backend returns 409 for no changes / duplicate.
+ * Uses normal post(); catches errors and returns a result so the UI can show the message
+ * in the modal (same pattern as other flows) without triggering the dev error overlay.
+ */
+export const editDeckOnServer = async (
+    deckId: string,
+    payload: { name: string; deckJSON: unknown[]; contentDeckId: string; ink_colors?: string[] }
+): Promise<EditDeckResult> => {
+    try {
+        const data = await apiClient.post<{ success: boolean; message?: string; deck?: { id: string } }>(
+            `/edit-deck/${encodeURIComponent(deckId)}`,
+            payload
+        );
+        if (!data.success || !data.deck?.id) {
+            throw new Error(data?.message || 'Deck data not returned from server');
+        }
+        return { success: true, deckId: data.deck.id };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : 'Couldn\'t save deck. Please try again.';
+        return { success: false, message };
+    }
+};
+
 /**
  * Retrieves a deck by its ID
  * @param deckId Deck ID to retrieve
