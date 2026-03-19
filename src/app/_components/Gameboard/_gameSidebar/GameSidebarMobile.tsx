@@ -1,7 +1,14 @@
 'use client';
 
 import { useState } from 'react';
-import { Box, Typography, IconButton } from '@mui/material';
+import { Box, Typography, IconButton, keyframes } from '@mui/material';
+import { useOpponentChatNotification } from '@/app/_hooks/useOpponentChatNotification';
+
+const pulseChat = keyframes`
+  0%   { background: transparent; color: white; }
+  50%  { background: rgba(189,198,17,0.6); box-shadow: 0 0 16px rgba(172,220,0,0.7); color: white; }
+  100% { background: transparent; color: white; }
+`;
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import { SettingsOutlined, Flag, BugReport, Fullscreen, FullscreenExit } from '@mui/icons-material';
 import Chat from '@/app/_components/_sharedcomponents/Chat/Chat';
@@ -104,6 +111,7 @@ export default function GameSidebarMobile({
 }: GameSidebarMobileProps) {
     const [chatMessage, setChatMessage] = useState('');
     const { sendGameMessage, isSpectator } = useGame();
+    const { shouldAnimate: chatShouldAnimate } = useOpponentChatNotification(open);
     const {
         playerName,
         playerAvatar,
@@ -236,7 +244,16 @@ export default function GameSidebarMobile({
                                 <Typography sx={{ fontFamily: 'monospace', fontWeight: 'bold', fontSize: '0.9rem', color: 'rgba(255, 255, 255, 0.6)', marginBottom: 0 }}>{formatTime(opponentCountdown)}</Typography>
                             )}
                             {controlsButtons}
-                            <Box sx={{ ...mobileBarStyles.expandButton, '& .MuiSvgIcon-root': { fontSize: '1.5rem' } }} onClick={onToggle} role="button" aria-label="Apri sidebar">
+                            <Box
+                                sx={{
+                                    ...mobileBarStyles.expandButton,
+                                    '& .MuiSvgIcon-root': { fontSize: '1.5rem' },
+                                    animation: chatShouldAnimate ? `${pulseChat} 3s infinite ease-in-out` : 'none',
+                                }}
+                                onClick={onToggle}
+                                role="button"
+                                aria-label="Apri sidebar"
+                            >
                                 <ChevronLeftIcon />
                             </Box>
                         </>

@@ -37,6 +37,11 @@ interface IGameContextType {
     isSpectator: boolean;
     lastQueueHeartbeat: number;
     createNewSocket: () => Socket | undefined;
+    freeChatRequestPending: boolean;
+    setFreeChatRequestPending: (pending: boolean) => void;
+    freeChatRequestSent: boolean;
+    setFreeChatRequestSent: (sent: boolean) => void;
+    freeChatEnabled: boolean;
 }
 
 export const GameContext = createContext<IGameContextType | undefined>(undefined);
@@ -52,6 +57,9 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     const { openPopup, clearPopups, prunePromptStatePopups } = usePopup();
     const { user } = useUser();
     const [isSpectator, setIsSpectator] = useState<boolean>(false);
+    const [freeChatRequestPending, setFreeChatRequestPending] = useState<boolean>(false);
+    const [freeChatRequestSent, setFreeChatRequestSent] = useState<boolean>(false);
+    const lastOpponentMsgDateRef = useRef<string | undefined>(undefined);
     const searchParams = useSearchParams();
     const router = useRouter();
     const { distributionPromptData, setDistributionPrompt, clearDistributionPrompt, initDistributionPrompt } = useDistributionPrompt();
@@ -257,6 +265,15 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
             setBugReportState(result);
         })
 
+        newSocket.on('freeChatRequest', () => {
+            setFreeChatRequestPending(true);
+            playSound('incomingMessage');
+        });
+
+        newSocket.on('freeChatResponse', () => {
+            setFreeChatRequestSent(false);
+        });
+
         if (socket) {
             socket.disconnect();
         }
@@ -317,6 +334,8 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     const resetStates = () => {
         setLobbyState(null);
         setGameState(null);
+        setFreeChatRequestPending(false);
+        setFreeChatRequestSent(false);
     }
 
     const getConnectedPlayerPrompt = () => {
@@ -328,6 +347,8 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         const promptData = gameState.players[connectedPlayer]?.promptState?.distributeAmongTargets;
         setDistributionPrompt(uuid, amount, promptData);
     };
+
+    const freeChatEnabled = lobbyState?.freeChatEnabled ?? false;
 
     return (
         <GameContext.Provider
@@ -346,7 +367,12 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
                 distributionPromptData,
                 isSpectator,
                 lastQueueHeartbeat,
-                createNewSocket
+                createNewSocket,
+                freeChatRequestPending,
+                setFreeChatRequestPending,
+                freeChatRequestSent,
+                setFreeChatRequestSent,
+                freeChatEnabled
             }}
         >
             {children}

@@ -24,7 +24,6 @@ export const useSoundHandler = (options: SoundHandlerOptions = {}) => {
         enabled = true,
     } = options;
 
-    // Store audio objects and last play time for incomingMessage only
     const audioRefs = useRef<Map<string, HTMLAudioElement>>(new Map());
     const lastIncomingMessageTime = useRef<number>(0);
     // Get preferences based on user type

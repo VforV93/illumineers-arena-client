@@ -62,7 +62,7 @@ export const SelectCardsPopupModal = ({ data }: ButtonProps) => {
         return (
             <div className="flex flex-col gap-4 w-full min-w-0">
                 <header className="flex items-center justify-center gap-2 relative w-full shrink-0">
-                    <h2 className="text-base sm:text-lg font-medium text-center text-foreground flex-1 min-w-0 truncate pr-8">
+                    <h2 className="text-base sm:text-lg font-medium text-center text-foreground flex-1 min-w-0 truncate px-8">
                         {data.title}
                     </h2>
                     <button
@@ -81,7 +81,7 @@ export const SelectCardsPopupModal = ({ data }: ButtonProps) => {
     return (
         <div className="flex flex-col gap-4 w-full min-w-0">
             <header className="flex items-center justify-center gap-2 relative w-full shrink-0">
-                <h2 className="text-base sm:text-lg font-medium text-center text-foreground flex-1 min-w-0 truncate pr-20">
+                <h2 className="text-base sm:text-lg font-medium text-center text-foreground flex-1 min-w-0 truncate px-8">
                     {data.title}
                 </h2>
                 {data.title === 'Mulligan Step' && (
@@ -102,7 +102,7 @@ export const SelectCardsPopupModal = ({ data }: ButtonProps) => {
             </header>
 
             {data.description && (
-                <p className="text-base sm:text-sm text-muted-foreground break-words">
+                <p className="text-base sm:text-sm text-center text-muted-foreground break-words">
                     {data.description}
                 </p>
             )}

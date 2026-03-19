@@ -31,6 +31,11 @@ export const MockGameProvider = ({ children }: { children: ReactNode }) => (
             isSpectator: false,
             lastQueueHeartbeat: Date.now(),
             createNewSocket: () => undefined,
+            freeChatRequestPending: false,
+            setFreeChatRequestPending: () => {},
+            freeChatRequestSent: false,
+            setFreeChatRequestSent: () => {},
+            freeChatEnabled: false,
         }}
     >
         {children}
