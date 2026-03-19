@@ -59,10 +59,10 @@ export const AppButton = React.forwardRef<HTMLButtonElement, AppButtonProps>(
                 className={cn('cursor-pointer', className)}
                 {...props}
             >
-                <span className="inline-flex items-center gap-1">
+                <span className="inline-block items-center gap-1">
                     {children}
                     {shortcut && (
-                        <Kbd aria-label={shortcut.label} color="white">{shortcut.symbol}</Kbd>
+                        <Kbd aria-label={shortcut.label} color="white" className="ml-2">{shortcut.symbol}</Kbd>
                     )}
                 </span>
             </Button>

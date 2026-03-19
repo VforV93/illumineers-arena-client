@@ -58,7 +58,7 @@ export const MatchSettingsGroup: React.FC<MatchSettingsGroupProps> = ({
                             onFormatChange(value as LorcanaGameFormat)
                         }
                     >
-                        <SelectTrigger className="h-7 w-full border-none bg-transparent px-0 py-0 text-xs shadow-none focus:ring-0 focus:ring-offset-0">
+                        <SelectTrigger className="h-8 w-full border-none bg-transparent px-0 py-0 text-xs shadow-none focus:ring-0 focus:ring-offset-0 [&>span]:h-full [&>span]:flex [&>span]:items-center">
                             <SelectValue placeholder="Format" />
                         </SelectTrigger>
                         <SelectContent>
@@ -86,7 +86,7 @@ export const MatchSettingsGroup: React.FC<MatchSettingsGroupProps> = ({
                         }
                         placeholder="Match length"
                         options={gamesToWinSelectOptions}
-                        className="h-7 w-full border-none bg-transparent px-0 py-0 text-xs shadow-none focus:ring-0 focus:ring-offset-0"
+                        className="h-8 w-full border-none bg-transparent px-0 py-0 text-xs shadow-none focus:ring-0 focus:ring-offset-0"
                     />
                 </div>
             </div>

@@ -619,13 +619,14 @@ const GameCard: React.FC<IGameCardProps> = ({
 
                     <span style={{ backgroundColor: 'rgba(0, 0, 0, 0.3)', borderRadius: '0 0 0.5rem 0.5rem' }}>
                         <ImageWithFallback
-                                src={cardUrl}
-                                alt={`${card.printedType || 'Card'} image`}
-                                width={667}
-                                height={676}
-                                style={styles.cardImage}
-                                unoptimized
-                            />
+                            src={cardUrl}
+                            alt={`${card.printedType || 'Card'} image`}
+                            width={667}
+                            height={676}
+                            style={{ ...styles.cardImage, WebkitUserDrag: 'none' } as React.CSSProperties}
+                            draggable={false}
+                            unoptimized
+                        />
                     </span>
                 </Box>
                 {/* track subcards to avoid linter complaining about unused prop */}

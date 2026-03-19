@@ -1,6 +1,4 @@
-import type { Preview } from '@storybook/nextjs';
-// eslint-disable-next-line @typescript-eslint/no-require-imports -- Storybook mock
-const { createNavigation } = require('@storybook/nextjs/navigation.mock');
+import type { Preview } from '@storybook/nextjs-vite';
 import React, { useEffect } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SessionProvider } from 'next-auth/react';
@@ -41,7 +39,7 @@ const preview: Preview = {
     async ({ parameters }) => {
       const nextjs = parameters.nextjs as { appDirectory?: boolean; router?: Record<string, unknown> } | undefined;
       if (nextjs?.appDirectory) {
-        const { createNavigation } = await import('@storybook/nextjs/navigation.mock');
+        const { createNavigation } = await import('@storybook/nextjs-vite/navigation.mock');
         createNavigation(nextjs?.router ?? {});
       }
     },
