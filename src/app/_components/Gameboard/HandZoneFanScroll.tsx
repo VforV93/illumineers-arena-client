@@ -3,6 +3,7 @@
 import React, { useRef, useState, useMemo } from 'react';
 import { Box, Typography } from '@mui/material';
 import { motion } from 'framer-motion';
+import { useDragLayer } from 'react-dnd';
 import GameCard from '@/app/_components/_sharedcomponents/Cards/GameCard';
 import { ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import { CardStyle } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
@@ -46,11 +47,19 @@ function HandZoneFanScroll({
     const scrollRef = useRef<HTMLDivElement>(null);
     const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
     const [containerWidth, setContainerWidth] = useState(0);
+    // Stable refs so the selector returns the same object when value unchanged (avoids extra re-renders).
+    const resultWhenDragging = useRef({ isAnyCardDragging: true as const });
+    const resultWhenNotDragging = useRef({ isAnyCardDragging: false as const });
+    const { isAnyCardDragging } = useDragLayer((monitor) =>
+        monitor.isDragging() ? resultWhenDragging.current : resultWhenNotDragging.current
+    );
+    const wasDraggingRef = useRef(false);
+    const ignoreHoverUntilMouseMoveRef = useRef(false);
 
     const n = cards.length;
     const displayCards = n > 0 ? cards : [];
     const cardHeight = CARD_WIDTH / CARD_ASPECT;
-    const showFullIndex = hoveredIndex !== null && hoveredIndex >= 0 && hoveredIndex < n;
+    const showFullIndex = hoveredIndex !== null;
 
     const trackWidth = useMemo(() => {
         if (n <= 0) return 0;
@@ -78,6 +87,29 @@ function HandZoneFanScroll({
             window.removeEventListener('resize', updateWidth);
         };
     }, []);
+
+    React.useEffect(() => {
+        if (isAnyCardDragging) {
+            ignoreHoverUntilMouseMoveRef.current = true;
+            setHoveredIndex(null);
+        } else if (wasDraggingRef.current && typeof window !== 'undefined') {
+            ignoreHoverUntilMouseMoveRef.current = true;
+            setHoveredIndex(null);
+
+            const unlockHover = () => {
+                ignoreHoverUntilMouseMoveRef.current = false;
+            };
+
+            window.addEventListener('mousemove', unlockHover, { once: true });
+            wasDraggingRef.current = isAnyCardDragging;
+
+            return () => {
+                window.removeEventListener('mousemove', unlockHover);
+            };
+        }
+
+        wasDraggingRef.current = isAnyCardDragging;
+    }, [isAnyCardDragging]);
 
     const fanHeight = useMemo(() => {
         return Math.ceil(cardHeight * HOVER_SCALE) + (cardHeight/3);
@@ -277,7 +309,7 @@ function HandZoneFanScroll({
                         const pos = getFanPosition(index, showFullIndex);
                         const isHighlighted = showFullIndex && hoveredIndex === index;
                         const distanceFromHovered =
-                            hoveredIndex === null ? null : Math.abs(index - hoveredIndex);
+                            showFullIndex ? Math.abs(index - hoveredIndex) : null;
                         const extraShift =
                             showFullIndex && hoveredIndex !== null && index > hoveredIndex
                                 ? SHIFT_AFTER_SELECTED
@@ -294,7 +326,11 @@ function HandZoneFanScroll({
                                 isHighlighted={isHighlighted}
                                 distanceFromHovered={distanceFromHovered}
                                 n={n}
-                                onMouseEnter={() => setHoveredIndex(index)}
+                                onMouseEnter={() => {
+                                    if (!ignoreHoverUntilMouseMoveRef.current) {
+                                        setHoveredIndex(index);
+                                    }
+                                }}
                                 onMouseLeave={() => setHoveredIndex(null)}
                                 onWheelScroll={(deltaX) => scrollRef.current?.scrollBy({ left: deltaX })}
                             >
