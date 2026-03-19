@@ -125,18 +125,25 @@ export function DateTimePicker({
                     <CalendarIcon className="h-4 w-4 shrink-0 text-white/60" aria-hidden />
                     <span className="min-w-0 flex-1 truncate">{displayLabel}</span>
                     {value && (
-                        <button
-                            type="button"
+                        <span
+                            role="button"
+                            tabIndex={0}
                             onClick={(e) => {
                                 e.preventDefault();
                                 e.stopPropagation();
                                 handleClear();
                             }}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === ' ') {
+                                    e.preventDefault();
+                                    handleClear();
+                                }
+                            }}
                             className="shrink-0 rounded p-1 text-white/50 hover:bg-white/15 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
                             aria-label="Clear date and time"
                         >
                             <X className="h-4 w-4" aria-hidden />
-                        </button>
+                        </span>
                     )}
                 </Button>
             </PopoverTrigger>

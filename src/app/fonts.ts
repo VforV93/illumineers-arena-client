@@ -34,3 +34,10 @@ export const barlow = localFont({
     display: 'swap',
     preload: true,
 })
+
+export const lorcanaGlyphsFont = localFont({
+    src: './fonts/DYHTXW-LorcanaCardGlyphsRegular.ttf',
+    variable: '--font-lorcana-glyphs',
+    display: 'block',
+    preload: false,
+})

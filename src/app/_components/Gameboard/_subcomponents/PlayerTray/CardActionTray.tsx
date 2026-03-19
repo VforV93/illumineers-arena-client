@@ -1,62 +1,11 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Box } from '@mui/material';
 import { AppDialog } from '@/app/_components/ui/AppDialog/AppDialog';
 import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
 import { useGame } from '@/app/_contexts/Game.context';
-import { keyframes } from '@mui/system';
 import { debugBorder } from '@/app/_utils/debug';
 import useScreenOrientation from '@/app/_utils/useScreenOrientation';
-
-const pulseYellowTimer = keyframes`
-0% {
-  background: rgba(0, 0, 0, 0.3);
-}
-50% {
-  background: rgba(251, 211, 13, 0.6);
-  box-shadow: 0 0 16px rgba(220, 185, 0, 0.7);
-}
-100% {
-  background: rgba(0, 0, 0, 0.3);
-}
-`;
-
-const pulseRedTimer = keyframes`
-0% {
-  background: rgba(0, 0, 0, 0.3);
-}
-50% {
-  background: rgba(255, 0, 0, 0.6);
-  box-shadow: 0 0 16px rgba(255, 0, 0, 0.7);
-}
-100% {
-  background: rgba(0, 0, 0, 0.3);
-}
-`;
-
-
-const getTimerStyles = (warning: boolean, danger: boolean) => ({
-    timeRemaining: {
-        textAlign: 'center',
-        alignItems: 'center',
-        justifyContent: 'center',
-        fontSize: '0.8rem',
-        width: '5rem',
-        color: 'white',
-        backgroundColor: 'rgba(0, 0, 0, 0.3)',
-        padding: '0.25rem',
-        borderRadius: '0.25rem',
-        animation: warning ? `${pulseYellowTimer} 3s infinite ease-in-out` : danger ? `${pulseRedTimer} 3s infinite ease-in-out` : 'transparent',
-
-    },
-    timerBox: {
-        display: !warning && !danger ? 'none' : 'flex',
-        // backgroundColor: 'rgba(0, 0, 0, 0.3)',
-    },
-    timer: {
-        fontSize: '1.5rem',
-        color: warning ? 'rgba(220, 185, 0, 1)' : danger ? 'rgba(255, 0, 0, 1)' : 'transparent',
-    },
-});
+import { PlayerTimerBadge } from '@/app/_components/_sharedcomponents/PlayerTimer/PlayerTimerBadge';
 
 const createStyles = (isPortrait: boolean) => ({
     actionContainer: {
@@ -92,29 +41,17 @@ interface IButtonsProps {
 
 interface ICardActionTrayProps {
     isChatFocused: boolean;
-    danger: boolean;
-    warning: boolean;
 }
 
-const CardActionTray: React.FC<ICardActionTrayProps> = ({ isChatFocused, danger, warning }) => {
+const CardActionTray: React.FC<ICardActionTrayProps> = ({ isChatFocused }) => {
     const { isPortrait } = useScreenOrientation();
     const { sendGameMessage, gameState, connectedPlayer } = useGame();
     const playerState = gameState.players[connectedPlayer];
 
-
-    const timeRemaining = useMemo(() => {
-        return playerState.timeRemaining;
-    }, [playerState]);
-
-    const [countdown, setCountdown] = useState<number | undefined>(timeRemaining);
     const [passConfirmationOpen, setPassConfirmationOpen] = useState(false);
     const [pendingPassButton, setPendingPassButton] = useState<IButtonsProps | null>(null);
 
-
     const styles = createStyles(isPortrait);
-
-
-    const timerStyles = useMemo(() => getTimerStyles(warning, danger), [danger, warning]);
 
     const showTrayButtons = useCallback(() => {
         if (playerState.promptState.promptType === 'actionWindow' ||
@@ -222,31 +159,6 @@ const CardActionTray: React.FC<ICardActionTrayProps> = ({ isChatFocused, danger,
     // }, [gameState]);
 
 
-    // Reset countdown when timeRemaining prop changes
-    useEffect(() => {
-        if (timeRemaining !== undefined) {
-            setCountdown(timeRemaining);
-        }
-    }, [timeRemaining]);
-    // Countdown timer
-    useEffect(() => {
-        if (countdown === undefined || countdown <= 0) {
-            return;
-        }
-
-        const interval = setInterval(() => {
-            setCountdown((prev) => {
-                if (prev === undefined || prev <= 0) {
-                    return 0;
-                }
-                return prev - 1;
-            });
-        }, 1000);
-
-        return () => clearInterval(interval);
-    }, [countdown]);
-
-
     // Handle Escape key to close pass confirmation dialog and Space to confirm
     useEffect(() => {
         if (!passConfirmationOpen) {
@@ -305,11 +217,10 @@ const CardActionTray: React.FC<ICardActionTrayProps> = ({ isChatFocused, danger,
                             />
                         ))}
                 </Box>
-                {timeRemaining !== undefined && countdown !== undefined && countdown >= 0 && (
-                    <Box sx={timerStyles.timeRemaining}>
-                        {formatTime(countdown)}
-                    </Box>
-                )}
+                <PlayerTimerBadge
+                    timeRemaining={playerState.timeRemaining}
+                    timeRemainingStatus={playerState.timeRemainingStatus}
+                />
             </Box>
 
             <AppDialog
@@ -344,11 +255,6 @@ const CardActionTray: React.FC<ICardActionTrayProps> = ({ isChatFocused, danger,
 };
 
 
-const formatTime = (seconds: number): string => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-};
 interface IPromptButtonProps {
     button: IButtonsProps;
     sendGameMessage: (args: [string, string, string]) => void;

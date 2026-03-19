@@ -95,8 +95,8 @@ const MessageBoxCenter: React.FC<IMessageBoxCenterProps> = ({ isChatFocused }) =
             padding: '0.5rem',
             position: 'relative',
             overflow: 'visible',
-            textShadow: !menuTitle ? 'none' : promptTitle ? '1px 0 var(--initiative-blue), -1px 0 var(--initiative-blue), 0 1px var(--initiative-blue), 0 -1px var(--initiative-blue), 1px 1px var(--initiative-blue), -1px -1px var(--initiative-blue), 1px -1px var(--initiative-blue), -1px 1px var(--initiative-blue)' : '1px 0 var(--initiative-red), -1px 0 var(--initiative-red), 0 1px var(--initiative-red), 0 -1px var(--initiative-red), 1px 1px var(--initiative-red), -1px -1px var(--initiative-red), 1px -1px var(--initiative-red), -1px 1px var(--initiative-red)',
-            filter: !menuTitle ? 'none' : promptTitle ? 'drop-shadow(0.1em 0.1em 0.1em var(--initiative-blue))' : 'drop-shadow(0.1em 0.1em 0.1em var(--initiative-red))',
+            textShadow: !menuTitle ? 'none' : promptTitle ? '1px 0 var(--initiative-blue-faded), -1px 0 var(--initiative-blue-faded), 0 1px var(--initiative-blue-faded), 0 -1px var(--initiative-blue-faded), 1px 1px var(--initiative-blue-faded), -1px -1px var(--initiative-blue-faded), 1px -1px var(--initiative-blue-faded), -1px 1px var(--initiative-blue-faded)' : '1px 0 var(--initiative-red-faded), -1px 0 var(--initiative-red-faded), 0 1px var(--initiative-red-faded), 0 -1px var(--initiative-red-faded), 1px 1px var(--initiative-red-faded), -1px -1px var(--initiative-red-faded), 1px -1px var(--initiative-red-faded), -1px 1px var(--initiative-red-faded)',
+            filter: !menuTitle ? 'none' : promptTitle ? 'drop-shadow(0.1em 0.1em 0.1em var(--initiative-blue-faded))' : 'drop-shadow(0.1em 0.1em 0.1em var(--initiative-red-faded))',
         },
         expandButton: {
             position: 'absolute' as const,
@@ -129,8 +129,7 @@ const MessageBoxCenter: React.FC<IMessageBoxCenterProps> = ({ isChatFocused }) =
                     <Box sx={styles.promptStyle}>
                         {(() => {
                             const textStyle = {
-                                textShadow: !menuTitle ? 'none' : promptTitle ? '1px 0 var(--initiative-blue), -1px 0 var(--initiative-blue), 0 1px var(--initiative-blue), 0 -1px var(--initiative-blue), 1px 1px var(--initiative-blue), -1px -1px var(--initiative-blue), 1px -1px var(--initiative-blue), -1px 1px var(--initiative-blue)' : '1px 0 var(--initiative-red), -1px 0 var(--initiative-red), 0 1px var(--initiative-red), 0 -1px var(--initiative-red), 1px 1px var(--initiative-red), -1px -1px var(--initiative-red), 1px -1px var(--initiative-red), -1px 1px var(--initiative-red)',
-                                filter: !menuTitle ? 'none' : promptTitle ? 'drop-shadow(0.1em 0.1em 0.1em var(--initiative-blue))' : 'drop-shadow(0.1em 0.1em 0.1em var(--initiative-red))',
+                                textShadow: !menuTitle ? 'none' : promptTitle ? '1px 0 var(--initiative-blue-faded), -1px 0 var(--initiative-blue-faded), 0 1px var(--initiative-blue-faded), 0 -1px var(--initiative-blue-faded), 1px 1px var(--initiative-blue-faded), -1px -1px var(--initiative-blue-faded), 1px -1px var(--initiative-blue-faded), -1px 1px var(--initiative-blue-faded)' : '1px 0 var(--initiative-red-faded), -1px 0 var(--initiative-red-faded), 0 1px var(--initiative-red-faded), 0 -1px var(--initiative-red-faded), 1px 1px var(--initiative-red-faded), -1px -1px var(--initiative-red-faded), 1px -1px var(--initiative-red-faded), -1px 1px var(--initiative-red-faded)',
                                 maxWidth: '100%'
                             };
 

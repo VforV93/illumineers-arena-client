@@ -5,7 +5,7 @@ import ClientLayout from './ClientLayout';
 import './_utils/s3Utils';
 import './globals.css';
 import { SUBTITLE, TITLE_LOWER } from './_utils/commonStrings';
-import { barlow } from './fonts';
+import { barlow, lorcanaGlyphsFont } from './fonts';
 
 export const metadata: Metadata = {
     title: {
@@ -43,7 +43,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
     return (
-        <html lang="en" className={`dark ${barlow.variable} font-barlow`}>
+        <html lang="en" className={`dark ${barlow.variable} ${lorcanaGlyphsFont.variable} font-barlow`}>
             <body>
                 <ClientLayout>{children}</ClientLayout>
             </body>

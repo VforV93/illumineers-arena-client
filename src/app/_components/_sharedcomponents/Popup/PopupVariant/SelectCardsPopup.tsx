@@ -5,14 +5,19 @@ import { PerCardButton, SelectCardsPopup } from '../Popup.types';
 import { useGame } from '@/app/_contexts/Game.context';
 import { CardStyle } from '../../Cards/CardTypes';
 import GameCard from '../../Cards/GameCard';
+import { PlayerTimerBadge } from '@/app/_components/_sharedcomponents/PlayerTimer/PlayerTimerBadge';
 
 interface ButtonProps {
     data: SelectCardsPopup;
 }
 
 export const SelectCardsPopupModal = ({ data }: ButtonProps) => {
-    const { sendGameMessage } = useGame();
+    const { sendGameMessage, gameState, connectedPlayer } = useGame();
     const [isMinimized, setIsMinimized] = useState(false);
+
+    const playerState = gameState?.players?.[connectedPlayer];
+    const timeRemaining = playerState?.timeRemaining as number | undefined;
+    const timeRemainingStatus = playerState?.timeRemainingStatus as string | undefined;
 
     const selectingCards =
         data.cards.some(
@@ -76,9 +81,16 @@ export const SelectCardsPopupModal = ({ data }: ButtonProps) => {
     return (
         <div className="flex flex-col gap-4 w-full min-w-0">
             <header className="flex items-center justify-center gap-2 relative w-full shrink-0">
-                <h2 className="text-base sm:text-lg font-medium text-center text-foreground flex-1 min-w-0 truncate pr-8">
+                <h2 className="text-base sm:text-lg font-medium text-center text-foreground flex-1 min-w-0 truncate pr-20">
                     {data.title}
                 </h2>
+                {data.title === 'Mulligan Step' && (
+                    <PlayerTimerBadge
+                        timeRemaining={timeRemaining}
+                        timeRemainingStatus={timeRemainingStatus}
+                        className="absolute right-8 top-1/2 -translate-y-1/2"
+                    />
+                )}
                 <button
                     type="button"
                     className="absolute right-0 top-1/2 -translate-y-1/2 p-1 rounded text-muted-foreground hover:text-foreground"

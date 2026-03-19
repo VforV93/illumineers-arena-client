@@ -15,6 +15,10 @@ export interface AppButtonProps extends Omit<ButtonProps, 'variant'> {
     variant?: AppButtonVariant;
 }
 
+export interface AppButtonInternalProps extends AppButtonProps {
+    flex: boolean;
+}
+
 const getShortcut = (variant: AppButtonVariant | undefined) => {
     switch (variant) {
         case 'pass':
@@ -48,8 +52,8 @@ const mapVariant = (variant: AppButtonVariant | undefined): ButtonProps['variant
     }
 };
 
-export const AppButton = React.forwardRef<HTMLButtonElement, AppButtonProps>(
-    ({ variant = 'primary', className, children, ...props }, ref) => {
+const AppButtonInternal = React.forwardRef<HTMLButtonElement, AppButtonInternalProps>(
+    ({ variant = 'primary', flex, className, children, ...props }, ref) => {
         const shortcut = getShortcut(variant);
 
         return (
@@ -59,10 +63,10 @@ export const AppButton = React.forwardRef<HTMLButtonElement, AppButtonProps>(
                 className={cn('cursor-pointer', className)}
                 {...props}
             >
-                <span className="inline-block items-center gap-1">
+                <span className={flex ? 'inline-flex items-center gap-1' : 'inline-block items-center gap-1'}>
                     {children}
                     {shortcut && (
-                        <Kbd aria-label={shortcut.label} color="white" className="ml-2">{shortcut.symbol}</Kbd>
+                        <Kbd aria-label={shortcut.label} color="white" className="ml-1">{shortcut.symbol}</Kbd>
                     )}
                 </span>
             </Button>
@@ -70,5 +74,25 @@ export const AppButton = React.forwardRef<HTMLButtonElement, AppButtonProps>(
     }
 );
 
-AppButton.displayName = 'AppButton';
+export const AppButton = React.forwardRef<HTMLButtonElement, AppButtonProps>(
+    ({ variant = 'primary', className, children, ...props }, ref) => {
+        return (
+            <AppButtonInternal variant={variant} flex={true} className={className} {...props}>
+                {children}
+            </AppButtonInternal>
+        );
+    }
+);
 
+export const AppButtonPrompt = React.forwardRef<HTMLButtonElement, AppButtonProps>(
+    ({ variant = 'primary', className, children, ...props }, ref) => {
+        return (
+            <AppButtonInternal variant={variant} flex={false} className={className} {...props}>
+                {children}
+            </AppButtonInternal>
+        );
+    }
+);
+
+AppButton.displayName = 'AppButton';
+AppButtonPrompt.displayName = 'AppButtonPrompt';

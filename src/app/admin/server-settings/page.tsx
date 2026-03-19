@@ -28,6 +28,8 @@ export default function ServerSettingsPage() {
         maintenanceAtLocal,
         setMaxOngoingGames,
         setMaintenanceAtLocal,
+        gameFormatLastUpdatedAtLocal,
+        setGameFormatLastUpdatedAtLocal,
         isLoading: isRuntimeSettingsLoading,
         error: runtimeSettingsError,
     } = useRuntimeSettings(!!isSuperMod);
@@ -50,7 +52,13 @@ export default function ServerSettingsPage() {
             return;
         }
 
-        saveSettings({ maxOngoingGames: parsed, maintenanceAt: maintenanceAtIso },
+        const gameFormatLastUpdatedAtIso = dateTimeLocalToIso(gameFormatLastUpdatedAtLocal);
+        if (gameFormatLastUpdatedAtLocal && !gameFormatLastUpdatedAtIso) {
+            setValidationError('Game format last updated must be a valid date/time, or empty to clear');
+            return;
+        }
+
+        saveSettings({ maxOngoingGames: parsed, maintenanceAt: maintenanceAtIso, gameFormatLastUpdatedAt: gameFormatLastUpdatedAtIso },
             { onSuccess: () => setInfo('Saved. New value is live immediately.') }
         );
     };
@@ -127,6 +135,24 @@ export default function ServerSettingsPage() {
                                     </div>
                                 </div>
 
+                                <div className="space-y-2">
+                                    <label className="text-sm font-medium text-white/90 block">
+                                        Game format last updated (local time)
+                                    </label>
+                                    <div className="flex flex-wrap gap-2 items-center">
+                                        <DateTimePicker
+                                            value={gameFormatLastUpdatedAtLocal}
+                                            onChange={setGameFormatLastUpdatedAtLocal}
+                                            placeholder="Pick date and time (or leave empty)"
+                                        />
+                                        {gameFormatLastUpdatedAtLocal && (
+                                            <span className="text-xs text-white/60">
+                                                Pending value:{' '}
+                                                {new Date(dateTimeLocalToIso(gameFormatLastUpdatedAtLocal) ?? '').toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}
+                                            </span>
+                                        )}
+                                    </div>
+                                </div>
                                 <div className="rounded-lg border border-white/10 bg-white/5 px-4 py-3">
                                     <p className="text-xs font-medium uppercase tracking-wider text-white/50 mb-1.5">
                                         Current values
@@ -138,6 +164,12 @@ export default function ServerSettingsPage() {
                                             ? <span className="font-medium text-white">{new Date(settings.maintenanceAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</span>
                                             : <span className="text-white/50">none</span>
                                         }
+                                    </p>
+                                    <p className="text-xs text-white/60 mt-1.5">
+                                        Game format last updated:{' '}
+                                        {settings?.gameFormatLastUpdatedAt
+                                            ? new Date(settings.gameFormatLastUpdatedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+                                            : '—'}
                                     </p>
                                 </div>
                             </>
