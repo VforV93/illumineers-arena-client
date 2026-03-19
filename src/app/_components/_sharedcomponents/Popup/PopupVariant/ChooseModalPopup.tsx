@@ -32,8 +32,17 @@ export const ChooseModalPopupModal = ({ data }: ChooseModalPopupModalProps) => {
 
     const card = useMemo(() => {
         const opponent = getOpponent(connectedPlayer);
-        if (!data.gameObject || !gameState?.players?.[opponent]?.cardPiles) return undefined;
-        return findCardInPlayerPiles(gameState?.players?.[opponent]?.cardPiles, data.gameObject);
+        if (!data.gameObject || !gameState?.players) return undefined;
+
+        const playerIdsToSearch = [connectedPlayer, opponent].filter(Boolean);
+        for (const playerId of playerIdsToSearch) {
+            const card = findCardInPlayerPiles(gameState.players?.[playerId]?.cardPiles, data.gameObject);
+            if (card) {
+                return card;
+            }
+        }
+
+        return undefined;
     }, [gameState, connectedPlayer, data.gameObject, getOpponent]);
 
     const handleMinimize = (e: MouseEvent<HTMLButtonElement>) => {
@@ -44,7 +53,7 @@ export const ChooseModalPopupModal = ({ data }: ChooseModalPopupModalProps) => {
     return (
         <div className="flex flex-col gap-4 w-full min-w-0">
             <header className="flex items-center justify-center gap-2 relative w-full shrink-0">
-                <h2 className="text-lg font-medium text-center text-foreground flex-1 min-w-0 truncate pr-8">
+                <h2 className="text-lg font-medium text-center text-foreground flex-1 min-w-0 pr-8 whitespace-normal break-words">
                     <FormattedText text={data.title} />
                 </h2>
                 <button
