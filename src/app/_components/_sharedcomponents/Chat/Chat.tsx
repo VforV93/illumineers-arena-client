@@ -243,7 +243,9 @@ const Chat: React.FC<IChatProps> = ({
                 aria-hidden
             />
             <div
-                className="p-2 min-h-[100px] overflow-y-auto flex-1"
+                // Important: allow the scroll container to shrink inside a flex column.
+                // Without `min-h-0`, the flex item may grow to fit content and push the layout down.
+                className="p-2 min-h-0 max-h-full overflow-y-auto flex-1"
             >
                 {chatHistory?.map((chatEntry: IChatEntry, index: number) =>
                     formatMessage(chatEntry.message, index)

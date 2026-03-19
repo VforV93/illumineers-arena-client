@@ -43,7 +43,7 @@ const Lobby = () => {
 
     return (
         <div className="relative flex h-[100dvh] flex-col overflow-y-auto text-foreground">
-            <div className="flex flex-1 flex-col gap-4 p-4">
+            <div className="flex min-h-0 flex-1 flex-col gap-4 p-4">
                 {/* Central main panel */}
                 <div className="flex h-full min-h-0 flex-row gap-4">
                     <div className="flex flex-1 justify-center">
@@ -86,7 +86,7 @@ const Lobby = () => {
                     </div>
                     {/* Chat sidebar on the right */}
                     {isChatOpen && (
-                        <div className="hidden h-[100dvh] w-80 flex-col overflow-hidden rounded-[1.1em] border border-border/60 bg-black/70 p-3 backdrop-blur-[30px] md:flex">
+                        <div className="hidden h-full min-h-0 w-80 flex-col overflow-hidden rounded-[1.1em] border border-border/60 bg-black/70 p-3 backdrop-blur-[30px] md:flex">
                             <div className="mb-2 flex items-center justify-between gap-2">
                                 <span className="text-sm font-medium text-muted-foreground">Lobby Chat</span>
                                 <AppButton

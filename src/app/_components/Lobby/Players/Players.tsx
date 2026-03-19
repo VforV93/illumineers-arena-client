@@ -33,9 +33,9 @@ const Players: React.FC<IPlayersProps> = ({ isLobbyView }) => {
                 isLobbyView ? '' : 'lg:flex-row'
             }`}
         >
-            <div className="flex w-full flex-col items-center justify-center gap-3 sm:flex-row sm:justify-between">
+            <div className="flex w-full items-center justify-between gap-3">
                 {/* Connected player */}
-                <div className="flex flex-1 flex-col items-center gap-2 sm:flex-row sm:justify-start">
+                <div className="flex flex-1 items-center gap-2 justify-start">
                     <PlayerAvatar avatar={connectedUser?.avatar} size={64} role={connectedUser?.role} />
                     <p
                         className="text-center font-barlow text-base font-semibold text-foreground sm:text-left sm:text-lg md:text-xl"
@@ -49,7 +49,7 @@ const Players: React.FC<IPlayersProps> = ({ isLobbyView }) => {
                 <p className="text-center text-xl font-bold text-foreground/90 md:text-2xl">vs</p>
 
                 {/* Opponent */}
-                <div className="flex flex-1 flex-col items-center gap-2 sm:flex-row sm:justify-end">
+                <div className="flex flex-1 items-center gap-2 justify-end">
                     <PlayerAvatar avatar={opponentUser?.avatar} size={64} role={opponentUser?.role} />
                     <p
                         className={`text-center font-barlow text-base font-semibold sm:text-right sm:text-lg md:text-xl ${
