@@ -121,6 +121,8 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
         promptTitle,
         menuTitle,
         hideMenuTitle,
+        playerDeckCount,
+        opponentDeckCount,
     } = props;
 
     const gridTemplateRows = !hideMenuTitle
@@ -165,7 +167,7 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
                                 trayPlayer={opponentPlayer}
                             />
                         </Box>
-                        <DeckPile cardback={opponentCardback} cardCount={53} compactSize sx={{ flexShrink: 0 }} />
+                        <DeckPile cardback={opponentCardback} cardCount={opponentDeckCount} compactSize sx={{ flexShrink: 0 }} />
                     </Box>
 
                     {/* Row 3: Opponent Field - PlayZone full height; if items, ItemsZone above and PlayZone shrinks */}
@@ -223,7 +225,7 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
                                 trayPlayer={connectedPlayer}
                             />
                         </Box>
-                        <DeckPile cardback={playerCardback} cardCount={53} compactSize sx={{ flexShrink: 0 }} />
+                        <DeckPile cardback={playerCardback} cardCount={playerDeckCount} compactSize sx={{ flexShrink: 0 }} />
                     </Box>
 
                     {/* Row 6: Player Hand - solo HandZone */}

@@ -207,7 +207,8 @@ function GameBoardNewLayout() {
     const playerSelectableInk = playerInkwell.some((item: { selectable?: boolean }) => item.selectable === true);
     const opponentSelectableInk = opponentInkwell.some((item: { selectable?: boolean }) => item.selectable === true);
 
-
+    const playerDeckCount = gameState?.players[connectedPlayer].numCardsInDeck;
+    const opponentDeckCount = gameState?.players[opponentPlayer].numCardsInDeck;
 
     const promptTitle: string = gameState?.players[connectedPlayer].promptState.promptTitle || '';
     const menuTitle: string = gameState?.players[connectedPlayer].promptState.menuTitle || '';
@@ -266,6 +267,8 @@ function GameBoardNewLayout() {
         promptTitle,
         menuTitle,
         hideMenuTitle,
+        playerDeckCount,
+        opponentDeckCount,
     };
 
     const showConfetti = winners && winners.length === 1 && winners[0] === gameState.players[connectedPlayer]?.name;

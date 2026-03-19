@@ -41,4 +41,6 @@ export interface GameBoardLayoutProps {
     promptTitle: string;
     menuTitle: string;
     hideMenuTitle: boolean;
+    playerDeckCount: number;
+    opponentDeckCount: number;
 }
