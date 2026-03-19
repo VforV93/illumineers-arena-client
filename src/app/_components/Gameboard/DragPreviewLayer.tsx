@@ -7,6 +7,9 @@ import { useDragLayer, useDrop, type XYCoord } from 'react-dnd';
 import type { ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import { CardStyle } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import GameCard from '@/app/_components/_sharedcomponents/Cards/GameCard';
+import { ChallengeArrow, DropActionIcon } from '@/app/_components/Gameboard/_subcomponents/gameboardSvgs';
+import { useDragArrow } from '@/app/_contexts/DragArrow.context';
+import { useDropHighlight } from '@/app/_contexts/DropHighlight.context';
 import { GAME_CARD_DRAG_TYPE } from '@/app/_constants/constants';
 
 const DEFAULT_PREVIEW_WIDTH = 120;
@@ -32,6 +35,8 @@ function getTranslate(clientOffset: XYCoord | null, width: number, height: numbe
 const MotionDiv = motion.div;
 
 export default function DragPreviewLayer() {
+    const { targetRect, setTargetRect } = useDragArrow();
+    const dropHighlight = useDropHighlight();
     const { item, itemType, isDragging, clientOffset } = useDragLayer((monitor) => ({
         item: monitor.getItem() as { card: ICardData; originRect: DOMRect | null } | null,
         itemType: monitor.getItemType(),
@@ -69,6 +74,13 @@ export default function DragPreviewLayer() {
             prevOffsetRef.current = clientOffset;
         }
     }, [clientOffset]);
+
+    // Clear targetRect when drag ends (drop targets don't clear to avoid race between multiple targets)
+    React.useEffect(() => {
+        if (!isDragging) {
+            setTargetRect(null);
+        }
+    }, [isDragging, setTargetRect]);
 
     if (!isDragging || itemType !== GAME_CARD_DRAG_TYPE || !item?.card) {
         return null;
@@ -126,6 +138,9 @@ export default function DragPreviewLayer() {
         rotateX = Math.max(-maxTilt, Math.min(maxTilt, -dy * factor));
     }
 
+    const showChallengeArrow =
+        card.zone === 'character' && originRect && targetRect;
+
     return (
         <Box
             sx={{
@@ -136,6 +151,9 @@ export default function DragPreviewLayer() {
                 perspective: 900,
             }}
         >
+            {showChallengeArrow && (
+                <ChallengeArrow fromRect={originRect} toRect={targetRect} />
+            )}
             <MotionDiv
                 style={{
                     position: 'absolute',
@@ -182,8 +200,22 @@ export default function DragPreviewLayer() {
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
+                        position: 'relative',
                     }}
                 >
+                    {dropHighlight?.highlightedAction && (
+                        <Box
+                            sx={{
+                                position: 'absolute',
+                                top: -44,
+                                left: '50%',
+                                transform: 'translateX(-50%)',
+                                zIndex: 1,
+                            }}
+                        >
+                            <DropActionIcon action={dropHighlight.highlightedAction} size={36} />
+                        </Box>
+                    )}
                     <Box
                         sx={{
                             width: '100%',

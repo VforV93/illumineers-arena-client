@@ -1,9 +1,11 @@
 'use client';
 
-import React from 'react';
+import React, { useRef, useEffect } from 'react';
 import { Box, Typography, useTheme } from '@mui/material';
 import { keyframes } from '@mui/system';
-import { useDrop } from 'react-dnd';
+import { useDrop, useDragLayer } from 'react-dnd';
+import { useDragArrow } from '@/app/_contexts/DragArrow.context';
+import { useDropHighlight, DROP_HIGHLIGHT_PRIORITY, type DropActionType } from '@/app/_contexts/DropHighlight.context';
 import GameCard from '@/app/_components/_sharedcomponents/Cards/GameCard';
 import { CardStyle, CardActionType } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import type { ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
@@ -57,6 +59,10 @@ interface LocationDropTargetProps {
 
 const LocationDropTarget: React.FC<LocationDropTargetProps> = ({ location, isOpponent, children, sx }) => {
     const { connectedPlayer, sendGameMessage, gameState } = useGame();
+    const { setTargetRect } = useDragArrow();
+    const dropHighlight = useDropHighlight();
+    const elementRef = useRef<HTMLDivElement | null>(null);
+    const id = `location-${location.uuid}`;
 
     const canDropMoveToLocation = (item: { card: ICardData }) => {
         if (isOpponent) return false;
@@ -120,7 +126,31 @@ const LocationDropTarget: React.FC<LocationDropTargetProps> = ({ location, isOpp
         collect: (monitor) => ({ canDrop: monitor.canDrop(), isOver: monitor.isOver() }),
     });
 
-    const showDropHighlight = isOver && canDrop;
+    useEffect(() => {
+        if (isOver && canDrop && dropHighlight) {
+            const actionType: DropActionType = isOpponent ? 'challenge' : 'moveToLocation';
+            dropHighlight.claimHighlight(DROP_HIGHLIGHT_PRIORITY.CARD_IN_PLAY, id, actionType);
+            return () => dropHighlight.releaseHighlight(id);
+        }
+        if (dropHighlight) dropHighlight.releaseHighlight(id);
+    }, [isOver, canDrop, dropHighlight, id, isOpponent]);
+
+    const showDropHighlight =
+        isOver &&
+        canDrop &&
+        (!dropHighlight || dropHighlight.shouldShowHighlight(id));
+
+    useEffect(() => {
+        const show = isOver && canDrop && isOpponent;
+        if (show && elementRef.current) {
+            // Defer set so it runs after clears from other targets (avoids race)
+            queueMicrotask(() => {
+                if (elementRef.current) setTargetRect(elementRef.current.getBoundingClientRect());
+            });
+        } else {
+            setTargetRect(null);
+        }
+    }, [isOver, canDrop, isOpponent, setTargetRect]);
 
     const highlightStyles = showDropHighlight
         ? {
@@ -135,9 +165,15 @@ const LocationDropTarget: React.FC<LocationDropTargetProps> = ({ location, isOpp
 
     const combinedSx = Array.isArray(sx) ? [...sx, highlightStyles] : [sx || {}, highlightStyles];
 
+    const mergeRefs = (el: HTMLDivElement | null) => {
+        if (typeof dropRef === 'function') dropRef(el);
+        else if (dropRef && typeof dropRef === 'object') (dropRef as React.MutableRefObject<HTMLDivElement | null>).current = el;
+        elementRef.current = el;
+    };
+
     return (
         <Box
-            ref={dropRef as unknown as React.Ref<HTMLDivElement>}
+            ref={mergeRefs}
             sx={combinedSx}
         >
             {children}
@@ -154,6 +190,13 @@ interface CharacterDropTargetProps {
 
 const CharacterDropTarget: React.FC<CharacterDropTargetProps> = ({ character, isOpponent, children, sx }) => {
     const { connectedPlayer, sendGameMessage, gameState } = useGame();
+    const { setTargetRect } = useDragArrow();
+    const dropHighlight = useDropHighlight();
+    const elementRef = useRef<HTMLDivElement | null>(null);
+    const id = `character-${character.uuid}`;
+    const dragItem = useDragLayer((m) =>
+        m.isDragging() ? (m.getItem() as { card: ICardData } | null) : null
+    );
 
     const canDropOnCharacter = (item: { card: ICardData }) => {
         const c = item.card;
@@ -227,7 +270,40 @@ const CharacterDropTarget: React.FC<CharacterDropTargetProps> = ({ character, is
         collect: (monitor) => ({ canDrop: monitor.canDrop(), isOver: monitor.isOver() }),
     });
 
-    const showDropHighlight = isOver && canDrop;
+    const getCharacterActionType = (): DropActionType => {
+        if (isOpponent) return 'challenge';
+        if (!dragItem?.card) return 'challenge';
+        const c = dragItem.card;
+        const isFromHand = c.zone === 'hand';
+        const hasShiftAction = hasLegalAction(c, CardActionType.PlayWithShift);
+        if (isFromHand && hasShiftAction) return 'playWithShift';
+        return 'playWithSing';
+    };
+
+    useEffect(() => {
+        if (isOver && canDrop && dropHighlight) {
+            const actionType = getCharacterActionType();
+            dropHighlight.claimHighlight(DROP_HIGHLIGHT_PRIORITY.CARD_IN_PLAY, id, actionType);
+            return () => dropHighlight.releaseHighlight(id);
+        }
+        if (dropHighlight) dropHighlight.releaseHighlight(id);
+    }, [isOver, canDrop, dropHighlight, id, dragItem, isOpponent]);
+
+    const showDropHighlight =
+        isOver &&
+        canDrop &&
+        (!dropHighlight || dropHighlight.shouldShowHighlight(id));
+
+    useEffect(() => {
+        const show = isOver && canDrop && isOpponent;
+        if (show && elementRef.current) {
+            queueMicrotask(() => {
+                if (elementRef.current) setTargetRect(elementRef.current.getBoundingClientRect());
+            });
+        } else {
+            setTargetRect(null);
+        }
+    }, [isOver, canDrop, isOpponent, setTargetRect]);
 
     const highlightStyles = showDropHighlight
         ? {
@@ -243,11 +319,10 @@ const CharacterDropTarget: React.FC<CharacterDropTargetProps> = ({ character, is
     const combinedSx = Array.isArray(sx) ? [...sx, highlightStyles] : [sx || {}, highlightStyles];
 
     return (
-        <Box
-            ref={dropRef as unknown as React.Ref<HTMLDivElement>}
-            sx={combinedSx}
-        >
-            {children}
+        <Box ref={dropRef as unknown as React.Ref<HTMLDivElement>} sx={combinedSx}>
+            <Box ref={elementRef} sx={{ width: '100%', height: '100%', minWidth: 0, minHeight: 0 }}>
+                {children}
+            </Box>
         </Box>
     );
 };
@@ -262,6 +337,8 @@ function PlayZone({
 }: PlayZoneProps) {
     const theme = useTheme();
     const { connectedPlayer, sendGameMessage, gameState } = useGame();
+    const dropHighlight = useDropHighlight();
+    const playzoneId = `playzone-${isOpponent ? 'opponent' : 'player'}`;
 
     const canDropPlay = (item: { card: ICardData }) => {
         if (isOpponent) return false;
@@ -294,7 +371,18 @@ function PlayZone({
         collect: (monitor) => ({ canDrop: monitor.canDrop(), isOver: monitor.isOver() }),
     });
 
-    const showDropHighlight = isOver && canDrop;
+    useEffect(() => {
+        if (isOver && canDrop && dropHighlight) {
+            dropHighlight.claimHighlight(DROP_HIGHLIGHT_PRIORITY.PLAYZONE, playzoneId, 'play');
+            return () => dropHighlight.releaseHighlight(playzoneId);
+        }
+        if (dropHighlight) dropHighlight.releaseHighlight(playzoneId);
+    }, [isOver, canDrop, dropHighlight, playzoneId]);
+
+    const showDropHighlight =
+        isOver &&
+        canDrop &&
+        (!dropHighlight || dropHighlight.shouldShowHighlight(playzoneId));
 
     const styles = {
         fieldRow: {

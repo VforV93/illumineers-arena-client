@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { useDrop } from 'react-dnd';
 import { s3TokenImageURL, s3URLByCard } from '@/app/_utils/s3Utils';
@@ -13,7 +13,10 @@ import { useGame } from '@/app/_contexts/Game.context';
 import { usePopup } from '@/app/_contexts/Popup.context';
 import { PopupSource } from '@/app/_components/_sharedcomponents/Popup/Popup.types';
 import { GAME_CARD_DRAG_TYPE } from '@/app/_constants/constants';
+import { useDropHighlight, DROP_HIGHLIGHT_PRIORITY } from '@/app/_contexts/DropHighlight.context';
 import { hasLegalAction } from '../_sharedcomponents/Cards/cardUtils';
+
+const INKWELL_ZONE_ID = 'inkwell-zone-player';
 
 interface InkwellZoneProps {
     available: number;
@@ -73,6 +76,15 @@ function InkwellZone({
         },
         collect: (monitor) => ({ canDrop: monitor.canDrop(), isOver: monitor.isOver() }),
     });
+
+    const dropHighlight = useDropHighlight();
+    useEffect(() => {
+        if (isOver && canDrop && !isOpponent && dropHighlight) {
+            dropHighlight.claimHighlight(DROP_HIGHLIGHT_PRIORITY.OTHER, INKWELL_ZONE_ID, 'ink');
+            return () => dropHighlight.releaseHighlight(INKWELL_ZONE_ID);
+        }
+        if (dropHighlight) dropHighlight.releaseHighlight(INKWELL_ZONE_ID);
+    }, [isOver, canDrop, isOpponent, dropHighlight]);
 
     const showDropHighlight = !isOpponent && isOver && canDrop;
 

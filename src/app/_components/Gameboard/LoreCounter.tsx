@@ -5,8 +5,11 @@ import { useDrop } from 'react-dnd';
 import { CardActionType } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import type { ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import { useGame } from '@/app/_contexts/Game.context';
+import { useDropHighlight, DROP_HIGHLIGHT_PRIORITY } from '@/app/_contexts/DropHighlight.context';
 import { GAME_CARD_DRAG_TYPE } from '@/app/_constants/constants';
 import { hasLegalAction } from '../_sharedcomponents/Cards/cardUtils';
+
+const LORE_COUNTER_ID = 'lore-counter-player';
 
 interface AnimationItem {
     id: number;
@@ -26,6 +29,7 @@ export default function LoreCounter({ count, isCompact = false, isOpponent = fal
     const [animations, setAnimations] = useState<AnimationItem[]>([]);
     const animationIdRef = useRef(0);
     const { connectedPlayer, sendGameMessage, gameState } = useGame();
+    const dropHighlight = useDropHighlight();
 
     const canDropQuest = (item: { card: ICardData }) => {
         if (isOpponent) return false;
@@ -49,6 +53,14 @@ export default function LoreCounter({ count, isCompact = false, isOpponent = fal
         },
         collect: (monitor) => ({ canDrop: monitor.canDrop(), isOver: monitor.isOver() }),
     });
+
+    useEffect(() => {
+        if (isOver && canDrop && !isOpponent && dropHighlight) {
+            dropHighlight.claimHighlight(DROP_HIGHLIGHT_PRIORITY.OTHER, LORE_COUNTER_ID, 'quest');
+            return () => dropHighlight.releaseHighlight(LORE_COUNTER_ID);
+        }
+        if (dropHighlight) dropHighlight.releaseHighlight(LORE_COUNTER_ID);
+    }, [isOver, canDrop, isOpponent, dropHighlight]);
 
     const showDropHighlight = !isOpponent && isOver && canDrop;
 

@@ -8,6 +8,8 @@ import { HTML5Backend } from 'react-dnd-html5-backend';
 import { TouchBackend } from 'react-dnd-touch-backend';
 import Confetti from 'react-confetti';
 import DragPreviewLayer from '../_components/Gameboard/DragPreviewLayer';
+import { DragArrowProvider } from '../_contexts/DragArrow.context';
+import { DropHighlightProvider } from '../_contexts/DropHighlight.context';
 import useHandleCards from '../_components/Gameboard/_subcomponents/useHandleCards';
 import { useGame } from '../_contexts/Game.context';
 import { useSoundHandler } from '../_hooks/useSoundHandler';
@@ -71,16 +73,24 @@ export default function GameBoard() {
     if (layoutPreference === 'old') {
         return (
             <DndProvider backend={backend} options={dndOptions}>
-                <GameBoardOldLayout />
-                <DragPreviewLayer />
+                <DragArrowProvider>
+                    <DropHighlightProvider>
+                        <GameBoardOldLayout />
+                        <DragPreviewLayer />
+                    </DropHighlightProvider>
+                </DragArrowProvider>
             </DndProvider>
         );
     }
 
     return (
         <DndProvider backend={backend} options={dndOptions}>
-            <GameBoardNewLayout />
-            <DragPreviewLayer />
+            <DragArrowProvider>
+                <DropHighlightProvider>
+                    <GameBoardNewLayout />
+                    <DragPreviewLayer />
+                </DropHighlightProvider>
+            </DragArrowProvider>
         </DndProvider>
     );
 }

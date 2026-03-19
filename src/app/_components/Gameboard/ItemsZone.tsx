@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Box, Typography, useTheme } from '@mui/material';
 import { keyframes } from '@mui/system';
 import { useDrop } from 'react-dnd';
@@ -9,8 +9,11 @@ import { CardStyle, CardActionType } from '@/app/_components/_sharedcomponents/C
 import type { ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import type { ICardDataWithFade } from './_subcomponents/useHandleCards';
 import { useGame } from '@/app/_contexts/Game.context';
+import { useDropHighlight, DROP_HIGHLIGHT_PRIORITY } from '@/app/_contexts/DropHighlight.context';
 import { GAME_CARD_DRAG_TYPE } from '@/app/_constants/constants';
 import { hasLegalAction } from '../_sharedcomponents/Cards/cardUtils';
+
+const ITEMS_ZONE_ID = 'items-zone-player';
 
 /** Aspect ratio for item cards in play (matches GameCard InPlay style). */
 const ITEM_CARD_ASPECT_RATIO = '367 / 376';
@@ -98,6 +101,15 @@ function ItemsZone({
         },
         collect: (monitor) => ({ canDrop: monitor.canDrop(), isOver: monitor.isOver() }),
     });
+
+    const dropHighlight = useDropHighlight();
+    useEffect(() => {
+        if (isOver && canDrop && !isOpponent && dropHighlight) {
+            dropHighlight.claimHighlight(DROP_HIGHLIGHT_PRIORITY.OTHER, ITEMS_ZONE_ID, 'play');
+            return () => dropHighlight.releaseHighlight(ITEMS_ZONE_ID);
+        }
+        if (dropHighlight) dropHighlight.releaseHighlight(ITEMS_ZONE_ID);
+    }, [isOver, canDrop, isOpponent, dropHighlight]);
 
     const showDropHighlight = !isOpponent && isOver && canDrop;
 
