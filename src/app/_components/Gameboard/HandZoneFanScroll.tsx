@@ -405,7 +405,6 @@ function FanCardInScroll({
             onMouseLeave={onMouseLeave}
             onWheel={(e) => {
                 if (onWheelScroll && e.deltaX !== 0) {
-                    e.preventDefault();
                     onWheelScroll(e.deltaX);
                 }
             }}

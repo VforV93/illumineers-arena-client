@@ -362,8 +362,8 @@ export const fullPageOverlaySx = {
     width: '100%',
     height: '100%',
     backgroundColor: 'rgba(0, 0, 0, 0.95)',
-    zIndex: 1000,
     display: 'flex',
+    zIndex: 1999,
     flexDirection: 'column' as const,
 };
 export const fullPagePanelSx = {

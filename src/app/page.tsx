@@ -12,7 +12,7 @@ import { GameBoardLayoutToggle } from './_components/HomePage/GameBoardLayoutTog
 
 const GamesInProgressLabel: React.FC = () => {
     const { data } = useOngoingGamesQuery();
-    const n = data?.numberOfOngoingGames ?? 0;
+    const n = data?.ongoingGames?.numberOfOngoingGames ?? 0;
     return (
         <>
             <span className="relative inline-flex">

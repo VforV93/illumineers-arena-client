@@ -38,8 +38,7 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
     const router = useRouter();
     const { user } = useUser();
     const { data: ongoingGamesData } = useOngoingGamesQuery();
-    const playersInQueue = ongoingGamesData?.queueLengths?.[0]?.length ?? 0;
-    const matchesInProgress = ongoingGamesData?.numberOfOngoingGames ?? 0;
+    const matchesInProgress = ongoingGamesData?.ongoingGames?.numberOfOngoingGames ?? 0;
 
     const {
         savedDecks,
@@ -63,6 +62,11 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
         formatOptions,
         gamesToWinOptions,
     } = useMatchSettings();
+
+    const playersInQueue =
+        ongoingGamesData?.queueLengths?.find(
+            (q) => q.format.LorcanaFormat === format && q.format.gamesToWinMode === gamesToWinMode
+        )?.length ?? 0;
 
     // error states
     const [errorModalOpen, setErrorModalOpen] = useState(false);

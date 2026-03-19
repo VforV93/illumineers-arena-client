@@ -118,10 +118,12 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
         isPreferenceOpen,
         onPreferenceToggle,
         gameEndState,
-        isActivePrompt,
+        promptTitle,
+        menuTitle,
+        hideMenuTitle,
     } = props;
 
-    const gridTemplateRows = isActivePrompt
+    const gridTemplateRows = !hideMenuTitle
         ? '0.4fr 1fr 2fr auto 2fr 1fr 1fr'
         : '0.5fr 1fr 2fr 2fr 1fr 1fr';
 
@@ -185,9 +187,9 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
                     </Box>
 
                     {/* Row 4 (conditional): Center Message */}
-                    {isActivePrompt && (
+                    {!hideMenuTitle && (
                         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 0 }}>
-                            <MessageBoxCenter isChatFocused={false} />
+                            <MessageBoxCenter isChatFocused={false} promptTitle={promptTitle} menuTitle={menuTitle} />
                         </Box>
                     )}
 

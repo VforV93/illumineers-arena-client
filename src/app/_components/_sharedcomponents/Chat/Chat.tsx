@@ -79,6 +79,7 @@ const Chat: React.FC<IChatProps> = ({
 }) => {
     const { connectedPlayer, isSpectator, getOpponent, freeChatEnabled, freeChatRequestPending, setFreeChatRequestPending, freeChatRequestSent, setFreeChatRequestSent, sendLobbyMessage } = useGame();
     const chatEndRef = useRef<HTMLDivElement | null>(null);
+    const inputWrapperRef = useRef<HTMLDivElement | null>(null);
     const [previewCardType, setPreviewCardType] = useState<string>('');
 
     const {
@@ -153,7 +154,7 @@ const Chat: React.FC<IChatProps> = ({
         return (
             <div
                 key={index}
-                className="py-2 px-1 text-xs md:text-sm leading-tight md:leading-normal"
+                className="py-2 px-1 text-md md:text-sm leading-tight md:leading-normal"
                 style={{
                     borderTop: `1px solid ${CHAT_COLORS.chatEntryBorder}`,
                     color: alertStyle ? alertStyle : CHAT_COLORS.messageText,
@@ -174,7 +175,7 @@ const Chat: React.FC<IChatProps> = ({
         return (
             <div
                 key={index}
-                className="py-2 px-1 text-xs md:text-sm leading-tight md:leading-normal"
+                className="py-2 px-1 text-md md:text-sm leading-tight md:leading-normal"
                 style={{
                     borderTop: `1px solid ${CHAT_COLORS.chatEntryBorder}`,
                     backgroundColor: `color-mix(in srgb, ${playerColor} 22%, transparent)`,
@@ -212,6 +213,28 @@ const Chat: React.FC<IChatProps> = ({
         }
     }, [chatHistory]);
 
+    useEffect(() => {
+        const handleMouseDown = (e: MouseEvent) => {
+            const target = e.target as Node;
+            const container = inputWrapperRef.current;
+            if (!container) return;
+
+            if (container.contains(target)) return;
+
+            const el = target as HTMLElement;
+            if (el.closest?.('[data-radix-select-viewport]') || el.closest?.('[data-radix-select-content]')) return;
+            if (el.closest?.('[data-radix-popper-content-wrapper]')) return;
+
+            const active = document.activeElement;
+            if (active && container.contains(active)) {
+                (active as HTMLElement).blur();
+            }
+            setIsFocused?.(false);
+        };
+        document.addEventListener('mousedown', handleMouseDown);
+        return () => document.removeEventListener('mousedown', handleMouseDown);
+    }, [setIsFocused]);
+
     return (
         <>
             <div
@@ -232,7 +255,7 @@ const Chat: React.FC<IChatProps> = ({
                 <>
                     {/* Pending request banner — shown to the receiving player */}
                     {freeChatRequestPending && (
-                        <div className="flex items-center gap-2 w-full px-1 md:px-2 mb-1 text-xs" style={{ color: 'yellow' }}>
+                        <div className="flex items-center gap-2 w-full px-1 md:px-2 mb-1 text-md md:text-xs" style={{ color: 'yellow' }}>
                             <span className="flex-1">Opponent wants to enable free chat</span>
                             <AppButton
                                 size="sm"
@@ -258,6 +281,7 @@ const Chat: React.FC<IChatProps> = ({
                     )}
 
                     <div
+                        ref={inputWrapperRef}
                         className="flex flex-col w-full px-1 md:px-2 mb-2 gap-1"
                         onFocus={() => setIsFocused?.(true)}
                         onBlur={() => setIsFocused?.(false)}
@@ -267,7 +291,7 @@ const Chat: React.FC<IChatProps> = ({
                             <div className="flex items-center w-full min-h-6 md:min-h-10">
                                 <AppInput
                                     fullWidth={false}
-                                    className="flex-1 min-w-0 max-w-full text-xs md:text-sm h-7 md:h-9 [&_span]:text-[#fff] data-[placeholder]:text-[#999]"
+                                    className="flex-1 min-w-0 max-w-full text-md md:text-sm h-9 [&_span]:text-[#fff] data-[placeholder]:text-[#999]"
                                     placeholder="Type a message..."
                                     value={chatMessage || ''}
                                     onChange={(e) => setChatMessage(e.target.value)}
@@ -279,7 +303,7 @@ const Chat: React.FC<IChatProps> = ({
                                     type="button"
                                     variant="secondary"
                                     size="icon"
-                                    className="ml-1 h-7 w-7 md:h-9 md:w-9 flex-shrink-0"
+                                    className="ml-1 h-9 w-9 flex-shrink-0"
                                     onClick={handleChatSubmit}
                                     disabled={!chatMessage}
                                     aria-label="Send message"
@@ -299,13 +323,13 @@ const Chat: React.FC<IChatProps> = ({
                                         onValueChange={setChatMessage}
                                         placeholder="Select a message..."
                                         options={SELECT_OPTIONS}
-                                        className="flex-1 min-w-0 max-w-full text-xs md:text-sm h-7 md:h-9 [&_span]:text-[#fff] data-[placeholder]:text-[#999]"
+                                        className="flex-1 min-w-0 max-w-full text-md md:text-sm h-9 [&_span]:text-[#fff] data-[placeholder]:text-[#999]"
                                     />
                                     <AppButton
                                         type="button"
                                         variant="secondary"
                                         size="icon"
-                                        className="ml-1 h-7 w-7 md:h-9 md:w-9 flex-shrink-0"
+                                        className="ml-1 h-9 w-9 flex-shrink-0"
                                         style={{ color: CHAT_COLORS.sendIcon }}
                                         onClick={handleChatSubmit}
                                         disabled={!chatMessage}
@@ -322,7 +346,7 @@ const Chat: React.FC<IChatProps> = ({
                                 {!freeChatRequestPending && (
                                     freeChatRequestSent ? (
                                         <div
-                                            className="w-full text-center text-xs py-1"
+                                            className="w-full text-center text-md md:text-xs py-1"
                                             style={{ color: CHAT_COLORS.sendIconDisabled }}
                                         >
                                             Waiting for opponent to accept or decline...
@@ -331,7 +355,7 @@ const Chat: React.FC<IChatProps> = ({
                                         <AppButton
                                             type="button"
                                             variant="secondary"
-                                            className="w-full h-7 md:h-8 text-xs gap-1.5"
+                                            className="w-full h-8 text-xs gap-1.5"
                                             title="Request free chat"
                                             aria-label="Request free chat"
                                             onClick={() => {

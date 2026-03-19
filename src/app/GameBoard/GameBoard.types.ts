@@ -38,5 +38,7 @@ export interface GameBoardLayoutProps {
     onPreferenceToggle: () => void;
     /** When set, PreferencesComponent shows game-end title/subtitle (Bo3, win/loss, etc.). */
     gameEndState?: IGameEndState;
-    isActivePrompt: boolean;
+    promptTitle: string;
+    menuTitle: string;
+    hideMenuTitle: boolean;
 }

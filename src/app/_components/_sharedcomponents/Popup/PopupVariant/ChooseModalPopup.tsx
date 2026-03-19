@@ -68,13 +68,15 @@ export const ChooseModalPopupModal = ({ data }: ChooseModalPopupModalProps) => {
 
             {!isMinimized && (
                 <div className="flex gap-4 w-full min-w-0">
-                    {card && (<div className="shrink-0 w-[112px] aspect-[367/376]">
-                        <GameCard
-                            card={card}
-                            cardStyle={CardStyle.InPlay}
-                            cardback={cardback}
-                        />
-                    </div>)}
+                    {card && (
+                        <div className={`shrink-0 ${card.type === 'location' ? 'w-[180px] aspect-[748/376]' : 'w-[112px] aspect-[367/376]'}`}>
+                            <GameCard
+                                card={card}
+                                cardStyle={CardStyle.InPlay}
+                                cardback={cardback}
+                            />
+                        </div>
+                    )}
                     <div className="flex-1 min-w-0 flex flex-col gap-3 justify-center">
                         {/* {data.description && (
                             <p className="text-sm text-muted-foreground break-words">
