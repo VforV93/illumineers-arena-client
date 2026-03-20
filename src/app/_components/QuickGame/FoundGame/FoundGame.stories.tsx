@@ -3,6 +3,7 @@ import React from 'react';
 import { GameContext } from '@/app/_contexts/Game.context';
 import FoundGame from './FoundGame';
 import type { ILobbyUserProps } from '@/app/_components/Lobby/LobbyTypes';
+import { Role } from '@/app/_utils/roleUtils';
 
 const noop = () => {};
 
@@ -12,16 +13,16 @@ const mockLobbyUsers: ILobbyUserProps[] = [
         username: 'Player One',
         ready: false,
         deck: { leader: [], base: [], deckCards: [], sideboard: [] },
-        avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=PlayerOne',
-        role: 'common',
+        avatar: 'http://localhost:3000/lorcana/avatar/common/profile-1.webp',
+        role: Role.Legendary,
     },
     {
         id: 'player-2',
         username: 'Player Two',
         ready: false,
         deck: { leader: [], base: [], deckCards: [], sideboard: [] },
-        avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=PlayerTwo',
-        role: 'common',
+        avatar: 'http://localhost:3000/lorcana/avatar/common/profile-2.webp',
+        role: Role.Common,
     },
 ];
 
