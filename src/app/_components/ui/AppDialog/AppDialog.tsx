@@ -20,6 +20,8 @@ export interface AppDialogProps {
     children: React.ReactNode;
     footer?: React.ReactNode;
     className?: string;
+    /** Stacking order for overlay + panel (default 50). */
+    zIndex?: number;
 }
 
 export const AppDialog: React.FC<AppDialogProps> = ({
@@ -30,9 +32,10 @@ export const AppDialog: React.FC<AppDialogProps> = ({
     children,
     footer,
     className,
+    zIndex = 50,
 }) => (
     <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className={cn(className)}>
+        <DialogContent className={cn(className)} zIndex={zIndex}>
             <DialogHeader>
                 <DialogTitle>{title}</DialogTitle>
                 {description && (

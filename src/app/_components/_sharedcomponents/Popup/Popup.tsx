@@ -58,8 +58,11 @@ const PopupShell: React.FC<IPopupShellProps> = ({ sidebarOpen = false }) => {
         ? listPopups
         : [...defaultPopups, ...nonDefaultPopups, ...listPopups];
 
+    const hasLeaveGamePopup = popupsToRender.some((p) => p.type === 'leaveGame');
+
     const overlayClass = cn(
-        'fixed inset-0 z-[50] flex items-center justify-center p-2 sm:p-4',
+        'fixed inset-0 flex items-center justify-center p-2 sm:p-4',
+        hasLeaveGamePopup ? 'z-[2001]' : 'z-50',
         !showOnlyList && 'bg-black/60',
         sidebarOpen && 'md:pl-[266px]'
     );
