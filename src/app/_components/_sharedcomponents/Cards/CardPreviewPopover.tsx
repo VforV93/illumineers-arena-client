@@ -54,6 +54,9 @@ const CardPreviewPopover: React.FC<CardPreviewPopoverProps> = ({
             open={open}
             anchorEl={anchorElement}
             onClose={onClose}
+            // Render within the DOM hierarchy to avoid MUI Modal applying `aria-hidden`
+            // to large page ancestors while some element retains focus.
+            disablePortal
             disableScrollLock
             disableRestoreFocus
             disableAutoFocus

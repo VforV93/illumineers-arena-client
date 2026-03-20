@@ -10,11 +10,12 @@ type CombinedLinkProps = NextLinkProps & MuiLinkProps;
  * avoiding nested anchors which are not allowed in React/Next.js.
  */
 const NextLinkMui = forwardRef<HTMLAnchorElement, CombinedLinkProps>(
-    ({ href, ...props }, ref) => (
+    ({ href, prefetch = false, ...props }, ref) => (
         <MuiLink
             component={NextLink}
             href={href}
             ref={ref}
+            prefetch={prefetch}
             {...props}
         />
     ));
