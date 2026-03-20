@@ -63,8 +63,8 @@ const styles = {
         height: '100%',
         width: '100%',
         minWidth: 0,
-        gap: '0.375rem',
-        padding: ' 0 0.75rem',
+        gap: '0.25rem',
+        padding: '0 0.75rem',
         position: 'relative' as const,
     },
     opponentHandRow: {
@@ -73,7 +73,7 @@ const styles = {
         minHeight: 0,
         minWidth: 0,
         overflow: 'visible' as const,
-        maxHeight: '80px',
+        maxHeight: '64px',
     },
     playerHandRow: {
         display: 'flex',
@@ -126,8 +126,8 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
     } = props;
 
     const gridTemplateRows = !hideMenuTitle
-        ? '0.4fr 1fr 2fr auto 2fr 1fr 1fr'
-        : '0.5fr 1fr 2fr 2fr 1fr 1fr';
+        ? '0.28fr 0.82fr 2.4fr auto 2.4fr 0.78fr 1fr'
+        : '0.32fr 0.78fr 2.55fr 2.55fr 0.78fr 1fr';
 
     return (
         <Box sx={styles.container} onContextMenu={(e) => e.preventDefault()}>
@@ -140,6 +140,7 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
                 playerLore={playerLore}
                 opponentLore={opponentLore}
                 preferenceToggle={onPreferenceToggle}
+                hideMobilePlayerNames
             />
 
                 <Box sx={styles.mainContent}>
@@ -154,7 +155,15 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
                     </Box>
 
                     {/* Row 2: Discard + Inkwell + Deck opponent */}
-                    <Box sx={{ display: 'flex', gap: '0.375rem', alignItems: 'center', minHeight: '100%' }}>
+                    <Box
+                        sx={{
+                            display: 'flex',
+                            gap: '0.375rem',
+                            alignItems: 'center',
+                            minHeight: '100%',
+                            marginTop: '-0.125rem',
+                        }}
+                    >
                         <DiscardPile trayPlayer={opponentPlayer} isOpponent compactSize sx={{ flexShrink: 0 }} />
                         <Box sx={{ flex: 1, minWidth: 0 }}>
                             <InkwellZone
@@ -247,6 +256,7 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
                 playerLore={playerLore}
                 opponentLore={opponentLore}
                 preferenceToggle={onPreferenceToggle}
+                hideMobilePlayerNames
             />
 
             <PopupShell sidebarOpen={sidebarOpen} />

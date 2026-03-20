@@ -16,7 +16,7 @@ export default function DeckPile({ cardback, cardCount, compactSize = false, sx 
     const pileW = compactSize ? '56px' : '80px';
     const cardW = compactSize ? '42px' : '60px';
     const cardH = compactSize ? '59px' : '84px';
-    const countFontSize = compactSize ? '1rem' : '1.5rem';
+    const countFontSize = compactSize ? '2rem' : '1.5rem';
 
     const styles = {
         deckPile: {

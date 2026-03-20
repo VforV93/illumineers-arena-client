@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { Box, Typography, IconButton, keyframes } from '@mui/material';
+import { useState, type MouseEvent } from 'react';
+import { Box, Typography, IconButton, keyframes, Popover } from '@mui/material';
 import { useOpponentChatNotification } from '@/app/_hooks/useOpponentChatNotification';
 
 const pulseChat = keyframes`
@@ -41,6 +41,8 @@ export interface GameSidebarMobileProps {
     preferenceToggle?: () => void;
     playerLore?: number;
     opponentLore?: number;
+    /** Hide names in the top/bottom bars; tap avatar to show name in a popover */
+    hidePlayerNames?: boolean;
 }
 
 const mobileBarStyles = {
@@ -107,8 +109,11 @@ export default function GameSidebarMobile({
     preferenceToggle,
     playerLore = 0,
     opponentLore = 0,
+    hidePlayerNames = false,
 }: GameSidebarMobileProps) {
     const [chatMessage, setChatMessage] = useState('');
+    const [nameAnchorEl, setNameAnchorEl] = useState<HTMLElement | null>(null);
+    const [namePopoverText, setNamePopoverText] = useState('');
     const { sendGameMessage, isSpectator } = useGame();
     const { shouldAnimate: chatShouldAnimate } = useOpponentChatNotification(open);
     const {
@@ -145,6 +150,15 @@ export default function GameSidebarMobile({
     };
 
     const { isFullscreen, toggleFullscreen } = useFullscreen();
+
+    const openNamePopover = (el: HTMLElement, name: string) => {
+        setNameAnchorEl(el);
+        setNamePopoverText(name);
+    };
+    const closeNamePopover = () => {
+        setNameAnchorEl(null);
+        setNamePopoverText('');
+    };
 
     const controlsButtons = (
         <>
@@ -214,25 +228,104 @@ export default function GameSidebarMobile({
         );
     }
 
+    const namePopover = hidePlayerNames ? (
+        <Popover
+            open={Boolean(nameAnchorEl)}
+            anchorEl={nameAnchorEl}
+            onClose={closeNamePopover}
+            disableScrollLock
+            elevation={0}
+            anchorOrigin={{ vertical: isTopBar ? 'bottom' : 'top', horizontal: 'center' }}
+            transformOrigin={{ vertical: isTopBar ? 'top' : 'bottom', horizontal: 'center' }}
+            slotProps={{
+                paper: {
+                    sx: {
+                        zIndex: 2100,
+                        px: 2,
+                        py: 1,
+                        maxWidth: 'min(90vw, 20rem)',
+                        bgcolor: 'rgba(12, 12, 14, 0.96)',
+                        color: 'common.white',
+                    },
+                },
+            }}
+        >
+            <Typography sx={{ fontWeight: 600, wordBreak: 'break-word', color: 'inherit' }}>{namePopoverText}</Typography>
+        </Popover>
+    ) : null;
+
     return (
         <>
+            {namePopover}
             <Box sx={{ ...mobileBarStyles.bar, ...(isTopBar ? mobileBarStyles.barTop : mobileBarStyles.barBottom) }}>
                 <Box sx={mobileBarStyles.barLeft}>
                     {isTopBar ? (
                         <>
                             <LoreCounter count={opponentLore} isCompact isOpponent />
-                            <Box sx={mobileBarStyles.barAvatar}>
+                            <Box
+                                sx={{
+                                    ...mobileBarStyles.barAvatar,
+                                    ...(hidePlayerNames
+                                        ? {
+                                              cursor: 'pointer',
+                                              borderRadius: '50%',
+                                              flexShrink: 0,
+                                              border: 'none',
+                                              background: 'transparent',
+                                              padding: 0,
+                                              color: 'inherit',
+                                          }
+                                        : {}),
+                                }}
+                                component={hidePlayerNames ? 'button' : 'div'}
+                                type={hidePlayerNames ? 'button' : undefined}
+                                onClick={
+                                    hidePlayerNames
+                                        ? (e: MouseEvent<HTMLElement>) => {
+                                              e.stopPropagation();
+                                              openNamePopover(e.currentTarget, opponentName);
+                                          }
+                                        : undefined
+                                }
+                                aria-label={hidePlayerNames ? `Show ${opponentName}` : undefined}
+                            >
                                 <PlayerAvatar avatar={opponentAvatar} size="3rem" role={opponentRole as Role} />
                             </Box>
-                            <Typography sx={mobileBarStyles.barName}>{opponentName}</Typography>
+                            {!hidePlayerNames && <Typography sx={mobileBarStyles.barName}>{opponentName}</Typography>}
                         </>
                     ) : (
                         <>
                             <LoreCounter count={playerLore} isCompact />
-                            <Box sx={mobileBarStyles.barAvatar}>
+                            <Box
+                                sx={{
+                                    ...mobileBarStyles.barAvatar,
+                                    ...(hidePlayerNames
+                                        ? {
+                                              cursor: 'pointer',
+                                              borderRadius: '50%',
+                                              flexShrink: 0,
+                                              border: 'none',
+                                              background: 'transparent',
+                                              padding: 0,
+                                              color: 'inherit',
+                                          }
+                                        : {}),
+                                }}
+                                component={hidePlayerNames ? 'button' : 'div'}
+                                type={hidePlayerNames ? 'button' : undefined}
+                                onClick={
+                                    hidePlayerNames
+                                        ? (e: MouseEvent<HTMLElement>) => {
+                                              e.stopPropagation();
+                                              openNamePopover(e.currentTarget, playerName);
+                                          }
+                                        : undefined
+                                }
+                                aria-label={hidePlayerNames ? `Show ${playerName}` : undefined}
+                            >
                                 <PlayerAvatar avatar={playerAvatar} size="3rem" role={playerRole as Role} />
                             </Box>
-                            <Typography sx={mobileBarStyles.barName}>{playerName}</Typography>
+                            {!hidePlayerNames && <Typography sx={mobileBarStyles.barName}>{playerName}</Typography>}
                         </>
                     )}
                 </Box>

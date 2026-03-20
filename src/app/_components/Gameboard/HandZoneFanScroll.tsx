@@ -188,7 +188,7 @@ function HandZoneFanScroll({
                                         style={{
                                             position: 'absolute',
                                             left: '50%',
-                                            top: 0,
+                                            top: '-20%',
                                             marginLeft: -(oppCardWidth / 2) + translateX,
                                             width: oppCardWidth,
                                             height: oppCardHeight,

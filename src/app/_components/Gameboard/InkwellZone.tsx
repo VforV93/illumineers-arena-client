@@ -205,7 +205,7 @@ function InkwellZone({
             pointerEvents: 'none',
             fontFamily: 'var(--font-barlow), sans-serif',
             fontWeight: '800',
-            fontSize: 'clamp(1.25rem, 2.5vw, 2rem)',
+            fontSize: '2rem',
             color: 'rgba(255, 255, 255, 0.35)',
             transition: 'color 0.2s ease, font-size 0.2s ease, text-shadow 0.2s ease',
         },
@@ -271,7 +271,7 @@ function InkwellZone({
         }),
         pileCount: {
             position: 'absolute' as const,
-            fontSize: '1.25rem',
+            fontSize: '1.5rem',
             fontWeight: 'bold',
             color: 'white',
             textShadow: '0 0 8px rgba(0,0,0,0.9), 0 2px 4px rgba(0,0,0,0.8)',
