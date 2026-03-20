@@ -13,6 +13,7 @@ import type { PopoverOrigin } from '@mui/material';
 import {
     Dialog,
     DialogContent,
+    DialogDescription,
     DialogHeader,
     DialogTitle,
 } from '@/app/_components/ui/dialog';
@@ -252,6 +253,9 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
                         <DialogTitle className="text-center">
                             Select Card Variant Art
                         </DialogTitle>
+                        <DialogDescription className="text-center">
+                            Choose which variant version of this card to use.
+                        </DialogDescription>
                     </DialogHeader>
                     {(role === Role.Common || role === Role.Legendary) && (
                         <div className="p-3 rounded-lg bg-muted border border-border flex flex-row justify-between items-center gap-4">
