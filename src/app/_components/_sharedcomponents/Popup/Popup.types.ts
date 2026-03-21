@@ -95,3 +95,12 @@ export type LeaveGamePopup = {
     uuid: string;
     source: PopupSource;
 };
+
+export type OrderCardsPopup = {
+    type: 'orderCards';
+    uuid: string;
+    title: string;
+    description?: string;
+    cards: ICardData[];
+    source: PopupSource;
+};

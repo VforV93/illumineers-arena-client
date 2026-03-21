@@ -151,6 +151,16 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
                         source: PopupSource.PromptState
                     });
                 }
+                else if (promptType === 'orderCards') {
+                    const cards = displayCards.map((card: any) => ({ ...card, uuid: card.cardUuid }));
+                    return openPopup('orderCards', {
+                        uuid: promptUuid,
+                        title: promptTitle,
+                        description: menuTitle,
+                        cards,
+                        source: PopupSource.PromptState,
+                    });
+                }
                 else if (promptType === 'bag') {
                     return openPopup('bag', {
                         uuid: promptUuid,
