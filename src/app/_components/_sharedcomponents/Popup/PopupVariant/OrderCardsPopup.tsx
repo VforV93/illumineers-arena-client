@@ -13,7 +13,9 @@ const DRAG_TYPE = 'ORDER_CARD';
 
 interface DragItem {
     index: number;
-    lastSwapTime: number;
+    lastSwapX: number;
+    cardWidth: number;
+    rafPending: boolean;
 }
 
 interface DraggableCardProps {
@@ -27,7 +29,10 @@ const DraggableCard = ({ card, index, moveCard }: DraggableCardProps) => {
 
     const [{ isDragging }, drag] = useDrag<DragItem, void, { isDragging: boolean }>({
         type: DRAG_TYPE,
-        item: { index, lastSwapTime: 0 },
+        item: () => {
+            const width = ref.current?.getBoundingClientRect().width ?? 0;
+            return { index, lastSwapX: 0, cardWidth: width, rafPending: false };
+        },
         collect: (monitor) => ({
             isDragging: monitor.isDragging(),
         }),
@@ -41,29 +46,39 @@ const DraggableCard = ({ card, index, moveCard }: DraggableCardProps) => {
         hover: (item, monitor) => {
             if (!ref.current || item.index === index) return;
 
-            // Cooldown: ignore swaps for 150ms after the last one
-            const now = performance.now();
-            if (now - item.lastSwapTime < 150) return;
+            // Shared lock across all cards: only one RAF callback at a time
+            if (item.rafPending) return;
+            item.rafPending = true;
 
-            const hoverRect = ref.current.getBoundingClientRect();
-            const cardWidth = hoverRect.right - hoverRect.left;
+            requestAnimationFrame(() => {
+                item.rafPending = false;
+                if (!ref.current || item.index === index) return;
 
-            // Use the dragged card's visual center, not the raw cursor
-            const sourceOffset = monitor.getSourceClientOffset();
-            if (!sourceOffset) return;
-            const draggedCenterX = sourceOffset.x + cardWidth / 2;
+                const hoverRect = ref.current.getBoundingClientRect();
+                const cardWidth = item.cardWidth || hoverRect.width;
 
-            // Swap once the dragged card's center enters 30% into the target
-            const threshold = cardWidth * 0.3;
-            const leftEdge = hoverRect.left + threshold;
-            const rightEdge = hoverRect.right - threshold;
+                const sourceOffset = monitor.getSourceClientOffset();
+                if (!sourceOffset) return;
+                const draggedCenterX = sourceOffset.x + cardWidth / 2;
 
-            if (item.index < index && draggedCenterX < leftEdge) return;
-            if (item.index > index && draggedCenterX > rightEdge) return;
+                // After a swap, require the card to move at least 40% of card width
+                // from the swap point before allowing another swap (hysteresis)
+                if (item.lastSwapX !== 0) {
+                    const distFromLastSwap = Math.abs(draggedCenterX - item.lastSwapX);
+                    if (distFromLastSwap < cardWidth * 0.4) return;
+                }
 
-            moveCard(item.index, index);
-            item.index = index;
-            item.lastSwapTime = now;
+                const threshold = cardWidth * 0.3;
+                const leftEdge = hoverRect.left + threshold;
+                const rightEdge = hoverRect.right - threshold;
+
+                if (item.index < index && draggedCenterX < leftEdge) return;
+                if (item.index > index && draggedCenterX > rightEdge) return;
+
+                moveCard(item.index, index);
+                item.index = index;
+                item.lastSwapX = draggedCenterX;
+            });
         },
     });
 
