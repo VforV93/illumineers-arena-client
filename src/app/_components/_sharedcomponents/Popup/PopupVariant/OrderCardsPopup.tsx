@@ -1,6 +1,7 @@
 'use client';
 
-import { MouseEvent, useCallback, useRef, useState } from 'react';
+import { MouseEvent, useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { BiMinus, BiPlus } from 'react-icons/bi';
 import { useDrag, useDrop } from 'react-dnd';
 import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
@@ -16,22 +17,35 @@ interface DragItem {
     lastSwapX: number;
     cardWidth: number;
     rafPending: boolean;
+    hasSwappedThisDrag: boolean;
+    latestHoverIndex: number;
+    getCardRect: (i: number) => DOMRect | null;
 }
 
 interface DraggableCardProps {
     card: ICardData;
     index: number;
     moveCard: (from: number, to: number) => void;
+    registerCardRef: (i: number, el: HTMLDivElement | null) => void;
+    getCardRect: (i: number) => DOMRect | null;
 }
 
-const DraggableCard = ({ card, index, moveCard }: DraggableCardProps) => {
+const DraggableCard = ({ card, index, moveCard, registerCardRef, getCardRect }: DraggableCardProps) => {
     const ref = useRef<HTMLDivElement>(null);
 
     const [{ isDragging }, drag] = useDrag<DragItem, void, { isDragging: boolean }>({
         type: DRAG_TYPE,
         item: () => {
             const width = ref.current?.getBoundingClientRect().width ?? 0;
-            return { index, lastSwapX: 0, cardWidth: width, rafPending: false };
+            return {
+                index,
+                lastSwapX: 0,
+                cardWidth: width,
+                rafPending: false,
+                hasSwappedThisDrag: false,
+                latestHoverIndex: index,
+                getCardRect,
+            };
         },
         collect: (monitor) => ({
             isDragging: monitor.isDragging(),
@@ -44,17 +58,22 @@ const DraggableCard = ({ card, index, moveCard }: DraggableCardProps) => {
             isOver: monitor.isOver(),
         }),
         hover: (item, monitor) => {
-            if (!ref.current || item.index === index) return;
+            if (item.index === index) return;
 
-            // Shared lock across all cards: only one RAF callback at a time
+            // Coalesce hovers: while one RAF is pending, still track the latest target slot
+            // so fast cross-card moves in one frame are not dropped.
+            item.latestHoverIndex = index;
             if (item.rafPending) return;
             item.rafPending = true;
 
             requestAnimationFrame(() => {
                 item.rafPending = false;
-                if (!ref.current || item.index === index) return;
+                const targetIndex = item.latestHoverIndex;
+                if (item.index === targetIndex) return;
 
-                const hoverRect = ref.current.getBoundingClientRect();
+                const hoverRect = item.getCardRect(targetIndex);
+                if (!hoverRect) return;
+
                 const cardWidth = item.cardWidth || hoverRect.width;
 
                 const sourceOffset = monitor.getSourceClientOffset();
@@ -63,7 +82,7 @@ const DraggableCard = ({ card, index, moveCard }: DraggableCardProps) => {
 
                 // After a swap, require the card to move at least 40% of card width
                 // from the swap point before allowing another swap (hysteresis)
-                if (item.lastSwapX !== 0) {
+                if (item.hasSwappedThisDrag) {
                     const distFromLastSwap = Math.abs(draggedCenterX - item.lastSwapX);
                     if (distFromLastSwap < cardWidth * 0.4) return;
                 }
@@ -72,21 +91,31 @@ const DraggableCard = ({ card, index, moveCard }: DraggableCardProps) => {
                 const leftEdge = hoverRect.left + threshold;
                 const rightEdge = hoverRect.right - threshold;
 
-                if (item.index < index && draggedCenterX < leftEdge) return;
-                if (item.index > index && draggedCenterX > rightEdge) return;
+                if (item.index < targetIndex && draggedCenterX < leftEdge) return;
+                if (item.index > targetIndex && draggedCenterX > rightEdge) return;
 
-                moveCard(item.index, index);
-                item.index = index;
+                moveCard(item.index, targetIndex);
+                item.index = targetIndex;
+                item.hasSwappedThisDrag = true;
                 item.lastSwapX = draggedCenterX;
             });
         },
     });
 
-    drag(drop(ref));
+    // react-dnd must receive a DOM node (or a ref object), not a callback ref function —
+    // otherwise the drop target is the function and the backend calls setAttribute on it.
+    const dragDropRef = useCallback(
+        (node: HTMLDivElement | null) => {
+            ref.current = node;
+            registerCardRef(index, node);
+            drag(drop(node));
+        },
+        [drag, drop, index, registerCardRef],
+    );
 
     return (
         <div
-            ref={ref}
+            ref={dragDropRef}
             style={{ willChange: isDragging ? 'transform' : undefined }}
             className={`flex flex-col items-center gap-2 w-[7rem] shrink-0 cursor-grab active:cursor-grabbing transition-opacity duration-150 ${
                 isDragging ? 'opacity-40' : 'opacity-100'
@@ -96,6 +125,12 @@ const DraggableCard = ({ card, index, moveCard }: DraggableCardProps) => {
                 cardStyle={CardStyle.Prompt}
                 card={{ ...card, selectable: false, selected: false }}
             />
+            <span
+                className="inline-flex min-h-[1.25rem] min-w-[1.25rem] items-center justify-center rounded-full border border-border bg-muted/80 px-1.5 text-[0.65rem] font-semibold tabular-nums text-foreground shadow-sm"
+                aria-label={`Draw order ${index + 1}`}
+            >
+                {index + 1}
+            </span>
         </div>
     );
 };
@@ -108,6 +143,17 @@ export const OrderCardsPopupModal = ({ data }: OrderCardsPopupProps) => {
     const { sendGameMessage } = useGame();
     const [isMinimized, setIsMinimized] = useState(false);
     const [cards, setCards] = useState<ICardData[]>(data.cards);
+    const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
+
+    useLayoutEffect(() => {
+        cardRefs.current = cardRefs.current.slice(0, cards.length);
+    }, [cards.length]);
+
+    const registerCardRef = useCallback((i: number, el: HTMLDivElement | null) => {
+        cardRefs.current[i] = el;
+    }, []);
+
+    const getCardRect = useCallback((i: number) => cardRefs.current[i]?.getBoundingClientRect() ?? null, []);
 
     const moveCard = useCallback((fromIndex: number, toIndex: number) => {
         setCards((prev) => {
@@ -170,9 +216,26 @@ export const OrderCardsPopupModal = ({ data }: OrderCardsPopupProps) => {
                 </p>
             )}
 
-            <p className="text-xs text-center text-muted-foreground">
-                ← Top of pile (drawn first) · Bottom of pile (deepest) →
-            </p>
+            <div
+                className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-xs text-muted-foreground"
+                role="note"
+            >
+                <span className="inline-flex max-w-[min(100%,20rem)] items-center gap-1.5">
+                    <ArrowLeft className="size-3.5 shrink-0 opacity-80" strokeWidth={2.25} aria-hidden />
+                    <span className="text-center sm:text-left">
+                        Lower numbers are drawn first (top of the pile).
+                    </span>
+                </span>
+                <span className="hidden text-border sm:inline" aria-hidden>
+                    |
+                </span>
+                <span className="inline-flex max-w-[min(100%,20rem)] items-center gap-1.5">
+                    <span className="text-center sm:text-right">
+                        Higher numbers are drawn last (bottom of the pile).
+                    </span>
+                    <ArrowRight className="size-3.5 shrink-0 opacity-80" strokeWidth={2.25} aria-hidden />
+                </span>
+            </div>
 
             <div className="flex flex-row gap-3 w-full overflow-x-auto overflow-y-hidden py-2 justify-center">
                 {cards.map((card, index) => (
@@ -181,6 +244,8 @@ export const OrderCardsPopupModal = ({ data }: OrderCardsPopupProps) => {
                         card={card}
                         index={index}
                         moveCard={moveCard}
+                        registerCardRef={registerCardRef}
+                        getCardRect={getCardRect}
                     />
                 ))}
             </div>
