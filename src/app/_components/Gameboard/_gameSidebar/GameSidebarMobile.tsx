@@ -9,8 +9,7 @@ const pulseChat = keyframes`
   50%  { background: rgba(189,198,17,0.6); box-shadow: 0 0 16px rgba(172,220,0,0.7); color: white; }
   100% { background: transparent; color: white; }
 `;
-import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
-import { SettingsOutlined, Flag, BugReport, Fullscreen, FullscreenExit } from '@mui/icons-material';
+import { SettingsOutlined, Flag, BugReport, Fullscreen, FullscreenExit, ChatBubbleOutline } from '@mui/icons-material';
 import Chat from '@/app/_components/_sharedcomponents/Chat/Chat';
 import PlayerAvatar from '@/app/_components/_sharedcomponents/PlayerAvatar';
 import BugReportDialog from '@/app/_components/_sharedcomponents/Preferences/_subComponents/BugReportDialog';
@@ -160,11 +159,12 @@ export default function GameSidebarMobile({
         setNamePopoverText('');
     };
 
-    const controlsButtons = (
+    const controlsButtons = (showAllButtons: boolean) => (
         <>
-            <IconButton size="small" onClick={handleOpenBugReport} sx={controlButtonSx} aria-label="Bug report">
+            {showAllButtons && (
+                <IconButton size="small" onClick={handleOpenBugReport} sx={controlButtonSx} aria-label="Bug report">
                 <BugReport fontSize="small" />
-            </IconButton>
+            </IconButton>)}
             <IconButton size="small" onClick={() => preferenceToggle?.()} sx={controlButtonSx} aria-label="Preferences">
                 <SettingsOutlined fontSize="small" />
             </IconButton>
@@ -176,9 +176,11 @@ export default function GameSidebarMobile({
             >
                 {isFullscreen ? <FullscreenExit fontSize="small" /> : <Fullscreen fontSize="small" />}
             </IconButton>
-            <IconButton size="small" onClick={handleExitButton} sx={controlButtonSx} aria-label="Exit">
+            {showAllButtons && (
+                <IconButton size="small" onClick={handleExitButton} sx={controlButtonSx} aria-label="Exit">
                 <Flag fontSize="small" />
             </IconButton>
+        )}
         </>
     );
 
@@ -218,7 +220,7 @@ export default function GameSidebarMobile({
     if (open && isTopBar) {
         return (
             <>
-                <GameSidebarFullOverlay onClose={onToggle} controlsButtons={controlsButtons}>
+                <GameSidebarFullOverlay onClose={onToggle} controlsButtons={controlsButtons(true)}>
                     {playersSectionContent}
                     {chatSectionContent}
                 </GameSidebarFullOverlay>
@@ -335,7 +337,7 @@ export default function GameSidebarMobile({
                             {opponentTimeRemaining !== undefined && opponentCountdown !== undefined && opponentCountdown >= 0 && (
                                 <Typography sx={{ fontFamily: 'monospace', fontWeight: 'bold', fontSize: '0.9rem', color: 'rgba(255, 255, 255, 0.6)', marginBottom: 0 }}>{formatTime(opponentCountdown)}</Typography>
                             )}
-                            {controlsButtons}
+                            {controlsButtons(false)}
                             <Box
                                 sx={{
                                     ...mobileBarStyles.expandButton,
@@ -346,7 +348,7 @@ export default function GameSidebarMobile({
                                 role="button"
                                 aria-label="Apri sidebar"
                             >
-                                <ChevronLeftIcon />
+                                <ChatBubbleOutline className="h-3.5 w-3.5" />
                             </Box>
                         </>
                     ) : (

@@ -53,23 +53,25 @@ export const ChooseModalPopupModal = ({ data }: ChooseModalPopupModalProps) => {
     return (
         <div className="flex flex-col gap-4 w-full min-w-0">
             <header className="flex items-center justify-center gap-2 relative w-full shrink-0">
-                <h2 className="text-lg font-medium text-center text-foreground flex-1 min-w-0 pr-8 whitespace-normal break-words">
+                <h2 className="text-xl font-medium text-center text-foreground flex-1 min-w-0 pr-10 whitespace-normal break-words sm:text-lg">
                     <FormattedText text={data.title} />
                 </h2>
                 <button
                     type="button"
-                    className="absolute right-0 top-1/2 -translate-y-1/2 p-1 rounded text-muted-foreground hover:text-foreground"
+                    className="absolute right-0 top-1/2 -translate-y-1/2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
                     aria-label={isMinimized ? 'Expand' : 'Minimize'}
                     onClick={handleMinimize}
                 >
-                    {isMinimized ? <BiPlus size={20} /> : <BiMinus size={20} />}
+                    {isMinimized ? <BiPlus size={22} /> : <BiMinus size={22} />}
                 </button>
             </header>
 
             {!isMinimized && (
-                <div className="flex gap-4 w-full min-w-0">
+                <div className="flex flex-col gap-4 w-full min-w-0 sm:flex-row sm:gap-4">
                     {card && (
-                        <div className={`shrink-0 ${card.type === 'location' ? 'w-[180px] aspect-[748/376]' : 'w-[112px] aspect-[367/376]'}`}>
+                        <div
+                            className={`shrink-0 mx-auto sm:mx-0 ${card.type === 'location' ? 'w-[min(100%,180px)] max-w-[200px] aspect-[748/376] sm:w-[180px] sm:max-w-none' : 'w-[120px] aspect-[367/376] sm:w-[112px]'}`}
+                        >
                             <GameCard
                                 card={card}
                                 cardStyle={CardStyle.InPlay}
@@ -89,7 +91,7 @@ export const ChooseModalPopupModal = ({ data }: ChooseModalPopupModalProps) => {
                                     key={`${button.uuid}:${index}`}
                                     variant={'secondary'}
                                     disabled={button.disabled}
-                                    className="w-full min-w-0 text-left whitespace-normal break-words py-2 h-auto"
+                                    className="h-auto min-h-11 w-full min-w-0 whitespace-normal break-words py-3 text-left sm:min-h-0 sm:py-2"
                                     onClick={() => {
                                         sendGameMessage([button.command, button.arg, button.uuid]);
                                     }}

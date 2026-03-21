@@ -35,7 +35,9 @@ const DialogContent = React.forwardRef<
         <DialogPrimitive.Content
             ref={ref}
             className={cn(
-                'fixed left-[50%] top-[50%] grid w-[90vw] max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 border border-border bg-background p-6 shadow-lg transition-opacity sm:w-auto sm:rounded-lg',
+                'fixed left-[50%] top-[50%] grid max-h-[90dvh] w-[min(90vw,calc(100vw-1.5rem))] max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 overflow-y-auto border border-border bg-background p-5 text-base shadow-lg transition-opacity',
+                'pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]',
+                'sm:w-auto sm:rounded-lg sm:p-6',
                 className
             )}
             style={{ ...style, zIndex }}
@@ -81,7 +83,10 @@ const DialogTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
     <DialogPrimitive.Title
         ref={ref}
-        className={cn('text-lg font-semibold leading-none tracking-tight', className)}
+        className={cn(
+            'text-xl font-semibold leading-snug tracking-tight sm:text-lg',
+            className
+        )}
         {...props}
     />
 ));
@@ -93,7 +98,7 @@ const DialogDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
     <DialogPrimitive.Description
         ref={ref}
-        className={cn('text-sm text-muted-foreground', className)}
+        className={cn('text-base leading-relaxed text-muted-foreground sm:text-sm', className)}
         {...props}
     />
 ));

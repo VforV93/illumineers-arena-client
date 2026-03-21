@@ -25,8 +25,8 @@ export const LeaveGamePopupModule = ({ uuid }: LeaveGamePopupProps) => {
 
     return (
         <div className="flex flex-col gap-4 w-full min-w-0">
-            <h2 className="text-lg font-medium text-center text-foreground">Leave Game</h2>
-            <p className="text-sm text-muted-foreground text-center">
+            <h2 className="text-xl font-medium text-center text-foreground sm:text-lg">Leave Game</h2>
+            <p className="text-center text-base leading-relaxed text-muted-foreground sm:text-sm">
                 {hasWinner
                     ? 'Leave the game and return to homescreen?'
                     : 'Leaving the game will concede.'}

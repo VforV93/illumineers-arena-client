@@ -1,11 +1,18 @@
 // layout.tsx
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import React from 'react';
 import ClientLayout from './ClientLayout';
 import './_utils/s3Utils';
 import './globals.css';
 import { SUBTITLE, TITLE_LOWER } from './_utils/commonStrings';
 import { barlow, lorcanaGlyphsFont } from './fonts';
+
+/** Ensures CSS pixels match device width; required for readable tap targets on phones */
+export const viewport: Viewport = {
+    width: 'device-width',
+    initialScale: 1,
+    viewportFit: 'cover',
+};
 
 export const metadata: Metadata = {
     title: {

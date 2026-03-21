@@ -22,19 +22,20 @@ export const PilePopupModal = ({ data }: ButtonProps) => {
     };
 
     return (
-        <div className="flex flex-col w-full min-w-0 max-h-[80vh]">
+        <div className="flex flex-col w-full min-w-0 max-h-[80dvh]">
             <header className="relative flex w-full shrink-0 items-center justify-center bg-card pb-2">
-                <h2 className="min-w-0 max-w-full truncate px-8 text-center text-base font-medium text-foreground sm:text-lg">
-                    {data.title}
+            <div className="h-0" />
+               <h2 className="text-xl font-medium text-center text-foreground min-w-0 truncate px-3 sm:text-lg">
+            {data.title}
                 </h2>
                 <div className="absolute right-0 top-1/2 flex -translate-y-1/2 items-center pr-1">
                     <button
                         type="button"
-                        className="p-1 rounded text-muted-foreground hover:text-foreground"
+                        className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
                         aria-label={isMinimized ? 'Expand' : 'Minimize'}
                         onClick={handleMinimize}
                     >
-                        {isMinimized ? <BiPlus size={20} /> : <BiMinus size={20} />}
+                        {isMinimized ? <BiPlus size={22} /> : <BiMinus size={22} />}
                     </button>
                 </div>
             </header>
@@ -43,7 +44,7 @@ export const PilePopupModal = ({ data }: ButtonProps) => {
                 <>
                     <div className="flex-1 min-h-0 overflow-y-auto pt-2 space-y-2">
                         {data.subtitle && (
-                            <p className="text-sm text-muted-foreground break-words">
+                            <p className="text-base leading-relaxed text-muted-foreground break-words sm:text-sm">
                                 <FormattedText text={data.subtitle} />
                             </p>
                         )}
@@ -52,7 +53,7 @@ export const PilePopupModal = ({ data }: ButtonProps) => {
                             {data.cards.map((card, index) => (
                                 <div
                                     key={`${card.uuid}-${index}`}
-                                    className="flex flex-col items-center gap-2 w-[8rem] shrink-0"
+                                    className="flex flex-col items-center gap-2 w-[9rem] shrink-0 sm:w-[8rem]"
                                 >
                                     <GameCard
                                         card={card}
@@ -64,7 +65,7 @@ export const PilePopupModal = ({ data }: ButtonProps) => {
                         </div>
 
                         {data.cards.length === 0 && (
-                            <p className="text-sm text-muted-foreground text-center py-4">
+                            <p className="text-base text-muted-foreground text-center py-4 sm:text-sm">
                                 No cards to display
                             </p>
                         )}

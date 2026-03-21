@@ -97,15 +97,17 @@ export const theme: Theme = createTheme({
                     '--font-size-md': '16px',
                     '--font-size-lg': '17px',
                     '--font-size-xl': '18px',
+                    /* Base root su smartphone: deve essere ≥16px o Tailwind/shadcn (rem) restano illeggibili */
+                    '--font-size-game-mobile': '16px',
                 },
                 /* Font di partenza per ogni breakpoint: tutto in rem scala con html */
                 html: {
                     fontSize: 'var(--font-size-md)', // default
                     [theme.breakpoints.down('sm')]: {
-                        fontSize: 'var(--font-size-xs)',
+                        fontSize: 'var(--font-size-game-mobile)',
                     },
                     [theme.breakpoints.between('sm', 'md')]: {
-                        fontSize: 'var(--font-size-sm)',
+                        fontSize: 'var(--font-size-md)',
                     },
                     [theme.breakpoints.between('md', 'lg')]: {
                         fontSize: 'var(--font-size-md)',

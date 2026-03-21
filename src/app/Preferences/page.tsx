@@ -15,7 +15,7 @@ const Preferences: React.FC = () => {
             className="min-h-full min-h-[100dvh] bg-cover bg-center flex flex-col"
         >
             <div className="h-14 flex-shrink-0" aria-hidden />
-            <div className="mx-auto w-full max-w-6xl flex-1 px-4 pb-2 pt-1 md:px-6 md:pb-3 md:pt-2">
+            <div className="mx-auto w-full max-w-6xl flex-1 px-0 pb-2 pt-1 md:px-6 md:pb-3 md:pt-2">
                 <PreferencesComponent
                     sidebarOpen={false}
                     isPreferenceOpen={true}

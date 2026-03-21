@@ -3,7 +3,7 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
 
-const PAGE_SPACING = 'mx-auto w-full max-w-6xl flex-1 px-4 pb-12 pt-2 md:px-6 md:pb-16 md:pt-4';
+const PAGE_SPACING = 'mx-auto w-full max-w-6xl flex-1 px-0 pb-12 pt-2 md:px-6 md:pb-16 md:pt-4';
 const NAV_SPACER = 'h-14 flex-shrink-0';
 
 export interface PageContainerProps {
