@@ -10,7 +10,7 @@ import { usePopup } from '@/app/_contexts/Popup.context';
 import { s3URLByCard } from '@/app/_utils/s3Utils';
 import { getBorderColor, hasLegalAction } from './cardUtils';
 import { DistributionEntry } from '@/app/_hooks/useDistributionPrompt';
-import { lorcanaNumberFont } from '@/app/fonts';
+import { lorcanaNumberFont } from '@/app/lorcanaNumberFont';
 import { useCardPreview } from '@/app/_hooks/useCardPreview';
 import CardPreviewPopover from '@/app/_components/_sharedcomponents/Cards/CardPreviewPopover';
 import StrengthIcon from './StrengthIcon';

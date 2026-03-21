@@ -1,6 +1,6 @@
 import React, { useCallback } from 'react';
 import { Box, Typography } from '@mui/material';
-import { lorcanaNumberFont } from '@/app/fonts';
+import { lorcanaNumberFont } from '@/app/lorcanaNumberFont';
 import { BlackTooltip } from './BlackTooltip';
 
 export interface UnderCardsIndicatorProps {

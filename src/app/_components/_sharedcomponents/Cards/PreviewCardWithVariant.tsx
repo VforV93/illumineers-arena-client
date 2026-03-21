@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import { lorcanaNumberFont } from '@/app/fonts';
+import { lorcanaNumberFont } from '@/app/lorcanaNumberFont';
 import CardPreviewPopover from './CardPreviewPopover';
 import { ICardVariantMap, IVariantArt } from '@/app/_hooks/data/variants';
 import { Sparkles, X, Trash2, Minus, Plus } from 'lucide-react';
