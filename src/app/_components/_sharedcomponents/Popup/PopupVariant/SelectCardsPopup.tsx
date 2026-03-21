@@ -108,7 +108,7 @@ export const SelectCardsPopupModal = ({ data }: ButtonProps) => {
             )}
 
             <div
-                className="flex flex-row flex-wrap gap-3 w-full overflow-y-auto overflow-x-hidden py-2 justify-center max-h-[55vh] sm:max-h-[520px]"
+                className="flex flex-row flex-wrap gap-3 w-full overflow-y-auto overflow-x-hidden py-2 justify-center max-h-[70vh] sm:max-h-[640px]"
             >
                 {selectableCards.map((card) => (
                     <div
@@ -135,6 +135,13 @@ export const SelectCardsPopupModal = ({ data }: ButtonProps) => {
                         {renderButtons(card.uuid, data.perCardButtons)}
                     </div>
                 ))}
+                {invalidCards.length > 0 && selectableCards.length > 0 && (
+                    <div className="w-full flex items-center gap-2 px-1 mt-1">
+                        <div className="flex-1 border-t border-muted" />
+                        <span className="text-xs text-muted-foreground whitespace-nowrap">Other cards in deck</span>
+                        <div className="flex-1 border-t border-muted" />
+                    </div>
+                )}
                 {invalidCards.map((card) => (
                     <div key={card.uuid} className="w-[7rem] shrink-0 opacity-50">
                         <GameCard
