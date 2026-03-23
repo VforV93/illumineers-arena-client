@@ -22,6 +22,8 @@ export interface GameSidebarProps {
     isCompact?: boolean;
     /** When provided, show close button in header (e.g. when sidebar is overlay) */
     onRequestClose?: () => void;
+    /** Mobile: hide player names in the compact bars; tap avatar to open a popover with the name */
+    hideMobilePlayerNames?: boolean;
 }
 
 export default function GameSidebar({
@@ -35,6 +37,7 @@ export default function GameSidebar({
     opponentLore = 0,
     isCompact = false,
     onRequestClose,
+    hideMobilePlayerNames = false,
 }: GameSidebarProps) {
     if (isMobile) {
         return (
@@ -46,6 +49,7 @@ export default function GameSidebar({
                 preferenceToggle={preferenceToggle}
                 playerLore={playerLore}
                 opponentLore={opponentLore}
+                hidePlayerNames={hideMobilePlayerNames}
             />
         );
     }

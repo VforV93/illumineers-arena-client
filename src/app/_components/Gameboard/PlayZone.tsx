@@ -498,13 +498,50 @@ function PlayZone({
         locations.length > 0 ||
         hasGroupedLocations;
 
+    // Effective play count: location = 2, character = 1. When < 5, use larger cards.
+    const effectiveCount =
+        locations.length * 2 +
+        characters.length +
+        locationsGrouped.reduce(
+            (acc, { characters: locChars }) => acc + 2 + locChars.length,
+            0
+        );
+    const useSpaciousCards = hasCards && effectiveCount < 5;
+
+    const spaciousCardItem = useSpaciousCards
+        ? {
+              flex: '0 1 96px',
+              minWidth: 74,
+              maxWidth: 96,
+              [theme.breakpoints.up('sm')]: { flexBasis: 110, minWidth: 86, maxWidth: 110 },
+              [theme.breakpoints.up('md')]: { flexBasis: 122, minWidth: 98, maxWidth: 122 },
+              [theme.breakpoints.up('lg')]: { flexBasis: 144, minWidth: 118, maxWidth: 144 },
+              [theme.breakpoints.up('xl')]: { flexBasis: 166, minWidth: 134, maxWidth: 166 },
+              [theme.breakpoints.up('xxl')]: { flexBasis: 182, minWidth: 148, maxWidth: 182 },
+              [theme.breakpoints.up('xxxl')]: { flexBasis: 206, minWidth: 168, maxWidth: 206 },
+          }
+        : null;
+    const spaciousLocationCardItem = useSpaciousCards
+        ? {
+              flex: '0 1 192px',
+              minWidth: 148,
+              maxWidth: 192,
+              [theme.breakpoints.up('sm')]: { flexBasis: 220, minWidth: 172, maxWidth: 220 },
+              [theme.breakpoints.up('md')]: { flexBasis: 244, minWidth: 196, maxWidth: 244 },
+              [theme.breakpoints.up('lg')]: { flexBasis: 288, minWidth: 236, maxWidth: 288 },
+              [theme.breakpoints.up('xl')]: { flexBasis: 332, minWidth: 268, maxWidth: 332 },
+              [theme.breakpoints.up('xxl')]: { flexBasis: 364, minWidth: 296, maxWidth: 364 },
+              [theme.breakpoints.up('xxxl')]: { flexBasis: 412, minWidth: 336, maxWidth: 412 },
+          }
+        : null;
+
     const renderCharacterCard = (card: ICardDataWithFade) => (
         <CharacterDropTarget
             key={card.uuid}
             character={card}
             isOpponent={isOpponent}
             sx={[
-                styles.cardItem,
+                spaciousCardItem ?? styles.cardItem,
                 newShiftedParentIds.has(card.uuid)
                     ? styles.shiftedCardAnimation
                     : { borderRadius: '0.5rem' },
@@ -525,7 +562,7 @@ function PlayZone({
             location={card}
             isOpponent={isOpponent}
             sx={[
-                styles.locationCardItem,
+                spaciousLocationCardItem ?? styles.locationCardItem,
                 newShiftedParentIds.has(card.uuid)
                     ? styles.shiftedCardAnimation
                     : { borderRadius: '0.5rem' },
@@ -557,7 +594,7 @@ function PlayZone({
                 location={card}
                 isOpponent={isOpponent}
                 sx={[
-                    styles.locationCardItem,
+                    spaciousLocationCardItem ?? styles.locationCardItem,
                     newShiftedParentIds.has(card.uuid)
                         ? styles.shiftedCardAnimation
                         : { borderRadius: '0.5rem' },

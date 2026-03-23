@@ -3,10 +3,11 @@ import React, { useEffect } from 'react';
 import FoundGame from '@/app/_components/QuickGame/FoundGame/FoundGame';
 import { useGame } from '@/app/_contexts/Game.context';
 import SearchingForGame from '@/app/_components/QuickGame/SearchingForGame/SearchingForGame';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 
 const QuickGame: React.FC = () => {
     const router = useRouter();
+    const pathname = usePathname();
     const { lobbyState, gameState, sendMessage } = useGame();
 
     const handleExit = () => {
@@ -16,11 +17,13 @@ const QuickGame: React.FC = () => {
 
     useEffect(() => {
         if (gameState) {
-            router.push('/GameBoard');
+            router.replace('/GameBoard');
         } else {
-            router.push('/quickGame');
+            // Avoid a redundant navigation to the same route (can trigger Next
+            // route preloading and the "preloaded but not used" dev warnings).
+            if (pathname !== '/quickGame') router.replace('/quickGame');
         }
-    }, [router, gameState, lobbyState]);
+    }, [router, pathname, gameState, lobbyState]);
 
     return (
         <div 

@@ -63,8 +63,8 @@ const styles = {
         height: '100%',
         width: '100%',
         minWidth: 0,
-        gap: '0.375rem',
-        padding: ' 0 0.75rem',
+        gap: '0.25rem',
+        padding: '0 0.75rem',
         position: 'relative' as const,
     },
     opponentHandRow: {
@@ -73,7 +73,7 @@ const styles = {
         minHeight: 0,
         minWidth: 0,
         overflow: 'visible' as const,
-        maxHeight: '80px',
+        maxHeight: '64px',
     },
     playerHandRow: {
         display: 'flex',
@@ -121,11 +121,13 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
         promptTitle,
         menuTitle,
         hideMenuTitle,
+        playerDeckCount,
+        opponentDeckCount,
     } = props;
 
     const gridTemplateRows = !hideMenuTitle
-        ? '0.4fr 1fr 2fr auto 2fr 1fr 1fr'
-        : '0.5fr 1fr 2fr 2fr 1fr 1fr';
+        ? '0.28fr 0.82fr 2.4fr auto 2.4fr 0.78fr 1fr'
+        : '0.32fr 0.78fr 2.55fr 2.55fr 0.78fr 1fr';
 
     return (
         <Box sx={styles.container} onContextMenu={(e) => e.preventDefault()}>
@@ -138,6 +140,7 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
                 playerLore={playerLore}
                 opponentLore={opponentLore}
                 preferenceToggle={onPreferenceToggle}
+                hideMobilePlayerNames
             />
 
                 <Box sx={styles.mainContent}>
@@ -152,7 +155,15 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
                     </Box>
 
                     {/* Row 2: Discard + Inkwell + Deck opponent */}
-                    <Box sx={{ display: 'flex', gap: '0.375rem', alignItems: 'center', minHeight: '100%' }}>
+                    <Box
+                        sx={{
+                            display: 'flex',
+                            gap: '0.375rem',
+                            alignItems: 'center',
+                            minHeight: '100%',
+                            marginTop: '-0.125rem',
+                        }}
+                    >
                         <DiscardPile trayPlayer={opponentPlayer} isOpponent compactSize sx={{ flexShrink: 0 }} />
                         <Box sx={{ flex: 1, minWidth: 0 }}>
                             <InkwellZone
@@ -165,17 +176,42 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
                                 trayPlayer={opponentPlayer}
                             />
                         </Box>
-                        <DeckPile cardback={opponentCardback} cardCount={53} compactSize sx={{ flexShrink: 0 }} />
+                        <DeckPile cardback={opponentCardback} cardCount={opponentDeckCount} compactSize sx={{ flexShrink: 0 }} />
                     </Box>
 
-                    {/* Row 3: Opponent Field - PlayZone full height; if items, ItemsZone above and PlayZone shrinks */}
-                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: '0.375rem', minHeight: 0, height: '100%' }}>
+                    {/* Row 3: Opponent Field — grid gives items strip a definite height share (flex-only was content-sized, breaking height:100% on ItemsZone) */}
+                    <Box
+                        sx={{
+                            display: 'grid',
+                            gridTemplateRows:
+                                displayOpponentItems.length > 0
+                                    ? 'minmax(3.75rem, 0.4fr) minmax(0, 1fr)'
+                                    : 'minmax(0, 1fr)',
+                            gap: '0.375rem',
+                            minHeight: 0,
+                            height: '100%',
+                        }}
+                    >
                         {displayOpponentItems.length > 0 && (
-                            <Box sx={{ flexShrink: 0, minWidth: 0, overflow: 'hidden' }}>
-                                <ItemsZone items={displayOpponentItems} newShiftedParentIds={newShiftedParentIds} isOpponent />
+                            <Box
+                                sx={{
+                                    minWidth: 0,
+                                    minHeight: 0,
+                                    height: '100%',
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    overflow: 'hidden',
+                                }}
+                            >
+                                <ItemsZone
+                                    items={displayOpponentItems}
+                                    newShiftedParentIds={newShiftedParentIds}
+                                    isOpponent
+                                    sx={{ width: '100%', height: '100%', minHeight: 0 }}
+                                />
                             </Box>
                         )}
-                        <Box sx={{ flex: 1, minHeight: 0, minWidth: 0 }}>
+                        <Box sx={{ minHeight: 0, minWidth: 0, overflow: 'hidden' }}>
                             <PlayZone
                                 isOpponent
                                 characters={displayOpponentCharacters}
@@ -193,9 +229,20 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
                         </Box>
                     )}
 
-                    {/* Row 4/5: Player Field - PlayZone full height; if items, ItemsZone above and PlayZone shrinks */}
-                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: '0.375rem', minHeight: 0, height: '100%' }}>
-                        <Box sx={{ flex: 1, minHeight: 0, minWidth: 0 }}>
+                    {/* Row 4/5: Player Field — play row first, items strip gets a fixed grid share at bottom */}
+                    <Box
+                        sx={{
+                            display: 'grid',
+                            gridTemplateRows:
+                                displayPlayerItems.length > 0
+                                    ? 'minmax(0, 1fr) minmax(3.75rem, 0.26fr)'
+                                    : 'minmax(0, 1fr)',
+                            gap: '0.375rem',
+                            minHeight: 0,
+                            height: '100%',
+                        }}
+                    >
+                        <Box sx={{ minHeight: 0, minWidth: 0, overflow: 'hidden' }}>
                             <PlayZone
                                 characters={displayPlayerCharacters}
                                 locations={displayPlayerLocations}
@@ -204,8 +251,21 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
                             />
                         </Box>
                         {displayPlayerItems.length > 0 && (
-                            <Box sx={{ flexShrink: 0, minWidth: 0, overflow: 'hidden' }}>
-                                <ItemsZone items={displayPlayerItems} newShiftedParentIds={newShiftedParentIds} />
+                            <Box
+                                sx={{
+                                    minWidth: 0,
+                                    minHeight: 0,
+                                    height: '100%',
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    overflow: 'hidden',
+                                }}
+                            >
+                                <ItemsZone
+                                    items={displayPlayerItems}
+                                    newShiftedParentIds={newShiftedParentIds}
+                                    sx={{ width: '100%', height: '100%', minHeight: 0 }}
+                                />
                             </Box>
                         )}
                     </Box>
@@ -223,7 +283,7 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
                                 trayPlayer={connectedPlayer}
                             />
                         </Box>
-                        <DeckPile cardback={playerCardback} cardCount={53} compactSize sx={{ flexShrink: 0 }} />
+                        <DeckPile cardback={playerCardback} cardCount={playerDeckCount} compactSize sx={{ flexShrink: 0 }} />
                     </Box>
 
                     {/* Row 6: Player Hand - solo HandZone */}
@@ -245,6 +305,7 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
                 playerLore={playerLore}
                 opponentLore={opponentLore}
                 preferenceToggle={onPreferenceToggle}
+                hideMobilePlayerNames
             />
 
             <PopupShell sidebarOpen={sidebarOpen} />

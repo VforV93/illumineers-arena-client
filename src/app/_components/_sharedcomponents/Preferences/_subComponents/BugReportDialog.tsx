@@ -196,6 +196,7 @@ const BugReportDialog: React.FC<BugReportDialogProps> = ({ open, onClose }) => {
                 if (!isOpen) handleClose();
             }}
             title="Report a Bug"
+            zIndex={2001}
             footer={
                 showSingleOk ? (
                     <AppButton onClick={handleClose}>Ok</AppButton>

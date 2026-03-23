@@ -77,15 +77,19 @@ const styles = {
     },
     opponentZonesRowCompact: {
         display: 'grid',
-        gridTemplateColumns: '1fr',
+        gridTemplateColumns: 'minmax(0, 1fr)',
+        gridTemplateRows: '1fr',
         gap: '0.375rem',
         minHeight: 0,
+        height: '100%',
     },
     playerZonesRowCompact: {
         display: 'grid',
-        gridTemplateColumns: '1fr',
+        gridTemplateColumns: 'minmax(0, 1fr)',
+        gridTemplateRows: '1fr',
         gap: '0.375rem',
         minHeight: 0,
+        height: '100%',
     },
     playerHandRow: {
         display: 'flex',
@@ -133,6 +137,8 @@ export default function GameBoardCompact(props: GameBoardLayoutProps) {
         promptTitle,
         menuTitle,
         hideMenuTitle,
+        playerDeckCount,
+        opponentDeckCount,
     } = props;
 
     const gridTemplateRows = !hideMenuTitle
@@ -160,12 +166,17 @@ export default function GameBoardCompact(props: GameBoardLayoutProps) {
                         <Box sx={{ flex: 1, minWidth: 0 }}>
                             <HandZoneFanScroll isOpponent cardback={opponentCardback} cards={opponentHand} compactSize={false} />
                         </Box>
-                        <DeckPile cardback={opponentCardback} cardCount={53} sx={{ marginTop: '0.375rem', flexShrink: 0 }} />
+                        <DeckPile cardback={opponentCardback} cardCount={opponentDeckCount} sx={{ marginTop: '0.375rem', flexShrink: 0 }} />
                     </Box>
 
                     {/* Row 2: Opponent Zones - Compact: only ItemsZone */}
                     <Box sx={styles.opponentZonesRowCompact}>
-                        <ItemsZone items={displayOpponentItems} newShiftedParentIds={newShiftedParentIds} isOpponent />
+                        <ItemsZone
+                            items={displayOpponentItems}
+                            newShiftedParentIds={newShiftedParentIds}
+                            isOpponent
+                            sx={{ width: '100%', height: '100%', minHeight: 0, minWidth: 0 }}
+                        />
                     </Box>
 
                     {/* Row 3: Opponent Field */}
@@ -194,9 +205,31 @@ export default function GameBoardCompact(props: GameBoardLayoutProps) {
 
                     {/* Row 5: Player Zones - Compact: ItemsZone + Action Tray */}
                     <Box sx={styles.playerZonesRowCompact}>
-                        <Box sx={{ display: 'flex', gap: '0.375rem', alignItems: 'stretch' }}>
-                            <Box sx={{ flex: 1, minWidth: 0 }}>
-                                <ItemsZone items={displayPlayerItems} newShiftedParentIds={newShiftedParentIds} />
+                        <Box
+                            sx={{
+                                display: 'flex',
+                                gap: '0.375rem',
+                                alignItems: 'stretch',
+                                minHeight: 0,
+                                height: '100%',
+                                minWidth: 0,
+                            }}
+                        >
+                            <Box
+                                sx={{
+                                    flex: 1,
+                                    minWidth: 0,
+                                    minHeight: 0,
+                                    height: '100%',
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                }}
+                            >
+                                <ItemsZone
+                                    items={displayPlayerItems}
+                                    newShiftedParentIds={newShiftedParentIds}
+                                    sx={{ width: '100%', height: '100%', minHeight: 0 }}
+                                />
                             </Box>
                             <Box sx={{ flexShrink: 0, display: 'flex', alignItems: 'stretch' }}>
                                 <CardActionTrayNew isChatFocused={false} />
@@ -219,7 +252,7 @@ export default function GameBoardCompact(props: GameBoardLayoutProps) {
                         <Box sx={{ flex: 1, minWidth: 0 }}>
                             <HandZoneFanScroll cardback={playerCardback} cards={playerHand} />
                         </Box>
-                        <DeckPile cardback={playerCardback} cardCount={53} sx={{ marginBottom: '0.375rem', flexShrink: 0 }} />
+                        <DeckPile cardback={playerCardback} cardCount={playerDeckCount} sx={{ marginBottom: '0.375rem', flexShrink: 0 }} />
                     </Box>
                     <ActionAnimation />
                 </Box>

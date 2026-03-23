@@ -134,6 +134,8 @@ export default function GameBoardDesktop(props: GameBoardLayoutProps) {
         promptTitle,
         menuTitle,
         hideMenuTitle,
+        playerDeckCount,
+        opponentDeckCount,
     } = props;
 
     const gridTemplateRows = !hideMenuTitle
@@ -152,7 +154,7 @@ export default function GameBoardDesktop(props: GameBoardLayoutProps) {
                         <Box sx={{ flex: 1, minWidth: 0 }}>
                             <HandZoneFanScroll isOpponent cardback={opponentCardback} cards={opponentHand} compactSize={false} />
                         </Box>
-                        <DeckPile cardback={opponentCardback} cardCount={53} sx={{ marginTop: '0.375rem', flexShrink: 0 }} />
+                        <DeckPile cardback={opponentCardback} cardCount={opponentDeckCount} sx={{ marginTop: '0.375rem', flexShrink: 0 }} />
                     </Box>
 
                     {/* Row 2: Opponent Zones */}
@@ -215,7 +217,7 @@ export default function GameBoardDesktop(props: GameBoardLayoutProps) {
                         <Box sx={{ flex: 1, minWidth: 0 }}>
                             <HandZoneFanScroll cardback={playerCardback} cards={playerHand} />
                         </Box>
-                        <DeckPile cardback={playerCardback} cardCount={53} sx={{ marginBottom: '0.375rem', flexShrink: 0 }} />
+                        <DeckPile cardback={playerCardback} cardCount={playerDeckCount} sx={{ marginBottom: '0.375rem', flexShrink: 0 }} />
                     </Box>
                     <ActionAnimation />
                 </Box>

@@ -76,7 +76,7 @@ export const UnimplementedContent: React.FC = () => {
                                 .sort((a, b) => a.number.localeCompare(b.number, undefined, { numeric: true }))
                                 .map((set) => ({ value: set.label, label: set.name })),
                         ]}
-                        className="w-[180px] ml-2"
+                        className="w-[190px] ml-2"
                     />
                 </div>
                 <div className="flex items-center justify-center ml-0 sm:ml-16">

@@ -14,11 +14,12 @@ export type NextLinkProps = LinkProps & {
  * that should be styled with Tailwind. Forwards ref for use with Radix asChild.
  */
 const NextLinkComponent = forwardRef<HTMLAnchorElement, NextLinkProps>(
-    ({ href, className, children, ...props }, ref) => (
+    ({ href, className, children, prefetch = false, ...props }, ref) => (
         <Link
             ref={ref}
             href={href}
             className={cn(className)}
+            prefetch={prefetch}
             {...props}
         >
             {children}

@@ -26,16 +26,19 @@ DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
 
 const DialogContent = React.forwardRef<
     React.ComponentRef<typeof DialogPrimitive.Content>,
-    React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
->(({ className, children, ...props }, ref) => (
+    React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & {
+        zIndex?: number;
+    }
+>(({ className, children, zIndex = 50, style, ...props }, ref) => (
     <DialogPortal>
-        <DialogOverlay />
+        <DialogOverlay style={{ zIndex }} />
         <DialogPrimitive.Content
             ref={ref}
             className={cn(
-                'fixed left-[50%] top-[50%] z-50 grid w-[90vw] max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 border border-border bg-background p-6 shadow-lg transition-opacity sm:w-auto sm:rounded-lg',
+                'fixed left-[50%] top-[50%] grid w-[90vw] max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 border border-border bg-background p-6 shadow-lg transition-opacity sm:w-auto sm:rounded-lg',
                 className
             )}
+            style={{ ...style, zIndex }}
             {...props}
         >
             {children}
@@ -64,7 +67,7 @@ const DialogFooter = ({
 }: React.HTMLAttributes<HTMLDivElement>) => (
     <div
         className={cn(
-            'flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2',
+            'flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2 gap-2',
             className
         )}
         {...props}

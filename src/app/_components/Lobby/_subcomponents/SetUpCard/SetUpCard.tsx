@@ -208,10 +208,6 @@ const SetUpCard: React.FC<ISetUpProps> = ({ readyStatus, owner, onViewDeck }) =>
             .catch(err => console.error('Failed to copy link', err));
     };
 
-    const readyImgStyle = {
-        backgroundImage: `url(${readyStatus ? '/ready.png' : '/notReady.png'})`,
-    };
-
     return (
         <Card className="flex flex-col rounded-[1.1em] border-0 bg-black/50 p-5 pb-5 backdrop-blur-[30px]">
             <h2 className="self-start text-2xl font-extrabold text-white">Set Up</h2>
@@ -247,10 +243,17 @@ const SetUpCard: React.FC<ISetUpProps> = ({ readyStatus, owner, onViewDeck }) =>
                     {readyStatus && opponentUser.ready && owner ? (
                         <>
                             <div className="flex items-center justify-center gap-2">
-                                <span
-                                    className="mt-1.5 h-4 w-4 shrink-0 bg-contain bg-no-repeat"
-                                    style={readyImgStyle}
-                                />
+                                {readyStatus ? (
+                                    <span className="mt-1.5 relative h-4 w-4 shrink-0" aria-hidden>
+                                        <span className="absolute inset-0.5 animate-ping rounded-full border border-green-400 bg-transparent" />
+                                        <span className="absolute inset-0 m-auto h-2 w-2 rounded-full bg-green-400" />
+                                    </span>
+                                ) : (
+                                    <span className="mt-1.5 relative h-4 w-4 shrink-0" aria-hidden>
+                                        <span className="absolute inset-0 rounded-full bg-gray-400/20" />
+                                        <span className="absolute inset-0 rounded-full border-2 border-dashed border-gray-300/60" />
+                                    </span>
+                                )}
                                 <p className="mt-1.5 text-lg font-medium">Both players are ready.</p>
                             </div>
                             <div className="flex w-full justify-center gap-2 pt-2">
@@ -265,10 +268,17 @@ const SetUpCard: React.FC<ISetUpProps> = ({ readyStatus, owner, onViewDeck }) =>
                         </>
                     ) : connectedUser && connectedUser.deck ? (
                         <div className="flex w-full items-center justify-center gap-2 pt-2">
-                            <span
-                                className="mt-1.5 h-4 w-4 shrink-0 bg-contain bg-no-repeat"
-                                style={readyImgStyle}
-                            />
+                            {readyStatus ? (
+                                <span className="mt-1.5 relative h-4 w-4 shrink-0" aria-hidden>
+                                    <span className="absolute inset-0.5 animate-ping rounded-full border border-green-400 bg-transparent" />
+                                    <span className="absolute inset-0 m-auto h-2 w-2 rounded-full bg-green-400" />
+                                </span>
+                            ) : (
+                                <span className="mt-1.5 relative h-4 w-4 shrink-0" aria-hidden>
+                                    <span className="absolute inset-0 rounded-full bg-gray-400/20" />
+                                    <span className="absolute inset-0 rounded-full border-2 border-dashed border-gray-300/60" />
+                                </span>
+                            )}
                             <AppButton
                                 disabled={blockError}
                                 onClick={() => sendLobbyMessage(['setReadyStatus', !readyStatus])}

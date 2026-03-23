@@ -18,7 +18,7 @@ const ITEMS_ZONE_ID = 'items-zone-player';
 /** Aspect ratio for item cards in play (matches GameCard InPlay style). */
 const ITEM_CARD_ASPECT_RATIO = '367 / 376';
 
-/** Card dimensions (width in px) per breakpoint – kept small to avoid vertical scrollbar. */
+/** Reference widths (px) per breakpoint — used only for min row height when parent height is indefinite. */
 const CARD_DIMENSIONS = {
     xs: { width: 55 },
     sm: { width: 62 },
@@ -54,7 +54,7 @@ export interface ItemsZoneProps {
     items?: ICardDataWithFade[];
     /** Set of card uuids that should play the "just shifted" animation. */
     newShiftedParentIds?: Set<string>;
-    /** 'strip' = column layout (e.g. inside play field); 'zone' = tray box (flex wrap). */
+    /** Reserved for layout variants; both use the same horizontal row + scroll behavior. */
     variant?: 'strip' | 'zone';
     /** When true, render only card nodes (no wrapper) so parent flex can wrap with other content. */
     renderInline?: boolean;
@@ -66,7 +66,7 @@ export interface ItemsZoneProps {
 function ItemsZone({
     items = [],
     newShiftedParentIds = new Set(),
-    variant = 'zone',
+    variant: _variant = 'zone',
     renderInline = false,
     isOpponent = false,
     sx = {},
@@ -115,6 +115,8 @@ function ItemsZone({
 
     const styles = {
         itemsZone: {
+            boxSizing: 'border-box',
+            width: '100%',
             height: '100%',
             borderRadius: '0.5rem',
             backgroundColor: 'rgba(0, 0, 0, 0.3)',
@@ -122,24 +124,33 @@ function ItemsZone({
             alignItems: 'center',
             justifyContent: 'center',
             minWidth: 0,
+            minHeight: 0,
             border: '1px solid rgba(255, 255, 255, 0.1)',
         },
-        itemsZoneStrip: {
-            flexDirection: 'column' as const,
-            alignSelf: 'stretch',
-            overflowY: 'auto' as const,
-            padding: '0.2rem',
-            gap: '0.3rem',
-        },
-        itemsZoneWrap: {
+        /** Single row, full-height cards; horizontal scroll when overflow. */
+        itemsZoneScrollRow: {
             flexDirection: 'row' as const,
-            flexWrap: 'wrap' as const,
-            alignContent: 'flex-start',
-            alignItems: 'flex-start',
+            flexWrap: 'nowrap' as const,
+            alignItems: 'stretch',
             justifyContent: 'flex-start',
+            overflowX: 'auto' as const,
+            overflowY: 'hidden' as const,
+            WebkitOverflowScrolling: 'touch' as const,
             padding: '0.2rem',
             gap: '0.3rem',
-            overflow: 'auto' as const,
+            minHeight: `calc(${CARD_DIMENSIONS.xs.width}px * 376 / 367)`,
+            [theme.breakpoints.up('sm')]: {
+                minHeight: `calc(${CARD_DIMENSIONS.sm.width}px * 376 / 367)`,
+            },
+            [theme.breakpoints.up('md')]: {
+                minHeight: `calc(${CARD_DIMENSIONS.md.width}px * 376 / 367)`,
+            },
+            [theme.breakpoints.up('lg')]: {
+                minHeight: `calc(${CARD_DIMENSIONS.lg.width}px * 376 / 367)`,
+            },
+            [theme.breakpoints.up('xl')]: {
+                minHeight: `calc(${CARD_DIMENSIONS.xl.width}px * 376 / 367)`,
+            },
         },
         zonePlaceholder: {
             fontSize: '0.75rem',
@@ -147,26 +158,13 @@ function ItemsZone({
             textAlign: 'center',
         },
         cardItem: {
-            flex: `0 0 ${CARD_DIMENSIONS.xs.width}px`,
-            width: CARD_DIMENSIONS.xs.width,
+            height: '100%',
+            maxHeight: '100%',
+            flexShrink: 0,
+            alignSelf: 'stretch',
             aspectRatio: ITEM_CARD_ASPECT_RATIO,
-            minWidth: 0,
-            [theme.breakpoints.up('sm')]: {
-                flex: `0 0 ${CARD_DIMENSIONS.sm.width}px`,
-                width: CARD_DIMENSIONS.sm.width,
-            },
-            [theme.breakpoints.up('md')]: {
-                flex: `0 0 ${CARD_DIMENSIONS.md.width}px`,
-                width: CARD_DIMENSIONS.md.width,
-            },
-            [theme.breakpoints.up('lg')]: {
-                flex: `0 0 ${CARD_DIMENSIONS.lg.width}px`,
-                width: CARD_DIMENSIONS.lg.width,
-            },
-            [theme.breakpoints.up('xl')]: {
-                flex: `0 0 ${CARD_DIMENSIONS.xl.width}px`,
-                width: CARD_DIMENSIONS.xl.width,
-            },
+            width: 'auto',
+            display: 'flex',
         },
         shiftedCardAnimation: {
             animation: `${dropCardAnimation} 1s ease forwards`,
@@ -215,7 +213,7 @@ function ItemsZone({
         );
     }
 
-    const layoutStyle = variant === 'strip' ? styles.itemsZoneStrip : styles.itemsZoneWrap;
+    const layoutStyle = styles.itemsZoneScrollRow;
 
     return (
         <Box
