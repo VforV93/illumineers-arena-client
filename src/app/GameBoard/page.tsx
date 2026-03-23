@@ -12,6 +12,9 @@ import { DragArrowProvider } from '../_contexts/DragArrow.context';
 import { DropHighlightProvider } from '../_contexts/DropHighlight.context';
 import useHandleCards from '../_components/Gameboard/_subcomponents/useHandleCards';
 import { useGame } from '../_contexts/Game.context';
+import { useRouter } from 'next/navigation';
+import { MatchType } from '../_constants/constants';
+
 import { useSoundHandler } from '../_hooks/useSoundHandler';
 import { GAME_BOARD_LAYOUT_KEY, GamesToWinMode } from '../_constants/constants';
 import type { GameBoardLayoutProps } from './GameBoard.types';
@@ -96,6 +99,8 @@ export default function GameBoard() {
 }
 
 function GameBoardNewLayout() {
+    const router = useRouter();
+
     const [sidebarOpen, setSidebarOpen] = useState(true);
     const [compactSidebarExpanded, setCompactSidebarExpanded] = useState(false);
     const [isPreferenceOpen, setPreferenceOpen] = useState(false);
@@ -133,6 +138,13 @@ function GameBoardNewLayout() {
         ? (isBo3SetComplete ? 'Best-of-Three Set Ended' : `Game ${currentGameNumber} ended`)
         : 'Game ended';
 
+
+    useEffect(() => {
+        if (lobbyState && !lobbyState.gameOngoing && !lobbyState.bo3Transitioning && (lobbyState.gameType !== MatchType.Quick)
+        ) {
+            router.push('/lobby');
+        }
+    }, [lobbyState, router, isBo3Mode]);
     useEffect(() => {
         if (winners && !userClosedWinScreen) {
             setPreferenceOpen(true);
@@ -140,6 +152,16 @@ function GameBoardNewLayout() {
             setUserClosedWinScreen(false);
         }
     }, [winners, userClosedWinScreen]);
+    // Close the game ended modal when a new Bo3 game starts (game number changes)
+    const prevGameNumber = useRef(currentGameNumber);
+    useEffect(() => {
+        if (isBo3Mode && currentGameNumber !== prevGameNumber.current) {
+            setPreferenceOpen(false);
+            setUserClosedWinScreen(false);
+            prevGameNumber.current = currentGameNumber;
+        }
+    }, [currentGameNumber, isBo3Mode]);
+
 
     useEffect(() => {
         if (!gameState?.players || connectedPlayer == null) return;
