@@ -53,7 +53,7 @@ export default function DeckPile({ cardback, cardCount, compactSize = false, sx 
     };
 
     return (
-        <Box sx={{ ...styles.deckPile, ...sx }}>
+        <Box sx={{ ...styles.deckPile, ...sx } as SxProps}>
             <Box sx={styles.cardBack} />
             <Typography sx={styles.deckCount}>{cardCount}</Typography>
         </Box>

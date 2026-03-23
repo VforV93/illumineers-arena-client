@@ -7,8 +7,8 @@ import { PilePopup as PilePopupType, PopupSource } from '../Popup.types';
 import type { ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 
 const mockCards: ICardData[] = [
-    { uuid: 'card-1', selectable: false, name: 'Card One', cost: 2 },
-    { uuid: 'card-2', selectable: false, name: 'Card Two', cost: 3 },
+    { uuid: 'card-1', selectable: false, name: 'Card One', cost: 2, setId: { set: 'lorcana', number: '1' }, type: 'character', inkColors: ['amber'], ownerId: 'player-1', controllerId: 'player-1' },
+    { uuid: 'card-2', selectable: false, name: 'Card Two', cost: 3, setId: { set: 'lorcana', number: '2' }, type: 'character', inkColors: ['amber'], ownerId: 'player-1', controllerId: 'player-1' },
 ];
 
 const mockPileData: PilePopupType = {

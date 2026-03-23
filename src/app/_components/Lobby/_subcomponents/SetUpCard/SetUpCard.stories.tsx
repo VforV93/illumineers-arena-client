@@ -6,6 +6,7 @@ import { GameContext } from '@/app/_contexts/Game.context';
 import { DECK_QUERY_KEYS } from '@/app/_hooks/queries/queryKeys';
 import SetUpCard from './SetUpCard';
 import type { ILobbyUserProps } from '@/app/_components/Lobby/LobbyTypes';
+import { Session } from 'next-auth';
 
 const noop = () => {};
 const mockLobbyUsers: ILobbyUserProps[] = [
@@ -61,7 +62,7 @@ const mockSession = {
 };
 
 const withProviders = (Story: React.ComponentType) => (
-    <SessionProvider session={mockSession}>
+    <SessionProvider session={mockSession as Session}>
         <QueryClientProvider client={queryClient}>
             <GameContext.Provider value={mockGameValue as any}>
                 <div className="w-full max-w-lg p-4">

@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SessionProvider } from 'next-auth/react';
 import CreateGameForm from './CreateGameForm';
 import { StoredDeck } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
+import { DeckSource } from '@/app/_hooks/data/cards';
 
 const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
@@ -22,7 +23,7 @@ const mockDecks: StoredDeck[] = [
         name: 'Ruby Emerald',
         favourite: true,
         isBuiltInDeck: false,
-        source: 'dreamborn',
+        source: DeckSource.Lorcana,
         deckJSON: [],
         ink_colors: ['ruby', 'emerald'],
     },

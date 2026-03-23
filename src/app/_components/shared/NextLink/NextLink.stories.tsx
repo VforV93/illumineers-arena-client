@@ -36,8 +36,6 @@ export const StyledAsNavLink: Story = {
 export const ExternalLink: Story = {
     args: {
         href: 'https://example.com',
-        target: '_blank',
-        rel: 'noopener noreferrer',
         children: 'External link',
     },
 };

@@ -38,7 +38,7 @@ function DialogDemo() {
                     Dialog body content.
                 </p>
                 <DialogFooter>
-                    <Button variant="secondary" onClick={() => setOpen(false)}>
+                    <Button variant="cancel" onClick={() => setOpen(false)}>
                         Cancel
                     </Button>
                     <Button onClick={() => setOpen(false)}>Confirm</Button>
