@@ -17,6 +17,7 @@ export type DropActionType =
     | 'play'
     | 'challenge'
     | 'playWithSing'
+    | 'playWithSingTogether'
     | 'playWithShift'
     | 'moveToLocation'
     | 'ink'
