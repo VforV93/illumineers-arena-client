@@ -5,6 +5,7 @@ import LorcanaBanner from './_components/_sharedcomponents/Banner/Banner';
 import HomePagePlayMode from './_components/HomePage/HomePagePlayMode';
 import HomePageStatsPanel from './_components/HomePage/HomePageStatsPanel';
 import LatestNewsSection from './_components/HomePage/News/LatestNewsSection';
+import AddToHomeBanner from './_components/AddToHomeBanner/AddToHomeBanner';
 import { useOngoingGamesQuery } from './_hooks/queries/useOngoingGamesQuery';
 import { TITLE, SUBTITLE } from './_utils/commonStrings';
 import BetaTag from './_components/_sharedcomponents/BetaTag/BetaTag';
@@ -77,6 +78,7 @@ const Home: React.FC = () => (
                 </div>
             </section>
         </div>
+        <AddToHomeBanner />
     </div>
 );
 

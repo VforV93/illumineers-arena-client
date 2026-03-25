@@ -2,6 +2,7 @@
 import type { Metadata, Viewport } from 'next';
 import React from 'react';
 import ClientLayout from './ClientLayout';
+import ServiceWorkerRegistration from './ServiceWorkerRegistration';
 import './_utils/s3Utils';
 import './globals.css';
 import { SUBTITLE, TITLE_LOWER } from './_utils/commonStrings';
@@ -41,6 +42,12 @@ export const metadata: Metadata = {
         index: true,
         follow: true,
     },
+    themeColor: '#000000',
+    appleWebApp: {
+        capable: true,
+        statusBarStyle: 'black-translucent',
+        title: TITLE_LOWER,
+    },
     icons: {
         icon: '/favicon.ico',
         apple: '/apple-icon.png',
@@ -56,6 +63,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             className={`dark ${barlow.variable} ${lorcanaGlyphsFont.variable} font-barlow`}
         >
             <body>
+                <ServiceWorkerRegistration />
                 <ClientLayout>{children}</ClientLayout>
             </body>
         </html>
