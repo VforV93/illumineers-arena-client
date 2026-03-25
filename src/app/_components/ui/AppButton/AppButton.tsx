@@ -10,7 +10,8 @@ export type AppButtonVariant =
     | 'ghost'
     | 'pass'
     | 'done'
-    | 'cancel';
+    | 'cancel'
+    | 'questAll';
 export interface AppButtonProps extends Omit<ButtonProps, 'variant'> {
     variant?: AppButtonVariant;
 }
@@ -27,6 +28,8 @@ const getShortcut = (variant: AppButtonVariant | undefined) => {
             return { label: 'Enter', symbol: '↵' };
         case 'cancel':
             return { label: 'Esc', symbol: 'Esc' };
+        case 'questAll':
+            return { label: 'Shift', symbol: '⇧' };
         default:
             return null;
     }
@@ -46,6 +49,8 @@ const mapVariant = (variant: AppButtonVariant | undefined): ButtonProps['variant
             return 'done';
         case 'cancel':
             return 'cancel';
+        case 'questAll':
+            return 'questAll';
         case 'primary':
         default:
             return 'default';
@@ -66,7 +71,7 @@ const AppButtonInternal = React.forwardRef<HTMLButtonElement, AppButtonInternalP
                 <span className={flex ? 'inline-flex items-center gap-1' : 'inline-block items-center gap-1'}>
                     {children}
                     {shortcut && (
-                        <Kbd aria-label={shortcut.label} color="white" className="ml-1">{shortcut.symbol}</Kbd>
+                        <Kbd aria-label={shortcut.label} color="white" className="ml-1 font-sans">{shortcut.symbol}</Kbd>
                     )}
                 </span>
             </Button>

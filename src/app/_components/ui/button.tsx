@@ -8,7 +8,8 @@ export type ButtonVariant =
     | 'destructive'
     | 'pass'
     | 'done'
-    | 'cancel';
+    | 'cancel'
+    | 'questAll';
 export type ButtonSize = 'default' | 'sm' | 'lg' | 'icon';
 
 export interface ButtonProps
@@ -35,6 +36,9 @@ const variantClasses: Record<ButtonVariant, string> = {
     // Red / "cancel" destructive-ish action
     cancel:
         'bg-rose-800 hover:bg-rose-700 text-rose-50 border border-rose-500/70 hover:border-rose-300 shadow-[0_0_6px_rgba(248,113,113,0.5)] hover:shadow-[0_0_8px_rgba(248,113,113,0.7)]',
+    // Quest All (tray) — blue tone, distinct from "done" (emerald)
+    questAll:
+        'bg-blue-600 hover:bg-blue-500 text-white border border-blue-300/80 shadow-[0_0_6px_rgba(59,130,246,0.45)] hover:shadow-[0_0_8px_rgba(59,130,246,0.65)]',
 };
 
 const sizeClasses: Record<ButtonSize, string> = {

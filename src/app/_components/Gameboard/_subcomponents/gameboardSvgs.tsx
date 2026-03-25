@@ -127,6 +127,7 @@ const DROP_ACTION_ICONS: Record<DropActionType, string | null> = {
     play: null,
     challenge: '/lorcana/game/challenger.svg',
     playWithSing: '/lorcana/game/singer.svg',
+    playWithSingTogether: '/lorcana/game/singerTogether.svg',
     playWithShift: '/lorcana/game/shift.svg',
     moveToLocation: '/lorcana/game/castle.svg',
     ink: '/lorcana/game/ink.svg',

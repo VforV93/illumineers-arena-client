@@ -13,7 +13,6 @@ const pulseChat = keyframes`
 `;
 import Chat from '@/app/_components/_sharedcomponents/Chat/Chat';
 import BugReportDialog from '@/app/_components/_sharedcomponents/Preferences/_subComponents/BugReportDialog';
-import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
 import { useGame } from '@/app/_contexts/Game.context';
 import { usePopup } from '@/app/_contexts/Popup.context';
 import { PopupSource } from '@/app/_components/_sharedcomponents/Popup/Popup.types';
@@ -313,7 +312,9 @@ export default function GameSidebarDesktop({
                                     />
                                 </Box>
                             </Box>
-                            <Box sx={styles.controlsColumn}>{controlsButtons}</Box>
+                            <Box sx={styles.controlsColumn}>
+                                {controlsButtons}
+                            </Box>
                         </Box>
                         <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
                             <Box

@@ -144,6 +144,16 @@ const CardActionTray: React.FC<ICardActionTrayProps> = ({ isChatFocused }) => {
                     sendGameMessage([cancelButton.command, cancelButton.arg, cancelButton.uuid]);
                 }
             }
+            if (event.shiftKey && (event.code === 'ShiftLeft' || event.code === 'ShiftRight') && showTrayButtons()) {
+                const questAllButton = playerState.promptState.buttons.find((button: IButtonsProps) =>
+                    button.arg === 'questAll'
+                );
+
+                if (questAllButton && !questAllButton.disabled) {
+                    event.preventDefault();
+                    sendGameMessage([questAllButton.command, questAllButton.arg, questAllButton.uuid]);
+                }
+            }
         };
 
         document.addEventListener('keydown', handleKeyDown);
@@ -207,15 +217,17 @@ const CardActionTray: React.FC<ICardActionTrayProps> = ({ isChatFocused }) => {
 
                 <Box sx={styles.buttonsContainer}>
                     {showTrayButtons() &&
-                        playerState.promptState.buttons.map((button: IButtonsProps) => (
-                            <PromptButton
-                                key={button.arg}
-                                button={button}
-                                sendGameMessage={sendGameMessage}
-                                disabled={button.disabled}
-                                onPassClick={handlePassClick}
-                            />
-                        ))}
+                        playerState.promptState.buttons
+                            .filter((button: IButtonsProps) => !(button.arg === 'questAll' && button.disabled))
+                            .map((button: IButtonsProps) => (
+                                <PromptButton
+                                    key={button.arg}
+                                    button={button}
+                                    sendGameMessage={sendGameMessage}
+                                    disabled={button.disabled}
+                                    onPassClick={handlePassClick}
+                                />
+                            ))}
                 </Box>
                 <PlayerTimerBadge
                     timeRemaining={playerState.timeRemaining}
@@ -264,10 +276,11 @@ interface IPromptButtonProps {
 
 const PromptButton: React.FC<IPromptButtonProps> = ({ button, sendGameMessage, disabled, onPassClick }) => {
 
-    const getVariant = (): 'primary' | 'pass' | 'done' | 'cancel' => {
+    const getVariant = (): 'primary' | 'pass' | 'done' | 'cancel' | 'questAll' => {
         if (button.arg === 'pass' || button.arg === 'passAbility') return 'pass';
         if (button.arg === 'done') return 'done';
         if (button.arg === 'cancel') return 'cancel';
+        if (button.arg === 'questAll') return 'questAll';
         return 'primary';
     };
 

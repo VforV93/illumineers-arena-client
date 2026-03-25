@@ -357,7 +357,7 @@ export default function GameSidebarMobile({
                                 <Typography sx={{ ...playerTimerSx, fontSize: '0.9rem', marginRight: '0.75rem' }}>{formatTime(playerCountdown)}</Typography>
                             )}
                             <Box sx={{ flexShrink: 1, minWidth: 0 }}>
-                                <CardActionTrayNew isChatFocused={false} />
+                                <CardActionTrayNew isChatFocused={false} isMobile />
                             </Box>
                         </>
                     )}
