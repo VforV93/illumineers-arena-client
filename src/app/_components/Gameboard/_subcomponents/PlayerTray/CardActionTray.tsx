@@ -1,11 +1,16 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { Box } from '@mui/material';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Box, Typography } from '@mui/material';
 import { AppDialog } from '@/app/_components/ui/AppDialog/AppDialog';
 import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
 import { useGame } from '@/app/_contexts/Game.context';
 import { debugBorder } from '@/app/_utils/debug';
 import useScreenOrientation from '@/app/_utils/useScreenOrientation';
 import { PlayerTimerBadge } from '@/app/_components/_sharedcomponents/PlayerTimer/PlayerTimerBadge';
+import { ClaimVictoryButton } from '@/app/_components/_sharedcomponents/ClaimVictory/ClaimVictoryButton';
+import { useClaimVictoryAction } from '@/app/_hooks/useClaimVictoryAction';
+import {
+    useGameSidebarData,
+} from '../../_gameSidebar/GameSidebarShared';
 
 const createStyles = (isPortrait: boolean) => ({
     actionContainer: {
@@ -43,10 +48,23 @@ interface ICardActionTrayProps {
     isChatFocused: boolean;
 }
 
+export function formatTime(seconds: number): string {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+}
+
 const CardActionTray: React.FC<ICardActionTrayProps> = ({ isChatFocused }) => {
     const { isPortrait } = useScreenOrientation();
-    const { sendGameMessage, gameState, connectedPlayer } = useGame();
-    const playerState = gameState.players[connectedPlayer];
+    const { sendGameMessage } = useGame();
+    const { canClaimVictory, claimVictoryDeadline, claimVictory } = useClaimVictoryAction();
+
+    const {
+        playerCountdown,
+        playerTimerSx,
+        playerState,
+        isPlayerTurn,
+    } = useGameSidebarData();
 
     const [passConfirmationOpen, setPassConfirmationOpen] = useState(false);
     const [pendingPassButton, setPendingPassButton] = useState<IButtonsProps | null>(null);
@@ -62,6 +80,13 @@ const CardActionTray: React.FC<ICardActionTrayProps> = ({ isChatFocused }) => {
         }
         return false;
     }, [playerState.promptState]);
+
+    const visibleButtons = useMemo(() => {
+        if (!showTrayButtons()) return [];
+        return playerState.promptState.buttons.filter(
+            (button: IButtonsProps) => !(button.arg === 'questAll' && button.disabled)
+        );
+    }, [playerState.promptState, showTrayButtons]);
 
     const handlePassClick = useCallback((button: IButtonsProps) => {
         setPendingPassButton(button);
@@ -216,23 +241,27 @@ const CardActionTray: React.FC<ICardActionTrayProps> = ({ isChatFocused }) => {
             >
 
                 <Box sx={styles.buttonsContainer}>
-                    {showTrayButtons() &&
-                        playerState.promptState.buttons
-                            .filter((button: IButtonsProps) => !(button.arg === 'questAll' && button.disabled))
-                            .map((button: IButtonsProps) => (
-                                <PromptButton
-                                    key={button.arg}
-                                    button={button}
-                                    sendGameMessage={sendGameMessage}
-                                    disabled={button.disabled}
-                                    onPassClick={handlePassClick}
-                                />
-                            ))}
+                    {visibleButtons.map((button: IButtonsProps) => (
+                        <PromptButton
+                            key={button.arg}
+                            button={button}
+                            sendGameMessage={sendGameMessage}
+                            disabled={button.disabled}
+                            onPassClick={handlePassClick}
+                        />
+                    ))}
+                    {canClaimVictory && (
+                        <ClaimVictoryButton
+                            deadline={claimVictoryDeadline}
+                            onClaim={claimVictory}
+                            isMobile={true}
+                        />
+                    )}
                 </Box>
-                <PlayerTimerBadge
-                    timeRemaining={playerState.timeRemaining}
-                    timeRemainingStatus={playerState.timeRemainingStatus}
-                />
+                {isPlayerTurn && (
+                    <Typography sx={playerTimerSx}>{formatTime(playerCountdown)}</Typography>
+                )}
+
             </Box>
 
             <AppDialog

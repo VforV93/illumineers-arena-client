@@ -3,7 +3,6 @@ import { Box, Typography } from '@mui/material';
 import { useDrop, useDragLayer } from 'react-dnd';
 import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
 import { useGame } from '@/app/_contexts/Game.context';
-import useScreenOrientation from '@/app/_utils/useScreenOrientation';
 import { PASS_REQUEST_EVENT } from '@/app/_components/Gameboard/gameBoardConstants';
 import { GAME_CARD_DRAG_TYPE } from '@/app/_constants/constants';
 import { useDropHighlight, DROP_HIGHLIGHT_PRIORITY } from '@/app/_contexts/DropHighlight.context';
