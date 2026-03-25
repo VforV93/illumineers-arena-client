@@ -9,6 +9,8 @@ import { GAME_CARD_DRAG_TYPE } from '@/app/_constants/constants';
 import { useDropHighlight, DROP_HIGHLIGHT_PRIORITY } from '@/app/_contexts/DropHighlight.context';
 import { CardActionType, ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import { hasLegalAction } from '@/app/_components/_sharedcomponents/Cards/cardUtils';
+import { ClaimVictoryButton } from '@/app/_components/_sharedcomponents/ClaimVictory/ClaimVictoryButton';
+import { useClaimVictoryAction } from '@/app/_hooks/useClaimVictoryAction';
 
 interface IButtonsProps {
     command: string;
@@ -29,6 +31,7 @@ const CardActionTrayNew: React.FC<ICardActionTrayProps> = ({ isChatFocused, isMo
     const { sendGameMessage, gameState, connectedPlayer } = useGame();
     const playerState = gameState.players[connectedPlayer];
     const dropHighlight = useDropHighlight();
+    const { canClaimVictory, claimVictoryDeadline, claimVictory } = useClaimVictoryAction();
 
     // Detect if a SingTogether card is currently being dragged
     const draggedCard = useDragLayer((monitor) =>
@@ -198,26 +201,39 @@ const CardActionTrayNew: React.FC<ICardActionTrayProps> = ({ isChatFocused, isMo
                 overflow: 'hidden',
             }}
         >
-            {/* Buttons — faded out while dragging a SingTogether card */}
-            <Box sx={{
-                display: 'flex',
-                flexDirection: isMobile ? 'row' : 'column',
-                alignItems: 'stretch',
-                gap: '0.4rem',
-                opacity: isSingTogetherDragging ? 0.1 : 1,
-                pointerEvents: isSingTogetherDragging ? 'none' : 'auto',
-                transition: 'opacity 0.2s ease',
-            }}>
-                {visibleButtons.length > 0
-                    ? visibleButtons.map((button: IButtonsProps) => (
-                        <PromptButton
-                            key={button.arg}
-                            button={button}
-                            sendGameMessage={sendGameMessage}
-                            disabled={button.disabled}
-                        />
-                    ))
-                    : (
+            <Box
+                sx={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'stretch',
+                    gap: '0.4rem',
+                    flex: 1,
+                    minHeight: 0,
+                    justifyContent: 'center',
+                }}
+            >
+                {/* Prompt buttons only — faded while dragging Sing Together; claim stays usable below */}
+                <Box
+                    sx={{
+                        display: 'flex',
+                        flexDirection: isMobile ? 'row' : 'column',
+                        alignItems: 'stretch',
+                        gap: '0.4rem',
+                        opacity: isSingTogetherDragging ? 0.1 : 1,
+                        pointerEvents: isSingTogetherDragging ? 'none' : 'auto',
+                        transition: 'opacity 0.2s ease',
+                    }}
+                >
+                    {visibleButtons.length > 0 ? (
+                        visibleButtons.map((button: IButtonsProps) => (
+                            <PromptButton
+                                key={button.arg}
+                                button={button}
+                                sendGameMessage={sendGameMessage}
+                                disabled={button.disabled}
+                            />
+                        ))
+                    ) : !canClaimVictory ? (
                         <Typography
                             sx={{
                                 color: 'rgba(255, 255, 255, 0.3)',
@@ -229,7 +245,17 @@ const CardActionTrayNew: React.FC<ICardActionTrayProps> = ({ isChatFocused, isMo
                         >
                             No action available
                         </Typography>
-                    )}
+                    ) : null}
+                </Box>
+                {canClaimVictory && (
+                    <Box sx={{ display: 'flex', justifyContent: 'center', flexShrink: 0 }}>
+                        <ClaimVictoryButton
+                            deadline={claimVictoryDeadline}
+                            onClaim={claimVictory}
+                            isMobile={isMobile}
+                            />
+                    </Box>
+                )}  
             </Box>
 
             {/* Singer SVG overlay — shown in front when dragging a SingTogether card */}

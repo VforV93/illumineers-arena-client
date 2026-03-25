@@ -27,7 +27,6 @@ import {
     usePassConfirmation,
     GameSidebarFullOverlay,
 } from './GameSidebarShared';
-import { ClaimVictoryButton } from '@/app/_components/_sharedcomponents/ClaimVictory/ClaimVictoryButton';
 import { useFullscreen } from '@/app/_hooks/useFullscreen';
 import CardActionTrayNew from '../_subcomponents/PlayerTray/CardActionTrayNew';
 
@@ -129,9 +128,6 @@ export default function GameSidebarMobile({
         opponentCountdown,
         playerTimerSx,
         gameState,
-        canClaimVictory,
-        isClaimVictoryTarget,
-        claimVictoryDeadline,
         isPlayerTurn,
     } = useGameSidebarData();
     const { passConfirmDialog } = usePassConfirmation(sendGameMessage);
@@ -139,8 +135,6 @@ export default function GameSidebarMobile({
     const { openPopup } = usePopup();
     const router = useRouter();
     const [bugReportOpen, setBugReportOpen] = useState(false);
-
-    const handleClaimVictory = () => sendGameMessage(['claimVictory']);
 
     const handleExitButton = () => {
         if (isSpectator) router.push('/');
@@ -206,11 +200,8 @@ export default function GameSidebarMobile({
                 <PlayerAvatar avatar={opponentAvatar} size="3rem" role={opponentRole as Role} />
                 <Typography sx={{ flex: 1, fontWeight: 500, fontSize: '0.875rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{opponentName}</Typography>
                 <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '2px' }}>
-                    {opponentTimeRemaining !== undefined && opponentCountdown !== undefined && opponentCountdown >= 0 && (
+                    {!isPlayerTurn && (
                         <Typography sx={{ fontFamily: 'monospace', fontWeight: 'bold', color: 'rgba(255, 255, 255, 0.5)', marginBottom: 0 }}>{formatTime(opponentCountdown)}</Typography>
-                    )}
-                    {canClaimVictory && (
-                        <ClaimVictoryButton deadline={claimVictoryDeadline} onClaim={handleClaimVictory} />
                     )}
                 </Box>
             </Box>
@@ -348,7 +339,7 @@ export default function GameSidebarMobile({
                 <Box sx={mobileBarStyles.barRight}>
                     {isTopBar ? (
                         <>
-                            {opponentTimeRemaining !== undefined && opponentCountdown !== undefined && opponentCountdown >= 0 && (
+                            {!isPlayerTurn && (
                                 <Typography sx={{ fontFamily: 'monospace', fontWeight: 'bold', fontSize: '0.9rem', color: 'rgba(255, 255, 255, 0.6)', marginBottom: 0 }}>{formatTime(opponentCountdown)}</Typography>
                             )}
                             {controlsButtons(false)}

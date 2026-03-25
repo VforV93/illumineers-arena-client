@@ -1,14 +1,16 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { Button } from '@/app/_components/ui/button';
+import { cn } from '@/lib/utils';
 
 interface ClaimVictoryButtonProps {
     /** Unix ms timestamp when the auto-forfeit fires; null if unknown */
     deadline: number | null;
     /** Called when the player clicks Claim Victory */
     onClaim: () => void;
-    /** Use a more compact layout (for the narrow/compact sidebar) */
-    compact?: boolean;
+    /** Use a more compact layout (for the narrow/compact sidebar) on mobile */
+    isMobile?: boolean;
 }
 
 function useDeadlineCountdown(deadline: number | null): string | null {
@@ -34,20 +36,32 @@ function useDeadlineCountdown(deadline: number | null): string | null {
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
 }
 
-
-export function ClaimVictoryButton({ deadline, onClaim, compact = false }: ClaimVictoryButtonProps) {
+export function ClaimVictoryButton({ deadline, onClaim, isMobile = false }: ClaimVictoryButtonProps) {
     const countdown = useDeadlineCountdown(deadline);
 
     return (
-        <div className="flex flex-col items-center gap-0.5">
-            <button
+        <div
+            className={cn(
+                'flex w-full',
+                isMobile ? 'flex-row items-center gap-2' : 'flex-col items-stretch gap-1'
+            )}
+        >
+            <Button
+                type="button"
+                variant="done"
+                size="sm"
+                className={cn(isMobile ? 'min-w-0 flex-1' : 'w-full')}
                 onClick={onClaim}
-                className={`bg-red-600 hover:bg-red-500 active:bg-red-700 text-white font-bold rounded px-1.5 py-0.5 text-[10px] leading-tight transition-colors ${compact ? 'text-center' : 'whitespace-nowrap'}`}
             >
-                {compact ? <>Claim<br />Win</> : 'Claim Win'}
-            </button>
+                Claim Win
+            </Button>
             {countdown !== null && (
-                <span className={`text-red-400/80 font-mono leading-tight ${compact ? 'text-[9px]' : 'text-[10px]'}`}>
+                <span
+                    className={cn(
+                        'shrink-0 font-mono text-xs tabular-nums leading-tight text-emerald-200/80',
+                        isMobile ? 'text-right' : 'text-center'
+                    )}
+                >
                     {countdown}
                 </span>
             )}
