@@ -2,10 +2,11 @@
 
 import { PopupData, PopupType, usePopup } from '@/app/_contexts/Popup.context';
 import React from 'react';
-import { DefaultPopup, BagPopup, ChooseModalPopup, DropdownPopup, PilePopup, SelectCardsPopup } from './Popup.types';
+import { DefaultPopup, BagPopup, ChooseModalPopup, DropdownPopup, OrderCardsPopup, PilePopup, SelectCardsPopup } from './Popup.types';
 import { DefaultPopupModal } from './PopupVariant/DefaultPopup';
 import { BagPopupModal } from './PopupVariant/BagPopup';
 import { ChooseModalPopupModal } from './PopupVariant/ChooseModalPopup';
+import { OrderCardsPopupModal } from './PopupVariant/OrderCardsPopup';
 import { PilePopupModal } from './PopupVariant/PilePopup';
 import { SelectCardsPopupModal } from './PopupVariant/SelectCardsPopup';
 import { DropdownPopupModal } from './PopupVariant/DropdownPopup';
@@ -31,6 +32,8 @@ function renderPopupContent(type: PopupType, data: PopupData) {
             return <PilePopupModal data={data as PilePopup} />;
         case 'select':
             return <SelectCardsPopupModal data={data as SelectCardsPopup} />;
+        case 'orderCards':
+            return <OrderCardsPopupModal data={data as OrderCardsPopup} />;
         case 'dropdown':
             return <DropdownPopupModal data={data as DropdownPopup} />;
         case 'leaveGame':
@@ -70,7 +73,7 @@ const PopupShell: React.FC<IPopupShellProps> = ({ sidebarOpen = false }) => {
     const getModalCardClass = (type: PopupType) =>
         cn(
             'w-full max-w-full max-h-[100vh] sm:max-h-[90vh] min-h-0',
-            type === 'select' || type === 'pile' ? 'sm:max-w-4xl' : 'sm:max-w-lg',
+            type === 'select' || type === 'pile' || type === 'orderCards' ? 'sm:max-w-4xl' : 'sm:max-w-lg',
             'flex flex-col rounded-none border-0 bg-card text-card-foreground shadow-none sm:rounded-xl sm:border sm:shadow-xl',
             'overflow-hidden'
         );
@@ -95,7 +98,14 @@ const PopupShell: React.FC<IPopupShellProps> = ({ sidebarOpen = false }) => {
                                 className={getModalCardClass(popup.type)}
                                 onClick={(e) => e.stopPropagation()}
                             >
-                                <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-4 sm:p-6">
+                                <div
+                                    className={cn(
+                                        'flex-1 min-h-0 overflow-x-hidden p-4 sm:p-6',
+                                        popup.type === 'select'
+                                            ? 'flex flex-col overflow-hidden'
+                                            : 'overflow-y-auto'
+                                    )}
+                                >
                                     {renderPopupContent(popup.type, popup)}
                                 </div>
                             </div>

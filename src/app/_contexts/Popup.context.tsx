@@ -5,6 +5,7 @@ import {
     BagPopup,
     ChooseModalPopup,
     DropdownPopup,
+    OrderCardsPopup,
     PilePopup,
     SelectCardsPopup,
     PopupSource, LeaveGamePopup,
@@ -19,7 +20,8 @@ export type PopupData =
   | SelectCardsPopup
   | PilePopup
   | DropdownPopup
-  | LeaveGamePopup;
+  | LeaveGamePopup
+  | OrderCardsPopup;
 
 export type PopupType = PopupData['type'];
 

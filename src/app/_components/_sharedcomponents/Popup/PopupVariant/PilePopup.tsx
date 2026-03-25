@@ -23,12 +23,11 @@ export const PilePopupModal = ({ data }: ButtonProps) => {
 
     return (
         <div className="flex flex-col w-full min-w-0 max-h-[80vh]">
-            <header className="grid grid-cols-[1fr,auto,1fr] items-center w-full shrink-0 bg-card pb-2">
-                <div className="h-0" />
-                <h2 className="text-base sm:text-lg font-medium text-center text-foreground min-w-0 truncate px-3">
+            <header className="relative flex w-full shrink-0 items-center justify-center bg-card pb-2">
+                <h2 className="min-w-0 max-w-full truncate px-8 text-center text-base font-medium text-foreground sm:text-lg">
                     {data.title}
                 </h2>
-                <div className="flex items-center justify-end gap-1 pr-1">
+                <div className="absolute right-0 top-1/2 flex -translate-y-1/2 items-center pr-1">
                     <button
                         type="button"
                         className="p-1 rounded text-muted-foreground hover:text-foreground"
