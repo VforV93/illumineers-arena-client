@@ -240,8 +240,10 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         });
 
         newSocket.on('inactiveDisconnect', () => {
-            alert('You have been disconnected due to inactivity');
-            newSocket.disconnect();
+            // Timer expired — keep the socket alive so the player can still see
+            // the board and receive the final game state. The backend will add
+            // an alert message to the game state chat and set claimVictoryAvailable.
+            console.warn('Your turn timer has expired. The opponent may claim victory.');
         });
 
         newSocket.on('gamestate', (gameState: any) => {

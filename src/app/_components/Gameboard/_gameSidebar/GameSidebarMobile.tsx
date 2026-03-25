@@ -27,6 +27,7 @@ import {
     usePassConfirmation,
     GameSidebarFullOverlay,
 } from './GameSidebarShared';
+import { ClaimVictoryButton } from '@/app/_components/_sharedcomponents/ClaimVictory/ClaimVictoryButton';
 import { useFullscreen } from '@/app/_hooks/useFullscreen';
 import CardActionTrayNew from '../_subcomponents/PlayerTray/CardActionTrayNew';
 
@@ -128,12 +129,17 @@ export default function GameSidebarMobile({
         opponentCountdown,
         playerTimerSx,
         gameState,
+        canClaimVictory,
+        isClaimVictoryTarget,
+        claimVictoryDeadline,
     } = useGameSidebarData();
     const { passConfirmDialog } = usePassConfirmation(sendGameMessage);
 
     const { openPopup } = usePopup();
     const router = useRouter();
     const [bugReportOpen, setBugReportOpen] = useState(false);
+
+    const handleClaimVictory = () => sendGameMessage(['claimVictory']);
 
     const handleExitButton = () => {
         if (isSpectator) router.push('/');
@@ -189,16 +195,26 @@ export default function GameSidebarMobile({
             <Box sx={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.5rem', marginBottom: '0.5rem', backgroundColor: 'rgba(99, 102, 241, 0.15)' }}>
                 <PlayerAvatar avatar={playerAvatar} size="3rem" role={playerRole as Role} />
                 <Typography sx={{ flex: 1, fontWeight: 500, fontSize: '0.875rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{playerName}</Typography>
-                {playerTimeRemaining !== undefined && playerCountdown !== undefined && playerCountdown >= 0 && (
-                    <Typography sx={playerTimerSx}>{formatTime(playerCountdown)}</Typography>
-                )}
+                <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '2px' }}>
+                    {playerTimeRemaining !== undefined && playerCountdown !== undefined && playerCountdown >= 0 && (
+                        <Typography sx={playerTimerSx}>{formatTime(playerCountdown)}</Typography>
+                    )}
+                    {isClaimVictoryTarget && (
+                        <ClaimVictoryButton deadline={claimVictoryDeadline} onClaim={handleClaimVictory} asTarget />
+                    )}
+                </Box>
             </Box>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.5rem', marginBottom: '0.5rem', backgroundColor: 'rgba(255, 255, 255, 0.05)' }}>
                 <PlayerAvatar avatar={opponentAvatar} size="3rem" role={opponentRole as Role} />
                 <Typography sx={{ flex: 1, fontWeight: 500, fontSize: '0.875rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{opponentName}</Typography>
-                {opponentTimeRemaining !== undefined && opponentCountdown !== undefined && opponentCountdown >= 0 && (
-                    <Typography sx={{ fontFamily: 'monospace', fontWeight: 'bold', color: 'rgba(255, 255, 255, 0.5)', marginLeft: 'auto', marginBottom: 0 }}>{formatTime(opponentCountdown)}</Typography>
-                )}
+                <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '2px' }}>
+                    {opponentTimeRemaining !== undefined && opponentCountdown !== undefined && opponentCountdown >= 0 && (
+                        <Typography sx={{ fontFamily: 'monospace', fontWeight: 'bold', color: 'rgba(255, 255, 255, 0.5)', marginBottom: 0 }}>{formatTime(opponentCountdown)}</Typography>
+                    )}
+                    {canClaimVictory && (
+                        <ClaimVictoryButton deadline={claimVictoryDeadline} onClaim={handleClaimVictory} />
+                    )}
+                </Box>
             </Box>
         </Box>
     );

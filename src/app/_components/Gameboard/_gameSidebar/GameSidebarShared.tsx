@@ -239,6 +239,16 @@ export function useGameSidebarData() {
     const opponentAvatar = gameState?.players?.[opponentPlayer]?.avatar;
     const opponentRole = gameState?.players?.[opponentPlayer]?.role;
 
+    // Claim Victory state from backend
+    const claimVictoryAvailable: boolean = gameState?.claimVictoryAvailable ?? false;
+    const claimVictoryTargetPlayerId: string | null = gameState?.claimVictoryTargetPlayerId ?? null;
+    const claimVictoryDeadline: number | null = gameState?.claimVictoryDeadline ?? null;
+
+    // True when the connected player is the one whose timer expired (they ARE the target)
+    const isClaimVictoryTarget = claimVictoryAvailable && claimVictoryTargetPlayerId === connectedPlayer;
+    // True when the connected player can click "Claim Victory"
+    const canClaimVictory = claimVictoryAvailable && claimVictoryTargetPlayerId !== connectedPlayer;
+
     return {
         playerState,
         opponentPlayer,
@@ -254,6 +264,11 @@ export function useGameSidebarData() {
         opponentCountdown,
         playerTimerSx,
         gameState,
+        claimVictoryAvailable,
+        claimVictoryTargetPlayerId,
+        claimVictoryDeadline,
+        isClaimVictoryTarget,
+        canClaimVictory,
     };
 }
 

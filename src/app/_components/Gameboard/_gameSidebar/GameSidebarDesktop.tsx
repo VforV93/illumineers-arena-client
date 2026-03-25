@@ -30,6 +30,7 @@ import {
     usePassConfirmation,
     GameSidebarFullOverlay,
 } from './GameSidebarShared';
+import { ClaimVictoryButton } from '@/app/_components/_sharedcomponents/ClaimVictory/ClaimVictoryButton';
 import { useFullscreen } from '@/app/_hooks/useFullscreen';
 
 export interface GameSidebarDesktopProps {
@@ -75,6 +76,9 @@ export default function GameSidebarDesktop({
         playerTimerSx,
         gameState,
         playerState,
+        canClaimVictory,
+        isClaimVictoryTarget,
+        claimVictoryDeadline,
     } = useGameSidebarData();
     const { passConfirmDialog } = usePassConfirmation(sendGameMessage);
 
@@ -210,21 +214,33 @@ export default function GameSidebarDesktop({
         </>
     );
 
+    const handleClaimVictory = () => sendGameMessage(['claimVictory']);
+
     const playersCardsContent = (
         <>
             <Box sx={styles.playerCard}>
                 <PlayerAvatarWithName name={playerName} avatar={playerAvatar} role={playerRole as Role} variant="extended" />
-                {playerTimeRemaining !== undefined && playerCountdown !== undefined && playerCountdown >= 0 && (
-                    <Typography sx={playerTimerSx}>{formatTime(playerCountdown)}</Typography>
-                )}
+                <Box sx={{ marginLeft: 'auto', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '2px' }}>
+                    {playerTimeRemaining !== undefined && playerCountdown !== undefined && playerCountdown >= 0 && (
+                        <Typography sx={playerTimerSx}>{formatTime(playerCountdown)}</Typography>
+                    )}
+                    {isClaimVictoryTarget && (
+                        <ClaimVictoryButton deadline={claimVictoryDeadline} onClaim={handleClaimVictory} asTarget />
+                    )}
+                </Box>
             </Box>
             <Box sx={styles.opponentCard}>
                 <PlayerAvatarWithName name={opponentName} avatar={opponentAvatar} role={opponentRole as Role} variant="extended" />
-                {opponentTimeRemaining !== undefined && opponentCountdown !== undefined && opponentCountdown >= 0 && (
-                    <Typography sx={{ ...styles.timer, color: 'rgba(255, 255, 255, 0.5)', marginLeft: 'auto' }}>
-                        {formatTime(opponentCountdown)}
-                    </Typography>
-                )}
+                <Box sx={{ marginLeft: 'auto', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '2px' }}>
+                    {opponentTimeRemaining !== undefined && opponentCountdown !== undefined && opponentCountdown >= 0 && (
+                        <Typography sx={{ ...styles.timer, color: 'rgba(255, 255, 255, 0.5)' }}>
+                            {formatTime(opponentCountdown)}
+                        </Typography>
+                    )}
+                    {canClaimVictory && (
+                        <ClaimVictoryButton deadline={claimVictoryDeadline} onClaim={handleClaimVictory} />
+                    )}
+                </Box>
             </Box>
         </>
     );
@@ -297,6 +313,9 @@ export default function GameSidebarDesktop({
                                 {opponentTimeRemaining !== undefined && opponentCountdown !== undefined && opponentCountdown >= 0 && (
                                     <Typography sx={{ fontFamily: 'monospace', fontWeight: 'bold', fontSize: '0.7rem', color: 'rgba(255, 255, 255, 0.5)', marginBottom: 0 }}>{formatTime(opponentCountdown)}</Typography>
                                 )}
+                                {canClaimVictory && (
+                                    <ClaimVictoryButton deadline={claimVictoryDeadline} onClaim={handleClaimVictory} compact />
+                                )}
                                 <Box
                                     onClick={() => setExpandedCompactId((id) => (id === 'opponent' ? null : 'opponent'))}
                                     sx={{ display: 'flex', justifyContent: 'flex-end', overflow: 'visible', width: '100%' }}
@@ -333,6 +352,9 @@ export default function GameSidebarDesktop({
                             </Box>
                             {playerTimeRemaining !== undefined && playerCountdown !== undefined && playerCountdown >= 0 && (
                                 <Typography sx={{ ...playerTimerSx, fontSize: '0.75rem', textAlign: 'center', marginLeft: 0 }}>{formatTime(playerCountdown)}</Typography>
+                            )}
+                            {isClaimVictoryTarget && (
+                                <ClaimVictoryButton deadline={claimVictoryDeadline} onClaim={handleClaimVictory} asTarget />
                             )}
                             {initialCompact && <LoreCounter count={playerLore} isCompact />}
                         </Box>
