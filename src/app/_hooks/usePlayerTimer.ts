@@ -16,7 +16,7 @@ export function usePlayerTimer(timeRemaining: number | undefined, timeRemainingS
     }, [countdown]);
 
     const isWarning = timeRemainingStatus === 'Warning';
-    const isDanger = timeRemainingStatus === 'Danger';
+    const isDanger = timeRemainingStatus === 'Danger' || countdown === 0 || countdown === undefined;
     const timerColor = isWarning
         ? 'rgba(220, 185, 0, 1)'
         : isDanger

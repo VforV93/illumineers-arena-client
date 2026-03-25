@@ -79,6 +79,7 @@ export default function GameSidebarDesktop({
         canClaimVictory,
         isClaimVictoryTarget,
         claimVictoryDeadline,
+        isPlayerTurn,
     } = useGameSidebarData();
     const { passConfirmDialog } = usePassConfirmation(sendGameMessage);
 
@@ -221,11 +222,8 @@ export default function GameSidebarDesktop({
             <Box sx={styles.playerCard}>
                 <PlayerAvatarWithName name={playerName} avatar={playerAvatar} role={playerRole as Role} variant="extended" />
                 <Box sx={{ marginLeft: 'auto', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '2px' }}>
-                    {playerTimeRemaining !== undefined && playerCountdown !== undefined && playerCountdown >= 0 && (
+                    {isPlayerTurn && (
                         <Typography sx={playerTimerSx}>{formatTime(playerCountdown)}</Typography>
-                    )}
-                    {isClaimVictoryTarget && (
-                        <ClaimVictoryButton deadline={claimVictoryDeadline} onClaim={handleClaimVictory} asTarget />
                     )}
                 </Box>
             </Box>
@@ -350,11 +348,8 @@ export default function GameSidebarDesktop({
                                     nameOnLeft
                                 />
                             </Box>
-                            {playerTimeRemaining !== undefined && playerCountdown !== undefined && playerCountdown >= 0 && (
+                            {isPlayerTurn && (
                                 <Typography sx={{ ...playerTimerSx, fontSize: '0.75rem', textAlign: 'center', marginLeft: 0 }}>{formatTime(playerCountdown)}</Typography>
-                            )}
-                            {isClaimVictoryTarget && (
-                                <ClaimVictoryButton deadline={claimVictoryDeadline} onClaim={handleClaimVictory} asTarget />
                             )}
                             {initialCompact && <LoreCounter count={playerLore} isCompact />}
                         </Box>

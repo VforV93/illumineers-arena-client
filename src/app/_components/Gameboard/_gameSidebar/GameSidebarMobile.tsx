@@ -132,6 +132,7 @@ export default function GameSidebarMobile({
         canClaimVictory,
         isClaimVictoryTarget,
         claimVictoryDeadline,
+        isPlayerTurn,
     } = useGameSidebarData();
     const { passConfirmDialog } = usePassConfirmation(sendGameMessage);
 
@@ -196,11 +197,8 @@ export default function GameSidebarMobile({
                 <PlayerAvatar avatar={playerAvatar} size="3rem" role={playerRole as Role} />
                 <Typography sx={{ flex: 1, fontWeight: 500, fontSize: '0.875rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{playerName}</Typography>
                 <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '2px' }}>
-                    {playerTimeRemaining !== undefined && playerCountdown !== undefined && playerCountdown >= 0 && (
+                    {isPlayerTurn && (
                         <Typography sx={playerTimerSx}>{formatTime(playerCountdown)}</Typography>
-                    )}
-                    {isClaimVictoryTarget && (
-                        <ClaimVictoryButton deadline={claimVictoryDeadline} onClaim={handleClaimVictory} asTarget />
                     )}
                 </Box>
             </Box>
@@ -369,7 +367,7 @@ export default function GameSidebarMobile({
                         </>
                     ) : (
                         <>
-                            {playerTimeRemaining !== undefined && playerCountdown !== undefined && playerCountdown >= 0 && (
+                            {isPlayerTurn && (
                                 <Typography sx={{ ...playerTimerSx, fontSize: '0.9rem', marginRight: '0.75rem' }}>{formatTime(playerCountdown)}</Typography>
                             )}
                             <Box sx={{ flexShrink: 1, minWidth: 0 }}>

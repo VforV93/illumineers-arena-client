@@ -203,6 +203,8 @@ export function useGameSidebarData() {
     const playerState = gameState?.players?.[connectedPlayer];
     const opponentPlayer = connectedPlayer ? getOpponent(connectedPlayer) : '';
 
+    const isPlayerTurn = gameState.players[connectedPlayer].isActionPhaseActivePlayer;
+
     const playerTimeRemaining = playerState?.timeRemaining;
     const opponentTimeRemaining = gameState?.players?.[opponentPlayer]?.timeRemaining;
 
@@ -260,7 +262,7 @@ export function useGameSidebarData() {
         opponentRole,
         playerTimeRemaining,
         opponentTimeRemaining,
-        playerCountdown,
+        playerCountdown: playerCountdown ?? 0,
         opponentCountdown,
         playerTimerSx,
         gameState,
@@ -269,6 +271,7 @@ export function useGameSidebarData() {
         claimVictoryDeadline,
         isClaimVictoryTarget,
         canClaimVictory,
+        isPlayerTurn
     };
 }
 

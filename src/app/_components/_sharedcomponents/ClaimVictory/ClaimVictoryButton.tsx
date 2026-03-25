@@ -7,8 +7,6 @@ interface ClaimVictoryButtonProps {
     deadline: number | null;
     /** Called when the player clicks Claim Victory */
     onClaim: () => void;
-    /** Show a warning indicator for the player whose timer expired */
-    asTarget?: boolean;
     /** Use a more compact layout (for the narrow/compact sidebar) */
     compact?: boolean;
 }
@@ -36,32 +34,9 @@ function useDeadlineCountdown(deadline: number | null): string | null {
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
 }
 
-/** Blinking red triangle warning — shown to the player whose timer expired */
-function TimerExpiredIndicator() {
-    return (
-        <span
-            className="inline-flex items-center animate-pulse"
-            title="Your time has expired"
-        >
-            <svg width="22" height="22" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path
-                    d="M10 2L18.66 17H1.34L10 2Z"
-                    fill="#ef4444"
-                    stroke="#991b1b"
-                    strokeWidth="1"
-                />
-                <text x="10" y="15" textAnchor="middle" fill="white" fontSize="11" fontWeight="bold">!</text>
-            </svg>
-        </span>
-    );
-}
 
-export function ClaimVictoryButton({ deadline, onClaim, asTarget = false, compact = false }: ClaimVictoryButtonProps) {
+export function ClaimVictoryButton({ deadline, onClaim, compact = false }: ClaimVictoryButtonProps) {
     const countdown = useDeadlineCountdown(deadline);
-
-    if (asTarget) {
-        return <TimerExpiredIndicator />;
-    }
 
     return (
         <div className="flex flex-col items-center gap-0.5">
