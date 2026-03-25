@@ -144,7 +144,8 @@ function GameBoardNewLayout() {
         ) {
             router.push('/lobby');
         }
-    }, [lobbyState, router, isBo3Mode]);
+    }, [lobbyState, router]);
+
     useEffect(() => {
         if (winners && !userClosedWinScreen) {
             setPreferenceOpen(true);
@@ -154,6 +155,7 @@ function GameBoardNewLayout() {
     }, [winners, userClosedWinScreen]);
     // Close the game ended modal when a new Bo3 game starts (game number changes)
     const prevGameNumber = useRef(currentGameNumber);
+
     useEffect(() => {
         if (isBo3Mode && currentGameNumber !== prevGameNumber.current) {
             setPreferenceOpen(false);
