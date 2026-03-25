@@ -94,12 +94,12 @@ const PreferencesComponent: React.FC<IPreferenceProps> = ({
     const isGameEndTitle = titleVariant === 'gameEnd';
     const titleClassName = isGameEndTitle
         ? 'text-3xl md:text-4xl font-bold tracking-tight'
-        : 'text-sm font-semibold tracking-tight';
+        : 'text-base font-semibold tracking-tight sm:text-sm';
 
     // Mobile: header con hamburger + dropdown e solo contenuto
     const mobileLayout = (
         <>
-            <header className="flex md:hidden shrink-0 items-center justify-between gap-2 border-b border-border px-4 py-3">
+            <header className="flex md:hidden shrink-0 items-center justify-between gap-2 border-b border-border px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
                 <div className="flex min-w-0 flex-1 items-center gap-2">
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
@@ -114,7 +114,10 @@ const PreferencesComponent: React.FC<IPreferenceProps> = ({
                                 <Menu className="size-5" />
                             </button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="start" className="w-56">
+                        <DropdownMenuContent
+                            align="start"
+                            className={cn('w-56', variant === 'gameBoard' && 'z-[2001]')}
+                        >
                             {visibleTabs.map((tabName) => {
                                 const label = getTabLabel(tabName);
                                 if (!label) return null;
@@ -139,7 +142,7 @@ const PreferencesComponent: React.FC<IPreferenceProps> = ({
                                 {title}
                             </h1>
                         )}
-                        <p className="truncate text-xs text-muted-foreground">
+                        <p className="truncate text-sm text-muted-foreground sm:text-xs">
                             {currentLabel}
                         </p>
                     </div>
@@ -256,8 +259,8 @@ const PreferencesComponent: React.FC<IPreferenceProps> = ({
 
     if (variant === 'homePage') {
         return (
-            <div className="relative z-10 flex w-full justify-center items-start pt-2 md:pt-4 pb-12 px-2 md:px-4">
-                <div className="w-full max-w-5xl flex flex-col rounded-xl border border-border bg-card text-card-foreground shadow-lg overflow-hidden md:min-h-[min(80vh,640px)]">
+            <div className="relative z-10 flex w-full justify-center items-start pt-2 md:pt-4 pb-12 px-0 md:px-4">
+                <div className="w-full max-w-5xl flex flex-col md:rounded-xl md:border md:border-border bg-card text-card-foreground shadow-lg overflow-hidden md:min-h-[min(80vh,640px)]">
                     {layout}
                 </div>
             </div>
@@ -265,8 +268,8 @@ const PreferencesComponent: React.FC<IPreferenceProps> = ({
     }
 
     return (
-        <div className="fixed inset-0 z-[2000] flex items-center justify-center bg-background/80 backdrop-blur-sm">
-            <div className="flex flex-col w-full max-w-5xl h-[min(90vh,720px)] rounded-xl border border-border bg-card text-card-foreground shadow-xl overflow-hidden">
+        <div className="fixed inset-0 z-[2000] flex items-center justify-center bg-background/80 p-3 backdrop-blur-sm pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] sm:p-4">
+            <div className="flex h-[min(90dvh,720px)] w-full max-w-5xl flex-col overflow-hidden rounded-xl border border-border bg-card text-card-foreground text-base shadow-xl">
                 {layout}
             </div>
         </div>

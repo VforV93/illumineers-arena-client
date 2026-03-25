@@ -144,7 +144,7 @@ export const ListOptionPopupModal = ({ data }: ButtonProps) => {
             <DropdownMenuContent
                 align="start"
                 sideOffset={4}
-                className="min-w-[12rem] max-w-[18rem] z-[1999]"
+                className="z-[1999] min-w-[min(22rem,calc(100vw-1.5rem))] max-w-[min(24rem,calc(100vw-1.5rem))] p-1.5 text-base"
                 onCloseAutoFocus={(e) => e.preventDefault()}
             >
                 {data.buttons.map((button: PopupButton, index: number) => {
@@ -163,7 +163,7 @@ export const ListOptionPopupModal = ({ data }: ButtonProps) => {
                                     closeDiscardPilePopups();
                                 }
                             }}
-                            className="flex items-start gap-2"
+                            className="flex min-h-11 items-start gap-2 py-2.5 text-base"
                         >
                             <span className="flex-1 min-w-0 whitespace-normal break-words">
                                 <FormattedText text={button.text} />

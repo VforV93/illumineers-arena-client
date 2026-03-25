@@ -18,7 +18,8 @@ export const SelectCardsPopupModal = ({ data }: ButtonProps) => {
     const [isMinimized, setIsMinimized] = useState(false);
 
     const playerState = gameState?.players?.[connectedPlayer];
-    const cardback = playerState?.user?.settings?.cardback || '1';
+    const timeRemaining = playerState?.timeRemaining as number | undefined;
+    const timeRemainingStatus = playerState?.timeRemainingStatus as string | undefined;
 
     const selectableCards = data.cards.filter((card) => card.selectionState !== 'invalid');
     const invalidCards = data.cards.filter((card) => card.selectionState === 'invalid');
@@ -55,95 +56,90 @@ export const SelectCardsPopupModal = ({ data }: ButtonProps) => {
     if (isMinimized) {
         return (
             <div className="flex flex-col gap-4 w-full min-w-0">
-                <header className="relative flex w-full shrink-0 items-center justify-center">
-                    <h2 className="min-w-0 max-w-full truncate px-10 text-center text-base font-medium text-foreground sm:px-8">
+                <header className="flex items-center justify-center gap-2 relative w-full shrink-0">
+                    <h2 className="text-xl font-medium text-center text-foreground flex-1 min-w-0 truncate px-10 sm:text-lg">
                         {data.title}
                     </h2>
-                    <div className="absolute right-0 top-1/2 -translate-y-1/2 pr-1">
-                        <button
-                            type="button"
-                            className="p-1 rounded text-muted-foreground hover:text-foreground"
-                            aria-label="Expand"
-                            onClick={handleMinimize}
-                        >
-                            <BiPlus size={20} />
-                        </button>
-                    </div>
+                    <button
+                        type="button"
+                        className="absolute right-0 top-1/2 -translate-y-1/2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
+                        aria-label="Expand"
+                        onClick={handleMinimize}
+                    >
+                        <BiPlus size={22} />
+                    </button>
                 </header>
             </div>
         );
     }
 
     return (
-        <div className="flex min-h-0 max-h-[80vh] flex-1 flex-col gap-4 overflow-hidden w-full min-w-0">
-            <header className="relative flex w-full shrink-0 items-center justify-center">
-                <h2 className="min-w-0 max-w-full truncate px-10 text-center text-base font-medium text-foreground sm:px-8">
+        <div className="flex flex-col gap-4 w-full min-w-0">
+            <header className="flex items-center justify-center gap-2 relative w-full shrink-0">
+                <h2 className="text-xl font-medium text-center text-foreground flex-1 min-w-0 truncate px-10 sm:text-lg">
                     {data.title}
                 </h2>
-                <div className="absolute right-0 top-1/2 flex -translate-y-1/2 items-center gap-2 pr-1">
-                    <button
-                        type="button"
-                        className="p-1 rounded text-muted-foreground hover:text-foreground"
-                        aria-label="Minimize"
-                        onClick={handleMinimize}
-                    >
-                        <BiMinus size={20} />
-                    </button>
-                </div>
+                {data.title === 'Mulligan Step' ?
+                    <PlayerTimerBadge
+                        timeRemaining={timeRemaining}
+                        timeRemainingStatus={timeRemainingStatus}
+                        className="absolute right-10 top-1/2 -translate-y-1/2 sm:right-8"
+                    />
+                    : (
+                        <button
+                            type="button"
+                            className="absolute right-0 top-1/2 -translate-y-1/2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
+                            aria-label="Minimize"
+                            onClick={handleMinimize}
+                        >
+                            <BiMinus size={22} />
+                        </button>
+                    )}
             </header>
 
             {data.description && (
-                <p className="shrink-0 text-base sm:text-sm text-center text-muted-foreground break-words">
+                <p className="text-center text-base leading-relaxed text-muted-foreground break-words sm:text-sm">
                     {data.description}
                 </p>
             )}
 
-            <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden py-2">
-                <div className="flex flex-row flex-wrap gap-3 w-full justify-center">
-                    {selectableCards.map((card) => (
-                        <div
-                            key={card.uuid}
-                            className={`flex flex-col items-center gap-2 w-[7rem] shrink-0 ${card.selectionState === 'unselectable' ? 'opacity-75' : ''}`}
-                        >
-                            <GameCard
-                                cardStyle={CardStyle.Prompt}
-                                cardback={cardback}
-                                card={{
-                                    ...card,
-                                    selectable:
-                                        card.selectionState === 'selectable' ||
-                                        card.selectionState === 'selected',
-                                    selected: card.selectionState === 'selected',
-                                }}
-                                onClick={() => handleCardClick(card.uuid)}
-                                disabled={clickDisabled()}
-                            />
-                            {card.displayText && (
-                                <span className="text-xs text-center text-muted-foreground truncate w-full">
-                                    {card.displayText}
-                                </span>
-                            )}
-                            {renderButtons(card.uuid, data.perCardButtons)}
-                        </div>
-                    ))}
-                    {invalidCards.length > 0 && selectableCards.length > 0 && (
-                        <div className="w-full flex items-center gap-2 px-1 mt-1">
-                            <div className="flex-1 border-t border-muted" />
-                            <span className="text-xs text-muted-foreground whitespace-nowrap">Other cards in deck</span>
-                            <div className="flex-1 border-t border-muted" />
-                        </div>
-                    )}
-                    {invalidCards.map((card) => (
-                        <div key={card.uuid} className="w-[7rem] shrink-0 opacity-50">
-                            <GameCard
-                                disabled
-                                cardStyle={CardStyle.Prompt}
-                                cardback={cardback}
-                                card={{ ...card, selectable: false, selected: false }}
-                            />
-                        </div>
-                    ))}
-                </div>
+            <div
+                className="flex flex-row flex-wrap gap-3 w-full overflow-y-auto overflow-x-hidden py-2 justify-center max-h-[min(58dvh,32rem)] sm:max-h-[520px]"
+            >
+                {selectableCards.map((card) => (
+                    <div
+                        key={card.uuid}
+                        className={`flex flex-col items-center gap-2 w-[8rem] shrink-0 sm:w-[7rem] ${card.selectionState === 'unselectable' ? 'opacity-75' : ''}`}
+                    >
+                        <GameCard
+                            cardStyle={CardStyle.Prompt}
+                            card={{
+                                ...card,
+                                selectable:
+                                    card.selectionState === 'selectable' ||
+                                    card.selectionState === 'selected',
+                                selected: card.selectionState === 'selected',
+                            }}
+                            onClick={() => handleCardClick(card.uuid)}
+                            disabled={clickDisabled()}
+                        />
+                        {card.displayText && (
+                            <span className="text-sm text-center text-muted-foreground truncate w-full sm:text-xs">
+                                {card.displayText}
+                            </span>
+                        )}
+                        {renderButtons(card.uuid, data.perCardButtons)}
+                    </div>
+                ))}
+                {invalidCards.map((card) => (
+                    <div key={card.uuid} className="w-[8rem] shrink-0 opacity-50 sm:w-[7rem]">
+                        <GameCard
+                            disabled
+                            cardStyle={CardStyle.Prompt}
+                            card={{ ...card, selectable: false, selected: false }}
+                        />
+                    </div>
+                ))}
             </div>
 
             <footer className="flex flex-wrap gap-2 justify-center shrink-0 pt-1">

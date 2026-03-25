@@ -10,8 +10,8 @@ import {
 import { cn } from '@/lib/utils';
 
 export interface AppCardProps extends React.HTMLAttributes<HTMLDivElement> {
-    title?: React.ReactNode;
-    description?: React.ReactNode;
+    title?: string;
+    description?: string;
     footer?: React.ReactNode;
 }
 

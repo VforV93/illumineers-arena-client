@@ -22,7 +22,7 @@ export function PlayerTimerBadge({ timeRemaining, timeRemainingStatus, className
 
     return (
         <span
-            className={`font-mono font-bold text-xs px-1 py-0.5 rounded${bgAnimClass ? ` ${bgAnimClass}` : ''}${className ? ` ${className}` : ''}`}
+            className={`font-mono font-bold text-lg md:text-md px-1 py-0.5 rounded${bgAnimClass ? ` ${bgAnimClass}` : ''}${className ? ` ${className}` : ''}`}
         >
             <span className={textAnimClass} style={{ color: timerColor }}>
                 {formatTime(countdown)}

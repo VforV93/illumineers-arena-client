@@ -35,7 +35,7 @@ export const AppSelect: React.FC<AppSelectProps> = ({
         <SelectTrigger className={className}>
             <SelectValue placeholder={placeholder} />
         </SelectTrigger>
-        <SelectContent>
+        <SelectContent className="z-[1999]">
             {options.map((opt) => (
                 <SelectItem key={opt.value} value={opt.value}>
                     {opt.label}

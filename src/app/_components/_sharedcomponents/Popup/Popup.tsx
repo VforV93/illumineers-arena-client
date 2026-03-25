@@ -14,6 +14,10 @@ import { LeaveGamePopupModule } from './PopupVariant/LeaveGamePopup';
 import { ListOptionPopupModal } from './PopupVariant/ListOptionPopup';
 import { cn } from '@/lib/utils';
 
+/** Padding that respects notches / home indicators on phones */
+const popupSafeAreaPadding =
+    'pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))]';
+
 interface IPopupShellProps {
     sidebarOpen?: boolean;
 }
@@ -64,7 +68,7 @@ const PopupShell: React.FC<IPopupShellProps> = ({ sidebarOpen = false }) => {
     const hasLeaveGamePopup = popupsToRender.some((p) => p.type === 'leaveGame');
 
     const overlayClass = cn(
-        'fixed inset-0 flex items-center justify-center p-2 sm:p-4',
+        'fixed inset-0 flex items-center justify-center',
         hasLeaveGamePopup ? 'z-[2001]' : 'z-50',
         !showOnlyList && 'bg-black/60',
         sidebarOpen && 'md:pl-[266px]'
@@ -72,9 +76,9 @@ const PopupShell: React.FC<IPopupShellProps> = ({ sidebarOpen = false }) => {
 
     const getModalCardClass = (type: PopupType) =>
         cn(
-            'w-full max-w-full max-h-[100vh] sm:max-h-[90vh] min-h-0',
+            'w-full max-w-full max-h-[100dvh] sm:max-h-[90dvh] min-h-0',
             type === 'select' || type === 'pile' || type === 'orderCards' ? 'sm:max-w-4xl' : 'sm:max-w-lg',
-            'flex flex-col rounded-none border-0 bg-card text-card-foreground shadow-none sm:rounded-xl sm:border sm:shadow-xl',
+            'flex flex-col rounded-none border-0 bg-card text-card-foreground text-base shadow-none sm:rounded-xl sm:border sm:shadow-xl',
             'overflow-hidden'
         );
 
@@ -87,7 +91,10 @@ const PopupShell: React.FC<IPopupShellProps> = ({ sidebarOpen = false }) => {
                         :
                         <div
                             key={popup.uuid}
-                            className="fixed inset-0 flex items-center justify-center p-4"
+                            className={cn(
+                                'fixed inset-0 flex items-center justify-center p-3 sm:p-4',
+                                popupSafeAreaPadding
+                            )}
                             style={{
                                 zIndex: 50 + index,
                                 pointerEvents: 'auto',
@@ -100,7 +107,7 @@ const PopupShell: React.FC<IPopupShellProps> = ({ sidebarOpen = false }) => {
                             >
                                 <div
                                     className={cn(
-                                        'flex-1 min-h-0 overflow-x-hidden p-4 sm:p-6',
+                                        'flex-1 min-h-0 overflow-x-hidden px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-6',
                                         popup.type === 'select'
                                             ? 'flex flex-col overflow-hidden'
                                             : 'overflow-y-auto'

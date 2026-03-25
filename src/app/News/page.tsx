@@ -9,7 +9,7 @@ import NewsItem from '@/app/_components/HomePage/_subcomponents/NewsItem/NewsIte
 import { PageContainer } from '@/app/_components/_sharedcomponents/PageContainer/PageContainer';
 import { Card, CardHeader, CardTitle, CardContent } from '@/app/_components/ui/card';
 
-export const NEWS_ANCHOR_PREFIX = 'news-';
+const NEWS_ANCHOR_PREFIX = 'news-';
 
 const NewsPage: React.FC = () => (
     <PageContainer>

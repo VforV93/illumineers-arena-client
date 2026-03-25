@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { useState } from 'react';
 import FavoriteDeckSelector from './FavoriteDeckSelector';
 import { StoredDeck } from '../Cards/CardTypes';
+import { DeckSource } from '@/app/_hooks/data/cards';
 
 const mockDecks: StoredDeck[] = [
     {
@@ -9,7 +10,7 @@ const mockDecks: StoredDeck[] = [
         name: 'Amber Steel Control',
         favourite: true,
         isBuiltInDeck: false,
-        source: 'dreamborn',
+        source: DeckSource.Lorcana,
         deckJSON: [],
         ink_colors: ['amber', 'steel'],
     },
@@ -18,7 +19,7 @@ const mockDecks: StoredDeck[] = [
         name: 'Ruby Emerald Aggro',
         favourite: false,
         isBuiltInDeck: false,
-        source: 'dreamborn',
+        source: DeckSource.Lorcana,
         deckJSON: [],
         ink_colors: ['ruby', 'emerald'],
     },
