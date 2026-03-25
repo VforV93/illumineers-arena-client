@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import React from 'react';
+import { DndProvider } from 'react-dnd';
+import { HTML5Backend } from 'react-dnd-html5-backend';
 import { GameContext } from '@/app/_contexts/Game.context';
 import { PopupContext } from '@/app/_contexts/Popup.context';
 import { OrderCardsPopupModal } from './OrderCardsPopup';
@@ -88,13 +90,15 @@ const mockPopupValue = {
 };
 
 const withMockProviders = (Story: React.ComponentType) => (
-    <GameContext.Provider value={mockGameValue as any}>
-        <PopupContext.Provider value={mockPopupValue as any}>
-            <div className="min-w-[320px] max-w-3xl rounded-lg border bg-card p-4 text-card-foreground shadow">
-                <Story />
-            </div>
-        </PopupContext.Provider>
-    </GameContext.Provider>
+    <DndProvider backend={HTML5Backend}>
+        <GameContext.Provider value={mockGameValue as any}>
+            <PopupContext.Provider value={mockPopupValue as any}>
+                <div className="min-w-[320px] max-w-3xl rounded-lg border bg-card p-4 text-card-foreground shadow">
+                    <Story />
+                </div>
+            </PopupContext.Provider>
+        </GameContext.Provider>
+    </DndProvider>
 );
 
 const meta: Meta<typeof OrderCardsPopupModal> = {

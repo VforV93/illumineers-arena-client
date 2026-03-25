@@ -1,9 +1,10 @@
 'use client';
 
-import { MouseEvent, useCallback, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { type MouseEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { BiMinus, BiPlus } from 'react-icons/bi';
 import { useDrag, useDrop } from 'react-dnd';
+import { getEmptyImage } from 'react-dnd-html5-backend';
 import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
 import { OrderCardsPopup } from '../Popup.types';
 import { useGame } from '@/app/_contexts/Game.context';
@@ -25,15 +26,23 @@ interface DragItem {
 interface DraggableCardProps {
     card: ICardData;
     index: number;
+    cardCount: number;
     moveCard: (from: number, to: number) => void;
     registerCardRef: (i: number, el: HTMLDivElement | null) => void;
     getCardRect: (i: number) => DOMRect | null;
 }
 
-const DraggableCard = ({ card, index, moveCard, registerCardRef, getCardRect }: DraggableCardProps) => {
+const DraggableCard = ({
+    card,
+    index,
+    cardCount,
+    moveCard,
+    registerCardRef,
+    getCardRect,
+}: DraggableCardProps) => {
     const ref = useRef<HTMLDivElement>(null);
 
-    const [{ isDragging }, drag] = useDrag<DragItem, void, { isDragging: boolean }>({
+    const [{ isDragging }, drag, dragPreview] = useDrag<DragItem, void, { isDragging: boolean }>({
         type: DRAG_TYPE,
         item: () => {
             const width = ref.current?.getBoundingClientRect().width ?? 0;
@@ -51,6 +60,10 @@ const DraggableCard = ({ card, index, moveCard, registerCardRef, getCardRect }: 
             isDragging: monitor.isDragging(),
         }),
     });
+
+    useEffect(() => {
+        dragPreview(getEmptyImage(), { captureDraggingState: true });
+    }, [dragPreview]);
 
     const [{ isOver }, drop] = useDrop<DragItem, void, { isOver: boolean }>({
         accept: DRAG_TYPE,
@@ -113,6 +126,9 @@ const DraggableCard = ({ card, index, moveCard, registerCardRef, getCardRect }: 
         [drag, drop, index, registerCardRef],
     );
 
+    const canMoveLeft = index > 0;
+    const canMoveRight = index < cardCount - 1;
+
     return (
         <div
             ref={dragDropRef}
@@ -131,6 +147,29 @@ const DraggableCard = ({ card, index, moveCard, registerCardRef, getCardRect }: 
             >
                 {index + 1}
             </span>
+            <div
+                className="md:hidden flex items-center justify-center gap-1 w-full"
+                onPointerDown={(e) => e.stopPropagation()}
+            >
+                <button
+                    type="button"
+                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border bg-background text-foreground shadow-sm disabled:pointer-events-none disabled:opacity-40"
+                    aria-label={`Move ${card.name ?? 'card'} earlier in draw order`}
+                    disabled={!canMoveLeft}
+                    onClick={() => canMoveLeft && moveCard(index, index - 1)}
+                >
+                    <ChevronLeft className="size-4" aria-hidden />
+                </button>
+                <button
+                    type="button"
+                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border bg-background text-foreground shadow-sm disabled:pointer-events-none disabled:opacity-40"
+                    aria-label={`Move ${card.name ?? 'card'} later in draw order`}
+                    disabled={!canMoveRight}
+                    onClick={() => canMoveRight && moveCard(index, index + 1)}
+                >
+                    <ChevronRight className="size-4" aria-hidden />
+                </button>
+            </div>
         </div>
     );
 };
@@ -237,12 +276,14 @@ export const OrderCardsPopupModal = ({ data }: OrderCardsPopupProps) => {
                 </span>
             </div>
 
-            <div className="flex flex-row gap-3 w-full overflow-x-auto overflow-y-hidden py-2 justify-center">
+            {/* DnD uses the GameBoard DndProvider only — a nested TouchBackend would violate react-dnd (two Touch backends). */}
+            <div className="flex flex-row gap-3 w-full min-w-0 overflow-x-auto overflow-y-hidden overscroll-x-contain py-2 justify-center [scrollbar-gutter:stable] [-webkit-overflow-scrolling:touch]">
                 {cards.map((card, index) => (
                     <DraggableCard
                         key={card.uuid}
                         card={card}
                         index={index}
+                        cardCount={cards.length}
                         moveCard={moveCard}
                         registerCardRef={registerCardRef}
                         getCardRect={getCardRect}
