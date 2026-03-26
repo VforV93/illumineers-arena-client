@@ -43,7 +43,7 @@ export function OpponentCardTray({ trayPlayer, preferenceToggle }: IOpponentCard
         setBugReportOpen(false);
     };
 
-    const activePlayer = gameState.players[connectedPlayer].isActionPhaseActivePlayer;
+    const activePlayer = gameState.players[connectedPlayer].isActivePlayer;
     const phase = gameState.phase;
 
     if (!gameState) return null;

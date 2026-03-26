@@ -71,7 +71,7 @@ export function PlayerCardTray({ trayPlayer, sidebarOpen, toggleSidebar }: Playe
 
     if (!gameState || !gameState.players || !gameState.players[trayPlayer]) return null;
 
-    const activePlayer = gameState.players[connectedPlayer].isActionPhaseActivePlayer;
+    const activePlayer = gameState.players[connectedPlayer].isActivePlayer;
     const phase = gameState.phase;
 
     const styles = {

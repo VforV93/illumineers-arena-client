@@ -191,7 +191,7 @@ export function useGameSidebarData() {
     const playerState = gameState?.players?.[connectedPlayer];
     const opponentPlayer = connectedPlayer ? getOpponent(connectedPlayer) : '';
 
-    const isPlayerTurn = gameState.players[connectedPlayer].isActionPhaseActivePlayer;
+    const isPlayerTurn = gameState.players[connectedPlayer].isActivePlayer;
 
     const playerTimeRemaining = playerState?.timeRemaining;
     const opponentTimeRemaining = gameState?.players?.[opponentPlayer]?.timeRemaining;
