@@ -2,11 +2,11 @@
 
 import { useEffect, useState } from 'react';
 
-export function usePlayerTimer(timeRemaining: number | undefined, timeRemainingStatus?: string) {
-    const [countdown, setCountdown] = useState<number | undefined>(timeRemaining);
+export function usePlayerTimer(timeRemaining: number, timeRemainingStatus?: string) {
+    const [countdown, setCountdown] = useState<number>(timeRemaining);
 
     useEffect(() => {
-        if (timeRemaining !== undefined) setCountdown(timeRemaining);
+        setCountdown(timeRemaining);
     }, [timeRemaining]);
 
     useEffect(() => {

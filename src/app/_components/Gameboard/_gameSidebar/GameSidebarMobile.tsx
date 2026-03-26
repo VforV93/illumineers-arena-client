@@ -21,7 +21,6 @@ import { Role } from '@/app/_utils/roleUtils';
 import { v4 as uuidv4 } from 'uuid';
 import LoreCounter from '@/app/_components/Gameboard/LoreCounter';
 import {
-    formatTime,
     controlButtonSx,
     useGameSidebarData,
     usePassConfirmation,
@@ -29,6 +28,7 @@ import {
 } from './GameSidebarShared';
 import { useFullscreen } from '@/app/_hooks/useFullscreen';
 import CardActionTrayNew from '../_subcomponents/PlayerTray/CardActionTrayNew';
+import { formatTime } from '../../_sharedcomponents/PlayerTimer/PlayerTimerBadge';
 
 export interface GameSidebarMobileProps {
     /** open = overlay visible (from top bar expand) */
@@ -122,8 +122,6 @@ export default function GameSidebarMobile({
         opponentName,
         opponentAvatar,
         opponentRole,
-        playerTimeRemaining,
-        opponentTimeRemaining,
         playerCountdown,
         opponentCountdown,
         playerTimerSx,

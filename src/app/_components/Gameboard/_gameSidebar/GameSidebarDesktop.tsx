@@ -23,7 +23,6 @@ import LoreCounter from '@/app/_components/Gameboard/LoreCounter';
 import {
     SIDEBAR_WIDTH_FULL,
     SIDEBAR_WIDTH_COMPACT,
-    formatTime,
     PlayerAvatarWithName,
     controlButtonSx,
     useGameSidebarData,
@@ -31,6 +30,7 @@ import {
     GameSidebarFullOverlay,
 } from './GameSidebarShared';
 import { useFullscreen } from '@/app/_hooks/useFullscreen';
+import { formatTime } from '../../_sharedcomponents/PlayerTimer/PlayerTimerBadge';
 
 export interface GameSidebarDesktopProps {
     open: boolean;
@@ -68,13 +68,10 @@ export default function GameSidebarDesktop({
         opponentName,
         opponentAvatar,
         opponentRole,
-        playerTimeRemaining,
-        opponentTimeRemaining,
         playerCountdown,
         opponentCountdown,
         playerTimerSx,
         gameState,
-        playerState,
         isPlayerTurn,
     } = useGameSidebarData();
     const { passConfirmDialog } = usePassConfirmation(sendGameMessage);
