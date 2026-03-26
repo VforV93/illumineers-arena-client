@@ -23,7 +23,6 @@ import LoreCounter from '@/app/_components/Gameboard/LoreCounter';
 import {
     SIDEBAR_WIDTH_FULL,
     SIDEBAR_WIDTH_COMPACT,
-    formatTime,
     PlayerAvatarWithName,
     controlButtonSx,
     useGameSidebarData,
@@ -31,6 +30,7 @@ import {
     GameSidebarFullOverlay,
 } from './GameSidebarShared';
 import { useFullscreen } from '@/app/_hooks/useFullscreen';
+import { formatTime } from '../../_sharedcomponents/PlayerTimer/PlayerTimerBadge';
 
 export interface GameSidebarDesktopProps {
     open: boolean;
@@ -68,13 +68,11 @@ export default function GameSidebarDesktop({
         opponentName,
         opponentAvatar,
         opponentRole,
-        playerTimeRemaining,
-        opponentTimeRemaining,
         playerCountdown,
         opponentCountdown,
         playerTimerSx,
         gameState,
-        playerState,
+        isPlayerTurn,
     } = useGameSidebarData();
     const { passConfirmDialog } = usePassConfirmation(sendGameMessage);
 
@@ -214,17 +212,21 @@ export default function GameSidebarDesktop({
         <>
             <Box sx={styles.playerCard}>
                 <PlayerAvatarWithName name={playerName} avatar={playerAvatar} role={playerRole as Role} variant="extended" />
-                {playerTimeRemaining !== undefined && playerCountdown !== undefined && playerCountdown >= 0 && (
-                    <Typography sx={playerTimerSx}>{formatTime(playerCountdown)}</Typography>
-                )}
+                <Box sx={{ marginLeft: 'auto', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '2px' }}>
+                    {isPlayerTurn && (
+                        <Typography sx={playerTimerSx}>{formatTime(playerCountdown)}</Typography>
+                    )}
+                </Box>
             </Box>
             <Box sx={styles.opponentCard}>
                 <PlayerAvatarWithName name={opponentName} avatar={opponentAvatar} role={opponentRole as Role} variant="extended" />
-                {opponentTimeRemaining !== undefined && opponentCountdown !== undefined && opponentCountdown >= 0 && (
-                    <Typography sx={{ ...styles.timer, color: 'rgba(255, 255, 255, 0.5)', marginLeft: 'auto' }}>
-                        {formatTime(opponentCountdown)}
-                    </Typography>
-                )}
+                <Box sx={{ marginLeft: 'auto', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '2px' }}>
+                    {!isPlayerTurn && (
+                        <Typography sx={{ ...styles.timer, color: 'rgba(255, 255, 255, 0.5)' }}>
+                            {formatTime(opponentCountdown)}
+                        </Typography>
+                    )}
+                </Box>
             </Box>
         </>
     );
@@ -294,7 +296,7 @@ export default function GameSidebarDesktop({
                         <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: '4px', overflow: 'visible', width: '100%' }}>
                             <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
                                 {initialCompact && <LoreCounter count={opponentLore} isCompact isOpponent />}
-                                {opponentTimeRemaining !== undefined && opponentCountdown !== undefined && opponentCountdown >= 0 && (
+                                {!isPlayerTurn && (
                                     <Typography sx={{ fontFamily: 'monospace', fontWeight: 'bold', fontSize: '0.7rem', color: 'rgba(255, 255, 255, 0.5)', marginBottom: 0 }}>{formatTime(opponentCountdown)}</Typography>
                                 )}
                                 <Box
@@ -331,7 +333,7 @@ export default function GameSidebarDesktop({
                                     nameOnLeft
                                 />
                             </Box>
-                            {playerTimeRemaining !== undefined && playerCountdown !== undefined && playerCountdown >= 0 && (
+                            {isPlayerTurn && (
                                 <Typography sx={{ ...playerTimerSx, fontSize: '0.75rem', textAlign: 'center', marginLeft: 0 }}>{formatTime(playerCountdown)}</Typography>
                             )}
                             {initialCompact && <LoreCounter count={playerLore} isCompact />}

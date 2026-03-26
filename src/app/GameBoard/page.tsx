@@ -239,17 +239,17 @@ function GameBoardNewLayout() {
     const hideMenuTitle: boolean = (gameState?.players[connectedPlayer].promptState.hideMenuTitle || menuTitle === '') || false;
 
 
-    const isActionPhaseActivePlayer = gameState.players[connectedPlayer].isActionPhaseActivePlayer;
+    const isActivePlayer = gameState.players[connectedPlayer].isActivePlayer;
     const phase = gameState.phase;
     const isSetupOrRegroup = phase === 'regroup' || phase === 'setup';
 
-    const opponentAuraBoxShadow = !isActionPhaseActivePlayer
+    const opponentAuraBoxShadow = !isActivePlayer
         ? '0px 20px 35px var(--initiative-red)'
         : isSetupOrRegroup
         ? '0px 15px 35px rgba(187, 169, 0, 255)'
         : 'none';
 
-    const playerAuraBoxShadow = isActionPhaseActivePlayer
+    const playerAuraBoxShadow = isActivePlayer
         ? '0px -20px 35px var(--initiative-blue)'
         : isSetupOrRegroup
         ? '0px -15px 35px rgba(187, 169, 0, 255)'

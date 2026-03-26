@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { Box, Typography, IconButton } from '@mui/material';
 import { keyframes } from '@mui/system';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
@@ -11,34 +11,22 @@ import { Role } from '@/app/_utils/roleUtils';
 import { AppDialog } from '@/app/_components/ui/AppDialog/AppDialog';
 import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
 import { PASS_REQUEST_EVENT } from '@/app/_components/Gameboard/gameBoardConstants';
+import { getPlayerTimerDisplayStyle } from '../../_sharedcomponents/PlayerTimer/PlayerTimerBadge';
 
 export const SIDEBAR_WIDTH_FULL = 256;
 export const SIDEBAR_WIDTH_COMPACT = 50;
 
-export const pulseYellowTimer = keyframes`
-  0% { background: rgba(0, 0, 0, 0.3); }
-  50% { background: rgba(251, 211, 13, 0.6); box-shadow: 0 0 16px rgba(220, 185, 0, 0.7); }
-  100% { background: rgba(0, 0, 0, 0.3); }
-`;
-export const pulseRedTimer = keyframes`
-  0% { background: rgba(0, 0, 0, 0.3); }
-  50% { background: rgba(255, 0, 0, 0.6); box-shadow: 0 0 16px rgba(255, 0, 0, 0.7); }
-  100% { background: rgba(0, 0, 0, 0.3); }
-`;
-export const pulseTextWarning = keyframes`
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.75; }
-`;
-export const pulseTextDanger = keyframes`
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.75; }
-`;
+// export const pulseYellowTimer = keyframes`
+//   0% { background: rgba(0, 0, 0, 0.3); }
+//   50% { background: rgba(251, 211, 13, 0.6); box-shadow: 0 0 16px rgba(220, 185, 0, 0.7); }
+//   100% { background: rgba(0, 0, 0, 0.3); }
+// `;
+// export const pulseRedTimer = keyframes`
+//   0% { background: rgba(0, 0, 0, 0.3); }
+//   50% { background: rgba(255, 0, 0, 0.6); box-shadow: 0 0 16px rgba(255, 0, 0, 0.7); }
+//   100% { background: rgba(0, 0, 0, 0.3); }
+// `;
 
-export function formatTime(seconds: number): string {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-}
 
 export interface IPassButtonProps {
     command: string;
@@ -203,25 +191,22 @@ export function useGameSidebarData() {
     const playerState = gameState?.players?.[connectedPlayer];
     const opponentPlayer = connectedPlayer ? getOpponent(connectedPlayer) : '';
 
+    const isPlayerTurn = gameState.players[connectedPlayer].isActivePlayer;
+
     const playerTimeRemaining = playerState?.timeRemaining;
     const opponentTimeRemaining = gameState?.players?.[opponentPlayer]?.timeRemaining;
 
     const { countdown: playerCountdown, isWarning: timerWarning, isDanger: timerDanger } = usePlayerTimer(
-        playerTimeRemaining,
+        playerTimeRemaining ?? 0,
         playerState?.timeRemainingStatus
     );
-    const { countdown: opponentCountdown } = usePlayerTimer(opponentTimeRemaining);
+    const { countdown: opponentCountdown } = usePlayerTimer(opponentTimeRemaining ?? 0);
 
     const playerTimerSx = useMemo(
         () => ({
-            fontFamily: 'monospace',
-            fontWeight: 'bold',
-            fontSize: '0.875rem',
-            color: timerWarning ? 'rgba(220, 185, 0, 1)' : timerDanger ? 'rgba(255, 0, 0, 1)' : '#10b981',
+            ...getPlayerTimerDisplayStyle(timerWarning, timerDanger),
             marginLeft: 'auto',
             marginBottom: 0,
-            ...(timerWarning && { animation: `${pulseTextWarning} 1.5s ease-in-out infinite` }),
-            ...(timerDanger && { animation: `${pulseTextDanger} 1.5s ease-in-out infinite` }),
         }),
         [timerWarning, timerDanger]
     );
@@ -248,12 +233,11 @@ export function useGameSidebarData() {
         opponentName,
         opponentAvatar,
         opponentRole,
-        playerTimeRemaining,
-        opponentTimeRemaining,
-        playerCountdown,
-        opponentCountdown,
+        playerCountdown: playerCountdown ?? 0,
+        opponentCountdown: opponentCountdown ?? 0,
         playerTimerSx,
         gameState,
+        isPlayerTurn
     };
 }
 

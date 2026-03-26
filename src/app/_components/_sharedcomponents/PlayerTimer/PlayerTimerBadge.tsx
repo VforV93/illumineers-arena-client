@@ -1,5 +1,29 @@
+'use client';
+
 import { usePlayerTimer } from '@/app/_hooks/usePlayerTimer';
-import { formatTime } from '@/app/_components/Gameboard/_gameSidebar/GameSidebarShared';
+import type { CSSProperties } from 'react';
+
+/** Must match `@keyframes timer-pulse-text` in `globals.css` (same as `.animate-timer-pulse-text`). */
+const TIMER_TEXT_PULSE_ANIMATION = 'timer-pulse-text 1.5s ease-in-out infinite';
+
+export function formatTime(seconds: number): string {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+}
+
+/** Matches active player timer styling in the sidebar (`Typography` + `playerTimerSx`). */
+export function getPlayerTimerDisplayStyle(isWarning: boolean, isDanger: boolean): CSSProperties {
+    return {
+        fontFamily: 'monospace',
+        fontWeight: 'bold',
+        fontSize: '0.875rem',
+        color: isWarning ? 'rgba(220, 185, 0, 1)' : isDanger ? 'rgba(255, 0, 0, 1)' : '#10b981',
+        ...(isWarning && { animation: TIMER_TEXT_PULSE_ANIMATION }),
+        ...(isDanger && { animation: TIMER_TEXT_PULSE_ANIMATION }),
+    };
+}
+
 
 interface PlayerTimerBadgeProps {
     timeRemaining: number | undefined;
@@ -8,25 +32,13 @@ interface PlayerTimerBadgeProps {
 }
 
 export function PlayerTimerBadge({ timeRemaining, timeRemainingStatus, className }: PlayerTimerBadgeProps) {
-    const { countdown, timerColor, isWarning, isDanger } = usePlayerTimer(timeRemaining, timeRemainingStatus);
+    const { countdown, isWarning, isDanger } = usePlayerTimer(timeRemaining ?? 0, timeRemainingStatus);
 
     if (countdown === undefined) return null;
 
-    const bgAnimClass = isWarning
-        ? 'animate-timer-pulse-yellow'
-        : isDanger
-          ? 'animate-timer-pulse-red'
-          : 'bg-black/30';
-
-    const textAnimClass = isWarning || isDanger ? 'animate-timer-pulse-text' : '';
-
     return (
-        <span
-            className={`font-mono font-bold text-lg md:text-md px-1 py-0.5 rounded${bgAnimClass ? ` ${bgAnimClass}` : ''}${className ? ` ${className}` : ''}`}
-        >
-            <span className={textAnimClass} style={{ color: timerColor }}>
-                {formatTime(countdown)}
-            </span>
+        <span className={className} style={getPlayerTimerDisplayStyle(isWarning, isDanger)}>
+            {formatTime(countdown)}
         </span>
     );
 }

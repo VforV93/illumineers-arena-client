@@ -45,3 +45,4 @@ public/cards/**/*.webp
 dev.sh
 *storybook.log
 storybook-static
+agent

@@ -137,10 +137,15 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
             return;
         }
         try {
+            const selectedDeck = favouriteDeck ? savedDecks.find(deck => deck.deckID === favouriteDeck) : undefined;
+            const deckID = selectedDeck?.deckID;
             const payload = {
                 user: getUserPayload(user),
-                deck: deckData,
-                format,
+                deck: {
+                    deck: deckData?.deck,
+                    ...(deckID != null && { deckID }),
+                },
+                format: format,
                 gamesToWinMode,
             };
             const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/enter-queue`,

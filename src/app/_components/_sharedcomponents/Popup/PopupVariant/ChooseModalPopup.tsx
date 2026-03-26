@@ -7,6 +7,7 @@ import { ChooseModalPopup as ChooseModalPopupType, PopupButton } from '../Popup.
 import FormattedText from '../../FormattedText';
 import GameCard from '../../Cards/GameCard';
 import { CardStyle, ICardData } from '../../Cards/CardTypes';
+import { PlayerTimerBadge } from '@/app/_components/_sharedcomponents/PlayerTimer/PlayerTimerBadge';
 
 interface ChooseModalPopupModalProps {
     data: ChooseModalPopupType;
@@ -29,6 +30,11 @@ export const ChooseModalPopupModal = ({ data }: ChooseModalPopupModalProps) => {
     const { user } = useUser();
     const [isMinimized, setIsMinimized] = useState(false);
     const cardback = user?.preferences?.cardback ?? '1';
+
+    const playerState = gameState?.players?.[connectedPlayer];
+    const timeRemaining = playerState?.timeRemaining as number | undefined;
+    const timeRemainingStatus = playerState?.timeRemainingStatus as string | undefined;
+    const showSetupTimer = gameState?.phase === 'setup' && !isMinimized;
 
     const card = useMemo(() => {
         const opponent = getOpponent(connectedPlayer);
@@ -53,17 +59,27 @@ export const ChooseModalPopupModal = ({ data }: ChooseModalPopupModalProps) => {
     return (
         <div className="flex flex-col gap-4 w-full min-w-0">
             <header className="flex items-center justify-center gap-2 relative w-full shrink-0">
-                <h2 className="text-xl font-medium text-center text-foreground flex-1 min-w-0 pr-10 whitespace-normal break-words sm:text-lg">
+                <h2
+                    className={`text-xl font-medium text-center text-foreground flex-1 min-w-0 whitespace-normal break-words sm:text-lg ${showSetupTimer ? 'px-10' : 'pr-10'}`}
+                >
                     <FormattedText text={data.title} />
                 </h2>
-                <button
-                    type="button"
-                    className="absolute right-0 top-1/2 -translate-y-1/2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
-                    aria-label={isMinimized ? 'Expand' : 'Minimize'}
-                    onClick={handleMinimize}
-                >
-                    {isMinimized ? <BiPlus size={22} /> : <BiMinus size={22} />}
-                </button>
+                {showSetupTimer ? (
+                    <PlayerTimerBadge
+                        timeRemaining={timeRemaining}
+                        timeRemainingStatus={timeRemainingStatus}
+                        className="absolute right-0 top-1/2 -translate-y-1/2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
+                    />
+                ) : (
+                    <button
+                        type="button"
+                        className="absolute right-0 top-1/2 -translate-y-1/2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
+                        aria-label={isMinimized ? 'Expand' : 'Minimize'}
+                        onClick={handleMinimize}
+                    >
+                        {isMinimized ? <BiPlus size={22} /> : <BiMinus size={22} />}
+                    </button>
+                )}
             </header>
 
             {!isMinimized && (
