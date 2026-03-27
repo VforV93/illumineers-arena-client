@@ -117,11 +117,14 @@ const musicalNoteFloat6 = keyframes({
 });
 
 const useStyles = (inkColor: IInkColor) => ({
-    musicalNotesContainer: (left: boolean) => ({
+    musicalNotesContainer: (left: boolean, visualScale: number) => ({
         position: 'absolute' as const,
         top: '50%',
         left: left ? '20%' : '50%',
-        transform: left ? 'translate(-20%, -50%)' : 'translate(-50%, -50%)',
+        transform: left
+            ? `translate(-20%, -50%) scale(${visualScale})`
+            : `translate(-50%, -50%) scale(${visualScale})`,
+        transformOrigin: left ? '20% 50%' : '50% 50%',
         width: '100%',
         height: '100%',
         pointerEvents: 'none' as const,
@@ -189,10 +192,15 @@ const useStyles = (inkColor: IInkColor) => ({
     },
 });
 
-const MusicalNotesAnimation: React.FC<{ left: boolean, inkColor: IInkColor }> = ({ left, inkColor }) => {
+const MusicalNotesAnimation: React.FC<{
+    left: boolean;
+    inkColor: IInkColor;
+    /** Scales note size and float distance together (e.g. mobile portrait). */
+    visualScale?: number;
+}> = ({ left, inkColor, visualScale = 1 }) => {
     const styles = useStyles(inkColor);
     return (
-        <Box sx={styles.musicalNotesContainer(left)}>
+        <Box sx={styles.musicalNotesContainer(left, visualScale)}>
             <Box sx={styles.musicalNote1}>♪</Box>
             <Box sx={styles.musicalNote2}>♫</Box>
             <Box sx={styles.musicalNote3}>♪</Box>
