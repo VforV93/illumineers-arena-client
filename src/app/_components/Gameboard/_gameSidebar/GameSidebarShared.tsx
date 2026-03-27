@@ -10,6 +10,12 @@ import { usePlayerTimer } from '@/app/_hooks/usePlayerTimer';
 import { Role } from '@/app/_utils/roleUtils';
 import { AppDialog } from '@/app/_components/ui/AppDialog/AppDialog';
 import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
+import { GamePromptButton } from '@/app/_components/Gameboard/_shared/GamePromptButton';
+import {
+    shouldShowGameTrayPromptButtons,
+    type IGamePromptButton,
+} from '@/app/_components/Gameboard/_shared/gamePromptTypes';
+import { usePassConfirmDialogShortcuts } from '@/app/_components/Gameboard/_shared/useGamePromptShortcuts';
 import { PASS_REQUEST_EVENT } from '@/app/_components/Gameboard/gameBoardConstants';
 import { getPlayerTimerDisplayStyle } from '../../_sharedcomponents/PlayerTimer/PlayerTimerBadge';
 
@@ -28,13 +34,8 @@ export const SIDEBAR_WIDTH_COMPACT = 50;
 // `;
 
 
-export interface IPassButtonProps {
-    command: string;
-    arg: string;
-    text: string;
-    uuid: string;
-    disabled?: boolean;
-}
+/** Same shape as `IGamePromptButton` (server prompt button). */
+export type IPassButtonProps = IGamePromptButton;
 
 export interface PlayerAvatarWithNameProps {
     name: string;
@@ -177,11 +178,7 @@ export function useShowPassButton(
 ) {
     if (!playerState?.promptState?.buttons)
         return { show: false, passButton: null as IPassButtonProps | null };
-    const showTray =
-        playerState.promptState.promptType === 'actionWindow' ||
-        playerState.promptState.promptType === 'ink' ||
-        playerState.promptState.promptType === 'distributeAmongTargets' ||
-        !!playerState.promptState.selectCardMode;
+    const showTray = shouldShowGameTrayPromptButtons(playerState.promptState);
     const passButton = playerState.promptState.buttons.find((b: IPassButtonProps) => b.arg === 'pass') ?? null;
     return { show: showTray && !!passButton, passButton };
 }
@@ -278,27 +275,12 @@ export function usePassConfirmation(sendGameMessage: (msg: unknown[]) => void) {
         return () => window.removeEventListener(PASS_REQUEST_EVENT as string, onRequestPass as EventListener);
     }, [openPassConfirmation]);
 
-    useEffect(() => {
-        if (!passConfirmationOpen) return;
-        const handleKeyDown = (event: KeyboardEvent) => {
-            const target = event.target as HTMLElement | null;
-            if (target) {
-                const tagName = target.tagName.toLowerCase();
-                const isTextInput =
-                    tagName === 'input' || tagName === 'textarea' || target.isContentEditable;
-                if (isTextInput) return;
-            }
-            if (event.code === 'Escape') {
-                event.preventDefault();
-                cancelPass();
-            } else if (event.code === 'Space' && pendingPassButton) {
-                event.preventDefault();
-                confirmPass();
-            }
-        };
-        document.addEventListener('keydown', handleKeyDown);
-        return () => document.removeEventListener('keydown', handleKeyDown);
-    }, [passConfirmationOpen, cancelPass, confirmPass, pendingPassButton]);
+    usePassConfirmDialogShortcuts({
+        open: passConfirmationOpen,
+        pendingPassButton,
+        cancelPass,
+        confirmPass,
+    });
 
     const passConfirmDialog = (
         <AppDialog
@@ -315,9 +297,12 @@ export function usePassConfirmation(sendGameMessage: (msg: unknown[]) => void) {
                         Cancel
                     </AppButton>
                     {pendingPassButton && (
-                        <AppButton variant="pass" onClick={confirmPass} className="min-w-[120px]">
-                            {pendingPassButton.text}
-                        </AppButton>
+                        <GamePromptButton
+                            button={pendingPassButton}
+                            sendGameMessage={sendGameMessage}
+                            overrideClick={confirmPass}
+                            className="min-w-[120px]"
+                        />
                     )}
                 </div>
             }

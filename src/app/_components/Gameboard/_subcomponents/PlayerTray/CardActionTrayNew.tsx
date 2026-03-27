@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useMemo } from 'react';
 import { Box, Typography } from '@mui/material';
 import { useDrop, useDragLayer } from 'react-dnd';
-import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
 import { useGame } from '@/app/_contexts/Game.context';
 import { PASS_REQUEST_EVENT } from '@/app/_components/Gameboard/gameBoardConstants';
 import { GAME_CARD_DRAG_TYPE } from '@/app/_constants/constants';
@@ -10,14 +9,12 @@ import { CardActionType, ICardData } from '@/app/_components/_sharedcomponents/C
 import { hasLegalAction } from '@/app/_components/_sharedcomponents/Cards/cardUtils';
 import { ClaimVictoryButton } from '@/app/_components/_sharedcomponents/ClaimVictory/ClaimVictoryButton';
 import { useClaimVictoryAction } from '@/app/_hooks/useClaimVictoryAction';
-
-interface IButtonsProps {
-    command: string;
-    arg: string;
-    text: string;
-    uuid: string;
-    disabled?: boolean;
-}
+import { GamePromptButton } from '@/app/_components/Gameboard/_shared/GamePromptButton';
+import {
+    shouldShowGameTrayPromptButtons,
+    type IGamePromptButton,
+} from '@/app/_components/Gameboard/_shared/gamePromptTypes';
+import { useGamePromptTrayShortcuts } from '@/app/_components/Gameboard/_shared/useGamePromptShortcuts';
 
 interface ICardActionTrayProps {
     isChatFocused: boolean;
@@ -76,97 +73,30 @@ const CardActionTrayNew: React.FC<ICardActionTrayProps> = ({ isChatFocused, isMo
 
     const showDropHighlight = isOver && canDrop;
 
-    const showTrayButtons = useCallback(() => {
-        if (playerState.promptState.promptType === 'actionWindow' ||
-            playerState.promptState.promptType === 'ink' ||
-            playerState.promptState.promptType === 'distributeAmongTargets' ||
-            !!playerState.promptState.selectCardMode === true) {
-            return true;
-        }
-        return false;
-    }, [playerState.promptState]);
+    const showTrayButtons = useCallback(
+        () => shouldShowGameTrayPromptButtons(playerState.promptState),
+        [playerState.promptState]
+    );
 
     const visibleButtons = useMemo(() => {
         if (!showTrayButtons()) return [];
         return playerState.promptState.buttons.filter(
-            (button: IButtonsProps) => !(button.arg === 'questAll' && button.disabled)
+            (button: IGamePromptButton) => !(button.arg === 'questAll' && button.disabled)
         );
     }, [playerState.promptState, showTrayButtons]);
 
     /** Pass button is rendered in GameSidebar; dispatch event so sidebar can open its confirmation dialog */
-    const dispatchPassRequest = useCallback((button: IButtonsProps) => {
+    const dispatchPassRequest = useCallback((button: IGamePromptButton) => {
         window.dispatchEvent(new CustomEvent(PASS_REQUEST_EVENT, { detail: button }));
     }, []);
 
-    // Handle keyboard events for pass button
-    useEffect(() => {
-        const handleKeyDown = (event: KeyboardEvent) => {
-            const target = event.target as HTMLElement | null;
-            if (target) {
-                const tagName = target.tagName.toLowerCase();
-                const isTextInput =
-                    tagName === 'input' ||
-                    tagName === 'textarea' ||
-                    target.isContentEditable;
-                if (isTextInput) return;
-            }
-
-            if (isChatFocused) return;
-
-            if (event.code === 'Space' && showTrayButtons()) {
-                const passButton = playerState.promptState.buttons.find((button: IButtonsProps) =>
-                    button.arg === 'pass'
-                );
-                if (passButton && !passButton.disabled) {
-                    event.preventDefault();
-                    dispatchPassRequest(passButton);
-                }
-            }
-
-            if (event.code === 'Space' && showTrayButtons()) {
-                const passAbilityButton = playerState.promptState.buttons.find((button: IButtonsProps) =>
-                    button.arg === 'passAbility'
-                );
-                if (passAbilityButton && !passAbilityButton.disabled) {
-                    event.preventDefault();
-                    sendGameMessage([passAbilityButton.command, passAbilityButton.arg, passAbilityButton.uuid]);
-                }
-            }
-
-            if (event.code === 'Enter' && showTrayButtons()) {
-                const doneButton = playerState.promptState.buttons.find((button: IButtonsProps) =>
-                    button.arg === 'done'
-                );
-                if (doneButton && !doneButton.disabled) {
-                    event.preventDefault();
-                    sendGameMessage([doneButton.command, doneButton.arg, doneButton.uuid]);
-                }
-            }
-
-            if (event.code === 'Escape' && showTrayButtons()) {
-                const cancelButton = playerState.promptState.buttons.find((button: IButtonsProps) =>
-                    button.arg === 'cancel'
-                );
-                if (cancelButton && !cancelButton.disabled) {
-                    event.preventDefault();
-                    sendGameMessage([cancelButton.command, cancelButton.arg, cancelButton.uuid]);
-                }
-            }
-
-            if (event.shiftKey && (event.code === 'ShiftLeft' || event.code === 'ShiftRight') && showTrayButtons()) {
-                const questAllButton = playerState.promptState.buttons.find((button: IButtonsProps) =>
-                    button.arg === 'questAll'
-                );
-                if (questAllButton && !questAllButton.disabled) {
-                    event.preventDefault();
-                    sendGameMessage([questAllButton.command, questAllButton.arg, questAllButton.uuid]);
-                }
-            }
-        };
-
-        document.addEventListener('keydown', handleKeyDown);
-        return () => document.removeEventListener('keydown', handleKeyDown);
-    }, [playerState.promptState, sendGameMessage, showTrayButtons, isChatFocused, dispatchPassRequest]);
+    useGamePromptTrayShortcuts({
+        enabled: showTrayButtons(),
+        isChatFocused,
+        buttons: playerState.promptState.buttons,
+        sendGameMessage,
+        onPassKeydown: dispatchPassRequest,
+    });
 
     return (
         <Box
@@ -224,12 +154,15 @@ const CardActionTrayNew: React.FC<ICardActionTrayProps> = ({ isChatFocused, isMo
                     }}
                 >
                     {visibleButtons.length > 0 ? (
-                        visibleButtons.map((button: IButtonsProps) => (
-                            <PromptButton
+                        visibleButtons.map((button: IGamePromptButton) => (
+                            <GamePromptButton
                                 key={button.arg}
                                 button={button}
                                 sendGameMessage={sendGameMessage}
                                 disabled={button.disabled}
+                                onPassClick={dispatchPassRequest}
+                                className="w-full"
+                                size="sm"
                             />
                         ))
                     ) : !canClaimVictory ? (
@@ -252,23 +185,25 @@ const CardActionTrayNew: React.FC<ICardActionTrayProps> = ({ isChatFocused, isMo
                             deadline={claimVictoryDeadline}
                             onClaim={claimVictory}
                             isMobile={isMobile}
-                            />
+                        />
                     </Box>
-                )}  
+                )}
             </Box>
 
             {/* Singer SVG overlay — shown in front when dragging a SingTogether card */}
             {isSingTogetherDragging && (
-                <Box sx={{
-                    position: 'absolute',
-                    inset: 0,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    pointerEvents: 'none',
-                    opacity: showDropHighlight ? 1 : 0.7,
-                    transition: 'opacity 0.2s ease',
-                }}>
+                <Box
+                    sx={{
+                        position: 'absolute',
+                        inset: 0,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        pointerEvents: 'none',
+                        opacity: showDropHighlight ? 1 : 0.7,
+                        transition: 'opacity 0.2s ease',
+                    }}
+                >
                     <Box
                         component="img"
                         src="/lorcana/game/singerTogether.svg"
@@ -278,34 +213,6 @@ const CardActionTrayNew: React.FC<ICardActionTrayProps> = ({ isChatFocused, isMo
                 </Box>
             )}
         </Box>
-    );
-};
-
-interface IPromptButtonProps {
-    button: IButtonsProps;
-    sendGameMessage: (args: [string, string, string]) => void;
-    disabled?: boolean;
-}
-
-const PromptButton: React.FC<IPromptButtonProps> = ({ button, sendGameMessage, disabled }) => {
-    const getVariant = (): 'primary' | 'pass' | 'done' | 'cancel' | 'questAll' => {
-        if (button.arg === 'pass' || button.arg === 'passAbility') return 'pass';
-        if (button.arg === 'done') return 'done';
-        if (button.arg === 'cancel') return 'cancel';
-        if (button.arg === 'questAll') return 'questAll';
-        return 'primary';
-    };
-
-    return (
-        <AppButton
-            variant={getVariant()}
-            size="sm"
-            onClick={() => sendGameMessage([button.command, button.arg, button.uuid])}
-            disabled={disabled}
-            className="w-full"
-        >
-            {button.text}
-        </AppButton>
     );
 };
 
