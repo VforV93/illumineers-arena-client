@@ -65,7 +65,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     const { distributionPromptData, setDistributionPrompt, clearDistributionPrompt, initDistributionPrompt } = useDistributionPrompt();
     const { data: session, status } = useSession();
 
-    const { playSound } = useSoundHandler();
+    const { playSound, playIncomingMessageSound, playYourTurnSound } = useSoundHandler();
 
     // Extract lobbyId to track when it changes (triggers socket recreation)
     const lobbyId = useMemo(() => searchParams.get('lobbyId'), [searchParams]);
@@ -124,7 +124,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
                 const promptState = gameState.players?.[connectedPlayerId].promptState;
 
                 if (promptState.playerIsNewlyActive) {
-                    playSound('yourTurn');
+                    playYourTurnSound();
                 }
 
                 const { buttons, menuTitle, promptTitle, promptUuid, selectCardMode, promptType, dropdownListOptions, perCardButtons, displayCards, gameObject } = promptState;
@@ -279,7 +279,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
 
         newSocket.on('freeChatRequest', () => {
             setFreeChatRequestPending(true);
-            playSound('incomingMessage');
+            playIncomingMessageSound();
         });
 
         newSocket.on('freeChatResponse', () => {

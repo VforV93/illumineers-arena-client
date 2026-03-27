@@ -11,7 +11,7 @@ import { IChatEntry } from '@/app/_components/_sharedcomponents/Chat/ChatTypes';
  */
 export function useOpponentChatNotification(isChatVisible: boolean) {
     const { gameState, connectedPlayer } = useGame();
-    const { playSound } = useSoundHandler();
+    const { playIncomingMessageSound } = useSoundHandler();
     const prevLastMsgDateRef = useRef<string | undefined>(undefined);
     const isChatVisibleRef = useRef(isChatVisible);
     const isFirstRunRef = useRef(true);
@@ -37,7 +37,7 @@ export function useOpponentChatNotification(isChatVisible: boolean) {
         }
         if (lastMsgDate && lastMsgDate !== prevLastMsgDateRef.current) {
             prevLastMsgDateRef.current = lastMsgDate;
-            playSound('incomingMessage');
+            playIncomingMessageSound();
             if (!isChatVisibleRef.current) {
                 setShouldAnimate(true);
             }
