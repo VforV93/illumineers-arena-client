@@ -11,7 +11,8 @@ const ChatDrawer: React.FC<IChatDrawerProps> = ({ sidebarOpen, toggleSidebar, se
 
     const handleGameChat = () => {
         const trimmed = chatMessage.trim();
-        if (!trimmed) return; // don't send empty messages
+        const MAX_CHAT_MESSAGE_LENGTH = 500;
+        if (!trimmed || trimmed.length > MAX_CHAT_MESSAGE_LENGTH) return; // don't send empty or overlong messages
         sendGameMessage(['chat', trimmed]);
         setChatMessage('');
     }

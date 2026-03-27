@@ -158,6 +158,7 @@ const Chat: React.FC<IChatProps> = ({
                 style={{
                     borderTop: `1px solid ${CHAT_COLORS.chatEntryBorder}`,
                     color: alertStyle ? alertStyle : CHAT_COLORS.messageText,
+                    overflowWrap: 'break-word',
                 }}
             >
                 {messageComponents}
@@ -180,6 +181,7 @@ const Chat: React.FC<IChatProps> = ({
                     borderTop: `1px solid ${CHAT_COLORS.chatEntryBorder}`,
                     backgroundColor: `color-mix(in srgb, ${playerColor} 22%, transparent)`,
                     color: CHAT_COLORS.messageText,
+                    overflowWrap: 'break-word',
                 }}
             >
                 <span style={{ color: playerColor, fontWeight: 'bold' }}>{displayName}</span>
@@ -296,6 +298,7 @@ const Chat: React.FC<IChatProps> = ({
                                     className="flex-1 min-w-0 max-w-full text-md md:text-sm h-9 [&_span]:text-[#fff] data-[placeholder]:text-[#999]"
                                     placeholder="Type a message..."
                                     value={chatMessage || ''}
+                                    maxLength={500}
                                     onChange={(e) => setChatMessage(e.target.value)}
                                     onKeyDown={(e) => {
                                         if (e.key === 'Enter' && chatMessage) handleChatSubmit();
