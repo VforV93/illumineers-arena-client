@@ -4,7 +4,7 @@ import Image, { ImageProps } from 'next/image';
 import { useDrag, useDragLayer } from 'react-dnd';
 import { getEmptyImage } from 'react-dnd-html5-backend';
 import { CardActionType, CardStyle, ICardData, Keyword, KeywordName } from './CardTypes';
-import { GAME_CARD_DRAG_TYPE } from '@/app/_constants/constants';
+import { GAME_CARD_DRAG_TYPE, IN_PLAY_EXERTED_CHARACTER_ROTATE_DEG } from '@/app/_constants/constants';
 import { useGame } from '@/app/_contexts/Game.context';
 import { usePopup } from '@/app/_contexts/Popup.context';
 import { s3URLByCard } from '@/app/_utils/s3Utils';
@@ -579,7 +579,9 @@ const GameCard: React.FC<IGameCardProps> = ({
     }), [borderColor, card, cardInPlay, distributeHealing, isOpponentEffect, clickDisabled]);
 
     const baseRotate =
-        card.exerted && card.zone !== 'inkwell' && card.zone !== 'location' ? 4 : 0;
+        card.exerted && card.zone !== 'inkwell' && card.zone !== 'location'
+            ? IN_PLAY_EXERTED_CHARACTER_ROTATE_DEG
+            : 0;
 
     const combinedRef = React.useCallback(
         (node: HTMLDivElement | null) => {

@@ -10,6 +10,10 @@ import { usePopup } from '@/app/_contexts/Popup.context';
 import { PopupSource } from '@/app/_components/_sharedcomponents/Popup/Popup.types';
 import { GAME_CARD_DRAG_TYPE } from '@/app/_constants/constants';
 import { useDropHighlight, DROP_HIGHLIGHT_PRIORITY } from '@/app/_contexts/DropHighlight.context';
+import {
+    DROP_HIGHLIGHT_INSET_BOX_SHADOW_GREEN,
+    DROP_HIGHLIGHT_INSET_INNER_GLOW_GREEN,
+} from '@/app/_contexts/dropHighlightStyles';
 import { CardStyle, CardActionType, ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import { useCardPreview } from '@/app/_hooks/useCardPreview';
 import CardPreviewPopover from '@/app/_components/_sharedcomponents/Cards/CardPreviewPopover';
@@ -152,9 +156,9 @@ const Inkwell: React.FC<IResourcesProps> = ({
                         : 'rgba(0, 0, 0, 0.4)',
             },
             ...(showDropHighlight && {
-                outline: '2px solid var(--selection-green)',
-                outlineOffset: '2px',
-                boxShadow: '0 0 12px rgba(114, 249, 121, 0.4)',
+                boxShadow: selectableInk
+                    ? DROP_HIGHLIGHT_INSET_INNER_GLOW_GREEN
+                    : DROP_HIGHLIGHT_INSET_BOX_SHADOW_GREEN,
             }),
         },
 

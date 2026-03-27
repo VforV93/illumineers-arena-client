@@ -10,6 +10,7 @@ import type { ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTy
 import type { ICardDataWithFade } from './_subcomponents/useHandleCards';
 import { useGame } from '@/app/_contexts/Game.context';
 import { useDropHighlight, DROP_HIGHLIGHT_PRIORITY } from '@/app/_contexts/DropHighlight.context';
+import { DROP_HIGHLIGHT_INSET_INNER_GLOW_GREEN } from '@/app/_contexts/dropHighlightStyles';
 import { GAME_CARD_DRAG_TYPE } from '@/app/_constants/constants';
 import { hasLegalAction } from '../_sharedcomponents/Cards/cardUtils';
 
@@ -204,7 +205,7 @@ function ItemsZone({
                     sx,
                     showDropHighlight && {
                         border: '2px solid var(--selection-green)',
-                        boxShadow: '0 0 12px rgba(114, 249, 121, 0.4)',
+                        boxShadow: DROP_HIGHLIGHT_INSET_INNER_GLOW_GREEN,
                     },
                 ]}
             >
@@ -224,7 +225,7 @@ function ItemsZone({
                 sx,
                 showDropHighlight && {
                     border: '2px solid var(--selection-green)',
-                    boxShadow: '0 0 12px rgba(114, 249, 121, 0.4)',
+                    boxShadow: DROP_HIGHLIGHT_INSET_INNER_GLOW_GREEN,
                 },
             ]}
         >

@@ -5,6 +5,7 @@ import { useGame } from '@/app/_contexts/Game.context';
 import { PASS_REQUEST_EVENT } from '@/app/_components/Gameboard/gameBoardConstants';
 import { GAME_CARD_DRAG_TYPE } from '@/app/_constants/constants';
 import { useDropHighlight, DROP_HIGHLIGHT_PRIORITY } from '@/app/_contexts/DropHighlight.context';
+import { DROP_HIGHLIGHT_INSET_INNER_GLOW_GREEN } from '@/app/_contexts/dropHighlightStyles';
 import { CardActionType, ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import { hasLegalAction } from '@/app/_components/_sharedcomponents/Cards/cardUtils';
 import { ClaimVictoryButton } from '@/app/_components/_sharedcomponents/ClaimVictory/ClaimVictoryButton';
@@ -118,7 +119,7 @@ const CardActionTrayNew: React.FC<ICardActionTrayProps> = ({ isChatFocused, isMo
                     : isSingTogetherDragging ? '1px solid rgba(255, 255, 255, 0.1)' : 'none',
                 transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
                 ...(showDropHighlight && {
-                    boxShadow: '0 0 12px rgba(114, 249, 121, 0.4)',
+                    boxShadow: DROP_HIGHLIGHT_INSET_INNER_GLOW_GREEN,
                 }),
                 // Buttons layout
                 display: 'flex',

@@ -5,6 +5,11 @@ import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import { useDrop, useDragLayer } from 'react-dnd';
 import { useDragArrow } from '@/app/_contexts/DragArrow.context';
 import { useDropHighlight, DROP_HIGHLIGHT_PRIORITY, type DropActionType } from '@/app/_contexts/DropHighlight.context';
+import {
+    DROP_HIGHLIGHT_INSET_BOX_SHADOW_GREEN,
+    locationDropTargetHighlightSx,
+    characterDropTargetHighlightSx,
+} from '@/app/_contexts/dropHighlightStyles';
 import { debugBorder } from '@/app/_utils/debug';
 import useScreenOrientation from '@/app/_utils/useScreenOrientation';
 import GameCard from '../_sharedcomponents/Cards/GameCard';
@@ -135,16 +140,7 @@ const LocationDropTarget: React.FC<LocationDropTargetProps> = ({
         }
     }, [isOver, canDrop, isOpponent, setTargetRect]);
 
-    const highlightStyles = showDropHighlight
-        ? {
-              outline: `2px solid ${isOpponent ? 'var(--selection-red)' : 'var(--selection-green)'}`,
-              outlineOffset: '2px',
-              borderRadius: '0.5rem',
-              boxShadow: isOpponent
-                  ? '0 0 12px rgba(255, 80, 80, 0.6)'
-                  : '0 0 12px rgba(114, 249, 121, 0.4)',
-          }
-        : {};
+    const highlightStyles = showDropHighlight ? locationDropTargetHighlightSx(isOpponent) : {};
 
     const combinedSx = Array.isArray(sx) ? [...sx, highlightStyles] : [sx || {}, highlightStyles];
 
@@ -288,15 +284,12 @@ const CharacterDropTarget: React.FC<CharacterDropTargetProps> = ({ character, is
         }
     }, [isOver, canDrop, isOpponent, setTargetRect]);
 
+    const exertedInPlayRotation = Boolean(
+        character.exerted && character.zone !== 'inkwell' && character.zone !== 'location',
+    );
+
     const highlightStyles = showDropHighlight
-        ? {
-              outline: `2px solid ${isOpponent ? 'var(--selection-red)' : 'var(--selection-green)'}`,
-              outlineOffset: '2px',
-              borderRadius: '0.5rem',
-              boxShadow: isOpponent
-                  ? '0 0 12px rgba(255, 80, 80, 0.6)'
-                  : '0 0 12px rgba(114, 249, 121, 0.4)',
-          }
+        ? characterDropTargetHighlightSx(isOpponent, exertedInPlayRotation)
         : {};
 
     const combinedSx = Array.isArray(sx) ? [...sx, highlightStyles] : [sx || {}, highlightStyles];
@@ -569,10 +562,8 @@ const PlayerGrid: React.FC<PlayerGridProps> = ({
             sx={[
                 styles.playerGridStyle,
                 showDropHighlight && {
-                    outline: '2px solid var(--selection-green)',
-                    outlineOffset: '-2px',
                     borderRadius: '0.5rem',
-                    boxShadow: '0 0 12px rgba(114, 249, 121, 0.4)',
+                    boxShadow: DROP_HIGHLIGHT_INSET_BOX_SHADOW_GREEN,
                 },
             ]}
         >

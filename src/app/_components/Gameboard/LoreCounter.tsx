@@ -6,6 +6,7 @@ import { CardActionType } from '@/app/_components/_sharedcomponents/Cards/CardTy
 import type { ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import { useGame } from '@/app/_contexts/Game.context';
 import { useDropHighlight, DROP_HIGHLIGHT_PRIORITY } from '@/app/_contexts/DropHighlight.context';
+import { DROP_HIGHLIGHT_INSET_BOX_SHADOW_GREEN } from '@/app/_contexts/dropHighlightStyles';
 import { GAME_CARD_DRAG_TYPE } from '@/app/_constants/constants';
 import { hasLegalAction } from '../_sharedcomponents/Cards/cardUtils';
 
@@ -90,10 +91,12 @@ export default function LoreCounter({ count, isCompact = false, isOpponent = fal
                 className={[
                     'lore-counter',
                     isCompact ? 'lore-counter--compact' : '',
-                    showDropHighlight ? 'lore-counter--highlight' : '',
                 ]
                     .filter(Boolean)
                     .join(' ')}
+                style={
+                    showDropHighlight ? { boxShadow: DROP_HIGHLIGHT_INSET_BOX_SHADOW_GREEN } : undefined
+                }
             >
                 <div
                     className={[
@@ -146,12 +149,6 @@ export default function LoreCounter({ count, isCompact = false, isOpponent = fal
                     height: 2.8rem;
                     aspect-ratio: 1 / 1;
                     background-position: 50% 52%;
-                }
-
-                .lore-counter--highlight {
-                    outline: 2px solid var(--selection-green);
-                    outline-offset: 2px;
-                    box-shadow: 0 0 12px rgba(114, 249, 121, 0.4);
                 }
 
                 .lore-counter::before {
