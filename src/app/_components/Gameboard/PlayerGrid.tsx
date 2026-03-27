@@ -17,7 +17,7 @@ import { ICardData, CardStyle, CardActionType } from '../_sharedcomponents/Cards
 import { ICardDataWithFade, LocationGroup } from './_subcomponents/useHandleCards';
 import { useGame } from '@/app/_contexts/Game.context';
 import { GAME_CARD_DRAG_TYPE } from '@/app/_constants/constants';
-import { hasLegalAction } from '../_sharedcomponents/Cards/cardUtils';
+import { hasLegalAction, hasLegalGenericPlayDrop } from '../_sharedcomponents/Cards/cardUtils';
 
 interface PlayerGridProps {
     characters: ICardDataWithFade[];
@@ -320,13 +320,7 @@ const PlayerGrid: React.FC<PlayerGridProps> = ({
         if (isOpponent) return false;
         const c = item.card;
         return (
-            hasLegalAction(
-                c,
-                CardActionType.Play,
-                CardActionType.PlayWithShift,
-                CardActionType.PlayWithSing,
-                CardActionType.PlayWithSingTogether
-            ) &&
+            hasLegalGenericPlayDrop(c) &&
             c.zone === 'hand' &&
             c.selectable &&
             c.controllerId === connectedPlayer &&
