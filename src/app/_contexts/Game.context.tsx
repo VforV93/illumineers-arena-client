@@ -284,6 +284,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
 
         newSocket.on('freeChatResponse', () => {
             setFreeChatRequestSent(false);
+            setFreeChatRequestPending(false);
         });
 
         if (socket) {
