@@ -69,7 +69,7 @@ export const useSoundHandler = (options: SoundHandlerOptions = {}) => {
     // Sound configuration mapping - just to the source files
     const soundConfigs = useMemo<Record<SoundAction, string | null>>(() => ({
         foundOpponent: '/audio/blip.wav',
-        incomingMessage: '/audio/chatbeep.mp3',
+        incomingMessage: '/audio/chat.wav',
         chat: null,
         statefulPromptResults: '/audio/click1.mp3',
         cardClicked: '/audio/click1.mp3',
