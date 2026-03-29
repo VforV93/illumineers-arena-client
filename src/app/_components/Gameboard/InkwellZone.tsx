@@ -22,6 +22,10 @@ const INKWELL_ZONE_ID = 'inkwell-zone-player';
 interface InkwellZoneProps {
     available: number;
     total: number;
+    /**
+     * Narrow strip + popup list layout. Kept for future layouts (e.g. sidebar-dense boards);
+     * `GameBoardCompact` uses the full inkwell like mobile and does not pass this flag.
+     */
     isCompact?: boolean;
     /** Carte inkwell da mostrare in modalità non-compact (tutte con GameCard InPlay) */
     cards: ICardData[];

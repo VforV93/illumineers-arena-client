@@ -60,7 +60,6 @@ const styles = {
     gameGrid: {
         display: 'grid',
         gridTemplateColumns: 'minmax(0, 1fr)',
-        // rows are set dynamically in the component based on prompt state
         height: '100%',
         width: '100%',
         minWidth: 0,
@@ -75,21 +74,21 @@ const styles = {
         minWidth: 0,
         overflow: 'visible' as const,
     },
-    opponentZonesRowCompact: {
+    /** Same inkwell / items split as player row (no lore column on board). */
+    opponentZonesRow: {
         display: 'grid',
-        gridTemplateColumns: 'minmax(0, 1fr)',
-        gridTemplateRows: '1fr',
+        gridTemplateColumns: 'minmax(0, 0.85fr) minmax(0, 1fr)',
         gap: '0.375rem',
         minHeight: 0,
-        height: '100%',
+        alignItems: 'stretch',
     },
-    playerZonesRowCompact: {
+    /** Inkwell + Items split remaining space; tray column is content-sized (intrinsic width). */
+    playerZonesRow: {
         display: 'grid',
-        gridTemplateColumns: 'minmax(0, 1fr)',
-        gridTemplateRows: '1fr',
+        gridTemplateColumns: 'minmax(0, 0.85fr) minmax(0, 1fr) auto',
         gap: '0.375rem',
         minHeight: 0,
-        height: '100%',
+        alignItems: 'stretch',
     },
     playerHandRow: {
         display: 'flex',
@@ -147,36 +146,34 @@ export default function GameBoardCompact(props: GameBoardLayoutProps) {
 
     return (
         <Box sx={styles.container} onContextMenu={(e) => e.preventDefault()}>
-                <Box sx={styles.mainContent}>
+            <Box sx={styles.mainContent}>
                 <Box sx={{ ...styles.opponentTurnAura, boxShadow: opponentAuraBoxShadow }} />
                 <Box sx={{ ...styles.playerTurnAura, boxShadow: playerAuraBoxShadow }} />
                 <Box sx={{ ...styles.gameGrid, gridTemplateRows }}>
-                    {/* Row 1: Opponent Hand Area - Compact: Discard + Inkwell (compact) + Hand + Deck */}
+                    {/* Row 1: Opponent Hand Area — same as GameBoardDesktop */}
                     <Box sx={styles.opponentHandRow}>
                         <DiscardPile trayPlayer={opponentPlayer} isOpponent sx={{ marginTop: '0.375rem', flexShrink: 0 }} />
-                        <InkwellZone
-                            available={opponentAvailableInk}
-                            total={opponentInkwell.length}
-                            cards={opponentInkwell}
-                            cardback={opponentCardback}
-                            isCompact
-                            trayPlayer={opponentPlayer}
-                            isOpponent
-                        />
                         <Box sx={{ flex: 1, minWidth: 0 }}>
                             <HandZoneFanScroll isOpponent cardback={opponentCardback} cards={opponentHand} compactSize={false} />
                         </Box>
                         <DeckPile cardback={opponentCardback} cardCount={opponentDeckCount} sx={{ marginTop: '0.375rem', flexShrink: 0 }} />
                     </Box>
 
-                    {/* Row 2: Opponent Zones - Compact: only ItemsZone */}
-                    <Box sx={styles.opponentZonesRowCompact}>
-                        <ItemsZone
-                            items={displayOpponentItems}
-                            newShiftedParentIds={newShiftedParentIds}
-                            isOpponent
-                            sx={{ width: '100%', height: '100%', minHeight: 0, minWidth: 0 }}
-                        />
+                    {/* Row 2: Opponent Zones — no LoreCounter (lore in compact sidebar) */}
+                    <Box sx={styles.opponentZonesRow}>
+                        <Box sx={{ minWidth: 0, minHeight: 0, overflow: 'hidden' }}>
+                            <InkwellZone
+                                available={opponentAvailableInk}
+                                total={opponentInkwell.length}
+                                cards={opponentInkwell}
+                                selectableInk={opponentSelectableInk}
+                                isOpponent
+                                cardback={opponentCardback}
+                            />
+                        </Box>
+                        <Box sx={{ minWidth: 0, minHeight: 0, overflow: 'hidden' }}>
+                            <ItemsZone items={displayOpponentItems} isOpponent />
+                        </Box>
                     </Box>
 
                     {/* Row 3: Opponent Field */}
@@ -188,14 +185,13 @@ export default function GameBoardCompact(props: GameBoardLayoutProps) {
                         newShiftedParentIds={newShiftedParentIds}
                     />
 
-                    {/* Row 4 (conditional): Center Message */}
                     {!hideMenuTitle && (
                         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 0 }}>
                             <MessageBoxCenter isChatFocused={false} promptTitle={promptTitle} menuTitle={menuTitle} />
                         </Box>
                     )}
 
-                    {/* Row 4/5: Player Field */}
+                    {/* Player Field */}
                     <PlayZone
                         characters={displayPlayerCharacters}
                         locations={displayPlayerLocations}
@@ -203,52 +199,38 @@ export default function GameBoardCompact(props: GameBoardLayoutProps) {
                         newShiftedParentIds={newShiftedParentIds}
                     />
 
-                    {/* Row 5: Player Zones - Compact: ItemsZone + Action Tray */}
-                    <Box sx={styles.playerZonesRowCompact}>
+                    {/* Player Zones + Action Tray — no LoreCounter */}
+                    <Box sx={styles.playerZonesRow}>
+                        <Box sx={{ minWidth: 0, minHeight: 0, overflow: 'hidden' }}>
+                            <InkwellZone
+                                available={playerAvailableInk}
+                                total={playerInkwell.length}
+                                cards={playerInkwell}
+                                selectableInk={playerSelectableInk}
+                                cardback={playerCardback}
+                            />
+                        </Box>
+                        <Box sx={{ minWidth: 0, minHeight: 0, overflow: 'hidden' }}>
+                            <ItemsZone items={displayPlayerItems} />
+                        </Box>
                         <Box
                             sx={{
                                 display: 'flex',
-                                gap: '0.375rem',
                                 alignItems: 'stretch',
-                                minHeight: 0,
-                                height: '100%',
-                                minWidth: 0,
+                                justifyContent: 'flex-end',
+                                width: 'max-content',
+                                maxWidth: '100%',
+                                flexShrink: 0,
+                                justifySelf: 'end',
                             }}
                         >
-                            <Box
-                                sx={{
-                                    flex: 1,
-                                    minWidth: 0,
-                                    minHeight: 0,
-                                    height: '100%',
-                                    display: 'flex',
-                                    flexDirection: 'column',
-                                }}
-                            >
-                                <ItemsZone
-                                    items={displayPlayerItems}
-                                    newShiftedParentIds={newShiftedParentIds}
-                                    sx={{ width: '100%', height: '100%', minHeight: 0 }}
-                                />
-                            </Box>
-                            <Box sx={{ flexShrink: 0, display: 'flex', alignItems: 'stretch' }}>
-                                <CardActionTrayNew isChatFocused={false} />
-                            </Box>
+                            <CardActionTrayNew isChatFocused={false} />
                         </Box>
                     </Box>
 
-                    {/* Row 6: Player Hand Area - Compact: Discard + Inkwell (compact) + Hand + Deck */}
+                    {/* Row 6: Player Hand Area */}
                     <Box sx={styles.playerHandRow}>
                         <DiscardPile trayPlayer={connectedPlayer} sx={{ marginBottom: '0.375rem', flexShrink: 0 }} />
-                        <InkwellZone
-                            available={playerAvailableInk}
-                            total={playerInkwell.length}
-                            cards={playerInkwell}
-                            selectableInk={playerSelectableInk}
-                            cardback={playerCardback}
-                            isCompact
-                            trayPlayer={connectedPlayer}
-                        />
                         <Box sx={{ flex: 1, minWidth: 0 }}>
                             <HandZoneFanScroll cardback={playerCardback} cards={playerHand} />
                         </Box>
@@ -259,20 +241,19 @@ export default function GameBoardCompact(props: GameBoardLayoutProps) {
             </Box>
 
             <PopupShell sidebarOpen={sidebarOpen} />
-            <PreferencesComponent
-                sidebarOpen={sidebarOpen}
-                isPreferenceOpen={isPreferenceOpen}
-                preferenceToggle={onPreferenceToggle}
-                tabs={preferenceTabs}
-                gameEndState={gameEndState}
-            />
-
             <GameSidebar
                 open={sidebarOpen}
                 preferenceToggle={onPreferenceToggle}
                 isCompact
                 playerLore={playerLore}
                 opponentLore={opponentLore}
+            />
+            <PreferencesComponent
+                sidebarOpen={sidebarOpen}
+                isPreferenceOpen={isPreferenceOpen}
+                preferenceToggle={onPreferenceToggle}
+                tabs={preferenceTabs}
+                gameEndState={gameEndState}
             />
         </Box>
     );

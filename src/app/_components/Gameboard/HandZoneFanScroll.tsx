@@ -288,7 +288,7 @@ function HandZoneFanScroll({
                     display: 'flex',
                     alignItems: 'flex-end',
                     justifyContent: needsScroll ? 'flex-start' : 'center', // center when no scroll needed, left-align when scrolling
-                    scrollBehavior: 'smooth',
+                    scrollBehavior: 'auto',
                     WebkitOverflowScrolling: 'touch',
                     '&::-webkit-scrollbar': { height: 6 },
                     '&::-webkit-scrollbar-thumb': { borderRadius: 3, bgcolor: 'action.selected' },
@@ -332,7 +332,10 @@ function HandZoneFanScroll({
                                     }
                                 }}
                                 onMouseLeave={() => setHoveredIndex(null)}
-                                onWheelScroll={(deltaX) => scrollRef.current?.scrollBy({ left: deltaX })}
+                                needsHorizontalScroll={needsScroll}
+                                onWheelScroll={(delta) =>
+                                    scrollRef.current?.scrollBy({ left: delta, behavior: 'auto' })
+                                }
                             >
                                 <GameCard
                                     card={card}
@@ -372,9 +375,10 @@ interface FanCardInScrollProps {
     isHighlighted: boolean;
     distanceFromHovered: number | null;
     n: number;
+    needsHorizontalScroll?: boolean;
     onMouseEnter: () => void;
     onMouseLeave: () => void;
-    onWheelScroll?: (deltaX: number) => void;
+    onWheelScroll?: (delta: number) => void;
     children: React.ReactNode;
 }
 
@@ -388,6 +392,7 @@ function FanCardInScroll({
     isHighlighted,
     distanceFromHovered,
     n,
+    needsHorizontalScroll = false,
     onMouseEnter,
     onMouseLeave,
     onWheelScroll,
@@ -396,18 +401,37 @@ function FanCardInScroll({
     const fade = getFadeStyle(distanceFromHovered);
     const baseZIndex = index + 1;
     const zIndex = isHighlighted ? 1000 + index : baseZIndex;
-    
+    const cardRef = useRef<HTMLDivElement>(null);
+    const wheelOptsRef = useRef({ onWheelScroll, needsHorizontalScroll });
+    wheelOptsRef.current = { onWheelScroll, needsHorizontalScroll };
+
+    React.useEffect(() => {
+        const el = cardRef.current;
+        if (!el) return;
+        const handler = (e: WheelEvent) => {
+            const { onWheelScroll: wh, needsHorizontalScroll: hs } = wheelOptsRef.current;
+            if (!wh) return;
+            if (e.deltaX !== 0) {
+                e.preventDefault();
+                wh(e.deltaX);
+                return;
+            }
+            if (hs && e.deltaY !== 0) {
+                e.preventDefault();
+                wh(e.deltaY);
+            }
+        };
+        el.addEventListener('wheel', handler, { passive: false });
+        return () => el.removeEventListener('wheel', handler);
+    }, []);
+
     return (
         <motion.div
+            ref={cardRef}
             layout
             initial={false}
             onMouseEnter={onMouseEnter}
             onMouseLeave={onMouseLeave}
-            onWheel={(e) => {
-                if (onWheelScroll && e.deltaX !== 0) {
-                    onWheelScroll(e.deltaX);
-                }
-            }}
             style={{
                 position: 'absolute',
                 left: '50%',

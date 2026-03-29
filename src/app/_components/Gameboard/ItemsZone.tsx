@@ -53,8 +53,6 @@ const dropCardAnimation = keyframes`
 export interface ItemsZoneProps {
     /** Item cards in play. */
     items?: ICardDataWithFade[];
-    /** Set of card uuids that should play the "just shifted" animation. */
-    newShiftedParentIds?: Set<string>;
     /** Reserved for layout variants; both use the same horizontal row + scroll behavior. */
     variant?: 'strip' | 'zone';
     /** When true, render only card nodes (no wrapper) so parent flex can wrap with other content. */
@@ -66,7 +64,6 @@ export interface ItemsZoneProps {
 
 function ItemsZone({
     items = [],
-    newShiftedParentIds = new Set(),
     variant: _variant = 'zone',
     renderInline = false,
     isOpponent = false,
@@ -157,25 +154,17 @@ function ItemsZone({
             maxHeight: '100%',
             flexShrink: 0,
             alignSelf: 'stretch',
+            borderRadius: '0.5rem',
             aspectRatio: ITEM_CARD_ASPECT_RATIO,
             width: 'auto',
             display: 'flex',
-        },
-        shiftedCardAnimation: {
-            animation: `${dropCardAnimation} 1s ease forwards`,
-            borderRadius: '0.5rem',
         },
     };
 
     const renderItemCard = (card: ICardDataWithFade) => (
         <Box
             key={card.uuid}
-            sx={[
-                styles.cardItem,
-                newShiftedParentIds.has(card.uuid)
-                    ? styles.shiftedCardAnimation
-                    : { borderRadius: '0.5rem' },
-            ]}
+            sx={styles.cardItem}
         >
             <GameCard
                 card={card}

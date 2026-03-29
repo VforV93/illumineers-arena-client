@@ -205,7 +205,6 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
                             >
                                 <ItemsZone
                                     items={displayOpponentItems}
-                                    newShiftedParentIds={newShiftedParentIds}
                                     isOpponent
                                     sx={{ width: '100%', height: '100%', minHeight: 0 }}
                                 />
@@ -263,7 +262,6 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
                             >
                                 <ItemsZone
                                     items={displayPlayerItems}
-                                    newShiftedParentIds={newShiftedParentIds}
                                     sx={{ width: '100%', height: '100%', minHeight: 0 }}
                                 />
                             </Box>

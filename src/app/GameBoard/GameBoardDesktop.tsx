@@ -168,7 +168,7 @@ export default function GameBoardDesktop(props: GameBoardLayoutProps) {
                             isOpponent
                             cardback={opponentCardback}
                         />
-                        <ItemsZone items={displayOpponentItems} newShiftedParentIds={newShiftedParentIds} isOpponent />
+                        <ItemsZone items={displayOpponentItems} isOpponent />
                     </Box>
 
                     {/* Row 3: Opponent Field */}
@@ -205,7 +205,7 @@ export default function GameBoardDesktop(props: GameBoardLayoutProps) {
                             selectableInk={playerSelectableInk}
                             cardback={playerCardback}
                         />
-                        <ItemsZone items={displayPlayerItems} newShiftedParentIds={newShiftedParentIds} />
+                        <ItemsZone items={displayPlayerItems} />
                         <Box sx={{ display: 'flex', alignItems: 'stretch', justifyContent: 'flex-end' }}>
                             <CardActionTrayNew isChatFocused={false} />
                         </Box>

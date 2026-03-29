@@ -64,6 +64,7 @@ export function PlayerAvatarWithName({
     const pillSize = isCompact ? '2.75rem' : '3.5rem';
 
     if (leftLayout) {
+        /** Root none: expanded name can paint over the board; only the avatar receives hits (compact sidebar stacks above main). */
         const containerSx = {
             position: 'relative' as const,
             display: 'flex',
@@ -81,6 +82,7 @@ export function PlayerAvatarWithName({
             cursor: 'pointer',
             flexShrink: 0,
             marginRight: `calc(50% - ${size}/2)`,
+            pointerEvents: 'none' as const,
             '&:hover': {
                 width: 'auto',
                 minWidth: pillSize,
@@ -104,13 +106,23 @@ export function PlayerAvatarWithName({
                         opacity: isExtended ? 1 : 0,
                         transition: 'max-width 0.3s ease-in-out, opacity 0.3s ease-in-out',
                         marginRight: size,
+                        pointerEvents: 'none' as const,
                     }}
                 >
                     <Typography sx={{ color: 'white', fontSize: '0.75rem', fontWeight: 'bold', paddingRight: '0.25rem' }}>
                         {name}
                     </Typography>
                 </Box>
-                <Box sx={{ position: 'absolute', right: 0, top: '50%', transform: 'translateY(-50%)', flexShrink: 0 }}>
+                <Box
+                    sx={{
+                        position: 'absolute',
+                        right: 0,
+                        top: '50%',
+                        transform: 'translateY(-50%)',
+                        flexShrink: 0,
+                        pointerEvents: 'auto' as const,
+                    }}
+                >
                     <PlayerAvatar avatar={avatar} size={size} sx={{ width: size, height: size }} role={role} />
                 </Box>
             </Box>
