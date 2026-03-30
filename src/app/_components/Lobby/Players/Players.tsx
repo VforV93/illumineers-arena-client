@@ -4,6 +4,7 @@ import { ILobbyUserProps, IPlayersProps } from '../LobbyTypes';
 import { useGame } from '@/app/_contexts/Game.context';
 import { useSoundHandler } from '@/app/_hooks/useSoundHandler';
 import PlayerAvatar from '@/app/_components/_sharedcomponents/PlayerAvatar';
+import { cn } from '@/lib/utils';
 
 const Players: React.FC<IPlayersProps> = ({ isLobbyView }) => {
     const { connectedPlayer, lobbyState } = useGame();
@@ -38,8 +39,10 @@ const Players: React.FC<IPlayersProps> = ({ isLobbyView }) => {
                 <div className="flex flex-1 items-center gap-2 justify-start">
                     <PlayerAvatar avatar={connectedUser?.avatar} size={64} role={connectedUser?.role} />
                     <p
-                        className="text-center font-barlow text-base font-semibold text-foreground sm:text-left sm:text-lg md:text-xl"
-                        style={connectedUser?.ready ? { color: 'green' } : undefined}
+                        className={cn(
+                            'text-center font-barlow text-base font-semibold sm:text-left sm:text-lg md:text-xl',
+                            connectedUser?.ready ? 'text-green-400' : 'text-foreground',
+                        )}
                     >
                         {connectedUser ? connectedUser.username : connectedPlayer}
                     </p>
@@ -52,10 +55,9 @@ const Players: React.FC<IPlayersProps> = ({ isLobbyView }) => {
                 <div className="flex flex-1 items-center gap-2 justify-end">
                     <PlayerAvatar avatar={opponentUser?.avatar} size={64} role={opponentUser?.role} />
                     <p
-                        className={`text-center font-barlow text-base font-semibold sm:text-right sm:text-lg md:text-xl ${
-                            opponentUser ? 'text-foreground' : 'text-foreground/20'
-                        }`}
-                        style={opponentUser?.ready ? { color: 'green' } : undefined}
+                        className={cn('text-center font-barlow text-base font-semibold sm:text-right sm:text-lg md:text-xl',
+                            opponentUser?.ready ? 'text-green-400' : 'text-foreground'
+                        )}
                     >
                         {opponentUser ? opponentUser.username : 'Opponent'}
                     </p>

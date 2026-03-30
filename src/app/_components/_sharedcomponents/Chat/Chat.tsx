@@ -49,7 +49,7 @@ const CHAT_COLORS = {
     notification: '#08f6ff',
     warning: 'yellow',
     danger: 'red',
-    readyStatus: 'green',
+    readyStatus: '#05df72',
     player1: '#008aff',
     player2: '#ff2945',
     inputBg: '#282828',
