@@ -1,6 +1,8 @@
 'use client';
 
 import { Box } from '@mui/material';
+import { useGame } from '../_contexts/Game.context';
+import { usePassConfirmation } from '../_components/Gameboard/_gameSidebar/GameSidebarShared';
 import GameSidebar from '../_components/Gameboard/GameSidebar';
 import InkwellZone from '../_components/Gameboard/InkwellZone';
 import DiscardPile from '../_components/Gameboard/DiscardPile';
@@ -124,6 +126,9 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
         playerDeckCount,
         opponentDeckCount,
     } = props;
+
+    const { sendGameMessage } = useGame();
+    const { passConfirmDialog } = usePassConfirmation(sendGameMessage);
 
     const gridTemplateRows = !hideMenuTitle
         ? '0.28fr 0.82fr 2.4fr auto 2.4fr 0.78fr 1fr'
@@ -314,6 +319,7 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
                 tabs={preferenceTabs}
                 gameEndState={gameEndState}
             />
+            {passConfirmDialog}
         </Box>
     );
 }

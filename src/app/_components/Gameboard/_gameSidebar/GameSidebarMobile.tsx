@@ -20,12 +20,7 @@ import { useRouter } from 'next/navigation';
 import { Role } from '@/app/_utils/roleUtils';
 import { v4 as uuidv4 } from 'uuid';
 import LoreCounter from '@/app/_components/Gameboard/LoreCounter';
-import {
-    controlButtonSx,
-    useGameSidebarData,
-    usePassConfirmation,
-    GameSidebarFullOverlay,
-} from './GameSidebarShared';
+import { controlButtonSx, useGameSidebarData, GameSidebarFullOverlay } from './GameSidebarShared';
 import { useFullscreen } from '@/app/_hooks/useFullscreen';
 import CardActionTrayNew from '../_subcomponents/PlayerTray/CardActionTrayNew';
 import { formatTime } from '../../_sharedcomponents/PlayerTimer/PlayerTimerBadge';
@@ -130,7 +125,6 @@ export default function GameSidebarMobile({
         gameState,
         isPlayerTurn,
     } = useGameSidebarData();
-    const { passConfirmDialog } = usePassConfirmation(sendGameMessage);
 
     const { openPopup } = usePopup();
     const router = useRouter();
@@ -230,7 +224,6 @@ export default function GameSidebarMobile({
                     {chatSectionContent}
                 </GameSidebarFullOverlay>
                 <BugReportDialog open={bugReportOpen} onClose={handleCloseBugReport} />
-                {passConfirmDialog}
             </>
         );
     }
@@ -369,7 +362,6 @@ export default function GameSidebarMobile({
                 </Box>
             </Box>
             <BugReportDialog open={bugReportOpen} onClose={handleCloseBugReport} />
-            {passConfirmDialog}
         </>
     );
 }

@@ -86,7 +86,7 @@ const CardActionTrayNew: React.FC<ICardActionTrayProps> = ({ isChatFocused, isMo
         );
     }, [playerState.promptState, showTrayButtons]);
 
-    /** Pass button is rendered in GameSidebar; dispatch event so sidebar can open its confirmation dialog */
+    /** Space on pass: dispatch so the single pass-confirmation dialog can open (see usePassConfirmation). */
     const dispatchPassRequest = useCallback((button: IGamePromptButton) => {
         window.dispatchEvent(new CustomEvent(PASS_REQUEST_EVENT, { detail: button }));
     }, []);
@@ -161,7 +161,6 @@ const CardActionTrayNew: React.FC<ICardActionTrayProps> = ({ isChatFocused, isMo
                                 button={button}
                                 sendGameMessage={sendGameMessage}
                                 disabled={button.disabled}
-                                onPassClick={dispatchPassRequest}
                                 className="w-full"
                                 size="sm"
                             />

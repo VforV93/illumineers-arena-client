@@ -120,7 +120,6 @@ const CardActionTray: React.FC<ICardActionTrayProps> = ({ isChatFocused }) => {
                             button={button}
                             sendGameMessage={sendGameMessage}
                             disabled={button.disabled}
-                            onPassClick={handlePassClick}
                             className="flex-1 min-w-[4.5rem]"
                         />
                     ))}
