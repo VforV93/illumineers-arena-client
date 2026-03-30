@@ -80,7 +80,7 @@ export const SelectCardsPopupModal = ({ data }: ButtonProps) => {
                 <h2 className="text-xl font-medium text-center text-foreground flex-1 min-w-0 truncate px-10 sm:text-lg">
                     {data.title}
                 </h2>
-                {data.title === 'Mulligan Step' ?
+                {(data.title === 'Mulligan Step' && timeRemaining) ?
                     <PlayerTimerBadge
                         timeRemaining={timeRemaining}
                         timeRemainingStatus={timeRemainingStatus}

@@ -68,6 +68,8 @@ export default function GameSidebarDesktop({
         opponentName,
         opponentAvatar,
         opponentRole,
+        playerTimeRemaining,
+        opponentTimeRemaining,
         playerCountdown,
         opponentCountdown,
         playerTimerSx,
@@ -213,7 +215,7 @@ export default function GameSidebarDesktop({
             <Box sx={styles.playerCard}>
                 <PlayerAvatarWithName name={playerName} avatar={playerAvatar} role={playerRole as Role} variant="extended" />
                 <Box sx={{ marginLeft: 'auto', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '2px' }}>
-                    {isPlayerTurn && (
+                    {isPlayerTurn && playerTimeRemaining && (
                         <Typography sx={playerTimerSx}>{formatTime(playerCountdown)}</Typography>
                     )}
                 </Box>
@@ -221,7 +223,7 @@ export default function GameSidebarDesktop({
             <Box sx={styles.opponentCard}>
                 <PlayerAvatarWithName name={opponentName} avatar={opponentAvatar} role={opponentRole as Role} variant="extended" />
                 <Box sx={{ marginLeft: 'auto', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '2px' }}>
-                    {!isPlayerTurn && (
+                    {!isPlayerTurn && opponentTimeRemaining && (
                         <Typography sx={{ ...styles.timer, color: 'rgba(255, 255, 255, 0.5)' }}>
                             {formatTime(opponentCountdown)}
                         </Typography>
@@ -247,6 +249,8 @@ export default function GameSidebarDesktop({
             </Box>
         </Box>
     );
+     console.log('playerTimeRemaining', playerTimeRemaining);
+     console.log('opponentTimeRemaining', opponentTimeRemaining);
 
     return (
         <>
@@ -296,7 +300,7 @@ export default function GameSidebarDesktop({
                         <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: '4px', overflow: 'visible', width: '100%' }}>
                             <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
                                 {initialCompact && <LoreCounter count={opponentLore} isCompact isOpponent />}
-                                {!isPlayerTurn && (
+                                {!isPlayerTurn && opponentTimeRemaining && (
                                     <Typography sx={{ fontFamily: 'monospace', fontWeight: 'bold', fontSize: '0.7rem', color: 'rgba(255, 255, 255, 0.5)', marginBottom: 0 }}>{formatTime(opponentCountdown)}</Typography>
                                 )}
                                 <Box
@@ -333,7 +337,7 @@ export default function GameSidebarDesktop({
                                     nameOnLeft
                                 />
                             </Box>
-                            {isPlayerTurn && (
+                            {isPlayerTurn && playerTimeRemaining && (
                                 <Typography sx={{ ...playerTimerSx, fontSize: '0.75rem', textAlign: 'center', marginLeft: 0 }}>{formatTime(playerCountdown)}</Typography>
                             )}
                             {initialCompact && <LoreCounter count={playerLore} isCompact />}

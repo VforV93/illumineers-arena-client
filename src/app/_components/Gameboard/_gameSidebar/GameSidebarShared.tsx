@@ -205,6 +205,7 @@ export function useGameSidebarData() {
     const playerTimeRemaining = playerState?.timeRemaining;
     const opponentTimeRemaining = gameState?.players?.[opponentPlayer]?.timeRemaining;
 
+
     const { countdown: playerCountdown, isWarning: timerWarning, isDanger: timerDanger } = usePlayerTimer(
         playerTimeRemaining ?? 0,
         playerState?.timeRemainingStatus
@@ -242,6 +243,8 @@ export function useGameSidebarData() {
         opponentName,
         opponentAvatar,
         opponentRole,
+        playerTimeRemaining,
+        opponentTimeRemaining,
         playerCountdown: playerCountdown ?? 0,
         opponentCountdown: opponentCountdown ?? 0,
         playerTimerSx,
