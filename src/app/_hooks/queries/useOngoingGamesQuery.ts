@@ -1,31 +1,38 @@
 import { useQuery } from '@tanstack/react-query';
 import { GAME_QUERY_KEYS } from './queryKeys';
-import { ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import { GamesToWinMode, LorcanaGameFormat } from '@/app/_constants/constants';
 
+interface GameFormat {
+    LorcanaFormat: LorcanaGameFormat;
+    gamesToWinMode: GamesToWinMode;
+}
 
-
-interface OngoingGame {
+/** Preview for one ongoing match (server omits private games from per-format lists). */
+interface OngoingGamePreview {
     id: string;
     isPrivate: boolean;
     player1Id: string;
     player2Id: string;
 }
 
-interface GameCardData {
+interface OngoingGamesByFormat {
+    format: GameFormat;
     numberOfOngoingGames: number;
-    ongoingGames: OngoingGame[];
+    ongoingGames: OngoingGamePreview[];
 }
+
+interface OngoingGamesSummary {
+    numberOfOngoingGames: number;
+    ongoingGames: OngoingGamesByFormat[];
+}
+
 interface QueueLength {
-    format: {
-        LorcanaFormat: LorcanaGameFormat;
-        gamesToWinMode: GamesToWinMode;
-    };
+    format: GameFormat;
     length: number;
 }
 
-interface OngoingGamesData {
-    ongoingGames: GameCardData;
+export interface OngoingGamesData {
+    ongoingGames: OngoingGamesSummary;
     queueLengths: QueueLength[];
 }
 
