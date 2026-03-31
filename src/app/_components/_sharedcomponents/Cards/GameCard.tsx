@@ -189,11 +189,12 @@ const GameCard: React.FC<IGameCardProps> = ({
         }
 
         if (card.zone === 'character' || card.zone === 'location') {
-            const hasQuestOrMove =
+            const hasDraggableAction =
                 !!card.questValue ||
-                hasLegalAction(card, CardActionType.MoveToLocation);
+                hasLegalAction(card, CardActionType.MoveToLocation) ||
+                hasLegalAction(card, CardActionType.Challenge);
 
-            return hasQuestOrMove && promptType === 'actionWindow';
+            return hasDraggableAction && promptType === 'actionWindow';
         }
 
         return false;

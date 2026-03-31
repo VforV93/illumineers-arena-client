@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef, useState, useMemo } from 'react';
+import React, { useRef, useState, useMemo, useEffect } from 'react';
 import { Box, Typography } from '@mui/material';
 import { motion } from 'framer-motion';
 import { useDragLayer } from 'react-dnd';
@@ -55,6 +55,56 @@ function HandZoneFanScroll({
     );
     const wasDraggingRef = useRef(false);
     const ignoreHoverUntilMouseMoveRef = useRef(false);
+
+    // Refs for touch gesture detection on the hand scroll container
+    const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+    const gestureRef = useRef<"undecided" | "horizontal" | "vertical">("undecided");
+
+    useEffect(() => {
+        // Only intercept touches for the player's own hand scroll container
+        if (isOpponent) return;
+        const el = scrollRef.current;
+        if (!el) return;
+
+        const SLOP = 8; // pixels before we commit to a gesture direction
+
+        const onTouchStart = (e: TouchEvent) => {
+            const t = e.touches[0];
+            touchStartRef.current = { x: t.clientX, y: t.clientY };
+            gestureRef.current = "undecided";
+        };
+
+        const onTouchMove = (e: TouchEvent) => {
+            const start = touchStartRef.current;
+            if (!start) return;
+            const t = e.touches[0];
+            const deltaXTotal = t.clientX - start.x;
+            const deltaYTotal = t.clientY - start.y;
+
+            // Commit to a direction once we've moved past the slop
+            if (gestureRef.current === "undecided") {
+                const dist = Math.sqrt(deltaXTotal ** 2 + deltaYTotal ** 2);
+                if (dist < SLOP) return; // not enough movement yet
+                gestureRef.current =
+                    Math.abs(deltaXTotal) > Math.abs(deltaYTotal) * 1.5
+                        ? "horizontal"
+                        : "vertical";
+            }
+
+            if (gestureRef.current === "horizontal") {
+                e.stopPropagation(); // prevents DnD backend from starting a drag; browser handles native scroll
+            }
+            // vertical: do nothing, let DnD backend handle the drag
+        };
+
+        el.addEventListener("touchstart", onTouchStart, { passive: true });
+        el.addEventListener("touchmove", onTouchMove, { passive: false });
+
+        return () => {
+            el.removeEventListener("touchstart", onTouchStart);
+            el.removeEventListener("touchmove", onTouchMove);
+        };
+    }, [isOpponent]); // scrollRef is stable, isOpponent is stable
 
     const n = cards.length;
     const displayCards = n > 0 ? cards : [];

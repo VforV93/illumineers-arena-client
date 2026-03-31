@@ -70,16 +70,6 @@ export default function GameBoard() {
               enableMouseEvents: true,
               delayTouchStart: 0,
               touchSlop: 10,
-              // Movimenti quasi orizzontali = scroll della mano, non drag
-              // 0° ≈ verso destra, 180° ≈ verso sinistra
-              scrollAngleRanges: [
-                  // Rightward swipe: library angle ≈ 180° (raw atan2 0° + 180 shift)
-                  { start: 150, end: 210 },
-                  // Leftward swipe: library angle ≈ 360°/0° (raw atan2 ±180° + 180 shift)
-                  // Must straddle the 360/0 wrap boundary:
-                  { start: 330, end: 360 }, // slightly-downward leftward (most natural thumb arc)
-                  { start: 0, end: 30 },    // slightly-upward leftward
-              ],
           }
         : undefined;
 
