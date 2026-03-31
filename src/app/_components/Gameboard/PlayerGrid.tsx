@@ -208,7 +208,7 @@ const CharacterDropTarget: React.FC<CharacterDropTargetProps> = ({ character, is
         // Dragging a shift character from hand onto our character to play with shift
         const hasShiftAction = hasLegalAction(c, CardActionType.PlayWithShift);
         if (isFromHand && hasShiftAction) {
-            const shiftTargets = c.legalActionDetails?.playShift?.legalTargetUuids;
+            const shiftTargets = c.legalActionDetails?.playWithShift?.legalTargetUuids;
             return !!shiftTargets && shiftTargets.includes(character.uuid);
         }
 
