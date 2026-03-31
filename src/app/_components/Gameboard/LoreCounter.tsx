@@ -142,6 +142,7 @@ export default function LoreCounter({ count, isCompact = false, isOpponent = fal
                     aspect-ratio: 18 / 25;
                     --d: 400px;
                     --angle: 45deg;
+                    container-type: size;
                 }
 
                 .lore-counter--compact {
@@ -207,18 +208,21 @@ export default function LoreCounter({ count, isCompact = false, isOpponent = fal
                     justify-content: center;
                     text-align: center;
                     line-height: 1;
-                    font-size: 3.1rem;
+                    font-size: 65cqw;
                     font-weight: bold;
                     color: #ffffff;
                     text-shadow: 0 0 8px rgba(0, 0, 0, 0.6);
-                    -webkit-text-stroke: 3px rgba(0, 0, 0, 0.35);
+                    -webkit-text-stroke: 0.06em rgba(0, 0, 0, 0.35);
                     paint-order: stroke fill;
                     z-index: 2;
+                    position: relative;
+                    top: 8cqw;
                 }
 
                 .lore-counter__count--compact {
                     font-size: 2.3rem;
-                    -webkit-text-stroke: 2px rgba(0, 0, 0, 0.35);
+                    -webkit-text-stroke: 0.06em rgba(0, 0, 0, 0.35);
+                    top: 0;
                 }
 
                 .lore-counter__animations {
