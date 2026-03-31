@@ -32,6 +32,8 @@ interface IGameCardProps {
     isFading?: boolean;
     cardback?: string;
     preservePopupsOnClick?: boolean;
+    /** Su pointer coarse: ref con UUID carta armata per drag (stesso tick del TouchBackend). */
+    handDragArmUuidRef?: React.MutableRefObject<string | null>;
 }
 
 const GameCard: React.FC<IGameCardProps> = ({
@@ -43,6 +45,7 @@ const GameCard: React.FC<IGameCardProps> = ({
     isFading = false,
     cardback = '1',
     preservePopupsOnClick = false,
+    handDragArmUuidRef,
 }) => {
     const { sendGameMessage, connectedPlayer, getConnectedPlayerPrompt, distributionPromptData, gameState } = useGame();
     const { clearPopups, togglePopup } = usePopup();
@@ -185,7 +188,12 @@ const GameCard: React.FC<IGameCardProps> = ({
         const promptType = getConnectedPlayerPrompt()?.promptType;
 
         if (card.zone === 'hand') {
-            return promptType === 'ink' || promptType === 'actionWindow';
+            const base = promptType === 'ink' || promptType === 'actionWindow';
+            if (!base) return false;
+            if (handDragArmUuidRef) {
+                return handDragArmUuidRef.current === card.uuid;
+            }
+            return true;
         }
 
         if (card.zone === 'character' || card.zone === 'location') {
@@ -598,11 +606,20 @@ const GameCard: React.FC<IGameCardProps> = ({
             sx={{
                 ...styles.cardContainer,
                 ...(isFading && styles.fadeOutEffect),
-                touchAction: canDragCard()
-                    ? card.zone === 'hand'
-                        ? 'pan-x'   // hand cards: allow horizontal scroll of the hand strip; only vertical starts a drag
-                        : 'none'    // board cards: any direction may be needed (challenge, move to location, quest)
-                    : 'auto',
+                touchAction: (() => {
+                    if (card.zone !== 'hand' || !handDragArmUuidRef) {
+                        return canDragCard()
+                            ? card.zone === 'hand'
+                                ? 'pan-x'
+                                : 'none'
+                            : 'auto';
+                    }
+                    if (canDragCard()) return 'none';
+                    const pt = getConnectedPlayerPrompt()?.promptType;
+                    const couldDragIfArmed =
+                        pt === 'ink' || pt === 'actionWindow';
+                    return couldDragIfArmed ? 'pan-x' : 'auto';
+                })(),
                 transform: isDragging
                     ? `rotate(${baseRotate}deg) scale(0.9)`
                     : `rotate(${baseRotate}deg)`,

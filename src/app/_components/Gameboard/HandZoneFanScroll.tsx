@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useRef, useState, useMemo, useEffect } from 'react';
-import { Box, Typography } from '@mui/material';
+import { flushSync } from 'react-dom';
+import { Box, Typography, useMediaQuery } from '@mui/material';
 import { motion } from 'framer-motion';
 import { useDragLayer } from 'react-dnd';
 import GameCard from '@/app/_components/_sharedcomponents/Cards/GameCard';
@@ -35,6 +36,10 @@ const FAR_SCALE = 0.82;
 const FADE_DISTANCE = 3;
 /** Spostamento orizzontale (px) applicato solo alle carte successive a quella in hover */
 const SHIFT_AFTER_SELECTED = 28;
+/** Dopo questo slop (px) decidiamo scroll orizzontale vs drag (verticale / verso l’alto). */
+const HAND_TOUCH_GESTURE_SLOP = 8;
+/** Movimento verso l’alto (px): basta poco per armare il drag verso il campo. */
+const HAND_DRAG_ARM_UP_PX = 6;
 
 function HandZoneFanScroll({
     cards = [],
@@ -46,7 +51,18 @@ function HandZoneFanScroll({
     const containerRef = useRef<HTMLDivElement>(null);
     const scrollRef = useRef<HTMLDivElement>(null);
     const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+    const [touchLiftIndex, setTouchLiftIndex] = useState<number | null>(null);
+    /** Solo per forzare re-render dopo arm (touchAction / canDrag); la verità è in handDragArmUuidRef. */
+    const [, setHandDragArmRenderTick] = useState(0);
     const [containerWidth, setContainerWidth] = useState(0);
+    const coarsePointer = useMediaQuery('(pointer: coarse)');
+    const touchStartPosRef = useRef<{ x: number; y: number } | null>(null);
+    const gestureAxisRef = useRef<'undecided' | 'horizontal' | 'vertical'>('undecided');
+    const activeLiftIndexRef = useRef<number | null>(null);
+    /** Aggiornato in sync prima del TouchBackend su document, così canDrag è subito vero nello stesso touchmove. */
+    const handDragArmUuidRef = useRef<string | null>(null);
+    const isDraggingRef = useRef(false);
+    const wasDraggingForHandTouchRef = useRef(false);
     // Stable refs so the selector returns the same object when value unchanged (avoids extra re-renders).
     const resultWhenDragging = useRef({ isAnyCardDragging: true as const });
     const resultWhenNotDragging = useRef({ isAnyCardDragging: false as const });
@@ -56,60 +72,45 @@ function HandZoneFanScroll({
     const wasDraggingRef = useRef(false);
     const ignoreHoverUntilMouseMoveRef = useRef(false);
 
-    // Refs for touch gesture detection on the hand scroll container
-    const touchStartRef = useRef<{ x: number; y: number } | null>(null);
-    const gestureRef = useRef<"undecided" | "horizontal" | "vertical">("undecided");
+    isDraggingRef.current = isAnyCardDragging;
 
     useEffect(() => {
-        // Only intercept touches for the player's own hand scroll container
-        if (isOpponent) return;
-        const el = scrollRef.current;
-        if (!el) return;
+        if (wasDraggingForHandTouchRef.current && !isAnyCardDragging) {
+            handDragArmUuidRef.current = null;
+            setTouchLiftIndex(null);
+            gestureAxisRef.current = 'undecided';
+            activeLiftIndexRef.current = null;
+            setHandDragArmRenderTick((t) => t + 1);
+        }
+        wasDraggingForHandTouchRef.current = isAnyCardDragging;
+    }, [isAnyCardDragging]);
 
-        const SLOP = 8; // pixels before we commit to a gesture direction
-
-        const onTouchStart = (e: TouchEvent) => {
-            const t = e.touches[0];
-            touchStartRef.current = { x: t.clientX, y: t.clientY };
-            gestureRef.current = "undecided";
+    useEffect(() => {
+        if (!coarsePointer || isOpponent) return;
+        const onTouchEnd = () => {
+            queueMicrotask(() => {
+                if (!isDraggingRef.current) {
+                    handDragArmUuidRef.current = null;
+                    setTouchLiftIndex(null);
+                    gestureAxisRef.current = 'undecided';
+                    activeLiftIndexRef.current = null;
+                    setHandDragArmRenderTick((t) => t + 1);
+                }
+            });
         };
-
-        const onTouchMove = (e: TouchEvent) => {
-            const start = touchStartRef.current;
-            if (!start) return;
-            const t = e.touches[0];
-            const deltaXTotal = t.clientX - start.x;
-            const deltaYTotal = t.clientY - start.y;
-
-            // Commit to a direction once we've moved past the slop
-            if (gestureRef.current === "undecided") {
-                const dist = Math.sqrt(deltaXTotal ** 2 + deltaYTotal ** 2);
-                if (dist < SLOP) return; // not enough movement yet
-                gestureRef.current =
-                    Math.abs(deltaXTotal) > Math.abs(deltaYTotal) * 1.5
-                        ? "horizontal"
-                        : "vertical";
-            }
-
-            if (gestureRef.current === "horizontal") {
-                e.stopPropagation(); // prevents DnD backend from starting a drag; browser handles native scroll
-            }
-            // vertical: do nothing, let DnD backend handle the drag
-        };
-
-        el.addEventListener("touchstart", onTouchStart, { passive: true });
-        el.addEventListener("touchmove", onTouchMove, { passive: false });
-
+        document.addEventListener('touchend', onTouchEnd);
+        document.addEventListener('touchcancel', onTouchEnd);
         return () => {
-            el.removeEventListener("touchstart", onTouchStart);
-            el.removeEventListener("touchmove", onTouchMove);
+            document.removeEventListener('touchend', onTouchEnd);
+            document.removeEventListener('touchcancel', onTouchEnd);
         };
-    }, [isOpponent]); // scrollRef is stable, isOpponent is stable
+    }, [coarsePointer, isOpponent]);
 
     const n = cards.length;
     const displayCards = n > 0 ? cards : [];
     const cardHeight = CARD_WIDTH / CARD_ASPECT;
-    const showFullIndex = hoveredIndex !== null;
+    const liftIndex = hoveredIndex ?? touchLiftIndex;
+    const showFullIndex = liftIndex !== null;
 
     const trackWidth = useMemo(() => {
         if (n <= 0) return 0;
@@ -297,6 +298,87 @@ function HandZoneFanScroll({
         );
     }
 
+    /** Indice della carta il cui centro è più vicino alla coordinata X nel contenuto scrollabile. */
+    const indexUnderClientX = (clientX: number) => {
+        const scrollEl = scrollRef.current;
+        if (!scrollEl || n <= 0) return 0;
+        const sr = scrollEl.getBoundingClientRect();
+        const xInContent = clientX - sr.left + scrollEl.scrollLeft;
+        const useHoverStep = activeLiftIndexRef.current !== null;
+        const step = useHoverStep ? FAN_STEP_HOVER : FAN_STEP;
+        const middleIndex = (n - 1) / 2;
+        let best = 0;
+        let bestDist = Infinity;
+        for (let i = 0; i < n; i++) {
+            const translateX = (i - middleIndex) * step;
+            const cardCenterX = trackWidth / 2 + translateX;
+            const d = Math.abs(xInContent - cardCenterX);
+            if (d < bestDist) {
+                bestDist = d;
+                best = i;
+            }
+        }
+        return best;
+    };
+
+    const armCardAtLiftIndex = () => {
+        const li = activeLiftIndexRef.current;
+        if (li == null || li < 0 || li >= displayCards.length) return;
+        const uuid = displayCards[li].uuid;
+        handDragArmUuidRef.current = uuid;
+        flushSync(() => setHandDragArmRenderTick((t) => t + 1));
+    };
+
+    const coarseHandTouchHandlers = (index: number) => {
+        if (!coarsePointer) return undefined;
+        return {
+            onTouchStart: (e: React.TouchEvent) => {
+                const t = e.touches[0];
+                if (!t) return;
+                gestureAxisRef.current = 'undecided';
+                touchStartPosRef.current = { x: t.clientX, y: t.clientY };
+                activeLiftIndexRef.current = index;
+                setTouchLiftIndex(index);
+                handDragArmUuidRef.current = null;
+            },
+            onTouchMove: (e: React.TouchEvent) => {
+                const start = touchStartPosRef.current;
+                const t = e.touches[0];
+                if (!start || !t) return;
+                const dx = t.clientX - start.x;
+                const dy = t.clientY - start.y;
+                const dist = Math.hypot(dx, dy);
+                const slop = HAND_TOUCH_GESTURE_SLOP;
+
+                if (gestureAxisRef.current === 'undecided' && dist >= slop) {
+                    if (dy < -HAND_DRAG_ARM_UP_PX) {
+                        gestureAxisRef.current = 'vertical';
+                        armCardAtLiftIndex();
+                    } else if (Math.abs(dx) > Math.abs(dy)) {
+                        gestureAxisRef.current = 'horizontal';
+                    } else if (dy <= 0) {
+                        gestureAxisRef.current = 'vertical';
+                        armCardAtLiftIndex();
+                    } else {
+                        gestureAxisRef.current = 'horizontal';
+                    }
+                }
+
+                if (gestureAxisRef.current === 'horizontal') {
+                    const next = indexUnderClientX(t.clientX);
+                    if (next !== activeLiftIndexRef.current) {
+                        activeLiftIndexRef.current = next;
+                        setTouchLiftIndex(next);
+                    }
+                }
+            },
+            onTouchEnd: () => {
+                gestureAxisRef.current = 'undecided';
+                touchStartPosRef.current = null;
+            },
+        };
+    };
+
     if (displayCards.length === 0) {
         return (
             <Box
@@ -357,11 +439,11 @@ function HandZoneFanScroll({
                 >
                     {displayCards.map((card, index) => {
                         const pos = getFanPosition(index, showFullIndex);
-                        const isHighlighted = showFullIndex && hoveredIndex === index;
+                        const isHighlighted = showFullIndex && liftIndex === index;
                         const distanceFromHovered =
-                            showFullIndex ? Math.abs(index - hoveredIndex) : null;
+                            showFullIndex && liftIndex !== null ? Math.abs(index - liftIndex) : null;
                         const extraShift =
-                            showFullIndex && hoveredIndex !== null && index > hoveredIndex
+                            showFullIndex && liftIndex !== null && index > liftIndex
                                 ? SHIFT_AFTER_SELECTED
                                 : 0;
                         return (
@@ -386,11 +468,15 @@ function HandZoneFanScroll({
                                 onWheelScroll={(delta) =>
                                     scrollRef.current?.scrollBy({ left: delta, behavior: 'auto' })
                                 }
+                                coarseHandTouch={coarseHandTouchHandlers(index)}
                             >
                                 <GameCard
                                     card={card}
                                     cardback={cardback}
                                     disabled={clickDisabled}
+                                    handDragArmUuidRef={
+                                        coarsePointer ? handDragArmUuidRef : undefined
+                                    }
                                 />
                             </FanCardInScroll>
                         );
@@ -429,6 +515,11 @@ interface FanCardInScrollProps {
     onMouseEnter: () => void;
     onMouseLeave: () => void;
     onWheelScroll?: (delta: number) => void;
+    coarseHandTouch?: {
+        onTouchStart: (e: React.TouchEvent) => void;
+        onTouchMove: (e: React.TouchEvent) => void;
+        onTouchEnd: () => void;
+    };
     children: React.ReactNode;
 }
 
@@ -446,6 +537,7 @@ function FanCardInScroll({
     onMouseEnter,
     onMouseLeave,
     onWheelScroll,
+    coarseHandTouch,
     children,
 }: FanCardInScrollProps) {
     const fade = getFadeStyle(distanceFromHovered);
@@ -482,6 +574,9 @@ function FanCardInScroll({
             initial={false}
             onMouseEnter={onMouseEnter}
             onMouseLeave={onMouseLeave}
+            onTouchStart={coarseHandTouch?.onTouchStart}
+            onTouchMove={coarseHandTouch?.onTouchMove}
+            onTouchEnd={coarseHandTouch?.onTouchEnd}
             style={{
                 position: 'absolute',
                 left: '50%',

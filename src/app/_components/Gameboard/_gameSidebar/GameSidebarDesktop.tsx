@@ -249,8 +249,6 @@ export default function GameSidebarDesktop({
             </Box>
         </Box>
     );
-     console.log('playerTimeRemaining', playerTimeRemaining);
-     console.log('opponentTimeRemaining', opponentTimeRemaining);
 
     return (
         <>

@@ -69,7 +69,15 @@ export default function GameBoard() {
         ? {
               enableMouseEvents: true,
               delayTouchStart: 0,
-              touchSlop: 10,
+              touchSlop: 8,
+              // Quasi-orizzontale = scroll (mano), non avvio drag. Angolo = atan2(dy,dx)*180/π + 180
+              // (vedi react-dnd-touch-backend inAngleRanges).
+              // Solo quasi-orizzontale: 135° = diagonale verso l’alto (drag tipico) e finiva in _isScrolling.
+              scrollAngleRanges: [
+                  { start: 168, end: 192 },
+                  { start: 348, end: 360 },
+                  { start: 0, end: 12 },
+              ],
           }
         : undefined;
 
