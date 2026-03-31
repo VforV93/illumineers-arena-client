@@ -75,7 +75,8 @@ const FoundGame: React.FC = () => {
         alignment: 'left' | 'right' | 'center',
         variant: 'left' | 'right' | 'center',
         isYou?: boolean,
-        role?: Role
+        role?: Role,
+        plateWrapperClassName = 'mt-3'
     ) => {
         const { backgroundColor } = getRoleStyle(role);
         const baseNamePlateClasses =
@@ -101,7 +102,7 @@ const FoundGame: React.FC = () => {
                 : 'text-white'
 
         return (
-            <div className="w-full mt-3">
+            <div className={`w-full ${plateWrapperClassName}`}>
                 <div
                     className={`${baseNamePlateClasses} ${alignmentClasses}`}
                     style={{ ...clipPathStyle, backgroundColor }}
@@ -233,88 +234,98 @@ const FoundGame: React.FC = () => {
         const bottomAvatarPath = buildAvatarPath(opponentUser?.avatar);
 
         return (
-            <div className="relative w-full min-h-[18rem] flex flex-col justify-between py-4">
+            <div className="relative w-full min-h-[28rem] h-[min(48dvh,29rem)] sm:min-h-[26rem]">
                 {/* Overall decorative background glow */}
-                <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_20%,rgba(15,23,42,0.9),transparent_70%)] opacity-80 z-0" />
+                <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(15,23,42,0.9),transparent_65%)] opacity-80 z-0" />
 
-                {/* Top player (you) with avatar background */}
+                {/* Top half: blurred avatar background (50% height) */}
                 <div
-                    className={`relative z-20 flex flex-col items-center transition-transform transition-opacity duration-700 ease-out ${startAnimation ? 'translate-y-0 opacity-100' : '-translate-y-24 opacity-0'
+                    className={`absolute top-0 left-0 right-0 h-1/2 z-10 overflow-hidden transition-transform transition-opacity duration-700 ease-out ${startAnimation ? 'translate-y-0 opacity-100' : '-translate-y-24 opacity-0'
                         }`}
                 >
-                    <div
-                        className="relative flex flex-col items-center overflow-hidden w-full pt-4"
-                    >
-                        {topAvatarPath && (
-                            <>
-                                <div
-                                    className="absolute inset-0 -z-20"
-                                    style={{
-                                        backgroundImage: `url(${topAvatarPath})`,
-                                        backgroundSize: 'cover',
-                                        backgroundPosition: 'center',
-                                        backgroundRepeat: 'no-repeat',
-                                        filter: 'blur(6px)',
-                                        transform: 'scale(1.05)',
-                                    }}
-                                />
-                                <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/90 via-black/70 to-transparent" />
-                            </>
+                    {topAvatarPath && (
+                        <>
+                            <div
+                                className="absolute inset-0 -z-20"
+                                style={{
+                                    backgroundImage: `url(${topAvatarPath})`,
+                                    backgroundSize: 'cover',
+                                    backgroundPosition: 'center',
+                                    backgroundRepeat: 'no-repeat',
+                                    filter: 'blur(6px)',
+                                    transform: 'scale(1.05)',
+                                }}
+                            />
+                            <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/90 via-black/70 to-transparent" />
+                        </>
+                    )}
+                    <div className="relative z-10 flex h-full w-full flex-col items-center justify-start gap-2 pb-2">
+                        {renderPlayerPlate(
+                            connectedUser?.username,
+                            'center',
+                            'center',
+                            true,
+                            connectedUser?.role as Role | undefined,
+                            'mt-0 mb-0'
                         )}
-                        <div className="mb-1">
+                        <div className="shrink-0">
                             <PlayerAvatar
                                 avatar={connectedUser?.avatar}
                                 size={112}
                                 role={connectedUser?.role as Role}
                             />
                         </div>
-                        {renderPlayerPlate(connectedUser?.username, 'center', 'center', true, connectedUser?.role as Role | undefined)}
                     </div>
                 </div>
 
-                {/* Central VS badge — same style as landscape */}
-                <div className="relative z-20 flex items-center justify-center my-4">
-                    <div className="relative flex items-center justify-center">
-                        <div className="relative flex items-center justify-center w-28 h-28 md:w-32 md:h-32 rounded-[1.75rem] bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.95)_0%,rgba(0,0,0,0.55)_48%,transparent_72%)]">
-                            <span className="relative font-barlow font-extrabold text-[2.7em] md:text-[3em] tracking-[0.26em] uppercase text-amber-300">
-                                VS
-                            </span>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Bottom player (opponent) with avatar background */}
+                {/* Bottom half: blurred avatar background (50% height) */}
                 <div
-                    className={`relative z-20 flex flex-col items-center transition-transform transition-opacity duration-700 ease-out ${startAnimation ? 'translate-y-0 opacity-100' : 'translate-y-24 opacity-0'
+                    className={`absolute bottom-0 left-0 right-0 h-1/2 z-10 overflow-hidden transition-transform transition-opacity duration-700 ease-out ${startAnimation ? 'translate-y-0 opacity-100' : 'translate-y-24 opacity-0'
                         }`}
                 >
-                    <div
-                        className="relative flex flex-col items-center overflow-hidden w-full pt-3"
-                    >
-                        {bottomAvatarPath && (
-                            <>
-                                <div
-                                    className="absolute inset-0 -z-20"
-                                    style={{
-                                        backgroundImage: `url(${bottomAvatarPath})`,
-                                        backgroundSize: 'cover',
-                                        backgroundPosition: 'center',
-                                        backgroundRepeat: 'no-repeat',
-                                        filter: 'blur(6px)',
-                                        transform: 'scale(1.05)',
-                                    }}
-                                />
-                                <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/90 via-black/70 to-transparent" />
-                            </>
-                        )}
-                        <div className="mb-1">
+                    {bottomAvatarPath && (
+                        <>
+                            <div
+                                className="absolute inset-0 -z-20"
+                                style={{
+                                    backgroundImage: `url(${bottomAvatarPath})`,
+                                    backgroundSize: 'cover',
+                                    backgroundPosition: 'center',
+                                    backgroundRepeat: 'no-repeat',
+                                    filter: 'blur(6px)',
+                                    transform: 'scale(1.05)',
+                                }}
+                            />
+                            <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/90 via-black/70 to-transparent" />
+                        </>
+                    )}
+                    <div className="relative z-10 flex h-full w-full flex-col items-center justify-end gap-2 pt-2">
+                        <div className="shrink-0">
                             <PlayerAvatar
                                 avatar={opponentUser?.avatar}
                                 size={112}
                                 role={opponentUser?.role as Role}
                             />
                         </div>
-                        {renderPlayerPlate(titleOpponent, 'center', 'center', false, opponentUser?.role as Role | undefined)}
+                        {renderPlayerPlate(
+                            titleOpponent,
+                            'center',
+                            'center',
+                            false,
+                            opponentUser?.role as Role | undefined,
+                            'mt-0 mb-0'
+                        )}
+                    </div>
+                </div>
+
+                {/* VS centered on the seam between halves — same style as landscape */}
+                <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center">
+                    <div className="relative flex items-center justify-center">
+                        <div className="relative flex items-center justify-center w-28 h-28 md:w-32 md:h-32 rounded-[1.75rem] bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.95)_0%,rgba(0,0,0,0.55)_48%,transparent_72%)]">
+                            <span className="relative font-barlow font-extrabold text-[2.7em] md:text-[3em] tracking-[0.26em] uppercase text-amber-300">
+                                VS
+                            </span>
+                        </div>
                     </div>
                 </div>
             </div>
