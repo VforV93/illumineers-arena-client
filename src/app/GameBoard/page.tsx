@@ -68,16 +68,17 @@ export default function GameBoard() {
     const dndOptions = isTouch
         ? {
               enableMouseEvents: true,
-              // Attiva il drag solo dopo una pressione prolungata,
-              // così il tap/scroll breve resta libero per scrollare la mano.
-              delayTouchStart: 180, // ms
-              // Piccolo margine di movimento prima di considerare il drag
-              touchSlop: 8,
+              delayTouchStart: 0,
+              touchSlop: 10,
               // Movimenti quasi orizzontali = scroll della mano, non drag
               // 0° ≈ verso destra, 180° ≈ verso sinistra
               scrollAngleRanges: [
-                  { start: -15, end: 15 },
-                  { start: 165, end: 195 },
+                  // Rightward swipe: library angle ≈ 180° (raw atan2 0° + 180 shift)
+                  { start: 150, end: 210 },
+                  // Leftward swipe: library angle ≈ 360°/0° (raw atan2 ±180° + 180 shift)
+                  // Must straddle the 360/0 wrap boundary:
+                  { start: 330, end: 360 }, // slightly-downward leftward (most natural thumb arc)
+                  { start: 0, end: 30 },    // slightly-upward leftward
               ],
           }
         : undefined;

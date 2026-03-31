@@ -442,6 +442,10 @@ function FanCardInScroll({
                 transformOrigin: 'bottom center',
                 zIndex: zIndex,
                 pointerEvents: 'auto', // only cards capture events; empty hand area passes through
+                // Allow horizontal pan-scroll when the touch starts on a card slot.
+                // Without this, pointerEvents:'auto' on touch devices would swallow
+                // the touch before the scroll container can claim it as a horizontal swipe.
+                touchAction: 'pan-x',
             }}
             animate={{
                 y: isHighlighted ? -HOVER_LIFT_PX : translateY,

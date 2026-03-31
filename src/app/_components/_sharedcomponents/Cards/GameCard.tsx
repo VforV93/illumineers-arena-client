@@ -597,11 +597,15 @@ const GameCard: React.FC<IGameCardProps> = ({
             sx={{
                 ...styles.cardContainer,
                 ...(isFading && styles.fadeOutEffect),
+                touchAction: canDragCard()
+                    ? card.zone === 'hand'
+                        ? 'pan-x'   // hand cards: allow horizontal scroll of the hand strip; only vertical starts a drag
+                        : 'none'    // board cards: any direction may be needed (challenge, move to location, quest)
+                    : 'auto',
                 transform: isDragging
                     ? `rotate(${baseRotate}deg) scale(0.9)`
                     : `rotate(${baseRotate}deg)`,
                 opacity: isDragging ? 0.7 : 1,
-                transition: 'transform 150ms ease-out, opacity 220ms ease-out',
             }}
         >
             <Box
