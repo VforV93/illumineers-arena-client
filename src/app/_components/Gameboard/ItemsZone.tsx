@@ -26,6 +26,8 @@ const CARD_DIMENSIONS = {
     md: { width: 72 },
     lg: { width: 72 },
     xl: { width: 96 },
+    xxl: { width: 120 },
+    xxxl: { width: 152 },
 } as const;
 
 const dropCardAnimation = keyframes`
@@ -142,6 +144,12 @@ function ItemsZone({
             },
             [theme.breakpoints.up('xl')]: {
                 minHeight: `calc(${CARD_DIMENSIONS.xl.width}px * 376 / 367)`,
+            },
+            [theme.breakpoints.up('xxl')]: {
+                minHeight: `calc(${CARD_DIMENSIONS.xxl.width}px * 376 / 367)`,
+            },
+            [theme.breakpoints.up('xxxl')]: {
+                minHeight: `calc(${CARD_DIMENSIONS.xxxl.width}px * 376 / 367)`,
             },
         },
         zonePlaceholder: {

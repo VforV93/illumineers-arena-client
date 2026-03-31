@@ -9,6 +9,7 @@ import GameCard from '@/app/_components/_sharedcomponents/Cards/GameCard';
 import { ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import { CardStyle } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import { s3URLByCard } from '@/app/_utils/s3Utils';
+import { useBreakpointName } from '@/app/_components/Gameboard/_subcomponents/useBreakpointName';
 
 interface HandZoneProps {
     cards?: ICardData[];
@@ -19,11 +20,7 @@ interface HandZoneProps {
 }
 
 const CARD_ASPECT = 1 / 1.4;
-const CARD_WIDTH = 100;
-const OPPONENT_CARD_WIDTH = 70;
 const OPPONENT_CARD_WIDTH_COMPACT = 35; // Smaller size for mobile
-const FAN_STEP = 52;
-const FAN_STEP_HOVER = 52;
 const FAN_PADDING = 24;
 const FAN_MAX_ROTATION = 5;
 const FAN_EDGE_LIFT = 0;
@@ -56,6 +53,11 @@ function HandZoneFanScroll({
     const [, setHandDragArmRenderTick] = useState(0);
     const [containerWidth, setContainerWidth] = useState(0);
     const coarsePointer = useMediaQuery('(pointer: coarse)');
+    const breakpoint = useBreakpointName();
+    const CARD_WIDTH = breakpoint === 'xxxl' ? 160 : breakpoint === 'xxl' ? 136 : 100;
+    const OPPONENT_CARD_WIDTH = breakpoint === 'xxxl' ? 112 : breakpoint === 'xxl' ? 96 : 70;
+    const FAN_STEP = CARD_WIDTH/2;
+    const FAN_STEP_HOVER = CARD_WIDTH/2;
     const touchStartPosRef = useRef<{ x: number; y: number } | null>(null);
     const gestureAxisRef = useRef<'undecided' | 'horizontal' | 'vertical'>('undecided');
     const activeLiftIndexRef = useRef<number | null>(null);

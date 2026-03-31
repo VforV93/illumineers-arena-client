@@ -68,6 +68,14 @@ const styles = {
         gap: '0.375rem',
         padding: ' 0 0.75rem',
         position: 'relative' as const,
+        '@media (min-width: 2560px)': {
+            gap: '0.5rem',
+            padding: '0 1rem',
+        },
+        '@media (min-width: 3840px)': {
+            gap: '0.75rem',
+            padding: '0 1.5rem',
+        },
     },
     opponentHandRow: {
         display: 'flex',

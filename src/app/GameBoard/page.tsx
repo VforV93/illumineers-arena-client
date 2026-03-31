@@ -117,7 +117,8 @@ function GameBoardNewLayout() {
     const { playWinSound, playGameOverSound } = useSoundHandler();
     const hasPlayedWinSound = useRef(false);
 
-    const isCompact = useMediaQuery('(max-width: 1040px)');
+    const isPortrait = useMediaQuery('(orientation: portrait)');
+    const isCompact = useMediaQuery('(max-width: 1040px)') || isPortrait;
     const isMobile = useMediaQuery('(max-width: 640px)');
 
     const { gameState, connectedPlayer, getOpponent, isSpectator, lobbyState } = useGame();
