@@ -39,6 +39,15 @@ export default function GameBoard() {
     const [layoutPreference, setLayoutPreference] = useState<'new' | 'old' | null>(null);
 
     useEffect(() => {
+        document.documentElement.style.overflow = 'hidden';
+        document.body.style.overflow = 'hidden';
+        return () => {
+            document.documentElement.style.overflow = '';
+            document.body.style.overflow = '';
+        };
+    }, []);
+
+    useEffect(() => {
         const stored = typeof window !== 'undefined' ? localStorage.getItem(GAME_BOARD_LAYOUT_KEY) : null;
         setLayoutPreference((stored === 'old' || stored === 'new') ? stored : 'new');
     }, []);
