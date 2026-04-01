@@ -53,34 +53,33 @@ export default function DiscardPile({ trayPlayer, compactSize = false, sx }: Dis
     const hasCardLogic = Boolean(trayPlayer && gameState?.players[trayPlayer]);
     const discardCount = hasCardLogic && Array.isArray(discardPile) ? discardPile.length : 0;
 
-    // Same card ratio as DeckPile: 60×84px (Lorcana 1:1.4); compact: ~0.7 scale
-    const pileW = compactSize ? '56px' : '80px';
-    const cardW = compactSize ? '42px' : '60px';
-    const cardH = compactSize ? '59px' : '84px';
+
     const countFontSize = compactSize ? '2rem' : '1.5rem';
 
     const styles = {
         discardPile: {
             position: 'relative' as const,
-            width: pileW,
             flexShrink: 0,
-            borderRadius: compactSize ? '0.375rem' : '0.5rem',
-            backgroundColor: 'rgba(0, 0, 0, 0.3)',
+            width: 'auto',
+            height: '100%',
+            //borderRadius: compactSize ? '0.375rem' : '0.5rem',
+            //backgroundColor: 'rgba(0, 0, 0, 0.3)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             border: selectableDiscardCard
                 ? '2px solid var(--selection-green)'
-                : '2px solid rgba(0, 0, 0, 0.1)',
+                : 'none',
             cursor: trayPlayer ? 'pointer' : 'default',
         },
         cardFrame: {
-            width: cardW,
-            height: cardH,
+            width: 'auto',
+            height: '100%',
+            aspectRatio: '1 / 1.4',
             borderRadius: compactSize ? '0.25rem' : '0.375rem',
             overflow: 'hidden' as const,
             backgroundColor: 'rgba(0, 0, 0, 0.5)',
-            border: '1px solid rgba(255, 255, 255, 0.2)',
+            // border: '1px solid rgba(255, 255, 255, 0.2)',
             flexShrink: 0,
             position: 'relative' as const,
         },

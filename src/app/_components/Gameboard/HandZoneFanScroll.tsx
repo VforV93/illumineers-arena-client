@@ -10,6 +10,7 @@ import { ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import { CardStyle } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import { s3URLByCard } from '@/app/_utils/s3Utils';
 import { useBreakpointName } from '@/app/_components/Gameboard/_subcomponents/useBreakpointName';
+import { useScreenOrientation } from '@/app/_utils/useScreenOrientation';
 
 interface HandZoneProps {
     cards?: ICardData[];
@@ -54,7 +55,13 @@ function HandZoneFanScroll({
     const [containerWidth, setContainerWidth] = useState(0);
     const coarsePointer = useMediaQuery('(pointer: coarse)');
     const breakpoint = useBreakpointName();
-    const CARD_WIDTH = breakpoint === 'xxxl' ? 160 : breakpoint === 'xxl' ? 136 : 100;
+    const { isPortrait } = useScreenOrientation();
+    // Use the larger dimension (width in landscape, height in portrait) to pick the size tier
+    const isLargeXl   = useMediaQuery('(min-width: 1920px), (min-height: 1920px)');
+    const isLargeXxl  = useMediaQuery('(min-width: 2560px), (min-height: 2560px)');
+    const isLargeXxxl = useMediaQuery('(min-width: 3840px), (min-height: 3840px)');
+    const CARD_WIDTH_BASE = isLargeXxxl ? 195 : isLargeXxl ? 175 : isLargeXl ? 140 : 120;
+    const CARD_WIDTH = Math.round(CARD_WIDTH_BASE * (isPortrait ? 0.85 : 1));
     const OPPONENT_CARD_WIDTH = breakpoint === 'xxxl' ? 112 : breakpoint === 'xxl' ? 96 : 70;
     const FAN_STEP = CARD_WIDTH/2;
     const FAN_STEP_HOVER = CARD_WIDTH/2;

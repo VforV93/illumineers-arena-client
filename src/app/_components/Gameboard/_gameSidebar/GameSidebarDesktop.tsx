@@ -21,13 +21,13 @@ import { Role } from '@/app/_utils/roleUtils';
 import { v4 as uuidv4 } from 'uuid';
 import LoreCounter from '@/app/_components/Gameboard/LoreCounter';
 import {
-    SIDEBAR_WIDTH_FULL,
-    SIDEBAR_WIDTH_COMPACT,
     PlayerAvatarWithName,
     controlButtonSx,
     useGameSidebarData,
     usePassConfirmation,
     GameSidebarFullOverlay,
+    useSidebarWidthFull,
+    useSidebarWidthCompact,
 } from './GameSidebarShared';
 import { useFullscreen } from '@/app/_hooks/useFullscreen';
 import { formatTime } from '../../_sharedcomponents/PlayerTimer/PlayerTimerBadge';
@@ -97,7 +97,9 @@ export default function GameSidebarDesktop({
         setChatMessage('');
     };
 
-    const sidebarWidth = open ? (compact ? SIDEBAR_WIDTH_COMPACT : SIDEBAR_WIDTH_FULL) : 0;
+    const sidebarWidthFull = useSidebarWidthFull();
+    const sidebarWidthCompact = useSidebarWidthCompact();
+    const sidebarWidth = open ? (compact ? sidebarWidthCompact : sidebarWidthFull) : 0;
 
     const styles = {
         sidebar: {

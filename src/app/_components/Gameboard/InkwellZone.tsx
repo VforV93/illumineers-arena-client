@@ -16,6 +16,7 @@ import { GAME_CARD_DRAG_TYPE } from '@/app/_constants/constants';
 import { useDropHighlight, DROP_HIGHLIGHT_PRIORITY } from '@/app/_contexts/DropHighlight.context';
 import { DROP_HIGHLIGHT_INSET_INNER_GLOW_GREEN } from '@/app/_contexts/dropHighlightStyles';
 import { hasLegalAction } from '../_sharedcomponents/Cards/cardUtils';
+import { useBreakpointName } from '@/app/_components/Gameboard/_subcomponents/useBreakpointName';
 
 const INKWELL_ZONE_ID = 'inkwell-zone-player';
 
@@ -46,6 +47,11 @@ function InkwellZone({
     cardback,
     trayPlayer,
 }: InkwellZoneProps) {
+    const breakpoint = useBreakpointName();
+    const cardPx   = breakpoint === 'xxxl' ? 80  : breakpoint === 'xxl' ? 70  : breakpoint === 'xl' ? 60  : 48;
+    const pilePx   = breakpoint === 'xxxl' ? 108 : breakpoint === 'xxl' ? 94  : breakpoint === 'xl' ? 80  : 64;
+    const compactW = breakpoint === 'xxxl' ? 117 : breakpoint === 'xxl' ? 103 : breakpoint === 'xl' ? 88  : 70;
+
     const [previewCardType, setPreviewCardType] = useState<string>('character');
     const { connectedPlayer, sendGameMessage, gameState } = useGame();
     const { togglePopup, popups } = usePopup();
@@ -151,7 +157,7 @@ function InkwellZone({
             alignItems: 'center',
             justifyContent: 'center',
             minWidth: 0,
-            width: isCompact ? '70px' : 'auto',
+            width: isCompact ? `${compactW}px` : 'auto',
             flexShrink: isCompact ? 0 : 1,
             height: '100%',
             //minHeight: isCompact ? '60px' : 'undefined',
@@ -237,8 +243,8 @@ function InkwellZone({
         },
         // Altezza fissa dal ratio InPlay (367/376) per evitare stretch in flex
         gameCardWrapper: {
-            width: '3rem',
-            height: 'calc(3rem * 1.4)',
+            width: `${cardPx}px`,
+            height: `${Math.round(cardPx * 1.4)}px`,
             borderRadius: '0.375rem',
 
             flexShrink: 0,
@@ -249,7 +255,7 @@ function InkwellZone({
         },
         /** Pile stile DeckPile: cardback unica con numero centrale */
         pileContainer: {
-            width: '4rem',
+            width: `${pilePx}px`,
             minWidth: 0,
             flexShrink: 1,
             flexGrow: 0,
@@ -261,8 +267,8 @@ function InkwellZone({
             transition: 'transform 0.2s ease',
         },
         pileCardBack: (cardbackUrl: string, exerted: boolean) => ({
-            width: '3rem',
-            height: 'calc(3rem * 1.4)',
+            width: `${cardPx}px`,
+            height: `${Math.round(cardPx * 1.4)}px`,
             borderRadius: '0.375rem',
             backgroundColor: '#1a1a2e',
             border: '1px solid rgba(255, 255, 255, 0.2)',

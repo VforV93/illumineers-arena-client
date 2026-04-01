@@ -169,8 +169,8 @@ export default function GameBoardCompact(props: GameBoardLayoutProps) {
         ].filter(Boolean).join(' ')
         : isPortrait
             ? (!hideMenuTitle
-                ? '0.8fr 0.8fr 3fr auto 3fr 0.8fr 1fr'
-                : '0.8fr 0.8fr 3.5fr 3.5fr 0.8fr 1fr')
+                ? '1fr 1fr 3fr auto 3fr 1fr 1fr'
+                : '1fr 1fr 3.5fr 3.5fr 1fr 1fr')
             : (!hideMenuTitle
                 ? '1fr 1fr 1.8fr auto 2fr 1fr 1fr'
                 : '1fr 1fr 2fr 2fr 1fr 1fr');

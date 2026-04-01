@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
+import { useBreakpointName } from '@/app/_components/Gameboard/_subcomponents/useBreakpointName';
 import { Box, Typography, IconButton } from '@mui/material';
 import { keyframes } from '@mui/system';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
@@ -21,6 +22,22 @@ import { getPlayerTimerDisplayStyle } from '../../_sharedcomponents/PlayerTimer/
 
 export const SIDEBAR_WIDTH_FULL = 256;
 export const SIDEBAR_WIDTH_COMPACT = 50;
+
+export function useSidebarWidthFull() {
+    const breakpoint = useBreakpointName();
+    return breakpoint === 'xxxl' ? 400 :
+           breakpoint === 'xxl'  ? 360 :
+           breakpoint === 'xl'   ? 300 :
+           SIDEBAR_WIDTH_FULL;
+}
+
+export function useSidebarWidthCompact() {
+    const breakpoint = useBreakpointName();
+    return breakpoint === 'xxxl' ? 80 :
+           breakpoint === 'xxl'  ? 72 :
+           breakpoint === 'xl'   ? 64 :
+           SIDEBAR_WIDTH_COMPACT;
+}
 
 // export const pulseYellowTimer = keyframes`
 //   0% { background: rgba(0, 0, 0, 0.3); }

@@ -14,6 +14,7 @@ import MessageBoxCenter from '../_components/Gameboard/_subcomponents/MessageBox
 import CardActionTrayNew from '../_components/Gameboard/_subcomponents/PlayerTray/CardActionTrayNew';
 import HandZoneFanScroll from '../_components/Gameboard/HandZoneFanScroll';
 import ActionAnimation from '../_components/Gameboard/_subcomponents/Animation/ActionAnimation';
+import { useBreakpointName } from '../_components/Gameboard/_subcomponents/useBreakpointName';
 import type { GameBoardLayoutProps } from './GameBoard.types';
 
 const styles = {
@@ -146,9 +147,16 @@ export default function GameBoardDesktop(props: GameBoardLayoutProps) {
         opponentDeckCount,
     } = props;
 
+    const breakpoint = useBreakpointName();
+    const playRowFr =
+        breakpoint === 'xxxl' ? '3.5fr' :
+        breakpoint === 'xxl'  ? '3fr' :
+        breakpoint === 'xl'   ? '2.5fr' :
+        '2fr';
+
     const gridTemplateRows = !hideMenuTitle
-        ? '1fr 1fr 1.8fr auto 2fr 1fr 1fr'
-        : '1fr 1fr 2fr 2fr 1fr 1fr';
+        ? `1fr 1fr ${playRowFr} auto ${playRowFr}  1fr 1fr`
+        : `1fr 1fr ${playRowFr}  ${playRowFr}  1fr 1fr`;
 
     return (
         <Box sx={styles.container} onContextMenu={(e) => e.preventDefault()}>
