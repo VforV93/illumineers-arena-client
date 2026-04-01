@@ -165,7 +165,7 @@ function HandZoneFanScroll({
     }, [isAnyCardDragging]);
 
     const fanHeight = useMemo(() => {
-        return Math.ceil(cardHeight * HOVER_SCALE) + (cardHeight/3);
+        return Math.ceil(cardHeight * HOVER_SCALE) + HOVER_LIFT_PX;
     }, [cardHeight]);
 
     const getFanPosition = (index: number, spreadOnHover: boolean) => {
