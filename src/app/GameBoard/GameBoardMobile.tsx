@@ -276,7 +276,7 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
                     {/* Row 5: Discard + Inkwell + Deck player */}
                     <Box sx={{ display: 'flex', gap: '0.375rem', alignItems: 'center', minHeight: 0 }}>
                         <DiscardPile trayPlayer={connectedPlayer} compactSize sx={{ flexShrink: 0 }} />
-                        <Box sx={{ flex: 1, minWidth: 0 }}>
+                        <Box sx={{ flex: 1, minWidth: 0, height: '100%' }}>
                             <InkwellZone
                                 available={playerAvailableInk}
                                 total={playerInkwell.length}

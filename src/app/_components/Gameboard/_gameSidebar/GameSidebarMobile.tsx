@@ -332,7 +332,7 @@ export default function GameSidebarMobile({
                 <Box sx={mobileBarStyles.barRight}>
                     {isTopBar ? (
                         <>
-                            {!isPlayerTurn && opponentTimeRemaining && (
+                            {!isPlayerTurn && opponentTimeRemaining !== undefined && (
                                 <Typography sx={{ fontFamily: 'monospace', fontWeight: 'bold', fontSize: '0.9rem', color: 'rgba(255, 255, 255, 0.6)', marginBottom: 0 }}>{formatTime(opponentCountdown)}</Typography>
                             )}
                             {controlsButtons(false)}
@@ -351,7 +351,7 @@ export default function GameSidebarMobile({
                         </>
                     ) : (
                         <>
-                            {isPlayerTurn && playerTimeRemaining && (
+                            {isPlayerTurn && playerTimeRemaining !== undefined && (
                                 <Typography sx={{ ...playerTimerSx, fontSize: '0.9rem', marginRight: '0.75rem' }}>{formatTime(playerCountdown)}</Typography>
                             )}
                             <Box sx={{ flexShrink: 1, minWidth: 0 }}>
