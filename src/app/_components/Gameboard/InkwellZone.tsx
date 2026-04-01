@@ -154,7 +154,7 @@ function InkwellZone({
             width: isCompact ? '70px' : 'auto',
             flexShrink: isCompact ? 0 : 1,
             height: '100%',
-            minHeight: isCompact ? '59px' : 'calc(3rem * 1.4 + 0.5rem)',
+            //minHeight: isCompact ? '60px' : 'undefined',
             alignSelf: 'stretch',
             // non-compact: bordo su tutta la zone
             ...(!isCompact && {
@@ -228,7 +228,7 @@ function InkwellZone({
             minWidth: 0,
             height: '100%',
             display: 'flex',
-            flexWrap: 'wrap',
+            flexWrap: 'nowrap',
             alignItems: 'center',
             justifyContent: 'flex-start',
             paddingLeft: '0.5rem',
@@ -250,7 +250,8 @@ function InkwellZone({
         /** Pile stile DeckPile: cardback unica con numero centrale */
         pileContainer: {
             width: '4rem',
-            flexShrink: 0,
+            minWidth: 0,
+            flexShrink: 1,
             flexGrow: 0,
             borderRadius: '0.5rem',
             display: 'flex',

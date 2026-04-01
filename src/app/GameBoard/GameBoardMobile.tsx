@@ -131,8 +131,8 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
     const { passConfirmDialog } = usePassConfirmation(sendGameMessage);
 
     const gridTemplateRows = !hideMenuTitle
-        ? '0.28fr 0.82fr 2.4fr auto 2.4fr 0.78fr 1fr'
-        : '0.32fr 0.78fr 2.55fr 2.55fr 0.78fr 1fr';
+        ? '0.28fr 1fr 2.4fr auto 2.4fr 1fr 1fr'
+        : '0.32fr 1fr 2.55fr 2.55fr 1fr 1fr';
 
     return (
         <Box sx={styles.container} onContextMenu={(e) => e.preventDefault()}>
@@ -169,8 +169,8 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
                             marginTop: '-0.125rem',
                         }}
                     >
-                        <DiscardPile trayPlayer={opponentPlayer} isOpponent compactSize sx={{ flexShrink: 0 }} />
-                        <Box sx={{ flex: 1, minWidth: 0 }}>
+                        <DiscardPile trayPlayer={opponentPlayer} compactSize sx={{ flexShrink: 0 }} />
+                        <Box sx={{ flex: 1, minWidth: 0, height: '100%' }}>
                             <InkwellZone
                                 available={opponentAvailableInk}
                                 total={opponentInkwell.length}

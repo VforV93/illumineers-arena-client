@@ -158,7 +158,7 @@ export default function GameBoardDesktop(props: GameBoardLayoutProps) {
                 <Box sx={{ ...styles.gameGrid, gridTemplateRows }}>
                     {/* Row 1: Opponent Hand Area */}
                     <Box sx={styles.opponentHandRow}>
-                        <DiscardPile trayPlayer={opponentPlayer} isOpponent sx={{ marginTop: '0.375rem', flexShrink: 0 }} />
+                        <DiscardPile trayPlayer={opponentPlayer} sx={{ marginTop: '0.375rem', flexShrink: 0 }} />
                         <Box sx={{ flex: 1, minWidth: 0 }}>
                             <HandZoneFanScroll isOpponent cardback={opponentCardback} cards={opponentHand} compactSize={false} />
                         </Box>
