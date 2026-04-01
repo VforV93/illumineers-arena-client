@@ -35,10 +35,15 @@ const MessageBoxCenter: React.FC<IMessageBoxCenterProps> = ({ isChatFocused, pro
                 return;
             }
 
-            const isOverflowing =
-                element.scrollHeight > element.clientHeight ||
-                element.scrollWidth > element.clientWidth;
-            setHasOverflow(isOverflowing);
+            // Temporarily remove maxHeight to measure the full natural content height.
+            // Comparing scrollHeight to clientHeight is unreliable here due to flex layout.
+            element.style.maxHeight = 'none';
+            const naturalHeight = element.scrollHeight;
+            element.style.maxHeight = '2.4em';
+
+            const lineHeight = parseFloat(window.getComputedStyle(element).lineHeight);
+            // Overflow if content exceeds 2 lines (1px buffer for subpixel rounding)
+            setHasOverflow(naturalHeight > lineHeight * 2 + 1);
         };
 
         checkOverflow();
