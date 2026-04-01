@@ -66,6 +66,7 @@ const GameCard: React.FC<IGameCardProps> = ({
         anchorElement,
         open,
         handlePreviewOpen,
+        handlePreviewOpenElement,
         handlePreviewClose,
         popoverConfig,
         previewImage,
@@ -209,6 +210,8 @@ const GameCard: React.FC<IGameCardProps> = ({
     };
 
     const cardElementRef = React.useRef<HTMLDivElement | null>(null);
+    const longPressTimerRef = React.useRef<number | undefined>(undefined);
+    const touchStartPosRef = React.useRef<{ x: number; y: number } | null>(null);
 
     const [{ isDragging }, dragRef, dragPreview] = useDrag({
         type: GAME_CARD_DRAG_TYPE,
@@ -224,6 +227,44 @@ const GameCard: React.FC<IGameCardProps> = ({
         // Hide the native HTML5 drag ghost; we provide our own preview layer.
         dragPreview(getEmptyImage(), { captureDraggingState: true });
     }, [dragPreview]);
+
+    // Close preview (and cancel pending long-press) whenever any drag is active.
+    React.useEffect(() => {
+        if (isDragging || isAnyCardDragging) {
+            clearTimeout(longPressTimerRef.current);
+            longPressTimerRef.current = undefined;
+            handlePreviewClose();
+        }
+    }, [isDragging, isAnyCardDragging, handlePreviewClose]);
+
+    const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+        if (cardInOpponentsHand || cardInOpponentsInkwellNotVisible) return;
+        const t = e.touches[0];
+        touchStartPosRef.current = { x: t.clientX, y: t.clientY };
+        longPressTimerRef.current = window.setTimeout(() => {
+            if (cardElementRef.current) {
+                handlePreviewOpenElement(cardElementRef.current, `url(${fullCardUrl})`);
+            }
+        }, 500);
+    };
+
+    const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
+        if (!touchStartPosRef.current || longPressTimerRef.current === undefined) return;
+        const t = e.touches[0];
+        const dx = t.clientX - touchStartPosRef.current.x;
+        const dy = t.clientY - touchStartPosRef.current.y;
+        if (Math.hypot(dx, dy) > 10) {
+            clearTimeout(longPressTimerRef.current);
+            longPressTimerRef.current = undefined;
+        }
+    };
+
+    const handleTouchEnd = () => {
+        clearTimeout(longPressTimerRef.current);
+        longPressTimerRef.current = undefined;
+        touchStartPosRef.current = null;
+        handlePreviewClose();
+    };
 
     const borderColor = getBorderColor(card, connectedPlayer, getConnectedPlayerPrompt()?.promptType, cardStyle);
     const distributionAmount = distributionPromptData?.valueDistribution.find((item: DistributionEntry) => item.uuid === card.uuid)?.amount || 0;
@@ -603,6 +644,10 @@ const GameCard: React.FC<IGameCardProps> = ({
     return (
         <Box
             ref={combinedRef}
+            onTouchStart={handleTouchStart}
+            onTouchMove={handleTouchMove}
+            onTouchEnd={handleTouchEnd}
+            onTouchCancel={handleTouchEnd}
             sx={{
                 ...styles.cardContainer,
                 ...(isFading && styles.fadeOutEffect),
