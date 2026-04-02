@@ -16,7 +16,7 @@ export const tosBlocks = [
     { type: 'heading', text: 'Code of Conduct' },
     {
         type: 'ol', items: [
-            'No Streaming or Public Content: Users MUST avoid livestreaming, recording videos, or creating public content that shows gameplay from Illumineers Arena. Since the project is entirely unofficial, we want to prevent any confusion that might make it look like an endorsed or official Lorcana platform. Keeping things low-profile helps protect the project and ensure it can continue existing for everyone.',
+            // 'No Streaming or Public Content: Users MUST avoid livestreaming, recording videos, or creating public content that shows gameplay from Illumineers Arena. Since the project is entirely unofficial, we want to prevent any confusion that might make it look like an endorsed or official Lorcana platform. Keeping things low-profile helps protect the project and ensure it can continue existing for everyone.',
             'No Organized Tournaments: Illumineers Arena is designed for friendly games, not structured competitions. Users MUST not host tournaments, leagues, or events with entry fees, prizes, or rankings using the platform. The competitive scene has great official spaces already; here we want to maintain a relaxed, casual atmosphere.',
             'IA reserves the right to mute, suspend, or otherwise restrict accounts that violate any rule, at its sole discretion, for any duration deemed appropriate.',
             'Users must not use slurs or vulgarity in text chat or in usernames.',
@@ -31,7 +31,7 @@ export const tosBlocks = [
     { type: 'heading', text: 'Eligibility & Accounts' },
     {
         type: 'ol', items: [
-            'Users must be at least 18 years of age to use IA.',
+            // 'Users must be at least 18 years of age to use IA.',
             'Users must create an account to access IA. Registration is required and accounts may be created through third-party logins (Discord).',
             'Offensive usernames are prohibited. IA reserves the right to reject, suspend, or require renaming of usernames that violate community standards.',
         ]
