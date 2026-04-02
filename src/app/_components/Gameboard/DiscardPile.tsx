@@ -60,7 +60,7 @@ export default function DiscardPile({ trayPlayer, compactSize = false, sx }: Dis
         discardPile: {
             position: 'relative' as const,
             flexShrink: 0,
-            width: 'auto',
+            width: 'fit-content',
             height: '100%',
             //borderRadius: compactSize ? '0.375rem' : '0.5rem',
             //backgroundColor: 'rgba(0, 0, 0, 0.3)',
