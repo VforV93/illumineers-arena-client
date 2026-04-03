@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useRef, useState, useMemo, useEffect } from 'react';
-import { flushSync } from 'react-dom';
 import { Box, Typography, useMediaQuery } from '@mui/material';
 import { motion } from 'framer-motion';
 import { useDragLayer } from 'react-dnd';
@@ -328,8 +327,11 @@ function HandZoneFanScroll({
         const li = activeLiftIndexRef.current;
         if (li == null || li < 0 || li >= displayCards.length) return;
         const uuid = displayCards[li].uuid;
+        // Set ref synchronously so canDrag reads true in the same touchmove event cycle
+        // (react-dnd TouchBackend fires its document listener after this component handler).
+        // The re-render is async — only needed to propagate isArmed to FanCardInScroll.
         handDragArmUuidRef.current = uuid;
-        flushSync(() => setHandDragArmRenderTick((t) => t + 1));
+        setHandDragArmRenderTick((t) => t + 1);
     };
 
     const coarseHandTouchHandlers = (index: number) => {
@@ -440,50 +442,56 @@ function HandZoneFanScroll({
                         pointerEvents: 'none', // empty track area passes through to ItemsZone
                     }}
                 >
-                    {displayCards.map((card, index) => {
-                        const pos = getFanPosition(index, showFullIndex);
-                        const isHighlighted = showFullIndex && liftIndex === index;
-                        const distanceFromHovered =
-                            showFullIndex && liftIndex !== null ? Math.abs(index - liftIndex) : null;
-                        const extraShift =
-                            showFullIndex && liftIndex !== null && index > liftIndex
-                                ? SHIFT_AFTER_SELECTED
-                                : 0;
-                        return (
-                            <FanCardInScroll
-                                key={card.uuid}
-                                index={index}
-                                cardWidth={CARD_WIDTH}
-                                cardHeight={cardHeight}
-                                translateX={pos.translateX + extraShift}
-                                translateY={pos.translateY}
-                                rotation={pos.rotation}
-                                isHighlighted={isHighlighted}
-                                distanceFromHovered={distanceFromHovered}
-                                n={n}
-                                onMouseEnter={() => {
-                                    if (!ignoreHoverUntilMouseMoveRef.current) {
-                                        setHoveredIndex(index);
+                    {(() => {
+                        // Read the ref during render (after setHandDragArmRenderTick triggers re-render)
+                        // so FanCardInScroll owns touchAction at a single DOM level.
+                        const armedUuid = coarsePointer ? handDragArmUuidRef.current : null;
+                        return displayCards.map((card, index) => {
+                            const pos = getFanPosition(index, showFullIndex);
+                            const isHighlighted = showFullIndex && liftIndex === index;
+                            const distanceFromHovered =
+                                showFullIndex && liftIndex !== null ? Math.abs(index - liftIndex) : null;
+                            const extraShift =
+                                showFullIndex && liftIndex !== null && index > liftIndex
+                                    ? SHIFT_AFTER_SELECTED
+                                    : 0;
+                            return (
+                                <FanCardInScroll
+                                    key={card.uuid}
+                                    index={index}
+                                    cardWidth={CARD_WIDTH}
+                                    cardHeight={cardHeight}
+                                    translateX={pos.translateX + extraShift}
+                                    translateY={pos.translateY}
+                                    rotation={pos.rotation}
+                                    isHighlighted={isHighlighted}
+                                    isArmed={armedUuid === card.uuid}
+                                    distanceFromHovered={distanceFromHovered}
+                                    n={n}
+                                    onMouseEnter={() => {
+                                        if (!ignoreHoverUntilMouseMoveRef.current) {
+                                            setHoveredIndex(index);
+                                        }
+                                    }}
+                                    onMouseLeave={() => setHoveredIndex(null)}
+                                    needsHorizontalScroll={needsScroll}
+                                    onWheelScroll={(delta) =>
+                                        scrollRef.current?.scrollBy({ left: delta, behavior: 'auto' })
                                     }
-                                }}
-                                onMouseLeave={() => setHoveredIndex(null)}
-                                needsHorizontalScroll={needsScroll}
-                                onWheelScroll={(delta) =>
-                                    scrollRef.current?.scrollBy({ left: delta, behavior: 'auto' })
-                                }
-                                coarseHandTouch={coarseHandTouchHandlers(index)}
-                            >
-                                <GameCard
-                                    card={card}
-                                    cardback={cardback}
-                                    disabled={clickDisabled}
-                                    handDragArmUuidRef={
-                                        coarsePointer ? handDragArmUuidRef : undefined
-                                    }
-                                />
-                            </FanCardInScroll>
-                        );
-                    })}
+                                    coarseHandTouch={coarseHandTouchHandlers(index)}
+                                >
+                                    <GameCard
+                                        card={card}
+                                        cardback={cardback}
+                                        disabled={clickDisabled}
+                                        handDragArmUuidRef={
+                                            coarsePointer ? handDragArmUuidRef : undefined
+                                        }
+                                    />
+                                </FanCardInScroll>
+                            );
+                        });
+                    })()}
                 </Box>
             </Box>
         </Box>
@@ -512,6 +520,7 @@ interface FanCardInScrollProps {
     translateY: number;
     rotation: number;
     isHighlighted: boolean;
+    isArmed?: boolean;
     distanceFromHovered: number | null;
     n: number;
     needsHorizontalScroll?: boolean;
@@ -534,6 +543,7 @@ function FanCardInScroll({
     translateY,
     rotation,
     isHighlighted,
+    isArmed = false,
     distanceFromHovered,
     n,
     needsHorizontalScroll = false,
@@ -590,10 +600,10 @@ function FanCardInScroll({
                 transformOrigin: 'bottom center',
                 zIndex: zIndex,
                 pointerEvents: 'auto', // only cards capture events; empty hand area passes through
-                // Allow horizontal pan-scroll when the touch starts on a card slot.
-                // Without this, pointerEvents:'auto' on touch devices would swallow
-                // the touch before the scroll container can claim it as a horizontal swipe.
-                touchAction: 'pan-x',
+                // Single source of truth for touchAction on coarse-pointer hand cards.
+                // isArmed=true → 'none' lets react-dnd claim the gesture;
+                // isArmed=false → 'pan-x' lets the scroll container claim horizontal swipes.
+                touchAction: isArmed ? 'none' : 'pan-x',
             }}
             animate={{
                 y: isHighlighted ? -HOVER_LIFT_PX : translateY,

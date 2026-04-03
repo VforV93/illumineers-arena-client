@@ -659,11 +659,9 @@ const GameCard: React.FC<IGameCardProps> = ({
                                 : 'none'
                             : 'auto';
                     }
-                    if (canDragCard()) return 'none';
-                    const pt = getConnectedPlayerPrompt()?.promptType;
-                    const couldDragIfArmed =
-                        pt === 'ink' || pt === 'actionWindow';
-                    return couldDragIfArmed ? 'pan-x' : 'auto';
+                    // FanCardInScroll owns touchAction for coarse-pointer hand cards;
+                    // don't override it here so the single-level declaration stays authoritative.
+                    return undefined;
                 })(),
                 transform: isDragging
                     ? `rotate(${baseRotate}deg) scale(0.9)`
