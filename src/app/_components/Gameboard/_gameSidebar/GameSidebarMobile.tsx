@@ -185,7 +185,7 @@ export default function GameSidebarMobile({
                 <PlayerAvatar avatar={playerAvatar} size="3rem" role={playerRole as Role} />
                 <Typography sx={{ flex: 1, fontWeight: 500, fontSize: '0.875rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{playerName}</Typography>
                 <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '2px' }}>
-                    {isPlayerTurn && playerTimeRemaining && (
+                    {isPlayerTurn && playerTimeRemaining !== undefined && (
                         <Typography sx={playerTimerSx}>{formatTime(playerCountdown)}</Typography>
                     )}
                 </Box>
@@ -194,7 +194,7 @@ export default function GameSidebarMobile({
                 <PlayerAvatar avatar={opponentAvatar} size="3rem" role={opponentRole as Role} />
                 <Typography sx={{ flex: 1, fontWeight: 500, fontSize: '0.875rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{opponentName}</Typography>
                 <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '2px' }}>
-                    {!isPlayerTurn && opponentTimeRemaining && (
+                    {!isPlayerTurn && opponentTimeRemaining !== undefined && (
                         <Typography sx={{ fontFamily: 'monospace', fontWeight: 'bold', color: 'rgba(255, 255, 255, 0.5)', marginBottom: 0 }}>{formatTime(opponentCountdown)}</Typography>
                     )}
                 </Box>

@@ -35,7 +35,7 @@ export const MatchSettingsGroup: React.FC<MatchSettingsGroupProps> = ({
     gamesNumberAvailable,
     className,
 }) => {
-    const { data: ongoingGamesData } = useOngoingGamesQuery();
+    const { data: ongoingGamesData } = useOngoingGamesQuery({ enabled: gamesNumberAvailable });
 
     const { matchesInProgress, playersInQueue } = useMemo(() => {
         const bucket = ongoingGamesData?.ongoingGames?.ongoingGames?.find(
