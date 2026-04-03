@@ -277,18 +277,20 @@ export const OrderCardsPopupModal = ({ data }: OrderCardsPopupProps) => {
             </div>
 
             {/* DnD uses the GameBoard DndProvider only — a nested TouchBackend would violate react-dnd (two Touch backends). */}
-            <div className="flex flex-row gap-3 w-full min-w-0 overflow-x-auto overflow-y-hidden overscroll-x-contain py-2 justify-center [scrollbar-gutter:stable] [-webkit-overflow-scrolling:touch]">
-                {cards.map((card, index) => (
-                    <DraggableCard
-                        key={card.uuid}
-                        card={card}
-                        index={index}
-                        cardCount={cards.length}
-                        moveCard={moveCard}
-                        registerCardRef={registerCardRef}
-                        getCardRect={getCardRect}
-                    />
-                ))}
+            <div className="w-full min-w-0 overflow-x-auto overflow-y-hidden overscroll-x-contain py-2 [scrollbar-gutter:stable] [-webkit-overflow-scrolling:touch]">
+                <div className="flex flex-row gap-3 w-max mx-auto">
+                    {cards.map((card, index) => (
+                        <DraggableCard
+                            key={card.uuid}
+                            card={card}
+                            index={index}
+                            cardCount={cards.length}
+                            moveCard={moveCard}
+                            registerCardRef={registerCardRef}
+                            getCardRect={getCardRect}
+                        />
+                    ))}
+                </div>
             </div>
 
             <div className="flex flex-wrap gap-2 justify-center shrink-0">
