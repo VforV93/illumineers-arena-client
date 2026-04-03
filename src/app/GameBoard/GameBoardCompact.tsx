@@ -187,7 +187,7 @@ export default function GameBoardCompact(props: GameBoardLayoutProps) {
                         <Box sx={{ flex: 1, minWidth: 0 }}>
                             <HandZoneFanScroll isOpponent cardback={opponentCardback} cards={opponentHand} compactSize={false} />
                         </Box>
-                        <DeckPile cardback={opponentCardback} cardCount={opponentDeckCount} sx={{ marginTop: '0.375rem', flexShrink: 0 }} />
+                        <DeckPile trayPlayer={opponentPlayer} cardback={opponentCardback} cardCount={opponentDeckCount} sx={{ marginTop: '0.375rem', flexShrink: 0 }} />
                     </Box>
 
                     {/* Row 2: Opponent Zones — no LoreCounter (lore in compact sidebar) */}
@@ -319,7 +319,7 @@ export default function GameBoardCompact(props: GameBoardLayoutProps) {
                         <Box sx={{ flex: 1, minWidth: 0 }}>
                             <HandZoneFanScroll cardback={playerCardback} cards={playerHand} />
                         </Box>
-                        <DeckPile cardback={playerCardback} cardCount={playerDeckCount} sx={{ marginBottom: '0.375rem', flexShrink: 0 }} />
+                        <DeckPile trayPlayer={connectedPlayer} cardback={playerCardback} cardCount={playerDeckCount} sx={{ marginBottom: '0.375rem', flexShrink: 0 }} />
                     </Box>
                     <ActionAnimation />
                 </Box>

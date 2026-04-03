@@ -181,7 +181,7 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
                                 trayPlayer={opponentPlayer}
                             />
                         </Box>
-                        <DeckPile cardback={opponentCardback} cardCount={opponentDeckCount} compactSize sx={{ flexShrink: 0 }} />
+                        <DeckPile trayPlayer={opponentPlayer} cardback={opponentCardback} cardCount={opponentDeckCount} compactSize sx={{ flexShrink: 0 }} />
                     </Box>
 
                     {/* Row 3: Opponent Field — grid gives items strip a definite height share (flex-only was content-sized, breaking height:100% on ItemsZone) */}
@@ -286,7 +286,7 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
                                 trayPlayer={connectedPlayer}
                             />
                         </Box>
-                        <DeckPile cardback={playerCardback} cardCount={playerDeckCount} compactSize sx={{ flexShrink: 0 }} />
+                        <DeckPile trayPlayer={connectedPlayer} cardback={playerCardback} cardCount={playerDeckCount} compactSize sx={{ flexShrink: 0 }} />
                     </Box>
 
                     {/* Row 6: Player Hand - solo HandZone */}
