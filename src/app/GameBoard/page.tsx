@@ -22,10 +22,10 @@ import GameBoardDesktop from './GameBoardDesktop';
 import GameBoardCompact from './GameBoardCompact';
 import GameBoardMobile from './GameBoardMobile';
 
-const GameBoardOldLayout = dynamic(
-    () => import('./page.old').then((m) => ({ default: m.default })),
-    { ssr: false, loading: () => <GameBoardLoading /> }
-);
+// const GameBoardOldLayout = dynamic(
+//     () => import('./page.old').then((m) => ({ default: m.default })),
+//     { ssr: false, loading: () => <GameBoardLoading /> }
+// );
 
 function GameBoardLoading() {
     return (
@@ -36,7 +36,7 @@ function GameBoardLoading() {
 }
 
 export default function GameBoard() {
-    const [layoutPreference, setLayoutPreference] = useState<'new' | 'old' | null>(null);
+    // const [layoutPreference, setLayoutPreference] = useState<'new' | 'old' | null>(null);
 
     useEffect(() => {
         document.documentElement.style.overflow = 'hidden';
@@ -47,10 +47,10 @@ export default function GameBoard() {
         };
     }, []);
 
-    useEffect(() => {
-        const stored = typeof window !== 'undefined' ? localStorage.getItem(GAME_BOARD_LAYOUT_KEY) : null;
-        setLayoutPreference((stored === 'old' || stored === 'new') ? stored : 'new');
-    }, []);
+    // useEffect(() => {
+    //     const stored = typeof window !== 'undefined' ? localStorage.getItem(GAME_BOARD_LAYOUT_KEY) : null;
+    //     setLayoutPreference((stored === 'old' || stored === 'new') ? stored : 'new');
+    // }, []);
 
     const isTouchDevice = () =>
         typeof window !== 'undefined' &&
@@ -59,9 +59,9 @@ export default function GameBoard() {
             // @ts-expect-error legacy IE/Edge
             navigator.msMaxTouchPoints > 0);
 
-    if (layoutPreference === null) {
-        return <GameBoardLoading />;
-    }
+    // if (layoutPreference === null) {
+    //     return <GameBoardLoading />;
+    // }
 
     const isTouch = isTouchDevice();
     const backend = isTouch ? TouchBackend : HTML5Backend;
@@ -81,18 +81,18 @@ export default function GameBoard() {
           }
         : undefined;
 
-    if (layoutPreference === 'old') {
-        return (
-            <DndProvider backend={backend} options={dndOptions}>
-                <DragArrowProvider>
-                    <DropHighlightProvider>
-                        <GameBoardOldLayout />
-                        <DragPreviewLayer />
-                    </DropHighlightProvider>
-                </DragArrowProvider>
-            </DndProvider>
-        );
-    }
+    // if (layoutPreference === 'old') {
+    //     return (
+    //         <DndProvider backend={backend} options={dndOptions}>
+    //             <DragArrowProvider>
+    //                 <DropHighlightProvider>
+    //                     <GameBoardOldLayout />
+    //                     <DragPreviewLayer />
+    //                 </DropHighlightProvider>
+    //             </DragArrowProvider>
+    //         </DndProvider>
+    //     );
+    // }
 
     return (
         <DndProvider backend={backend} options={dndOptions}>
