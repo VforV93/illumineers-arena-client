@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ChevronDown, ChevronRight } from 'lucide-react';
+import { ChevronDown, ChevronRight, Star } from 'lucide-react';
 import { StoredDeck } from '../Cards/CardTypes';
 import { LorcanaGameFormat, SetCodeMap } from '@/app/_constants/constants';
 import { FormatBadge } from '@/app/_components/ui/badge';
@@ -71,6 +71,9 @@ function DeckOptionContent({ deck }: { deck: StoredDeck }) {
                         ))}
                     </span>
                 ) : null}
+                {deck.favourite && (
+                    <Star className="h-3 w-3 shrink-0 fill-yellow-400 text-yellow-400" />
+                )}
                 <span className="truncate">{deck.name}</span>
             </span>
             <span className="flex shrink-0 items-center justify-end gap-1">
@@ -100,7 +103,9 @@ const FavoriteDeckSelector: React.FC<IFavoriteDeckSelectorProps> = ({
 
     const { customDecks, builtInBySet } = useMemo(() => {
         const builtIn = savedDecks.filter((deck) => deck.isBuiltInDeck && deck.gameFormats && deck.gameFormats.length !== 0);
-        const custom = savedDecks.filter((deck) => !deck.isBuiltInDeck && (deck.gameFormats && deck.gameFormats.length !== 0));
+        const custom = savedDecks
+            .filter((deck) => !deck.isBuiltInDeck && (deck.gameFormats && deck.gameFormats.length !== 0))
+            .sort((a, b) => (b.favourite ? 1 : 0) - (a.favourite ? 1 : 0));
         const bySet = groupBuiltInDecksBySetCode(builtIn);
         return { customDecks: custom, builtInBySet: bySet };
     }, [savedDecks]);

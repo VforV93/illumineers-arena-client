@@ -38,7 +38,7 @@ import {
 } from '@/app/_components/ui/combobox';
 import { IDeckCard } from '@/app/_hooks/data/cards';
 import { generateDeterministicDeckID } from '@/app/_utils/DeckStorageUtils';
-import { Pencil } from 'lucide-react';
+import { Pencil, Star } from 'lucide-react';
 import { s3CardImageURL } from '@/app/_utils/s3Utils';
 import PreviewCardWithVariant from '@/app/_components/_sharedcomponents/Cards/PreviewCardWithVariant';
 import { LorcanaGameFormat } from '@/app/_constants/constants';
@@ -72,7 +72,7 @@ const DeckDetails: React.FC = () => {
 
     // Card map + deck mutations for editing
     const { data: cardMap = [] } = useCardMapQuery();
-    const { saveDeck, editDeck } = useDecksQuery({ enabled: false });
+    const { saveDeck, editDeck, toggleFavorite } = useDecksQuery({ enabled: false });
 
     // Implemented cards and filters for add-card panel
     const {
@@ -99,6 +99,12 @@ const DeckDetails: React.FC = () => {
     // Local save state
     const [isSaving, setIsSaving] = useState(false);
     const [editValidationError, setEditValidationError] = useState<string | null>(null);
+
+    // Favourite state — synced from server, toggled locally for immediate feedback
+    const [isFavourite, setIsFavourite] = useState(false);
+    useEffect(() => {
+        if (deck) setIsFavourite(deck.deck.favourite || false);
+    }, [deck]);
 
     // Handle errors from the single-deck hook
     useEffect(() => {
@@ -210,6 +216,17 @@ const DeckDetails: React.FC = () => {
             console.error('Failed to save variant preference:', error);
         }
     }
+
+    const handleToggleFavourite = async () => {
+        const newValue = !isFavourite;
+        setIsFavourite(newValue);
+        try {
+            await toggleFavorite(deckId, newValue);
+        } catch (error) {
+            setIsFavourite(!newValue);
+            console.error('Failed to toggle favourite:', error);
+        }
+    };
 
     const handleEditDeck = () => {
         setIsEditMode(true);
@@ -527,6 +544,17 @@ const DeckDetails: React.FC = () => {
                                     <h3 className="mb-0 text-[1.8rem] font-semibold leading-none tracking-tight text-foreground">
                                         {deck?.deck.name}
                                     </h3>
+                                )}
+                                {!isBuiltInDeck && !isEditMode && (
+                                    <AppButton
+                                        variant="ghost"
+                                        size="icon"
+                                        className="h-8 w-8 text-yellow-400 hover:text-yellow-300"
+                                        onClick={handleToggleFavourite}
+                                        title={isFavourite ? 'Remove from favourites' : 'Add to favourites'}
+                                    >
+                                        <Star className={`h-5 w-5 ${isFavourite ? 'fill-yellow-400' : ''}`} />
+                                    </AppButton>
                                 )}
                                 {hasUnimplementedCards && (
                                     <button
