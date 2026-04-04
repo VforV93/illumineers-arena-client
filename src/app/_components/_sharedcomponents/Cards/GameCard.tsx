@@ -657,18 +657,17 @@ const GameCard: React.FC<IGameCardProps> = ({
             sx={{
                 ...styles.cardContainer,
                 ...(isFading && styles.fadeOutEffect),
-                touchAction: (() => {
-                    if (card.zone !== 'hand' || !handDragArmUuidRef) {
-                        return canDragCard()
+                // FanCardInScroll owns touchAction for coarse-pointer hand cards;
+                // don't override it here so the single-level declaration stays authoritative.
+                ...(card.zone !== 'hand' || !handDragArmUuidRef
+                    ? {
+                        touchAction: canDragCard()
                             ? card.zone === 'hand'
                                 ? 'pan-x'
                                 : 'none'
-                            : 'auto';
+                            : 'auto',
                     }
-                    // FanCardInScroll owns touchAction for coarse-pointer hand cards;
-                    // don't override it here so the single-level declaration stays authoritative.
-                    return undefined;
-                })(),
+                    : {}),
                 transform: isDragging
                     ? `rotate(${baseRotate}deg) scale(0.9)`
                     : `rotate(${baseRotate}deg)`,
