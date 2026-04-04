@@ -67,7 +67,7 @@ export const articles: IArticle[] = [
 
             <p style="font-size: 1.2rem; color: #fff; margin-top: 1rem; margin-bottom: 0.5rem;"><strong>✨ More New Features</strong></p>
             <ul style="padding-left: 16px; margin-top: 4px; color: #B4DCEB;">
-                <li style="margin-bottom: 6px;">🃏 <strong>New Constructed cards</strong> – Almost every card in Constructed format is now implemented.</li>
+                <li style="margin-bottom: 6px;">🃏 <strong>New Constructed cards</strong> – All cards in Constructed format are now implemented!</li>
                 <li style="margin-bottom: 6px;">✏️ <strong>Edit deck</strong> – Tweak your lists without starting from scratch.</li>
                 <li style="margin-bottom: 6px;">⚔️ <strong>Best-of-three matches</strong> – now you can choose to play in Best-of-three format, not just a single game.</li>
             </ul>

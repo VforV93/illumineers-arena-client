@@ -40,7 +40,7 @@ export const deleteDecks = async (deckIds: string[]): Promise<string[]> => {
 
 export const toggleFavouriteDeck = async (deckId: string, isFavorite: boolean): Promise<void> => {
     try {
-        const result = await apiClient.put<{ success: boolean, message: string }>(`/api/deck/${deckId}/favorite`, {
+        const result = await apiClient.put<{ success: boolean, message: string }>(`/toggle-deck-favorite/${deckId}`, {
             isFavorite,
         });
 

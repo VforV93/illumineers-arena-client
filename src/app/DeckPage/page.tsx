@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
-import { Loader2, Trash2, Plus } from 'lucide-react';
+import { Loader2, Trash2, Plus, Star } from 'lucide-react';
 import { IDeckData } from '@/app/_hooks/data/cards';
 import AddDeckDialog from '@/app/_components/_sharedcomponents/DeckPage/AddDeckDialog';
 import ConfirmationDialog from '@/app/_components/_sharedcomponents/DeckPage/ConfirmationDialog';
@@ -162,17 +162,16 @@ const DeckPage: React.FC = () => {
     }
 
     // Toggle favorite status for a deck
-    // const handleToggleFavoriteClick = async (deckId: string, e: React.MouseEvent) => {
-    //     e.stopPropagation();
-    //     // we call the response
-    //     const deckFav = !userDecks.find((deck) => deck.deckID === deckId)?.favourite;
-    //     try {
-    //         await toggleFavorite(deckId, deckFav);
-    //     } catch (error) {
-    //         alert('There was an error when toggling favorite.');
-    //         console.log(error)
-    //     }
-    // };
+    const handleToggleFavoriteClick = async (deckId: string, e: React.MouseEvent) => {
+        e.stopPropagation();
+        const deckFav = !userDecks.find((deck) => deck.deckID === deckId)?.favourite;
+        try {
+            await toggleFavorite(deckId, deckFav);
+        } catch (error) {
+            alert('There was an error when toggling favorite.');
+            console.log(error);
+        }
+    };
 
     // Open delete confirmation dialog for a single deck
     const openDeleteDialog = (deckId: string) => {
@@ -242,6 +241,18 @@ const DeckPage: React.FC = () => {
                                     </ScrollableTitle>
 
                                     <div className="flex items-center gap-1">
+                                        {/* Favourite toggle — custom decks only */}
+                                        {type === CUSTOM_DECK_GROUP && (
+                                            <AppButton
+                                                variant="ghost"
+                                                size="icon"
+                                                className="h-6 w-6 p-0 text-yellow-400 hover:text-yellow-300"
+                                                onClick={(e) => handleToggleFavoriteClick(deck.deckID, e)}
+                                                title={deck.favourite ? 'Remove from favourites' : 'Add to favourites'}
+                                            >
+                                                <Star className={`h-4 w-4 ${deck.favourite ? 'fill-yellow-400' : ''}`} />
+                                            </AppButton>
+                                        )}
                                         {/* Card count icon */}
                                         {deck.unimplementedCards && deck.unimplementedCards.length > 0 && (
                                             <div className="flex items-center text-foreground text-sm">
