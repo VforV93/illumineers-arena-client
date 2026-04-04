@@ -76,7 +76,9 @@ export const MatchSettingsGroup: React.FC<MatchSettingsGroupProps> = ({
                         }
                     >
                         <SelectTrigger className="h-8 w-full border-none bg-transparent px-0 py-0 text-xs shadow-none focus:ring-0 focus:ring-offset-0 [&>span]:h-full [&>span]:flex [&>span]:items-center">
-                            <SelectValue placeholder="Format" />
+                            <SelectValue placeholder="Format">
+                                {format && <FormatBadge format={format} fullLabel className="text-[10px]" />}
+                            </SelectValue>
                         </SelectTrigger>
                         <SelectContent>
                             {LORCANA_GAME_FORMATS.map((fmt) => (
