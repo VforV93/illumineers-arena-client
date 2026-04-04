@@ -6,13 +6,18 @@ import { keyframes } from '@mui/system';
 import { useDrop, useDragLayer } from 'react-dnd';
 import { useDragArrow } from '@/app/_contexts/DragArrow.context';
 import { useDropHighlight, DROP_HIGHLIGHT_PRIORITY, type DropActionType } from '@/app/_contexts/DropHighlight.context';
+import {
+    DROP_HIGHLIGHT_INSET_BOX_SHADOW_GREEN,
+    locationDropTargetHighlightSx,
+    characterDropTargetHighlightSx,
+} from '@/app/_contexts/dropHighlightStyles';
 import GameCard from '@/app/_components/_sharedcomponents/Cards/GameCard';
 import { CardStyle, CardActionType } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import type { ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import type { ICardDataWithFade, LocationGroup } from './_subcomponents/useHandleCards';
 import { useGame } from '@/app/_contexts/Game.context';
 import { GAME_CARD_DRAG_TYPE } from '@/app/_constants/constants';
-import { hasLegalAction } from '../_sharedcomponents/Cards/cardUtils';
+import { hasLegalAction, hasLegalGenericPlayDrop } from '../_sharedcomponents/Cards/cardUtils';
 
 interface PlayZoneProps {
     /** When true, uses opponent field styling; when false, player field. */
@@ -152,16 +157,7 @@ const LocationDropTarget: React.FC<LocationDropTargetProps> = ({ location, isOpp
         }
     }, [isOver, canDrop, isOpponent, setTargetRect]);
 
-    const highlightStyles = showDropHighlight
-        ? {
-              outline: `2px solid ${isOpponent ? 'var(--selection-red)' : 'var(--selection-green)'}`,
-              outlineOffset: '2px',
-              borderRadius: '0.5rem',
-              boxShadow: isOpponent
-                  ? '0 0 12px rgba(255, 80, 80, 0.6)'
-                  : '0 0 12px rgba(114, 249, 121, 0.4)',
-          }
-        : {};
+    const highlightStyles = showDropHighlight ? locationDropTargetHighlightSx(isOpponent) : {};
 
     const combinedSx = Array.isArray(sx) ? [...sx, highlightStyles] : [sx || {}, highlightStyles];
 
@@ -228,7 +224,7 @@ const CharacterDropTarget: React.FC<CharacterDropTargetProps> = ({ character, is
         // Dragging a shift character from hand onto our character to play with shift
         const hasShiftAction = hasLegalAction(c, CardActionType.PlayWithShift);
         if (isFromHand && hasShiftAction) {
-            const shiftTargets = c.legalActionDetails?.playShift?.legalTargetUuids;
+            const shiftTargets = c.legalActionDetails?.playWithShift?.legalTargetUuids;
             return !!shiftTargets && shiftTargets.includes(character.uuid);
         }
 
@@ -305,15 +301,12 @@ const CharacterDropTarget: React.FC<CharacterDropTargetProps> = ({ character, is
         }
     }, [isOver, canDrop, isOpponent, setTargetRect]);
 
+    const exertedInPlayRotation = Boolean(
+        character.exerted && character.zone !== 'inkwell' && character.zone !== 'location',
+    );
+
     const highlightStyles = showDropHighlight
-        ? {
-              outline: `2px solid ${isOpponent ? 'var(--selection-red)' : 'var(--selection-green)'}`,
-              outlineOffset: '2px',
-              borderRadius: '0.5rem',
-              boxShadow: isOpponent
-                  ? '0 0 12px rgba(255, 80, 80, 0.6)'
-                  : '0 0 12px rgba(114, 249, 121, 0.4)',
-          }
+        ? characterDropTargetHighlightSx(isOpponent, exertedInPlayRotation)
         : {};
 
     const combinedSx = Array.isArray(sx) ? [...sx, highlightStyles] : [sx || {}, highlightStyles];
@@ -344,13 +337,7 @@ function PlayZone({
         if (isOpponent) return false;
         const c = item.card;
         return (
-            hasLegalAction(
-                c,
-                CardActionType.Play,
-                CardActionType.PlayWithShift,
-                CardActionType.PlayWithSing,
-                CardActionType.PlayWithSingTogether
-            ) &&
+            hasLegalGenericPlayDrop(c) &&
             c.zone === 'hand' &&
             c.selectable &&
             c.controllerId === connectedPlayer &&
@@ -643,10 +630,8 @@ function PlayZone({
                 styles.fieldRow,
                 sx,
                 showDropHighlight && {
-                    outline: '2px solid var(--selection-green)',
-                    outlineOffset: '2px',
                     borderRadius: '0.5rem',
-                    boxShadow: '0 0 12px rgba(114, 249, 121, 0.4)',
+                    boxShadow: DROP_HIGHLIGHT_INSET_BOX_SHADOW_GREEN,
                 },
             ]}
         > {!hasCards ? (

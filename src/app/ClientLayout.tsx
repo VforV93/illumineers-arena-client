@@ -23,10 +23,11 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
     const pagesWithWebsocket = ['/GameBoard', '/lobby', '/quickGame'];
     const isPageWithWebsocket = pagesWithWebsocket.includes(path);
     const isGameBoard = path === '/GameBoard';
+    const isQuickGame = path === '/quickGame';
     const hideShell = PAGES_WITHOUT_SHELL.includes(path);
 
     const shell = (
-        <div className="flex min-h-screen min-h-[100dvh] flex-col">
+        <div className={`flex flex-col ${(isGameBoard || isQuickGame)? 'h-[100dvh] overflow-hidden' : 'min-h-screen min-h-[100dvh]'}`}>
             {!hideShell && <Navbar />}
             <main className="flex-1 flex flex-col min-h-0">{children}</main>
             {!hideShell && <Footer />}

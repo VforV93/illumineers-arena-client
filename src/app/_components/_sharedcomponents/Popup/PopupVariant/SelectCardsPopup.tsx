@@ -8,6 +8,7 @@ import { useGame } from '@/app/_contexts/Game.context';
 import { CardStyle } from '../../Cards/CardTypes';
 import GameCard from '../../Cards/GameCard';
 import { PlayerTimerBadge } from '@/app/_components/_sharedcomponents/PlayerTimer/PlayerTimerBadge';
+import { GamePromptButton } from '@/app/_components/Gameboard/_shared/GamePromptButton';
 
 interface ButtonProps {
     data: SelectCardsPopup;
@@ -79,7 +80,7 @@ export const SelectCardsPopupModal = ({ data }: ButtonProps) => {
                 <h2 className="text-xl font-medium text-center text-foreground flex-1 min-w-0 truncate px-10 sm:text-lg">
                     {data.title}
                 </h2>
-                {data.title === 'Mulligan Step' ?
+                {(data.title === 'Mulligan Step' && timeRemaining) ?
                     <PlayerTimerBadge
                         timeRemaining={timeRemaining}
                         timeRemainingStatus={timeRemainingStatus}
@@ -144,16 +145,14 @@ export const SelectCardsPopupModal = ({ data }: ButtonProps) => {
 
             <footer className="flex flex-wrap gap-2 justify-center shrink-0 pt-1">
                 {data.buttons.map((button, index) => (
-                    <AppButton
-                        key={`${button.arg}:${index}`}
-                        variant="primary"
-                        disabled={button.disabled}
-                        onClick={() => {
-                            sendGameMessage([button.command, button.arg, data.uuid]);
-                        }}
-                    >
-                        {button.text}
-                    </AppButton>
+                    <GamePromptButton
+                    key={`${button.arg}:${index}`}
+                    button={button}
+                    sendGameMessage={sendGameMessage}
+                    disabled={button.disabled}
+                    className="w-auto"
+                    size="lg"
+                />
                 ))}
             </footer>
         </div>

@@ -1,6 +1,8 @@
 'use client';
 
 import { Box } from '@mui/material';
+import { useGame } from '../_contexts/Game.context';
+import { usePassConfirmation } from '../_components/Gameboard/_gameSidebar/GameSidebarShared';
 import GameSidebar from '../_components/Gameboard/GameSidebar';
 import InkwellZone from '../_components/Gameboard/InkwellZone';
 import DiscardPile from '../_components/Gameboard/DiscardPile';
@@ -125,9 +127,12 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
         opponentDeckCount,
     } = props;
 
+    const { sendGameMessage } = useGame();
+    const { passConfirmDialog } = usePassConfirmation(sendGameMessage);
+
     const gridTemplateRows = !hideMenuTitle
-        ? '0.28fr 0.82fr 2.4fr auto 2.4fr 0.78fr 1fr'
-        : '0.32fr 0.78fr 2.55fr 2.55fr 0.78fr 1fr';
+        ? '0.28fr 1fr 2.4fr auto 2.4fr 1fr 1fr'
+        : '0.32fr 1fr 2.55fr 2.55fr 1fr 1fr';
 
     return (
         <Box sx={styles.container} onContextMenu={(e) => e.preventDefault()}>
@@ -164,8 +169,8 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
                             marginTop: '-0.125rem',
                         }}
                     >
-                        <DiscardPile trayPlayer={opponentPlayer} isOpponent compactSize sx={{ flexShrink: 0 }} />
-                        <Box sx={{ flex: 1, minWidth: 0 }}>
+                        <DiscardPile trayPlayer={opponentPlayer} compactSize sx={{ flexShrink: 0 }} />
+                        <Box sx={{ flex: 1, minWidth: 0, height: '100%' }}>
                             <InkwellZone
                                 available={opponentAvailableInk}
                                 total={opponentInkwell.length}
@@ -205,7 +210,6 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
                             >
                                 <ItemsZone
                                     items={displayOpponentItems}
-                                    newShiftedParentIds={newShiftedParentIds}
                                     isOpponent
                                     sx={{ width: '100%', height: '100%', minHeight: 0 }}
                                 />
@@ -263,7 +267,6 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
                             >
                                 <ItemsZone
                                     items={displayPlayerItems}
-                                    newShiftedParentIds={newShiftedParentIds}
                                     sx={{ width: '100%', height: '100%', minHeight: 0 }}
                                 />
                             </Box>
@@ -273,7 +276,7 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
                     {/* Row 5: Discard + Inkwell + Deck player */}
                     <Box sx={{ display: 'flex', gap: '0.375rem', alignItems: 'center', minHeight: 0 }}>
                         <DiscardPile trayPlayer={connectedPlayer} compactSize sx={{ flexShrink: 0 }} />
-                        <Box sx={{ flex: 1, minWidth: 0 }}>
+                        <Box sx={{ flex: 1, minWidth: 0, height: '100%' }}>
                             <InkwellZone
                                 available={playerAvailableInk}
                                 total={playerInkwell.length}
@@ -316,6 +319,7 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
                 tabs={preferenceTabs}
                 gameEndState={gameEndState}
             />
+            {passConfirmDialog}
         </Box>
     );
 }

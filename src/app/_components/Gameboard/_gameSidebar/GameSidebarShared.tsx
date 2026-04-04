@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
+import { useBreakpointName } from '@/app/_components/Gameboard/_subcomponents/useBreakpointName';
 import { Box, Typography, IconButton } from '@mui/material';
 import { keyframes } from '@mui/system';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
@@ -10,11 +11,33 @@ import { usePlayerTimer } from '@/app/_hooks/usePlayerTimer';
 import { Role } from '@/app/_utils/roleUtils';
 import { AppDialog } from '@/app/_components/ui/AppDialog/AppDialog';
 import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
+import { GamePromptButton } from '@/app/_components/Gameboard/_shared/GamePromptButton';
+import {
+    shouldShowGameTrayPromptButtons,
+    type IGamePromptButton,
+} from '@/app/_components/Gameboard/_shared/gamePromptTypes';
+import { usePassConfirmDialogShortcuts } from '@/app/_components/Gameboard/_shared/useGamePromptShortcuts';
 import { PASS_REQUEST_EVENT } from '@/app/_components/Gameboard/gameBoardConstants';
 import { getPlayerTimerDisplayStyle } from '../../_sharedcomponents/PlayerTimer/PlayerTimerBadge';
 
 export const SIDEBAR_WIDTH_FULL = 256;
 export const SIDEBAR_WIDTH_COMPACT = 50;
+
+export function useSidebarWidthFull() {
+    const breakpoint = useBreakpointName();
+    return breakpoint === 'xxxl' ? 400 :
+           breakpoint === 'xxl'  ? 360 :
+           breakpoint === 'xl'   ? 300 :
+           SIDEBAR_WIDTH_FULL;
+}
+
+export function useSidebarWidthCompact() {
+    const breakpoint = useBreakpointName();
+    return breakpoint === 'xxxl' ? 80 :
+           breakpoint === 'xxl'  ? 72 :
+           breakpoint === 'xl'   ? 64 :
+           SIDEBAR_WIDTH_COMPACT;
+}
 
 // export const pulseYellowTimer = keyframes`
 //   0% { background: rgba(0, 0, 0, 0.3); }
@@ -28,13 +51,8 @@ export const SIDEBAR_WIDTH_COMPACT = 50;
 // `;
 
 
-export interface IPassButtonProps {
-    command: string;
-    arg: string;
-    text: string;
-    uuid: string;
-    disabled?: boolean;
-}
+/** Same shape as `IGamePromptButton` (server prompt button). */
+export type IPassButtonProps = IGamePromptButton;
 
 export interface PlayerAvatarWithNameProps {
     name: string;
@@ -63,6 +81,7 @@ export function PlayerAvatarWithName({
     const pillSize = isCompact ? '2.75rem' : '3.5rem';
 
     if (leftLayout) {
+        /** Root none: expanded name can paint over the board; only the avatar receives hits (compact sidebar stacks above main). */
         const containerSx = {
             position: 'relative' as const,
             display: 'flex',
@@ -80,6 +99,7 @@ export function PlayerAvatarWithName({
             cursor: 'pointer',
             flexShrink: 0,
             marginRight: `calc(50% - ${size}/2)`,
+            pointerEvents: 'none' as const,
             '&:hover': {
                 width: 'auto',
                 minWidth: pillSize,
@@ -103,13 +123,23 @@ export function PlayerAvatarWithName({
                         opacity: isExtended ? 1 : 0,
                         transition: 'max-width 0.3s ease-in-out, opacity 0.3s ease-in-out',
                         marginRight: size,
+                        pointerEvents: 'none' as const,
                     }}
                 >
                     <Typography sx={{ color: 'white', fontSize: '0.75rem', fontWeight: 'bold', paddingRight: '0.25rem' }}>
                         {name}
                     </Typography>
                 </Box>
-                <Box sx={{ position: 'absolute', right: 0, top: '50%', transform: 'translateY(-50%)', flexShrink: 0 }}>
+                <Box
+                    sx={{
+                        position: 'absolute',
+                        right: 0,
+                        top: '50%',
+                        transform: 'translateY(-50%)',
+                        flexShrink: 0,
+                        pointerEvents: 'auto' as const,
+                    }}
+                >
                     <PlayerAvatar avatar={avatar} size={size} sx={{ width: size, height: size }} role={role} />
                 </Box>
             </Box>
@@ -177,11 +207,7 @@ export function useShowPassButton(
 ) {
     if (!playerState?.promptState?.buttons)
         return { show: false, passButton: null as IPassButtonProps | null };
-    const showTray =
-        playerState.promptState.promptType === 'actionWindow' ||
-        playerState.promptState.promptType === 'ink' ||
-        playerState.promptState.promptType === 'distributeAmongTargets' ||
-        !!playerState.promptState.selectCardMode;
+    const showTray = shouldShowGameTrayPromptButtons(playerState.promptState);
     const passButton = playerState.promptState.buttons.find((b: IPassButtonProps) => b.arg === 'pass') ?? null;
     return { show: showTray && !!passButton, passButton };
 }
@@ -195,6 +221,7 @@ export function useGameSidebarData() {
 
     const playerTimeRemaining = playerState?.timeRemaining;
     const opponentTimeRemaining = gameState?.players?.[opponentPlayer]?.timeRemaining;
+
 
     const { countdown: playerCountdown, isWarning: timerWarning, isDanger: timerDanger } = usePlayerTimer(
         playerTimeRemaining ?? 0,
@@ -233,6 +260,8 @@ export function useGameSidebarData() {
         opponentName,
         opponentAvatar,
         opponentRole,
+        playerTimeRemaining,
+        opponentTimeRemaining,
         playerCountdown: playerCountdown ?? 0,
         opponentCountdown: opponentCountdown ?? 0,
         playerTimerSx,
@@ -278,27 +307,12 @@ export function usePassConfirmation(sendGameMessage: (msg: unknown[]) => void) {
         return () => window.removeEventListener(PASS_REQUEST_EVENT as string, onRequestPass as EventListener);
     }, [openPassConfirmation]);
 
-    useEffect(() => {
-        if (!passConfirmationOpen) return;
-        const handleKeyDown = (event: KeyboardEvent) => {
-            const target = event.target as HTMLElement | null;
-            if (target) {
-                const tagName = target.tagName.toLowerCase();
-                const isTextInput =
-                    tagName === 'input' || tagName === 'textarea' || target.isContentEditable;
-                if (isTextInput) return;
-            }
-            if (event.code === 'Escape') {
-                event.preventDefault();
-                cancelPass();
-            } else if (event.code === 'Space' && pendingPassButton) {
-                event.preventDefault();
-                confirmPass();
-            }
-        };
-        document.addEventListener('keydown', handleKeyDown);
-        return () => document.removeEventListener('keydown', handleKeyDown);
-    }, [passConfirmationOpen, cancelPass, confirmPass, pendingPassButton]);
+    usePassConfirmDialogShortcuts({
+        open: passConfirmationOpen,
+        pendingPassButton,
+        cancelPass,
+        confirmPass,
+    });
 
     const passConfirmDialog = (
         <AppDialog
@@ -315,9 +329,12 @@ export function usePassConfirmation(sendGameMessage: (msg: unknown[]) => void) {
                         Cancel
                     </AppButton>
                     {pendingPassButton && (
-                        <AppButton variant="pass" onClick={confirmPass} className="min-w-[120px]">
-                            {pendingPassButton.text}
-                        </AppButton>
+                        <GamePromptButton
+                            button={pendingPassButton}
+                            sendGameMessage={sendGameMessage}
+                            overrideClick={confirmPass}
+                            className="min-w-[120px]"
+                        />
                     )}
                 </div>
             }

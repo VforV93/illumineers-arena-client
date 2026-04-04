@@ -6,6 +6,7 @@ import { CardActionType } from '@/app/_components/_sharedcomponents/Cards/CardTy
 import type { ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import { useGame } from '@/app/_contexts/Game.context';
 import { useDropHighlight, DROP_HIGHLIGHT_PRIORITY } from '@/app/_contexts/DropHighlight.context';
+import { DROP_HIGHLIGHT_INSET_BOX_SHADOW_GREEN } from '@/app/_contexts/dropHighlightStyles';
 import { GAME_CARD_DRAG_TYPE } from '@/app/_constants/constants';
 import { hasLegalAction } from '../_sharedcomponents/Cards/cardUtils';
 
@@ -90,10 +91,12 @@ export default function LoreCounter({ count, isCompact = false, isOpponent = fal
                 className={[
                     'lore-counter',
                     isCompact ? 'lore-counter--compact' : '',
-                    showDropHighlight ? 'lore-counter--highlight' : '',
                 ]
                     .filter(Boolean)
                     .join(' ')}
+                style={
+                    showDropHighlight ? { boxShadow: DROP_HIGHLIGHT_INSET_BOX_SHADOW_GREEN } : undefined
+                }
             >
                 <div
                     className={[
@@ -139,6 +142,7 @@ export default function LoreCounter({ count, isCompact = false, isOpponent = fal
                     aspect-ratio: 18 / 25;
                     --d: 400px;
                     --angle: 45deg;
+                    container-type: size;
                 }
 
                 .lore-counter--compact {
@@ -146,12 +150,6 @@ export default function LoreCounter({ count, isCompact = false, isOpponent = fal
                     height: 2.8rem;
                     aspect-ratio: 1 / 1;
                     background-position: 50% 52%;
-                }
-
-                .lore-counter--highlight {
-                    outline: 2px solid var(--selection-green);
-                    outline-offset: 2px;
-                    box-shadow: 0 0 12px rgba(114, 249, 121, 0.4);
                 }
 
                 .lore-counter::before {
@@ -210,18 +208,21 @@ export default function LoreCounter({ count, isCompact = false, isOpponent = fal
                     justify-content: center;
                     text-align: center;
                     line-height: 1;
-                    font-size: 3.1rem;
+                    font-size: 65cqw;
                     font-weight: bold;
                     color: #ffffff;
                     text-shadow: 0 0 8px rgba(0, 0, 0, 0.6);
-                    -webkit-text-stroke: 3px rgba(0, 0, 0, 0.35);
+                    -webkit-text-stroke: 0.06em rgba(0, 0, 0, 0.35);
                     paint-order: stroke fill;
                     z-index: 2;
+                    position: relative;
+                    top: 8cqw;
                 }
 
                 .lore-counter__count--compact {
                     font-size: 2.3rem;
-                    -webkit-text-stroke: 2px rgba(0, 0, 0, 0.35);
+                    -webkit-text-stroke: 0.06em rgba(0, 0, 0, 0.35);
+                    top: 0;
                 }
 
                 .lore-counter__animations {

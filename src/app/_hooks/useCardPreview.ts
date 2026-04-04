@@ -12,6 +12,7 @@ interface UseCardPreviewReturn {
     open: boolean;
     previewImage: string | null;
     handlePreviewOpen: (event: React.MouseEvent<HTMLElement>, imageUrl?: string) => void;
+    handlePreviewOpenElement: (element: HTMLElement, imageUrl?: string) => void;
     handlePreviewClose: () => void;
     setPreviewImage: (image: string | null) => void;
     popoverConfig: () => { anchorOrigin: PopoverOrigin; transformOrigin: PopoverOrigin };
@@ -44,6 +45,14 @@ export const useCardPreview = (options: UseCardPreviewOptions = {}): UseCardPrev
         }, hoverDelay);
     }, [hoverDelay]);
 
+    const handlePreviewOpenElement = useCallback((element: HTMLElement, imageUrl?: string) => {
+        clearTimeout(hoverTimeout.current);
+        setAnchorElement(element);
+        if (imageUrl) {
+            setPreviewImage(imageUrl);
+        }
+    }, []);
+
     const handlePreviewClose = useCallback(() => {
         clearTimeout(hoverTimeout.current);
         setAnchorElement(null);
@@ -62,6 +71,7 @@ export const useCardPreview = (options: UseCardPreviewOptions = {}): UseCardPrev
         open,
         previewImage,
         handlePreviewOpen,
+        handlePreviewOpenElement,
         handlePreviewClose,
         setPreviewImage,
         popoverConfig

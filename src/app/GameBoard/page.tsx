@@ -39,6 +39,15 @@ export default function GameBoard() {
     const [layoutPreference, setLayoutPreference] = useState<'new' | 'old' | null>(null);
 
     useEffect(() => {
+        document.documentElement.style.overflow = 'hidden';
+        document.body.style.overflow = 'hidden';
+        return () => {
+            document.documentElement.style.overflow = '';
+            document.body.style.overflow = '';
+        };
+    }, []);
+
+    useEffect(() => {
         const stored = typeof window !== 'undefined' ? localStorage.getItem(GAME_BOARD_LAYOUT_KEY) : null;
         setLayoutPreference((stored === 'old' || stored === 'new') ? stored : 'new');
     }, []);
@@ -59,16 +68,15 @@ export default function GameBoard() {
     const dndOptions = isTouch
         ? {
               enableMouseEvents: true,
-              // Attiva il drag solo dopo una pressione prolungata,
-              // così il tap/scroll breve resta libero per scrollare la mano.
-              delayTouchStart: 180, // ms
-              // Piccolo margine di movimento prima di considerare il drag
+              delayTouchStart: 0,
               touchSlop: 8,
-              // Movimenti quasi orizzontali = scroll della mano, non drag
-              // 0° ≈ verso destra, 180° ≈ verso sinistra
+              // Quasi-orizzontale = scroll (mano), non avvio drag. Angolo = atan2(dy,dx)*180/π + 180
+              // (vedi react-dnd-touch-backend inAngleRanges).
+              // Solo quasi-orizzontale: 135° = diagonale verso l’alto (drag tipico) e finiva in _isScrolling.
               scrollAngleRanges: [
-                  { start: -15, end: 15 },
-                  { start: 165, end: 195 },
+                  { start: 168, end: 192 },
+                  { start: 348, end: 360 },
+                  { start: 0, end: 12 },
               ],
           }
         : undefined;
@@ -109,7 +117,8 @@ function GameBoardNewLayout() {
     const { playWinSound, playGameOverSound } = useSoundHandler();
     const hasPlayedWinSound = useRef(false);
 
-    const isCompact = useMediaQuery('(max-width: 1040px)');
+    const isPortrait = useMediaQuery('(orientation: portrait)');
+    const isCompact = useMediaQuery('(max-width: 1040px)') || isPortrait;
     const isMobile = useMediaQuery('(max-width: 640px)');
 
     const { gameState, connectedPlayer, getOpponent, isSpectator, lobbyState } = useGame();

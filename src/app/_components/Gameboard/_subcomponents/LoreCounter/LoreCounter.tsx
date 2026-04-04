@@ -3,6 +3,7 @@ import { Box, Button, keyframes, Stack } from '@mui/material';
 import { useDrop } from 'react-dnd';
 import { useGame } from '@/app/_contexts/Game.context';
 import { useDropHighlight, DROP_HIGHLIGHT_PRIORITY } from '@/app/_contexts/DropHighlight.context';
+import { DROP_HIGHLIGHT_INSET_BOX_SHADOW_GREEN } from '@/app/_contexts/dropHighlightStyles';
 import { debugBorder } from '@/app/_utils/debug';
 import { CardActionType } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import type { ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
@@ -106,10 +107,8 @@ const LoreCounter: React.FC<ILoreCounterProps> = ({
             width: '100%',
         },
         containerDropHighlight: {
-            outline: '2px solid var(--selection-green)',
-            outlineOffset: '2px',
             borderRadius: '0.5rem',
-            boxShadow: '0 0 12px rgba(114, 249, 121, 0.4)',
+            boxShadow: DROP_HIGHLIGHT_INSET_BOX_SHADOW_GREEN,
         },
         numberContainer: {
             display: 'flex',

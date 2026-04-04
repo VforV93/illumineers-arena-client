@@ -34,7 +34,7 @@ export const ChooseModalPopupModal = ({ data }: ChooseModalPopupModalProps) => {
     const playerState = gameState?.players?.[connectedPlayer];
     const timeRemaining = playerState?.timeRemaining as number | undefined;
     const timeRemainingStatus = playerState?.timeRemainingStatus as string | undefined;
-    const showSetupTimer = gameState?.phase === 'setup' && !isMinimized;
+    const showSetupTimer = gameState?.phase === 'setup' && !isMinimized && timeRemaining !== undefined;
 
     const card = useMemo(() => {
         const opponent = getOpponent(connectedPlayer);

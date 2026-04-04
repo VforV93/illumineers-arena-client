@@ -5,13 +5,14 @@ import { Box, Typography, useTheme } from '@mui/material';
 import { keyframes } from '@mui/system';
 import { useDrop } from 'react-dnd';
 import GameCard from '@/app/_components/_sharedcomponents/Cards/GameCard';
-import { CardStyle, CardActionType } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
+import { CardStyle } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import type { ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import type { ICardDataWithFade } from './_subcomponents/useHandleCards';
 import { useGame } from '@/app/_contexts/Game.context';
 import { useDropHighlight, DROP_HIGHLIGHT_PRIORITY } from '@/app/_contexts/DropHighlight.context';
+import { DROP_HIGHLIGHT_INSET_INNER_GLOW_GREEN } from '@/app/_contexts/dropHighlightStyles';
 import { GAME_CARD_DRAG_TYPE } from '@/app/_constants/constants';
-import { hasLegalAction } from '../_sharedcomponents/Cards/cardUtils';
+import { hasLegalGenericPlayDrop } from '../_sharedcomponents/Cards/cardUtils';
 
 const ITEMS_ZONE_ID = 'items-zone-player';
 
@@ -25,6 +26,8 @@ const CARD_DIMENSIONS = {
     md: { width: 72 },
     lg: { width: 72 },
     xl: { width: 96 },
+    xxl: { width: 120 },
+    xxxl: { width: 152 },
 } as const;
 
 const dropCardAnimation = keyframes`
@@ -52,8 +55,6 @@ const dropCardAnimation = keyframes`
 export interface ItemsZoneProps {
     /** Item cards in play. */
     items?: ICardDataWithFade[];
-    /** Set of card uuids that should play the "just shifted" animation. */
-    newShiftedParentIds?: Set<string>;
     /** Reserved for layout variants; both use the same horizontal row + scroll behavior. */
     variant?: 'strip' | 'zone';
     /** When true, render only card nodes (no wrapper) so parent flex can wrap with other content. */
@@ -65,7 +66,6 @@ export interface ItemsZoneProps {
 
 function ItemsZone({
     items = [],
-    newShiftedParentIds = new Set(),
     variant: _variant = 'zone',
     renderInline = false,
     isOpponent = false,
@@ -78,13 +78,7 @@ function ItemsZone({
         if (isOpponent) return false;
         const c = item.card;
         return (
-            hasLegalAction(
-                c,
-                CardActionType.Play,
-                CardActionType.PlayWithShift,
-                CardActionType.PlayWithSing,
-                CardActionType.PlayWithSingTogether
-            ) &&
+            hasLegalGenericPlayDrop(c) &&
             c.zone === 'hand' &&
             c.selectable &&
             c.controllerId === connectedPlayer &&
@@ -151,6 +145,12 @@ function ItemsZone({
             [theme.breakpoints.up('xl')]: {
                 minHeight: `calc(${CARD_DIMENSIONS.xl.width}px * 376 / 367)`,
             },
+            [theme.breakpoints.up('xxl')]: {
+                minHeight: `calc(${CARD_DIMENSIONS.xxl.width}px * 376 / 367)`,
+            },
+            [theme.breakpoints.up('xxxl')]: {
+                minHeight: `calc(${CARD_DIMENSIONS.xxxl.width}px * 376 / 367)`,
+            },
         },
         zonePlaceholder: {
             fontSize: '0.75rem',
@@ -162,25 +162,17 @@ function ItemsZone({
             maxHeight: '100%',
             flexShrink: 0,
             alignSelf: 'stretch',
+            borderRadius: '0.5rem',
             aspectRatio: ITEM_CARD_ASPECT_RATIO,
             width: 'auto',
             display: 'flex',
-        },
-        shiftedCardAnimation: {
-            animation: `${dropCardAnimation} 1s ease forwards`,
-            borderRadius: '0.5rem',
         },
     };
 
     const renderItemCard = (card: ICardDataWithFade) => (
         <Box
             key={card.uuid}
-            sx={[
-                styles.cardItem,
-                newShiftedParentIds.has(card.uuid)
-                    ? styles.shiftedCardAnimation
-                    : { borderRadius: '0.5rem' },
-            ]}
+            sx={styles.cardItem}
         >
             <GameCard
                 card={card}
@@ -204,7 +196,7 @@ function ItemsZone({
                     sx,
                     showDropHighlight && {
                         border: '2px solid var(--selection-green)',
-                        boxShadow: '0 0 12px rgba(114, 249, 121, 0.4)',
+                        boxShadow: DROP_HIGHLIGHT_INSET_INNER_GLOW_GREEN,
                     },
                 ]}
             >
@@ -224,7 +216,7 @@ function ItemsZone({
                 sx,
                 showDropHighlight && {
                     border: '2px solid var(--selection-green)',
-                    boxShadow: '0 0 12px rgba(114, 249, 121, 0.4)',
+                    boxShadow: DROP_HIGHLIGHT_INSET_INNER_GLOW_GREEN,
                 },
             ]}
         >

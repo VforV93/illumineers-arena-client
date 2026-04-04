@@ -54,7 +54,7 @@ export enum CardActionType {
 export interface ILegalActionDetails {
     challenge?: { legalTargetUuids: string[] };
     playWithSing?: { legalSingerUuids: string[] };
-    playShift?: { legalTargetUuids: string[] };
+    playWithShift?: { legalTargetUuids: string[] };
     moveToLocation?: { legalTargetUuids: string[] };
 }
 export interface ICardData {

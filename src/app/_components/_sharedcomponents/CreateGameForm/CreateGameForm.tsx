@@ -343,6 +343,7 @@ const CreateGameForm: React.FC<ICreateGameFormProps> = ({
                                 onFormatChange={handleChangeFormat}
                                 gamesToWinMode={gamesToWinMode as GamesToWinMode}
                                 onGamesToWinModeChange={handleChangeGamesToWinMode}
+                                gamesNumberAvailable={false}
                             />
                         </div>
                         {/* Privacy Selection */}

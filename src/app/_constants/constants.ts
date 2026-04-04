@@ -174,3 +174,6 @@ export type GameBoardLayoutPreference = 'new' | 'old';
 
 /** Drag type for react-dnd: game card dragged onto zones */
 export const GAME_CARD_DRAG_TYPE = 'GAME_CARD';
+
+/** In-play character tilt when exerted; must match drop highlight rotation (characterDropTargetHighlightSx). */
+export const IN_PLAY_EXERTED_CHARACTER_ROTATE_DEG = 4;

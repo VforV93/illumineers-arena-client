@@ -14,6 +14,7 @@ import MessageBoxCenter from '../_components/Gameboard/_subcomponents/MessageBox
 import CardActionTrayNew from '../_components/Gameboard/_subcomponents/PlayerTray/CardActionTrayNew';
 import HandZoneFanScroll from '../_components/Gameboard/HandZoneFanScroll';
 import ActionAnimation from '../_components/Gameboard/_subcomponents/Animation/ActionAnimation';
+import { useBreakpointName } from '../_components/Gameboard/_subcomponents/useBreakpointName';
 import type { GameBoardLayoutProps } from './GameBoard.types';
 
 const styles = {
@@ -68,6 +69,14 @@ const styles = {
         gap: '0.375rem',
         padding: ' 0 0.75rem',
         position: 'relative' as const,
+        '@media (min-width: 2560px)': {
+            gap: '0.5rem',
+            padding: '0 1rem',
+        },
+        '@media (min-width: 3840px)': {
+            gap: '0.75rem',
+            padding: '0 1.5rem',
+        },
     },
     opponentHandRow: {
         display: 'flex',
@@ -138,9 +147,16 @@ export default function GameBoardDesktop(props: GameBoardLayoutProps) {
         opponentDeckCount,
     } = props;
 
+    const breakpoint = useBreakpointName();
+    const playRowFr =
+        breakpoint === 'xxxl' ? '3.5fr' :
+        breakpoint === 'xxl'  ? '3fr' :
+        breakpoint === 'xl'   ? '2.5fr' :
+        '2fr';
+
     const gridTemplateRows = !hideMenuTitle
-        ? '1fr 1fr 1.8fr auto 2fr 1fr 1fr'
-        : '1fr 1fr 2fr 2fr 1fr 1fr';
+        ? `1fr 1fr ${playRowFr} auto ${playRowFr}  1fr 1fr`
+        : `1fr 1fr ${playRowFr}  ${playRowFr}  1fr 1fr`;
 
     return (
         <Box sx={styles.container} onContextMenu={(e) => e.preventDefault()}>
@@ -150,7 +166,7 @@ export default function GameBoardDesktop(props: GameBoardLayoutProps) {
                 <Box sx={{ ...styles.gameGrid, gridTemplateRows }}>
                     {/* Row 1: Opponent Hand Area */}
                     <Box sx={styles.opponentHandRow}>
-                        <DiscardPile trayPlayer={opponentPlayer} isOpponent sx={{ marginTop: '0.375rem', flexShrink: 0 }} />
+                        <DiscardPile trayPlayer={opponentPlayer} sx={{ marginTop: '0.375rem', flexShrink: 0 }} />
                         <Box sx={{ flex: 1, minWidth: 0 }}>
                             <HandZoneFanScroll isOpponent cardback={opponentCardback} cards={opponentHand} compactSize={false} />
                         </Box>
@@ -168,7 +184,7 @@ export default function GameBoardDesktop(props: GameBoardLayoutProps) {
                             isOpponent
                             cardback={opponentCardback}
                         />
-                        <ItemsZone items={displayOpponentItems} newShiftedParentIds={newShiftedParentIds} isOpponent />
+                        <ItemsZone items={displayOpponentItems} isOpponent />
                     </Box>
 
                     {/* Row 3: Opponent Field */}
@@ -205,7 +221,7 @@ export default function GameBoardDesktop(props: GameBoardLayoutProps) {
                             selectableInk={playerSelectableInk}
                             cardback={playerCardback}
                         />
-                        <ItemsZone items={displayPlayerItems} newShiftedParentIds={newShiftedParentIds} />
+                        <ItemsZone items={displayPlayerItems} />
                         <Box sx={{ display: 'flex', alignItems: 'stretch', justifyContent: 'flex-end' }}>
                             <CardActionTrayNew isChatFocused={false} />
                         </Box>

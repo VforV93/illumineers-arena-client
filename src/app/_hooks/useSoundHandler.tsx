@@ -69,14 +69,14 @@ export const useSoundHandler = (options: SoundHandlerOptions = {}) => {
     // Sound configuration mapping - just to the source files
     const soundConfigs = useMemo<Record<SoundAction, string | null>>(() => ({
         foundOpponent: '/audio/blip.wav',
-        incomingMessage: '/audio/chatbeep.mp3',
+        incomingMessage: '/audio/chat.wav',
         chat: null,
         statefulPromptResults: '/audio/click1.mp3',
         cardClicked: '/audio/click1.mp3',
         menuButton: '/audio/click1.mp3',
         perCardMenuButton: '/audio/click1.mp3',
         yourTurn: '/audio/click2.mp3',
-        win: '/audio/win.mp3',
+        win: '/audio/win.wav',
         gameOver: '/audio/game-over.mp3',
     }), []);
 
@@ -159,6 +159,7 @@ export const useSoundHandler = (options: SoundHandlerOptions = {}) => {
     }, [enabled, soundConfigs, getAudioObject]);
 
     // Convenience methods for specific actions if needed
+    const playYourTurnSound = useCallback(() => playSound('yourTurn'), [playSound]);
     const playFoundOpponentSound = useCallback(() => playSound('foundOpponent'), [playSound]);
     const playIncomingMessageSound = useCallback(() => playSound('incomingMessage'), [playSound]);
     const playWinSound = useCallback(() => playSound('win'), [playSound]);
@@ -170,6 +171,7 @@ export const useSoundHandler = (options: SoundHandlerOptions = {}) => {
 
     return {
         playSound,
+        playYourTurnSound,
         playFoundOpponentSound,
         playIncomingMessageSound,
         playWinSound,

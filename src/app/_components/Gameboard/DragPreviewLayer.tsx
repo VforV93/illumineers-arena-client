@@ -10,12 +10,11 @@ import GameCard from '@/app/_components/_sharedcomponents/Cards/GameCard';
 import { ChallengeArrow, DropActionIcon } from '@/app/_components/Gameboard/_subcomponents/gameboardSvgs';
 import { useDragArrow } from '@/app/_contexts/DragArrow.context';
 import { useDropHighlight } from '@/app/_contexts/DropHighlight.context';
+import { useHandCardWidth } from '@/app/_utils/useHandCardWidth';
 import { GAME_CARD_DRAG_TYPE } from '@/app/_constants/constants';
 
-const DEFAULT_PREVIEW_WIDTH = 120;
-const DEFAULT_PREVIEW_HEIGHT = 120;
-const DEFAULT_LOCATION_PREVIEW_WIDTH = 220;
-const DEFAULT_LOCATION_PREVIEW_HEIGHT = 120;
+const CARD_ASPECT_CHARACTER = 1 ;
+const DEFAULT_LOCATION_WIDTH_RATIO = 220 / 120; // location cards are wider
 
 const isTouchDevice = () =>
     typeof window !== 'undefined' &&
@@ -35,6 +34,9 @@ function getTranslate(clientOffset: XYCoord | null, width: number, height: numbe
 const MotionDiv = motion.div;
 
 export default function DragPreviewLayer() {
+    const HAND_PREVIEW_WIDTH = useHandCardWidth();
+    const HAND_PREVIEW_HEIGHT = Math.round(HAND_PREVIEW_WIDTH / CARD_ASPECT_CHARACTER);
+
     const { targetRect, setTargetRect } = useDragArrow();
     const dropHighlight = useDropHighlight();
     const { item, itemType, isDragging, clientOffset } = useDragLayer((monitor) => ({
@@ -101,13 +103,13 @@ export default function DragPreviewLayer() {
         previewWidth = originRect.width * SCALE_WHEN_DRAGGING;
         previewHeight = originRect.height * SCALE_WHEN_DRAGGING;
     } else {
-        // Card dragged from hand (or no origin): use fixed preview size
+        // Card dragged from hand (or no origin): use breakpoint-aware preview size
         if (isLocationCard) {
-            previewWidth = DEFAULT_LOCATION_PREVIEW_WIDTH;
-            previewHeight = DEFAULT_LOCATION_PREVIEW_HEIGHT;
+            previewWidth = Math.round(HAND_PREVIEW_WIDTH * DEFAULT_LOCATION_WIDTH_RATIO);
+            previewHeight = HAND_PREVIEW_HEIGHT;
         } else {
-            previewWidth = DEFAULT_PREVIEW_WIDTH;
-            previewHeight = DEFAULT_PREVIEW_HEIGHT;
+            previewWidth = HAND_PREVIEW_WIDTH;
+            previewHeight = HAND_PREVIEW_HEIGHT;
         }
     }
 

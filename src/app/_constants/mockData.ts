@@ -57,9 +57,25 @@ export const articles: IArticle[] = [
             <p style="font-size: 1.2rem; color: #fff; margin-top: 1rem; margin-bottom: 0.5rem;"><strong>✨ Modern & Adaptive</strong></p>
             <p style="color: #B4DCEB;">The new design isn't just a coat of paint. We've <strong>entirely rethought</strong> the layout, typography, and visual hierarchy so the app feels contemporary and easy to use. Everything is built to <strong>adapt better</strong> to different screen sizes and orientations, so your experience stays consistent and enjoyable on any device.</p>
             
+            <p style="font-size: 1.2rem; color: #fff; margin-top: 1rem; margin-bottom: 0.5rem;"><strong>🎮 Brand New Gameboard</strong></p>
+            <p style="color: #B4DCEB;">The gameboard has been <strong>completely rewritten from scratch</strong> to work seamlessly on any screen — phone, tablet, or desktop. Every interaction has been redesigned for clarity and ease of use, no matter where you play.</p>
+            <ul style="padding-left: 16px; margin-top: 4px; color: #B4DCEB;">
+                <li style="margin-bottom: 6px;">🖐️ <strong>Drag & drop actions</strong> – Drag your cards to perform actions naturally: challenge, quest, sing, sing together, move to a location, and more. No more clunky menus — just drag and play.</li>
+                <li style="margin-bottom: 6px;">💬 <strong>Free chat</strong> – Ask your opponent to enable chat so you can type messages freely during the match.</li>
+                <li style="margin-bottom: 6px;">⛶ <strong>Full screen mode</strong> – Click the expand icon to switch to full screen and focus entirely on your game, with no distractions.</li>
+            </ul>
+
+            <p style="font-size: 1.2rem; color: #fff; margin-top: 1rem; margin-bottom: 0.5rem;"><strong>✨ More New Features</strong></p>
+            <ul style="padding-left: 16px; margin-top: 4px; color: #B4DCEB;">
+                <li style="margin-bottom: 6px;">🃏 <strong>New Constructed cards</strong> – Almost every card in Constructed format is now implemented.</li>
+                <li style="margin-bottom: 6px;">✏️ <strong>Edit deck</strong> – Tweak your lists without starting from scratch.</li>
+                <li style="margin-bottom: 6px;">⚔️ <strong>Best-of-three matches</strong> – now you can choose to play in Best-of-three format, not just a single game.</li>
+            </ul>
+            <br/>
             <p style="color: #B4DCEB;">Jump in and see the new look — we hope you love it as much as we do!</p>
+            <p style="color: #B4DCEB;">If you run into any bugs, please report them in our <a target="_blank" href="${DISCORD_LINK}" style="color:lightblue;">Discord community</a> — your feedback helps us improve the experience for everyone.</p>
         `,
-        date: '01/03/2026',
+        date: '04/04/2026',
         image: s3ImageURL('lorcana/ui/new-look.webp'),
     },
     {

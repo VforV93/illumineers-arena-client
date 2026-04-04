@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { AppSelect } from '@/app/_components/ui/AppSelect';
+import { useOngoingGamesQuery } from '@/app/_hooks/queries/useOngoingGamesQuery';
 import {
     GamesToWinMode,
     LorcanaGameFormat,
@@ -22,9 +23,7 @@ interface MatchSettingsGroupProps {
     onFormatChange: (format: LorcanaGameFormat) => void;
     gamesToWinMode: GamesToWinMode;
     onGamesToWinModeChange: (mode: GamesToWinMode) => void;
-    /** Optional metrics for the footer label */
-    matchesInProgress?: number;
-    playersInQueue?: number;
+    gamesNumberAvailable: boolean;
     className?: string;
 }
 
@@ -33,10 +32,28 @@ export const MatchSettingsGroup: React.FC<MatchSettingsGroupProps> = ({
     onFormatChange,
     gamesToWinMode,
     onGamesToWinModeChange,
-    matchesInProgress,
-    playersInQueue,
+    gamesNumberAvailable,
     className,
 }) => {
+    const { data: ongoingGamesData } = useOngoingGamesQuery({ enabled: gamesNumberAvailable });
+
+    const { matchesInProgress, playersInQueue } = useMemo(() => {
+        const bucket = ongoingGamesData?.ongoingGames?.ongoingGames?.find(
+            (entry) =>
+                entry.format.LorcanaFormat === format &&
+                entry.format.gamesToWinMode === gamesToWinMode
+        );
+        const queueEntry = ongoingGamesData?.queueLengths?.find(
+            (q) =>
+                q.format.LorcanaFormat === format &&
+                q.format.gamesToWinMode === gamesToWinMode
+        );
+        return {
+            matchesInProgress: bucket?.numberOfOngoingGames ?? 0,
+            playersInQueue: queueEntry?.length ?? 0,
+        };
+    }, [ongoingGamesData, format, gamesToWinMode]);
+
     const gamesToWinSelectOptions = Object.values(GamesToWinMode).map((mode) => ({
         value: mode,
         label: mode === GamesToWinMode.BestOfThree ? 'Best of Three' : 'Best of One',
@@ -90,22 +107,17 @@ export const MatchSettingsGroup: React.FC<MatchSettingsGroupProps> = ({
                     />
                 </div>
             </div>
-            {(matchesInProgress !== undefined || playersInQueue !== undefined) && (
-                <div className="flex items-center justify-center gap-3 border-t border-border/60 py-1.5 text-[11px] text-muted-foreground">
-                    {matchesInProgress !== undefined && (
-                        <span className="inline-flex items-center gap-1">
-                            <Gamepad2 className="h-3 w-3" aria-hidden />
-                            <span>{matchesInProgress}</span>
-                        </span>
-                    )}
-                    {playersInQueue !== undefined && (
-                        <span className="inline-flex items-center gap-1">
-                            <User className="h-3 w-3" aria-hidden />
-                            <span>{playersInQueue}</span>
-                        </span>
-                    )}
-                </div>
-            )}
+            {gamesNumberAvailable && (
+            <div className="flex items-center justify-center gap-3 border-t border-border/60 py-1.5 text-[11px] text-muted-foreground">
+                <span className="inline-flex items-center gap-1">
+                    <Gamepad2 className="h-3 w-3" aria-hidden />
+                    <span>{matchesInProgress}</span>
+                </span>
+                <span className="inline-flex items-center gap-1">
+                    <User className="h-3 w-3" aria-hidden />
+                    <span>{playersInQueue}</span>
+                </span>
+            </div>)}
         </div>
     );
 };

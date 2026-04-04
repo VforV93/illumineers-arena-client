@@ -20,12 +20,7 @@ import { useRouter } from 'next/navigation';
 import { Role } from '@/app/_utils/roleUtils';
 import { v4 as uuidv4 } from 'uuid';
 import LoreCounter from '@/app/_components/Gameboard/LoreCounter';
-import {
-    controlButtonSx,
-    useGameSidebarData,
-    usePassConfirmation,
-    GameSidebarFullOverlay,
-} from './GameSidebarShared';
+import { controlButtonSx, useGameSidebarData, GameSidebarFullOverlay } from './GameSidebarShared';
 import { useFullscreen } from '@/app/_hooks/useFullscreen';
 import CardActionTrayNew from '../_subcomponents/PlayerTray/CardActionTrayNew';
 import { formatTime } from '../../_sharedcomponents/PlayerTimer/PlayerTimerBadge';
@@ -122,13 +117,14 @@ export default function GameSidebarMobile({
         opponentName,
         opponentAvatar,
         opponentRole,
+        playerTimeRemaining,
+        opponentTimeRemaining,
         playerCountdown,
         opponentCountdown,
         playerTimerSx,
         gameState,
         isPlayerTurn,
     } = useGameSidebarData();
-    const { passConfirmDialog } = usePassConfirmation(sendGameMessage);
 
     const { openPopup } = usePopup();
     const router = useRouter();
@@ -189,7 +185,7 @@ export default function GameSidebarMobile({
                 <PlayerAvatar avatar={playerAvatar} size="3rem" role={playerRole as Role} />
                 <Typography sx={{ flex: 1, fontWeight: 500, fontSize: '0.875rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{playerName}</Typography>
                 <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '2px' }}>
-                    {isPlayerTurn && (
+                    {isPlayerTurn && playerTimeRemaining !== undefined && (
                         <Typography sx={playerTimerSx}>{formatTime(playerCountdown)}</Typography>
                     )}
                 </Box>
@@ -198,7 +194,7 @@ export default function GameSidebarMobile({
                 <PlayerAvatar avatar={opponentAvatar} size="3rem" role={opponentRole as Role} />
                 <Typography sx={{ flex: 1, fontWeight: 500, fontSize: '0.875rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{opponentName}</Typography>
                 <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '2px' }}>
-                    {!isPlayerTurn && (
+                    {!isPlayerTurn && opponentTimeRemaining !== undefined && (
                         <Typography sx={{ fontFamily: 'monospace', fontWeight: 'bold', color: 'rgba(255, 255, 255, 0.5)', marginBottom: 0 }}>{formatTime(opponentCountdown)}</Typography>
                     )}
                 </Box>
@@ -228,7 +224,6 @@ export default function GameSidebarMobile({
                     {chatSectionContent}
                 </GameSidebarFullOverlay>
                 <BugReportDialog open={bugReportOpen} onClose={handleCloseBugReport} />
-                {passConfirmDialog}
             </>
         );
     }
@@ -337,7 +332,7 @@ export default function GameSidebarMobile({
                 <Box sx={mobileBarStyles.barRight}>
                     {isTopBar ? (
                         <>
-                            {!isPlayerTurn && (
+                            {!isPlayerTurn && opponentTimeRemaining !== undefined && (
                                 <Typography sx={{ fontFamily: 'monospace', fontWeight: 'bold', fontSize: '0.9rem', color: 'rgba(255, 255, 255, 0.6)', marginBottom: 0 }}>{formatTime(opponentCountdown)}</Typography>
                             )}
                             {controlsButtons(false)}
@@ -356,7 +351,7 @@ export default function GameSidebarMobile({
                         </>
                     ) : (
                         <>
-                            {isPlayerTurn && (
+                            {isPlayerTurn && playerTimeRemaining !== undefined && (
                                 <Typography sx={{ ...playerTimerSx, fontSize: '0.9rem', marginRight: '0.75rem' }}>{formatTime(playerCountdown)}</Typography>
                             )}
                             <Box sx={{ flexShrink: 1, minWidth: 0 }}>
@@ -367,7 +362,6 @@ export default function GameSidebarMobile({
                 </Box>
             </Box>
             <BugReportDialog open={bugReportOpen} onClose={handleCloseBugReport} />
-            {passConfirmDialog}
         </>
     );
 }

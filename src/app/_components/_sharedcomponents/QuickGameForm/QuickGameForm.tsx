@@ -16,7 +16,6 @@ import {
 } from '@/app/_utils/DeckStorageUtils';
 import { TITLE_LOWER } from '@/app/_utils/commonStrings';
 import FavoriteDeckSelector from '../FavoriteDeckSelector';
-import { useOngoingGamesQuery } from '@/app/_hooks/queries/useOngoingGamesQuery';
 import { useMatchSettings } from '@/app/_hooks/useMatchSettings';
 import { useFavouriteDeckState } from '@/app/_hooks/useFavouriteDeckState';
 import MatchRulesLabel from '@/app/_components/_sharedcomponents/MatchRulesLabel/MatchRulesLabel';
@@ -37,8 +36,6 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
 }) => {
     const router = useRouter();
     const { user } = useUser();
-    const { data: ongoingGamesData } = useOngoingGamesQuery();
-    const matchesInProgress = ongoingGamesData?.ongoingGames?.numberOfOngoingGames ?? 0;
 
     const {
         savedDecks,
@@ -62,11 +59,6 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
         formatOptions,
         gamesToWinOptions,
     } = useMatchSettings();
-
-    const playersInQueue =
-        ongoingGamesData?.queueLengths?.find(
-            (q) => q.format.LorcanaFormat === format && q.format.gamesToWinMode === gamesToWinMode
-        )?.length ?? 0;
 
     // error states
     const [errorModalOpen, setErrorModalOpen] = useState(false);
@@ -271,8 +263,7 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
                         onFormatChange={handleChangeFormat}
                         gamesToWinMode={gamesToWinMode as GamesToWinMode}
                         onGamesToWinModeChange={handleChangeGamesToWinMode}
-                        matchesInProgress={matchesInProgress}
-                        playersInQueue={playersInQueue}
+                        gamesNumberAvailable
                     />
                 </div>
 

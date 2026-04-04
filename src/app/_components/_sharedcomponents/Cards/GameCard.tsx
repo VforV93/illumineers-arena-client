@@ -4,7 +4,7 @@ import Image, { ImageProps } from 'next/image';
 import { useDrag, useDragLayer } from 'react-dnd';
 import { getEmptyImage } from 'react-dnd-html5-backend';
 import { CardActionType, CardStyle, ICardData, Keyword, KeywordName } from './CardTypes';
-import { GAME_CARD_DRAG_TYPE } from '@/app/_constants/constants';
+import { GAME_CARD_DRAG_TYPE, IN_PLAY_EXERTED_CHARACTER_ROTATE_DEG } from '@/app/_constants/constants';
 import { useGame } from '@/app/_contexts/Game.context';
 import { usePopup } from '@/app/_contexts/Popup.context';
 import { s3URLByCard } from '@/app/_utils/s3Utils';
@@ -32,6 +32,8 @@ interface IGameCardProps {
     isFading?: boolean;
     cardback?: string;
     preservePopupsOnClick?: boolean;
+    /** Su pointer coarse: ref con UUID carta armata per drag (stesso tick del TouchBackend). */
+    handDragArmUuidRef?: React.MutableRefObject<string | null>;
 }
 
 const GameCard: React.FC<IGameCardProps> = ({
@@ -43,6 +45,7 @@ const GameCard: React.FC<IGameCardProps> = ({
     isFading = false,
     cardback = '1',
     preservePopupsOnClick = false,
+    handDragArmUuidRef,
 }) => {
     const { sendGameMessage, connectedPlayer, getConnectedPlayerPrompt, distributionPromptData, gameState } = useGame();
     const { clearPopups, togglePopup } = usePopup();
@@ -63,6 +66,7 @@ const GameCard: React.FC<IGameCardProps> = ({
         anchorElement,
         open,
         handlePreviewOpen,
+        handlePreviewOpenElement,
         handlePreviewClose,
         popoverConfig,
         previewImage,
@@ -185,21 +189,29 @@ const GameCard: React.FC<IGameCardProps> = ({
         const promptType = getConnectedPlayerPrompt()?.promptType;
 
         if (card.zone === 'hand') {
-            return promptType === 'ink' || promptType === 'actionWindow';
+            const base = promptType === 'ink' || promptType === 'actionWindow';
+            if (!base) return false;
+            if (handDragArmUuidRef) {
+                return handDragArmUuidRef.current === card.uuid;
+            }
+            return true;
         }
 
         if (card.zone === 'character' || card.zone === 'location') {
-            const hasQuestOrMove =
+            const hasDraggableAction =
                 !!card.questValue ||
-                hasLegalAction(card, CardActionType.MoveToLocation);
+                hasLegalAction(card, CardActionType.MoveToLocation) ||
+                hasLegalAction(card, CardActionType.Challenge);
 
-            return hasQuestOrMove && promptType === 'actionWindow';
+            return hasDraggableAction && promptType === 'actionWindow';
         }
 
         return false;
     };
 
     const cardElementRef = React.useRef<HTMLDivElement | null>(null);
+    const longPressTimerRef = React.useRef<number | undefined>(undefined);
+    const touchStartPosRef = React.useRef<{ x: number; y: number } | null>(null);
 
     const [{ isDragging }, dragRef, dragPreview] = useDrag({
         type: GAME_CARD_DRAG_TYPE,
@@ -215,6 +227,44 @@ const GameCard: React.FC<IGameCardProps> = ({
         // Hide the native HTML5 drag ghost; we provide our own preview layer.
         dragPreview(getEmptyImage(), { captureDraggingState: true });
     }, [dragPreview]);
+
+    // Close preview (and cancel pending long-press) whenever any drag is active.
+    React.useEffect(() => {
+        if (isDragging || isAnyCardDragging) {
+            clearTimeout(longPressTimerRef.current);
+            longPressTimerRef.current = undefined;
+            handlePreviewClose();
+        }
+    }, [isDragging, isAnyCardDragging, handlePreviewClose]);
+
+    const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+        if (cardInOpponentsHand || cardInOpponentsInkwellNotVisible) return;
+        const t = e.touches[0];
+        touchStartPosRef.current = { x: t.clientX, y: t.clientY };
+        longPressTimerRef.current = window.setTimeout(() => {
+            if (cardElementRef.current) {
+                handlePreviewOpenElement(cardElementRef.current, `url(${fullCardUrl})`);
+            }
+        }, 500);
+    };
+
+    const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
+        if (!touchStartPosRef.current || longPressTimerRef.current === undefined) return;
+        const t = e.touches[0];
+        const dx = t.clientX - touchStartPosRef.current.x;
+        const dy = t.clientY - touchStartPosRef.current.y;
+        if (Math.hypot(dx, dy) > 10) {
+            clearTimeout(longPressTimerRef.current);
+            longPressTimerRef.current = undefined;
+        }
+    };
+
+    const handleTouchEnd = () => {
+        clearTimeout(longPressTimerRef.current);
+        longPressTimerRef.current = undefined;
+        touchStartPosRef.current = null;
+        handlePreviewClose();
+    };
 
     const borderColor = getBorderColor(card, connectedPlayer, getConnectedPlayerPrompt()?.promptType, cardStyle);
     const distributionAmount = distributionPromptData?.valueDistribution.find((item: DistributionEntry) => item.uuid === card.uuid)?.amount || 0;
@@ -579,7 +629,9 @@ const GameCard: React.FC<IGameCardProps> = ({
     }), [borderColor, card, cardInPlay, distributeHealing, isOpponentEffect, clickDisabled]);
 
     const baseRotate =
-        card.exerted && card.zone !== 'inkwell' && card.zone !== 'location' ? 4 : 0;
+        card.exerted && card.zone !== 'inkwell' && card.zone !== 'location'
+            ? IN_PLAY_EXERTED_CHARACTER_ROTATE_DEG
+            : 0;
 
     const combinedRef = React.useCallback(
         (node: HTMLDivElement | null) => {
@@ -592,14 +644,29 @@ const GameCard: React.FC<IGameCardProps> = ({
     return (
         <Box
             ref={combinedRef}
+            onTouchStart={handleTouchStart}
+            onTouchMove={handleTouchMove}
+            onTouchEnd={handleTouchEnd}
+            onTouchCancel={handleTouchEnd}
             sx={{
                 ...styles.cardContainer,
                 ...(isFading && styles.fadeOutEffect),
+                touchAction: (() => {
+                    if (card.zone !== 'hand' || !handDragArmUuidRef) {
+                        return canDragCard()
+                            ? card.zone === 'hand'
+                                ? 'pan-x'
+                                : 'none'
+                            : 'auto';
+                    }
+                    // FanCardInScroll owns touchAction for coarse-pointer hand cards;
+                    // don't override it here so the single-level declaration stays authoritative.
+                    return undefined;
+                })(),
                 transform: isDragging
                     ? `rotate(${baseRotate}deg) scale(0.9)`
                     : `rotate(${baseRotate}deg)`,
                 opacity: isDragging ? 0.7 : 1,
-                transition: 'transform 150ms ease-out, opacity 220ms ease-out',
             }}
         >
             <Box

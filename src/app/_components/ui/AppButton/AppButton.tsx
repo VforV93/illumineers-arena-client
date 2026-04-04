@@ -71,7 +71,7 @@ const AppButtonInternal = React.forwardRef<HTMLButtonElement, AppButtonInternalP
                 <span className={flex ? 'inline-flex items-center gap-1' : 'inline-block items-center gap-1'}>
                     {children}
                     {shortcut && (
-                        <Kbd aria-label={shortcut.label} color="white" className="ml-1 font-sans">{shortcut.symbol}</Kbd>
+                        <Kbd aria-label={shortcut.label} color="white" className="ml-1 hidden font-sans sm:inline-flex">{shortcut.symbol}</Kbd>
                     )}
                 </span>
             </Button>

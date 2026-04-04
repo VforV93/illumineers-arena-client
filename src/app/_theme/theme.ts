@@ -97,6 +97,7 @@ export const theme: Theme = createTheme({
                     '--font-size-md': '16px',
                     '--font-size-lg': '17px',
                     '--font-size-xl': '18px',
+                    '--font-size-xxl': '20px',
                     /* Base root su smartphone: deve essere ≥16px o Tailwind/shadcn (rem) restano illeggibili */
                     '--font-size-game-mobile': '16px',
                 },
@@ -115,8 +116,11 @@ export const theme: Theme = createTheme({
                     [theme.breakpoints.between('lg', 'xl')]: {
                         fontSize: 'var(--font-size-lg)',
                     },
-                    [theme.breakpoints.up('xl')]: {
+                    [theme.breakpoints.between('xl', 'xxl')]: {
                         fontSize: 'var(--font-size-xl)',
+                    },
+                    [theme.breakpoints.up('xxl')]: {
+                        fontSize: 'var(--font-size-xxl)',
                     },
                 },
                 // Hit effect keyframes
