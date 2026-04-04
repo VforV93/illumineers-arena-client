@@ -15,6 +15,7 @@ const CardValueAdjuster: React.FC<ICardValueAdjusterProps> = ({ card }) => {
     const type = prompt?.type;
     const distributeDamage = type === 'distributeDamage' || type === 'distributeIndirectDamage';
     const distributeHealing = type === 'distributeHealing';
+    const distributeInk = type === 'distributeInk';
 
     const valueDistribution = distributionPromptData?.valueDistribution ?? [];
     const currentAmount = valueDistribution.find((entry: DistributionEntry) => entry.uuid === card.uuid)?.amount ?? 0;
@@ -48,9 +49,21 @@ const CardValueAdjuster: React.FC<ICardValueAdjusterProps> = ({ card }) => {
             zIndex: 100
         },
         valueAdjusterButton: {
-            background: distributeDamage ? 'rgba(219, 19, 29, 0.8)' : distributeHealing && 'rgba(0, 186, 255, 0.8)',
+            background: distributeDamage
+                ? 'rgba(219, 19, 29, 0.8)'
+                : distributeHealing
+                    ? 'rgba(0, 186, 255, 0.8)'
+                    : distributeInk
+                        ? 'rgba(123, 97, 255, 0.8)'
+                        : undefined,
             '&:hover': {
-                background: distributeDamage ? 'rgba(219, 19, 29, 1)' : distributeHealing && 'rgba(0, 186, 255, 1)',
+                background: distributeDamage
+                    ? 'rgba(219, 19, 29, 1)'
+                    : distributeHealing
+                        ? 'rgba(0, 186, 255, 1)'
+                        : distributeInk
+                            ? 'rgba(123, 97, 255, 1)'
+                            : undefined,
             },
             '&:disabled': {
                 background: 'rgba(128, 128, 128, 0.5)',

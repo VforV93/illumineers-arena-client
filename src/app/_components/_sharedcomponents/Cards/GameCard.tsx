@@ -50,7 +50,9 @@ const GameCard: React.FC<IGameCardProps> = ({
     const { sendGameMessage, connectedPlayer, getConnectedPlayerPrompt, distributionPromptData, gameState } = useGame();
     const { clearPopups, togglePopup } = usePopup();
 
-    const distributeHealing = gameState?.players[connectedPlayer]?.promptState.distributeAmongTargets?.type === 'distributeHealing';
+    const distributePromptType = gameState?.players[connectedPlayer]?.promptState.distributeAmongTargets?.type;
+    const distributeHealing = distributePromptType === 'distributeHealing';
+    const distributeInk = distributePromptType === 'distributeInk';
     const isOpponentEffect = gameState?.players[connectedPlayer]?.promptState.isOpponentEffect;
 
     const cardInPlayersHand = card.controllerId === connectedPlayer && card.zone === 'hand';
@@ -520,7 +522,11 @@ const GameCard: React.FC<IGameCardProps> = ({
             display: 'flex',
             right: '40%',
             top: '40%',
-            background: distributeHealing ? 'rgba(0, 186, 255, 1)' : 'rgba(255, 0, 0, 1)',
+            background: distributeHealing
+                ? 'rgba(0, 186, 255, 1)'
+                : distributeInk
+                    ? 'rgba(123, 97, 255, 1)'
+                    : 'rgba(255, 0, 0, 1)',
             borderRadius: '0.5rem',
             backgroundSize: 'contain',
             backgroundRepeat: 'no-repeat',
