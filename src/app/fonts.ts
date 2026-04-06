@@ -1,16 +1,4 @@
-import localFont from 'next/font/local'
-
-export const numberFont = localFont({
-    src: './fonts/BystanderSans-Light.ttf',
-    display: 'swap',
-    preload: true,
-})
-
-export const lorcanaNumberFont = localFont({
-    src: './fonts/LorcanaNumber-Regular.ttf',
-    display: 'swap',
-    preload: true,
-})
+import localFont from 'next/font/local';
 
 export const barlow = localFont({
     src: [
@@ -32,5 +20,12 @@ export const barlow = localFont({
     ],
     variable: '--font-barlow',
     display: 'swap',
-    preload: true,
+    preload: false,
+})
+
+export const lorcanaGlyphsFont = localFont({
+    src: './fonts/DYHTXW-LorcanaCardGlyphsRegular.ttf',
+    variable: '--font-lorcana-glyphs',
+    display: 'block',
+    preload: false,
 })

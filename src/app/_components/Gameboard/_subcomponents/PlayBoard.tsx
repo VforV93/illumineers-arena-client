@@ -118,6 +118,7 @@ const PlayBoard: React.FC<IPlayBoardProps> = ({ isChatFocused }) => {
                         locations={displayOpponentLocations}
                         newShiftedParentIds={newShiftedParentIds}
                         locationsGrouped={opponentLocationsGrouped}
+                        isOpponent
                     />
                 </Box>
                 <MessageBox isChatFocused={isChatFocused} />

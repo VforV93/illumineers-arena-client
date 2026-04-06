@@ -17,6 +17,7 @@ interface UserData {
     id: string;
     username: string;
     showWelcomeMessage: boolean;
+    createdAt?: string;
     preferences: Preferences;
     role: Role;
 }
@@ -82,6 +83,7 @@ export const useUserQuery = () => {
                 //provider: session.user.provider || null,
                 //providerId: session.user.id || null,
                 showWelcomeMessage: query.data.showWelcomeMessage,
+                createdAt: query.data.createdAt,
                 authenticated: true,
                 preferences: query.data.preferences,
                 role: query.data.role,

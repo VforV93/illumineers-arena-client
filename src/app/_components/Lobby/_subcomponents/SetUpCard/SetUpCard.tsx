@@ -1,15 +1,10 @@
-import React, { ChangeEvent, useEffect, useState } from 'react';
-import {
-    Card,
-    CardContent,
-    Typography,
-    TextField,
-    Button,
-    Box, CardActions, Link, Tooltip, Checkbox, FormControlLabel
-} from '@mui/material';
+import React, { useEffect, useRef, useState } from 'react';
+import { Card, CardContent } from '@/app/_components/ui/card';
 import { useGame } from '@/app/_contexts/Game.context';
 import { ILobbyUserProps, ISetUpProps } from '@/app/_components/Lobby/LobbyTypes';
-import StyledTextField from '@/app/_components/_sharedcomponents/_styledcomponents/StyledTextField';
+import { AppInput } from '@/app/_components/ui/AppInput';
+import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
+import { AppCheckbox } from '@/app/_components/ui/AppCheckbox';
 import {
     IDeckValidationFailures,
     DeckValidationFailureReason,
@@ -19,10 +14,7 @@ import { DeckJSON, parseInputAsDeckData } from '@/app/_utils/checkJson';
 import { useDecksQuery, useFavouriteDeck } from '@/app/_hooks/queries';
 import FavoriteDeckSelector from '@/app/_components/_sharedcomponents/FavoriteDeckSelector';
 
-const SetUpCard: React.FC<ISetUpProps> = ({
-    readyStatus,
-    owner,
-}) => {
+const SetUpCard: React.FC<ISetUpProps> = ({ readyStatus, owner, onViewDeck }) => {
     const { lobbyState, connectedPlayer, sendLobbyMessage } = useGame();
     const [deckList, setDeckList] = useState<string>('');
     const [showTooltip, setShowTooltip] = useState(false);
@@ -45,19 +37,23 @@ const SetUpCard: React.FC<ISetUpProps> = ({
 
     // ------------------------Additional functions------------------------//
     const handleStartGame = async () => {
-        sendLobbyMessage(['onStartGameAsync']);
+        sendLobbyMessage(['startGameAsync']);
     };
 
     const handleLinkToggle = () => {
         setshowLink(!showLink);
-    }
+    };
 
-    const handleOnChangeDeck = async () => {
-        if ((!favouriteDeck && !deckList) || readyStatus) return;
+    const handleOnChangeDeck = async (deckIdOverride?: string) => {
+        const activeFavouriteDeck = deckIdOverride ?? favouriteDeck;
+
+        if ((!activeFavouriteDeck && !deckList) || readyStatus) return;
         let userDeck;
         setDeckImportErrorsSeen(false);
-        if (favouriteDeck) {
-            const selectedDeck = (savedDecks as { deckID: string; deckJSON?: unknown }[]).find(deck => deck.deckID === favouriteDeck);
+        if (activeFavouriteDeck) {
+            const selectedDeck = (savedDecks as { deckID: string; deckJSON?: unknown }[]).find(
+                (deck) => deck.deckID === activeFavouriteDeck
+            );
             if (selectedDeck?.deckJSON && !deckList) {
                 userDeck = selectedDeck?.deckJSON as unknown as DeckJSON;
             } else {
@@ -126,7 +122,27 @@ const SetUpCard: React.FC<ISetUpProps> = ({
             }
             return;
         }
-    }
+    };
+
+    const handleFavouriteDeckChange = (deckId: string) => {
+        setFavouriteDeck(deckId);
+        void handleOnChangeDeck(deckId);
+    };
+
+    // Auto-load favourite deck once an opponent joins the lobby
+    const hasAutoLoadedRef = useRef(false);
+    useEffect(() => {
+        if (
+            opponentUser &&
+            favouriteDeck &&
+            !connectedUser?.deck &&
+            !hasAutoLoadedRef.current &&
+            !readyStatus
+        ) {
+            hasAutoLoadedRef.current = true;
+            void handleOnChangeDeck(favouriteDeck);
+        }
+    }, [opponentUser, favouriteDeck, connectedUser?.deck, readyStatus]);
 
     // ------------------ Listen for changes to deckErrors ------------------ //
     useEffect(() => {
@@ -192,175 +208,86 @@ const SetUpCard: React.FC<ISetUpProps> = ({
             .catch(err => console.error('Failed to copy link', err));
     };
 
-
-    // ------------------------STYLES------------------------//
-    const styles = {
-        setUpCard: {
-            paddingLeft: '20px',
-            paddingRight: '20px',
-        },
-        readyImg: {
-            width: '15px',
-            height: '15px',
-            backgroundImage: `url(${readyStatus ? '/ready.png' : '/notReady.png'})`,
-            backgroundSize: 'contain',
-            backgroundRepeat: 'no-repeat',
-            marginTop: '7px',
-            marginRight: '5px'
-        },
-        cardStyle: {
-            height: 'fit-content',
-            background: '#18325199',
-            pb: '4vh',
-            backgroundColor: '#000000E6',
-            backdropFilter: 'blur(20px)',
-        },
-        textFieldStyle: {
-            backgroundColor: '#fff2',
-            '& .MuiInputBase-input': {
-                color: '#fff',
-            },
-            '& .MuiInputBase-input::placeholder': {
-                color: '#fff',
-            },
-        },
-        boxStyle: {
-            display: 'flex',
-            justifyContent: 'center',
-            mt: '1em',
-        },
-        buttonStyle: {
-            backgroundColor: '#292929',
-            minWidth: '9rem',
-        },
-        initiativeCardStyle: {
-            background: '#18325199',
-            display: 'flex',
-            padding: '20px',
-            flexDirection: 'column',
-            maxHeight: '45vh',
-        },
-        buttonsContainerStyle: {
-            display: 'flex',
-            justifyContent: 'center',
-            width: '100%',
-        },
-        setUpTextStyle: {
-            fontSize: '1.5em',
-            fontWeight: '800',
-            color: 'white',
-            alignSelf: 'flex-start',
-        },
-        labelTextStyle: {
-            mt: '1em',
-            mb: '.5em',
-            color: 'white',
-        },
-        labelTextStyleSecondary: {
-            color: '#aaaaaa',
-            display: 'inline',
-        },
-        submitButtonStyle: {
-            display: 'block',
-            ml: 'auto',
-            mr: 'auto',
-            mt: '10px',
-        },
-        errorMessageStyle: {
-            color: 'var(--initiative-red);',
-            mt: '0.5rem',
-            mb: '0px'
-        },
-        errorMessageLink: {
-            cursor: 'pointer',
-            color: 'var(--selection-red);',
-            textDecorationColor: 'var(--initiative-red);',
-        },
-        checkboxStyle: {
-            color: '#fff',
-            '&.Mui-checked': {
-                color: '#fff',
-            },
-        },
-        checkboxAndRadioGroupTextStyle: {
-            color: '#fff',
-            fontSize: '1em',
-        },
-    }
-
     return (
-        <Card sx={styles.initiativeCardStyle}>
-            <Typography variant="h3" sx={styles.setUpTextStyle}>
-                Set Up
-            </Typography>
+        <Card className="flex flex-col rounded-[1.1em] border-0 bg-black/50 p-5 pb-5 backdrop-blur-[30px]">
+            <h2 className="self-start text-2xl font-extrabold text-white">Set Up</h2>
 
             {!opponentUser ? (
-                // If opponent is null, show "Waiting for an opponent" UI
-                <CardContent sx={styles.setUpCard}>
-                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                        <Typography variant="h6" sx={{ marginTop: '6px' }}>
-                            Waiting for an opponent to join
-                        </Typography>
-                    </Box>
-                    <Box sx={styles.boxStyle}>
-                        <TextField
-                            fullWidth
-                            sx={styles.textFieldStyle}
+                <CardContent className="px-5 py-0">
+                    <div className="flex items-center justify-center">
+                        <p className="mt-1.5 text-lg font-medium">Waiting for an opponent to join</p>
+                    </div>
+                    <div className="mt-4 flex justify-center gap-2">
+                        <input
+                            readOnly
+                            className="flex-1 rounded-md border border-input bg-white/10 px-3 py-2 text-white placeholder:text-white/80"
                             value={lobbyState ? lobbyState.connectionLink : ''}
                         />
-                        <Tooltip
-                            open={showTooltip}
-                            title="Copied!"
-                            arrow
-                            placement="top"
-                        >
-                            <Button variant="contained" onClick={handleCopyLink} sx={styles.buttonStyle}>
+                        <div className="relative">
+                            <AppButton size="lg" variant="secondary" onClick={handleCopyLink} className="min-w-[9rem]">
                                 Copy Invite Link
-                            </Button>
-                        </Tooltip>
-                    </Box>
+                            </AppButton>
+                            {showTooltip && (
+                                <span
+                                    role="status"
+                                    className="absolute -top-8 left-1/2 -translate-x-1/2 rounded bg-primary px-2 py-1 text-xs text-primary-foreground"
+                                >
+                                    Copied!
+                                </span>
+                            )}
+                        </div>
+                    </div>
                 </CardContent>
             ) : (
-                // If opponent is not null
                 <>
                     {readyStatus && opponentUser.ready && owner ? (
-                        // Both are ready
                         <>
-                            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                <Box sx={styles.readyImg} />
-                                <Typography variant="h6" sx={{ marginTop: '6px' }}>
-                                    Both players are ready.
-                                </Typography>
-                            </Box>
-                            <CardActions sx={styles.buttonsContainerStyle}>
-                                <Button variant="contained" onClick={() => handleStartGame()}>
-                                    Start Game
-                                </Button>
-                                <Button
-                                    variant="contained"
+                            <div className="flex items-center justify-center gap-2">
+                                {readyStatus ? (
+                                    <span className="mt-1.5 relative h-4 w-4 shrink-0" aria-hidden>
+                                        <span className="absolute inset-0.5 animate-ping rounded-full border border-green-400 bg-transparent" />
+                                        <span className="absolute inset-0 m-auto h-2 w-2 rounded-full bg-green-400" />
+                                    </span>
+                                ) : (
+                                    <span className="mt-1.5 relative h-4 w-4 shrink-0" aria-hidden>
+                                        <span className="absolute inset-0 rounded-full bg-gray-400/20" />
+                                        <span className="absolute inset-0 rounded-full border-2 border-dashed border-gray-300/60" />
+                                    </span>
+                                )}
+                                <p className="mt-1.5 text-lg font-medium">Both players are ready.</p>
+                            </div>
+                            <div className="flex w-full justify-center gap-2 pt-2">
+                                <AppButton onClick={() => handleStartGame()}>Start Game</AppButton>
+                                <AppButton
+                                    variant="secondary"
                                     onClick={() => sendLobbyMessage(['setReadyStatus', !readyStatus])}
                                 >
                                     {readyStatus ? 'Unready' : 'Ready'}
-                                </Button>
-                            </CardActions>
+                                </AppButton>
+                            </div>
                         </>
+                    ) : connectedUser && connectedUser.deck ? (
+                        <div className="flex w-full items-center justify-center gap-2 pt-2">
+                            {readyStatus ? (
+                                <span className="mt-1.5 relative h-4 w-4 shrink-0" aria-hidden>
+                                    <span className="absolute inset-0.5 animate-ping rounded-full border border-green-400 bg-transparent" />
+                                    <span className="absolute inset-0 m-auto h-2 w-2 rounded-full bg-green-400" />
+                                </span>
+                            ) : (
+                                <span className="mt-1.5 relative h-4 w-4 shrink-0" aria-hidden>
+                                    <span className="absolute inset-0 rounded-full bg-gray-400/20" />
+                                    <span className="absolute inset-0 rounded-full border-2 border-dashed border-gray-300/60" />
+                                </span>
+                            )}
+                            <AppButton
+                                disabled={blockError}
+                                onClick={() => sendLobbyMessage(['setReadyStatus', !readyStatus])}
+                            >
+                                {readyStatus ? 'Unready' : 'Ready'}
+                            </AppButton>
+                        </div>
                     ) : (
-                        // Not both ready — show toggle-ready button
-                        connectedUser && connectedUser.deck ? (
-                            <CardActions sx={styles.buttonsContainerStyle}>
-                                <Box sx={styles.readyImg} />
-                                <Button
-                                    disabled={blockError}
-                                    variant="contained"
-                                    onClick={() => sendLobbyMessage(['setReadyStatus', !readyStatus])}
-                                >
-                                    {readyStatus ? 'Unready' : 'Ready'}
-                                </Button>
-                            </CardActions>
-
-                        ) : (
-                            <Typography>Please import a deck</Typography>
-                        )
+                        <p className="text-foreground">Please import a deck</p>
                     )}
                 </>
             )}
@@ -371,42 +298,57 @@ const SetUpCard: React.FC<ISetUpProps> = ({
                         <FavoriteDeckSelector
                             savedDecks={savedDecks as any}
                             favouriteDeck={favouriteDeck}
-                            setFavouriteDeck={setFavouriteDeck}
-                            labelTextStyle={styles.labelTextStyle}
-                            formControlStyle={{
-                                mb: 0
-                            }}
+                            setFavouriteDeck={handleFavouriteDeckChange}
+                            className="mt-4"
                         />
                     ) : (
                         <>
                             {savedDecks && (
-                                <Box sx={{ display: 'flex', justifyContent: 'end', mt: '1em' }}>
-                                    <Typography onClick={handleLinkToggle} sx={{ color: 'lightblue', cursor: 'pointer', textDecoration: 'underline' }} >
+                                <div className="mt-4 flex justify-end">
+                                    <button
+                                        type="button"
+                                        onClick={handleLinkToggle}
+                                        className="cursor-pointer text-[lightblue] underline"
+                                    >
                                         Use Favorites Deck
-                                    </Typography>
-                                </Box>
+                                    </button>
+                                </div>
                             )}
-                            <Box sx={styles.labelTextStyle}>
-                                <Link href="https://www.swustats.net/" target="_blank" sx={{ color: 'lightblue' }}>
+                            <p className="mt-4 mb-2 text-white">
+                                <a
+                                    href="https://www.swustats.net/"
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="text-[lightblue] hover:underline"
+                                >
                                     SWU Stats
-                                </Link>{' '}
+                                </a>{' '}
                                 /{' '}
-                                <Link href="https://www.swudb.com/" target="_blank" sx={{ color: 'lightblue' }}>
+                                <a
+                                    href="https://www.swudb.com/"
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="text-[lightblue] hover:underline"
+                                >
                                     SWUDB
-                                </Link>{' '}
+                                </a>{' '}
                                 /{' '}
-                                <Link href="https://sw-unlimited-db.com/" target="_blank" sx={{ color: 'lightblue' }}>
+                                <a
+                                    href="https://sw-unlimited-db.com/"
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="text-[lightblue] hover:underline"
+                                >
                                     SW-Unlimited-DB
-                                </Link>{' '}
-                                Deck Link{' '}
-                                <br />
+                                </a>{' '}
+                                Deck Link <br />
                                 OR paste deck JSON directly
-                            </Box>
-                            <StyledTextField
+                            </p>
+                            <AppInput
                                 type="text"
                                 disabled={readyStatus}
                                 value={deckList}
-                                onChange={(e: ChangeEvent<HTMLInputElement>) => {
+                                onChange={(e) => {
                                     setDeckList(e.target.value);
                                     if (connectedUser?.deckErrors && Object.keys(connectedUser.deckErrors).length > 0) {
                                         setDisplayerror(true);
@@ -418,48 +360,49 @@ const SetUpCard: React.FC<ISetUpProps> = ({
                                         setDeckErrorDetails(undefined);
                                     }
                                 }}
+                                errorMessage={displayError ? deckErrorSummary ?? undefined : undefined}
                             />
-                            <FormControlLabel
-                                control={
-                                    <Checkbox
-                                        sx={styles.checkboxStyle}
-                                        checked={saveDeck}
-                                        onChange={(
-                                            e: ChangeEvent<HTMLInputElement>,
-                                            checked: boolean
-                                        ) => setSaveDeck(checked)}
-                                    />
-                                }
-                                label={
-                                    <Typography sx={styles.checkboxAndRadioGroupTextStyle}>
-                                        Save Deck List
-                                    </Typography>
-                                }
-                            />
+                            <label className="mt-4 flex cursor-pointer items-center gap-2 text-base text-white">
+                                <AppCheckbox
+                                    checked={saveDeck}
+                                    onCheckedChange={(checked) => setSaveDeck(checked === true)}
+                                />
+                                Save Deck List
+                            </label>
                         </>
                     )}
                     {(displayError || blockError) && (
-                        <Typography variant={'body1'} color={'error'} sx={styles.errorMessageStyle}>
+                        <p className="mt-2 text-sm text-destructive">
                             {deckErrorSummary}{' '}
                             {deckErrorDetails && (
-                                <Link
-                                    sx={styles.errorMessageLink}
+                                <button
+                                    type="button"
                                     onClick={() => setErrorModalOpen(true)}
+                                    className="cursor-pointer text-[var(--selection-red)] underline decoration-[var(--initiative-red)]"
                                 >
                                     Details
-                                </Link>
+                                </button>
                             )}
-                        </Typography>
+                        </p>
                     )}
-                    <Button
-                        type="button"
-                        onClick={handleOnChangeDeck}
-                        variant="contained"
-                        disabled={readyStatus}
-                        sx={styles.submitButtonStyle}
-                    >
-                        {savedDecks && !showLink ? ('Load Deck') : ('Import Deck')}
-                    </Button>
+                    <div className="mt-4 flex flex-col items-center justify-between gap-3 sm:flex-row">
+                        <AppButton
+                            type="button"
+                            onClick={onViewDeck}
+                            variant="secondary"
+                        >
+                            View Deck
+                        </AppButton>
+                        {(!savedDecks || showLink) && (
+                            <AppButton
+                                type="button"
+                                onClick={() => handleOnChangeDeck()}
+                                disabled={readyStatus}
+                            >
+                                Import Deck
+                            </AppButton>
+                        )}
+                    </div>
                 </>
             )}
             {deckErrorDetails && (
@@ -467,7 +410,7 @@ const SetUpCard: React.FC<ISetUpProps> = ({
                     title="Deck Validation Error"
                     open={errorModalOpen}
                     onClose={() => {
-                        setErrorModalOpen(false)
+                        setErrorModalOpen(false);
                         setDeckImportErrorsSeen(true);
                     }}
                     errors={deckErrorDetails}
@@ -475,7 +418,7 @@ const SetUpCard: React.FC<ISetUpProps> = ({
                 />
             )}
         </Card>
-    )
+    );
 };
 
 export default SetUpCard;

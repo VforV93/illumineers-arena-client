@@ -1,11 +1,12 @@
 import React from 'react';
-import { Box } from '@mui/material';
+import { Box, useMediaQuery } from '@mui/material';
 import { keyframes } from '@mui/system';
 import { s3URLByCard } from '@/app/_utils/s3Utils';
+import { useScreenOrientation } from '@/app/_utils/useScreenOrientation';
 import MusicalNotesAnimation from './MusicalNotesAnimation';
 import { useGame } from '@/app/_contexts/Game.context';
 import { ICardData, IInkColor } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
-import { cardHoloStyle } from '@/app/_components/_sharedcomponents/Cards/HoloStyle';
+import { cardHoloStyle } from '@/app/_components/_sharedcomponents/Cards/HoloUtils';
 
 interface ILastPlayedCard {
     setId: {
@@ -35,22 +36,43 @@ const actionPop = keyframes({
     '100%': { opacity: 0, transform: 'scale(0.98)' },
 });
 
+/** Narrow viewport aligned with GameBoard mobile breakpoint */
+const MOBILE_MAX_WIDTH_PX = 640;
+
+function actionCardWidth(left: boolean, isNarrowMobile: boolean, isPortrait: boolean): string {
+    if (!isNarrowMobile) {
+        return left ? '20%' : '18%';
+    }
+    if (isPortrait) {
+        return left ? 'min(54vw, 250px)' : 'min(68vw, 300px)';
+    }
+    return left ? 'min(40vw, 240px)' : 'min(52vw, 320px)';
+}
+
+function musicalNotesVisualScale(isNarrowMobile: boolean, isPortrait: boolean): number {
+    if (!isNarrowMobile) {
+        return 1;
+    }
+    return isPortrait ? 1.22 : 1.12;
+}
+
 const styles = {
     holoStyle: cardHoloStyle,
-    actionOverlay: (left: boolean) => ({
+    actionOverlay: (left: boolean, isNarrowMobile: boolean, isPortrait: boolean) => ({
         position: 'absolute' as const,
         top: 0,
-        left: left ? '10%' : '0',
+        left: left ? (isNarrowMobile && isPortrait ? '4%' : '10%') : '0',
         right: 0,
         bottom: 0,
         display: 'flex',
         alignItems: 'center',
         justifyContent: left ? 'flex-start' : 'center',
+        paddingLeft: isNarrowMobile ? 'max(0px, env(safe-area-inset-left, 0px))' : 0,
+        paddingRight: isNarrowMobile ? 'max(0px, env(safe-area-inset-right, 0px))' : 0,
         pointerEvents: 'none' as const,
         zIndex: 1000,
     }),
-    actionCard: (left: boolean) => ({
-        width: left ? '20%' : '18%',
+    actionCardBase: {
         aspectRatio: '1 / 1.4',
         backgroundPosition: 'center',
         backgroundSize: 'cover',
@@ -61,22 +83,33 @@ const styles = {
         transform: 'scale(1)',
         animation: `${actionPop} 3s ease-in-out both`,
         position: 'relative' as const,
-    }),
+    },
 };
 
 const ActionAnimation: React.FC = () => {
     const { gameState, connectedPlayer } = useGame();
+    const isNarrowMobile = useMediaQuery(`(max-width:${MOBILE_MAX_WIDTH_PX}px)`);
+    const { isPortrait } = useScreenOrientation();
     // Action card animation state
     const [actionCardAnimation, setActionCardAnimation] = React.useState<IActionCardAnimation | null>(null);
     const animationTimeoutRef = React.useRef<number | null>(null);
 
-    // Track previous discard piles to detect changes
+    // Track previous last played card to detect changes
     const prevLastplayedCardRef = React.useRef<ILastPlayedCard | undefined>(undefined);
+    const isFirstRunRef = React.useRef(true);
 
     React.useEffect(() => {
         if (!gameState) return;
 
         const currentLastPlayed = gameState.clientUIProperties?.lastPlayedCard as ILastPlayedCard | undefined;
+
+        // On first run, seed the ref with whatever is already in state so we
+        // don't replay an animation that already happened before this mount.
+        if (isFirstRunRef.current) {
+            isFirstRunRef.current = false;
+            prevLastplayedCardRef.current = currentLastPlayed;
+            return;
+        }
 
         const prevLastPlayed: ILastPlayedCard | undefined = prevLastplayedCardRef.current;
 
@@ -129,15 +162,27 @@ const ActionAnimation: React.FC = () => {
         return null;
     }
 
+    const cardWidth = actionCardWidth(
+        actionCardAnimation.cardOnLeft,
+        isNarrowMobile,
+        isPortrait,
+    );
+    const notesScale = musicalNotesVisualScale(isNarrowMobile, isPortrait);
+
     return (
         <>
             <Box
                 key={actionCardAnimation.card.actionId}
-                sx={styles.actionOverlay(actionCardAnimation.cardOnLeft)}
+                sx={styles.actionOverlay(
+                    actionCardAnimation.cardOnLeft,
+                    isNarrowMobile,
+                    isPortrait,
+                )}
             >
                 <Box
                     sx={{
-                        ...styles.actionCard(actionCardAnimation.cardOnLeft),
+                        ...styles.actionCardBase,
+                        width: cardWidth,
                         ...(actionCardAnimation.card.variant?.rarity === 'enchanted' ? styles.holoStyle : {}),
                         backgroundImage: `url(${s3URLByCard(actionCardAnimation.card as unknown as ICardData)})`,
                     }}
@@ -149,6 +194,7 @@ const ActionAnimation: React.FC = () => {
                     key={`notes-${actionCardAnimation.card.actionId}`}
                     left={actionCardAnimation.cardOnLeft}
                     inkColor={actionCardAnimation.card.inkColors[0] as IInkColor}
+                    visualScale={notesScale}
                 />
             )}
         </>

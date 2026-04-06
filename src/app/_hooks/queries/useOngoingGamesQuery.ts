@@ -1,31 +1,38 @@
 import { useQuery } from '@tanstack/react-query';
 import { GAME_QUERY_KEYS } from './queryKeys';
-import { ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
-import { LorcanaGameFormat } from '@/app/_constants/constants';
+import { GamesToWinMode, LorcanaGameFormat } from '@/app/_constants/constants';
 
-
-//todo: da rivedere
-export interface GameCardData {
-    id: string;
-    isPrivate: boolean;
-    player1Leader: ICardData;
-    player1Base: ICardData;
-    player2Leader: ICardData;
-    player2Base: ICardData;
+interface GameFormat {
+    LorcanaFormat: LorcanaGameFormat;
+    gamesToWinMode: GamesToWinMode;
 }
 
-export interface QueueLength {
-    format: string;
+/** Preview for one ongoing match (server omits private games from per-format lists). */
+interface OngoingGamePreview {
+    id: string;
+    isPrivate: boolean;
+    player1Id: string;
+    player2Id: string;
+}
+
+interface OngoingGamesByFormat {
+    format: GameFormat;
+    numberOfOngoingGames: number;
+    ongoingGames: OngoingGamePreview[];
+}
+
+interface OngoingGamesSummary {
+    numberOfOngoingGames: number;
+    ongoingGames: OngoingGamesByFormat[];
+}
+
+interface QueueLength {
+    format: GameFormat;
     length: number;
 }
 
 export interface OngoingGamesData {
-    numberOfOngoingGames: number;
-    ongoingGames: GameCardData[];
-    queueLengths: QueueLength[];
-}
-
-interface OngoingGamesApiResponse extends Omit<OngoingGamesData, 'queueLengths'> {
+    ongoingGames: OngoingGamesSummary;
     queueLengths: QueueLength[];
 }
 
@@ -36,12 +43,12 @@ const fetchOngoingGames = async (): Promise<OngoingGamesData> => {
         throw new Error(`Failed to fetch ongoing games: ${response.status} ${response.statusText}`);
     }
 
-    const fetchedData: OngoingGamesApiResponse = await response.json();
+    const fetchedData: OngoingGamesData = await response.json();
     // fetchedData.ongoingGames.sort((a, b) => Number(a.isPrivate) - Number(b.isPrivate));
-    const queueLengths = fetchedData.queueLengths.filter(
-        ({ format }) => format === 'constructed'
-    );
-    return { ...fetchedData, queueLengths };
+    // const queueLengths = fetchedData.queueLengths.filter(
+    //     ({ format }) => format === 'constructed'
+    // );
+    return fetchedData;
 };
 
 /**

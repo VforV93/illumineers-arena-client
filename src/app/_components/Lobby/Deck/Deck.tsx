@@ -1,5 +1,5 @@
 import React from 'react';
-import { Card, Box, Typography } from '@mui/material';
+import { Card } from '@/app/_components/ui/card';
 import { ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import { useGame } from '@/app/_contexts/Game.context';
 import { ILobbyUserProps } from '@/app/_components/Lobby/LobbyTypes';
@@ -59,137 +59,46 @@ const Deck: React.FC = () => {
 
     // Calculate the total counts
     const deckCount = userMain.reduce(
-        (sum: number, item: { count: number; }) => sum + (item.count || 0),
+        (sum: number, item: { count: number }) => sum + (item.count || 0),
         0
     ) ?? 0;
 
-    // ------------------------STYLES------------------------//
-    const styles = {
-        cardStyle: {
-            borderRadius: '1.1em',
-            pt: '.8em',
-            height: '100%',
-            width: '100%',
-            display: 'flex',
-            flexDirection: 'column',
-            backgroundColor: '#00000080',
-            backdropFilter: 'blur(30px)',
-        },
-        headerBoxStyle: {
-            display: 'flex',
-            height: '50px',
-            width: '100%',
-            justifyContent: 'space-between',
-            position: 'sticky',
-            top: '0',
-            zIndex: 1,
-        },
-        titleTextStyle: {
-            fontSize: '2em',
-            fontWeight: 'bold',
-            color: 'white',
-            ml: '.6em',
-        },
-        deckSizeTextStyle: {
-            fontSize: '2em',
-            fontWeight: '400',
-            color: 'white',
-            mb: 0
-        },
-        dividerStyle: {
-            backgroundColor: '#fff',
-            mt: '.5vh',
-            mb: '0.5vh',
-            alignSelf: 'center',
-            height: '1px',
-        },
-        mainContainerStyle: {
-            display: 'flex',
-            flexWrap: 'wrap',
-            gap: '1em',
-            p: '1em',
-            textWrap: 'wrap',
-        },
-        sideboardUnlimitedContainer: {
-            display: 'flex',
-            alignItems: 'center',
-            mr: '.6em'
-        },
-        lineTypography: {
-            fontSize: '1.8em',
-            mr: '2px',
-            mb: 0
-        },
-        infiniteSymbol: {
-            fontSize: '1.6em',
-            color: 'white',
-            mt: '0.3rem'
-        },
-    };
+    const mainContainerClassName = 'flex flex-wrap gap-3 p-3 text-wrap';
 
     return (
-        <Box sx={{ width: '100%', height: '100%' }}>
-            <Card sx={styles.cardStyle}>
-                <Box sx={styles.headerBoxStyle}>
-                    <Typography sx={styles.titleTextStyle}>Your Deck</Typography>
-                    <Box sx={{ display: 'flex', alignItems: 'center', mr: '1em' }}>
-                        <Box sx={{ display: 'flex', alignItems: 'center', color: 'white', fontSize: '0.875rem' }}>
-                            <Box
-                                sx={{
-                                    width: '45px',
-                                    height: '45px',
-                                    backgroundImage: 'url(/cards.svg)',
-                                    backgroundSize: 'contain',
-                                    backgroundRepeat: 'no-repeat',
-                                    backgroundPosition: 'center',
-                                    marginRight: '4px',
-                                }}
-                            />
-                            <span style={{ marginRight: '4px', fontSize: '1.5rem' }}>{deckCount}</span>
-                        </Box>
-                    </Box>
-                </Box>
-                {hasUnimplementedCards && (
-                    <Box
-                        sx={{
-                            mt: 1,
-                            mx: '1em',
-                            mb: 1.5,
-                            display: 'flex',
-                            alignItems: 'flex-start',
-                            gap: 1,
-                            p: 1,
-                            borderRadius: 1,
-                            backgroundColor: 'rgba(255, 193, 7, 0.08)',
-                            border: '1px solid rgba(255, 193, 7, 0.6)',
-                        }}
-                    >
-                        <Box
-                            sx={{
-                                width: 24,
-                                height: 24,
-                                flexShrink: 0,
-                                backgroundImage: 'url(/not-implemented.svg)',
-                                backgroundSize: 'contain',
-                                backgroundRepeat: 'no-repeat',
-                                backgroundPosition: 'center',
-                                mt: '2px',
-                            }}
+        <div className="h-full w-full">
+            <div className="flex h-full w-full flex-col border-0 pt-3">
+                <div className="sticky top-0 z-10 flex h-[50px] w-full items-center justify-between">
+                    <h2 className="ml-2.5 text-2xl font-bold text-foreground">Your Deck</h2>
+                    <div className="mr-4 flex items-center text-sm text-foreground">
+                        <span
+                            className="mr-1 h-[45px] w-[45px] bg-contain bg-center bg-no-repeat"
+                            style={{ backgroundImage: 'url(/cards.svg)' }}
                         />
-                        <Typography variant="body2" sx={{ color: '#FFE082' }}>
-                            Some cards in your selected deck are not yet implemented in the game. You can still play with them, but they might not behave correctly in games.
+                        <span className="mr-1 text-2xl">{deckCount}</span>
+                    </div>
+                </div>
+                {hasUnimplementedCards && (
+                    <div className="mx-4 mb-3 mt-2 flex items-start gap-2 rounded border border-amber-500/60 bg-amber-500/10 p-2">
+                        <span
+                            className="mt-0.5 h-6 w-6 shrink-0 bg-contain bg-center bg-no-repeat"
+                            style={{ backgroundImage: 'url(/not-implemented.svg)' }}
+                        />
+                        <p className="text-sm text-[#FFE082]">
+                            Some cards in your selected deck are not yet implemented in the game. You can still play with
+                            them, but they might not behave correctly in games.
                             <br />
                             Join our Discord if you want to request specific cards to be implemented.
-                        </Typography>
-                    </Box>
+                        </p>
+                    </div>
                 )}
                 {allOrderedTypes.length > 0 ? (
                     <DeckScrollableBox
                         groups={allOrderedTypes}
-                        styles={{
-                            mainContainerStyle: styles.mainContainerStyle,
-                        }}
-                        groupCount={(group: string) => groupedCards[group].reduce((sum, card) => sum + (card.count || 1), 0)}
+                        mainContainerClassName={mainContainerClassName}
+                        groupCount={(group: string) =>
+                            groupedCards[group].reduce((sum, card) => sum + (card.count || 1), 0)
+                        }
                         renderContent={(type: string) => (
                             <>
                                 {groupedCards[type].map((card: ICardData) => (
@@ -199,14 +108,14 @@ const Deck: React.FC = () => {
                                         count={card.count ?? 0}
                                         notImplemented={isCardNotImplemented(card.id)}
                                         url={s3URLByCard(card)}
+                                        size="sm"
                                     />
                                 ))}
                             </>
                         )}
                     />
                 ) : (
-                    // Fallback: show all cards without grouping if no types match
-                    <Box sx={styles.mainContainerStyle}>
+                    <div className={mainContainerClassName}>
                         {sortedUserMain.map((card: ICardData) => (
                             <PreviewCard
                                 type={card.type}
@@ -214,12 +123,13 @@ const Deck: React.FC = () => {
                                 count={card.count ?? 0}
                                 notImplemented={isCardNotImplemented(card.id)}
                                 url={s3URLByCard(card)}
+                                size="sm"
                             />
                         ))}
-                    </Box>
+                    </div>
                 )}
-            </Card>
-        </Box>
+            </div>
+        </div>
     );
 };
 

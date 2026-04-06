@@ -74,7 +74,7 @@ const PlayerHand: React.FC<IPlayerHandProps> = ({ clickDisabled = false, cards =
             overflow: 'visible hidden',
             mask: hasScroll ? 'linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)' : 'none',
             WebkitMask: hasScroll ? 'linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)' : 'none',
-            zIndex: 101,
+            zIndex: isOpponent ? 50 : 101,
         },
         cardContainer: {
             display: 'flex',

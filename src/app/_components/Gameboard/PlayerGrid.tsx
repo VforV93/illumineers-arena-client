@@ -2,11 +2,22 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Box, keyframes, useMediaQuery, useTheme } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
+import { useDrop, useDragLayer } from 'react-dnd';
+import { useDragArrow } from '@/app/_contexts/DragArrow.context';
+import { useDropHighlight, DROP_HIGHLIGHT_PRIORITY, type DropActionType } from '@/app/_contexts/DropHighlight.context';
+import {
+    DROP_HIGHLIGHT_INSET_BOX_SHADOW_GREEN,
+    locationDropTargetHighlightSx,
+    characterDropTargetHighlightSx,
+} from '@/app/_contexts/dropHighlightStyles';
 import { debugBorder } from '@/app/_utils/debug';
 import useScreenOrientation from '@/app/_utils/useScreenOrientation';
 import GameCard from '../_sharedcomponents/Cards/GameCard';
-import { ICardData, CardStyle } from '../_sharedcomponents/Cards/CardTypes';
+import { ICardData, CardStyle, CardActionType } from '../_sharedcomponents/Cards/CardTypes';
 import { ICardDataWithFade, LocationGroup } from './_subcomponents/useHandleCards';
+import { useGame } from '@/app/_contexts/Game.context';
+import { GAME_CARD_DRAG_TYPE } from '@/app/_constants/constants';
+import { hasLegalAction, hasLegalGenericPlayDrop } from '../_sharedcomponents/Cards/cardUtils';
 
 interface PlayerGridProps {
     characters: ICardDataWithFade[];
@@ -14,6 +25,8 @@ interface PlayerGridProps {
     locations: ICardDataWithFade[];
     newShiftedParentIds: Set<string>;
     locationsGrouped: LocationGroup[];
+    /** When true, this is the opponent's grid (drop = challenge); when false, player's grid (drop = play). */
+    isOpponent?: boolean;
 }
 
 type ColumnsNumber = {
@@ -22,14 +35,324 @@ type ColumnsNumber = {
     total: number;
 };
 
+interface LocationDropTargetProps {
+    location: ICardDataWithFade;
+    isOpponent: boolean;
+    children: React.ReactNode;
+    sx?: object;
+    className?: string;
+}
+
+const LocationDropTarget: React.FC<LocationDropTargetProps> = ({
+    location,
+    isOpponent,
+    children,
+    sx,
+    className,
+}) => {
+    const { connectedPlayer, sendGameMessage, gameState } = useGame();
+    const { setTargetRect } = useDragArrow();
+    const dropHighlight = useDropHighlight();
+    const elementRef = useRef<HTMLDivElement | null>(null);
+    const id = `location-${location.uuid}`;
+
+    const canDropMoveToLocation = (item: { card: ICardData }) => {
+        if (isOpponent) return false;
+        const c = item.card;
+        if (
+            !hasLegalAction(c, CardActionType.MoveToLocation) ||
+            c.zone !== 'character' ||
+            !c.selectable ||
+            c.controllerId !== connectedPlayer ||
+            gameState?.players[connectedPlayer]?.promptState?.promptType !== 'actionWindow'
+        ) {
+            return false;
+        }
+
+        const targets = c.legalActionDetails?.moveToLocation?.legalTargetUuids;
+        return !!targets && targets.includes(location.uuid);
+    };
+
+    const canDropChallengeLocation = (item: { card: ICardData }) => {
+        if (!isOpponent) return false;
+        const c = item.card;
+        const promptType = gameState?.players[connectedPlayer]?.promptState?.promptType;
+
+        if (!promptType || promptType !== 'actionWindow') return false;
+        if (!c.selectable || c.controllerId !== connectedPlayer) return false;
+        if (!hasLegalAction(c, CardActionType.Challenge) || c.zone !== 'character') return false;
+
+        const targets = c.legalActionDetails?.challenge?.legalTargetUuids;
+        return !!targets && targets.includes(location.uuid);
+    };
+
+    const canDropOnLocation = (item: { card: ICardData }) =>
+        isOpponent ? canDropChallengeLocation(item) : canDropMoveToLocation(item);
+
+    const [{ canDrop, isOver }, dropRef] = useDrop({
+        accept: GAME_CARD_DRAG_TYPE,
+        canDrop: canDropOnLocation,
+        drop: (item: { card: ICardData }) => {
+            if (!canDropOnLocation(item)) return;
+
+            if (isOpponent) {
+                sendGameMessage([
+                    'directAction',
+                    {
+                        sourceCardUuid: item.card.uuid,
+                        targetCardUuids: [location.uuid],
+                        actionType: 'challenge',
+                    },
+                ]);
+            } else {
+                sendGameMessage([
+                    'directAction',
+                    {
+                        sourceCardUuid: item.card.uuid,
+                        targetCardUuids: [location.uuid],
+                        actionType: 'moveToLocation',
+                    },
+                ]);
+            }
+        },
+        collect: (monitor) => ({ canDrop: monitor.canDrop(), isOver: monitor.isOver() }),
+    });
+
+    useEffect(() => {
+        if (isOver && canDrop && dropHighlight) {
+            const actionType: DropActionType = isOpponent ? 'challenge' : 'moveToLocation';
+            dropHighlight.claimHighlight(DROP_HIGHLIGHT_PRIORITY.CARD_IN_PLAY, id, actionType);
+            return () => dropHighlight.releaseHighlight(id);
+        }
+        if (dropHighlight) dropHighlight.releaseHighlight(id);
+    }, [isOver, canDrop, dropHighlight, id, isOpponent]);
+
+    const showDropHighlight =
+        isOver &&
+        canDrop &&
+        (!dropHighlight || dropHighlight.shouldShowHighlight(id));
+
+    useEffect(() => {
+        if (isOver && canDrop && isOpponent && elementRef.current) {
+            queueMicrotask(() => setTargetRect(elementRef.current!.getBoundingClientRect()));
+        } else if (isOpponent) {
+            setTargetRect(null);
+        }
+    }, [isOver, canDrop, isOpponent, setTargetRect]);
+
+    const highlightStyles = showDropHighlight ? locationDropTargetHighlightSx(isOpponent) : {};
+
+    const combinedSx = Array.isArray(sx) ? [...sx, highlightStyles] : [sx || {}, highlightStyles];
+
+    const mergeRefs = (el: HTMLDivElement | null) => {
+        if (typeof dropRef === 'function') dropRef(el);
+        else if (dropRef && typeof dropRef === 'object') (dropRef as React.MutableRefObject<HTMLDivElement | null>).current = el;
+        elementRef.current = el;
+    };
+
+    return (
+        <Box
+            ref={mergeRefs}
+            sx={combinedSx}
+            className={className}
+        >
+            {children}
+        </Box>
+    );
+};
+
+interface CharacterDropTargetProps {
+    character: ICardDataWithFade;
+    isOpponent: boolean;
+    children: React.ReactNode;
+    sx?: object;
+}
+
+const CharacterDropTarget: React.FC<CharacterDropTargetProps> = ({ character, isOpponent, children, sx }) => {
+    const { connectedPlayer, sendGameMessage, gameState } = useGame();
+    const { setTargetRect } = useDragArrow();
+    const dropHighlight = useDropHighlight();
+    const elementRef = useRef<HTMLDivElement | null>(null);
+    const id = `character-${character.uuid}`;
+    const dragItem = useDragLayer((m) =>
+        m.isDragging() ? (m.getItem() as { card: ICardData } | null) : null
+    );
+
+    const canDropOnCharacter = (item: { card: ICardData }) => {
+        const c = item.card;
+        const promptType = gameState?.players[connectedPlayer]?.promptState?.promptType;
+
+        if (!promptType || promptType !== 'actionWindow') return false;
+        if (!c.selectable || c.controllerId !== connectedPlayer) return false;
+
+        if (isOpponent) {
+            // Dragging our character onto an opponent character to challenge a specific target
+            if (!hasLegalAction(c, CardActionType.Challenge) || c.zone !== 'character') return false;
+            const targets = c.legalActionDetails?.challenge?.legalTargetUuids;
+            return !!targets && targets.includes(character.uuid);
+        }
+
+        const isFromHand = c.zone === 'hand';
+
+        // Dragging a song from hand onto our character to play with sing
+        const hasSingAction = hasLegalAction(
+            c,
+            CardActionType.PlayWithSing,
+            CardActionType.PlayWithSingTogether
+        );
+        if (isFromHand && hasSingAction) {
+            const singerTargets = c.legalActionDetails?.playWithSing?.legalSingerUuids;
+            return !!singerTargets && singerTargets.includes(character.uuid);
+        }
+
+        // Dragging a shift character from hand onto our character to play with shift
+        const hasShiftAction = hasLegalAction(c, CardActionType.PlayWithShift);
+        if (isFromHand && hasShiftAction) {
+            const shiftTargets = c.legalActionDetails?.playWithShift?.legalTargetUuids;
+            return !!shiftTargets && shiftTargets.includes(character.uuid);
+        }
+
+        return false;
+    };
+
+    const [{ canDrop, isOver }, dropRef] = useDrop({
+        accept: GAME_CARD_DRAG_TYPE,
+        canDrop: canDropOnCharacter,
+        drop: (item: { card: ICardData }) => {
+            if (!canDropOnCharacter(item)) return;
+
+            if (isOpponent) {
+                sendGameMessage([
+                    'directAction',
+                    {
+                        sourceCardUuid: item.card.uuid,
+                        targetCardUuids: [character.uuid],
+                        actionType: 'challenge',
+                    },
+                ]);
+            } else {
+                const c = item.card;
+                const isFromHand = c.zone === 'hand';
+                const hasShiftAction = hasLegalAction(c, CardActionType.PlayWithShift);
+                const actionType =
+                    isFromHand && hasShiftAction ? 'playWithShift' : 'playWithSing';
+
+                sendGameMessage([
+                    'directAction',
+                    {
+                        sourceCardUuid: c.uuid,
+                        targetCardUuids: [character.uuid],
+                        actionType,
+                    },
+                ]);
+            }
+        },
+        collect: (monitor) => ({ canDrop: monitor.canDrop(), isOver: monitor.isOver() }),
+    });
+
+    const getCharacterActionType = (): DropActionType => {
+        if (isOpponent) return 'challenge';
+        if (!dragItem?.card) return 'challenge';
+        const c = dragItem.card;
+        const isFromHand = c.zone === 'hand';
+        const hasShiftAction = hasLegalAction(c, CardActionType.PlayWithShift);
+        if (isFromHand && hasShiftAction) return 'playWithShift';
+        return 'playWithSing';
+    };
+
+    useEffect(() => {
+        if (isOver && canDrop && dropHighlight) {
+            const actionType = getCharacterActionType();
+            dropHighlight.claimHighlight(DROP_HIGHLIGHT_PRIORITY.CARD_IN_PLAY, id, actionType);
+            return () => dropHighlight.releaseHighlight(id);
+        }
+        if (dropHighlight) dropHighlight.releaseHighlight(id);
+    }, [isOver, canDrop, dropHighlight, id, dragItem, isOpponent]);
+
+    const showDropHighlight =
+        isOver &&
+        canDrop &&
+        (!dropHighlight || dropHighlight.shouldShowHighlight(id));
+
+    useEffect(() => {
+        if (isOver && canDrop && isOpponent && elementRef.current) {
+            queueMicrotask(() => {
+                if (elementRef.current) setTargetRect(elementRef.current.getBoundingClientRect());
+            });
+        } else {
+            setTargetRect(null);
+        }
+    }, [isOver, canDrop, isOpponent, setTargetRect]);
+
+    const exertedInPlayRotation = Boolean(
+        character.exerted && character.zone !== 'inkwell' && character.zone !== 'location',
+    );
+
+    const highlightStyles = showDropHighlight
+        ? characterDropTargetHighlightSx(isOpponent, exertedInPlayRotation)
+        : {};
+
+    const combinedSx = Array.isArray(sx) ? [...sx, highlightStyles] : [sx || {}, highlightStyles];
+
+    return (
+        <Box ref={dropRef as unknown as React.Ref<HTMLDivElement>} sx={combinedSx}>
+            <Box ref={elementRef} sx={{ width: '100%', height: '100%', minWidth: 0, minHeight: 0 }}>
+                {children}
+            </Box>
+        </Box>
+    );
+};
+
 const PlayerGrid: React.FC<PlayerGridProps> = ({
     characters,
     items,
     locations,
     newShiftedParentIds,
-    locationsGrouped
+    locationsGrouped,
+    isOpponent = false,
 }) => {
     const { isPortrait } = useScreenOrientation();
+    const { connectedPlayer, sendGameMessage, gameState } = useGame();
+    const dropHighlight = useDropHighlight();
+    const gridId = `playzone-${isOpponent ? 'opponent' : 'player'}`;
+
+    const canDropPlay = (item: { card: ICardData }) => {
+        if (isOpponent) return false;
+        const c = item.card;
+        return (
+            hasLegalGenericPlayDrop(c) &&
+            c.zone === 'hand' &&
+            c.selectable &&
+            c.controllerId === connectedPlayer &&
+            gameState?.players[connectedPlayer]?.promptState?.promptType === 'actionWindow'
+        );
+    };
+
+    const canDropItem = (item: { card: ICardData }) => !isOpponent && canDropPlay(item);
+
+    const [{ canDrop, isOver }, dropRef] = useDrop({
+        accept: GAME_CARD_DRAG_TYPE,
+        canDrop: canDropItem,
+        drop: (item: { card: ICardData }) => {
+            if (!isOpponent && canDropPlay(item)) {
+                sendGameMessage(['directAction', { sourceCardUuid: item.card.uuid, actionType: 'play' }]);
+            }
+        },
+        collect: (monitor) => ({ canDrop: monitor.canDrop(), isOver: monitor.isOver() }),
+    });
+
+    useEffect(() => {
+        if (isOver && canDrop && dropHighlight) {
+            dropHighlight.claimHighlight(DROP_HIGHLIGHT_PRIORITY.PLAYZONE, gridId, 'play');
+            return () => dropHighlight.releaseHighlight(gridId);
+        }
+        if (dropHighlight) dropHighlight.releaseHighlight(gridId);
+    }, [isOver, canDrop, dropHighlight, gridId]);
+
+    const showDropHighlight =
+        isOver &&
+        canDrop &&
+        (!dropHighlight || dropHighlight.shouldShowHighlight(gridId));
     const theme = useTheme();
     const isXs = useMediaQuery(theme.breakpoints.only('xs'));
     const isSm = useMediaQuery(theme.breakpoints.only('sm'));
@@ -228,11 +551,25 @@ const PlayerGrid: React.FC<PlayerGridProps> = ({
     };
 
     return (
-        <Box sx={styles.playerGridStyle}>
+        <Box
+            ref={dropRef as unknown as React.Ref<HTMLDivElement>}
+            sx={[
+                styles.playerGridStyle,
+                showDropHighlight && {
+                    borderRadius: '0.5rem',
+                    boxShadow: DROP_HIGHLIGHT_INSET_BOX_SHADOW_GREEN,
+                },
+            ]}
+        >
             {(
                 <Box sx={styles.playerCharactersGridStyle}>
                     {locations.map((card: ICardDataWithFade) => (
-                        <Box key={card.uuid} className={'location'}>
+                        <LocationDropTarget
+                            key={card.uuid}
+                            location={card}
+                            isOpponent={isOpponent}
+                            className="location"
+                        >
                             <GameCard
                                 key={card.uuid}
                                 card={card}
@@ -240,10 +577,15 @@ const PlayerGrid: React.FC<PlayerGridProps> = ({
                                 cardStyle={CardStyle.InPlay}
                                 isFading={card.isFading}
                             />
-                        </Box>
+                        </LocationDropTarget>
                     ))}
                     {characters.map((card: ICardDataWithFade) => (
-                        <Box key={card.uuid} sx={newShiftedParentIds.has(card.uuid) ? styles.shiftedCardAnimation : {}}>
+                        <CharacterDropTarget
+                            key={card.uuid}
+                            character={card}
+                            isOpponent={isOpponent}
+                            sx={newShiftedParentIds.has(card.uuid) ? styles.shiftedCardAnimation : {}}
+                        >
                             <GameCard
                                 key={card.uuid}
                                 card={card}
@@ -251,7 +593,7 @@ const PlayerGrid: React.FC<PlayerGridProps> = ({
                                 cardStyle={CardStyle.InPlay}
                                 isFading={card.isFading}
                             />
-                        </Box>
+                        </CharacterDropTarget>
                     ))}
                 </Box>
             )}
@@ -279,17 +621,23 @@ const PlayerGrid: React.FC<PlayerGridProps> = ({
                                     shiftedCardAnimationStyle={styles.shiftedCardAnimation}
                                     characters={characters}
                                     newShiftedParentIds={newShiftedParentIds}
+                                    isOpponent={isOpponent}
                                 />
                             )}
-                            <Box>
-                                <GameCard
-                                    key={location.uuid}
-                                    card={location}
-                                    subcards={characters.map((character: ICardData) => character).flat()}
-                                    cardStyle={CardStyle.InPlay}
-                                    isFading={location.isFading}
-                                />
-                            </Box>
+                            <LocationDropTarget
+                                location={location}
+                                isOpponent={isOpponent}
+                            >
+                                <Box>
+                                    <GameCard
+                                        key={location.uuid}
+                                        card={location}
+                                        subcards={characters.map((character: ICardData) => character).flat()}
+                                        cardStyle={CardStyle.InPlay}
+                                        isFading={location.isFading}
+                                    />
+                                </Box>
+                            </LocationDropTarget>
                         </Box>
                     ))}
                 </Box>
@@ -298,7 +646,7 @@ const PlayerGrid: React.FC<PlayerGridProps> = ({
     );
 };
 
-export default PlayerGrid;
+export default React.memo(PlayerGrid);
 
 
 // Component to handle scroll tracking for location character rows
@@ -306,7 +654,8 @@ const LocationCharacterRow: React.FC<{
     shiftedCardAnimationStyle: object;
     characters: ICardDataWithFade[];
     newShiftedParentIds: Set<string>;
-}> = ({ shiftedCardAnimationStyle, characters, newShiftedParentIds }) => {
+    isOpponent: boolean;
+}> = ({ shiftedCardAnimationStyle, characters, newShiftedParentIds, isOpponent }) => {
     const scrollRef = useRef<HTMLDivElement>(null);
     const [hiddenLeft, setHiddenLeft] = useState(0);
     const [hiddenRight, setHiddenRight] = useState(0);
@@ -446,7 +795,12 @@ const LocationCharacterRow: React.FC<{
                 }}
             >
                 {characters.map((card: ICardDataWithFade) => (
-                    <Box key={card.uuid} sx={newShiftedParentIds.has(card.uuid) ? shiftedCardAnimationStyle : { pointerEvents: 'auto' /*, marginBottom: '0.5rem'*/ }}>
+                    <CharacterDropTarget
+                        key={card.uuid}
+                        character={card}
+                        isOpponent={isOpponent}
+                        sx={newShiftedParentIds.has(card.uuid) ? shiftedCardAnimationStyle : { pointerEvents: 'auto' /*, marginBottom: '0.5rem'*/ }}
+                    >
                         <GameCard
                             key={card.uuid}
                             card={card}
@@ -454,7 +808,7 @@ const LocationCharacterRow: React.FC<{
                             cardStyle={CardStyle.InPlay}
                             isFading={card.isFading}
                         />
-                    </Box>
+                    </CharacterDropTarget>
                 ))}
             </Box>
             {hiddenLeft > 0 && (

@@ -6,4 +6,6 @@ export interface IControlHubProps {
     toggleSidebar?: () => void;
     user?: IUser | null;
     logout?: () => void;
+    /** Called when the app title is clicked (e.g. on Unimplemented/DeckPage). Use for navigation to home. */
+    onTitleClick?: () => void;
 }

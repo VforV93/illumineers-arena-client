@@ -1,10 +1,18 @@
 // layout.tsx
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import React from 'react';
 import ClientLayout from './ClientLayout';
 import './_utils/s3Utils';
+import './globals.css';
 import { SUBTITLE, TITLE_LOWER } from './_utils/commonStrings';
-import { barlow } from './fonts';
+import { barlow, lorcanaGlyphsFont } from './fonts';
+
+/** Ensures CSS pixels match device width; required for readable tap targets on phones */
+export const viewport: Viewport = {
+    width: 'device-width',
+    initialScale: 1,
+    viewportFit: 'cover',
+};
 
 export const metadata: Metadata = {
     title: {
@@ -33,11 +41,20 @@ export const metadata: Metadata = {
         index: true,
         follow: true,
     },
+    icons: {
+        icon: '/favicon.ico',
+        apple: '/apple-icon.png',
+    },
+    manifest: '/site.webmanifest',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
     return (
-        <html lang="en" className={`${barlow.variable} font-barlow`}>
+        <html
+            lang="en"
+            data-scroll-behavior="smooth"
+            className={`dark ${barlow.variable} ${lorcanaGlyphsFont.variable} font-barlow`}
+        >
             <body>
                 <ClientLayout>{children}</ClientLayout>
             </body>

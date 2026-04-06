@@ -43,3 +43,6 @@ public/cards/**/*.webp
 
 # custom dev script as workaround of ZScaler certificate
 dev.sh
+*storybook.log
+storybook-static
+agent

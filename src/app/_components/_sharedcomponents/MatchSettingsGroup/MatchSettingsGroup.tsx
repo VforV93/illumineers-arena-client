@@ -1,0 +1,125 @@
+import React, { useMemo } from 'react';
+import { AppSelect } from '@/app/_components/ui/AppSelect';
+import { useOngoingGamesQuery } from '@/app/_hooks/queries/useOngoingGamesQuery';
+import {
+    GamesToWinMode,
+    LorcanaGameFormat,
+    ENABLED_LORCANA_GAME_FORMATS,
+    LORCANA_GAME_FORMATS,
+} from '@/app/_constants/constants';
+import { cn } from '@/lib/utils';
+import { Gamepad2, User } from 'lucide-react';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/app/_components/ui/select';
+import { FormatBadge } from '@/app/_components/ui/badge';
+
+interface MatchSettingsGroupProps {
+    format: LorcanaGameFormat;
+    onFormatChange: (format: LorcanaGameFormat) => void;
+    gamesToWinMode: GamesToWinMode;
+    onGamesToWinModeChange: (mode: GamesToWinMode) => void;
+    gamesNumberAvailable: boolean;
+    className?: string;
+}
+
+export const MatchSettingsGroup: React.FC<MatchSettingsGroupProps> = ({
+    format,
+    onFormatChange,
+    gamesToWinMode,
+    onGamesToWinModeChange,
+    gamesNumberAvailable,
+    className,
+}) => {
+    const { data: ongoingGamesData } = useOngoingGamesQuery({ enabled: gamesNumberAvailable });
+
+    const { matchesInProgress, playersInQueue } = useMemo(() => {
+        const bucket = ongoingGamesData?.ongoingGames?.ongoingGames?.find(
+            (entry) =>
+                entry.format.LorcanaFormat === format &&
+                entry.format.gamesToWinMode === gamesToWinMode
+        );
+        const queueEntry = ongoingGamesData?.queueLengths?.find(
+            (q) =>
+                q.format.LorcanaFormat === format &&
+                q.format.gamesToWinMode === gamesToWinMode
+        );
+        return {
+            matchesInProgress: bucket?.numberOfOngoingGames ?? 0,
+            playersInQueue: queueEntry?.length ?? 0,
+        };
+    }, [ongoingGamesData, format, gamesToWinMode]);
+
+    const gamesToWinSelectOptions = Object.values(GamesToWinMode).map((mode) => ({
+        value: mode,
+        label: mode === GamesToWinMode.BestOfThree ? 'Best of Three' : 'Best of One',
+    }));
+
+    return (
+        <div
+            className={cn(
+                'flex w-full flex-col rounded-md border border-white/50 bg-background text-sm text-foreground shadow-sm ring-offset-background focus-within:outline-none focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2',
+                className
+            )}
+            aria-label="Match settings"
+        >
+            <div className="flex h-9 w-full items-stretch">
+                <div className="flex flex-1 min-w-0 items-center border-r border-border/60 px-3">
+                    <Select
+                        value={format}
+                        onValueChange={(value) =>
+                            onFormatChange(value as LorcanaGameFormat)
+                        }
+                    >
+                        <SelectTrigger className="h-8 w-full border-none bg-transparent px-0 py-0 text-xs shadow-none focus:ring-0 focus:ring-offset-0 [&>span]:h-full [&>span]:flex [&>span]:items-center">
+                            <SelectValue placeholder="Format">
+                                {format && <FormatBadge format={format} fullLabel className="text-[10px]" />}
+                            </SelectValue>
+                        </SelectTrigger>
+                        <SelectContent>
+                            {LORCANA_GAME_FORMATS.map((fmt) => (
+                                <SelectItem
+                                    key={fmt}
+                                    value={fmt}
+                                    disabled={!ENABLED_LORCANA_GAME_FORMATS.includes(fmt)}
+                                >
+                                    <FormatBadge
+                                        format={fmt}
+                                        fullLabel
+                                        className="text-[10px]"
+                                    />
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                </div>
+                <div className="flex flex-1 min-w-0 items-center px-3">
+                    <AppSelect
+                        value={gamesToWinMode}
+                        onValueChange={(value) =>
+                            onGamesToWinModeChange(value as GamesToWinMode)
+                        }
+                        placeholder="Match length"
+                        options={gamesToWinSelectOptions}
+                        className="h-8 w-full border-none bg-transparent px-0 py-0 text-xs shadow-none focus:ring-0 focus:ring-offset-0"
+                    />
+                </div>
+            </div>
+            {gamesNumberAvailable && (
+            <div className="flex items-center justify-center gap-3 border-t border-border/60 py-1.5 text-[11px] text-muted-foreground">
+                <span className="inline-flex items-center gap-1">
+                    <Gamepad2 className="h-3 w-3" aria-hidden />
+                    <span>{matchesInProgress}</span>
+                </span>
+                <span className="inline-flex items-center gap-1">
+                    <User className="h-3 w-3" aria-hidden />
+                    <span>{playersInQueue}</span>
+                </span>
+            </div>)}
+        </div>
+    );
+};

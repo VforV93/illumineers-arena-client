@@ -1,52 +1,29 @@
 'use client';
-import { Box, Typography } from '@mui/material';
 import PreferencesComponent from '@/app/_components/_sharedcomponents/Preferences/PreferencesComponent';
 import React from 'react';
-import { s3LorcanaBackgroundURL } from '@/app/_utils/s3Utils';
-import { useRouter } from 'next/navigation'
-import { TITLE } from '../_utils/commonStrings';
-import Disclaimer from '../_components/_sharedcomponents/Disclaimer/Disclaimer';
+import { useRouter } from 'next/navigation';
 
 const Preferences: React.FC = () => {
     const router = useRouter();
 
     const handleExit = () => {
         router.push('/');
-    }
-
-    // ----------------------Styles-----------------------------//
-    const styles = {
-        lobbyTextStyle:{
-            ml:'60px',
-            fontSize: '2.5em',
-            fontWeight: '600',
-            color: 'white',
-            alignSelf: 'flex-start',
-            mt: '10px',
-            cursor: 'pointer',
-            zIndex: 2
-        },
-        mainContainer:{
-            height: '100vh',
-            overflow: 'hidden',
-            backgroundImage: `url(${s3LorcanaBackgroundURL()})`,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-            display:'grid',
-        }
     };
 
     return (
-        <Box sx={styles.mainContainer}>
-            <Typography sx={styles.lobbyTextStyle} onClick={handleExit}>{TITLE}</Typography>
-            <PreferencesComponent
-                sidebarOpen={false}
-                isPreferenceOpen={true}
-                tabs={['general', 'soundOptions', 'cardBacks']}
-                variant={'homePage'}
-            />
-            <Disclaimer />
-        </Box>
+        <div
+            className="min-h-full min-h-[100dvh] bg-cover bg-center flex flex-col"
+        >
+            <div className="h-14 flex-shrink-0" aria-hidden />
+            <div className="mx-auto w-full max-w-6xl flex-1 px-0 pb-2 pt-1 md:px-6 md:pb-3 md:pt-2">
+                <PreferencesComponent
+                    sidebarOpen={false}
+                    isPreferenceOpen={true}
+                    tabs={['general', 'soundOptions', 'cardBacks']}
+                    variant={'homePage'}
+                />
+            </div>
+        </div>
     );
 };
 

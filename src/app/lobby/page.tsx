@@ -1,71 +1,152 @@
- 'use client';
-import React, { useEffect } from 'react';
-import { Grid } from '@mui/material';
+'use client';
+
+import React, { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import Players from '../_components/Lobby/Players/Players';
 import Deck from '../_components/Lobby/Deck/Deck';
 import SetUp from '../_components/Lobby/SetUp/SetUp';
-import { s3ImageURL, s3LorcanaBackgroundURL } from '@/app/_utils/s3Utils';
 import { useGame } from '@/app/_contexts/Game.context';
+import Chat from '@/app/_components/_sharedcomponents/Chat/Chat';
+import { Dialog, DialogContent } from '@/app/_components/ui/dialog';
+import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
 
 const Lobby = () => {
     const pathname = usePathname();
     const isLobbyView = pathname === '/lobby';
-    const { lobbyState } = useGame();
+    const { lobbyState, sendLobbyMessage, sendMessage } = useGame();
     const router = useRouter();
+    const [chatMessage, setChatMessage] = useState('');
+    const [isDeckOpen, setIsDeckOpen] = useState(false);
+    const [isChatOpen, setIsChatOpen] = useState(true);
 
     useEffect(() => {
-        if(lobbyState && lobbyState.gameOngoing){
+        if (lobbyState && lobbyState.gameOngoing) {
             router.push('/GameBoard');
         }
     }, [lobbyState, router]);
 
-    if(!lobbyState){
+    if (!lobbyState) {
         return null;
     }
-    // ------------------------STYLES------------------------//
 
-    const styles = {
-        containerStyle: {
-            height: '100vh',
-            overflow: 'hidden',
-            backgroundImage: `url(${s3LorcanaBackgroundURL()})`,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-            width: '100%',
-            padding: '1em',
-        },
+    const handleChatSubmit = () => {
+        if (chatMessage.trim()) {
+            sendLobbyMessage(['sendChatMessage', chatMessage]);
+            setChatMessage('');
+        }
+    };
 
-        setUpGridStyle: {
-            justifyContent: 'center',
-            height: '100%',
-        },
-
-        playersGridStyle: {
-            justifyContent: 'center',
-            height: '100%',
-        },
-
-        deckGridStyle: {
-            justifyContent: 'center',
-            height: '100%',
-        },
-    }
+    const handleExitLobby = () => {
+        sendMessage('manualDisconnect');
+        router.push('/');
+    };
 
     return (
-        <Grid container sx={styles.containerStyle} spacing={2}>
-            <Grid size={4} sx={styles.setUpGridStyle}>
-                <SetUp/>
-            </Grid>
-            <Grid container size={8} direction={{ xs: 'column', lg: 'row' }} spacing={2} sx={{ height: '100%' }}>
-                <Grid size={{ xs: 3, lg: 3 }} sx={styles.playersGridStyle}>
-                    <Players isLobbyView={isLobbyView} />
-                </Grid>
-                <Grid size={{ xs: 9, lg: 9 }} sx={styles.deckGridStyle}>
-                    <Deck />
-                </Grid>
-            </Grid>
-        </Grid>
+        <div className="relative flex h-[100dvh] flex-col overflow-y-auto text-foreground">
+            <div className="flex min-h-0 flex-1 flex-col gap-4 p-4">
+                {/* Central main panel */}
+                <div className="flex h-full min-h-0 flex-row gap-4">
+                    <div className="flex flex-1 justify-center">
+                        <div className="flex h-full w-full max-w-5xl flex-col p-4">
+                        {/* Top utility bar: title + actions */}
+                        <div className="mb-3 flex items-center justify-end gap-2">
+                            <div className="flex gap-2">
+                                <AppButton
+                                    type="button"
+                                    variant="secondary"
+                                    size="sm"
+                                    onClick={() => setIsChatOpen((prev) => !prev)}
+                                    aria-pressed={isChatOpen}
+                                    aria-label={isChatOpen ? 'Hide chat' : 'Show chat'}
+                                >
+                                    {isChatOpen ? 'Hide Chat' : 'Show Chat'}
+                                </AppButton>
+                                <AppButton
+                                    type="button"
+                                    variant="secondary"
+                                    size="sm"
+                                    onClick={handleExitLobby}
+                                    aria-label="Exit game lobby"
+                                >
+                                    Exit Game Lobby
+                                </AppButton>
+                            </div>
+                        </div>
+
+                            {/* Players on top, SetUp below */}
+                            <div className="flex min-h-0 flex-1 flex-col gap-4">
+                                <div className="flex-shrink-0">
+                                    <Players isLobbyView={isLobbyView} />
+                                </div>
+                                <div className="flex min-h-0 flex-1 overflow-y-auto">
+                                    <SetUp onViewDeck={() => setIsDeckOpen(true)} />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {/* Chat sidebar on the right */}
+                    {isChatOpen && (
+                        <div className="hidden h-full min-h-0 w-80 flex-col overflow-hidden rounded-[1.1em] border border-border/60 bg-black/70 p-3 backdrop-blur-[30px] md:flex">
+                            <div className="mb-2 flex items-center justify-between gap-2">
+                                <span className="text-sm font-medium text-muted-foreground">Lobby Chat</span>
+                                <AppButton
+                                    type="button"
+                                    variant="secondary"
+                                    size="sm"
+                                    onClick={() => setIsChatOpen(false)}
+                                    aria-label="Hide chat"
+                                >
+                                    Close
+                                </AppButton>
+                            </div>
+                            <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+                                <Chat
+                                    chatHistory={lobbyState.gameChat?.messages || []}
+                                    chatMessage={chatMessage}
+                                    setChatMessage={setChatMessage}
+                                    handleChatSubmit={handleChatSubmit}
+                                />
+                            </div>
+                        </div>
+                    )}
+                </div>
+            </div>
+
+            {/* Mobile chat overlay */}
+            {isChatOpen && (
+                <div className="fixed inset-y-0 right-0 z-40 max-h-[100dvh] w-[80vw] max-w-xs overflow-hidden rounded-l-[1.1em] border border-border/60 bg-black/70 p-3 backdrop-blur-[30px] md:hidden">
+                    <div className="mb-2 flex items-center justify-between gap-2">
+                        <span className="text-sm font-medium text-muted-foreground">Lobby Chat</span>
+                        <AppButton
+                            type="button"
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => setIsChatOpen(false)}
+                            aria-label="Close chat"
+                        >
+                            Close
+                        </AppButton>
+                    </div>
+                    <div className="flex h-[calc(100dvh-4rem)] min-h-0 flex-1 flex-col overflow-y-auto">
+                        <Chat
+                            chatHistory={lobbyState.gameChat?.messages || []}
+                            chatMessage={chatMessage}
+                            setChatMessage={setChatMessage}
+                            handleChatSubmit={handleChatSubmit}
+                        />
+                    </div>
+                </div>
+            )}
+
+            {/* Deck dialog */}
+            <Dialog open={isDeckOpen} onOpenChange={setIsDeckOpen}>
+                <DialogContent className="max-h-[85vh] w-[95vw] max-w-5xl border-1 border-border  p-4 bg-background">
+                    <div className="h-[70vh] w-full">
+                        <Deck />
+                    </div>
+                </DialogContent>
+            </Dialog>
+        </div>
     );
 };
 

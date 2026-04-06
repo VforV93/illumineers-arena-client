@@ -6,6 +6,8 @@ interface PreviewCardProps {
     count: number;
     url: string;
     notImplemented?: boolean;
+    isNew?: boolean;
+    size?: 'sm' | 'md';
 }
 
 /**

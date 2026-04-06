@@ -1,21 +1,17 @@
 import { useGame } from '@/app/_contexts/Game.context';
-import { Menu, MenuItem } from '@mui/material';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { DefaultPopup, PopupButton, PilePopup } from '../Popup.types';
 import FormattedText from '../../FormattedText';
-import { BlackTooltip } from '../../Cards/BlackTooltip';
 import { usePopup } from '@/app/_contexts/Popup.context';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+    DropdownMenuShortcut,
+} from '@/app/_components/ui/dropdown-menu';
 
-const MAX_TEXT_LENGTH = 50;
-
-const truncateText = (text: string, maxLength: number): { truncated: string; isTruncated: boolean } => {
-    if (text.length <= maxLength) {
-        return { truncated: text, isTruncated: false };
-    }
-    return { truncated: text.slice(0, maxLength) + '...', isTruncated: true };
-};
-
-// Track last click position globally so we can open on the first click
+// Track last click position (left or right) so we can open the menu at click position
 let __lastClickPosition: { top: number; left: number } = { top: 0, left: 0 };
 let __clickListenerAttached = false;
 if (typeof window !== 'undefined' && !__clickListenerAttached) {
@@ -42,22 +38,12 @@ export const ListOptionPopupModal = ({ data }: ButtonProps) => {
     const { sendGameMessage } = useGame();
     const { popups, closePopup } = usePopup();
     const [anchorPosition, setAnchorPosition] = useState<{ top: number; left: number } | null>(null);
+    const selectedByUserRef = useRef(false);
 
     useEffect(() => {
         // Open at the position of the click that triggered this popup
         setAnchorPosition(__lastClickPosition);
     }, []);
-
-    const styles = {
-        menuItem: {
-            padding: '10px',
-            margin: '0',
-            borderBottomLeftRadius: '0px !important',
-            borderBottomRightRadius: '0px !important',
-            borderTopLeftRadius: '0px !important',
-            borderTopRightRadius: '0px !important',
-        }
-    };
 
     const isCancelButton = (button: PopupButton) =>
         button.text.toLowerCase().includes('cancel');
@@ -120,6 +106,7 @@ export const ListOptionPopupModal = ({ data }: ButtonProps) => {
 
             if (shortcut) {
                 e.preventDefault();
+                selectedByUserRef.current = true;
                 sendGameMessage([shortcut.button.command, shortcut.button.arg, shortcut.button.uuid]);
                 setAnchorPosition(null);
                 if (!isCancelButton(shortcut.button)) {
@@ -132,96 +119,62 @@ export const ListOptionPopupModal = ({ data }: ButtonProps) => {
         return () => window.removeEventListener('keydown', handleKeyDown, true);
     }, [anchorPosition, data.buttons, sendGameMessage, buttonShortcuts]);
 
+    // Keep last valid position so the menu doesn't jump to (0,0) when closing
+    const lastPositionRef = useRef({ top: 0, left: 0 });
+    if (anchorPosition) lastPositionRef.current = anchorPosition;
+    const position = anchorPosition ?? lastPositionRef.current;
+
     return (
-        <>
-            <Menu
-                anchorReference="anchorPosition"
-                anchorPosition={anchorPosition ?? { top: 0, left: 0 }}
-                open={Boolean(anchorPosition)}
-                onClose={() => escapeHandler()}
-                anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
-                transformOrigin={{ vertical: 'top', horizontal: 'center' }}
+        <DropdownMenu
+            open={Boolean(anchorPosition)}
+            onOpenChange={(open) => {
+                if (!open) {
+                    if (!selectedByUserRef.current) escapeHandler();
+                    selectedByUserRef.current = false;
+                }
+            }}
+        >
+            <DropdownMenuTrigger asChild>
+                <span
+                    className="fixed w-px h-px overflow-hidden"
+                    style={{ left: position.left, top: position.top }}
+                    aria-hidden
+                />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+                align="start"
+                sideOffset={4}
+                className="z-[1999] min-w-[min(22rem,calc(100vw-1.5rem))] max-w-[min(24rem,calc(100vw-1.5rem))] p-1.5 text-base"
+                onCloseAutoFocus={(e) => e.preventDefault()}
             >
                 {data.buttons.map((button: PopupButton, index: number) => {
                     const shortcut = buttonShortcuts.find(b => b.button.text === button.text)?.shortcut;
 
                     return (
-                        <MenuItem
-                            sx={styles.menuItem}
+                        <DropdownMenuItem
                             key={`${button.uuid}:${index}`}
-                            selected={Boolean(button.selected)}
-                            onClick={() => {
+                            data-state={button.selected ? 'checked' : undefined}
+                            disabled={button.disabled}
+                            onSelect={() => {
+                                selectedByUserRef.current = true;
                                 sendGameMessage([button.command, button.arg, button.uuid]);
                                 setAnchorPosition(null);
                                 if (!isCancelButton(button)) {
                                     closeDiscardPilePopups();
                                 }
                             }}
+                            className="flex min-h-11 items-start gap-2 py-2.5 text-base"
                         >
-                            {(() => {
-                                const { truncated, isTruncated } = truncateText(button.text, MAX_TEXT_LENGTH);
-                                const textContent = (
-                                    <span style={{ marginRight: '20px' }}>
-                                        <FormattedText text={truncated} />
-                                    </span>
-                                );
-                                
-                                return isTruncated ? (
-                                    <BlackTooltip
-                                        sx={{ left: '20px' }}
-                                        title={
-                                            <span style={{ whiteSpace: 'pre-wrap', display: 'block', maxWidth: '300px' }}>
-                                                <FormattedText text={button.text} />
-                                            </span>
-                                        }
-                                        placement="right"
-                                    >
-                                        {textContent}
-                                    </BlackTooltip>
-                                ) : textContent;
-                            })()}
+                            <span className="flex-1 min-w-0 whitespace-normal break-words">
+                                <FormattedText text={button.text} />
+                            </span>
                             {shortcut && (
-                                <span style={{ marginLeft: 'auto', opacity: 0.6 }}>
-                                    {shortcut}
-                                </span>
+                                <DropdownMenuShortcut>{shortcut}</DropdownMenuShortcut>
                             )}
-                        </MenuItem>
+                        </DropdownMenuItem>
                     );
                 })}
-            </Menu>
-        </>
+            </DropdownMenuContent>
+        </DropdownMenu>
     );
 };
-
-
-// const FormattedText = ({ text }: { text: string }) => {
-//     const parts = text.split(/(\[[^\]]+\]|<EXERT>)/g);
-    
-//     return (
-//         <>
-//             {parts.map((part, index) => {
-//                 console.log(part);
-//                 if (part.startsWith('[') && part.endsWith(']')) {
-//                     // Text in brackets - make it bold
-//                     const boldText = part.slice(1, -1);
-//                     return <strong key={index}>{boldText}</strong>;
-//                 } else if (part === '<EXERT>') {
-//                     // Replace with Exert image
-//                     return (
-//                         <Image
-//                             key={index}
-//                             src="/lorcana/ability/Exert.svg"
-//                             alt="Exert"
-//                             width={20}
-//                             height={20}
-//                             style={{ verticalAlign: 'middle', margin: '0 2px' }}
-//                         />
-//                     );
-//                 } else {
-//                     // Regular text
-//                     return <span key={index}>{part}</span>;
-//                 }
-//             })}
-//         </>
-//     );
-// };

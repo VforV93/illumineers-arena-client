@@ -43,24 +43,26 @@ export const concedeButtonStyle = {
 export const contentStyle = (index: number) => ({
     padding: '2rem',
     borderRadius: '15px',
-    position: 'absolute',
     border: '2px solid transparent',
     background:
     'linear-gradient(#0F1F27, #030C13) padding-box, linear-gradient(to top, #30434B, #50717D) border-box',
     zIndex: 11 + index,
-    width: 'inherit',
+    width: '100%',
+    maxHeight: '90vh',
+    overflowY: 'auto',
+    boxSizing: 'border-box',
 });
 
 export const containerStyle = {
     alignItems: 'center',
-    justifyContent: 'center',
+    justifyContent: 'flex-start',
     display: 'flex',
     flexDirection: 'column',
     textAlign: 'center',
-    minWidth: '30rem',
-    flex: 1,
-    height: '100%',
+    minWidth: 0,
     width: '100%',
+    maxWidth: '100%',
+    overflow: 'hidden',
 };
 
 export const headerStyle = (isMinimized: boolean) => ({
@@ -74,16 +76,19 @@ export const headerStyle = (isMinimized: boolean) => ({
 });
 
 export const subtitleStyle = {
-    maxWidth: '80%'
-}
+    maxWidth: '100%',
+    overflowWrap: 'break-word' as const,
+};
 
 export const footerStyle = {
     display: 'flex',
+    flexWrap: 'wrap' as const,
     gap: '1rem',
     marginTop: '2rem',
     alignItems: 'center',
     justifyContent: 'center',
     width: '100%',
+    minWidth: 0,
 };
 
 export const minimizeButtonStyle = {
@@ -97,13 +102,17 @@ export const minimizeButtonStyle = {
 export const titleStyle = {
     color: 'white',
     fontSize: '1.25rem',
-    // fontWeight: 'bold',
     textAlign: 'center',
-    width: '80%'
+    width: '80%',
+    minWidth: 0,
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
 };
 
 export const textStyle = {
     color: '#C7C7C7',
+    maxWidth: '100%',
+    overflowWrap: 'break-word' as const,
 };
 
 export const cardButtonStyle = {

@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { Alert, Box, Button, Paper, TextField, Typography } from '@mui/material';
 import { useRouter } from 'next/navigation';
 import {
     useUserQuery,
@@ -9,13 +8,13 @@ import {
     useRuntimeSettingsMutation,
     dateTimeLocalToIso,
 } from '@/app/_hooks/queries';
-import { s3LorcanaBackgroundURL } from '@/app/_utils/s3Utils';
-import { TITLE } from '@/app/_utils/commonStrings';
-import Disclaimer from '@/app/_components/_sharedcomponents/Disclaimer/Disclaimer';
 import { isSuperModRole } from '@/app/_utils/roleUtils';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/app/_components/ui/card';
+import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
+import { AppInput } from '@/app/_components/ui/AppInput';
+import { DateTimePicker } from '@/app/_components/ui/date-time-picker';
 
 export default function ServerSettingsPage() {
-    const router = useRouter();
     const { user, isLoading: isUserLoading } = useUserQuery();
 
     const isSuperMod = isSuperModRole(user?.role);
@@ -29,53 +28,13 @@ export default function ServerSettingsPage() {
         maintenanceAtLocal,
         setMaxOngoingGames,
         setMaintenanceAtLocal,
+        gameFormatLastUpdatedAtLocal,
+        setGameFormatLastUpdatedAtLocal,
         isLoading: isRuntimeSettingsLoading,
         error: runtimeSettingsError,
     } = useRuntimeSettings(!!isSuperMod);
 
     const { mutate: saveSettings, isPending: isSavingSettings, error: saveSettingsError } = useRuntimeSettingsMutation();
-
-    const styles = {
-        mainContainer: {
-            height: '100vh',
-            overflow: 'hidden',
-            backgroundImage: `url(${s3LorcanaBackgroundURL()})`,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-            display: 'grid',
-        },
-        title: {
-            ml: '60px',
-            fontSize: '2.5em',
-            fontWeight: '600',
-            color: 'white',
-            alignSelf: 'flex-start',
-            mt: '10px',
-            cursor: 'pointer',
-            zIndex: 2,
-        },
-        content: {
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'flex-start',
-            mt: '40px',
-            px: 2,
-        },
-        panel: {
-            width: 'min(720px, 100%)',
-            p: 3,
-            backgroundColor: 'rgba(10, 10, 10, 0.75)',
-            color: 'white',
-            border: '1px solid rgba(255,255,255,0.12)',
-        },
-        row: {
-            display: 'flex',
-            gap: 2,
-            mt: 2,
-            flexWrap: 'wrap' as const,
-            alignItems: 'center',
-        }
-    };
 
     const handleSave = () => {
         setValidationError(null);
@@ -93,119 +52,153 @@ export default function ServerSettingsPage() {
             return;
         }
 
-        saveSettings({ maxOngoingGames: parsed, maintenanceAt: maintenanceAtIso },
+        const gameFormatLastUpdatedAtIso = dateTimeLocalToIso(gameFormatLastUpdatedAtLocal);
+        if (gameFormatLastUpdatedAtLocal && !gameFormatLastUpdatedAtIso) {
+            setValidationError('Game format last updated must be a valid date/time, or empty to clear');
+            return;
+        }
+
+        saveSettings({ maxOngoingGames: parsed, maintenanceAt: maintenanceAtIso, gameFormatLastUpdatedAt: gameFormatLastUpdatedAtIso },
             { onSuccess: () => setInfo('Saved. New value is live immediately.') }
         );
     };
 
     return (
-        <Box sx={styles.mainContainer}>
-            <Typography sx={styles.title} onClick={() => router.push('/')}>
-                {TITLE}
-            </Typography>
+        <div className="min-h-screen bg-cover bg-center flex flex-col">
+            <div className="flex justify-center items-center flex-1 px-4 py-8">
+                <Card className="w-full max-w-[560px] overflow-hidden rounded-xl border border-white/12 bg-[rgba(12,12,12,0.92)] text-white shadow-2xl backdrop-blur-sm">
+                    <CardHeader className="space-y-1.5 pb-4 border-b border-white/10">
+                        <CardTitle className="text-xl font-semibold tracking-tight text-white">
+                            Server settings
+                        </CardTitle>
+                        <CardDescription className="text-white/60 text-sm">
+                            Live runtime settings for this instance (SuperMod only).
+                        </CardDescription>
+                    </CardHeader>
 
-            <Box sx={styles.content}>
-                <Paper sx={styles.panel}>
-                    <Typography variant="h5" sx={{ mb: 1 }}>
-                        Server settings
-                    </Typography>
-                    <Typography variant="body2" sx={{ opacity: 0.85 }}>
-                        Live runtime settings for this single server instance (SuperMod only).
-                    </Typography>
+                    <CardContent className="pt-6 space-y-4">
+                        {isUserLoading && (
+                            <div className="rounded-lg px-4 py-3 bg-blue-500/10 border border-blue-500/20 text-blue-300 text-sm" role="alert">
+                                Loading user…
+                            </div>
+                        )}
 
-                    {isUserLoading && (
-                        <Alert severity="info" sx={{ mt: 2 }}>
-                            Loading user…
-                        </Alert>
-                    )}
+                        {!isUserLoading && !user && (
+                            <div className="rounded-lg px-4 py-3 bg-amber-500/10 border border-amber-500/20 text-amber-300 text-sm" role="alert">
+                                You must be signed in to access this page.
+                            </div>
+                        )}
 
-                    {!isUserLoading && !user && (
-                        <Alert severity="warning" sx={{ mt: 2 }}>
-                            You must be signed in to access this page.
-                        </Alert>
-                    )}
+                        {!isUserLoading && user && !isSuperMod && (
+                            <div className="rounded-lg px-4 py-3 bg-red-500/10 border border-red-500/20 text-red-300 text-sm" role="alert">
+                                Forbidden: SuperMod role required.
+                            </div>
+                        )}
 
-                    {!isUserLoading && user && !isSuperMod && (
-                        <Alert severity="error" sx={{ mt: 2 }}>
-                            Forbidden: SuperMod role required.
-                        </Alert>
-                    )}
+                        {isSuperMod && isRuntimeSettingsLoading && (
+                            <div className="rounded-lg px-4 py-3 bg-blue-500/10 border border-blue-500/20 text-blue-300 text-sm" role="alert">
+                                Loading settings…
+                            </div>
+                        )}
 
-                    {isSuperMod && isRuntimeSettingsLoading && (
-                        <Alert severity="info" sx={{ mt: 2 }}>
-                            Loading settings…
-                        </Alert>
-                    )}
+                        {(validationError || saveSettingsError || runtimeSettingsError) && (
+                            <div className="rounded-lg px-4 py-3 bg-red-500/10 border border-red-500/20 text-red-300 text-sm" role="alert">
+                                {validationError ||
+                                    saveSettingsError?.message ||
+                                    (runtimeSettingsError as Error)?.message ||
+                                    'Failed to load settings'}
+                            </div>
+                        )}
+                        {isSuperMod && (
+                            <>
+                                <div className="flex flex-wrap items-start justify-center gap-2">
+                                    <AppInput
+                                        label="Max ongoing games"
+                                        helperText="Use -1 for unlimited"
+                                        value={maxOngoingGames}
+                                        onChange={(e) => setMaxOngoingGames(e.target.value)}
+                                        type="number"
+                                        min={-1}
+                                        max={500}
+                                        step={1}
+                                        className="max-w-[140px] shrink-0"
+                                    />
+                                    <div className="space-y-2 shrink-1">
+                                        <label className="text-sm font-medium text-white/90 block">
+                                            Maintenance window (local time)
+                                        </label>
+                                        <DateTimePicker
+                                            value={maintenanceAtLocal}
+                                            onChange={setMaintenanceAtLocal}
+                                            placeholder="Pick date and time"
+                                        />
+                                    </div>
+                                </div>
 
-                    {(validationError || saveSettingsError || runtimeSettingsError) && (
-                        <Alert severity="error" sx={{ mt: 2 }}>
-                            {validationError ||
-                                saveSettingsError?.message ||
-                                (runtimeSettingsError as Error)?.message ||
-                                'Failed to load settings'}
-                        </Alert>
-                    )}
-                    {info && (
-                        <Alert severity="success" sx={{ mt: 2 }}>
-                            {info}
-                        </Alert>
-                    )}
+                                <div className="space-y-2">
+                                    <label className="text-sm font-medium text-white/90 block">
+                                        Game format last updated (local time)
+                                    </label>
+                                    <div className="flex flex-wrap gap-2 items-center">
+                                        <DateTimePicker
+                                            value={gameFormatLastUpdatedAtLocal}
+                                            onChange={setGameFormatLastUpdatedAtLocal}
+                                            placeholder="Pick date and time (or leave empty)"
+                                        />
+                                        {gameFormatLastUpdatedAtLocal && (
+                                            <span className="text-xs text-white/60">
+                                                Pending value:{' '}
+                                                {new Date(dateTimeLocalToIso(gameFormatLastUpdatedAtLocal) ?? '').toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}
+                                            </span>
+                                        )}
+                                    </div>
+                                </div>
+                                <div className="rounded-lg border border-white/10 bg-white/5 px-4 py-3">
+                                    <p className="text-xs font-medium uppercase tracking-wider text-white/50 mb-1.5">
+                                        Current values
+                                    </p>
+                                    <p className="text-sm text-white/80">
+                                        Max games: <span className="font-medium text-white">{settings?.maxOngoingGames ?? '—'}</span>
+                                        {' · '}
+                                        Maintenance: {settings?.maintenanceAt
+                                            ? <span className="font-medium text-white">{new Date(settings.maintenanceAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</span>
+                                            : <span className="text-white/50">none</span>
+                                        }
+                                    </p>
+                                    <p className="text-xs text-white/60 mt-1.5">
+                                        Game format last updated:{' '}
+                                        {settings?.gameFormatLastUpdatedAt
+                                            ? new Date(settings.gameFormatLastUpdatedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+                                            : '—'}
+                                    </p>
+                                </div>
+                            </>
+                        )}
+                    </CardContent>
 
                     {isSuperMod && (
-                        <Box sx={styles.row}>
-                            <TextField
-                                label="Max ongoing games (-1 = unlimited)"
-                                value={maxOngoingGames}
-                                onChange={(e) => setMaxOngoingGames(e.target.value)}
-                                size="small"
-                                type="number"
-                                slotProps={{ htmlInput: { min: -1, max: 500, step: 1 } }}
-                                sx={{
-                                    width: 220,
-                                    '& .MuiInputBase-input': { color: 'white' },
-                                    '& .MuiInputLabel-root': { color: 'rgba(255,255,255,0.7)' },
-                                    '& .MuiOutlinedInput-notchedOutline': { borderColor: 'rgba(255,255,255,0.25)' },
-                                }}
-                            />
-                            <TextField
-                                label="Maintenance at (local time)"
-                                value={maintenanceAtLocal}
-                                onChange={(e) => setMaintenanceAtLocal(e.target.value)}
-                                size="small"
-                                type="datetime-local"
-                                sx={{
-                                    width: 260,
-                                    '& .MuiInputBase-input': { color: 'white' },
-                                    '& .MuiInputLabel-root': { color: 'rgba(255,255,255,0.7)' },
-                                    '& .MuiOutlinedInput-notchedOutline': { borderColor: 'rgba(255,255,255,0.25)' },
-                                }}
-                                slotProps={{ inputLabel: { shrink: true } }}
-                            />
-                            <Button
-                                variant="contained"
+                        <CardFooter className="pt-4 pb-6 border-t border-white/10 flex flex-wrap items-center gap-3">
+                            <AppButton
                                 onClick={handleSave}
                                 disabled={isSavingSettings}
+                                className="min-w-[100px]"
                             >
                                 {isSavingSettings ? 'Saving…' : 'Save'}
-                            </Button>
-                            <Button
-                                variant="outlined"
-                                onClick={() => setMaintenanceAtLocal('')}
-                                disabled={isSavingSettings}
-                                sx={{ borderColor: 'rgba(255,255,255,0.35)', color: 'white' }}
-                            >
-                                Clear maintenance
-                            </Button>
-                            <Typography variant="body2" sx={{ opacity: 0.9 }}>
-                                Current max: {settings?.maxOngoingGames ?? '—'} | Maintenance: {settings?.maintenanceAt ?? 'none'}
-                            </Typography>
-                        </Box>
+                            </AppButton>
+                            {info ? (
+                                <span className="text-xs text-emerald-400">
+                                    {info}
+                                </span>
+                            ) : (
+                                <span className="text-xs text-white/40">
+                                    Changes apply immediately after save.
+                                </span>
+                            )}
+                        </CardFooter>
                     )}
-                </Paper>
-            </Box>
-
-            <Disclaimer />
-        </Box>
+                </Card>
+            </div>
+        </div>
     );
 }
 

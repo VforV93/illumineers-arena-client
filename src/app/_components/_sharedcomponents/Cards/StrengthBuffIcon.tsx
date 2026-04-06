@@ -1,6 +1,6 @@
 import React from 'react';
 import { Box, BoxProps, Typography } from '@mui/material';
-import { lorcanaNumberFont } from '@/app/fonts';
+import { lorcanaNumberFont } from '@/app/lorcanaNumberFont';
 
 export type StrengthVariant = 'amber' | 'emerald' | 'amethyst' | 'ruby' | 'sapphire' | 'steel';
 

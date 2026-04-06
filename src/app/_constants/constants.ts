@@ -4,17 +4,83 @@ export enum MatchType {
     Quick = 'Quick',
 }
 
-export enum LorcanaGameFormat {
-    Constructed = 'constructed',
-    // NextSetPreview = 'nextSetPreview',
-    // Infinity = 'infinity',
+// Alias used by some components; matches backend enum values
+export enum MatchmakingType {
+    Custom = 'Custom',
+    Private = 'Private',
+    Quick = 'Quick',
 }
+
+export enum GamesToWinMode {
+    BestOfOne = 'bestOfOne',
+    BestOfThree = 'bestOfThree',
+}
+
+export enum RematchMode {
+    Regular = 'regular',
+    Reset = 'reset',
+    Bo1ConvertToBo3 = 'bo1ConvertToBo3',
+    NewBo3 = 'newBo3'
+}
+
+export enum Bo3SetEndedReason {
+    Concede = 'concede',
+    OnePlayerLobbyTimeout = 'onePlayerLobbyTimeout',
+    BothPlayersLobbyTimeout = 'bothPlayersLobbyTimeout',
+    WonTwoGames = 'wonTwoGames',
+}
+
+export interface IBo3ConcedeResult {
+    endedReason: Bo3SetEndedReason.Concede;
+    concedingPlayerId: string;
+}
+
+export interface IBo3OnePlayerTimeoutResult {
+    endedReason: Bo3SetEndedReason.OnePlayerLobbyTimeout;
+    timeoutPlayerId: string;
+}
+
+export interface IBo3BothPlayersTimeoutResult {
+    endedReason: Bo3SetEndedReason.BothPlayersLobbyTimeout;
+}
+
+export interface IBo3WonGamesResult {
+    endedReason: Bo3SetEndedReason.WonTwoGames;
+}
+
+export type IBo3SetEndResult =
+    | IBo3ConcedeResult
+    | IBo3OnePlayerTimeoutResult
+    | IBo3BothPlayersTimeoutResult
+    | IBo3WonGamesResult;
+
+    export enum LorcanaGameFormat {
+        Constructed = 'constructed',
+        NextSetPreview = 'nextSetPreview',
+        Infinity = 'infinity',
+        Invalid = 'invalid',
+    }
 
 export const FormatLabels: Record<LorcanaGameFormat, string> = {
     [LorcanaGameFormat.Constructed]: 'Constructed',
-    // [LorcanaGameFormat.NextSetPreview]: 'Next Set Preview',
-    // [LorcanaGameFormat.Infinity]: 'Infinity',
+    [LorcanaGameFormat.NextSetPreview]: 'Next Set Preview',
+    [LorcanaGameFormat.Infinity]: 'Infinity',
+    [LorcanaGameFormat.Invalid]: 'No format playable',
 };
+
+
+export const LORCANA_GAME_FORMATS: LorcanaGameFormat[] = [
+    LorcanaGameFormat.Constructed,
+    // LorcanaGameFormat.NextSetPreview,  // TODO: Add back when we have a next set preview format
+    LorcanaGameFormat.Infinity,
+];
+
+/** Central place to control which formats are currently enabled/selectable in the UI */
+export const ENABLED_LORCANA_GAME_FORMATS: LorcanaGameFormat[] = [
+    LorcanaGameFormat.Constructed,
+    // LorcanaGameFormat.NextSetPreview, // TODO: Add back when we have a next set preview format
+    // LorcanaGameFormat.Infinity, // TODO: Add back when we have a infinity format
+];
 
 export enum ZoneName {
     Base = 'base',
@@ -100,3 +166,14 @@ export const cardbacks = [
     { id: '6', source: 'Whispers in the Well' },
     { id: '7', source: 'Winterspell' },
 ];
+
+/** localStorage key for user preference: which game board layout to use */
+export const GAME_BOARD_LAYOUT_KEY = 'illumineers-game-board-layout';
+
+export type GameBoardLayoutPreference = 'new' | 'old';
+
+/** Drag type for react-dnd: game card dragged onto zones */
+export const GAME_CARD_DRAG_TYPE = 'GAME_CARD';
+
+/** In-play character tilt when exerted; must match drop highlight rotation (characterDropTargetHighlightSx). */
+export const IN_PLAY_EXERTED_CHARACTER_ROTATE_DEG = 4;

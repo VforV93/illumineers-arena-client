@@ -1,11 +1,12 @@
 'use client';
+
 import React from 'react';
-import { Box, Modal, Typography } from '@mui/material';
-import PreferenceButton from '@/app/_components/_sharedcomponents/Preferences/_subComponents/PreferenceButton';
+import { AppDialog } from '@/app/_components/ui/AppDialog/AppDialog';
+import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
 import { getReadableDeckErrors } from '@/app/_validators/DeckValidation/getReadableDeckErrors';
 import { IDeckValidationFailures } from '@/app/_validators/DeckValidation/DeckValidationTypes';
 
-interface ErrorModalProps {
+export interface ErrorModalProps {
     open: boolean;
     onClose: () => void;
     title: string;
@@ -20,57 +21,32 @@ export const ErrorModal: React.FC<ErrorModalProps> = ({
     errors,
     format = 'Constructed',
 }) => {
-    // Inline styling for the modal content
     let messages: string[];
-    if(typeof errors === 'string') {
-        messages = [errors]
-    }else{
+    if (typeof errors === 'string') {
+        messages = [errors];
+    } else {
         messages = errors ? getReadableDeckErrors(errors, format) : ['Unknown error'];
     }
-    const modalStyle = {
-        position: 'absolute' as const,
-        top: '50%',
-        left: '50%',
-        transform: 'translate(-50%, -50%)',
-        backgroundColor: 'rgba(0, 0, 0, 0.87)', // A dark background
-        border: '2px solid var(--initiative-red)', // initiative-red border
-        borderRadius: '5px',
-        padding: '1.5rem',
-        color: 'black',
-        outline: 'none',
-        minWidth: '400px',
-        maxWidth: '90vw',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        minHeight: '200px',
-    };
 
     return (
-        <Modal open={open} onClose={onClose}>
-            <Box sx={modalStyle}>
-                <Typography variant="h6" sx={{ color: 'var(--initiative-red)' }}>
-                    {title}
-                </Typography>
-
-                <ul style={{ margin: 0, paddingLeft: '1.2rem' }}>
-                    {messages.map((msg, index) => (
-                        <li key={index}>
-                            <Typography variant="body1" sx={{ color: 'white', pl:'0px' }}>
-                                {msg}
-                            </Typography>
-                        </li>
-                    ))}
-                </ul>
-
-                <PreferenceButton
-                    variant="concede"
-                    buttonFnc={onClose}
-                    text={'Close'}
-                />
-                
-            </Box>
-        </Modal>
+        <AppDialog
+            open={open}
+            onOpenChange={(isOpen) => {
+                if (!isOpen) onClose();
+            }}
+            title={<span className="text-destructive font-semibold">{title}</span>}
+            footer={
+                <AppButton variant="danger" onClick={onClose}>
+                    Close
+                </AppButton>
+            }
+            className="min-w-[400px] max-w-[90vw]"
+        >
+            <ul className="list-disc list-inside m-0 pl-5 space-y-1 text-sm text-foreground">
+                {messages.map((msg, index) => (
+                    <li key={index}>{msg}</li>
+                ))}
+            </ul>
+        </AppDialog>
     );
 };

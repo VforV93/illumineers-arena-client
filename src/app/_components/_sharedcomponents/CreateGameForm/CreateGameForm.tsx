@@ -1,29 +1,24 @@
-import React, { useState, FormEvent, ChangeEvent } from 'react';
-import {
-    Box,
-    Button,
-    FormControl,
-    FormControlLabel,
-    MenuItem,
-    Typography,
-    Radio,
-    RadioGroup,
-} from '@mui/material';
-import StyledTextField from '../_styledcomponents/StyledTextField';
+import React, { useState, FormEvent } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
+import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
+import { AppSelect } from '@/app/_components/ui/AppSelect';
 import { useUser } from '@/app/_contexts/User.context';
 import { ErrorModal } from '@/app/_components/_sharedcomponents/Error/ErrorModal';
 import {
     DeckValidationFailureReason,
     IDeckValidationFailures
 } from '@/app/_validators/DeckValidation/DeckValidationTypes';
-import { LorcanaGameFormat, FormatLabels } from '@/app/_constants/constants';
+import { GamesToWinMode, LorcanaGameFormat } from '@/app/_constants/constants';
 import { DeckJSON, parseInputAsDeckData } from '@/app/_utils/checkJson';
 import { StoredDeck } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import {
     getUserPayload,
 } from '@/app/_utils/DeckStorageUtils';
 import FavoriteDeckSelector from '../FavoriteDeckSelector';
+import { useMatchSettings } from '@/app/_hooks/useMatchSettings';
+import { useFavouriteDeckState } from '@/app/_hooks/useFavouriteDeckState';
+import MatchRulesLabel from '@/app/_components/_sharedcomponents/MatchRulesLabel/MatchRulesLabel';
+import { MatchSettingsGroup } from '@/app/_components/_sharedcomponents/MatchSettingsGroup/MatchSettingsGroup';
 
 interface ICreateGameFormProps {
     savedDecks?: StoredDeck[];
@@ -41,24 +36,28 @@ const CreateGameForm: React.FC<ICreateGameFormProps> = ({
     const isCreateGamePath = pathname === '/creategame';
     const { user } = useUser();
 
-    // Use external props if provided, otherwise use internal state
-    const savedDecks = externalSavedDecks || [];
-    const [internalFavouriteDeck, setInternalFavouriteDeck] = useState<string>('');
-    const rawFavouriteDeck = externalFavouriteDeck !== undefined ? externalFavouriteDeck : internalFavouriteDeck;
-    // Only use the favouriteDeck value if it exists in savedDecks to avoid MUI Select out-of-range warning
-    const favouriteDeck = savedDecks.some(deck => deck.deckID === rawFavouriteDeck) ? rawFavouriteDeck : '';
-    const setFavouriteDeck = externalSetFavouriteDeck || setInternalFavouriteDeck;
+    const {
+        savedDecks,
+        favouriteDeck,
+        setFavouriteDeck,
+    } = useFavouriteDeckState({
+        savedDecks: externalSavedDecks,
+        externalFavouriteDeck,
+        externalSetFavouriteDeck,
+    });
 
     // Common State
     const [deckList] = useState<string>('');
     const [errorModalOpen, setErrorModalOpen] = useState(false);
     const [errorTitle, setErrorTitle] = useState<string>('Deck Validation Error');
-    const formatOptions = Object.values(LorcanaGameFormat);
-    const rawFormat = localStorage.getItem('format') || LorcanaGameFormat.Constructed;
-    const savedFormat = Object.values(LorcanaGameFormat).includes(rawFormat as LorcanaGameFormat)
-        ? rawFormat
-        : LorcanaGameFormat.Constructed;
-    const [format, setFormat] = useState<string>(savedFormat);
+    const {
+        format,
+        gamesToWinMode,
+        setFormatAndPersist,
+        setGamesToWinModeAndPersist,
+        formatOptions,
+        gamesToWinOptions,
+    } = useMatchSettings();
 
     // For the raw/technical error details
     const [deckErrorDetails, setDeckErrorDetails] = useState<IDeckValidationFailures | string | undefined>(undefined);
@@ -72,10 +71,13 @@ const CreateGameForm: React.FC<ICreateGameFormProps> = ({
     const handleDeckManagement = () => {
         router.push('/DeckPage');
     }
-    const handleChangeFormat = (format: LorcanaGameFormat) => {
-        localStorage.setItem('format', format);
-        setFormat(format);
-    }
+    const handleChangeFormat = (nextFormat: LorcanaGameFormat) => {
+        setFormatAndPersist(nextFormat);
+    };
+
+    const handleChangeGamesToWinMode = (mode: GamesToWinMode) => {
+        setGamesToWinModeAndPersist(mode);
+    };
 
     // Handle Create Game Submission
     const handleCreateGameSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -137,8 +139,9 @@ const CreateGameForm: React.FC<ICreateGameFormProps> = ({
                 user: getUserPayload(user),
                 deck: deckData,
                 isPrivate: privacy === 'Private',
-                format: format,
-                lobbyName: lobbyName,
+                format,
+                gamesToWinMode,
+                lobbyName,
             };
             const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/create-lobby`,
                 {
@@ -235,30 +238,28 @@ const CreateGameForm: React.FC<ICreateGameFormProps> = ({
         }
     }
     return (
-        <Box >
-            <Typography variant="h2">
-                {isCreateGamePath ? 'Choose Your Deck' : 'Create New Lobby'}
-            </Typography>
-            <form onSubmit={handleCreateGameSubmit}>
-                {/* Favourite Decks Input */}
+        <div className="space-y-4">
+            <h2 className="text-2xl font-semibold text-foreground">
+                {isCreateGamePath ? 'Choose Your Deck' : 'Create New Private Lobby'}
+            </h2>
+            {!isCreateGamePath && (
+                <MatchRulesLabel variant="lobby" />
+            )}
+            <form onSubmit={handleCreateGameSubmit} className="space-y-4">
                 <FavoriteDeckSelector
                     savedDecks={savedDecks}
                     favouriteDeck={favouriteDeck}
                     setFavouriteDeck={setFavouriteDeck}
-                    labelTextStyle={styles.labelTextStyle}
-                    formControlStyle={{
-                        ...styles.formControlStyle,
-                        mb: 0
-                    }}
                 />
-                <Box sx={styles.manageDecksContainer}>
-                    <Button
+                <div className="flex justify-start w-full mb-8">
+                    <AppButton
+                        type="button"
+                        variant="secondary"
                         onClick={handleDeckManagement}
-                        sx={styles.manageDecks}
                     >
                         Manage&nbsp;Decks
-                    </Button>
-                </Box>
+                    </AppButton>
+                </div>
                 {/* Deck Link Input */}
                 {/* <FormControl fullWidth sx={styles.formControlStyle}>
                     <Box sx={styles.labelTextStyle}>
@@ -336,23 +337,15 @@ const CreateGameForm: React.FC<ICreateGameFormProps> = ({
                         </FormControl> */}
 
                         {/* Format Selection */}
-                        <FormControl fullWidth sx={styles.formControlStyle}>
-                            <Typography variant="body1" sx={styles.labelTextStyle}>Format</Typography>
-                            <StyledTextField
-                                select
-                                value={format}
-                                required
-                                onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                                    handleChangeFormat(e.target.value as LorcanaGameFormat)
-                                }
-                            >
-                                {formatOptions.map((fmt) => (
-                                    <MenuItem key={fmt} value={fmt}>
-                                        {FormatLabels[fmt] || fmt}
-                                    </MenuItem>
-                                ))}
-                            </StyledTextField>
-                        </FormControl>
+                        <div className="mb-4 w-full space-y-3">
+                            <MatchSettingsGroup
+                                format={format as LorcanaGameFormat}
+                                onFormatChange={handleChangeFormat}
+                                gamesToWinMode={gamesToWinMode as GamesToWinMode}
+                                onGamesToWinModeChange={handleChangeGamesToWinMode}
+                                gamesNumberAvailable={false}
+                            />
+                        </div>
                         {/* Privacy Selection */}
                         {/* <FormControl component="fieldset" sx={styles.formControlStyle}>
                             <RadioGroup
@@ -386,18 +379,17 @@ const CreateGameForm: React.FC<ICreateGameFormProps> = ({
                     </>
                 )}
 
-                {/* Submit Button */}
-                <Button type="submit" variant="contained" sx={styles.submitButtonStyle}>
+                <AppButton type="submit" className="block mx-auto">
                     Create Game
-                </Button>
+                </AppButton>
             </form>
             {/* Secondary Card - Instructions (Only for /creategame path) */}
             {isCreateGamePath && (
-                <Box>
-                    <Typography variant="h3">
+                <div className="mt-6 space-y-2">
+                    <h3 className="text-lg font-semibold text-foreground">
                         Instructions
-                    </Typography>
-                    <Typography variant="body1">
+                    </h3>
+                    <p className="text-foreground">
                         Choose a deck, then click &apos;Create&apos; to be taken to the
                         game lobby.
                         <br />
@@ -407,8 +399,8 @@ const CreateGameForm: React.FC<ICreateGameFormProps> = ({
                         <br />
                         <br />
                         Have Fun!
-                    </Typography>
-                </Box>
+                    </p>
+                </div>
             )}
             <ErrorModal
                 open={errorModalOpen}
@@ -416,7 +408,7 @@ const CreateGameForm: React.FC<ICreateGameFormProps> = ({
                 title={errorTitle}
                 errors={deckErrorDetails}
             />
-        </Box>
+        </div>
     );
 };
 

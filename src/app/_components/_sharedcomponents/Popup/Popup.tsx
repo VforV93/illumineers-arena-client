@@ -1,140 +1,126 @@
 'use client';
+
 import { PopupData, PopupType, usePopup } from '@/app/_contexts/Popup.context';
-import { Box, SxProps, Theme } from '@mui/material';
 import React from 'react';
-import { DefaultPopup, DropdownPopup, PilePopup, SelectCardsPopup } from './Popup.types';
+import { DefaultPopup, BagPopup, ChooseModalPopup, DropdownPopup, OrderCardsPopup, PilePopup, SelectCardsPopup } from './Popup.types';
 import { DefaultPopupModal } from './PopupVariant/DefaultPopup';
+import { BagPopupModal } from './PopupVariant/BagPopup';
+import { ChooseModalPopupModal } from './PopupVariant/ChooseModalPopup';
+import { OrderCardsPopupModal } from './PopupVariant/OrderCardsPopup';
 import { PilePopupModal } from './PopupVariant/PilePopup';
 import { SelectCardsPopupModal } from './PopupVariant/SelectCardsPopup';
-import { contentStyle } from './Popup.styles';
-import { useGame } from '@/app/_contexts/Game.context';
 import { DropdownPopupModal } from './PopupVariant/DropdownPopup';
-import { LeaveGamePopupModule } from '@/app/_components/_sharedcomponents/Popup/PopupVariant/LeaveGamePopup';
+import { LeaveGamePopupModule } from './PopupVariant/LeaveGamePopup';
 import { ListOptionPopupModal } from './PopupVariant/ListOptionPopup';
+import { cn } from '@/lib/utils';
 
-const focusHandlerStyle = (type: PopupType, data: PopupData, index: number, playerName: string, containCards?: boolean): SxProps<Theme> => ({
-    zIndex: 11 + index,
-    pointerEvents: 'auto',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    ...getPopupPosition(type, data, index, playerName, containCards)
-});
-
-export const getPopupPosition = (type: PopupType, data: PopupData, index: number, playerName: string, containCards?: boolean) => {
-    return {
-        position: 'absolute',
-        left: '50%',
-        top: '50%',
-        transform: 'translate(-50%, -50%)',
-        width: '80%'
-    };
-
-    // const pilePosition = {
-    //     position: 'absolute',
-    //     left: containCards ? '-23%' : '-30.5%',
-    //     width: '100%',
-    // }
-
-    // if (type === 'pile') {
-    //     if (data.uuid === `${playerName}-discard`) {
-    //         return {
-    //             ...pilePosition,
-    //             bottom: '400px',
-    //         } as const;
-    //     }
-    //     return {
-    //         ...pilePosition,
-    //         top: '350px',
-    //     } as const;
-    // }
-
-    // return {
-    //     ...basePosition,
-    //     top: '150px',
-    // } as const;
-}
+/** Padding that respects notches / home indicators on phones */
+const popupSafeAreaPadding =
+    'pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))]';
 
 interface IPopupShellProps {
     sidebarOpen?: boolean;
 }
 
-const PopupShell: React.FC<IPopupShellProps> = ({
-    sidebarOpen = false
-}) => {
-    const { popups, focusPopup } = usePopup();
-    const { connectedPlayer } = useGame();
-    const isPilePopup = (popup: PopupData): popup is PilePopup => popup.type === 'pile';
-
-    if (popups.length === 0) return null; // No popup to display
-
-    const renderPopupContent = (type: PopupType, data: PopupData) => {
-        switch (type) {
-            case 'default':
-                return <DefaultPopupModal data={data as DefaultPopup} />;
-            case 'list':
-                return <ListOptionPopupModal data={data as DefaultPopup} />;
-            case 'pile':
-                return <PilePopupModal data={data as PilePopup} />;
-            case 'select':
-                return <SelectCardsPopupModal data={data as SelectCardsPopup} />;
-            case 'dropdown':
-                return <DropdownPopupModal data={data as DropdownPopup} />;
-            case 'leaveGame':
-                return <LeaveGamePopupModule uuid={data.uuid} />;
-            default:
-                return null;
-        }
-    };
-
-    const renderPopup = (popup: PopupData, index: number) => {
-        return (
-            <Box
-                key={popup.uuid}
-                sx={popup.type === 'list' ? undefined : focusHandlerStyle(popup.type, popup, index, connectedPlayer, isPilePopup(popup) && popup.cards.length > 0)}
-                onClick={() => focusPopup(popup.uuid)}
-            >
-                <Box sx={popup.type === 'list' ? undefined : contentStyle(index)}>{renderPopupContent(popup.type, popup)}</Box>
-            </Box>
-        )
+function renderPopupContent(type: PopupType, data: PopupData) {
+    switch (type) {
+        case 'default':
+            return <DefaultPopupModal data={data as DefaultPopup} />;
+        case 'bag':
+            return <BagPopupModal data={data as BagPopup} />;
+        case 'chooseModal':
+            return <ChooseModalPopupModal data={data as ChooseModalPopup} />;
+        case 'list':
+            return <ListOptionPopupModal data={data as DefaultPopup} />;
+        case 'pile':
+            return <PilePopupModal data={data as PilePopup} />;
+        case 'select':
+            return <SelectCardsPopupModal data={data as SelectCardsPopup} />;
+        case 'orderCards':
+            return <OrderCardsPopupModal data={data as OrderCardsPopup} />;
+        case 'dropdown':
+            return <DropdownPopupModal data={data as DropdownPopup} />;
+        case 'leaveGame':
+            return <LeaveGamePopupModule uuid={data.uuid} />;
+        default:
+            return null;
     }
+}
 
-    const [nonDefaultPopups, defaultPopups, listPopups] = [
-        popups.filter((popup) => popup.type !== 'default' && popup.type !== 'list'),
-        popups.filter((popup) => popup.type === 'default'),
-        popups.filter((popup) => popup.type === 'list')
-    ];
+const PopupShell: React.FC<IPopupShellProps> = ({ sidebarOpen = false }) => {
+    const { popups, focusPopup } = usePopup();
+
+    if (popups.length === 0) return null;
+
+    const nonDefaultPopups = popups.filter((p) => p.type !== 'default' && p.type !== 'bag' && p.type !== 'list' && p.type !== 'chooseModal');
+    const defaultPopups = popups.filter((p) => p.type === 'default' || p.type === 'bag' || p.type === 'chooseModal');
+    const listPopups = popups.filter((p) => p.type === 'list');
 
     const hasDiscardPilePopupOpen = nonDefaultPopups.some(
-        (popup): popup is PilePopup =>
-            (popup as PilePopup).isPlayableInside ?? false
+        (p): p is PilePopup => (p as PilePopup).isPlayableInside === true
     );
 
-    const overlayStyle = {
-        position: 'absolute',
-        width: sidebarOpen ? 'calc(100% - 250px)' : '100%',
-        height: '100%',
-        pointerEvents: 'none',
-        display: 'flex',
-        zIndex: 102,
-    };
+    const showOnlyList = listPopups.length > 0 && !hasDiscardPilePopupOpen;
+    const popupsToRender = showOnlyList
+        ? listPopups
+        : [...defaultPopups, ...nonDefaultPopups, ...listPopups];
+
+    const hasLeaveGamePopup = popupsToRender.some((p) => p.type === 'leaveGame');
+
+    const overlayClass = cn(
+        'fixed inset-0 flex items-center justify-center',
+        hasLeaveGamePopup ? 'z-[2001]' : 'z-50',
+        !showOnlyList && 'bg-black/60',
+        sidebarOpen && 'md:pl-[266px]'
+    );
+
+    const getModalCardClass = (type: PopupType) =>
+        cn(
+            'w-full max-w-full max-h-[100dvh] sm:max-h-[90dvh] min-h-0',
+            type === 'select' || type === 'pile' || type === 'orderCards' ? 'sm:max-w-4xl' : 'sm:max-w-lg',
+            'flex flex-col rounded-none border-0 bg-card text-card-foreground text-base shadow-none sm:rounded-xl sm:border sm:shadow-xl',
+            'overflow-hidden'
+        );
 
     return (
-        <>
-            {popups.some((popup) => popup.type === 'list') && !hasDiscardPilePopupOpen
-                ? listPopups.map((popup, index) => renderPopup(popup, index))
-                : (
-                    <>
-                        <Box sx={overlayStyle}>
-                            {defaultPopups.map((popup, index) => renderPopup(popup, index))}
-                            {nonDefaultPopups.map((popup, index) => renderPopup(popup, index))}
-                        </Box>
-                        {listPopups.map((popup, index) => renderPopup(popup, index))}
-                    </>
-                )
-            }
-        </>
-
+        <div className={overlayClass} style={{ pointerEvents: 'none' }}>
+            {popupsToRender.map((popup, index) => (
+                <React.Fragment key={index}>
+                    {popup.type === 'list' ?
+                        renderPopupContent(popup.type, popup)
+                        :
+                        <div
+                            key={popup.uuid}
+                            className={cn(
+                                'fixed inset-0 flex items-center justify-center p-3 sm:p-4',
+                                popupSafeAreaPadding
+                            )}
+                            style={{
+                                zIndex: 50 + index,
+                                pointerEvents: 'auto',
+                            }}
+                            onClick={() => focusPopup(popup.uuid)}
+                        >
+                            <div
+                                className={getModalCardClass(popup.type)}
+                                onClick={(e) => e.stopPropagation()}
+                            >
+                                <div
+                                    className={cn(
+                                        'flex-1 min-h-0 overflow-x-hidden px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-6',
+                                        popup.type === 'select'
+                                            ? 'flex flex-col overflow-hidden'
+                                            : 'overflow-y-auto'
+                                    )}
+                                >
+                                    {renderPopupContent(popup.type, popup)}
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </React.Fragment>
+            ))}
+        </div>
     );
 };
 

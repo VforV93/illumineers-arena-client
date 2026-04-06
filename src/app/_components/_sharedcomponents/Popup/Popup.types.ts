@@ -10,6 +10,7 @@ export type PopupButton = {
     uuid: string;
     command: string;
     arg: string;
+    gameObject?: string;
     selected?: boolean;
     disabled?: boolean;
 };
@@ -22,6 +23,15 @@ export type PerCardButton = {
 
 export type DefaultPopup = {
     type: 'default';
+    uuid: string;
+    title: string;
+    description?: string;
+    buttons: PopupButton[];
+    source: PopupSource;
+};
+
+export type BagPopup = {
+    type: 'bag';
     uuid: string;
     title: string;
     description?: string;
@@ -69,8 +79,28 @@ export type DropdownPopup = {
     source: PopupSource;
 };
 
+export type ChooseModalPopup = {
+    type: 'chooseModal';
+    uuid: string;
+    title: string;
+    description?: string;
+    gameObject?: string;
+    /** Optional card UUID to display in the left card slot (resolved from player card piles) */
+    buttons: PopupButton[];
+    source: PopupSource;
+};
+
 export type LeaveGamePopup = {
     type: 'leaveGame';
     uuid: string;
+    source: PopupSource;
+};
+
+export type OrderCardsPopup = {
+    type: 'orderCards';
+    uuid: string;
+    title: string;
+    description?: string;
+    cards: ICardData[];
     source: PopupSource;
 };

@@ -1,20 +1,14 @@
-import React, { ChangeEvent, FormEvent, useState } from 'react';
-import {
-    Box,
-    Button,
-    FormControl,
-    MenuItem,
-    Typography
-} from '@mui/material';
-import StyledTextField from '../_styledcomponents/StyledTextField';
+import React, { FormEvent, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
+import { AppSelect } from '@/app/_components/ui/AppSelect';
 import { useUser } from '@/app/_contexts/User.context';
 import {
     DeckValidationFailureReason,
     IDeckValidationFailures
 } from '@/app/_validators/DeckValidation/DeckValidationTypes';
 import { ErrorModal } from '@/app/_components/_sharedcomponents/Error/ErrorModal';
-import { FormatLabels, LorcanaGameFormat } from '@/app/_constants/constants';
+import { FormatLabels, GamesToWinMode, LorcanaGameFormat } from '@/app/_constants/constants';
 import { DeckJSON, parseInputAsDeckData } from '@/app/_utils/checkJson';
 import { StoredDeck } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import {
@@ -22,7 +16,10 @@ import {
 } from '@/app/_utils/DeckStorageUtils';
 import { TITLE_LOWER } from '@/app/_utils/commonStrings';
 import FavoriteDeckSelector from '../FavoriteDeckSelector';
-import { useOngoingGamesQuery } from '@/app/_hooks/queries/useOngoingGamesQuery';
+import { useMatchSettings } from '@/app/_hooks/useMatchSettings';
+import { useFavouriteDeckState } from '@/app/_hooks/useFavouriteDeckState';
+import MatchRulesLabel from '@/app/_components/_sharedcomponents/MatchRulesLabel/MatchRulesLabel';
+import { MatchSettingsGroup } from '@/app/_components/_sharedcomponents/MatchSettingsGroup/MatchSettingsGroup';
 
 interface IQuickGameFormProps {
     format?: string | null;
@@ -39,27 +36,29 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
 }) => {
     const router = useRouter();
     const { user } = useUser();
-    const { data: ongoingGamesData } = useOngoingGamesQuery();
-    const playersInQueue = ongoingGamesData?.queueLengths?.[0]?.length ?? 0;
 
-    // Use external props if provided, otherwise use internal state
-    const savedDecks = externalSavedDecks || [];
-    const [internalFavouriteDeck, setInternalFavouriteDeck] = useState<string>('');
-    const rawFavouriteDeck = externalFavouriteDeck !== undefined ? externalFavouriteDeck : internalFavouriteDeck;
-    // Only use the favouriteDeck value if it exists in savedDecks to avoid MUI Select out-of-range warning
-    const favouriteDeck = savedDecks.some(deck => deck.deckID === rawFavouriteDeck) ? rawFavouriteDeck : '';
-    const setFavouriteDeck = externalSetFavouriteDeck || setInternalFavouriteDeck;
+    const {
+        savedDecks,
+        favouriteDeck,
+        setFavouriteDeck,
+    } = useFavouriteDeckState({
+        savedDecks: externalSavedDecks,
+        externalFavouriteDeck,
+        externalSetFavouriteDeck,
+    });
 
     // Common State
     const [deckList] = useState<string>('');
     const [queueState, setQueueState] = useState<boolean>(false)
 
-    const formatOptions = Object.values(LorcanaGameFormat);
-    const rawFormat = localStorage.getItem('format') || LorcanaGameFormat.Constructed;
-    const savedFormat = Object.values(LorcanaGameFormat).includes(rawFormat as LorcanaGameFormat)
-        ? rawFormat
-        : LorcanaGameFormat.Constructed;
-    const [format, setFormat] = useState<string>(savedFormat);
+    const {
+        format,
+        gamesToWinMode,
+        setFormatAndPersist,
+        setGamesToWinModeAndPersist,
+        formatOptions,
+        gamesToWinOptions,
+    } = useMatchSettings();
 
     // error states
     const [errorModalOpen, setErrorModalOpen] = useState(false);
@@ -74,10 +73,13 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
         router.push('/DeckPage');
     }
 
-    const handleChangeFormat = (format: LorcanaGameFormat) => {
-        localStorage.setItem('format', format);
-        setFormat(format);
-    }
+    const handleChangeFormat = (nextFormat: LorcanaGameFormat) => {
+        setFormatAndPersist(nextFormat);
+    };
+
+    const handleChangeGamesToWinMode = (mode: GamesToWinMode) => {
+        setGamesToWinModeAndPersist(mode);
+    };
 
     // Handle Create Game Submission
     const handleJoinGameQueue = async (event: FormEvent<HTMLFormElement>) => {
@@ -127,10 +129,16 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
             return;
         }
         try {
+            const selectedDeck = favouriteDeck ? savedDecks.find(deck => deck.deckID === favouriteDeck) : undefined;
+            const deckID = selectedDeck?.deckID;
             const payload = {
                 user: getUserPayload(user),
-                deck: deckData,
+                deck: {
+                    deck: deckData?.deck,
+                    ...(deckID != null && { deckID }),
+                },
                 format: format,
+                gamesToWinMode,
             };
             const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/enter-queue`,
                 {
@@ -189,80 +197,27 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
         }
     };
 
-    const styles = {
-        formControlStyle: {
-            mb: '1rem',
-        },
-        labelTextStyle: {
-            mb: '.5em',
-            color: 'white',
-        },
-        labelTextStyleSecondary: {
-            color: '#aaaaaa',
-            display: 'inline',
-        },
-        checkboxStyle: {
-            color: '#fff',
-            '&.Mui-checked': {
-                color: '#fff',
-            },
-        },
-        checkboxAndRadioGroupTextStyle: {
-            color: '#fff',
-            fontSize: '1em',
-        },
-        submitButtonStyle: {
-            display: 'block',
-            ml: 'auto',
-            mr: 'auto',
-        },
-        errorMessageStyle: {
-            color: 'var(--initiative-red);',
-            mt: '0.5rem'
-        },
-        errorMessageLink: {
-            cursor: 'pointer',
-            color: 'var(--selection-red);',
-            textDecorationColor: 'var(--initiative-red);',
-        },
-        manageDecks: {
-            mt: '1rem',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-        },
-        manageDecksContainer: {
-            display: 'flex',
-            justifyContent: 'start',
-            width: '100%',
-            mb: '1rem',
-        }
-    }
     return (
-        <Box >
-            <Typography variant="h2">
+        <div className="space-y-4">
+            <h2 className="text-2xl font-semibold text-foreground">
                 Join Matchmaking Queue
-            </Typography>
-            <form onSubmit={handleJoinGameQueue}>
-                {/* Favourite Decks Input */}
+            </h2>
+            <MatchRulesLabel variant="quick" />
+            <form onSubmit={handleJoinGameQueue} className="space-y-4">
                 <FavoriteDeckSelector
                     savedDecks={savedDecks}
                     favouriteDeck={favouriteDeck}
                     setFavouriteDeck={setFavouriteDeck}
-                    labelTextStyle={styles.labelTextStyle}
-                    formControlStyle={{
-                        ...styles.formControlStyle,
-                        mb: 0
-                    }}
                 />
-                <Box sx={styles.manageDecksContainer}>
-                    <Button
+                <div className="flex justify-start w-full mb-8">
+                    <AppButton
+                        type="button"
+                        variant="secondary"
                         onClick={handleDeckManagement}
-                        sx={styles.manageDecks}
                     >
-                        Manage&nbsp;Decks
-                    </Button>
-                </Box>
+                        Manage Decks
+                    </AppButton>
+                </div>
                 {/* Deck Link Input */}
                 {/* <FormControl fullWidth sx={styles.formControlStyle}>
                     <Box sx={styles.labelTextStyle}>
@@ -302,23 +257,15 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
                     )}
                 </FormControl> */}
 
-                <FormControl fullWidth sx={styles.formControlStyle}>
-                    <Typography variant="body1" sx={styles.labelTextStyle}>Format</Typography>
-                    <StyledTextField
-                        select
-                        value={format}
-                        required
-                        onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                            handleChangeFormat(e.target.value as LorcanaGameFormat)
-                        }
-                    >
-                        {formatOptions.map((fmt) => (
-                            <MenuItem key={fmt} value={fmt}>
-                                {FormatLabels[fmt] || fmt}
-                            </MenuItem>
-                        ))}
-                    </StyledTextField>
-                </FormControl>
+                <div className="mb-4 w-full space-y-3">
+                    <MatchSettingsGroup
+                        format={format as LorcanaGameFormat}
+                        onFormatChange={handleChangeFormat}
+                        gamesToWinMode={gamesToWinMode as GamesToWinMode}
+                        onGamesToWinModeChange={handleChangeGamesToWinMode}
+                        gamesNumberAvailable
+                    />
+                </div>
 
                 {/* Save Deck To Favourites Checkbox */}
                 {/* <FormControlLabel
@@ -340,23 +287,9 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
                     }
                 /> */}
 
-                {/* Submit Button */}
-                <Box sx={{ display: 'flex', justifyContent: 'center' }}>
-                    <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 2 }}>
-                        <Button type="submit" disabled={queueState} variant="contained" sx={{
-                            ...styles.submitButtonStyle,
-                            '&.Mui-disabled': {
-                                backgroundColor: '#404040',
-                                color: 'var(--variant-containedColor)',
-                            },
-                        }}>
-                            {queueState ? 'Queueing...' : 'Join Queue'}
-                        </Button>
-                        <Typography component="span" variant="body1" color="white">
-                            {playersInQueue} {playersInQueue === 1 ? 'player' : 'players'} in queue
-                        </Typography>
-                    </Box>
-                </Box>
+                <AppButton type="submit" disabled={queueState} className="block mx-auto">
+                    {queueState ? 'Queueing...' : 'Join Queue'}
+                </AppButton>
             </form>
             <ErrorModal
                 open={errorModalOpen}
@@ -364,7 +297,7 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
                 title={errorTitle}
                 errors={deckErrorDetails}
             />
-        </Box>
+        </div>
     );
 };
 

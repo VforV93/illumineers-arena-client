@@ -1,4 +1,4 @@
-import { ICardData, CardStyle, IServerCardData, ISetCode, IPreviewCard } from './CardTypes'
+import { ICardData, CardStyle, IServerCardData, ISetCode, IPreviewCard, CardActionType } from './CardTypes'
 
 export interface ICardUtils {
     getBorderColor: (card: ICardData, player: string, promptType?: string) => string;
@@ -53,3 +53,11 @@ export const getBorderColor = (card: ICardData, player: string, promptType: stri
 
     return '';
 }
+
+
+export const hasLegalAction = (card: ICardData, ...actions: CardActionType[]) =>
+    actions.some((action) => card.legalActions?.includes(action));
+
+/** Generic play-field / items strip drop (pay ink). Shift and sing use character targets, not empty zones. */
+export const hasLegalGenericPlayDrop = (card: ICardData) =>
+    hasLegalAction(card, CardActionType.Play);

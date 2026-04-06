@@ -1,5 +1,4 @@
 import React from 'react';
-import { Card, Box, Typography } from '@mui/material';
 import { ICardData, IDeckDetailedData } from '../../_sharedcomponents/Cards/CardTypes';
 import { IDeckCard } from '@/app/_hooks/data/cards';
 import DeckScrollableBox from './DeckScrollableBox';
@@ -7,13 +6,22 @@ import PreviewCard from '../../_sharedcomponents/Cards/PreviewCard';
 import PreviewCardWithVariant from '../../_sharedcomponents/Cards/PreviewCardWithVariant';
 import { s3URLByServerCardData } from '@/app/_utils/s3Utils';
 import { ICardVariantMap, IVariantPreferencesResponse } from '@/app/_hooks/data/variants';
+import { Role } from '@/app/_utils/roleUtils';
+import { Rarity } from '../../_sharedcomponents/Cards/HoloUtils';
 
 interface DeckComponentProps {
     mainDeck: IDeckDetailedData | undefined;
     variantMap?: ICardVariantMap;
     variantMapLoading?: boolean;
     userVariantPreferences?: IVariantPreferencesResponse | null;
-    onVariantChange?: (cardId: string, newVariantId: string, rarity: string) => void;
+    onVariantChange?: (cardId: string, newVariantId: string, rarity: Rarity) => void;
+    role?: Role;
+    isEditMode?: boolean;
+    onRemoveCard?: (cardId: string) => void;
+    onIncrementCard?: (cardId: string) => void;
+    onDecrementCard?: (cardId: string) => void;
+    cardCountAlert?: React.ReactNode;
+    newCardIds?: string[];
 }
 
 const DeckComponent: React.FC<DeckComponentProps> = ({
@@ -22,6 +30,13 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
     variantMapLoading = false,
     userVariantPreferences = null,
     onVariantChange,
+    role,
+    isEditMode = false,
+    onRemoveCard,
+    onIncrementCard,
+    onDecrementCard,
+    cardCountAlert,
+    newCardIds = [],
 }) => {
     // ------------------------STYLES------------------------//
     const styles = {
@@ -64,13 +79,16 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
             display: 'flex',
             flexWrap: 'wrap',
             gap: '1em',
-            p: '1em',
-            textWrap: 'wrap',
+            padding: '1em',
+            justifyContent: 'center',
+            alignItems: 'center',
         },
     }
 
     const isCardNotImplemented = (cardId: string | undefined) =>
         mainDeck?.unimplementedCards?.some((item: { id: string; name: string }) => item.id === cardId);
+
+    const newCardIdSet = React.useMemo(() => new Set(newCardIds), [newCardIds]);
 
     // Calculate the total counts from the decks.
     const deckCount = mainDeck?.deck.deckJSON.reduce(
@@ -106,14 +124,13 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
     const orderedTypes = cardTypeOrder.filter(type => groupedCards[type] && groupedCards[type].length > 0);
 
     return (
-        <Box sx={{ width: '100%', height: '100%' }}>
-            <Card sx={styles.cardStyle}>
-                <Box sx={styles.headerBoxStyle}>
-                    <Typography sx={styles.titleTextStyle}>Your Deck</Typography>
-                    <Typography sx={styles.deckSizeTextStyle}>
-                        ({deckCount} cards)
-                    </Typography>
-                </Box>
+        <div style={{ width: '100%', height: '100%' }}>
+            <div style={styles.cardStyle as React.CSSProperties}>
+                {cardCountAlert && (
+                    <div className="mb-2 flex w-full justify-center">
+                        {cardCountAlert}
+                    </div>
+                )}
                 <DeckScrollableBox
                     groups={orderedTypes}
                     styles={{
@@ -123,10 +140,10 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
                     renderContent={(type: string) => (
                         <>
                             {groupedCards[type].map((card) => {
-                                // Get the preferred variant card ID from user preferences
                                 const preferredVariantCardId = _getPreferredVariantCardId(card.id, userVariantPreferences);
+                                const isNewCard = isEditMode && newCardIdSet.has(card.id);
 
-                                return variantMap.length > 0 ? (
+                                const cardContent = variantMap.length > 0 ? (
                                     <PreviewCardWithVariant
                                         type={card.type}
                                         key={card.id}
@@ -136,7 +153,12 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
                                         variantMap={variantMap}
                                         selectedVariantId={preferredVariantCardId}
                                         onVariantChange={onVariantChange}
+                                        onRemoveCard={isEditMode ? onRemoveCard : undefined}
+                                        onIncrementCard={isEditMode ? onIncrementCard : undefined}
+                                        onDecrementCard={isEditMode ? onDecrementCard : undefined}
+                                        isNew={isNewCard}
                                         notImplemented={isCardNotImplemented(card.id)}
+                                        role={role}
                                     />
                                 ) : (
                                     <PreviewCard
@@ -144,15 +166,46 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
                                         key={card.id}
                                         count={card.count}
                                         url={s3URLByServerCardData({ ...card, variant_card_id: preferredVariantCardId })}
+                                        isNew={isNewCard}
                                         notImplemented={isCardNotImplemented(card.id)}
                                     />
+                                );
+
+                                return (
+                                    <div key={card.id} className="flex flex-col items-center gap-1">
+                                        {cardContent}
+                                        {/* {isEditMode && variantMap.length === 0 && (
+                                            <div className="flex flex-col items-center gap-1">
+                                                <div className="flex items-center gap-1">
+                                                    {onDecrementCard && (
+                                                        <button
+                                                            type="button"
+                                                            className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-800 text-xs text-white hover:bg-slate-700"
+                                                            onClick={() => onDecrementCard(card.id)}
+                                                        >
+                                                            -
+                                                        </button>
+                                                    )}
+                                                    {onIncrementCard && (
+                                                        <button
+                                                            type="button"
+                                                            className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-800 text-xs text-white hover:bg-slate-700"
+                                                            onClick={() => onIncrementCard(card.id)}
+                                                        >
+                                                            +
+                                                        </button>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        )} */}
+                                    </div>
                                 );
                             })}
                         </>
                     )}
                 />
-            </Card>
-        </Box>
+            </div>
+        </div>
     );
 };
 

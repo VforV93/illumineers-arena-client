@@ -1,6 +1,6 @@
 import React, { useCallback } from 'react';
 import { Box, BoxProps, Typography } from '@mui/material';
-import { lorcanaNumberFont } from '@/app/fonts';
+import { lorcanaNumberFont } from '@/app/lorcanaNumberFont';
 import { IInkColor } from './CardTypes';
 
 

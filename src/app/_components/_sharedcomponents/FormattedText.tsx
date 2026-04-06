@@ -1,87 +1,58 @@
+'use client';
 
 import React, { CSSProperties } from 'react';
-import Image from 'next/image';
+import { cn } from '@/lib/utils';
 
-const FormattedText: React.FC<{ text: string, style?: CSSProperties }> = ({ text, style }) => {
-    const parts = text.split(/(\[[^\]]+\]|<EXERT>|<INK_COST>|<STRENGTH>|<LORE>|<WILLPOWER>|\n)/g);
+export interface FormattedTextProps {
+    text: string;
+    style?: CSSProperties;
+    className?: string;
+}
 
+const SYMBOL_GLYPHS: Record<string, { char: string; label: string }> = {
+    '<EXERT>':     { char: '\uE617', label: 'Exert' },
+    '<INK_COST>':  { char: '\uE618', label: 'Ink Cost' },
+    '<LORE>':      { char: '\uE619', label: 'Lore' },
+    '<STRENGTH>':  { char: '\uE61B', label: 'Strength' },
+    '<WILLPOWER>': { char: '\uE61C', label: 'Willpower' },
+};
+
+function GlyphIcon({ char, label, style }: { char: string; label: string; style?: CSSProperties }) {
     return (
-        <>
-            {parts.map((part, index) => {
-                if (part.startsWith('[') && part.endsWith(']')) {
-                    // Text in brackets - make it bold
-                    const boldText = part.slice(1, -1);
-                    return <strong key={index}>{boldText}</strong>;
-                } else if (part === '<EXERT>') {
-                    // Replace with Exert image
-                    return (
-                        <Image
-                            key={index}
-                            src="/lorcana/ability/Exert.svg"
-                            alt="Exert"
-                            width={20}
-                            height={20}
-                            style={{ verticalAlign: 'middle', margin: '0 2px', ...style }}
-                        />
-                    );
-                } else if (part === '<INK_COST>') {
-                    // Replace with InkCost image
-                    return (
-                        <Image
-                            key={index}
-                            src="/lorcana/ability/InkCost.svg"
-                            alt="Ink Cost"
-                            width={20}
-                            height={20}
-                            style={{ verticalAlign: 'middle', margin: '0 2px', ...style }}
-                        />
-                    );
-                } else if (part === '<STRENGTH>') {
-                    // Replace with Strength image
-                    return (
-                        <Image
-                            key={index}
-                            src="/lorcana/ability/Strength.svg"
-                            alt="Strength"
-                            width={20}
-                            height={20}
-                            style={{ verticalAlign: 'middle', margin: '0 2px', ...style }}
-                        />
-                    );
-                } else if (part === '<LORE>') {
-                    // Replace with Lore image
-                    return (
-                        <Image
-                            key={index}
-                            src="/lorcana/ability/Lore.svg"
-                            alt="Lore"
-                            width={20}
-                            height={20}
-                            style={{ verticalAlign: 'middle', margin: '0 2px', ...style }}
-                        />
-                    );
-                } else if (part === '<WILLPOWER>') {
-                    // Replace with Willpower image
-                    return (
-                        <Image
-                            key={index}
-                            src="/lorcana/ability/Willpower.svg"
-                            alt="Willpower"
-                            width={20}
-                            height={20}
-                            style={{ verticalAlign: 'middle', margin: '0 2px', ...style }}
-                        />
-                    );
-                } else if (part === '\n') {
-                    // New line
-                    return <br key={index} />;
-                } else {
-                    // Regular text
-                    return <span key={index}>{part}</span>;
-                }
-            })}
-        </>
+        <span
+            role="img"
+            aria-label={label}
+            className="inline-block leading-none mx-0.5"
+            style={{ fontFamily: 'var(--font-lorcana-glyphs)', fontSize: '1.1em', ...style }}
+        >
+            {char}
+        </span>
     );
+}
+
+const SPLIT_PATTERN = /(\[[^\]]+\]|<EXERT>|<INK_COST>|<STRENGTH>|<LORE>|<WILLPOWER>|\n)/g;
+
+const FormattedText: React.FC<FormattedTextProps> = ({ text, style, className }) => {
+    const parts = text.split(SPLIT_PATTERN);
+
+    const content = parts.map((part, index) => {
+        if (part.startsWith('[') && part.endsWith(']')) {
+            return <strong key={index}>{part.slice(1, -1)}</strong>;
+        }
+        const glyph = SYMBOL_GLYPHS[part];
+        if (glyph) {
+            return <GlyphIcon key={index} char={glyph.char} label={glyph.label} style={style} />;
+        }
+        if (part === '\n') {
+            return <br key={index} />;
+        }
+        return <span key={index}>{part}</span>;
+    });
+
+    if (className) {
+        return <span className={cn(className)}>{content}</span>;
+    }
+    return <>{content}</>;
 };
 
 export default FormattedText;

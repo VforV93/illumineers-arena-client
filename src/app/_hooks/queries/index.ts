@@ -5,6 +5,7 @@ export { useUserQuery } from './useUserQuery';
 export { useOngoingGamesQuery } from './useOngoingGamesQuery';
 export { useAvailableLobbiesQuery } from './useAvailableLobbiesQuery';
 export { useUnimplementedCardsQuery } from './useUnimplementedCardsQuery';
+export { useImplementedCardsQuery } from './useImplementedCardsQuery';
 export { useCardMapQuery } from './useCardMapQuery';
 export { useCardVariantMapQuery } from './useCardVariantMapQuery';
 export { useVariantPreferences } from './useVariantPreferencesQuery';

@@ -1,8 +1,10 @@
-import React from 'react';
-import { Box, Typography } from '@mui/material';
-import PreferenceButton from '@/app/_components/_sharedcomponents/Preferences/_subComponents/PreferenceButton';
+'use client';
 
-interface ConfirmationDialogProps {
+import React from 'react';
+import { AppDialog } from '@/app/_components/ui/AppDialog/AppDialog';
+import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
+
+export interface ConfirmationDialogProps {
     open: boolean;
     title: string;
     message: string;
@@ -10,6 +12,8 @@ interface ConfirmationDialogProps {
     onConfirm: () => void;
     confirmButtonText?: string;
     cancelButtonText?: string;
+    /** Use 'danger' for destructive actions (e.g. delete). Default 'primary'. */
+    confirmVariant?: 'primary' | 'danger';
 }
 
 const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
@@ -19,61 +23,38 @@ const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
     onCancel,
     onConfirm,
     confirmButtonText = 'Delete',
-    cancelButtonText = 'Cancel'
+    cancelButtonText = 'Cancel',
+    confirmVariant = 'danger',
 }) => {
-    if (!open) return null;
+    const handleConfirm = () => {
+        onConfirm();
+    };
 
-    // ----------------------Styles-----------------------------//
-    const styles = {
-        overlayStyle: {
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: 'rgba(0, 0, 0, 0.5)',
-            zIndex: 1000,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-        },
-        dialogStyle: {
-            padding: '2rem',
-            borderRadius: '15px',
-            border: '2px solid transparent',
-            background: 'linear-gradient(#0F1F27, #030C13) padding-box, linear-gradient(to top, #30434B, #50717D) border-box',
-            width: '400px',
-            maxWidth: '90%',
-        },
-        titleStyle: {
-            color: 'white',
-            fontSize: '1.25rem',
-            fontWeight: 'bold',
-            textAlign: 'center',
-            marginBottom: '1rem',
-        },
-        messageStyle: {
-            color: '#C7C7C7',
-            marginBottom: '2rem',
-            textAlign: 'center',
-        },
-        buttonContainerStyle: {
-            display: 'flex',
-            justifyContent: 'center',
-            gap: '1rem',
-        },
-    }
+    const handleCancel = () => {
+        onCancel();
+    };
+
     return (
-        <Box sx={styles.overlayStyle}>
-            <Box sx={styles.dialogStyle}>
-                <Typography sx={styles.titleStyle}>{title}</Typography>
-                <Typography sx={styles.messageStyle}>{message}</Typography>
-                <Box sx={styles.buttonContainerStyle}>
-                    <PreferenceButton text={cancelButtonText} buttonFnc={onCancel} variant={'standard'}/>
-                    <PreferenceButton text={confirmButtonText} buttonFnc={onConfirm} variant={'concede'}/>
-                </Box>
-            </Box>
-        </Box>
+        <AppDialog
+            open={open}
+            onOpenChange={(isOpen) => {
+                if (!isOpen) onCancel();
+            }}
+            title={title}
+            description={message}
+            footer={
+                <>
+                    <AppButton variant="secondary" onClick={handleCancel}>
+                        {cancelButtonText}
+                    </AppButton>
+                    <AppButton variant={confirmVariant} onClick={handleConfirm}>
+                        {confirmButtonText}
+                    </AppButton>
+                </>
+            }
+        >
+            {null}
+        </AppDialog>
     );
 };
 

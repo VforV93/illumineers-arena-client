@@ -37,9 +37,14 @@ interface IGameContextType {
     isSpectator: boolean;
     lastQueueHeartbeat: number;
     createNewSocket: () => Socket | undefined;
+    freeChatRequestPending: boolean;
+    setFreeChatRequestPending: (pending: boolean) => void;
+    freeChatRequestSent: boolean;
+    setFreeChatRequestSent: (sent: boolean) => void;
+    freeChatEnabled: boolean;
 }
 
-const GameContext = createContext<IGameContextType | undefined>(undefined);
+export const GameContext = createContext<IGameContextType | undefined>(undefined);
 
 export const GameProvider = ({ children }: { children: ReactNode }) => {
     const [gameState, setGameState] = useState<any>(null);
@@ -52,12 +57,15 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     const { openPopup, clearPopups, prunePromptStatePopups } = usePopup();
     const { user } = useUser();
     const [isSpectator, setIsSpectator] = useState<boolean>(false);
+    const [freeChatRequestPending, setFreeChatRequestPending] = useState<boolean>(false);
+    const [freeChatRequestSent, setFreeChatRequestSent] = useState<boolean>(false);
+    const lastOpponentMsgDateRef = useRef<string | undefined>(undefined);
     const searchParams = useSearchParams();
     const router = useRouter();
     const { distributionPromptData, setDistributionPrompt, clearDistributionPrompt, initDistributionPrompt } = useDistributionPrompt();
     const { data: session, status } = useSession();
 
-    const { playSound } = useSoundHandler();
+    const { playSound, playIncomingMessageSound, playYourTurnSound } = useSoundHandler();
 
     // Extract lobbyId to track when it changes (triggers socket recreation)
     const lobbyId = useMemo(() => searchParams.get('lobbyId'), [searchParams]);
@@ -116,10 +124,10 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
                 const promptState = gameState.players?.[connectedPlayerId].promptState;
 
                 if (promptState.playerIsNewlyActive) {
-                    playSound('yourTurn');
+                    playYourTurnSound();
                 }
 
-                const { buttons, menuTitle, promptTitle, promptUuid, selectCardMode, promptType, dropdownListOptions, perCardButtons, displayCards } = promptState;
+                const { buttons, menuTitle, promptTitle, promptUuid, selectCardMode, promptType, dropdownListOptions, perCardButtons, displayCards, gameObject } = promptState;
                 prunePromptStatePopups(promptUuid);
                 if (promptType === 'actionWindow') return;
                 else if (promptType === 'distributeAmongTargets') {
@@ -143,10 +151,30 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
                         source: PopupSource.PromptState
                     });
                 }
+                else if (promptType === 'orderCards') {
+                    const cards = displayCards.map((card: any) => ({ ...card, uuid: card.cardUuid }));
+                    return openPopup('orderCards', {
+                        uuid: promptUuid,
+                        title: promptTitle,
+                        description: menuTitle,
+                        cards,
+                        source: PopupSource.PromptState,
+                    });
+                }
                 else if (promptType === 'bag') {
-                    return openPopup('default', {
+                    return openPopup('bag', {
                         uuid: promptUuid,
                         title: menuTitle,
+                        buttons,
+                        source: PopupSource.PromptState
+                    });
+                }
+                else if (promptType === 'chooseModal') {
+                    return openPopup('chooseModal', {
+                        uuid: promptUuid,
+                        title: menuTitle,
+                        description: promptTitle,
+                        gameObject,
                         buttons,
                         source: PopupSource.PromptState
                     });
@@ -212,8 +240,10 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         });
 
         newSocket.on('inactiveDisconnect', () => {
-            alert('You have been disconnected due to inactivity');
-            newSocket.disconnect();
+            // Timer expired — keep the socket alive so the player can still see
+            // the board and receive the final game state. The backend will add
+            // an alert message to the game state chat and set claimVictoryAvailable.
+            console.warn('Your turn timer has expired. The opponent may claim victory.');
         });
 
         newSocket.on('gamestate', (gameState: any) => {
@@ -246,6 +276,16 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         newSocket.on('bugReportResult', (result: any) => {
             setBugReportState(result);
         })
+
+        newSocket.on('freeChatRequest', () => {
+            setFreeChatRequestPending(true);
+            playIncomingMessageSound();
+        });
+
+        newSocket.on('freeChatResponse', () => {
+            setFreeChatRequestSent(false);
+            setFreeChatRequestPending(false);
+        });
 
         if (socket) {
             socket.disconnect();
@@ -307,6 +347,8 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     const resetStates = () => {
         setLobbyState(null);
         setGameState(null);
+        setFreeChatRequestPending(false);
+        setFreeChatRequestSent(false);
     }
 
     const getConnectedPlayerPrompt = () => {
@@ -318,6 +360,8 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         const promptData = gameState.players[connectedPlayer]?.promptState?.distributeAmongTargets;
         setDistributionPrompt(uuid, amount, promptData);
     };
+
+    const freeChatEnabled = lobbyState?.freeChatEnabled ?? false;
 
     return (
         <GameContext.Provider
@@ -336,7 +380,12 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
                 distributionPromptData,
                 isSpectator,
                 lastQueueHeartbeat,
-                createNewSocket
+                createNewSocket,
+                freeChatRequestPending,
+                setFreeChatRequestPending,
+                freeChatRequestSent,
+                setFreeChatRequestSent,
+                freeChatEnabled
             }}
         >
             {children}

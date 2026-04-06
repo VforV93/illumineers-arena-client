@@ -1,3 +1,7 @@
+/**
+ * MUI theme used by the Gameboard only. This theme is applied via ThemeContextProvider
+ * when the route is /GameBoard. The rest of the app uses shadcn/Tailwind.
+ */
 import { Height } from '@mui/icons-material';
 import { Theme, createTheme } from '@mui/material/styles';
 
@@ -84,20 +88,27 @@ export const theme: Theme = createTheme({
                     '--selection-blue': '#66E5FF',
                     '--selection-grey': '#9DB4A0',
                     '--initiative-blue': '#008aff', // '#00BAFF',
+                    '--initiative-blue-faded': '#008aff99',
                     '--initiative-red': '#ff2945',
-                    '--font-size-xs': '10px',
-                    '--font-size-sm': '12px',
-                    '--font-size-md': '14px',
+                    '--initiative-red-faded': '#ff294599',
+                    /* Base font per media query: 1rem = questo valore. Usare rem per testo e icone. */
+                    '--font-size-xs': '12px',
+                    '--font-size-sm': '14px',
+                    '--font-size-md': '16px',
                     '--font-size-lg': '17px',
                     '--font-size-xl': '18px',
+                    '--font-size-xxl': '20px',
+                    /* Base root su smartphone: deve essere ≥16px o Tailwind/shadcn (rem) restano illeggibili */
+                    '--font-size-game-mobile': '16px',
                 },
+                /* Font di partenza per ogni breakpoint: tutto in rem scala con html */
                 html: {
-                    fontSize: 'var(--font-size-md)', // Default to medium
+                    fontSize: 'var(--font-size-md)', // default
                     [theme.breakpoints.down('sm')]: {
-                        fontSize: 'var(--font-size-xs)',
+                        fontSize: 'var(--font-size-game-mobile)',
                     },
                     [theme.breakpoints.between('sm', 'md')]: {
-                        fontSize: 'var(--font-size-sm)',
+                        fontSize: 'var(--font-size-md)',
                     },
                     [theme.breakpoints.between('md', 'lg')]: {
                         fontSize: 'var(--font-size-md)',
@@ -105,8 +116,11 @@ export const theme: Theme = createTheme({
                     [theme.breakpoints.between('lg', 'xl')]: {
                         fontSize: 'var(--font-size-lg)',
                     },
-                    [theme.breakpoints.up('xl')]: {
+                    [theme.breakpoints.between('xl', 'xxl')]: {
                         fontSize: 'var(--font-size-xl)',
+                    },
+                    [theme.breakpoints.up('xxl')]: {
+                        fontSize: 'var(--font-size-xxl)',
                     },
                 },
                 // Hit effect keyframes
@@ -144,12 +158,12 @@ export const theme: Theme = createTheme({
                     '100%': { opacity: 0, transform: 'scale(0.3) rotate(10deg)' },
                 },
                 body: {
-                    backgroundSize: 'cover',
+                    //backgroundSize: 'cover',
                     backgroundColor: '#272e64',
-                    backgroundPosition: 'center',
-                    backgroundImage: 'url(/lorcana/default-background.webp)',
-                    width: '100vw',
-                    height: '100vh',
+                    //backgroundPosition: 'center',
+                    //backgroundImage: 'url(/lorcana/default-background.webp)',
+                    //width: '100vw',
+                    //height: '100vh',
                     margin: '0',
                 },
                 b: {

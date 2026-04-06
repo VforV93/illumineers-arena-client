@@ -1,16 +1,13 @@
 'use client';
 import React, { useEffect } from 'react';
-import Grid from '@mui/material/Grid';
-import { Box } from '@mui/material';
 import FoundGame from '@/app/_components/QuickGame/FoundGame/FoundGame';
 import { useGame } from '@/app/_contexts/Game.context';
 import SearchingForGame from '@/app/_components/QuickGame/SearchingForGame/SearchingForGame';
-import { useRouter } from 'next/navigation';
-import { s3LorcanaBackgroundURL } from '@/app/_utils/s3Utils';
-import Disclaimer from '../_components/_sharedcomponents/Disclaimer/Disclaimer';
+import { usePathname, useRouter } from 'next/navigation';
 
 const QuickGame: React.FC = () => {
     const router = useRouter();
+    const pathname = usePathname();
     const { lobbyState, gameState, sendMessage } = useGame();
 
     const handleExit = () => {
@@ -20,44 +17,27 @@ const QuickGame: React.FC = () => {
 
     useEffect(() => {
         if (gameState) {
-            router.push('/GameBoard');
+            router.replace('/GameBoard');
         } else {
-            router.push('/quickGame');
+            // Avoid a redundant navigation to the same route (can trigger Next
+            // route preloading and the "preloaded but not used" dev warnings).
+            if (pathname !== '/quickGame') router.replace('/quickGame');
         }
-    }, [router, gameState, lobbyState]);
+    }, [router, pathname, gameState, lobbyState]);
 
-    // ------------------------STYLES------------------------//
-
-    const styles = {
-        containerStyle: {
-            height: '100vh',
-            overflow: 'hidden',
-            backgroundImage: `url(${s3LorcanaBackgroundURL()})`,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-        },
-        searchBoxContainer: {
-            margin: '0 auto',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            height: '100%',
-        },
-    };
     return (
-        <Grid container sx={styles.containerStyle}>
-            <Grid size={12} height={'100%'}>
-                <Box sx={styles.searchBoxContainer}>
-                    {lobbyState ? (
-                        <FoundGame />
-                    ) : (
-                        <SearchingForGame leaveQueue={handleExit} />
-                    )}
-                </Box>
-            </Grid>
-            <Disclaimer />
-        </Grid>
+        <div 
+            className="h-[100dvh] overflow-hidden bg-cover bg-center"
+
+        >
+            <div className="mx-auto flex flex-col items-center justify-center h-full">
+                {lobbyState ? (
+                    <FoundGame />
+                ) : (
+                    <SearchingForGame leaveQueue={handleExit} />
+                )}
+            </div>
+        </div>
     );
 };
 

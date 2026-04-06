@@ -6,6 +6,7 @@ import {
     IVariantPreferencesResponse,
 } from '@/app/_hooks/data/variants';
 import { isCardVariantMapAvailable, Role } from '@/app/_utils/roleUtils';
+import { Rarity } from '@/app/_components/_sharedcomponents/Cards/HoloUtils';
 
 /**
  * Hook to fetch user variant preferences
@@ -33,7 +34,7 @@ const _useSaveVariantPreferenceMutation = (role: Role | undefined) => {
         }: {
             cardId: string;
             variantCardId: string;
-            rarity: string;
+            rarity: Rarity;
         }) => {
             return saveCardVariantPreference(cardId, variantCardId, rarity);
         },

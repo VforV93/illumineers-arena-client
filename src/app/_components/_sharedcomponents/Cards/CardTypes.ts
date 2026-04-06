@@ -1,5 +1,7 @@
 import { DeckSource, IDeckCard } from '@/app/_hooks/data/cards';
+import { LorcanaGameFormat } from '@/app/_constants/constants';
 import { ValueOf } from 'next/dist/shared/lib/constants';
+import { Rarity } from './HoloUtils';
 
 export type GameCardData = ICardData | IServerCardData | IOpponentHiddenCardData | IPromptDisplayCardData;
 
@@ -37,12 +39,30 @@ export enum KeywordName {
     Resist = 'resist',
 }
 
+export enum CardActionType {
+    Quest = 'quest',
+    Challenge = 'challenge',
+    MoveToLocation = 'moveToLocation',
+    Play = 'play',
+    PlayWithSing = 'playWithSing',
+    PlayWithShift = 'playWithShift',
+    PlayWithSingTogether = 'playWithSingTogether',
+    Ink = 'ink',
+    Other = 'other',
+}
+
+export interface ILegalActionDetails {
+    challenge?: { legalTargetUuids: string[] };
+    playWithSing?: { legalSingerUuids: string[] };
+    playWithShift?: { legalTargetUuids: string[] };
+    moveToLocation?: { legalTargetUuids: string[] };
+}
 export interface ICardData {
     uuid: string;
     parentCardId?: string;
     count?: number;
     id?: string;
-    variant?: { variantCardId: string; rarity: string };
+    variant?: { variantCardId: string; rarity: Rarity };
     name?: string;
     subtitle?: string;
     unimplemented?: boolean;
@@ -88,6 +108,8 @@ export interface ICardData {
     isAttacker?: boolean;
     isDefender?: boolean;
     displayText?: string;
+    legalActions?: CardActionType[];
+    legalActionDetails?: ILegalActionDetails;
 }
 
 export interface IServerCardData {
@@ -193,9 +215,11 @@ export interface IDeckDetailedData {
     deck: {
         name: string;
         favourite: boolean;
+        isBuiltInDeck?: boolean;
         deckJSON: IDeckCard[];
         source?: string;
         ink_colors: string[];
+        gameFormats?: LorcanaGameFormat[];
     };
     stats?: IDeckStats;
     // Note: the backend currently returns lightweight objects { id, name } here
@@ -214,8 +238,11 @@ export interface StoredDeck {
     source: DeckSource;
     deckJSON: IDeckCard[];
     ink_colors: string[];
+    /** Set code key (e.g. "TFC", "ROF") for built-in decks; from API, used with SetCodeMap for section grouping */
+    setCode?: string;
     // Optional list of unimplemented cards in this deck (from backend)
     unimplementedCards?: { id: string; name: string }[];
+    gameFormats?: LorcanaGameFormat[];
 }
 
 export interface DisplayDeck {
@@ -226,8 +253,12 @@ export interface DisplayDeck {
     deckJSON: IDeckCard[];
     source: DeckSource;
     ink_colors: string[];
+    /** Set code key (e.g. "TFC", "ROF") for built-in decks; from API, used with SetCodeMap for section grouping */
+    setCode?: string;
     // Optional list of unimplemented cards, propagated from StoredDeck
     unimplementedCards?: { id: string; name: string }[];
+    // Optional game format(s) for this deck
+    gameFormats?: LorcanaGameFormat[];
 }
 
 export interface IGameState {

@@ -1,67 +1,44 @@
-import { Box, Button, Typography } from '@mui/material';
+'use client';
 
+import React from 'react';
+import { cn } from '@/lib/utils';
 
-export type ICardBack = {
-    image: string,
-    source: string,
-    selected?: boolean,
-    onClick?: () => void,
-    disabled?: boolean,
+export interface ICardBack {
+    image: string;
+    source: string;
+    selected?: boolean;
+    onClick?: () => void;
+    disabled?: boolean;
 }
 
-function CardBack({ image, source, selected, onClick, disabled }: ICardBack) {
-    const styles = {
-        sleeveStyle:{
-            backgroundImage: `url(${image})`,
-            backgroundRepeat: 'no-repeat',
-            aspectRatio: '367/512',
-            backgroundSize: 'contain',
-            backgroundPosition: 'center',
-            margin: '0 auto',
-            borderRadius: '0.5rem',
-            height:'9.5rem',
-            opacity: disabled ? 0.5 : 1
-        },
-        buttonStyle:{
-            border: '1px solid',
-            borderColor: '#20344280',
-            backgroundColor: selected ? '#32506680' : 'transparent',
-            display: 'flex',
-            height: '13.5rem',
-            width: '10.5rem',
-            flexDirection: 'column',
-            alignItems: 'center',
-            '&:hover': {
-                backgroundColor: '#32506680', // slightly lighter/darker on hover
-                boxShadow: 'none',
-            },
-            '&:disabled': {
-                backgroundColor: '#404040',
-                color: '#FFF',
-                cursor: 'not-allowed',
-                pointerEvents: 'auto',
-            },
-        },
-        sleeveContainer:{
-            width:'100%',
-            height: '80%',
-        },
-        sourceContainer:{
-            height:'20%',
-            display:'flex',
-            alignItems: 'center',
-        }
-    }
-
+function CardBack({
+    image,
+    source,
+    selected,
+    onClick,
+    disabled,
+}: ICardBack) {
     return (
-        <Button sx={styles.buttonStyle} onClick={onClick} disabled={disabled}>
-            <Box sx={styles.sleeveContainer}>
-                <Box sx={styles.sleeveStyle}/>
-            </Box>
-            <Box sx={styles.sourceContainer}>
-                <Typography variant="h4" sx={{ mb:'0px' }}>{source}</Typography>
-            </Box>
-        </Button>
+        <button
+            type="button"
+            onClick={onClick}
+            disabled={disabled}
+            className={cn(
+                'flex flex-col items-center justify-between h-[13.5rem] w-[10.5rem] rounded-lg border border-border/50 transition-colors overflow-hidden',
+                selected && 'bg-primary/20',
+                !disabled && 'hover:bg-primary/20',
+                disabled && 'bg-muted cursor-not-allowed opacity-50'
+            )}
+        >
+            <div
+                className="h-[80%] aspect-[367/512] bg-contain bg-center bg-no-repeat rounded-md mt-2"
+                style={{ backgroundImage: `url(${image})` }}
+            />
+            <div className="h-[20%] flex items-center justify-center px-2">
+                <span className="text-sm font-medium">{source}</span>
+            </div>
+        </button>
     );
 }
+
 export default CardBack;

@@ -6,6 +6,7 @@ import {
     IDeckData,
     fetchCardMap,
 } from '@/app/_hooks/data/cards';
+import { generateDeterministicDeckID } from '@/app/_utils/DeckStorageUtils';
 import { CARD_QUERY_KEYS } from './queryKeys';
 
 interface UseDeckListDataOptions {
@@ -15,34 +16,28 @@ interface UseDeckListDataOptions {
     enabled?: boolean;
 }
 
+/** Combining acute (é) and grave (è) — only these are kept. All other diacritics are stripped. */
+const COMBINING_ACUTE = '\u0301';
+const COMBINING_GRAVE = '\u0300';
+
 /**
- * Generates a deterministic deck ID based on card IDs and counts
- * The same deck composition will always produce the same ID regardless of order
+ * Normalizes a title for matching: keeps only acute and grave (é, è). Strips all other
+ * diacritics (macron ā, tilde ñ, circumflex ê, diaeresis ë, etc.) so "Te Kā" matches "Te Ka".
  */
-const generateDeterministicDeckID = (deck: IDeckCard[]): string => {
-    // Sort cards by id to ensure order-independence
-    const sortedCards = [...deck].sort((a, b) => a.id.localeCompare(b.id));
-    
-    // Create a normalized string representation using only id and count
-    const deckString = sortedCards.map(card => `${card.id}:${card.count}`).join('|');
-    
-    // Simple deterministic hash function (djb2 algorithm)
-    let hash = 5381;
-    for (let i = 0; i < deckString.length; i++) {
-        hash = ((hash << 5) + hash) + deckString.charCodeAt(i); // hash * 33 + char
-        hash = hash & hash; // Convert to 32-bit integer
-    }
-    
-    // Convert to unsigned and then to alphanumeric base36 string
-    const hashStr = (hash >>> 0).toString(36);
-    
-    return hashStr;
-};
+function normalizeTitleForMatching(title: string): string {
+    const nfd = title.normalize('NFD');
+    // Remove all combining marks except acute and grave
+    return nfd.replace(/\p{M}/gu, (m) =>
+        m === COMBINING_ACUTE || m === COMBINING_GRAVE ? m : ''
+    );
+}
 
 const findCardByNames = (cardMap: ICardMapEntry[], cardName: string, cardSubtitle: string): ICardMapEntry | null => {
+    const nName = normalizeTitleForMatching(cardName).toLowerCase();
+    const nSubtitle = normalizeTitleForMatching(cardSubtitle).toLowerCase();
     return cardMap.find(card =>
-        card.name.toLowerCase() === cardName.toLowerCase() &&
-        card.subtitle?.toLowerCase() === cardSubtitle.toLowerCase()
+        normalizeTitleForMatching(card.name).toLowerCase() === nName &&
+        (card.subtitle ? normalizeTitleForMatching(card.subtitle).toLowerCase() : '') === nSubtitle
     ) || null;
 };
 
@@ -53,7 +48,7 @@ const parseDeckList = (deckList: string): Array<{ count: number; name: string; s
     const normalizedDeckList = deckList
         .replace(/[\u2018\u2019\u201B\u0060\u00B4]/g, "'")  // Curly quotes and accents
         .replace(/\u2019/g, "'");  // Extra safety for U+2019 (')
-    
+
     const lines = normalizedDeckList.trim().split('\n');
     const cardMap = new Map<string, { count: number; name: string; subtitle: string }>();
 
@@ -68,10 +63,10 @@ const parseDeckList = (deckList: string): Array<{ count: number; name: string; s
             const count = parseInt(match[1], 10);
             const name = match[2].trim();
             const subtitle = match[3]?.trim() || '';
-            
+
             // Create a unique key for the card (name + subtitle)
             const cardKey = `${name}|${subtitle}`;
-            
+
             // If card already exists, add to its count; otherwise, create new entry
             if (cardMap.has(cardKey)) {
                 const existingCard = cardMap.get(cardKey)!;

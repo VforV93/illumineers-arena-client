@@ -2,7 +2,10 @@
 import React, { createContext, useContext, useCallback, useState } from 'react';
 import {
     DefaultPopup,
+    BagPopup,
+    ChooseModalPopup,
     DropdownPopup,
+    OrderCardsPopup,
     PilePopup,
     SelectCardsPopup,
     PopupSource, LeaveGamePopup,
@@ -11,11 +14,14 @@ import {
 
 export type PopupData =
   | DefaultPopup
+  | BagPopup
+  | ChooseModalPopup
   | ListOptionPopup
   | SelectCardsPopup
   | PilePopup
   | DropdownPopup
-  | LeaveGamePopup;
+  | LeaveGamePopup
+  | OrderCardsPopup;
 
 export type PopupType = PopupData['type'];
 
@@ -33,7 +39,7 @@ interface PopupContextProps {
     prunePromptStatePopups: (promptUuid: string) => void;
 }
 
-const PopupContext = createContext<PopupContextProps | undefined>(undefined);
+export const PopupContext = createContext<PopupContextProps | undefined>(undefined);
 
 export const PopupProvider: React.FC<{ children: React.ReactNode }> = ({
     children,

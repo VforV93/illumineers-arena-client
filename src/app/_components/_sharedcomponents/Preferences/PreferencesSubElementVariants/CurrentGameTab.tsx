@@ -1,21 +1,16 @@
-import React, {
-    useState,
-    useEffect,
-} from 'react';
-import Box from '@mui/material/Box';
-import Typography from '@mui/material/Typography';
-import { Divider } from '@mui/material';
-import PreferenceButton from '@/app/_components/_sharedcomponents/Preferences/_subComponents/PreferenceButton';
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
 import { useGame } from '@/app/_contexts/Game.context';
 import { useRouter } from 'next/navigation';
 import BugReport from '@/app/_components/_sharedcomponents/Preferences/_subComponents/BugReport';
 
 function CurrentGameTab() {
     const { sendGameMessage, connectedPlayer, gameState, isSpectator } = useGame();
-
     const router = useRouter();
-    const currentPlayerName = gameState.players[connectedPlayer]?.name
-    const [confirmConcede, setConfirmConcede] = useState<boolean>(false);
+    const currentPlayerName = gameState.players[connectedPlayer]?.name;
+    const [confirmConcede, setConfirmConcede] = useState(false);
 
     useEffect(() => {
         if (confirmConcede) {
@@ -24,87 +19,60 @@ function CurrentGameTab() {
         }
     }, [confirmConcede]);
 
-    // Click handler for the Concede button.
     const handleConcede = () => {
         if (!confirmConcede) {
             setConfirmConcede(true);
         } else {
-            // Send the game message only on the second click
             sendGameMessage(['concede', currentPlayerName]);
-            // Reset the confirmation
             setConfirmConcede(false);
         }
     };
 
-    // Handler for spectators to leave the game
     const handleLeaveSpectatorMode = () => {
         router.push('/');
     };
 
-    const styles = {
-        typographyContainer: {
-            mb: '0.5rem',
-        },
-        functionContainer: {
-            mb: '3.5rem',
-        },
-        typeographyStyle: {
-            ml: '2rem',
-            color: '#878787',
-            lineHeight: '15.6px',
-            size: '13px',
-            weight: '500',
-        },
-        contentContainer: {
-            display: 'flex',
-            flexDirection: 'row',
-            alignItems: 'center'
-        }
-    }
+    const sectionClass = 'mb-14';
+    const descClass = 'ml-8 text-muted-foreground text-sm font-medium leading-tight';
 
     return (
         <>
             {isSpectator ? (
-                <Box sx={styles.functionContainer}>
-                    <Typography sx={styles.typographyContainer} variant={'h3'}>Leave</Typography>
-                    <Divider sx={{ mb: '20px' }} />
-                    <Box sx={styles.contentContainer}>
-                        <PreferenceButton variant={'concede'} text={'Leave game'} buttonFnc={handleLeaveSpectatorMode} />
-                        <Typography sx={styles.typeographyStyle}>
+                <section className={sectionClass}>
+                    <h3 className="mb-2 text-lg font-semibold">Leave</h3>
+                    <hr className="mb-5 border-border" />
+                    <div className="flex flex-row items-center gap-4">
+                        <AppButton
+                            variant="danger"
+                            onClick={handleLeaveSpectatorMode}
+                        >
+                            Leave game
+                        </AppButton>
+                        <span className={descClass}>
                             Stop spectating the game and return to the homepage.
-                        </Typography>
-                    </Box>
-                </Box>
+                        </span>
+                    </div>
+                </section>
             ) : (
-                <Box sx={styles.functionContainer}>
-                    <Typography sx={styles.typographyContainer} variant={'h3'}>Concede</Typography>
-                    <Divider sx={{ mb: '20px' }} />
-                    <Box sx={styles.contentContainer}>
-                        <PreferenceButton variant={'concede'} text={confirmConcede ? 'Are you sure?' : 'Concede Game'} buttonFnc={handleConcede} />
-                        <Typography sx={styles.typeographyStyle}>
-                            Yield  current game and abandon. This match will count as a loss.
-                        </Typography>
-                    </Box>
-                </Box>
+                <section className={sectionClass}>
+                    <h3 className="mb-2 text-lg font-semibold">Concede</h3>
+                    <hr className="mb-5 border-border" />
+                    <div className="flex flex-row items-center gap-4">
+                        <AppButton
+                            variant="danger"
+                            onClick={handleConcede}
+                        >
+                            {confirmConcede ? 'Are you sure?' : 'Concede Game'}
+                        </AppButton>
+                        <span className={descClass}>
+                            Yield current game and abandon. This match will count as a loss.
+                        </span>
+                    </div>
+                </section>
             )}
-            {/* <Box sx={styles.functionContainer}>
-                <Typography sx={styles.typographyContainer} variant={'h3'}>Undo</Typography>
-                <Divider sx={{ mb: '20px' }}/>
-                <Box sx={{ ...styles.contentContainer, mb:'20px' }}>
-                    <PreferenceButton variant={'standard'} text={'Simple Undo'} />
-                    <Typography sx={styles.typeographyStyle}>
-                        Revert to your previous game state.
-                    </Typography>
-                </Box>
-                <Box sx={styles.contentContainer}>
-                    <PreferenceButton variant={'standard'} text={'This Turn'} />
-                    <Typography sx={styles.typeographyStyle}>
-                        Revert to the start of the previous turn.
-                    </Typography>
-                </Box>
-            </Box> */}
             <BugReport />
         </>
     );
 }
+
 export default CurrentGameTab;

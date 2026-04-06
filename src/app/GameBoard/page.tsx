@@ -1,323 +1,325 @@
 'use client';
 
-import { Box, Typography } from '@mui/material';
-import { useRouter } from 'next/navigation';
-import { useEffect, useState, useRef } from 'react';
-import { OpponentCardTray } from '../_components/Gameboard/OpponentCardTray/OpponentCardTray';
-import { Board } from '@/app/_components/Gameboard/Board/Board';
-import { PlayerCardTray } from '@/app/_components/Gameboard/PlayerCardTray/PlayerCardTray';
-import { useGame } from '../_contexts/Game.context';
-import ChatDrawer from '../_components/Gameboard/_subcomponents/Overlays/ChatDrawer/ChatDrawer';
-import PopupShell from '../_components/_sharedcomponents/Popup/Popup';
-import PreferencesComponent from '../_components/_sharedcomponents/Preferences/PreferencesComponent';
-import PlayerHand from '../_components/Gameboard/_subcomponents/PlayerTray/PlayerHand';
-import { MatchType } from '../_constants/constants';
+import { Box, Typography, useMediaQuery } from '@mui/material';
+import dynamic from 'next/dynamic';
+import { useState, useEffect, useRef } from 'react';
+import { DndProvider } from 'react-dnd';
+import { HTML5Backend } from 'react-dnd-html5-backend';
+import { TouchBackend } from 'react-dnd-touch-backend';
 import Confetti from 'react-confetti';
+import DragPreviewLayer from '../_components/Gameboard/DragPreviewLayer';
+import { DragArrowProvider } from '../_contexts/DragArrow.context';
+import { DropHighlightProvider } from '../_contexts/DropHighlight.context';
+import useHandleCards from '../_components/Gameboard/_subcomponents/useHandleCards';
+import { useGame } from '../_contexts/Game.context';
+import { useRouter } from 'next/navigation';
+import { MatchType } from '../_constants/constants';
+
 import { useSoundHandler } from '../_hooks/useSoundHandler';
-import PlayerAvatar from '@/app/_components/_sharedcomponents/PlayerAvatar';
-import { Role } from '../_utils/roleUtils';
+import { GAME_BOARD_LAYOUT_KEY, GamesToWinMode } from '../_constants/constants';
+import type { GameBoardLayoutProps } from './GameBoard.types';
+import GameBoardDesktop from './GameBoardDesktop';
+import GameBoardCompact from './GameBoardCompact';
+import GameBoardMobile from './GameBoardMobile';
 
+// const GameBoardOldLayout = dynamic(
+//     () => import('./page.old').then((m) => ({ default: m.default })),
+//     { ssr: false, loading: () => <GameBoardLoading /> }
+// );
 
-export default function GameBoardNewLayout() {
-    // const theme = useTheme();
-    const router = useRouter();
-    const { gameState, connectedPlayer, getOpponent, lobbyState, isSpectator } = useGame();
-    const [sidebarOpen, setSidebarOpen] = useState(false);
-    const [isPreferenceOpen, setPreferenceOpen] = useState(false);
-    const [isChatFocused, setIsChatFocused] = useState(false);
-    const [userClosedWinScreen, setUserClosedWinScreen] = useState(false);
+function GameBoardLoading() {
+    return (
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100dvh' }}>
+            <Typography variant="h5">Loading game...</Typography>
+        </Box>
+    );
+}
 
-    const { playWinSound } = useSoundHandler();
-    const hasPlayedWinSound = useRef(false);
+export default function GameBoard() {
+    // const [layoutPreference, setLayoutPreference] = useState<'new' | 'old' | null>(null);
 
     useEffect(() => {
-        if (lobbyState && !lobbyState.gameOngoing && lobbyState.gameType !== MatchType.Quick) {
+        document.documentElement.style.overflow = 'hidden';
+        document.body.style.overflow = 'hidden';
+        return () => {
+            document.documentElement.style.overflow = '';
+            document.body.style.overflow = '';
+        };
+    }, []);
+
+    // useEffect(() => {
+    //     const stored = typeof window !== 'undefined' ? localStorage.getItem(GAME_BOARD_LAYOUT_KEY) : null;
+    //     setLayoutPreference((stored === 'old' || stored === 'new') ? stored : 'new');
+    // }, []);
+
+    const isTouchDevice = () =>
+        typeof window !== 'undefined' &&
+        ('ontouchstart' in window ||
+            navigator.maxTouchPoints > 0 ||
+            // @ts-expect-error legacy IE/Edge
+            navigator.msMaxTouchPoints > 0);
+
+    // if (layoutPreference === null) {
+    //     return <GameBoardLoading />;
+    // }
+
+    const isTouch = isTouchDevice();
+    const backend = isTouch ? TouchBackend : HTML5Backend;
+    const dndOptions = isTouch
+        ? {
+              enableMouseEvents: true,
+              delayTouchStart: 0,
+              touchSlop: 8,
+              // Quasi-orizzontale = scroll (mano), non avvio drag. Angolo = atan2(dy,dx)*180/π + 180
+              // (vedi react-dnd-touch-backend inAngleRanges).
+              // Solo quasi-orizzontale: 135° = diagonale verso l’alto (drag tipico) e finiva in _isScrolling.
+              scrollAngleRanges: [
+                  { start: 168, end: 192 },
+                  { start: 348, end: 360 },
+                  { start: 0, end: 12 },
+              ],
+          }
+        : undefined;
+
+    // if (layoutPreference === 'old') {
+    //     return (
+    //         <DndProvider backend={backend} options={dndOptions}>
+    //             <DragArrowProvider>
+    //                 <DropHighlightProvider>
+    //                     <GameBoardOldLayout />
+    //                     <DragPreviewLayer />
+    //                 </DropHighlightProvider>
+    //             </DragArrowProvider>
+    //         </DndProvider>
+    //     );
+    // }
+
+    return (
+        <DndProvider backend={backend} options={dndOptions}>
+            <DragArrowProvider>
+                <DropHighlightProvider>
+                    <GameBoardNewLayout />
+                    <DragPreviewLayer />
+                </DropHighlightProvider>
+            </DragArrowProvider>
+        </DndProvider>
+    );
+}
+
+function GameBoardNewLayout() {
+    const router = useRouter();
+
+    const [sidebarOpen, setSidebarOpen] = useState(true);
+    const [compactSidebarExpanded, setCompactSidebarExpanded] = useState(false);
+    const [isPreferenceOpen, setPreferenceOpen] = useState(false);
+    const [userClosedWinScreen, setUserClosedWinScreen] = useState(false);
+
+    const { playWinSound, playGameOverSound } = useSoundHandler();
+    const hasPlayedWinSound = useRef(false);
+
+    const isPortrait = useMediaQuery('(orientation: portrait)');
+    const isCompact = useMediaQuery('(max-width: 1040px)') || isPortrait;
+    const isMobile = useMediaQuery('(max-width: 640px)');
+
+    const { gameState, connectedPlayer, getOpponent, isSpectator, lobbyState } = useGame();
+    const opponentPlayer = connectedPlayer ? getOpponent(connectedPlayer) : '';
+    const {
+        displayPlayerCharacters,
+        displayPlayerItems,
+        displayPlayerLocations,
+        displayOpponentCharacters,
+        displayOpponentItems,
+        displayOpponentLocations,
+        playerLocationsGrouped,
+        opponentLocationsGrouped,
+        newShiftedParentIds,
+    } = useHandleCards({ gameState, connectedPlayer: connectedPlayer ?? '', opponentPlayer });
+
+    const winners = gameState?.winners?.length ? gameState.winners : undefined;
+    const preferenceTabs = winners ? ['endGame', 'soundOptions'] : ['currentGame', 'soundOptions'];
+
+    const winHistory = lobbyState?.winHistory;
+    const isBo3Mode = winHistory?.gamesToWinMode === GamesToWinMode.BestOfThree;
+    const currentGameNumber = winHistory?.currentGameNumber || 1;
+    const setEndResult = winHistory?.setEndResult ?? null;
+    const isBo3SetComplete = isBo3Mode && !!setEndResult;
+    const gameEndedTitleBase = isBo3Mode
+        ? (isBo3SetComplete ? 'Best-of-Three Set Ended' : `Game ${currentGameNumber} ended`)
+        : 'Game ended';
+
+
+    useEffect(() => {
+        if (lobbyState && !lobbyState.gameOngoing && !lobbyState.bo3Transitioning && (lobbyState.gameType !== MatchType.Quick)
+        ) {
             router.push('/lobby');
         }
     }, [lobbyState, router]);
 
     useEffect(() => {
-        const hasWinners = !!gameState?.winners.length;
-        // open preferences automatically if game ended and user hasn't closed it themselves yet.
-        if (hasWinners && !userClosedWinScreen) {
+        if (winners && !userClosedWinScreen) {
             setPreferenceOpen(true);
-        } else if (!hasWinners && userClosedWinScreen) {
+        } else if (!winners && userClosedWinScreen) {
             setUserClosedWinScreen(false);
         }
-    }, [gameState?.winners, userClosedWinScreen]);
-
-    const toggleSidebar = () => {
-        localStorage.setItem('sidebarState', !sidebarOpen ? 'true' : 'false');
-        setSidebarOpen(!sidebarOpen);
-    }
-
-    const handlePreferenceToggle = () => {
-        if (!!gameState?.winners.length) {
-            setUserClosedWinScreen(true);
-        }
-        setPreferenceOpen(!isPreferenceOpen);
-    };
-
-    // check if game ended already.
-    const winners = !!gameState?.winners.length ? gameState.winners : undefined;
-    const preferenceTabs = winners ? ['endGame', 'soundOptions'] : ['currentGame', 'soundOptions']
+    }, [winners, userClosedWinScreen]);
+    // Close the game ended modal when a new Bo3 game starts (game number changes)
+    const prevGameNumber = useRef(currentGameNumber);
 
     useEffect(() => {
-        if (winners && winners[0] === gameState.players[connectedPlayer]?.name && !hasPlayedWinSound.current) {
+        if (isBo3Mode && currentGameNumber !== prevGameNumber.current) {
+            setPreferenceOpen(false);
+            setUserClosedWinScreen(false);
+            prevGameNumber.current = currentGameNumber;
+        }
+    }, [currentGameNumber, isBo3Mode]);
+
+
+    useEffect(() => {
+        if (!gameState?.players || connectedPlayer == null) return;
+        const playerName = gameState.players[connectedPlayer]?.name;
+        if (winners && winners[0] === playerName && !hasPlayedWinSound.current) {
             playWinSound();
             hasPlayedWinSound.current = true;
+        } else if (winners && winners[0] !== playerName && !hasPlayedWinSound.current) {
+            playGameOverSound();
+            hasPlayedWinSound.current = true;
         }
-        // Reset when there's no winner (new game)
         if (!winners) {
             hasPlayedWinSound.current = false;
         }
-    }, [gameState?.winners, playWinSound, winners, connectedPlayer, gameState?.players]);
+    }, [gameState?.winners, gameState?.players, connectedPlayer, winners, playWinSound, playGameOverSound]);
 
-    // Get display name for winner (spectator-aware)
+    const handlePreferenceToggle = () => {
+        if (winners) setUserClosedWinScreen(true);
+        setPreferenceOpen((open) => !open);
+    };
+
     const getWinnerDisplayName = (winnerName: string): string => {
         if (isSpectator && gameState?.players) {
-            const player1Name = gameState.players[connectedPlayer]?.user?.username;
-            const opponentId = getOpponent(connectedPlayer);
-            const player2Name = gameState.players[opponentId]?.user?.username;
-
-            if (winnerName === player1Name) return 'Player 1';
-            if (winnerName === player2Name) return 'Player 2';
+            const p1 = gameState.players[connectedPlayer]?.user?.username;
+            const p2 = gameState.players[opponentPlayer]?.user?.username;
+            if (winnerName === p1) return 'Player 1';
+            if (winnerName === p2) return 'Player 2';
         }
         return winnerName;
     };
 
-    if (!gameState || !connectedPlayer || (!(connectedPlayer in gameState?.players) && !(connectedPlayer in gameState?.spectators))) {
-        return null;
+    const isSingleWinner = winners && winners.length === 1;
+    const isPlayerWinner = isSingleWinner && winners[0] === gameState?.players[connectedPlayer]?.name;
+    const gameEndState = winners
+        ? {
+              winners,
+              isBo3Mode,
+              isBo3SetComplete,
+              isPlayerWinner,
+              currentGameNumber,
+              gameEndedTitleBase,
+              isSpectator,
+              getWinnerDisplayName,
+          }
+        : undefined;
+
+    if (!gameState || !connectedPlayer || !(connectedPlayer in gameState.players)) {
+        return (
+            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100dvh' }}>
+                <Typography variant="h5">Loading game...</Typography>
+            </Box>
+        );
     }
 
-    const opponentPlayer = getOpponent(connectedPlayer);
+    const playerLore = gameState.players[connectedPlayer]?.lore || 0;
+    const opponentLore = gameState.players[opponentPlayer]?.lore || 0;
+    const playerCardback = gameState?.players[connectedPlayer]?.user?.settings?.cardback || '1';
+    const opponentCardback = gameState?.players[opponentPlayer]?.user?.settings?.cardback || '1';
+    const playerHand = gameState.players[connectedPlayer]?.cardPiles?.hand || [];
+    const opponentHand = gameState.players[opponentPlayer]?.cardPiles?.hand || [];
+    const playerInkwell = gameState.players[connectedPlayer]?.cardPiles?.inkwell || [];
+    const opponentInkwell = gameState.players[opponentPlayer]?.cardPiles?.inkwell || [];
+    const playerAvailableInk = gameState.players[connectedPlayer]?.availableInk ?? 0;
+    const opponentAvailableInk = gameState.players[opponentPlayer]?.availableInk ?? 0;
+    const playerSelectableInk = playerInkwell.some((item: { selectable?: boolean }) => item.selectable === true);
+    const opponentSelectableInk = opponentInkwell.some((item: { selectable?: boolean }) => item.selectable === true);
 
-    const opponentName = gameState.players[opponentPlayer]?.name || 'Opponent';
-    const opponentAvatar = gameState.players[opponentPlayer]?.avatar;
-    const opponentRole = gameState.players[opponentPlayer]?.role;
+    const playerDeckCount = gameState?.players[connectedPlayer].numCardsInDeck;
+    const opponentDeckCount = gameState?.players[opponentPlayer].numCardsInDeck;
 
-    const playerName = gameState.players[connectedPlayer]?.name || 'Player';
-    const playerAvatar = gameState.players[connectedPlayer]?.avatar;
-    const playerRole = gameState.players[connectedPlayer]?.role;
-    const styles = {
-        container: {
-            display: 'flex',
-            height: '100vh',
-            width: '100%',
-        },
-        mainContent: {
-            flex: 1,
-            display: 'flex',
-            flexDirection: 'column',
-            overflow: 'hidden',
-        },
-        topSection: {
-            height: '10%',
-            width: '100%',
-            // marginBottom: '4px',
-            transition: 'duration 500ms ease-in-out',
-        },
-        centerSection: {
-            height: '80%',
-            display: 'flex',
-            flexDirection: 'column',
-            position: 'relative',
-        },
-        bottomSection: {
-            height: '10%',
-            width: '100%',
-            marginTop: '4px',
-            transition: 'duration 500ms ease-in-out',
-        },
-        playerNames: {
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            pointerEvents: 'none',
-            zIndex: 10,
-        },
+    const promptTitle: string = gameState?.players[connectedPlayer].promptState.promptTitle || '';
+    const menuTitle: string = gameState?.players[connectedPlayer].promptState.menuTitle || '';
+    const hideMenuTitle: boolean = (gameState?.players[connectedPlayer].promptState.hideMenuTitle || menuTitle === '') || false;
 
+
+    const isActivePlayer = gameState.players[connectedPlayer].isActivePlayer;
+    const phase = gameState.phase;
+    const isSetupOrRegroup = phase === 'regroup' || phase === 'setup';
+
+    const opponentAuraBoxShadow = !isActivePlayer
+        ? '0px 20px 35px var(--initiative-red)'
+        : isSetupOrRegroup
+        ? '0px 15px 35px rgba(187, 169, 0, 255)'
+        : 'none';
+
+    const playerAuraBoxShadow = isActivePlayer
+        ? '0px -20px 35px var(--initiative-blue)'
+        : isSetupOrRegroup
+        ? '0px -15px 35px rgba(187, 169, 0, 255)'
+        : 'none';
+
+    const layoutProps: GameBoardLayoutProps = {
+        connectedPlayer,
+        opponentPlayer,
+        displayPlayerCharacters,
+        displayPlayerItems,
+        displayPlayerLocations,
+        displayOpponentCharacters,
+        displayOpponentItems,
+        displayOpponentLocations,
+        playerLocationsGrouped,
+        opponentLocationsGrouped,
+        newShiftedParentIds,
+        playerLore,
+        opponentLore,
+        playerCardback,
+        opponentCardback,
+        playerHand,
+        opponentHand,
+        playerInkwell,
+        opponentInkwell,
+        playerAvailableInk,
+        opponentAvailableInk,
+        playerSelectableInk,
+        opponentSelectableInk,
+        preferenceTabs,
+        playerAuraBoxShadow,
+        opponentAuraBoxShadow,
+        sidebarOpen,
+        compactSidebarExpanded,
+        onCompactSidebarToggle: () => setCompactSidebarExpanded((v) => !v),
+        isPreferenceOpen,
+        onPreferenceToggle: handlePreferenceToggle,
+        gameEndState,
+        promptTitle,
+        menuTitle,
+        hideMenuTitle,
+        playerDeckCount,
+        opponentDeckCount,
     };
 
+    const showConfetti = winners && winners.length === 1 && winners[0] === gameState.players[connectedPlayer]?.name;
+
+    const LayoutComponent = isMobile ? GameBoardMobile : isCompact ? GameBoardCompact : GameBoardDesktop;
     return (
-        <Box sx={styles.container}>
-            {/* Main Content Area */}
-            <Box sx={styles.mainContent}>
-                {/* Game Table */}
-
-                <main id={`game-table-root-${sidebarOpen}`} style={{
-                    width: `calc(100% - ${sidebarOpen ? 'min(20%, 280px)' : '0px'})`,
-                    position: 'relative',
-                    display: 'flex',
-                    height: '100%',
-                    overflow: 'visible',
-                    flexDirection: 'column',
-                    transition: 'width 0.3s ease-in-out',
-                }}>
-                    {/* Top Section - Opponent Area */}
-                    <Box sx={styles.topSection}>
-                        <OpponentCardTray
-                            trayPlayer={opponentPlayer}
-                            preferenceToggle={handlePreferenceToggle}
-                        />
-                    </Box>
-
-                    {/* Center Section - Game Board */}
-                    <Box sx={styles.centerSection}>
-                        {/* Player Names */}
-                        <Box sx={styles.playerNames}>
-                            <PlayerAvatarWithName name={opponentName} avatar={opponentAvatar} position="top" role={opponentRole as Role} />
-                            <PlayerAvatarWithName name={playerName} avatar={playerAvatar} position="bottom" role={playerRole as Role} />
-                        </Box>
-                        <Board
-                            sidebarOpen={sidebarOpen}
-                            isChatFocused={isChatFocused}
-                        />
-                    </Box>
-
-                    {/* Bottom Section - Player Area */}
-                    <Box sx={styles.bottomSection}>
-                        <PlayerCardTray
-                            trayPlayer={connectedPlayer}
-                            sidebarOpen={sidebarOpen}
-                            toggleSidebar={toggleSidebar}
-                        />
-                    </Box>
-
-                    {/* Player Hand - Directly in page */}
-                    <Box sx={{
-                        position: 'absolute',
-                        bottom: '-10%',
-                        left: '50%',
-                        transform: 'translateX(-50%)',
-                        width: 'auto',
-                        maxWidth: '70%',
-                        height: '25%',
-                        zIndex: 10,
-                        display: 'flex',
-                        justifyContent: 'center',
-                        padding: '0 8px',
-                        overflowY: 'hidden',
-                        overflowX: 'scroll',
-                        transition: 'bottom 0.2s ease-in-out',
-                        '&:hover': {
-                            bottom: '-5%',
-                            transition: 'bottom 0.2s ease-in-out',
-                        },
-                    }}>
-                        <PlayerHand
-                            clickDisabled={false}
-                            cards={gameState.players[connectedPlayer]?.cardPiles?.hand || []}
-                            isOpponent={false}
-                        />
-                    </Box>
-                </main>
-                {/* Overlay Components */}
-                <ChatDrawer
-                    sidebarOpen={sidebarOpen}
-                    toggleSidebar={toggleSidebar}
-                    setIsFocused={setIsChatFocused}
-                />
-            </Box>
-
-            <PopupShell sidebarOpen={sidebarOpen} />
-
-            {winners && winners[0] === gameState.players[connectedPlayer]?.name && (
+        <>
+            {showConfetti && (
                 <Confetti
                     style={{ zIndex: 9999 }}
-                    width={window.innerWidth}
-                    height={window.innerHeight}
+                    width={typeof window !== 'undefined' ? window.innerWidth : 0}
+                    height={typeof window !== 'undefined' ? window.innerHeight : 0}
                     recycle={false}
                     numberOfPieces={120}
                     tweenDuration={3000}
                 />
             )}
-
-
-            <PreferencesComponent
-                sidebarOpen={sidebarOpen}
-                isPreferenceOpen={isPreferenceOpen}
-                preferenceToggle={handlePreferenceToggle}
-                tabs={preferenceTabs}
-                title={winners ? 'Game ended' : 'PREFERENCES'}
-                subtitle={winners ? winners.length > 1 ? 'Game ended in a draw' : `Winner is ${getWinnerDisplayName(winners[0])}` : undefined}
-            />
-        </Box>
-    );
-}
-
-
-interface PlayerAvatarWithNameProps {
-    name: string;
-    avatar?: string;
-    position: 'top' | 'bottom';
-    role?: Role;
-}
-
-function PlayerAvatarWithName({ name, avatar, position, role = Role.Common }: PlayerAvatarWithNameProps) {
-    const styles = {
-        container: {
-            position: 'absolute',
-            [position]: '-2rem',
-            right: '0.5rem',
-            display: 'flex',
-            flexDirection: 'row-reverse',
-            alignItems: 'center',
-            overflow: 'hidden',
-            borderRadius: '50px',
-            backgroundColor: 'rgba(0, 0, 0, 0.4)',
-            width: '3.5rem',
-            height: '3.5rem',
-            transition: 'width 0.3s ease-in-out, padding-left 0.3s ease-in-out',
-            cursor: 'pointer',
-            pointerEvents: 'auto',
-            '&:hover': {
-                width: 'auto',
-                transition: 'scale 0.3s ease-in-out, padding-left 0.3s ease-in-out',
-                scale: '1.1',
-                paddingLeft: '1rem',
-            },
-        },
-        avatar: {
-            width: '3rem',
-            height: '3rem',
-            margin: '0.25rem',
-            flexShrink: 0,
-        },
-        nameContainer: {
-            display: 'flex',
-            alignItems: 'center',
-            whiteSpace: 'nowrap',
-            overflow: 'hidden',
-            maxWidth: '0',
-            opacity: 0,
-            transition: 'max-width 0.3s ease-in-out, opacity 0.3s ease-in-out, margin-right 0.3s ease-in-out',
-            marginRight: '0',
-        },
-        name: {
-            color: 'white',
-            fontSize: '0.9rem',
-            fontWeight: 'bold',
-            paddingRight: '0.5rem',
-        },
-    };
-
-    return (
-        <Box
-            sx={{
-                ...styles.container,
-                '&:hover .name-content': {
-                    maxWidth: '200px',
-                    opacity: 1,
-                },
-            }}
-        >
-            <PlayerAvatar avatar={avatar} size="3rem" sx={styles.avatar} role={role} />
-            <Box className="name-content" sx={styles.nameContainer}>
-                <Typography sx={styles.name}>{name}</Typography>
-            </Box>
-        </Box>
+            <LayoutComponent {...layoutProps} />
+        </>
     );
 }

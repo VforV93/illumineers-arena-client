@@ -16,9 +16,6 @@ const MessageBox: React.FC<IMessageBoxProps> = ({ isChatFocused }) => {
     const promptTitle = gameState?.players[connectedPlayer].promptState.promptTitle;
     const menuTitle = gameState?.players[connectedPlayer].promptState.menuTitle;
 
-    const warning = gameState?.players[connectedPlayer]?.timeRemainingStatus === 'Warning';
-    const danger = gameState?.players[connectedPlayer]?.timeRemainingStatus === 'Danger';
-
     const textRef = useRef<HTMLSpanElement>(null);
     const [isTruncated, setIsTruncated] = useState(false);
 
@@ -128,7 +125,7 @@ const MessageBox: React.FC<IMessageBoxProps> = ({ isChatFocused }) => {
 
             </Box>
             <Box sx={styles.actionTrayContainer}>
-                <CardActionTray isChatFocused={isChatFocused} danger={danger} warning={warning} />
+                <CardActionTray isChatFocused={isChatFocused} />
             </Box>
         </Box>
     );

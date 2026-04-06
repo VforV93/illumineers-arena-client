@@ -13,7 +13,7 @@ export const useCardVariantMapQuery = (role: Role | undefined) => {
         queryFn: fetchCardVariantMap,
         staleTime: 60 * 60 * 1000, // 1 hour
         gcTime: 2 * 60 * 60 * 1000, // 2 hours
-        enabled: isCardVariantMapAvailable(role),
+        // enabled: isCardVariantMapAvailable(role),
     });
 };
 
