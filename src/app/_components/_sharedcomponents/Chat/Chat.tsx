@@ -77,7 +77,7 @@ const Chat: React.FC<IChatProps> = ({
     handleChatSubmit,
     setIsFocused,
 }) => {
-    const { connectedPlayer, isSpectator, getOpponent, freeChatEnabled, freeChatRequestPending, setFreeChatRequestPending, freeChatRequestSent, setFreeChatRequestSent, sendLobbyMessage } = useGame();
+    const { connectedPlayer, isSpectator, getOpponent, freeChatEnabled, freeChatRequestPending, setFreeChatRequestPending, freeChatRequestSent, setFreeChatRequestSent, sendLobbyMessage, lobbyState } = useGame();
     const chatEndRef = useRef<HTMLDivElement | null>(null);
     const inputWrapperRef = useRef<HTMLDivElement | null>(null);
     const [previewCardType, setPreviewCardType] = useState<string>('');
@@ -255,7 +255,7 @@ const Chat: React.FC<IChatProps> = ({
                 <div ref={chatEndRef} />
             </div>
 
-            {!isSpectator && (
+            {!isSpectator && !lobbyState?.isBotGame && (
                 <>
                     {/* Pending request banner — shown to the receiving player */}
                     {freeChatRequestPending && (
