@@ -16,7 +16,7 @@ enum LorcanaGameFormatTag {
 }
 
 const FormatTagByFormat: Record<LorcanaGameFormat, LorcanaGameFormatTag> = {
-    [LorcanaGameFormat.Constructed]: LorcanaGameFormatTag.Core,
+    [LorcanaGameFormat.Core]: LorcanaGameFormatTag.Core,
     [LorcanaGameFormat.NextSetPreview]: LorcanaGameFormatTag.Prev,
     [LorcanaGameFormat.Infinity]: LorcanaGameFormatTag.Infy,
     [LorcanaGameFormat.Invalid]: LorcanaGameFormatTag.Invalid,
@@ -62,7 +62,7 @@ interface FormatBadgeProps {
 }
 
 const formatVariantClasses: Record<LorcanaGameFormat, string> = {
-    [LorcanaGameFormat.Constructed]:
+    [LorcanaGameFormat.Core]:
         'border-emerald-500/70 bg-[#082429] text-emerald-200',
     [LorcanaGameFormat.NextSetPreview]:
         'border-amber-400/70 bg-[#2b2319] text-amber-100',

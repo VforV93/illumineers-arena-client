@@ -58,7 +58,7 @@ export const DeckValidationErrors: Story = {
     render: () => (
         <ErrorModalDemo
             title="Deck validation failed"
-            format="Constructed"
+            format="Core"
             errors={{
                 [DeckValidationFailureReason.MinDecklistSizeNotMet]: {
                     minDecklistSize: 60,

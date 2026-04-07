@@ -5,11 +5,19 @@ export const useMatchSettings = () => {
     const formatOptions = Object.values(LorcanaGameFormat);
     const rawFormat =
         typeof window !== 'undefined'
-            ? localStorage.getItem('format') || LorcanaGameFormat.Constructed
-            : LorcanaGameFormat.Constructed;
-    const savedFormat = formatOptions.includes(rawFormat as LorcanaGameFormat)
-        ? (rawFormat as LorcanaGameFormat)
-        : LorcanaGameFormat.Constructed;
+            ? localStorage.getItem('format') || LorcanaGameFormat.Core
+            : LorcanaGameFormat.Core;
+    // Backward-compatibility: migrate the old 'constructed' value to 'core' so
+    // existing users are not silently broken after the rename.
+    const migratedFormat =
+        rawFormat === 'constructed'
+            ? (typeof window !== 'undefined' &&
+                  localStorage.setItem('format', LorcanaGameFormat.Core),
+              LorcanaGameFormat.Core)
+            : rawFormat;
+    const savedFormat = formatOptions.includes(migratedFormat as LorcanaGameFormat)
+        ? (migratedFormat as LorcanaGameFormat)
+        : LorcanaGameFormat.Core;
     const [format, setFormat] = useState<LorcanaGameFormat>(savedFormat);
 
     const gamesToWinOptions = Object.values(GamesToWinMode);

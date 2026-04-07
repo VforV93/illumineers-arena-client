@@ -36,7 +36,7 @@ const mockLobbyUsers: ILobbyUserProps[] = [
 
 const mockGameValue = {
     gameState: null,
-    lobbyState: { users: mockLobbyUsers, gameFormat: 'constructed' },
+    lobbyState: { users: mockLobbyUsers, gameFormat: 'core' },
     bugReportState: null,
     sendMessage: noop,
     sendGameMessage: noop,
@@ -83,7 +83,7 @@ export const EmptyDeck: Story = {
                             { ...mockLobbyUsers[0], deck: { leader: [], base: [], deckCards: [], sideboard: [] } },
                             mockLobbyUsers[1],
                         ],
-                        gameFormat: 'constructed',
+                        gameFormat: 'core',
                     },
                 } as any}
             >

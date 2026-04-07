@@ -32,7 +32,7 @@ const mockGameValue = {
     gameState: null,
     lobbyState: {
         users: mockLobbyUsers,
-        gameFormat: 'constructed',
+        gameFormat: 'core',
     },
     bugReportState: null,
     sendMessage: noop,
