@@ -30,7 +30,7 @@ const mockGameValue = {
     gameState: null,
     lobbyState: {
         users: mockLobbyUsers,
-        gameFormat: 'constructed',
+        gameFormat: 'core',
         lobbyOwnerId: 'player-1',
         connectionLink: 'https://example.com/lobby/abc',
         gameChat: { messages: [] },

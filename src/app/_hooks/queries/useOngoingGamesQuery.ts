@@ -46,7 +46,7 @@ const fetchOngoingGames = async (): Promise<OngoingGamesData> => {
     const fetchedData: OngoingGamesData = await response.json();
     // fetchedData.ongoingGames.sort((a, b) => Number(a.isPrivate) - Number(b.isPrivate));
     // const queueLengths = fetchedData.queueLengths.filter(
-    //     ({ format }) => format === 'constructed'
+    //     ({ format }) => format === 'core'
     // );
     return fetchedData;
 };

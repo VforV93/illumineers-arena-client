@@ -19,7 +19,7 @@ export const ErrorModal: React.FC<ErrorModalProps> = ({
     onClose,
     title,
     errors,
-    format = 'Constructed',
+    format = 'Core',
 }) => {
     let messages: string[];
     if (typeof errors === 'string') {

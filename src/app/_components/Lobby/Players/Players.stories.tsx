@@ -26,7 +26,7 @@ const mockLobbyUsers: ILobbyUserProps[] = [
 
 const mockGameValue = {
     gameState: null,
-    lobbyState: { users: mockLobbyUsers, gameFormat: 'constructed' },
+    lobbyState: { users: mockLobbyUsers, gameFormat: 'core' },
     bugReportState: null,
     sendMessage: noop,
     sendGameMessage: noop,
@@ -77,7 +77,7 @@ export const WaitingForOpponent: Story = {
                     ...mockGameValue,
                     lobbyState: {
                         users: [mockLobbyUsers[0]],
-                        gameFormat: 'constructed',
+                        gameFormat: 'core',
                     },
                 } as any}
             >
