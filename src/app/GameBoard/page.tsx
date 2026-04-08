@@ -149,7 +149,8 @@ function GameBoardNewLayout() {
 
 
     useEffect(() => {
-        if (lobbyState && !lobbyState.gameOngoing && !lobbyState.bo3Transitioning && (lobbyState.gameType !== MatchType.Quick)
+        if (lobbyState && !lobbyState.gameOngoing && !lobbyState.bo3Transitioning &&
+            lobbyState.gameType !== MatchType.Quick && !lobbyState.isBotGame
         ) {
             router.push('/lobby');
         }

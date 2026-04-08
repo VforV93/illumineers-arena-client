@@ -203,7 +203,7 @@ function EndGameOptionsQuickMatch() {
                     )}
                 </section>
             )}
-            {!isSpectator && !isBo3Mode && (
+            {!isSpectator && !isBo3Mode && !lobbyState?.isBotGame && (
                 <section className={sectionClass}>
                     <h3 className="mb-2 text-lg font-semibold">Rematch</h3>
                     <hr className="mb-5 border-border" />

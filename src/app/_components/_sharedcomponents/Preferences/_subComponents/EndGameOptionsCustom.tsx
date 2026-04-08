@@ -182,7 +182,7 @@ function EndGameOptionsCustom() {
                     </span>
                 </section>
             ) : (
-                !isSpectator && (
+                !isSpectator && !lobbyState?.isBotGame && (
                     <section className={sectionClass}>
                         <h3 className="mb-2 text-lg font-semibold">
                             {isBo3Mode ? 'Best-of-Three' : 'Rematch'}
