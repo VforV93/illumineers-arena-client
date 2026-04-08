@@ -32,7 +32,6 @@ export const createBotGame = async (payload: CreateBotGamePayload): Promise<void
     const result = await response.json();
 
     if (!response.ok) {
-        const errors = result.errors || {};
         if (response.status === 403 || response.status === 503) {
             throw new BotGameApiError(
                 result.message || 'Game creation not allowed.',
@@ -44,14 +43,15 @@ export const createBotGame = async (payload: CreateBotGamePayload): Promise<void
             throw new BotGameApiError(
                 'Deck Validation Error',
                 'Deck Validation Error',
-                errors,
+                result.errors || {},
                 response.status,
             );
         } else {
+            const message = result.message || 'Server error';
             throw new BotGameApiError(
-                result.message || 'Server error',
+                message,
                 result.title || 'Error',
-                errors || result.message || 'Server error',
+                message,
                 response.status,
             );
         }
