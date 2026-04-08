@@ -23,6 +23,7 @@ interface OngoingGamesByFormat {
 
 interface OngoingGamesSummary {
     numberOfOngoingGames: number;
+    numberOfOngoingBotGames: number;
     ongoingGames: OngoingGamesByFormat[];
 }
 
