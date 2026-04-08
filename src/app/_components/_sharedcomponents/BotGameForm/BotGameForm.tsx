@@ -14,6 +14,8 @@ import { getUserPayload } from '@/app/_utils/DeckStorageUtils';
 import { TITLE_LOWER } from '@/app/_utils/commonStrings';
 import FavoriteDeckSelector from '../FavoriteDeckSelector';
 import { useFavouriteDeckState } from '@/app/_hooks/useFavouriteDeckState';
+import { useCreateBotGameMutation } from '@/app/_hooks/queries/useCreateBotGameMutation';
+import { BotGameApiError } from '@/app/_hooks/data/games';
 
 const INK_ICON_URL = (color: string) => `/lorcana/inks/${color}.svg`;
 
@@ -72,13 +74,20 @@ const BotGameForm: React.FC<IBotGameFormProps> = ({
     const [deckErrorDetails, setDeckErrorDetails] = useState<IDeckValidationFailures | string | undefined>(undefined);
     const [errorTitle, setErrorTitle] = useState<string>('Deck Validation Error');
 
+    const { mutate: createBotGame } = useCreateBotGameMutation();
+
     const handleDeckManagement = () => {
         router.push('/DeckPage');
     };
 
-    const handleStartBotGame = async (event: FormEvent<HTMLFormElement>) => {
+    const showError = (title: string, details: IDeckValidationFailures | string | undefined) => {
+        setErrorTitle(title);
+        setDeckErrorDetails(details);
+        setErrorModalOpen(true);
+    };
+
+    const handleStartBotGame = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
-        setSubmitting(true);
 
         let userDeck;
         if (favouriteDeck) {
@@ -89,10 +98,7 @@ const BotGameForm: React.FC<IBotGameFormProps> = ({
         }
 
         if (!userDeck) {
-            setSubmitting(false);
-            setDeckErrorDetails('Please select a deck.');
-            setErrorTitle('No Deck Selected');
-            setErrorModalOpen(true);
+            showError('No Deck Selected', 'Please select a deck.');
             return;
         }
 
@@ -102,71 +108,42 @@ const BotGameForm: React.FC<IBotGameFormProps> = ({
             if (parsedInput.type === 'json') {
                 deckData = parsedInput.data;
             } else {
-                setSubmitting(false);
-                setDeckErrorDetails('Incorrect deck format.');
-                setErrorTitle('Deck Validation Error');
-                setErrorModalOpen(true);
+                showError('Deck Validation Error', 'Incorrect deck format.');
                 return;
             }
         } catch (error) {
-            setSubmitting(false);
-            if (error instanceof Error && error.message.includes('403')) {
-                setDeckErrorDetails({
-                    [DeckValidationFailureReason.DeckSetToPrivate]: true,
-                });
-            } else {
-                setDeckErrorDetails('Couldn\'t parse deck. Deck is invalid.');
-            }
-            setErrorTitle('Deck Validation Error');
-            setErrorModalOpen(true);
+            const details = (error instanceof Error && error.message.includes('403'))
+                ? { [DeckValidationFailureReason.DeckSetToPrivate]: true }
+                : 'Couldn\'t parse deck. Deck is invalid.';
+            showError('Deck Validation Error', details);
             return;
         }
 
-        try {
-            const selectedDeck = favouriteDeck ? savedDecks.find(deck => deck.deckID === favouriteDeck) : undefined;
-            const deckID = selectedDeck?.deckID;
-            const payload = {
+        const selectedDeck = favouriteDeck ? savedDecks.find(deck => deck.deckID === favouriteDeck) : undefined;
+        const deckID = selectedDeck?.deckID;
+
+        setSubmitting(true);
+        createBotGame(
+            {
                 user: getUserPayload(user),
                 deck: {
                     deck: deckData?.deck,
                     ...(deckID != null && { deckID }),
                 },
                 botOpponent,
-            };
-
-            const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/create-bot-game`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload),
-                credentials: 'include',
-            });
-
-            const result = await response.json();
-
-            if (!response.ok) {
-                setSubmitting(false);
-                const errors = result.errors || {};
-                if (response.status === 403 || response.status === 503) {
-                    setDeckErrorDetails(result.message || 'Game creation not allowed.');
-                    setErrorTitle(result.title || 'Game creation not allowed');
-                } else if (response.status === 400) {
-                    setDeckErrorDetails(errors);
-                    setErrorTitle('Deck Validation Error');
-                } else {
-                    setDeckErrorDetails(errors || result.message || 'Server error');
-                    setErrorTitle(result.title || 'Error');
-                }
-                setErrorModalOpen(true);
-                return;
+            },
+            {
+                onSuccess: () => router.push('/GameBoard'),
+                onError: (error) => {
+                    setSubmitting(false);
+                    if (error instanceof BotGameApiError) {
+                        showError(error.title, error.errors as IDeckValidationFailures | string);
+                    } else {
+                        showError('Server Error', `Error creating game. If the issue persists, please let us know in the ${TITLE_LOWER} discord.`);
+                    }
+                },
             }
-
-            router.push('/GameBoard');
-        } catch {
-            setSubmitting(false);
-            setDeckErrorDetails(`Error creating game. If the issue persists, please let us know in the ${TITLE_LOWER} discord.`);
-            setErrorTitle('Server Error');
-            setErrorModalOpen(true);
-        }
+        );
     };
 
     return (
