@@ -52,8 +52,8 @@ function KofiTab() {
                 setKofiMessage('Ko-fi email linked successfully.');
                 setKofiMessageType('success');
             }
-        } catch {
-            setKofiMessage('Failed to link Ko-fi email. Please try again.');
+        } catch (err) {
+            setKofiMessage(err instanceof Error ? err.message : 'Failed to link Ko-fi email. Please try again.');
             setKofiMessageType('error');
         } finally {
             setKofiLinking(false);
