@@ -49,6 +49,7 @@ const baseUser: IUser = {
     id: '1',
     username: 'PlayerOne',
     email: 'player@example.com',
+    provider: 'discord',
     authenticated: true,
     preferences: { avatar: '' },
     role: Role.Common,

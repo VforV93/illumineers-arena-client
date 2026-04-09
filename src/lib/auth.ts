@@ -22,9 +22,15 @@ export function isAuthenticatedSession(session: Session | null): session is Auth
 }
 
 /**
- * Type guard: narrows Session | null to DiscordSession when session and accessToken are present.
- * Use in API routes that require the Discord access token.
+ * Type guard: narrows Session | null to DiscordSession when provider is discord and accessToken is present.
  */
 export function isDiscordSession(session: Session | null): session is DiscordSession {
-    return !!session?.accessToken;
+    return !!session?.accessToken && session?.user?.provider === 'discord';
+}
+
+/**
+ * Type guard: checks if the session belongs to a Google-authenticated user.
+ */
+export function isGoogleSession(session: Session | null): session is AuthenticatedSession {
+    return isAuthenticatedSession(session) && session?.user?.provider === 'google';
 }

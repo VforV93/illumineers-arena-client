@@ -14,6 +14,7 @@ import BlockListTab from '@/app/_components/_sharedcomponents/Preferences/Prefer
 import GeneralTab from '@/app/_components/_sharedcomponents/Preferences/PreferencesSubElementVariants/GeneralTab';
 import SoundOptionsTab from '../PreferencesSubElementVariants/SoundOptionsTab';
 import CardBacksTab from '../PreferencesSubElementVariants/CardBacksTab';
+import KofiTab from '../PreferencesSubElementVariants/KofiTab';
 
 export function getTabLabel(type: string): string | null {
     switch (type) {
@@ -35,6 +36,8 @@ export function getTabLabel(type: string): string | null {
             return 'Log Out';
         case 'general':
             return 'General';
+        case 'kofi':
+            return 'Ko-fi';
         default:
             return null;
     }
@@ -58,6 +61,8 @@ function renderTabContent(type: string, setHasUnsavedChanges: (v: boolean) => vo
             return <BlockListTab />;
         case 'general':
             return <GeneralTab />;
+        case 'kofi':
+            return <KofiTab />;
         default:
             return <p className="text-muted-foreground">Not implemented</p>;
     }

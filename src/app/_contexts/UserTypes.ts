@@ -4,8 +4,7 @@ export interface IUser {
     id?: string;
     username?: string;
     email: string | null;
-    // provider: string | null;
-    // providerId: string | null;
+    provider: string | null;
     showWelcomeMessage?: boolean;
     createdAt?: string; // ISO date string
     authenticated: boolean;
@@ -52,6 +51,7 @@ declare module 'next-auth' {
 
     interface Session {
         jwtToken?: string;
+        accessToken?: string;
         user: {
             id: string | null;
             name?: string | null;

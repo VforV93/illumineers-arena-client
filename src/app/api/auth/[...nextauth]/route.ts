@@ -1,5 +1,6 @@
 import NextAuth from 'next-auth';
 import DiscordProvider from 'next-auth/providers/discord';
+import GoogleProvider from 'next-auth/providers/google';
 import type { JWT } from 'next-auth/jwt';
 import jwt from 'jsonwebtoken';
 
@@ -15,6 +16,10 @@ const handler = NextAuth({
             clientId: process.env.DISCORD_CLIENT_ID!,
             clientSecret: process.env.DISCORD_CLIENT_SECRET!,
             authorization: 'https://discord.com/oauth2/authorize?scope=identify+guilds.members.read',
+        }),
+        GoogleProvider({
+            clientId: process.env.GOOGLE_CLIENT_ID!,
+            clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
         }),
     ],
     session: {
@@ -98,7 +103,7 @@ const handler = NextAuth({
                 token.name = user?.name || token.name;
                 token.email = user?.email || token.email;
                 token.picture = user?.image || token.picture;
-                // Store Discord access token for API calls
+                // Store provider access token for API calls (Discord guild roles, etc.)
                 token.accessToken = account.access_token;
             }
             return token;
