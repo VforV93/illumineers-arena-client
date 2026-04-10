@@ -211,6 +211,43 @@ export function exportStatsToCsv(data: CsvExportData): void {
         }
     }
 
+    // Bo3 match-level stats
+    if (data.bo3Overall) {
+        lines.push("");
+        lines.push("Match Stats (Bo3 Sets)");
+        lines.push(",Total Matches,Wins,Losses,Draws,Win Rate");
+        lines.push(
+            `Total,${totalGames(data.bo3Overall.total)},${data.bo3Overall.total.wins},${data.bo3Overall.total.losses},${data.bo3Overall.total.draws},${winRate(data.bo3Overall.total).toFixed(1)}%`
+        );
+        lines.push(
+            `OTP,${totalGames(data.bo3Overall.otp)},${data.bo3Overall.otp.wins},${data.bo3Overall.otp.losses},${data.bo3Overall.otp.draws},${winRate(data.bo3Overall.otp).toFixed(1)}%`
+        );
+        lines.push(
+            `OTD,${totalGames(data.bo3Overall.otd)},${data.bo3Overall.otd.wins},${data.bo3Overall.otd.losses},${data.bo3Overall.otd.draws},${winRate(data.bo3Overall.otd).toFixed(1)}%`
+        );
+    }
+
+    if (data.bo3Matchups && data.bo3Matchups.length > 0) {
+        lines.push("");
+        lines.push("Match Matchups (Bo3)");
+        lines.push("Opponent Colors,Total Matches,Wins,Losses,Draws,Win Rate,OTP Win Rate,OTD Win Rate");
+        const sortedMatch = [...data.bo3Matchups].sort((a, b) => totalGames(b.total) - totalGames(a.total));
+        for (const matchup of sortedMatch) {
+            lines.push(
+                [
+                    matchup.opponentColors,
+                    totalGames(matchup.total),
+                    matchup.total.wins,
+                    matchup.total.losses,
+                    matchup.total.draws,
+                    `${winRate(matchup.total).toFixed(1)}%`,
+                    `${winRate(matchup.otp).toFixed(1)}%`,
+                    `${winRate(matchup.otd).toFixed(1)}%`,
+                ].join(",")
+            );
+        }
+    }
+
     const csvContent = lines.join("\n");
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
@@ -224,6 +261,58 @@ export function exportStatsToCsv(data: CsvExportData): void {
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
+}
+
+/**
+ * Aggregates Bo3 match-level stat blocks from filtered breakdowns.
+ * Returns undefined if no Bo3 data exists.
+ */
+export function aggregateBo3StatBlocks(breakdowns: IStatBreakdown[]): IStatBlock | undefined {
+    const blocks = breakdowns
+        .map((b) => b.matchStats)
+        .filter((s): s is IStatBlock => s != null);
+    if (blocks.length === 0) return undefined;
+    return {
+        total: sumRecords(blocks.map((b) => b.total)),
+        otp: sumRecords(blocks.map((b) => b.otp)),
+        otd: sumRecords(blocks.map((b) => b.otd)),
+    };
+}
+
+/**
+ * Aggregates Bo3 match-level matchup arrays.
+ * Returns undefined if no Bo3 matchup data exists.
+ */
+export function aggregateBo3Matchups(breakdowns: IStatBreakdown[]): IColorMatchupRecord[] | undefined {
+    const groups = breakdowns
+        .map((b) => b.matchMatchups)
+        .filter((m): m is IColorMatchupRecord[] => m != null && m.length > 0);
+    if (groups.length === 0) return undefined;
+    return aggregateMatchups(groups);
+}
+
+/**
+ * Aggregates Bo3 win streaks from breakdowns.
+ */
+export function aggregateBo3Streaks(
+    breakdowns: IStatBreakdown[]
+): { currentBo3WinStreak: number; longestBo3WinStreak: number } | undefined {
+    const withData = breakdowns.filter((b) => b.currentMatchWinStreak != null || b.longestMatchWinStreak != null);
+    if (withData.length === 0) return undefined;
+    let current = 0;
+    let longest = 0;
+    for (const b of withData) {
+        if ((b.currentMatchWinStreak ?? 0) > current) current = b.currentMatchWinStreak ?? 0;
+        if ((b.longestMatchWinStreak ?? 0) > longest) longest = b.longestMatchWinStreak ?? 0;
+    }
+    return { currentBo3WinStreak: current, longestBo3WinStreak: longest };
+}
+
+/**
+ * Checks if any breakdown has Bo3 match-level data.
+ */
+export function hasBo3Data(breakdowns: IStatBreakdown[]): boolean {
+    return breakdowns.some((b) => b.matchStats != null && totalGames(b.matchStats.total) > 0);
 }
 
 /**

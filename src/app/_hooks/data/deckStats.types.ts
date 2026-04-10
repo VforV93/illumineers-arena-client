@@ -31,6 +31,10 @@ export interface IStatBreakdown {
     matchups: IColorMatchupRecord[];
     currentWinStreak: number;
     longestWinStreak: number;
+    matchStats?: IStatBlock;
+    matchMatchups?: IColorMatchupRecord[];
+    currentMatchWinStreak?: number;
+    longestMatchWinStreak?: number;
 }
 
 export interface IRecentGameResult {
@@ -80,5 +84,7 @@ export interface CsvExportData {
     additionalDeckCards: Array<Array<{ name: string; count: number }>>;
     overall: IStatBlock;
     matchups: IColorMatchupRecord[];
+    bo3Overall?: IStatBlock;
+    bo3Matchups?: IColorMatchupRecord[];
     filters: StatsFilters;
 }

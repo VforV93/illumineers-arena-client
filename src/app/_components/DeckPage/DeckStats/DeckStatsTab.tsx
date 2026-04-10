@@ -15,14 +15,18 @@ import {
     aggregateStatBlocks,
     aggregateMatchups,
     aggregateStreaks,
+    aggregateBo3StatBlocks,
+    aggregateBo3Matchups,
+    aggregateBo3Streaks,
+    hasBo3Data,
     exportStatsToCsv,
-    totalGames,
 } from './deckStatsUtils';
 import { OverallStatsCards } from './OverallStatsCards';
 import { WinLossDonut } from './WinLossDonut';
 import { OtpOtdBarChart } from './OtpOtdBarChart';
-import { MatchupRadarChart } from './MatchupRadarChart';
 import type { RadarViewMode } from './MatchupRadarChart';
+import { RadarChartCard } from './RadarChartCard';
+import { useRadarControls } from './useRadarControls';
 import { RecentResultsStrip } from './RecentResultsStrip';
 import { MatchupTable } from './MatchupTable';
 
@@ -82,6 +86,37 @@ export const DeckStatsTab: React.FC<DeckStatsTabProps> = ({ deckId, deckName, de
     const aggregatedMatchups = useMemo(() => aggregateMatchups(filteredBreakdowns.map((b) => b.matchups)), [filteredBreakdowns]);
     const streaks = useMemo(() => aggregateStreaks(filteredBreakdowns), [filteredBreakdowns]);
 
+    // Streaks only make sense when all 4 filters are specifically selected (single breakdown context)
+    const allFiltersSet = setIdFilter !== ALL_VALUE && matchmakingFilter !== ALL_VALUE && formatFilter !== ALL_VALUE && modeFilter !== ALL_VALUE;
+
+    // Bo3 match-level aggregation
+    const aggregatedBo3Stats = useMemo(() => aggregateBo3StatBlocks(filteredBreakdowns), [filteredBreakdowns]);
+    const aggregatedBo3Matchups = useMemo(() => aggregateBo3Matchups(filteredBreakdowns), [filteredBreakdowns]);
+    const bo3Streaks = useMemo(() => aggregateBo3Streaks(filteredBreakdowns), [filteredBreakdowns]);
+    // Only show Bo3 section when:
+    // - mode filter is "All" or "bestOfThree" (NOT exclusively "bestOfOne")
+    // - and actual Bo3 data exists in the breakdowns
+    const showBo3Section = useMemo(() => {
+        if (modeFilter === 'bestOfOne') return false;
+        return hasBo3Data(filteredBreakdowns);
+    }, [filteredBreakdowns, modeFilter]);
+
+    // Bo3 radar series (per-deck for multi-deck)
+    const bo3RadarSeries = useMemo(() => {
+        if (!showBo3Section) return [];
+        if (allStats.length <= 1) {
+            return [{ label: deckName, matchups: aggregatedBo3Matchups ?? [] }];
+        }
+        return allStats.map((s) => {
+            const deckBreakdowns = filterBreakdowns([s], activeFilters);
+            const deckBo3Matchups = aggregateBo3Matchups(deckBreakdowns);
+            const name = s.deckId === deckId
+                ? deckName
+                : userDecks.find((d) => d.id === s.deckId)?.name ?? s.deckId;
+            return { label: name, matchups: deckBo3Matchups ?? [] };
+        });
+    }, [allStats, activeFilters, deckId, deckName, userDecks, aggregatedBo3Matchups, showBo3Section]);
+
     // Radar chart series: when multiple decks are selected, show per-deck overlays
     const radarSeries = useMemo(() => {
         if (allStats.length <= 1) {
@@ -99,39 +134,12 @@ export const DeckStatsTab: React.FC<DeckStatsTabProps> = ({ deckId, deckName, de
         });
     }, [allStats, activeFilters, deckId, deckName, userDecks, aggregatedMatchups]);
 
-    // Aggregated radar checkbox state
+    // Shared "show aggregated" checkbox for multi-deck radar
     const [showAggregatedRadar, setShowAggregatedRadar] = useState(false);
-    // Radar view modes: can select one or more of total, otp, otd
-    const [radarViewModes, setRadarViewModes] = useState<Set<RadarViewMode>>(new Set(['total']));
 
-    const handleToggleRadarMode = (mode: RadarViewMode) => {
-        setRadarViewModes((prev) => {
-            const next = new Set(prev);
-            if (next.has(mode)) {
-                // Don't allow deselecting the last one
-                if (next.size > 1) next.delete(mode);
-            } else {
-                next.add(mode);
-            }
-            return next;
-        });
-    };
-    // Radar min games slider
-    const [radarMinGames, setRadarMinGames] = useState(1);
-
-    const maxMatchupGames = useMemo(() => {
-        let max = 1;
-        for (const m of aggregatedMatchups) {
-            const g = totalGames(m.total);
-            if (g > max) max = g;
-        }
-        return max;
-    }, [aggregatedMatchups]);
-
-    const sortedRadarModes = useMemo(() => {
-        const order: Record<RadarViewMode, number> = { total: 0, otp: 1, otd: 2 };
-        return Array.from(radarViewModes).sort((a, b) => order[a] - order[b]);
-    }, [radarViewModes]);
+    // Per-section radar controls
+    const gameRadarControls = useRadarControls(aggregatedMatchups);
+    const bo3RadarControls = useRadarControls(aggregatedBo3Matchups ?? undefined);
 
     // Available decks for multi-select (exclude primary, only those with stats)
     const selectableDecks = useMemo(
@@ -151,6 +159,8 @@ export const DeckStatsTab: React.FC<DeckStatsTabProps> = ({ deckId, deckName, de
             additionalDeckCards: additionalCards,
             overall: aggregatedStats,
             matchups: aggregatedMatchups,
+            bo3Overall: aggregatedBo3Stats ?? undefined,
+            bo3Matchups: aggregatedBo3Matchups ?? undefined,
             filters: activeFilters,
         });
     };
@@ -305,7 +315,7 @@ export const DeckStatsTab: React.FC<DeckStatsTabProps> = ({ deckId, deckName, de
             )}
 
             {/* KPI cards */}
-            <OverallStatsCards overall={aggregatedStats} currentWinStreak={streaks.currentWinStreak} longestWinStreak={streaks.longestWinStreak} />
+            <OverallStatsCards overall={aggregatedStats} currentWinStreak={streaks.currentWinStreak} longestWinStreak={streaks.longestWinStreak} showStreaks={allFiltersSet} />
 
             {/* Charts row */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -327,90 +337,81 @@ export const DeckStatsTab: React.FC<DeckStatsTabProps> = ({ deckId, deckName, de
                 </Card>
             </div>
 
-            {/* Radar chart */}
-            <Card>
-                <CardHeader className="pb-2">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                            <h4 className="text-sm font-semibold text-foreground">Matchup Win Rates by Opponent Colors</h4>
-                            <p className="text-xs text-muted-foreground">Win % against each color combination</p>
-                        </div>
-                        <div className="flex items-center gap-3">
-                            {/* Total / OTP / OTD multi-toggle */}
-                            <div className="flex items-center rounded-md border border-border overflow-hidden text-xs">
-                                {(['total', 'otp', 'otd'] as RadarViewMode[]).map((mode) => (
-                                    <button
-                                        key={mode}
-                                        type="button"
-                                        onClick={() => handleToggleRadarMode(mode)}
-                                        className={`px-3 py-1 transition-colors ${
-                                            radarViewModes.has(mode)
-                                                ? 'bg-primary text-primary-foreground'
-                                                : 'text-muted-foreground hover:bg-muted/60'
-                                        }`}
-                                    >
-                                        {mode === 'total' ? 'Total' : mode.toUpperCase()}
-                                    </button>
-                                ))}
-                            </div>
-                            {additionalDeckIds.length > 0 && (
-                                <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
-                                    <input
-                                        type="checkbox"
-                                        checked={showAggregatedRadar}
-                                        onChange={(e) => setShowAggregatedRadar(e.target.checked)}
-                                        className="rounded border-border"
-                                    />
-                                    Show aggregated
-                                </label>
-                            )}
-                        </div>
-                    </div>
-                    {/* Min games filter slider */}
-                    {aggregatedMatchups.length > 0 && (
-                        <div className="flex items-center gap-3 mt-2">
-                            <span className="text-xs text-muted-foreground whitespace-nowrap">Min games:</span>
-                            <input
-                                type="range"
-                                min={1}
-                                max={maxMatchupGames}
-                                value={radarMinGames}
-                                onChange={(e) => setRadarMinGames(Number(e.target.value))}
-                                className="flex-1 h-1.5 accent-primary"
+            {/* Bo3 Match Stats section — only shown when Bo3 data exists */}
+            {showBo3Section && aggregatedBo3Stats && (
+                <>
+                    <Card>
+                        <CardHeader className="pb-2">
+                            <h4 className="text-sm font-semibold text-foreground">Match Stats (Bo3 Sets)</h4>
+                            <p className="text-xs text-muted-foreground">Win rates for completed Best-of-Three sets, not individual games</p>
+                        </CardHeader>
+                        <CardContent>
+                            <OverallStatsCards
+                                overall={aggregatedBo3Stats}
+                                currentWinStreak={bo3Streaks?.currentBo3WinStreak ?? 0}
+                                longestWinStreak={bo3Streaks?.longestBo3WinStreak ?? 0}
+                                showStreaks={allFiltersSet}
                             />
-                            <span className="text-xs font-medium text-foreground min-w-[24px] text-right">{radarMinGames}</span>
-                        </div>
-                    )}
-                </CardHeader>
-                <CardContent>
-                    {sortedRadarModes.length === 1 ? (
-                        <MatchupRadarChart
-                            series={radarSeries}
+                        </CardContent>
+                    </Card>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <Card>
+                            <CardHeader className="pb-2">
+                                <h4 className="text-sm font-semibold text-foreground">Match W/L/D (Bo3)</h4>
+                            </CardHeader>
+                            <CardContent>
+                                <WinLossDonut record={aggregatedBo3Stats.total} />
+                            </CardContent>
+                        </Card>
+                        <Card>
+                            <CardHeader className="pb-2">
+                                <h4 className="text-sm font-semibold text-foreground">Match OTP vs OTD (Bo3)</h4>
+                            </CardHeader>
+                            <CardContent>
+                                <OtpOtdBarChart stats={aggregatedBo3Stats} />
+                            </CardContent>
+                        </Card>
+                    </div>
+
+                    {aggregatedBo3Matchups && aggregatedBo3Matchups.length > 0 && (
+                        <RadarChartCard
+                            title="Match Matchup Win Rates (Bo3)"
+                            subtitle="Set win % against each color combination"
+                            series={bo3RadarSeries}
+                            aggregatedMatchups={aggregatedBo3Matchups}
                             showAggregated={showAggregatedRadar}
-                            aggregatedMatchups={aggregatedMatchups}
-                            viewMode={sortedRadarModes[0]}
-                            minGames={radarMinGames}
+                            onShowAggregatedChange={setShowAggregatedRadar}
+                            showAggregatedToggle={additionalDeckIds.length > 0}
+                            minGamesLabel="Min matches:"
+                            controls={bo3RadarControls}
                         />
-                    ) : (
-                        <div className={`grid gap-4 ${sortedRadarModes.length === 2 ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1 md:grid-cols-3'}`}>
-                            {sortedRadarModes.map((mode) => (
-                                <div key={mode} className="flex flex-col items-center gap-1">
-                                    <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                                        {mode === 'total' ? 'Total' : mode.toUpperCase()}
-                                    </span>
-                                    <MatchupRadarChart
-                                        series={radarSeries}
-                                        showAggregated={showAggregatedRadar}
-                                        aggregatedMatchups={aggregatedMatchups}
-                                        viewMode={mode}
-                                        minGames={radarMinGames}
-                                    />
-                                </div>
-                            ))}
-                        </div>
                     )}
-                </CardContent>
-            </Card>
+
+                    {aggregatedBo3Matchups && aggregatedBo3Matchups.length > 0 && (
+                        <Card>
+                            <CardHeader className="pb-2">
+                                <h4 className="text-sm font-semibold text-foreground">Match Matchup Details (Bo3)</h4>
+                            </CardHeader>
+                            <CardContent>
+                                <MatchupTable matchups={aggregatedBo3Matchups} />
+                            </CardContent>
+                        </Card>
+                    )}
+                </>
+            )}
+
+            {/* Radar chart */}
+            <RadarChartCard
+                title="Matchup Win Rates by Opponent Colors"
+                subtitle="Win % against each color combination"
+                series={radarSeries}
+                aggregatedMatchups={aggregatedMatchups}
+                showAggregated={showAggregatedRadar}
+                onShowAggregatedChange={setShowAggregatedRadar}
+                showAggregatedToggle={additionalDeckIds.length > 0}
+                controls={gameRadarControls}
+            />
 
             {/* Matchup table */}
             <Card>

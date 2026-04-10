@@ -1,5 +1,8 @@
 export { DeckStatsTab } from "./DeckStatsTab";
 export { InkColorIcons } from "./InkColorIcons";
+export { RadarChartCard } from "./RadarChartCard";
+export { useRadarControls } from "./useRadarControls";
+export type { RadarControls } from "./useRadarControls";
 export { OverallStatsCards } from "./OverallStatsCards";
 export { WinLossDonut } from "./WinLossDonut";
 export { OtpOtdBarChart } from "./OtpOtdBarChart";
@@ -26,6 +29,10 @@ export {
     aggregateStatBlocks,
     aggregateMatchups,
     aggregateStreaks,
+    aggregateBo3StatBlocks,
+    aggregateBo3Matchups,
+    aggregateBo3Streaks,
+    hasBo3Data,
     exportStatsToCsv,
 } from "./deckStatsUtils";
 export type { AvailableFilters, StatsFilters, BreakdownFilters, CsvExportData } from "./deckStatsUtils";

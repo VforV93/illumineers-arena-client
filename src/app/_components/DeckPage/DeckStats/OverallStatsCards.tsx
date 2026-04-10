@@ -25,12 +25,15 @@ interface OverallStatsCardsProps {
     overall: IStatBlock;
     currentWinStreak: number;
     longestWinStreak: number;
+    /** When false, hides the streak cards (useful when aggregating across multiple breakdowns). Defaults to true. */
+    showStreaks?: boolean;
 }
 
 export const OverallStatsCards: React.FC<OverallStatsCardsProps> = ({
     overall,
     currentWinStreak,
     longestWinStreak,
+    showStreaks = true,
 }) => {
     const total = totalGames(overall.total);
     const wr = winRate(overall.total);
@@ -59,16 +62,12 @@ export const OverallStatsCards: React.FC<OverallStatsCardsProps> = ({
                 value={`${otdWr.toFixed(1)}%`}
                 sub={`${totalGames(overall.otd)} games on the draw`}
             />
-            <KpiCard
-                label="Win Streak"
-                value={currentWinStreak}
-                sub="current"
-            />
-            <KpiCard
-                label="Best Streak"
-                value={longestWinStreak}
-                sub="longest"
-            />
+            {showStreaks && (
+                <>
+                    <KpiCard label="Win Streak" value={currentWinStreak} sub="current" />
+                    <KpiCard label="Best Streak" value={longestWinStreak} sub="longest" />
+                </>
+            )}
         </div>
     );
 };
