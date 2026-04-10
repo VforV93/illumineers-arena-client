@@ -84,7 +84,11 @@ export function useAccountPageState(): AccountPageState {
     const [hasInitializedSet, setHasInitializedSet] = useState(false);
     const [isExporting, setIsExporting] = useState(false);
 
-    // Available filter options sourced from deck stats
+    // Available filter options sourced from the user's deck stats.
+    // TODO: This couples the Account page to the DeckStats feature. Ideally the
+    // game-history API would return the available filter values based on the user's
+    // actual game history. Until a backend endpoint exists, this is the pragmatic
+    // workaround that avoids a separate round-trip to derive unique values.
     const { data: deckStatIds = [] } = useDeckStatIdsQuery();
     const { data: allDeckStats = [] } = useDeckStatsBatchQuery(deckStatIds);
     const availableFilters = useMemo(

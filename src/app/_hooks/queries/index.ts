@@ -47,3 +47,7 @@ export { useDeckQuery } from './deck/useDeckQuery';
 export { useFavouriteDeck } from './deck/useFavouriteDeck';
 export { useDecksQuery } from './deck/useDecksQuery';
 export { useDeckStatsQuery, useDeckStatsBatchQuery, useDeckStatIdsQuery } from './deck/useDeckStatsQuery';
+
+/* Account / game history queries */
+export { useGameHistoryQuery, useMatchGamesQuery, useGameLogQuery, useGameStatsQuery, useMatchStatsQuery } from './useAccountQuery';
+export type { GameHistoryFilters } from '@/app/_hooks/data/gameHistory.types';

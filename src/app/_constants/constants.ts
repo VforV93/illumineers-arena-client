@@ -9,6 +9,7 @@ export enum MatchmakingType {
     Custom = 'Custom',
     Private = 'Private',
     Quick = 'Quick',
+    Bot = 'Bot',
 }
 
 export enum GamesToWinMode {

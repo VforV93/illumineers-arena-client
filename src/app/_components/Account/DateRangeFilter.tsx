@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Calendar } from "lucide-react";
 import { Popover, PopoverTrigger, PopoverContent } from "@/app/_components/ui/popover";
 
@@ -49,6 +49,16 @@ export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
 }) => {
     const [localFrom, setLocalFrom] = useState(isoToDateInput(startDate));
     const [localTo, setLocalTo] = useState(isoToDateInput(endDate));
+
+    // Keep local inputs in sync when the parent resets the dates externally
+    // (e.g. a "clear all filters" action in the parent).
+    useEffect(() => {
+        setLocalFrom(isoToDateInput(startDate));
+    }, [startDate]);
+
+    useEffect(() => {
+        setLocalTo(isoToDateInput(endDate));
+    }, [endDate]);
 
     const handlePreset = (days: number) => {
         if (days === 0) {

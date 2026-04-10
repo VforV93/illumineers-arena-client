@@ -189,6 +189,11 @@ const ControlHub: React.FC<IControlHubProps> = ({
                                             {user.username}
                                         </DropdownMenuLabel>
                                         <DropdownMenuItem asChild>
+                                            <NextLink href="/Account">
+                                                Account
+                                            </NextLink>
+                                        </DropdownMenuItem>
+                                        <DropdownMenuItem asChild>
                                             <NextLink href="/Preferences">
                                                 Preferences
                                             </NextLink>
@@ -281,6 +286,11 @@ const ControlHub: React.FC<IControlHubProps> = ({
                                     </Button>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent align="end" className="min-w-[10rem]">
+                                    <DropdownMenuItem asChild>
+                                        <NextLink href="/Account">
+                                            Account
+                                        </NextLink>
+                                    </DropdownMenuItem>
                                     <DropdownMenuItem asChild>
                                         <NextLink href="/Preferences">
                                             Preferences
