@@ -2,6 +2,7 @@ import type {
     IOtpOtdContextStats,
     IOtpOtdColorPairStats,
     IArchetypeMatchupStats,
+    IArchetypeWinLossDraws,
     IGlobalOverviewStats,
     GlobalStatsFilters,
     IMatchupMatrixData,
@@ -9,6 +10,18 @@ import type {
     IWinLossDraws,
 } from "@/app/_hooks/data/globalStats.types";
 import type { IColorMatchupRecord } from "@/app/_hooks/data/deckStats.types";
+
+/**
+ * Queue types that are excluded from Meta Insights entirely.
+ * Bot and Private matches don't represent competitive meta signal, so they're
+ * filtered out of every KPI, chart, table, and matrix on the /Stats page.
+ * The underlying aggregated documents still contain these entries — the
+ * exclusion is purely a client-side display filter.
+ */
+const META_INSIGHTS_EXCLUDED_QUEUES: ReadonlySet<string> = new Set([
+    "Bot",
+    "Private",
+]);
 
 // ---------------------------------------------------------------------------
 // Filter helpers
@@ -18,6 +31,8 @@ function matchesFilter(
     entry: { matchmakingType: string; format: string; mode: string; setId: string },
     filters: GlobalStatsFilters
 ): boolean {
+    // Meta Insights permanently excludes Bot and Private matches.
+    if (META_INSIGHTS_EXCLUDED_QUEUES.has(entry.matchmakingType)) return false;
     if (filters.matchmakingType && entry.matchmakingType !== filters.matchmakingType) return false;
     if (filters.format && entry.format !== filters.format) return false;
     if (filters.mode && entry.mode !== filters.mode) return false;
@@ -46,7 +61,12 @@ export function getAvailableGlobalFilters(
     const modes = new Set<string>();
 
     for (const entry of contextStats) {
-        if (entry.matchmakingType) matchmakingTypes.add(entry.matchmakingType);
+        if (
+            entry.matchmakingType &&
+            !META_INSIGHTS_EXCLUDED_QUEUES.has(entry.matchmakingType)
+        ) {
+            matchmakingTypes.add(entry.matchmakingType);
+        }
         if (entry.format) formats.add(entry.format);
         if (entry.mode) modes.add(entry.mode);
     }
@@ -203,39 +223,29 @@ function accumulateColorPairRecords(
 
 /**
  * Converts global color pair stats into IColorMatchupRecord[] using game-level fields.
- * Falls back to the deprecated flat fields when the new structured fields are absent.
  */
 export function colorPairStatsToMatchupRecords(
     entries: IOtpOtdColorPairStats[],
     filters: GlobalStatsFilters
 ): IColorMatchupRecord[] {
     return accumulateColorPairRecords(entries, filters, (e) => ({
-        eTotal: e.total ?? {
-            wins: e.otpWins + e.otdWins,
-            losses: e.totalGames - e.otpWins - e.otdWins - e.draws,
-            draws: e.draws,
-        },
-        eOtp: e.otp ?? { wins: e.otpWins, losses: 0, draws: 0 },
-        eOtd: e.otd ?? { wins: e.otdWins, losses: 0, draws: 0 },
+        eTotal: e.total,
+        eOtp: e.otp,
+        eOtd: e.otd,
     }));
 }
 
 /**
  * Converts global color pair stats into IColorMatchupRecord[] using match-level fields.
- * Falls back to the deprecated flat match fields when the new structured fields are absent.
  */
 export function colorPairStatsToMatchMatchupRecords(
     entries: IOtpOtdColorPairStats[],
     filters: GlobalStatsFilters
 ): IColorMatchupRecord[] {
     return accumulateColorPairRecords(entries, filters, (e) => ({
-        eTotal: e.matchTotal ?? {
-            wins: e.matchOtpWins + e.matchOtdWins,
-            losses: e.totalMatches - e.matchOtpWins - e.matchOtdWins - e.matchDraws,
-            draws: e.matchDraws,
-        },
-        eOtp: e.matchOtp ?? { wins: e.matchOtpWins, losses: 0, draws: 0 },
-        eOtd: e.matchOtd ?? { wins: e.matchOtdWins, losses: 0, draws: 0 },
+        eTotal: e.matchTotal,
+        eOtp: e.matchOtp,
+        eOtd: e.matchOtd,
     }));
 }
 
@@ -243,30 +253,41 @@ export function colorPairStatsToMatchMatchupRecords(
 // Archetype matchups → matrix
 // ---------------------------------------------------------------------------
 
+// Helper to sum two IArchetypeWinLossDraws objects in-place.
+function addWld(acc: IArchetypeWinLossDraws, src: IArchetypeWinLossDraws): void {
+    acc.sideAWins += src.sideAWins;
+    acc.sideBWins += src.sideBWins;
+    acc.draws += src.draws;
+}
+
+// Helper to clone an IArchetypeWinLossDraws.
+function cloneWld(src: IArchetypeWinLossDraws): IArchetypeWinLossDraws {
+    return { sideAWins: src.sideAWins, sideBWins: src.sideBWins, draws: src.draws };
+}
+
 /**
  * Converts archetype matchup entries into a square matrix for the MatchupMatrix component.
+ *
+ * Key invariant: `data.otp` is the subset where sideA went first (sideA on the play).
+ * - If row === sideA: row went first in data.otp, row went second in data.otd.
+ * - If row === sideB: row went first in data.otd (sideB first = sideA second), row went second in data.otp.
  */
 export function archetypeMatchupsToMatrix(
     entries: IArchetypeMatchupStats[],
     filters: GlobalStatsFilters
 ): IMatchupMatrixData {
-    // Collect all color pairs present
     const colorPairSet = new Set<string>();
     const cellMap = new Map<
         string,
         {
             games: number;
-            sideAWins: number;
-            sideBWins: number;
-            draws: number;
-            sideAOtpWins: number;
-            sideAOtdWins: number;
-            sideBOtpWins: number;
-            sideBOtdWins: number;
+            total: IArchetypeWinLossDraws;
+            otp: IArchetypeWinLossDraws;
+            otd: IArchetypeWinLossDraws;
             matches: number;
-            matchSideAWins: number;
-            matchSideBWins: number;
-            matchDraws: number;
+            matchTotal: IArchetypeWinLossDraws;
+            matchOtp: IArchetypeWinLossDraws;
+            matchOtd: IArchetypeWinLossDraws;
         }
     >();
 
@@ -279,31 +300,23 @@ export function archetypeMatchupsToMatrix(
         const existing = cellMap.get(key);
         if (existing) {
             existing.games += e.games;
-            existing.sideAWins += e.sideAWins;
-            existing.sideBWins += e.sideBWins;
-            existing.draws += e.draws;
-            existing.sideAOtpWins += e.sideAOtpWins ?? 0;
-            existing.sideAOtdWins += e.sideAOtdWins ?? 0;
-            existing.sideBOtpWins += e.sideBOtpWins ?? 0;
-            existing.sideBOtdWins += e.sideBOtdWins ?? 0;
+            addWld(existing.total, e.total);
+            addWld(existing.otp, e.otp);
+            addWld(existing.otd, e.otd);
             existing.matches += e.totalMatches;
-            existing.matchSideAWins += e.matchSideAWins;
-            existing.matchSideBWins += e.matchSideBWins;
-            existing.matchDraws += e.matchDraws;
+            addWld(existing.matchTotal, e.matchTotal);
+            addWld(existing.matchOtp, e.matchOtp);
+            addWld(existing.matchOtd, e.matchOtd);
         } else {
             cellMap.set(key, {
                 games: e.games,
-                sideAWins: e.sideAWins,
-                sideBWins: e.sideBWins,
-                draws: e.draws,
-                sideAOtpWins: e.sideAOtpWins ?? 0,
-                sideAOtdWins: e.sideAOtdWins ?? 0,
-                sideBOtpWins: e.sideBOtpWins ?? 0,
-                sideBOtdWins: e.sideBOtdWins ?? 0,
+                total: cloneWld(e.total),
+                otp: cloneWld(e.otp),
+                otd: cloneWld(e.otd),
                 matches: e.totalMatches,
-                matchSideAWins: e.matchSideAWins,
-                matchSideBWins: e.matchSideBWins,
-                matchDraws: e.matchDraws,
+                matchTotal: cloneWld(e.matchTotal),
+                matchOtp: cloneWld(e.matchOtp),
+                matchOtd: cloneWld(e.matchOtd),
             });
         }
     }
@@ -314,24 +327,54 @@ export function archetypeMatchupsToMatrix(
     for (const row of colorPairs) {
         for (const col of colorPairs) {
             if (row === col) {
-                // Mirror match: show OTP win rate (sideA is alphabetically lower → goes first)
+                // Mirror: row === col === sideA === sideB.
+                // sideA is a deterministic tiebreaker (alphabetically-first player id), not the OTP side.
+                // Derive the true first-player-in-mirror win rate from the otp/otd buckets.
                 const key = `${row}|||${col}`;
                 const data = cellMap.get(key);
                 if (data) {
-                    const wr = data.games > 0 ? data.sideAWins / data.games : 0.5;
-                    const mwr = data.matches > 0 ? data.matchSideAWins / data.matches : null;
+                    const firstPlayerWins = data.otp.sideAWins + data.otd.sideBWins;
+                    const otpGames = data.otp.sideAWins + data.otp.sideBWins + data.otp.draws;
+                    const otdGames = data.otd.sideAWins + data.otd.sideBWins + data.otd.draws;
+                    const firstPlayerGames = otpGames + otdGames;
+                    const mirrorOtpRate =
+                        firstPlayerGames > 0 ? firstPlayerWins / firstPlayerGames : null;
+
+                    const matchFirstPlayerWins =
+                        data.matchOtp.sideAWins + data.matchOtd.sideBWins;
+                    const matchOtpGames =
+                        data.matchOtp.sideAWins + data.matchOtp.sideBWins + data.matchOtp.draws;
+                    const matchOtdGames =
+                        data.matchOtd.sideAWins + data.matchOtd.sideBWins + data.matchOtd.draws;
+                    const matchFirstPlayerGames = matchOtpGames + matchOtdGames;
+                    const mirrorMatchOtpRate =
+                        matchFirstPlayerGames > 0
+                            ? matchFirstPlayerWins / matchFirstPlayerGames
+                            : null;
+
+                    const secondPlayerWins = data.otp.sideBWins + data.otd.sideAWins;
+                    const mirrorOtdRate =
+                        firstPlayerGames > 0 ? secondPlayerWins / firstPlayerGames : null;
+
+                    const matchSecondPlayerWins =
+                        data.matchOtp.sideBWins + data.matchOtd.sideAWins;
+                    const mirrorMatchOtdRate =
+                        matchFirstPlayerGames > 0
+                            ? matchSecondPlayerWins / matchFirstPlayerGames
+                            : null;
+
                     cells.push({
                         rowColor: row,
                         colColor: col,
                         games: data.games,
-                        winRate: wr,
-                        otpWinRate: wr,
-                        otdWinRate: null,
+                        winRate: mirrorOtpRate ?? 0.5,
+                        otpWinRate: mirrorOtpRate,
+                        otdWinRate: mirrorOtdRate,
                         isMirror: true,
                         matches: data.matches,
-                        matchWinRate: mwr,
-                        matchOtpWinRate: mwr,
-                        matchOtdWinRate: null,
+                        matchWinRate: mirrorMatchOtpRate ?? 0.5,
+                        matchOtpWinRate: mirrorMatchOtpRate,
+                        matchOtdWinRate: mirrorMatchOtdRate,
                     });
                 } else {
                     cells.push({
@@ -351,10 +394,9 @@ export function archetypeMatchupsToMatrix(
                 continue;
             }
 
-            // Non-mirror: find the right key (sideA is alphabetically lower)
+            // Non-mirror: sideA is alphabetically lower.
             const sideA = row < col ? row : col;
-            const sideB = row < col ? col : row;
-            const key = `${sideA}|||${sideB}`;
+            const key = `${sideA}|||${row < col ? col : row}`;
             const data = cellMap.get(key);
 
             if (!data || data.games === 0) {
@@ -374,35 +416,63 @@ export function archetypeMatchupsToMatrix(
                 continue;
             }
 
-            // row's win rate vs col
-            const rowWins = row === sideA ? data.sideAWins : data.sideBWins;
-            const wr = data.games > 0 ? rowWins / data.games : 0;
-            const rowMatchWins = row === sideA ? data.matchSideAWins : data.matchSideBWins;
-            const mwr = data.matches > 0 ? rowMatchWins / data.matches : null;
+            // row's overall win rate
+            const rowTotalWins = row === sideA ? data.total.sideAWins : data.total.sideBWins;
+            const wr = data.games > 0 ? rowTotalWins / data.games : 0;
 
-            // OTP/OTD win rates for the row side
-            const rowOtpWins = row === sideA ? data.sideAOtpWins : data.sideBOtpWins;
-            const rowOtdWins = row === sideA ? data.sideAOtdWins : data.sideBOtdWins;
-            const otpGames = data.sideAOtpWins + data.sideBOtdWins; // sideA OTP + sideB OTD = total games where sideA went first
-            const otdGames = data.sideAOtdWins + data.sideBOtpWins;
-            // Compute OTP/OTD win rates only when data is available
-            const hasOtpData = data.sideAOtpWins + data.sideAOtdWins + data.sideBOtpWins + data.sideBOtdWins > 0;
-            const rowOtpGames = row === sideA ? otpGames : otdGames;
-            const rowOtdGames = row === sideA ? otdGames : otpGames;
+            const matchRowTotalWins =
+                row === sideA ? data.matchTotal.sideAWins : data.matchTotal.sideBWins;
+            const mwr = data.matches > 0 ? matchRowTotalWins / data.matches : null;
+
+            // Game-level OTP/OTD from the row's perspective.
+            // data.otp = subset where sideA went first.
+            // If row === sideA: row's "went first" bucket is data.otp; "went second" is data.otd.
+            // If row === sideB: row's "went first" bucket is data.otd; "went second" is data.otp.
+            const rowFirstBucket = row === sideA ? data.otp : data.otd;
+            const rowSecondBucket = row === sideA ? data.otd : data.otp;
+            const rowFirstGames =
+                rowFirstBucket.sideAWins + rowFirstBucket.sideBWins + rowFirstBucket.draws;
+            const rowSecondGames =
+                rowSecondBucket.sideAWins + rowSecondBucket.sideBWins + rowSecondBucket.draws;
+            const rowFirstWins =
+                row === sideA ? rowFirstBucket.sideAWins : rowFirstBucket.sideBWins;
+            const rowSecondWins =
+                row === sideA ? rowSecondBucket.sideAWins : rowSecondBucket.sideBWins;
+            const otpWinRate = rowFirstGames > 0 ? rowFirstWins / rowFirstGames : null;
+            const otdWinRate = rowSecondGames > 0 ? rowSecondWins / rowSecondGames : null;
+
+            // Match-level OTP/OTD — same derivation with the match buckets.
+            const rowMatchFirstBucket = row === sideA ? data.matchOtp : data.matchOtd;
+            const rowMatchSecondBucket = row === sideA ? data.matchOtd : data.matchOtp;
+            const rowMatchFirstGames =
+                rowMatchFirstBucket.sideAWins +
+                rowMatchFirstBucket.sideBWins +
+                rowMatchFirstBucket.draws;
+            const rowMatchSecondGames =
+                rowMatchSecondBucket.sideAWins +
+                rowMatchSecondBucket.sideBWins +
+                rowMatchSecondBucket.draws;
+            const rowMatchFirstWins =
+                row === sideA ? rowMatchFirstBucket.sideAWins : rowMatchFirstBucket.sideBWins;
+            const rowMatchSecondWins =
+                row === sideA ? rowMatchSecondBucket.sideAWins : rowMatchSecondBucket.sideBWins;
+            const matchOtpWinRate =
+                rowMatchFirstGames > 0 ? rowMatchFirstWins / rowMatchFirstGames : null;
+            const matchOtdWinRate =
+                rowMatchSecondGames > 0 ? rowMatchSecondWins / rowMatchSecondGames : null;
 
             cells.push({
                 rowColor: row,
                 colColor: col,
                 games: data.games,
                 winRate: wr,
-                otpWinRate: hasOtpData && rowOtpGames > 0 ? rowOtpWins / rowOtpGames : null,
-                otdWinRate: hasOtpData && rowOtdGames > 0 ? rowOtdWins / rowOtdGames : null,
+                otpWinRate,
+                otdWinRate,
                 isMirror: false,
                 matches: data.matches,
                 matchWinRate: mwr,
-                // Match OTP/OTD: reuse game-level OTP/OTD rates (archetype data doesn't separate match-level OTP/OTD)
-                matchOtpWinRate: hasOtpData && rowOtpGames > 0 ? rowOtpWins / rowOtpGames : null,
-                matchOtdWinRate: hasOtpData && rowOtdGames > 0 ? rowOtdWins / rowOtdGames : null,
+                matchOtpWinRate,
+                matchOtdWinRate,
             });
         }
     }

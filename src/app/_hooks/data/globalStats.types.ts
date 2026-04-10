@@ -43,25 +43,21 @@ export interface IOtpOtdColorPairStats {
 
     // Game-level stats with proper OTP/OTD breakdown
     totalGames: number;
-    total?: IWinLossDraws;
-    otp?: IWinLossDraws;   // games where this color pair went first
-    otd?: IWinLossDraws;   // games where this color pair went second
-
-    // DEPRECATED flat fields (backward compat with old aggregated data)
-    otpWins: number;
-    otdWins: number;
-    draws: number;
+    total: IWinLossDraws;
+    otp: IWinLossDraws;   // games where this color pair went first
+    otd: IWinLossDraws;   // games where this color pair went second
 
     // Match-level stats
     totalMatches: number;
-    matchTotal?: IWinLossDraws;
-    matchOtp?: IWinLossDraws;
-    matchOtd?: IWinLossDraws;
+    matchTotal: IWinLossDraws;
+    matchOtp: IWinLossDraws;
+    matchOtd: IWinLossDraws;
+}
 
-    // DEPRECATED flat match fields
-    matchOtpWins: number;
-    matchOtdWins: number;
-    matchDraws: number;
+export interface IArchetypeWinLossDraws {
+    sideAWins: number;
+    sideBWins: number;
+    draws: number;
 }
 
 export interface IArchetypeMatchupStats {
@@ -78,21 +74,15 @@ export interface IArchetypeMatchupStats {
 
     // Game-level stats
     games: number;
-    sideAWins: number;
-    sideBWins: number;
-    draws: number;
+    total: IArchetypeWinLossDraws;         // all games
+    otp: IArchetypeWinLossDraws;           // subset where sideA went first
+    otd: IArchetypeWinLossDraws;           // subset where sideA went second
 
-    // OTP/OTD per-side (optional — new data only)
-    sideAOtpWins?: number;
-    sideAOtdWins?: number;
-    sideBOtpWins?: number;
-    sideBOtdWins?: number;
-
-    // Match-level stats
+    // Match-level stats (Bo3 set; Bo1: match === game)
     totalMatches: number;
-    matchSideAWins: number;
-    matchSideBWins: number;
-    matchDraws: number;
+    matchTotal: IArchetypeWinLossDraws;
+    matchOtp: IArchetypeWinLossDraws;      // subset where sideA's player went first in game 1
+    matchOtd: IArchetypeWinLossDraws;
 }
 
 export interface IRollupSummary {
