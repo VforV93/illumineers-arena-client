@@ -53,4 +53,11 @@ export const LORCANA_SETS_QUERY_KEYS = {
   ALL: ['lorcana-sets'] as const,
 } as const;
 
+// Deck stats query keys
+export const DECK_STATS_QUERY_KEYS = {
+  ALL: ['deck-stats'] as const,
+  DETAIL: (id: string) => ['deck-stats', 'detail', id] as const,
+  BATCH: (ids: string[]) => ['deck-stats', 'batch', ...ids.sort()] as const,
+  IDS: ['deck-stats', 'ids'] as const,
+} as const;
 

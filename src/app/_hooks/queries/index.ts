@@ -38,3 +38,4 @@ export {
 export { useDeckQuery } from './deck/useDeckQuery';
 export { useFavouriteDeck } from './deck/useFavouriteDeck';
 export { useDecksQuery } from './deck/useDecksQuery';
+export { useDeckStatsQuery, useDeckStatsBatchQuery, useDeckStatIdsQuery } from './deck/useDeckStatsQuery';

@@ -1,6 +1,8 @@
 'use client';
 import React, { useEffect, useMemo, useState } from 'react';
 import DeckComponent from '@/app/_components/DeckPage/DeckComponent/DeckComponent';
+import { AppTabs } from '@/app/_components/ui/AppTabs/AppTabs';
+import { DeckStatsTab } from '@/app/_components/DeckPage/DeckStats/DeckStatsTab';
 import { useParams, useRouter } from 'next/navigation';
 import { ErrorModal } from '@/app/_components/_sharedcomponents/Error/ErrorModal';
 import {
@@ -72,7 +74,7 @@ const DeckDetails: React.FC = () => {
 
     // Card map + deck mutations for editing
     const { data: cardMap = [] } = useCardMapQuery();
-    const { saveDeck, editDeck, toggleFavorite } = useDecksQuery({ enabled: false });
+    const { saveDeck, editDeck, toggleFavorite, savedDecks } = useDecksQuery({});
 
     // Implemented cards and filters for add-card panel
     const {
@@ -86,6 +88,20 @@ const DeckDetails: React.FC = () => {
         selectedInkColors,
         setSelectedInkColors,
     } = useImplementedCardsQuery();
+
+    // Tab state
+    const [activeTab, setActiveTab] = useState('deck');
+
+    // Lightweight deck list for multi-deck stats aggregation
+    const userDeckList = useMemo(
+        () => (savedDecks || []).map((d) => ({
+            id: d.deckID,
+            name: d.name,
+            inkColors: d.ink_colors || [],
+            cards: (d.deckJSON || []).map((c) => ({ name: c.internal_name, count: c.count })),
+        })),
+        [savedDecks]
+    );
 
     // Editing state
     const [isEditMode, setIsEditMode] = useState(false);
@@ -646,45 +662,113 @@ const DeckDetails: React.FC = () => {
                     </div>
                 </CardHeader>
                 <CardContent className="p-4">
-                    {/* Desktop layout */}
-                    <div className="hidden md:flex gap-4 items-start">
-                        <div className="flex-1 w-full flex justify-center overflow-auto">
-                            <DeckComponent
-                                mainDeck={deckWithUnimplemented || undefined}
-                                variantMap={variantMap}
-                                variantMapLoading={variantMapLoading}
-                                userVariantPreferences={userVariantPreferences}
-                                onVariantChange={handleVariantChange}
-                                role={user?.role}
-                                isEditMode={isEditMode && !isBuiltInDeck}
-                                onRemoveCard={handleRemoveCard}
-                                onIncrementCard={handleIncrementCard}
-                                onDecrementCard={handleDecrementCard}
-                                cardCountAlert={null}
-                                newCardIds={isEditMode && !isBuiltInDeck ? newCardIds : []}
-                            />
-                        </div>
-                    </div>
-
-                    {/* Mobile layout */}
-                    <div className="md:hidden relative">
-                        <div className="w-full flex justify-center overflow-auto">
-                            <DeckComponent
-                                mainDeck={deckWithUnimplemented || undefined}
-                                variantMap={variantMap}
-                                variantMapLoading={variantMapLoading}
-                                userVariantPreferences={userVariantPreferences}
-                                onVariantChange={handleVariantChange}
-                                role={user?.role}
-                                isEditMode={isEditMode && !isBuiltInDeck}
-                                onRemoveCard={handleRemoveCard}
-                                onIncrementCard={handleIncrementCard}
-                                onDecrementCard={handleDecrementCard}
-                                cardCountAlert={null}
-                                newCardIds={isEditMode && !isBuiltInDeck ? newCardIds : []}
-                            />
-                        </div>
-                    </div>
+                    {isEditMode ? (
+                        <>
+                            {/* Desktop layout - edit mode */}
+                            <div className="hidden md:flex gap-4 items-start">
+                                <div className="flex-1 w-full flex justify-center overflow-auto">
+                                    <DeckComponent
+                                        mainDeck={deckWithUnimplemented || undefined}
+                                        variantMap={variantMap}
+                                        variantMapLoading={variantMapLoading}
+                                        userVariantPreferences={userVariantPreferences}
+                                        onVariantChange={handleVariantChange}
+                                        role={user?.role}
+                                        isEditMode={isEditMode && !isBuiltInDeck}
+                                        onRemoveCard={handleRemoveCard}
+                                        onIncrementCard={handleIncrementCard}
+                                        onDecrementCard={handleDecrementCard}
+                                        cardCountAlert={null}
+                                        newCardIds={isEditMode && !isBuiltInDeck ? newCardIds : []}
+                                    />
+                                </div>
+                            </div>
+                            {/* Mobile layout - edit mode */}
+                            <div className="md:hidden relative">
+                                <div className="w-full flex justify-center overflow-auto">
+                                    <DeckComponent
+                                        mainDeck={deckWithUnimplemented || undefined}
+                                        variantMap={variantMap}
+                                        variantMapLoading={variantMapLoading}
+                                        userVariantPreferences={userVariantPreferences}
+                                        onVariantChange={handleVariantChange}
+                                        role={user?.role}
+                                        isEditMode={isEditMode && !isBuiltInDeck}
+                                        onRemoveCard={handleRemoveCard}
+                                        onIncrementCard={handleIncrementCard}
+                                        onDecrementCard={handleDecrementCard}
+                                        cardCountAlert={null}
+                                        newCardIds={isEditMode && !isBuiltInDeck ? newCardIds : []}
+                                    />
+                                </div>
+                            </div>
+                        </>
+                    ) : (
+                        <AppTabs
+                            value={activeTab}
+                            onValueChange={setActiveTab}
+                            tabs={[
+                                {
+                                    value: 'deck',
+                                    label: 'Deck',
+                                    content: (
+                                        <>
+                                            {/* Desktop layout */}
+                                            <div className="hidden md:flex gap-4 items-start">
+                                                <div className="flex-1 w-full flex justify-center overflow-auto">
+                                                    <DeckComponent
+                                                        mainDeck={deckWithUnimplemented || undefined}
+                                                        variantMap={variantMap}
+                                                        variantMapLoading={variantMapLoading}
+                                                        userVariantPreferences={userVariantPreferences}
+                                                        onVariantChange={handleVariantChange}
+                                                        role={user?.role}
+                                                        isEditMode={false}
+                                                        onRemoveCard={handleRemoveCard}
+                                                        onIncrementCard={handleIncrementCard}
+                                                        onDecrementCard={handleDecrementCard}
+                                                        cardCountAlert={null}
+                                                        newCardIds={[]}
+                                                    />
+                                                </div>
+                                            </div>
+                                            {/* Mobile layout */}
+                                            <div className="md:hidden relative">
+                                                <div className="w-full flex justify-center overflow-auto">
+                                                    <DeckComponent
+                                                        mainDeck={deckWithUnimplemented || undefined}
+                                                        variantMap={variantMap}
+                                                        variantMapLoading={variantMapLoading}
+                                                        userVariantPreferences={userVariantPreferences}
+                                                        onVariantChange={handleVariantChange}
+                                                        role={user?.role}
+                                                        isEditMode={false}
+                                                        onRemoveCard={handleRemoveCard}
+                                                        onIncrementCard={handleIncrementCard}
+                                                        onDecrementCard={handleDecrementCard}
+                                                        cardCountAlert={null}
+                                                        newCardIds={[]}
+                                                    />
+                                                </div>
+                                            </div>
+                                        </>
+                                    ),
+                                },
+                                {
+                                    value: 'stats',
+                                    label: 'Stats',
+                                    content: (
+                                        <DeckStatsTab
+                                            deckId={deckId}
+                                            deckName={deck?.deck.name ?? 'Deck'}
+                                            deckCards={(deck?.deck.deckJSON ?? []).map((c) => ({ name: c.internal_name, count: c.count }))}
+                                            userDecks={userDeckList}
+                                        />
+                                    ),
+                                },
+                            ]}
+                        />
+                    )}
                 </CardContent>
             </Card>
             {isEditMode && !isBuiltInDeck && (

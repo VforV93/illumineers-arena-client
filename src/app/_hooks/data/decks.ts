@@ -8,6 +8,7 @@ import { IDeckData } from '@/app/_hooks/data/cards';
 import { IUser } from '@/app/_contexts/UserTypes';
 import { apiClient } from './apiClient';
 import { v4 as uuid } from 'uuid';
+import type { IDeckStatsEntity } from '@/app/_hooks/data/deckStats.types';
 
 /**
  * Loads decks from the server
@@ -130,4 +131,32 @@ export const getDeckFromServer = async (deckId: string): Promise<IDeckDetailedDa
     }
 };
 
+export const getDeckStatsFromServer = async (deckId: string): Promise<IDeckStatsEntity | null> => {
+    try {
+        const data = await apiClient.get<{ success: boolean; stats: IDeckStatsEntity | null }>(`/get-deck-stats/${deckId}`);
+        return data.stats;
+    } catch (error) {
+        console.error('Error getting deck stats:', error);
+        throw error;
+    }
+};
 
+export const getDeckStatsBatchFromServer = async (deckIds: string[]): Promise<IDeckStatsEntity[]> => {
+    try {
+        const data = await apiClient.post<{ success: boolean; stats: IDeckStatsEntity[] }>("/get-deck-stats-batch", { deckIds });
+        return data.stats;
+    } catch (error) {
+        console.error('Error getting deck stats batch:', error);
+        throw error;
+    }
+};
+
+export const getDeckStatIdsFromServer = async (): Promise<string[]> => {
+    try {
+        const data = await apiClient.get<{ success: boolean; deckIds: string[] }>('/get-deck-stat-ids');
+        return data.deckIds;
+    } catch (error) {
+        console.error('Error getting deck stat ids:', error);
+        throw error;
+    }
+};
