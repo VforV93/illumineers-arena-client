@@ -4,8 +4,24 @@ import React, { useMemo, useState } from 'react';
 import { Card, CardContent, CardHeader } from '@/app/_components/ui/card';
 import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
 import { AppSelect } from '@/app/_components/ui/AppSelect';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/app/_components/ui/select';
+import { FormatBadge } from '@/app/_components/ui/badge';
+import type { LorcanaGameFormat } from '@/app/_constants/constants';
+import { GamesToWinMode } from '@/app/_constants/constants';
+
+const MODE_LABELS: Record<string, string> = {
+    [GamesToWinMode.BestOfOne]: 'Best of One',
+    [GamesToWinMode.BestOfThree]: 'Best of Three',
+};
 import { Download } from 'lucide-react';
 import { useDeckStatsQuery, useDeckStatsBatchQuery, useDeckStatIdsQuery } from '@/app/_hooks/queries';
+import { useLorcanaSetsQuery } from '@/app/_hooks/queries/useLorcanaSetsQuery';
 import type { IDeckStatsEntity } from '@/app/_hooks/data/deckStats.types';
 import { InkColorIcons } from './InkColorIcons';
 import {
@@ -70,6 +86,13 @@ export const DeckStatsTab: React.FC<DeckStatsTabProps> = ({ deckId, deckName, de
 
     // Available filter options
     const filterOptions = useMemo(() => getAvailableFilters(allStats), [allStats]);
+
+    // Set name lookup (id → human-readable name), matches GlobalStatsPage approach
+    const { data: lorcanaSets } = useLorcanaSetsQuery();
+    const setNameMap = useMemo(
+        () => Object.fromEntries((lorcanaSets ?? []).map((s: { id: string; setName: string }) => [s.id, s.setName])),
+        [lorcanaSets]
+    );
 
     // Build active filters
     const activeFilters = useMemo(() => ({
@@ -187,48 +210,60 @@ export const DeckStatsTab: React.FC<DeckStatsTabProps> = ({ deckId, deckName, de
             {/* Filter row */}
             <Card>
                 <CardContent className="p-4">
-                    <div className="flex flex-wrap gap-3 items-end">
-                        <div className="flex flex-col gap-1 min-w-[130px] flex-1">
+                    <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 items-stretch sm:items-end">
+                        <div className="flex flex-col gap-1 sm:min-w-[200px] sm:flex-1">
                             <span className="text-xs font-medium text-muted-foreground">Set</span>
                             <AppSelect
                                 value={setIdFilter}
                                 onValueChange={setSetIdFilter}
+                                className="h-8 text-sm"
                                 options={[
                                     { value: ALL_VALUE, label: 'All Sets' },
-                                    ...filterOptions.setIds.map((s) => ({ value: s, label: s })),
+                                    ...filterOptions.setIds.map((s) => ({ value: s, label: setNameMap[s] ?? s })),
                                 ]}
                             />
                         </div>
-                        <div className="flex flex-col gap-1 min-w-[130px] flex-1">
+                        <div className="flex flex-col gap-1 sm:min-w-[130px] sm:flex-1">
                             <span className="text-xs font-medium text-muted-foreground">Queue</span>
                             <AppSelect
                                 value={matchmakingFilter}
                                 onValueChange={setMatchmakingFilter}
+                                className="h-8 text-sm"
                                 options={[
                                     { value: ALL_VALUE, label: 'All Queues' },
                                     ...filterOptions.matchmakingTypes.map((m) => ({ value: m, label: m })),
                                 ]}
                             />
                         </div>
-                        <div className="flex flex-col gap-1 min-w-[130px] flex-1">
+                        <div className="flex flex-col gap-1 sm:min-w-[130px] sm:flex-1">
                             <span className="text-xs font-medium text-muted-foreground">Format</span>
-                            <AppSelect
-                                value={formatFilter}
-                                onValueChange={setFormatFilter}
-                                options={[
-                                    { value: ALL_VALUE, label: 'All Formats' },
-                                    ...filterOptions.formats.map((f) => ({ value: f, label: f })),
-                                ]}
-                            />
+                            <Select value={formatFilter} onValueChange={setFormatFilter}>
+                                <SelectTrigger className="h-8 text-sm w-full text-left">
+                                    <SelectValue placeholder="All Formats">
+                                        {formatFilter === ALL_VALUE
+                                            ? 'All Formats'
+                                            : <FormatBadge format={formatFilter as LorcanaGameFormat} fullLabel className="text-[10px]" />}
+                                    </SelectValue>
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value={ALL_VALUE}>All Formats</SelectItem>
+                                    {filterOptions.formats.map((f: string) => (
+                                        <SelectItem key={f} value={f}>
+                                            <FormatBadge format={f as LorcanaGameFormat} fullLabel className="text-[10px]" />
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
                         </div>
-                        <div className="flex flex-col gap-1 min-w-[130px] flex-1">
+                        <div className="flex flex-col gap-1 sm:min-w-[130px] sm:flex-1">
                             <span className="text-xs font-medium text-muted-foreground">Mode</span>
                             <AppSelect
                                 value={modeFilter}
                                 onValueChange={setModeFilter}
+                                className="h-8 text-sm"
                                 options={[
                                     { value: ALL_VALUE, label: 'All Modes' },
-                                    ...filterOptions.modes.map((m) => ({ value: m, label: m })),
+                                    ...filterOptions.modes.map((m) => ({ value: m, label: MODE_LABELS[m] ?? m })),
                                 ]}
                             />
                         </div>
@@ -255,17 +290,33 @@ export const DeckStatsTab: React.FC<DeckStatsTabProps> = ({ deckId, deckName, de
                         {/* Dropdown + Add button */}
                         <div className="flex gap-2 items-end mb-3">
                             <div className="flex-1">
-                                <AppSelect
-                                    value={deckPickerValue}
-                                    onValueChange={setDeckPickerValue}
-                                    placeholder="Choose a deck..."
-                                    options={selectableDecks
-                                        .filter((d) => !additionalDeckIds.includes(d.id))
-                                        .map((d) => ({
-                                            value: d.id,
-                                            label: d.name,
-                                        }))}
-                                />
+                                <Select value={deckPickerValue} onValueChange={setDeckPickerValue}>
+                                    <SelectTrigger className="w-full">
+                                        <SelectValue placeholder="Choose a deck...">
+                                            {deckPickerValue && (() => {
+                                                const d = selectableDecks.find((d) => d.id === deckPickerValue);
+                                                return d ? (
+                                                    <span className="flex items-center gap-2">
+                                                        <InkColorIcons size="md" colors={d.inkColors.join('/')} className="flex items-center -space-x-1" />
+                                                        <span>{d.name}</span>
+                                                    </span>
+                                                ) : null;
+                                            })()}
+                                        </SelectValue>
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {selectableDecks
+                                            .filter((d) => !additionalDeckIds.includes(d.id))
+                                            .map((d) => (
+                                                <SelectItem key={d.id} value={d.id}>
+                                                    <span className="flex items-center gap-2">
+                                                        <InkColorIcons size="md" colors={d.inkColors.join('/')} className="flex items-center -space-x-1" />
+                                                        <span>{d.name}</span>
+                                                    </span>
+                                                </SelectItem>
+                                            ))}
+                                    </SelectContent>
+                                </Select>
                             </div>
                             <AppButton
                                 size="sm"
@@ -293,6 +344,7 @@ export const DeckStatsTab: React.FC<DeckStatsTabProps> = ({ deckId, deckName, de
                                             className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary/10 border border-primary/30 text-sm"
                                         >
                                             <InkColorIcons
+                                                size="md"
                                                 colors={deckInfo.inkColors.join('/')}
                                                 className="flex items-center -space-x-1"
                                             />
@@ -300,7 +352,8 @@ export const DeckStatsTab: React.FC<DeckStatsTabProps> = ({ deckId, deckName, de
                                             <button
                                                 type="button"
                                                 onClick={() => setAdditionalDeckIds((prev) => prev.filter((id) => id !== addedId))}
-                                                className="ml-1 w-4 h-4 flex items-center justify-center rounded-full hover:bg-destructive/20 text-muted-foreground hover:text-destructive transition-colors"
+                                                className="ml-1 w-6 h-6 sm:w-4 sm:h-4 flex items-center justify-center rounded-full hover:bg-destructive/20 text-muted-foreground hover:text-destructive transition-colors"
+                                                aria-label="Remove"
                                                 title="Remove"
                                             >
                                                 &times;
@@ -318,7 +371,7 @@ export const DeckStatsTab: React.FC<DeckStatsTabProps> = ({ deckId, deckName, de
             <OverallStatsCards overall={aggregatedStats} currentWinStreak={streaks.currentWinStreak} longestWinStreak={streaks.longestWinStreak} showStreaks={allFiltersSet} />
 
             {/* Charts row */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Card>
                     <CardHeader className="pb-2">
                         <h4 className="text-sm font-semibold text-foreground">Win / Loss / Draw</h4>
@@ -355,7 +408,7 @@ export const DeckStatsTab: React.FC<DeckStatsTabProps> = ({ deckId, deckName, de
                         </CardContent>
                     </Card>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <Card>
                             <CardHeader className="pb-2">
                                 <h4 className="text-sm font-semibold text-foreground">Match W/L/D (Bo3)</h4>

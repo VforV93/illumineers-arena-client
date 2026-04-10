@@ -1,25 +1,9 @@
 "use client";
 
 import React from "react";
-import { Card, CardContent } from "@/app/_components/ui/card";
 import type { IStatBlock } from "@/app/_hooks/data/deckStats.types";
 import { winRate, totalGames } from "./deckStatsUtils";
-
-interface KpiCardProps {
-    label: string;
-    value: string | number;
-    sub?: string;
-}
-
-const KpiCard: React.FC<KpiCardProps> = ({ label, value, sub }) => (
-    <Card className="flex-1 min-w-[120px]">
-        <CardContent className="p-4 flex flex-col gap-1">
-            <span className="text-xs text-muted-foreground uppercase tracking-wide">{label}</span>
-            <span className="text-2xl font-bold text-foreground">{value}</span>
-            {sub && <span className="text-xs text-muted-foreground">{sub}</span>}
-        </CardContent>
-    </Card>
-);
+import { KpiCard } from "@/app/_components/Stats/KpiCard";
 
 interface OverallStatsCardsProps {
     overall: IStatBlock;

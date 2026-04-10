@@ -52,10 +52,11 @@ export const MatchupTable: React.FC<MatchupTableProps> = ({ matchups }) => {
         <th
             className={`py-2 px-3 text-muted-foreground font-medium ${align} cursor-pointer hover:text-foreground transition-colors select-none`}
             onClick={() => handleSort(sortKeyVal)}
+            aria-sort={sortKey === sortKeyVal ? (sortDir === 'asc' ? 'ascending' : 'descending') : undefined}
         >
             {label}
             {sortKey === sortKeyVal && (
-                <span className="ml-1 text-[10px]">{sortDir === 'asc' ? '▲' : '▼'}</span>
+                <span className="ml-1 text-[10px]" aria-hidden="true">{sortDir === 'asc' ? '▲' : '▼'}</span>
             )}
         </th>
     );
@@ -70,7 +71,7 @@ export const MatchupTable: React.FC<MatchupTableProps> = ({ matchups }) => {
 
     return (
         <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="min-w-[480px] w-full text-sm">
                 <thead>
                     <tr className="border-b border-border text-left">
                         <SortHeader label="Opponent" sortKeyVal="opponent" align="text-left" />

@@ -3,23 +3,12 @@
 import React, { useMemo, useState } from 'react';
 import type { IRecentGameResult } from '@/app/_hooks/data/deckStats.types';
 import { InkColorIcons } from './InkColorIcons';
+import { RESULT_BG_CLASS, RESULT_TEXT_CLASS } from '@/app/_constants/statsColors';
 
 interface RecentResultsStripProps {
     results: IRecentGameResult[];
     max?: number;
 }
-
-const RESULT_COLORS: Record<string, string> = {
-    win: 'bg-green-500',
-    loss: 'bg-red-500',
-    draw: 'bg-gray-500',
-};
-
-const RESULT_TEXT_COLORS: Record<string, string> = {
-    win: 'text-green-400',
-    loss: 'text-red-400',
-    draw: 'text-gray-400',
-};
 
 type ResultSortKey = 'date' | 'result' | 'opponent' | 'play' | 'queue' | 'format' | 'mode';
 type SortDir = 'asc' | 'desc';
@@ -66,12 +55,13 @@ export const RecentResultsStrip: React.FC<RecentResultsStripProps> = ({
 
     const SortHeader: React.FC<{ label: string; sortKeyVal: ResultSortKey; align?: string }> = ({ label, sortKeyVal, align = 'text-left' }) => (
         <th
-            className={`py-1.5 px-2 text-muted-foreground font-medium ${align} cursor-pointer hover:text-foreground transition-colors select-none`}
+            className={`py-2 px-3 text-muted-foreground font-medium ${align} cursor-pointer hover:text-foreground transition-colors select-none`}
             onClick={() => handleSort(sortKeyVal)}
+            aria-sort={sortKey === sortKeyVal ? (sortDir === 'asc' ? 'ascending' : 'descending') : undefined}
         >
             {label}
             {sortKey === sortKeyVal && (
-                <span className="ml-1 text-[10px]">{sortDir === 'asc' ? '▲' : '▼'}</span>
+                <span className="ml-1 text-[10px]" aria-hidden="true">{sortDir === 'asc' ? '▲' : '▼'}</span>
             )}
         </th>
     );
@@ -91,7 +81,7 @@ export const RecentResultsStrip: React.FC<RecentResultsStripProps> = ({
                 {sorted.map((r, i) => (
                     <div
                         key={`${r.gameId}-${i}`}
-                        className={`w-5 h-5 rounded-full ${RESULT_COLORS[r.result] ?? 'bg-gray-500'} flex items-center justify-center text-[9px] font-bold text-white`}
+                        className={`w-5 h-5 rounded-full ${RESULT_BG_CLASS[r.result as keyof typeof RESULT_BG_CLASS] ?? 'bg-gray-500'} flex items-center justify-center text-[11px] font-bold text-white`}
                         title={`${r.result.toUpperCase()} vs ${r.opponentColors}${r.otp ? ' (OTP)' : ' (OTD)'} — ${new Date(r.playedAt).toLocaleDateString()}`}
                     >
                         {r.result.charAt(0).toUpperCase()}
@@ -101,7 +91,7 @@ export const RecentResultsStrip: React.FC<RecentResultsStripProps> = ({
 
             {/* Detailed list */}
             <div className="overflow-x-auto">
-                <table className="w-full text-xs">
+                <table className="min-w-[520px] w-full text-xs">
                     <thead>
                         <tr className="border-b border-border text-left">
                             <SortHeader label="Date" sortKeyVal="date" />
@@ -115,27 +105,27 @@ export const RecentResultsStrip: React.FC<RecentResultsStripProps> = ({
                     </thead>
                     <tbody>
                         {sorted.map((r, i) => (
-                            <tr key={`${r.gameId}-detail-${i}`} className="border-b border-border/30 hover:bg-muted/30">
-                                <td className="py-1.5 px-2 text-muted-foreground whitespace-nowrap">
+                            <tr key={`${r.gameId}-detail-${i}`} className="border-b border-border/50 hover:bg-muted/40">
+                                <td className="py-2 px-3 text-muted-foreground whitespace-nowrap">
                                     {new Date(r.playedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}{' '}
                                     <span className="text-muted-foreground/70">{new Date(r.playedAt).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}</span>
                                 </td>
-                                <td className="py-1.5 px-2">
-                                    <span className={`font-bold ${RESULT_TEXT_COLORS[r.result] ?? 'text-gray-400'}`}>
+                                <td className="py-2 px-3">
+                                    <span className={`font-bold ${RESULT_TEXT_CLASS[r.result as keyof typeof RESULT_TEXT_CLASS] ?? 'text-gray-400'}`}>
                                         {r.result.toUpperCase()}
                                     </span>
                                 </td>
-                                <td className="py-1.5 px-2">
-                                    <InkColorIcons colors={r.opponentColors} className="flex items-center -space-x-0.5" />
+                                <td className="py-2 px-3">
+                                    <InkColorIcons size="md" colors={r.opponentColors} className="flex items-center -space-x-0.5" />
                                 </td>
-                                <td className="py-1.5 px-2">
-                                    <span className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${r.otp ? 'bg-blue-500/20 text-blue-400' : 'bg-orange-500/20 text-orange-400'}`}>
+                                <td className="py-2 px-3">
+                                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${r.otp ? 'bg-blue-500/20 text-blue-400' : 'bg-orange-500/20 text-orange-400'}`}>
                                         {r.otp ? 'OTP' : 'OTD'}
                                     </span>
                                 </td>
-                                <td className="py-1.5 px-2 text-muted-foreground capitalize">{r.matchmakingType}</td>
-                                <td className="py-1.5 px-2 text-muted-foreground capitalize">{r.format}</td>
-                                <td className="py-1.5 px-2 text-muted-foreground capitalize">
+                                <td className="py-2 px-3 text-muted-foreground capitalize">{r.matchmakingType}</td>
+                                <td className="py-2 px-3 text-muted-foreground capitalize">{r.format}</td>
+                                <td className="py-2 px-3 text-muted-foreground capitalize">
                                     {r.mode === 'bestOfOne' ? 'Bo1' : r.mode === 'bestOfThree' ? 'Bo3' : r.mode}
                                 </td>
                             </tr>

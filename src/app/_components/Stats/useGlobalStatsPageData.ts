@@ -16,10 +16,16 @@ import {
     advantageLabel,
 } from "./globalStatsUtils";
 import type { GlobalStatsFilters } from "@/app/_hooks/data/globalStats.types";
+import { GamesToWinMode } from "@/app/_constants/constants";
 
 export type TimeMode = "allTime" | "byWeek";
 
 const ALL = "__all__";
+
+const MODE_LABELS: Record<string, string> = {
+    [GamesToWinMode.BestOfOne]: 'Best of One',
+    [GamesToWinMode.BestOfThree]: 'Best of Three',
+};
 
 export function useGlobalStatsPageData() {
     // ---- Time mode ----
@@ -174,7 +180,7 @@ export function useGlobalStatsPageData() {
 
     const modeOptions = useMemo(() => [
         { value: ALL, label: "All modes" },
-        ...availableFilters.modes.map((v) => ({ value: v, label: v })),
+        ...availableFilters.modes.map((v) => ({ value: v, label: MODE_LABELS[v] ?? v })),
     ], [availableFilters.modes]);
 
     // ---- Week navigation helpers ----

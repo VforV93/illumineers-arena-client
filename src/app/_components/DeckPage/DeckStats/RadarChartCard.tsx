@@ -2,6 +2,8 @@
 
 import React, { useMemo } from 'react';
 import { Card, CardContent, CardHeader } from '@/app/_components/ui/card';
+import { ToggleButtonGroup } from '@/app/_components/ui/ToggleButtonGroup';
+import { AppCheckbox } from '@/app/_components/ui/AppCheckbox';
 import { MatchupRadarChart } from './MatchupRadarChart';
 import type { MatchupRadarSeries, RadarViewMode } from './MatchupRadarChart';
 import type { IColorMatchupRecord } from '@/app/_hooks/data/deckStats.types';
@@ -86,32 +88,19 @@ export const RadarChartCard: React.FC<RadarChartCardProps> = ({
                     </div>
                     <div className="flex items-center gap-3">
                         {/* Total / OTP / OTD multi-toggle */}
-                        <div className="flex items-center rounded-md border border-border overflow-hidden text-xs">
-                            {(['total', 'otp', 'otd'] as RadarViewMode[]).map((mode) => (
-                                <button
-                                    key={mode}
-                                    type="button"
-                                    onClick={() => handleToggleMode(mode)}
-                                    className={`px-3 py-1 transition-colors ${
-                                        viewModes.has(mode)
-                                            ? 'bg-primary text-primary-foreground'
-                                            : 'text-muted-foreground hover:bg-muted/60'
-                                    }`}
-                                >
-                                    {mode === 'total' ? 'Total' : mode.toUpperCase()}
-                                </button>
-                            ))}
-                        </div>
+                        <ToggleButtonGroup
+                            options={['total', 'otp', 'otd'] as const}
+                            selected={viewModes}
+                            onToggle={handleToggleMode}
+                            renderLabel={(mode) => mode === 'total' ? 'Total' : mode.toUpperCase()}
+                            size="xs"
+                        />
                         {showAggregatedToggle && (
-                            <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
-                                <input
-                                    type="checkbox"
-                                    checked={showAggregated}
-                                    onChange={(e) => onShowAggregatedChange(e.target.checked)}
-                                    className="rounded border-border"
-                                />
-                                Show aggregated
-                            </label>
+                            <AppCheckbox
+                                checked={showAggregated}
+                                onCheckedChange={onShowAggregatedChange}
+                                label={<span className="text-xs text-muted-foreground">Show aggregated</span>}
+                            />
                         )}
                     </div>
                 </div>
@@ -125,7 +114,8 @@ export const RadarChartCard: React.FC<RadarChartCardProps> = ({
                             max={maxGames}
                             value={minGames}
                             onChange={(e) => setMinGames(Number(e.target.value))}
-                            className="flex-1 h-1.5 accent-primary"
+                            className="flex-1 h-2.5 rounded-full appearance-none cursor-pointer bg-muted accent-primary"
+                            aria-label={minGamesLabel}
                         />
                         <span className="text-xs font-medium text-foreground min-w-[24px] text-right">{minGames}</span>
                     </div>

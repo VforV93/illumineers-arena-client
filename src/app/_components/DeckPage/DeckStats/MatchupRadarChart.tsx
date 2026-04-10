@@ -1,18 +1,18 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
     RadarChart,
     Radar,
     PolarGrid,
     PolarAngleAxis,
     PolarRadiusAxis,
-    ResponsiveContainer,
     Legend,
     Tooltip,
 } from "recharts";
 import type { IColorMatchupRecord } from "@/app/_hooks/data/deckStats.types";
 import { winRate, totalGames } from "./deckStatsUtils";
+import { SERIES_COLORS } from "@/app/_constants/statsColors";
 
 export type RadarViewMode = "total" | "otp" | "otd";
 
@@ -33,17 +33,6 @@ interface MatchupRadarChartProps {
     /** Minimum total games for a matchup to appear in the chart */
     minGames?: number;
 }
-
-const SERIES_COLORS = [
-    "#3b82f6", // blue
-    "#f59e0b", // amber
-    "#10b981", // emerald
-    "#ef4444", // red
-    "#8b5cf6", // violet
-    "#ec4899", // pink
-    "#06b6d4", // cyan
-    "#84cc16", // lime
-];
 
 /** Returns win rate from the correct slice of a matchup record. */
 function matchupWinRate(m: IColorMatchupRecord, mode: RadarViewMode): number {
@@ -71,13 +60,22 @@ const InkColorTick: React.FC<{
         .split(" / ")
         .map((c) => c.toLowerCase().trim());
 
-    const iconSize = 16;
+    const iconSize = 20;
     const gap = 2;
+    const pad = 4;
     const totalWidth = colors.length * iconSize + (colors.length - 1) * gap;
     const startX = x - totalWidth / 2;
 
     return (
         <g>
+            <rect
+                x={startX - pad}
+                y={y - iconSize / 2 - pad}
+                width={totalWidth + pad * 2}
+                height={iconSize + pad * 2}
+                rx={5}
+                fill="rgba(11,16,42,0.7)"
+            />
             {colors.map((color, i) => (
                 <image
                     key={color}
@@ -99,6 +97,27 @@ export const MatchupRadarChart: React.FC<MatchupRadarChartProps> = ({
     viewMode = "total",
     minGames,
 }) => {
+    const wrapperRef = useRef<HTMLDivElement | null>(null);
+    const [chartSize, setChartSize] = useState({ width: 0, height: 0 });
+
+    useEffect(() => {
+        const el = wrapperRef.current;
+        if (!el) return;
+
+        const updateSize = () => {
+            setChartSize({
+                width: el.clientWidth,
+                height: el.clientHeight,
+            });
+        };
+
+        updateSize();
+
+        const observer = new ResizeObserver(updateSize);
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, []);
+
     const minGamesThreshold = minGames ?? 0;
 
     // Collect all unique opponent colors that pass the threshold.
@@ -151,10 +170,10 @@ export const MatchupRadarChart: React.FC<MatchupRadarChartProps> = ({
     });
 
     return (
-        <div className="w-full h-[400px]">
-            <ResponsiveContainer width="100%" height="100%">
-                <RadarChart cx="50%" cy="50%" outerRadius="70%" data={data}>
-                    <PolarGrid stroke="rgba(255,255,255,0.15)" />
+        <div ref={wrapperRef} className="w-full min-w-0 min-h-[280px] h-[280px] sm:min-h-[320px] sm:h-[320px] md:min-h-[400px] md:h-[400px]">
+            {chartSize.width > 0 && chartSize.height > 0 && (
+                <RadarChart width={chartSize.width} height={chartSize.height} cx="50%" cy="50%" outerRadius="70%" data={data}>
+                    <PolarGrid stroke="rgba(255,255,255,0.2)" />
                     <PolarAngleAxis
                         dataKey="matchup"
                         tick={<InkColorTick />}
@@ -162,7 +181,7 @@ export const MatchupRadarChart: React.FC<MatchupRadarChartProps> = ({
                     <PolarRadiusAxis
                         angle={90}
                         domain={[0, 100]}
-                        tick={{ fill: "#d1d5db", fontSize: 10 }}
+                        tick={{ fill: "#ffffff", fontSize: 10 }}
                         tickFormatter={(v: number) => `${v}%`}
                     />
                     {series.map((s, i) => (
@@ -188,10 +207,10 @@ export const MatchupRadarChart: React.FC<MatchupRadarChartProps> = ({
                     )}
                     <Tooltip
                         contentStyle={{
-                            backgroundColor: "hsl(var(--popover))",
-                            border: "1px solid hsl(var(--border))",
+                            backgroundColor: "#0b102a",
+                            border: "1px solid rgba(148,163,184,0.5)",
                             borderRadius: "8px",
-                            color: "hsl(var(--popover-foreground))",
+                            color: "#f9fafb",
                         }}
                         formatter={(value: unknown) => [
                             typeof value === "number" ? `${value.toFixed(1)}%` : String(value),
@@ -199,7 +218,7 @@ export const MatchupRadarChart: React.FC<MatchupRadarChartProps> = ({
                     />
                     {(series.length > 1 || (showAggregated && aggregatedMatchups && series.length > 1)) && <Legend />}
                 </RadarChart>
-            </ResponsiveContainer>
+            )}
         </div>
     );
 };

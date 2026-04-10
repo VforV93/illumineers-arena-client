@@ -1,9 +1,19 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, BarChart3, Users, Clock, TrendingUp } from "lucide-react";
 import { Card, CardContent, CardHeader } from "@/app/_components/ui/card";
 import { AppSelect } from "@/app/_components/ui/AppSelect/AppSelect";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/app/_components/ui/select";
+import { FormatBadge } from "@/app/_components/ui/badge";
+import type { LorcanaGameFormat } from "@/app/_constants/constants";
+import { ToggleButtonGroup } from "@/app/_components/ui/ToggleButtonGroup";
 import { MatchupMatrix } from "@/app/_components/Stats/MatchupMatrix";
 import { KpiCard } from "./KpiCard";
 import { PlayDrawBar } from "./PlayDrawBar";
@@ -50,6 +60,8 @@ export const GlobalStatsPage: React.FC = () => {
         hasData,
     } = useGlobalStatsPageData();
 
+    const timeModeSet = useMemo(() => new Set([timeMode]), [timeMode]);
+
     // UI-only controls for radar charts and matrix sliders
     const gameRadarControls = useRadarControls(colorPairRecords);
     const matchRadarControls = useRadarControls(matchColorPairRecords);
@@ -57,7 +69,7 @@ export const GlobalStatsPage: React.FC = () => {
     const [matchMatrixMinGames, setMatchMatrixMinGames] = useState(1);
 
     return (
-        <div className="space-y-6">
+        <div className="space-y-6 pt-3">
             {/* Title */}
             <div className="flex flex-col gap-1">
                 <h1 className="text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2">
@@ -71,25 +83,13 @@ export const GlobalStatsPage: React.FC = () => {
 
             {/* Time mode toggle + week navigator */}
             <div className="flex flex-wrap items-center gap-3">
-                <div className="flex items-center rounded-md border border-border overflow-hidden text-sm">
-                    {(["allTime", "byWeek"] as TimeMode[]).map((mode) => (
-                        <button
-                            key={mode}
-                            type="button"
-                            onClick={() => {
-                                setTimeMode(mode);
-                                setWeekIndex(0);
-                            }}
-                            className={`px-4 py-1.5 transition-colors ${
-                                timeMode === mode
-                                    ? "bg-primary text-primary-foreground font-medium"
-                                    : "text-muted-foreground hover:bg-muted/60"
-                            }`}
-                        >
-                            {mode === "allTime" ? "All Time" : "By Week"}
-                        </button>
-                    ))}
-                </div>
+                <ToggleButtonGroup
+                    options={["allTime", "byWeek"] as const}
+                    selected={timeModeSet}
+                    onToggle={(mode) => { setTimeMode(mode); setWeekIndex(0); }}
+                    renderLabel={(mode) => mode === "allTime" ? "All Time" : "By Week"}
+                    size="sm"
+                />
 
                 {timeMode === "allTime" && setOptions.length > 0 && (
                     <AppSelect
@@ -97,7 +97,7 @@ export const GlobalStatsPage: React.FC = () => {
                         onValueChange={setSelectedSetId}
                         options={setOptions}
                         placeholder="Select set..."
-                        className="w-[180px] h-8 text-sm"
+                        className="w-full sm:w-[200px] h-8 text-sm"
                     />
                 )}
 
@@ -107,22 +107,22 @@ export const GlobalStatsPage: React.FC = () => {
                             type="button"
                             onClick={() => setWeekIndex((i) => i + 1)}
                             disabled={!canGoPrev}
-                            className="p-1 rounded hover:bg-muted/60 disabled:opacity-40 transition-colors"
+                            className="p-2 sm:p-1 rounded hover:bg-muted/60 disabled:opacity-40 transition-colors"
                             aria-label="Previous week"
                         >
-                            <ChevronLeft className="w-4 h-4" />
+                            <ChevronLeft className="w-5 h-5 sm:w-4 sm:h-4" />
                         </button>
-                        <span className="text-sm text-foreground min-w-[180px] text-center">
+                        <span className="text-sm text-foreground min-w-[140px] sm:min-w-[180px] text-center">
                             {weekLabel}
                         </span>
                         <button
                             type="button"
                             onClick={() => setWeekIndex((i) => i - 1)}
                             disabled={!canGoNext}
-                            className="p-1 rounded hover:bg-muted/60 disabled:opacity-40 transition-colors"
+                            className="p-2 sm:p-1 rounded hover:bg-muted/60 disabled:opacity-40 transition-colors"
                             aria-label="Next week"
                         >
-                            <ChevronRight className="w-4 h-4" />
+                            <ChevronRight className="w-5 h-5 sm:w-4 sm:h-4" />
                         </button>
 
                         {setOptions.length > 0 && (
@@ -131,7 +131,7 @@ export const GlobalStatsPage: React.FC = () => {
                                 onValueChange={setSelectedSetId}
                                 options={setOptions}
                                 placeholder="All sets"
-                                className="w-[160px] h-8 text-sm"
+                                className="w-full sm:w-[200px] h-8 text-sm"
                             />
                         )}
                     </div>
@@ -139,27 +139,37 @@ export const GlobalStatsPage: React.FC = () => {
             </div>
 
             {/* Filter row */}
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2">
                 <AppSelect
                     value={filterMatchmakingType}
                     onValueChange={setFilterMatchmakingType}
                     options={matchmakingTypeOptions}
                     placeholder="All queues"
-                    className="w-[140px] h-8 text-sm"
+                    className="w-full sm:w-[140px] h-8 text-sm"
                 />
-                <AppSelect
-                    value={filterFormat}
-                    onValueChange={setFilterFormat}
-                    options={formatOptions}
-                    placeholder="All formats"
-                    className="w-[140px] h-8 text-sm"
-                />
+                <Select value={filterFormat} onValueChange={setFilterFormat}>
+                    <SelectTrigger className="w-full sm:w-[140px] h-8 text-sm text-left">
+                        <SelectValue placeholder="All formats">
+                            {filterFormat === formatOptions[0]?.value
+                                ? 'All formats'
+                                : <FormatBadge format={filterFormat as LorcanaGameFormat} fullLabel className="text-[10px]" />}
+                        </SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value={formatOptions[0]?.value ?? '__all__'}>All formats</SelectItem>
+                        {formatOptions.slice(1).map((opt) => (
+                            <SelectItem key={opt.value} value={opt.value}>
+                                <FormatBadge format={opt.value as LorcanaGameFormat} fullLabel className="text-[10px]" />
+                            </SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
                 <AppSelect
                     value={filterMode}
                     onValueChange={setFilterMode}
                     options={modeOptions}
                     placeholder="All modes"
-                    className="w-[140px] h-8 text-sm"
+                    className="w-full sm:w-[140px] h-8 text-sm"
                 />
             </div>
 
@@ -209,7 +219,7 @@ export const GlobalStatsPage: React.FC = () => {
                     </div>
 
                     {/* Play / Draw Impact */}
-                    <div className={`grid gap-4 ${showBo3 ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1'}`}>
+                    <div className={`grid gap-4 ${showBo3 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'}`}>
                         <Card>
                             <CardHeader className="pb-2">
                                 <h4 className="text-sm font-semibold text-foreground">

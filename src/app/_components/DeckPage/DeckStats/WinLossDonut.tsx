@@ -11,15 +11,16 @@ import {
 } from "recharts";
 import type { IWinLossRecord } from "@/app/_hooks/data/deckStats.types";
 import { totalGames } from "./deckStatsUtils";
+import { CHART_FILL } from "@/app/_constants/statsColors";
 
 interface WinLossDonutProps {
     record: IWinLossRecord;
 }
 
 const COLORS = {
-    Wins: "#22c55e",
-    Losses: "#ef4444",
-    Draws: "#6b7280",
+    Wins: CHART_FILL.win,
+    Losses: CHART_FILL.loss,
+    Draws: CHART_FILL.draw,
 };
 
 export const WinLossDonut: React.FC<WinLossDonutProps> = ({ record }) => {
@@ -68,9 +69,9 @@ export const WinLossDonut: React.FC<WinLossDonutProps> = ({ record }) => {
                                 : String(value),
                             name,
                         ]}
-                        contentStyle={{ background: "hsl(var(--popover))", border: "1px solid hsl(var(--border))", borderRadius: "8px" }}
-                        labelStyle={{ color: "hsl(var(--popover-foreground))" }}
-                        itemStyle={{ color: "hsl(var(--popover-foreground))" }}
+                        contentStyle={{ background: "#0b102a", border: "1px solid rgba(148,163,184,0.5)", borderRadius: "8px" }}
+                        labelStyle={{ color: "#f9fafb" }}
+                        itemStyle={{ color: "#f9fafb" }}
                     />
                     <Legend />
                 </PieChart>

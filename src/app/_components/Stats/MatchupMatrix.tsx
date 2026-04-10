@@ -68,7 +68,8 @@ export const MatchupMatrix: React.FC<MatchupMatrixProps> = ({
                         max={maxGames}
                         value={minGames}
                         onChange={(e) => onMinGamesChange(Number(e.target.value))}
-                        className="flex-1 h-1.5 accent-primary"
+                        className="flex-1 h-2.5 rounded-full appearance-none cursor-pointer bg-muted accent-primary"
+                        aria-label="Minimum games filter"
                     />
                     <span className="text-xs font-medium text-foreground min-w-[24px] text-right">
                         {minGames}
@@ -81,14 +82,16 @@ export const MatchupMatrix: React.FC<MatchupMatrixProps> = ({
                         No matchup data available.
                     </p>
                 ) : (
-                    <div className="overflow-x-auto">
-                        <table className="border-collapse text-xs">
+                    <>
+                    <p className="text-xs text-muted-foreground mb-2 sm:hidden">Scroll horizontally to view full matrix</p>
+                    <div className="overflow-x-auto relative">
+                        <table className="text-xs border border-border/50">
                             <thead>
-                                <tr>
+                                <tr className="border-b border-border/50">
                                     {/* Top-left corner: empty */}
-                                    <th className="p-1 min-w-[48px]" />
+                                    <th className="p-1.5 min-w-[48px] border-r border-border/50" />
                                     {colorPairs.map((col) => (
-                                        <th key={col} className="p-1 text-center">
+                                        <th key={col} className="p-1.5 text-center border-r border-border/50 last:border-r-0">
                                             <InkColorIcons
                                                 colors={col}
                                                 size="sm"
@@ -100,9 +103,9 @@ export const MatchupMatrix: React.FC<MatchupMatrixProps> = ({
                             </thead>
                             <tbody>
                                 {colorPairs.map((row) => (
-                                    <tr key={row}>
+                                    <tr key={row} className="border-b border-border/50 last:border-b-0">
                                         {/* Row header */}
-                                        <td className="p-1 pr-2">
+                                        <td className="p-1.5 pr-2 border-r border-border/50">
                                             <InkColorIcons
                                                 colors={row}
                                                 size="sm"
@@ -139,7 +142,7 @@ export const MatchupMatrix: React.FC<MatchupMatrixProps> = ({
                                             return (
                                                 <td
                                                     key={col}
-                                                    className={`p-1 text-center rounded transition-opacity ${bgClass}`}
+                                                    className={`p-1.5 text-center transition-opacity border-r border-border/50 last:border-r-0 ${bgClass}`}
                                                     title={titleText}
                                                 >
                                                     {count > 0 ? (
@@ -165,6 +168,7 @@ export const MatchupMatrix: React.FC<MatchupMatrixProps> = ({
                             </tbody>
                         </table>
                     </div>
+                    </>
                 )}
             </CardContent>
         </Card>
