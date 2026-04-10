@@ -26,6 +26,7 @@ import { cn } from '@/lib/utils';
 const NAV_LINKS = [
     { href: '/Unimplemented', label: 'Unimplemented' },
     { href: '/DeckPage', label: 'Decks' },
+    { href: '/Stats', label: 'Stats' },
     { href: '/News', label: 'News' },
     { href: '/Terms', label: 'Terms' },
 ] as const;

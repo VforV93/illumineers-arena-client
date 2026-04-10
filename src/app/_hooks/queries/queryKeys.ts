@@ -61,3 +61,12 @@ export const DECK_STATS_QUERY_KEYS = {
   IDS: ['deck-stats', 'ids'] as const,
 } as const;
 
+// Global stats query keys
+export const GLOBAL_STATS_QUERY_KEYS = {
+  ALL: ['global-stats'] as const,
+  SET: (setId: string) => ['global-stats', 'set', setId] as const,
+  WEEKLY: (weekId: string) => ['global-stats', 'weekly', weekId] as const,
+  WEEK_LIST: ['global-stats', 'week-list'] as const,
+  AVAILABLE_SETS: ['global-stats', 'available-sets'] as const,
+} as const;
+

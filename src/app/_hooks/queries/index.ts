@@ -34,6 +34,14 @@ export {
     type ILorcanaSetEntity,
 } from './useLorcanaSetsQuery';
 
+/* Global stats queries */
+export {
+    useSetGameStatsQuery,
+    useWeeklyGameStatsQuery,
+    useAvailableWeeksQuery,
+    useAvailableSetIdsQuery,
+} from './useGlobalStatsQuery';
+
 /* Deck-related queries */
 export { useDeckQuery } from './deck/useDeckQuery';
 export { useFavouriteDeck } from './deck/useFavouriteDeck';

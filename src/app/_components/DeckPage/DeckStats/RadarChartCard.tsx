@@ -1,11 +1,54 @@
 'use client';
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Card, CardContent, CardHeader } from '@/app/_components/ui/card';
 import { MatchupRadarChart } from './MatchupRadarChart';
 import type { MatchupRadarSeries, RadarViewMode } from './MatchupRadarChart';
 import type { IColorMatchupRecord } from '@/app/_hooks/data/deckStats.types';
+import { winRate, totalGames } from './deckStatsUtils';
 import type { RadarControls } from './useRadarControls';
+
+/**
+ * When multiple view modes are selected (e.g. Total + OTP + OTD), renders them
+ * as separate series on a SINGLE radar chart instead of separate charts.
+ * Each mode becomes its own colored series with a label.
+ */
+const MultiModeRadar: React.FC<{
+    series: MatchupRadarSeries[];
+    aggregatedMatchups: IColorMatchupRecord[] | undefined;
+    modes: RadarViewMode[];
+    minGames: number;
+}> = ({ series, aggregatedMatchups, modes, minGames }) => {
+    // Build one series per mode from the first series' matchups
+    // (for global stats, series has 1 entry; for deck stats it may have multiple)
+    const source = aggregatedMatchups ?? (series.length > 0 ? series[0].matchups : []);
+
+    const multiSeries: MatchupRadarSeries[] = useMemo(() => {
+        return modes.map((mode) => {
+            const label = mode === 'total' ? 'Total' : mode.toUpperCase();
+            const matchups: IColorMatchupRecord[] = source.map((m) => {
+                // Create a modified record where "total" shows the win rate for this mode
+                const modeRecord = mode === 'otp' ? m.otp : mode === 'otd' ? m.otd : m.total;
+                return {
+                    opponentColors: m.opponentColors,
+                    total: modeRecord,
+                    otp: modeRecord,
+                    otd: modeRecord,
+                };
+            });
+            return { label, matchups };
+        });
+    }, [source, modes]);
+
+    return (
+        <MatchupRadarChart
+            series={multiSeries}
+            showAggregated={false}
+            viewMode="total"
+            minGames={minGames}
+        />
+    );
+};
 
 interface RadarChartCardProps {
     title: string;
@@ -98,22 +141,12 @@ export const RadarChartCard: React.FC<RadarChartCardProps> = ({
                         minGames={minGames}
                     />
                 ) : (
-                    <div className={`grid gap-4 ${sortedModes.length === 2 ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1 md:grid-cols-3'}`}>
-                        {sortedModes.map((mode) => (
-                            <div key={mode} className="flex flex-col items-center gap-1">
-                                <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                                    {mode === 'total' ? 'Total' : mode.toUpperCase()}
-                                </span>
-                                <MatchupRadarChart
-                                    series={series}
-                                    showAggregated={showAggregated}
-                                    aggregatedMatchups={aggregatedMatchups}
-                                    viewMode={mode}
-                                    minGames={minGames}
-                                />
-                            </div>
-                        ))}
-                    </div>
+                    <MultiModeRadar
+                        series={series}
+                        aggregatedMatchups={aggregatedMatchups}
+                        modes={sortedModes}
+                        minGames={minGames}
+                    />
                 )}
             </CardContent>
         </Card>
