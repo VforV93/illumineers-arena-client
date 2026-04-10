@@ -29,6 +29,11 @@ export { useChangeAvatarMutation } from './useUserQuery';
 export { useChangeCardbackMutation } from './useUserQuery';
 export { useUsernameChangeInfoQuery } from './useUserQuery';
 
+export {
+    useLorcanaSetsQuery,
+    type ILorcanaSetEntity,
+} from './useLorcanaSetsQuery';
+
 /* Deck-related queries */
 export { useDeckQuery } from './deck/useDeckQuery';
 export { useFavouriteDeck } from './deck/useFavouriteDeck';

@@ -48,4 +48,9 @@ export const RUNTIME_SETTINGS_QUERY_KEYS = {
   ALL: ['runtime-settings'] as const,
 } as const;
 
+// Lorcana sets
+export const LORCANA_SETS_QUERY_KEYS = {
+  ALL: ['lorcana-sets'] as const,
+} as const;
+
 
