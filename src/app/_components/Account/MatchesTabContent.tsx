@@ -12,6 +12,7 @@ interface MatchesTabContentProps {
     onFetchNextPage: () => void;
     myUserId: string;
     onViewLog: (gameId: string) => void;
+    onViewDeck: (deckId: string, opponentName: string) => void;
 }
 
 export const MatchesTabContent: React.FC<MatchesTabContentProps> = ({
@@ -22,6 +23,7 @@ export const MatchesTabContent: React.FC<MatchesTabContentProps> = ({
     onFetchNextPage,
     myUserId,
     onViewLog,
+    onViewDeck,
 }) => (
     <div className="space-y-0">
         {isLoading && (
@@ -40,6 +42,7 @@ export const MatchesTabContent: React.FC<MatchesTabContentProps> = ({
                 game={match}
                 myUserId={myUserId}
                 onViewLog={onViewLog}
+                onViewDeck={onViewDeck}
             />
         ))}
         {hasNextPage && (

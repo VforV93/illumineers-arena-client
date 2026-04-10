@@ -2,7 +2,6 @@
 
 import React from "react";
 import { Clipboard, List, FileText, Bot } from "lucide-react";
-import NextLink from "@/app/_components/shared/NextLink/NextLink";
 import PlayerAvatar from "@/app/_components/_sharedcomponents/PlayerAvatar/PlayerAvatar";
 import { InkColorIcons } from "@/app/_components/DeckPage/DeckStats/InkColorIcons";
 import { formatTimeAgo } from "./accountUtils";
@@ -13,6 +12,7 @@ import type { Role } from "@/app/_utils/roleUtils";
 interface GameHistoryRowProps {
     game: IMyGameRecord;
     onViewLog: (gameId: string) => void;
+    onViewDeck: (deckId: string, opponentName: string) => void;
 }
 
 function OtpBadge({ wasOtp }: { wasOtp: boolean }) {
@@ -34,7 +34,7 @@ function Dot() {
     return <span className="text-muted-foreground/50 text-xs select-none">&middot;</span>;
 }
 
-export const GameHistoryRow: React.FC<GameHistoryRowProps> = ({ game, onViewLog }) => {
+export const GameHistoryRow: React.FC<GameHistoryRowProps> = ({ game, onViewLog, onViewDeck }) => {
     const myColors = game.myDeckColors ? game.myDeckColors.join("/") : null;
     const oppColors = game.opponentDeckColors ? game.opponentDeckColors.join("/") : null;
     const opponentIsBot = isBot(game.matchmakingType);
@@ -110,16 +110,15 @@ export const GameHistoryRow: React.FC<GameHistoryRowProps> = ({ game, onViewLog 
                     <Clipboard className="w-3.5 h-3.5" />
                 </button>
 
-                <NextLink href={`/DeckPage/${game.myDeckId}`}>
-                    <button
-                        type="button"
-                        title="View decklist"
-                        className="p-1.5 rounded text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-                        aria-label="View decklist"
-                    >
-                        <List className="w-3.5 h-3.5" />
-                    </button>
-                </NextLink>
+                <button
+                    type="button"
+                    onClick={() => onViewDeck(game.myDeckId, game.opponentSnapshot.username)}
+                    title="View decklist"
+                    className="p-1.5 rounded text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                    aria-label="View decklist"
+                >
+                    <List className="w-3.5 h-3.5" />
+                </button>
 
                 <button
                     type="button"

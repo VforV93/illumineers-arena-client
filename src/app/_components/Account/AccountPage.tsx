@@ -5,6 +5,7 @@ import { History, BarChart3, Trophy, TrendingUp, Percent, Download } from "lucid
 import { KpiCard } from "@/app/_components/Stats/KpiCard";
 import { AppTabs } from "@/app/_components/ui/AppTabs/AppTabs";
 import { GameLogDialog } from "./GameLogDialog";
+import { DeckSummaryDialog } from "./DeckSummaryDialog";
 import { AccountFilterBar } from "./AccountFilterBar";
 import { GamesTabContent } from "./GamesTabContent";
 import { MatchesTabContent } from "./MatchesTabContent";
@@ -14,6 +15,7 @@ import { useGameHistoryQuery, useGameStatsQuery, useMatchStatsQuery } from "@/ap
 
 export const AccountPage: React.FC = () => {
     const [gameLogGameId, setGameLogGameId] = useState<string | null>(null);
+    const [deckDialogState, setDeckDialogState] = useState<{ deckId: string; opponentName: string } | null>(null);
 
     const {
         userId,
@@ -121,6 +123,7 @@ export const AccountPage: React.FC = () => {
                               isFetchingNextPage={isFetchingNextBo1}
                               onFetchNextPage={() => void fetchNextBo1()}
                               onViewLog={setGameLogGameId}
+                              onViewDeck={(deckId, oppName) => setDeckDialogState({ deckId, opponentName: oppName })}
                           />
                       ),
                   },
@@ -140,6 +143,7 @@ export const AccountPage: React.FC = () => {
                               onFetchNextPage={() => void fetchNextBo3()}
                               myUserId={userId}
                               onViewLog={setGameLogGameId}
+                              onViewDeck={(deckId, oppName) => setDeckDialogState({ deckId, opponentName: oppName })}
                           />
                       ),
                   },
@@ -284,6 +288,11 @@ export const AccountPage: React.FC = () => {
             )}
 
             <GameLogDialog gameId={gameLogGameId} onClose={() => setGameLogGameId(null)} />
+            <DeckSummaryDialog
+                deckId={deckDialogState?.deckId ?? null}
+                opponentName={deckDialogState?.opponentName ?? ""}
+                onClose={() => setDeckDialogState(null)}
+            />
         </div>
     );
 };

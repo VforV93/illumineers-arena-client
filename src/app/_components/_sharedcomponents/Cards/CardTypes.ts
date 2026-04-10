@@ -212,6 +212,7 @@ export interface IDeckStats {
 export interface IDeckDetailedData {
     id: string;
     userId: string;
+    isDeleted?: boolean;
     deck: {
         name: string;
         favourite: boolean;

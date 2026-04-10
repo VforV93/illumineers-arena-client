@@ -1,9 +1,9 @@
 import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query';
 import { useSession } from 'next-auth/react';
 import { useUser } from '@/app/_contexts/User.context';
-import { StoredDeck, DisplayDeck } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
+import { StoredDeck, DisplayDeck, IDeckDetailedData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import { convertToDisplayDecks } from '@/app/_utils/DeckStorageUtils';
-import { loadDecks, deleteDecks, toggleFavouriteDeck, saveDeckToServer, editDeckOnServer, type EditDeckResult } from '@/app/_hooks/data/decks';
+import { loadDecks, deleteDecks, toggleFavouriteDeck, saveDeckToServer, editDeckOnServer, restoreDeckOnServer, type EditDeckResult } from '@/app/_hooks/data/decks';
 import { IDeckData } from '@/app/_hooks/data/cards';
 import { DECK_QUERY_KEYS } from '../queryKeys';
 
@@ -193,5 +193,15 @@ export const useDecksQuery = (options: UseDecksQueryOptions = {}) => {
         saveDeck: saveDeckHandler,
         editDeck: editDeckHandler,
     };
+};
+
+export const useRestoreDeckMutation = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: (deck: IDeckDetailedData) => restoreDeckOnServer(deck),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: DECK_QUERY_KEYS.ALL });
+        },
+    });
 };
 

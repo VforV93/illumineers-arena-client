@@ -15,9 +15,10 @@ interface MatchHistoryRowProps {
     game: IMyGameRecord;
     myUserId: string;
     onViewLog: (gameId: string) => void;
+    onViewDeck: (deckId: string, opponentName: string) => void;
 }
 
-export const MatchHistoryRow: React.FC<MatchHistoryRowProps> = ({ game, myUserId, onViewLog }) => {
+export const MatchHistoryRow: React.FC<MatchHistoryRowProps> = ({ game, myUserId, onViewLog, onViewDeck }) => {
     const [isExpanded, setIsExpanded] = useState(false);
     const myColors = game.myDeckColors ? game.myDeckColors.join("/") : null;
     const oppColors = game.opponentDeckColors ? game.opponentDeckColors.join("/") : null;
@@ -117,7 +118,7 @@ export const MatchHistoryRow: React.FC<MatchHistoryRowProps> = ({ game, myUserId
                     )}
                     {!isLoadingGames &&
                         normalizedGames.map((g) => (
-                            <GameHistoryRow key={g.gameId} game={g} onViewLog={onViewLog} />
+                            <GameHistoryRow key={g.gameId} game={g} onViewLog={onViewLog} onViewDeck={onViewDeck} />
                         ))}
                 </div>
             )}

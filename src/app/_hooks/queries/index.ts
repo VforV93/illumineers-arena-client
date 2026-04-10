@@ -45,7 +45,7 @@ export {
 /* Deck-related queries */
 export { useDeckQuery } from './deck/useDeckQuery';
 export { useFavouriteDeck } from './deck/useFavouriteDeck';
-export { useDecksQuery } from './deck/useDecksQuery';
+export { useDecksQuery, useRestoreDeckMutation } from './deck/useDecksQuery';
 export { useDeckStatsQuery, useDeckStatsBatchQuery, useDeckStatIdsQuery } from './deck/useDeckStatsQuery';
 
 /* Account / game history queries */

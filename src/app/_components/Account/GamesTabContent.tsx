@@ -11,6 +11,7 @@ interface GamesTabContentProps {
     isFetchingNextPage: boolean;
     onFetchNextPage: () => void;
     onViewLog: (gameId: string) => void;
+    onViewDeck: (deckId: string, opponentName: string) => void;
 }
 
 export const GamesTabContent: React.FC<GamesTabContentProps> = ({
@@ -20,6 +21,7 @@ export const GamesTabContent: React.FC<GamesTabContentProps> = ({
     isFetchingNextPage,
     onFetchNextPage,
     onViewLog,
+    onViewDeck,
 }) => (
     <div className="space-y-0">
         {isLoading && (
@@ -33,7 +35,7 @@ export const GamesTabContent: React.FC<GamesTabContentProps> = ({
             </div>
         )}
         {games.map((game) => (
-            <GameHistoryRow key={game.gameId} game={game} onViewLog={onViewLog} />
+            <GameHistoryRow key={game.gameId} game={game} onViewLog={onViewLog} onViewDeck={onViewDeck} />
         ))}
         {hasNextPage && (
             <div className="pt-4 flex justify-center">

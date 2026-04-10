@@ -1,4 +1,50 @@
 import type { IGameRecordClient, IMyGameRecord } from "@/app/_hooks/data/gameHistory.types";
+import type { IDeckCard } from "@/app/_hooks/data/cards";
+
+// ---------------------------------------------------------------------------
+// Deck card type utilities
+// ---------------------------------------------------------------------------
+
+/**
+ * Normalizes raw card type strings to display-ready canonical names.
+ * Handles compound types like "action - song" → "Song".
+ */
+export function normalizeType(type: string): string {
+    const lower = type.toLowerCase();
+    if (lower.includes("song")) return "Song";
+    if (lower.includes("action")) return "Action";
+    if (lower.includes("character")) return "Character";
+    if (lower.includes("item")) return "Item";
+    if (lower.includes("location")) return "Location";
+    return type.charAt(0).toUpperCase() + type.slice(1);
+}
+
+/** Groups deck cards by their normalized type. */
+export function groupCardsByType(cards: IDeckCard[]): Map<string, IDeckCard[]> {
+    const groups = new Map<string, IDeckCard[]>();
+    for (const card of cards) {
+        const normalized = normalizeType(card.type ?? "Other");
+        const existing = groups.get(normalized) ?? [];
+        existing.push(card);
+        groups.set(normalized, existing);
+    }
+    return groups;
+}
+
+/** Returns total card count (summing each entry's count) keyed by normalized type. */
+export function countByType(cards: IDeckCard[]): Map<string, number> {
+    const counts = new Map<string, number>();
+    for (const card of cards) {
+        const normalized = normalizeType(card.type ?? "Other");
+        counts.set(normalized, (counts.get(normalized) ?? 0) + card.count);
+    }
+    return counts;
+}
+
+/** Returns the total number of cards in a deck (sum of all counts). */
+export function getTotalCount(cards: IDeckCard[]): number {
+    return cards.reduce((sum, c) => sum + c.count, 0);
+}
 
 /**
  * Normalizes a game record from the current user's perspective.

@@ -16,6 +16,7 @@ import {
     useCardMapQuery,
     useDecksQuery,
     useImplementedCardsQuery,
+    useRestoreDeckMutation,
 } from '@/app/_hooks/queries';
 import { useUser } from '@/app/_contexts/User.context';
 import { PageContainer } from '@/app/_components/_sharedcomponents/PageContainer/PageContainer';
@@ -40,7 +41,7 @@ import {
 } from '@/app/_components/ui/combobox';
 import { IDeckCard } from '@/app/_hooks/data/cards';
 import { generateDeterministicDeckID } from '@/app/_utils/DeckStorageUtils';
-import { Pencil, Star } from 'lucide-react';
+import { Pencil, RotateCcw, Star } from 'lucide-react';
 import { s3CardImageURL } from '@/app/_utils/s3Utils';
 import PreviewCardWithVariant from '@/app/_components/_sharedcomponents/Cards/PreviewCardWithVariant';
 import { LorcanaGameFormat } from '@/app/_constants/constants';
@@ -173,6 +174,9 @@ const DeckDetails: React.FC = () => {
     }, [currentDeckCards]);
 
     const isBuiltInDeck = deck?.deck?.isBuiltInDeck ?? false;
+    const isDeleted = deck?.isDeleted === true;
+
+    const restoreMutation = useRestoreDeckMutation();
 
     const deckFormats: LorcanaGameFormat[] = useMemo(() => {
         if (!deck) return [];
@@ -561,7 +565,7 @@ const DeckDetails: React.FC = () => {
                                         {deck?.deck.name}
                                     </h3>
                                 )}
-                                {!isBuiltInDeck && !isEditMode && (
+                                {!isBuiltInDeck && !isEditMode && !isDeleted && (
                                     <AppButton
                                         variant="ghost"
                                         size="icon"
@@ -620,7 +624,15 @@ const DeckDetails: React.FC = () => {
                                     {displayCardCount} cards
                                 </p>
                             )}
-                            {!isBuiltInDeck && (
+                            {isDeleted ? (
+                                <AppButton
+                                    onClick={() => { if (deck) restoreMutation.mutate(deck); }}
+                                    disabled={restoreMutation.isPending}
+                                >
+                                    <RotateCcw className="mr-2 h-4 w-4" />
+                                    {restoreMutation.isPending ? 'Restoring...' : 'Restore deck'}
+                                </AppButton>
+                            ) : !isBuiltInDeck && (
                                 !isEditMode ? (
                                     <AppButton onClick={handleEditDeck}>
                                         <Pencil className="mr-2 h-4 w-4" />
