@@ -3,16 +3,8 @@
 import React, { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, BarChart3, Users, Clock, TrendingUp } from "lucide-react";
 import { Card, CardContent, CardHeader } from "@/app/_components/ui/card";
-import { AppSelect } from "@/app/_components/ui/AppSelect/AppSelect";
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/app/_components/ui/select";
-import { FormatBadge } from "@/app/_components/ui/badge";
-import type { LorcanaGameFormat } from "@/app/_constants/constants";
+import { AppSelect } from "@/app/_components/ui/AppSelect";
+import { FormatSelect } from "@/app/_components/ui/FormatSelect";
 import { ToggleButtonGroup } from "@/app/_components/ui/ToggleButtonGroup";
 import { MatchupMatrix } from "@/app/_components/Stats/MatchupMatrix";
 import { KpiCard } from "./KpiCard";
@@ -147,23 +139,14 @@ export const GlobalStatsPage: React.FC = () => {
                     placeholder="All queues"
                     className="w-full sm:w-[140px] h-8 text-sm"
                 />
-                <Select value={filterFormat} onValueChange={setFilterFormat}>
-                    <SelectTrigger className="w-full sm:w-[140px] h-8 text-sm text-left">
-                        <SelectValue placeholder="All formats">
-                            {filterFormat === formatOptions[0]?.value
-                                ? 'All formats'
-                                : <FormatBadge format={filterFormat as LorcanaGameFormat} fullLabel className="text-[10px]" />}
-                        </SelectValue>
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value={formatOptions[0]?.value ?? '__all__'}>All formats</SelectItem>
-                        {formatOptions.slice(1).map((opt) => (
-                            <SelectItem key={opt.value} value={opt.value}>
-                                <FormatBadge format={opt.value as LorcanaGameFormat} fullLabel className="text-[10px]" />
-                            </SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
+                <FormatSelect
+                    value={filterFormat}
+                    onValueChange={setFilterFormat}
+                    allValue={formatOptions[0]?.value ?? '__all__'}
+                    allLabel="All formats"
+                    options={formatOptions.slice(1)}
+                    className="w-full sm:w-[140px] h-8 text-sm text-left"
+                />
                 <AppSelect
                     value={filterMode}
                     onValueChange={setFilterMode}

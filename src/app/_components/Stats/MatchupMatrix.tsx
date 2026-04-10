@@ -1,8 +1,8 @@
-import React, { useMemo, useState, useRef, useCallback } from "react";
-import { createPortal } from "react-dom";
+import React, { useMemo, useState } from "react";
 import { Card, CardContent, CardHeader } from "@/app/_components/ui/card";
 import { InkColorIcons } from "@/app/_components/DeckPage/DeckStats";
 import { ToggleButtonGroup } from "@/app/_components/ui/ToggleButtonGroup";
+import { Popover, PopoverContent, PopoverTrigger } from "@/app/_components/ui/popover";
 import type { IMatchupMatrixData, IMatrixCell } from "@/app/_hooks/data/globalStats.types";
 
 type ViewMode = "total" | "otp" | "otd";
@@ -110,28 +110,6 @@ export const MatchupMatrix: React.FC<MatchupMatrixProps> = ({
     const [viewMode, setViewMode] = useState<ViewMode>("total");
     const viewModeSet = useMemo(() => new Set([viewMode]), [viewMode]);
 
-    // Tooltip state
-    const [hoveredCell, setHoveredCell] = useState<{ row: string; col: string } | null>(null);
-    const [tooltipPos, setTooltipPos] = useState<{ top: number; left: number }>({ top: 0, left: 0 });
-    const cellRefs = useRef<Map<string, HTMLTableCellElement>>(new Map());
-
-    const handleCellEnter = useCallback((row: string, col: string) => {
-        const key = `${row}|${col}`;
-        const el = cellRefs.current.get(key);
-        if (el) {
-            const rect = el.getBoundingClientRect();
-            setTooltipPos({
-                top: rect.top + window.scrollY,
-                left: rect.left + rect.width / 2,
-            });
-        }
-        setHoveredCell({ row, col });
-    }, []);
-
-    const handleCellLeave = useCallback(() => {
-        setHoveredCell(null);
-    }, []);
-
     // Compute max games for slider range
     const maxGames = cells.reduce((max, c) => {
         const g = level === "match" ? c.matches : c.games;
@@ -142,12 +120,6 @@ export const MatchupMatrix: React.FC<MatchupMatrixProps> = ({
         cells.find((c) => c.rowColor === row && c.colColor === col);
 
     const countLabel = level === "match" ? "m" : "g";
-
-    // Tooltip data for hovered cell (derived, no memo needed — trivial lookup)
-    const hoveredCellData = hoveredCell ? cellFor(hoveredCell.row, hoveredCell.col) : null;
-    const hoveredCount = hoveredCellData
-        ? (level === "match" ? hoveredCellData.matches : hoveredCellData.games)
-        : 0;
 
     return (
         <>
@@ -237,30 +209,51 @@ export const MatchupMatrix: React.FC<MatchupMatrixProps> = ({
                                             const meetsThreshold = count >= minGames;
                                             const isMirror = cell?.isMirror ?? row === col;
                                             const bgClass = winRateBg(wr, isMirror, meetsThreshold);
-                                            const cellKey = `${row}|${col}`;
+
+                                            const cellContent = count > 0 ? (
+                                                <>
+                                                    <div className="font-semibold leading-none">
+                                                        {fmtPct(wr)}
+                                                    </div>
+                                                    <div className="text-muted-foreground leading-none mt-0.5">
+                                                        {count}{countLabel}
+                                                    </div>
+                                                </>
+                                            ) : (
+                                                <span className="text-muted-foreground/40">—</span>
+                                            );
 
                                             return (
                                                 <td
                                                     key={col}
-                                                    ref={(el) => { if (el) cellRefs.current.set(cellKey, el); }}
-                                                    className={`p-1.5 text-center transition-opacity border-r border-border/50 last:border-r-0 ${bgClass}`}
-                                                    onMouseEnter={() => handleCellEnter(row, col)}
-                                                    onMouseLeave={handleCellLeave}
+                                                    className={`p-0 text-center border-r border-border/50 last:border-r-0 ${bgClass}`}
                                                 >
-                                                    {count > 0 ? (
-                                                        <>
-                                                            <div className="font-semibold leading-none">
-                                                                {fmtPct(wr)}
-                                                            </div>
-                                                            <div className="text-muted-foreground leading-none mt-0.5">
-                                                                {count}
-                                                                {countLabel}
-                                                            </div>
-                                                        </>
+                                                    {cell && count > 0 ? (
+                                                        <Popover>
+                                                            <PopoverTrigger asChild>
+                                                                <button className="w-full h-full p-1.5 transition-opacity cursor-help focus:outline-none">
+                                                                    {cellContent}
+                                                                </button>
+                                                            </PopoverTrigger>
+                                                            <PopoverContent
+                                                                side="top"
+                                                                align="center"
+                                                                className="w-auto min-w-[150px] p-3"
+                                                            >
+                                                                {isMirror ? (
+                                                                    <MirrorTooltipBody count={count} countLabel={countLabel} />
+                                                                ) : (
+                                                                    <CellTooltipBody
+                                                                        cell={cell}
+                                                                        count={count}
+                                                                        countLabel={countLabel}
+                                                                        level={level}
+                                                                    />
+                                                                )}
+                                                            </PopoverContent>
+                                                        </Popover>
                                                     ) : (
-                                                        <span className="text-muted-foreground/40">
-                                                            —
-                                                        </span>
+                                                        <div className="p-1.5">{cellContent}</div>
                                                     )}
                                                 </td>
                                             );
@@ -275,34 +268,6 @@ export const MatchupMatrix: React.FC<MatchupMatrixProps> = ({
             </CardContent>
         </Card>
 
-        {/* Tooltip — portal to escape overflow */}
-        {hoveredCellData && hoveredCount > 0 && typeof document !== "undefined" &&
-            createPortal(
-                <div
-                    className="fixed pointer-events-none"
-                    style={{
-                        top: tooltipPos.top - 8,
-                        left: tooltipPos.left,
-                        transform: "translate(-50%, -100%)",
-                        zIndex: 99999,
-                    }}
-                >
-                    <div className="bg-popover border border-border rounded-md shadow-lg px-3 py-2 min-w-[120px]">
-                        {hoveredCellData.isMirror ? (
-                            <MirrorTooltipBody count={hoveredCount} countLabel={countLabel} />
-                        ) : (
-                            <CellTooltipBody
-                                cell={hoveredCellData}
-                                count={hoveredCount}
-                                countLabel={countLabel}
-                                level={level}
-                            />
-                        )}
-                    </div>
-                </div>,
-                document.body
-            )
-        }
         </>
     );
 };

@@ -69,6 +69,11 @@ export const FormatLabels: Record<LorcanaGameFormat, string> = {
     [LorcanaGameFormat.Invalid]: 'No format playable',
 };
 
+export const ModeLabels: Record<string, string> = {
+    [GamesToWinMode.BestOfOne]: 'Best of One',
+    [GamesToWinMode.BestOfThree]: 'Best of Three',
+};
+
 
 export const LORCANA_GAME_FORMATS: LorcanaGameFormat[] = [
     LorcanaGameFormat.Core,

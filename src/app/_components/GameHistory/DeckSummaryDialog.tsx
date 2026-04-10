@@ -24,7 +24,7 @@ import {
     groupCardsByType,
     countByType,
     getTotalCount,
-} from "./accountUtils";
+} from "./historyUtils";
 import { inkKeyBackground, inkKeyLabel } from "@/app/_constants/statsColors";
 
 interface DeckSummaryDialogProps {

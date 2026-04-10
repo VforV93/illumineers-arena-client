@@ -1,4 +1,4 @@
-export { AccountPage } from "./AccountPage";
+export { HistoryMatchPage as AccountPage } from "./GameHistoryPage";
 export { GameHistoryRow } from "./GameHistoryRow";
 export { MatchHistoryRow } from "./MatchHistoryRow";
 export { GameLogDialog } from "./GameLogDialog";
@@ -10,4 +10,4 @@ export {
     formatDuration,
     formatTimeAgo,
     groupBo3ByMatch,
-} from "./accountUtils";
+} from "./historyUtils";

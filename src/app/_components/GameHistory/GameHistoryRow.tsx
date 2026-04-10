@@ -4,7 +4,7 @@ import React from "react";
 import { Clipboard, List, FileText, Bot } from "lucide-react";
 import PlayerAvatar from "@/app/_components/_sharedcomponents/PlayerAvatar/PlayerAvatar";
 import { InkColorIcons } from "@/app/_components/DeckPage/DeckStats/InkColorIcons";
-import { formatTimeAgo } from "./accountUtils";
+import { formatTimeAgo } from "./historyUtils";
 import { ResultBadge, isBot } from "./shared";
 import type { IMyGameRecord } from "@/app/_hooks/data/gameHistory.types";
 import type { Role } from "@/app/_utils/roleUtils";
@@ -49,13 +49,13 @@ export const GameHistoryRow: React.FC<GameHistoryRowProps> = ({ game, onViewLog,
 
             <div className="flex items-center gap-1 text-muted-foreground">
                 {myColors ? (
-                    <InkColorIcons colors={myColors} size="sm" />
+                    <InkColorIcons colors={myColors} size="md" />
                 ) : (
                     <span className="text-xs text-muted-foreground">?</span>
                 )}
                 <span className="text-xs text-muted-foreground">vs</span>
                 {oppColors ? (
-                    <InkColorIcons colors={oppColors} size="sm" />
+                    <InkColorIcons colors={oppColors} size="md" />
                 ) : (
                     <span className="text-xs text-muted-foreground">?</span>
                 )}

@@ -124,23 +124,23 @@ export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
                 {/* Custom date range */}
                 <div className="flex flex-col gap-2">
                     <span className="text-xs font-medium text-muted-foreground">Custom range</span>
-                    <div className="flex items-center gap-2">
-                        <label className="flex flex-col gap-1 flex-1">
+                    <div className="flex flex-col gap-2">
+                        <label className="flex flex-col gap-1">
                             <span className="text-xs text-muted-foreground">From</span>
                             <input
                                 type="date"
                                 value={localFrom}
                                 onChange={(e) => setLocalFrom(e.target.value)}
-                                className="h-8 rounded-md border border-border bg-background px-2 text-sm text-foreground"
+                                className="w-full h-8 rounded-md border border-border bg-background px-2 text-sm text-foreground"
                             />
                         </label>
-                        <label className="flex flex-col gap-1 flex-1">
+                        <label className="flex flex-col gap-1">
                             <span className="text-xs text-muted-foreground">To</span>
                             <input
                                 type="date"
                                 value={localTo}
                                 onChange={(e) => setLocalTo(e.target.value)}
-                                className="h-8 rounded-md border border-border bg-background px-2 text-sm text-foreground"
+                                className="w-full h-8 rounded-md border border-border bg-background px-2 text-sm text-foreground"
                             />
                         </label>
                     </div>

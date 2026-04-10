@@ -77,7 +77,7 @@ export const useGameLogQuery = (gameId: string | undefined) => {
     });
 };
 
-export const useGameStatsQuery = (filters: GameHistoryFilters = {}) => {
+export const useGameStatsQuery = (filters: GameHistoryFilters = {}, enabled = true) => {
     const isAuthenticated = useIsAuthenticated();
 
     return useQuery<IGameStats>({
@@ -91,12 +91,12 @@ export const useGameStatsQuery = (filters: GameHistoryFilters = {}) => {
                 startDate: filters.startDate,
                 endDate: filters.endDate,
             }),
-        enabled: isAuthenticated,
+        enabled: isAuthenticated && enabled,
         staleTime: 60 * 1000,
     });
 };
 
-export const useMatchStatsQuery = (filters: GameHistoryFilters = {}) => {
+export const useMatchStatsQuery = (filters: GameHistoryFilters = {}, enabled = true) => {
     const isAuthenticated = useIsAuthenticated();
 
     return useQuery<IMatchStats>({
@@ -109,7 +109,7 @@ export const useMatchStatsQuery = (filters: GameHistoryFilters = {}) => {
                 startDate: filters.startDate,
                 endDate: filters.endDate,
             }),
-        enabled: isAuthenticated,
+        enabled: isAuthenticated && enabled,
         staleTime: 60 * 1000,
     });
 };

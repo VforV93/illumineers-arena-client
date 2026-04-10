@@ -6,14 +6,14 @@ import { KpiCard } from "@/app/_components/Stats/KpiCard";
 import { AppTabs } from "@/app/_components/ui/AppTabs/AppTabs";
 import { GameLogDialog } from "./GameLogDialog";
 import { DeckSummaryDialog } from "./DeckSummaryDialog";
-import { AccountFilterBar } from "./AccountFilterBar";
+import { AccountFilterBar } from "./GameHistoryFilterBar";
 import { GamesTabContent } from "./GamesTabContent";
 import { MatchesTabContent } from "./MatchesTabContent";
-import { useAccountPageState } from "./useAccountPageState";
-import { normalizeGameRecord, groupBo3ByMatch } from "./accountUtils";
+import { useAccountPageState } from "./useGameHistoryPageState";
+import { normalizeGameRecord, groupBo3ByMatch } from "./historyUtils";
 import { useGameHistoryQuery, useGameStatsQuery, useMatchStatsQuery } from "@/app/_hooks/queries";
 
-export const AccountPage: React.FC = () => {
+export const HistoryMatchesPage: React.FC = () => {
     const [gameLogGameId, setGameLogGameId] = useState<string | null>(null);
     const [deckDialogState, setDeckDialogState] = useState<{ deckId: string; opponentName: string } | null>(null);
 
@@ -24,6 +24,7 @@ export const AccountPage: React.FC = () => {
         showBo1,
         showBo3,
         showBo3Checkbox,
+        hasExplicitlyEmptyFilter,
         selectedSets,
         setSelectedSets,
         selectedQueues,
@@ -49,9 +50,10 @@ export const AccountPage: React.FC = () => {
         handleExport,
     } = useAccountPageState();
 
-    // Data queries
-    const { data: gameStats } = useGameStatsQuery(statsFilters);
-    const { data: matchStats } = useMatchStatsQuery(matchStatsFilters);
+    // Data queries — disabled when any filter is explicitly empty (result set is known to be empty)
+    const queriesEnabled = !hasExplicitlyEmptyFilter;
+    const { data: gameStats } = useGameStatsQuery(statsFilters, queriesEnabled);
+    const { data: matchStats } = useMatchStatsQuery(matchStatsFilters, queriesEnabled);
 
     const {
         data: bo1Data,
@@ -158,7 +160,7 @@ export const AccountPage: React.FC = () => {
                 <div className="flex items-center justify-between">
                     <h1 className="text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2">
                         <History className="w-6 h-6 text-primary" />
-                        Game History
+                        Games History
                     </h1>
                     <button
                         type="button"
@@ -175,7 +177,7 @@ export const AccountPage: React.FC = () => {
                     </button>
                 </div>
                 <p className="text-sm text-muted-foreground">
-                    Your personal game history and performance stats.
+                    Your personal games history and performance stats.
                 </p>
             </div>
 
@@ -204,44 +206,46 @@ export const AccountPage: React.FC = () => {
                 onIncludeBo3Change={setIncludeBo3InStats}
             />
 
-            {/* Game-level KPIs */}
-            <div className="flex flex-wrap gap-3">
-                <KpiCard
-                    icon={<BarChart3 className="w-4 h-4" />}
-                    label="Games Played"
-                    value={gamesPlayed.toLocaleString()}
-                />
-                <KpiCard
-                    icon={<Trophy className="w-4 h-4" />}
-                    label="Wins"
-                    value={wins.toLocaleString()}
-                />
-                <KpiCard
-                    icon={<TrendingUp className="w-4 h-4" />}
-                    label="Losses"
-                    value={losses.toLocaleString()}
-                />
-                <KpiCard
-                    icon={<Percent className="w-4 h-4" />}
-                    label="Win Rate"
-                    value={`${winRate.toFixed(1)}%`}
-                />
-                <KpiCard
-                    icon={<Percent className="w-4 h-4" />}
-                    label="OTP Win Rate"
-                    value={`${otpWinRate.toFixed(1)}%`}
-                    sub="On the play"
-                />
-                <KpiCard
-                    icon={<Percent className="w-4 h-4" />}
-                    label="OTD Win Rate"
-                    value={`${otdWinRate.toFixed(1)}%`}
-                    sub="On the draw"
-                />
-            </div>
+            {/* Game-level KPIs — hidden when any filter is explicitly empty */}
+            {queriesEnabled && (
+                <div className="flex flex-wrap gap-3">
+                    <KpiCard
+                        icon={<BarChart3 className="w-4 h-4" />}
+                        label="Games Played"
+                        value={gamesPlayed.toLocaleString()}
+                    />
+                    <KpiCard
+                        icon={<Trophy className="w-4 h-4" />}
+                        label="Wins"
+                        value={wins.toLocaleString()}
+                    />
+                    <KpiCard
+                        icon={<TrendingUp className="w-4 h-4" />}
+                        label="Losses"
+                        value={losses.toLocaleString()}
+                    />
+                    <KpiCard
+                        icon={<Percent className="w-4 h-4" />}
+                        label="Win Rate"
+                        value={`${winRate.toFixed(1)}%`}
+                    />
+                    <KpiCard
+                        icon={<Percent className="w-4 h-4" />}
+                        label="OTP Win Rate"
+                        value={`${otpWinRate.toFixed(1)}%`}
+                        sub="On the play"
+                    />
+                    <KpiCard
+                        icon={<Percent className="w-4 h-4" />}
+                        label="OTD Win Rate"
+                        value={`${otdWinRate.toFixed(1)}%`}
+                        sub="On the draw"
+                    />
+                </div>
+            )}
 
-            {/* Match-level KPIs — visible only on the Matches tab */}
-            {activeTab === "matches" && (
+            {/* Match-level KPIs — visible only on the Matches tab, and when queries are enabled */}
+            {queriesEnabled && activeTab === "matches" && (
                 <div className="flex flex-wrap gap-3">
                     <KpiCard
                         icon={<BarChart3 className="w-4 h-4" />}
@@ -279,12 +283,16 @@ export const AccountPage: React.FC = () => {
             )}
 
             {/* Tabs */}
-            {tabs.length > 0 && (
+            {!hasExplicitlyEmptyFilter && tabs.length > 0 ? (
                 <AppTabs
                     value={activeTab}
                     onValueChange={(v) => setActiveTab(v as "games" | "matches")}
                     tabs={tabs}
                 />
+            ) : (
+                <div className="py-16 text-center text-muted-foreground">
+                    No game history available for the current selection.
+                </div>
             )}
 
             <GameLogDialog gameId={gameLogGameId} onClose={() => setGameLogGameId(null)} />

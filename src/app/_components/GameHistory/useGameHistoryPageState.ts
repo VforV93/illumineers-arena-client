@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useUser } from "@/app/_contexts/User.context";
 import { getAvailableFilters } from "@/app/_components/DeckPage/DeckStats/deckStatsUtils";
 import { useDeckStatIdsQuery, useDeckStatsBatchQuery } from "@/app/_hooks/queries";
-import { SetCodeMap, FormatLabels, LorcanaGameFormat } from "@/app/_constants/constants";
+import { SetCodeMap, FormatLabels, ModeLabels, LorcanaGameFormat } from "@/app/_constants/constants";
 import type { MultiSelectOption } from "@/app/_components/ui/MultiSelectFilter";
 import type { GameHistoryFilters } from "@/app/_hooks/queries";
 import { getAllGameHistoryFromServer } from "@/app/_hooks/data/gameHistory";
@@ -11,8 +11,8 @@ import {
     groupBo3ByMatch,
     exportGamesToCsv,
     exportMatchesToCsv,
-} from "./accountUtils";
-import type { CsvFilterMeta } from "./accountUtils";
+} from "./historyUtils";
+import type { CsvFilterMeta } from "./historyUtils";
 
 // Build reverse lookup: "set1" -> set label
 const setNumberToLabel: Record<string, string> = {};
@@ -24,10 +24,13 @@ function setIdToLabel(setId: string): string {
     return setNumberToLabel[setId] ?? setId;
 }
 
-const MODE_LABELS: Record<string, string> = {
-    bestOfOne: "Best of One",
-    bestOfThree: "Best of Three",
-};
+/** `null` = "All / no filter". `[]` = explicitly nothing selected. `[...]` = specific values. */
+type FilterState = string[] | null;
+
+/** Returns true when an explicitly-empty filter array has been set (not just "no filter"). */
+function isExplicitlyEmpty(v: FilterState): boolean {
+    return v !== null && v.length === 0;
+}
 
 export type ActiveTab = "games" | "matches";
 
@@ -39,15 +42,17 @@ export interface AccountPageState {
     showBo1: boolean;
     showBo3: boolean;
     showBo3Checkbox: boolean;
+    /** True when any filter has been explicitly set to "nothing selected", so results should be empty. */
+    hasExplicitlyEmptyFilter: boolean;
 
-    selectedSets: string[];
-    setSelectedSets: (v: string[]) => void;
-    selectedQueues: string[];
-    setSelectedQueues: (v: string[]) => void;
-    selectedFormats: string[];
-    setSelectedFormats: (v: string[]) => void;
-    selectedModes: string[];
-    setSelectedModes: (v: string[]) => void;
+    selectedSets: FilterState;
+    setSelectedSets: (v: FilterState) => void;
+    selectedQueues: FilterState;
+    setSelectedQueues: (v: FilterState) => void;
+    selectedFormats: FilterState;
+    setSelectedFormats: (v: FilterState) => void;
+    selectedModes: FilterState;
+    setSelectedModes: (v: FilterState) => void;
     startDate: string | undefined;
     setStartDate: (v: string | undefined) => void;
     endDate: string | undefined;
@@ -74,10 +79,11 @@ export function useAccountPageState(): AccountPageState {
     const userId = user?.id ?? "";
 
     const [activeTab, setActiveTab] = useState<ActiveTab>("games");
-    const [selectedSets, setSelectedSets] = useState<string[]>([]);
-    const [selectedQueues, setSelectedQueues] = useState<string[]>([]);
-    const [selectedFormats, setSelectedFormats] = useState<string[]>([]);
-    const [selectedModes, setSelectedModes] = useState<string[]>([]);
+    // null = "All / no filter"; [] = explicitly nothing; [...] = specific selection
+    const [selectedSets, setSelectedSets] = useState<FilterState>(null);
+    const [selectedQueues, setSelectedQueues] = useState<FilterState>(null);
+    const [selectedFormats, setSelectedFormats] = useState<FilterState>(null);
+    const [selectedModes, setSelectedModes] = useState<FilterState>(null);
     const [startDate, setStartDate] = useState<string | undefined>(undefined);
     const [endDate, setEndDate] = useState<string | undefined>(undefined);
     const [includeBo3InStats, setIncludeBo3InStats] = useState(false);
@@ -134,14 +140,23 @@ export function useAccountPageState(): AccountPageState {
         () =>
             availableFilters.modes.map((m) => ({
                 value: m,
-                label: MODE_LABELS[m] ?? m,
+                label: ModeLabels[m] ?? m,
             })),
         [availableFilters.modes]
     );
 
-    const showBo1 = selectedModes.length === 0 || selectedModes.includes("bestOfOne");
-    const showBo3 = selectedModes.length === 0 || selectedModes.includes("bestOfThree");
+    // null or contains "bestOfOne" → show Bo1 tab
+    const showBo1 = selectedModes === null || selectedModes.includes("bestOfOne");
+    // null or contains "bestOfThree" → show Bo3 tab
+    const showBo3 = selectedModes === null || selectedModes.includes("bestOfThree");
     const showBo3Checkbox = activeTab === "games" && showBo3;
+
+    // When any filter is explicitly empty the result set is empty — no need to query
+    const hasExplicitlyEmptyFilter =
+        isExplicitlyEmpty(selectedSets) ||
+        isExplicitlyEmpty(selectedQueues) ||
+        isExplicitlyEmpty(selectedFormats) ||
+        isExplicitlyEmpty(selectedModes);
 
     // Auto-select a valid tab when the current one becomes unavailable
     useEffect(() => {
@@ -152,22 +167,28 @@ export function useAccountPageState(): AccountPageState {
         }
     }, [showBo1, showBo3, activeTab]);
 
+    // Convert FilterState → API value: null → undefined (no filter), [...] → that array
+    function toApiFilter(v: FilterState): string[] | undefined {
+        return v !== null && v.length > 0 ? v : undefined;
+    }
+
     const activeFilters: GameHistoryFilters = useMemo(
         () => ({
-            setIds: selectedSets.length > 0 ? selectedSets : undefined,
-            matchmakingTypes: selectedQueues.length > 0 ? selectedQueues : undefined,
-            gameFormats: selectedFormats.length > 0 ? selectedFormats : undefined,
+            setIds: toApiFilter(selectedSets),
+            matchmakingTypes: toApiFilter(selectedQueues),
+            gameFormats: toApiFilter(selectedFormats),
             startDate,
             endDate,
         }),
+        // eslint-disable-next-line react-hooks/exhaustive-deps
         [selectedSets, selectedQueues, selectedFormats, startDate, endDate]
     );
 
     const statsFilters: GameHistoryFilters = useMemo(() => {
         const base: GameHistoryFilters = {
-            setIds: selectedSets.length > 0 ? selectedSets : undefined,
-            matchmakingTypes: selectedQueues.length > 0 ? selectedQueues : undefined,
-            gameFormats: selectedFormats.length > 0 ? selectedFormats : undefined,
+            setIds: toApiFilter(selectedSets),
+            matchmakingTypes: toApiFilter(selectedQueues),
+            gameFormats: toApiFilter(selectedFormats),
             startDate,
             endDate,
         };
@@ -177,6 +198,7 @@ export function useAccountPageState(): AccountPageState {
             base.modes = ["bestOfOne"];
         }
         return base;
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [
         selectedSets,
         selectedQueues,
@@ -190,29 +212,33 @@ export function useAccountPageState(): AccountPageState {
 
     const matchStatsFilters: GameHistoryFilters = useMemo(
         () => ({
-            setIds: selectedSets.length > 0 ? selectedSets : undefined,
-            matchmakingTypes: selectedQueues.length > 0 ? selectedQueues : undefined,
-            gameFormats: selectedFormats.length > 0 ? selectedFormats : undefined,
+            setIds: toApiFilter(selectedSets),
+            matchmakingTypes: toApiFilter(selectedQueues),
+            gameFormats: toApiFilter(selectedFormats),
             startDate,
             endDate,
         }),
+        // eslint-disable-next-line react-hooks/exhaustive-deps
         [selectedSets, selectedQueues, selectedFormats, startDate, endDate]
     );
 
     const csvFilterMeta: CsvFilterMeta = useMemo(
         () => ({
             sets:
-                selectedSets.length > 0
+                selectedSets !== null && selectedSets.length > 0
                     ? selectedSets.map((id) => setIdToLabel(id))
                     : ["All Sets"],
-            queues: selectedQueues.length > 0 ? selectedQueues : ["All Queues"],
+            queues:
+                selectedQueues !== null && selectedQueues.length > 0
+                    ? selectedQueues
+                    : ["All Queues"],
             formats:
-                selectedFormats.length > 0
+                selectedFormats !== null && selectedFormats.length > 0
                     ? selectedFormats.map((f) => FormatLabels[f as LorcanaGameFormat] ?? f)
                     : ["All Formats"],
             modes:
-                selectedModes.length > 0
-                    ? selectedModes.map((m) => MODE_LABELS[m] ?? m)
+                selectedModes !== null && selectedModes.length > 0
+                    ? selectedModes.map((m) => ModeLabels[m] ?? m)
                     : ["All Modes"],
             startDate,
             endDate,
@@ -278,6 +304,7 @@ export function useAccountPageState(): AccountPageState {
         showBo1,
         showBo3,
         showBo3Checkbox,
+        hasExplicitlyEmptyFilter,
         selectedSets,
         setSelectedSets,
         selectedQueues,

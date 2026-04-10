@@ -5,7 +5,7 @@ import { ChevronDown, ChevronUp, Bot, Clipboard } from "lucide-react";
 import PlayerAvatar from "@/app/_components/_sharedcomponents/PlayerAvatar/PlayerAvatar";
 import { InkColorIcons } from "@/app/_components/DeckPage/DeckStats/InkColorIcons";
 import { GameHistoryRow } from "./GameHistoryRow";
-import { normalizeGameRecord, formatTimeAgo } from "./accountUtils";
+import { normalizeGameRecord, formatTimeAgo } from "./historyUtils";
 import { ResultBadge, scoreToResult, isBot } from "./shared";
 import { useMatchGamesQuery } from "@/app/_hooks/queries";
 import type { IMyGameRecord } from "@/app/_hooks/data/gameHistory.types";
@@ -59,13 +59,13 @@ export const MatchHistoryRow: React.FC<MatchHistoryRowProps> = ({ game, myUserId
 
                 <div className="flex items-center gap-1 text-muted-foreground">
                     {myColors ? (
-                        <InkColorIcons colors={myColors} size="sm" />
+                        <InkColorIcons colors={myColors} size="md" />
                     ) : (
                         <span className="text-xs text-muted-foreground">?</span>
                     )}
                     <span className="text-xs text-muted-foreground">vs</span>
                     {oppColors ? (
-                        <InkColorIcons colors={oppColors} size="sm" />
+                        <InkColorIcons colors={oppColors} size="md" />
                     ) : (
                         <span className="text-xs text-muted-foreground">?</span>
                     )}

@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { AppButton } from "@/app/_components/ui/AppButton/AppButton";
 import { MatchHistoryRow } from "./MatchHistoryRow";
 import type { IMyGameRecord } from "@/app/_hooks/data/gameHistory.types";
 
@@ -47,14 +48,14 @@ export const MatchesTabContent: React.FC<MatchesTabContentProps> = ({
         ))}
         {hasNextPage && (
             <div className="pt-4 flex justify-center">
-                <button
-                    type="button"
+                <AppButton
+                    variant="secondary"
+                    size="sm"
                     onClick={onFetchNextPage}
                     disabled={isFetchingNextPage}
-                    className="px-4 py-2 text-sm rounded-md bg-muted hover:bg-muted/80 text-foreground disabled:opacity-50 transition-colors"
                 >
                     {isFetchingNextPage ? "Loading..." : "Load more"}
-                </button>
+                </AppButton>
             </div>
         )}
     </div>

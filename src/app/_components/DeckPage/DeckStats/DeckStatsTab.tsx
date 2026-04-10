@@ -11,14 +11,8 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/app/_components/ui/select';
-import { FormatBadge } from '@/app/_components/ui/badge';
-import type { LorcanaGameFormat } from '@/app/_constants/constants';
-import { GamesToWinMode } from '@/app/_constants/constants';
-
-const MODE_LABELS: Record<string, string> = {
-    [GamesToWinMode.BestOfOne]: 'Best of One',
-    [GamesToWinMode.BestOfThree]: 'Best of Three',
-};
+import { FormatSelect } from '@/app/_components/ui/FormatSelect';
+import { ModeLabels } from '@/app/_constants/constants';
 import { Download } from 'lucide-react';
 import { useDeckStatsQuery, useDeckStatsBatchQuery, useDeckStatIdsQuery } from '@/app/_hooks/queries';
 import { useLorcanaSetsQuery } from '@/app/_hooks/queries/useLorcanaSetsQuery';
@@ -237,23 +231,13 @@ export const DeckStatsTab: React.FC<DeckStatsTabProps> = ({ deckId, deckName, de
                         </div>
                         <div className="flex flex-col gap-1 sm:min-w-[130px] sm:flex-1">
                             <span className="text-xs font-medium text-muted-foreground">Format</span>
-                            <Select value={formatFilter} onValueChange={setFormatFilter}>
-                                <SelectTrigger className="h-8 text-sm w-full text-left">
-                                    <SelectValue placeholder="All Formats">
-                                        {formatFilter === ALL_VALUE
-                                            ? 'All Formats'
-                                            : <FormatBadge format={formatFilter as LorcanaGameFormat} fullLabel className="text-[10px]" />}
-                                    </SelectValue>
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value={ALL_VALUE}>All Formats</SelectItem>
-                                    {filterOptions.formats.map((f: string) => (
-                                        <SelectItem key={f} value={f}>
-                                            <FormatBadge format={f as LorcanaGameFormat} fullLabel className="text-[10px]" />
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
+                            <FormatSelect
+                                value={formatFilter}
+                                onValueChange={setFormatFilter}
+                                allValue={ALL_VALUE}
+                                options={filterOptions.formats.map((f: string) => ({ value: f }))}
+                                className="h-8 text-sm w-full text-left"
+                            />
                         </div>
                         <div className="flex flex-col gap-1 sm:min-w-[130px] sm:flex-1">
                             <span className="text-xs font-medium text-muted-foreground">Mode</span>
@@ -263,7 +247,7 @@ export const DeckStatsTab: React.FC<DeckStatsTabProps> = ({ deckId, deckName, de
                                 className="h-8 text-sm"
                                 options={[
                                     { value: ALL_VALUE, label: 'All Modes' },
-                                    ...filterOptions.modes.map((m) => ({ value: m, label: MODE_LABELS[m] ?? m })),
+                                    ...filterOptions.modes.map((m) => ({ value: m, label: ModeLabels[m] ?? m })),
                                 ]}
                             />
                         </div>
