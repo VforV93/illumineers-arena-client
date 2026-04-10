@@ -1,0 +1,213 @@
+import type { IGameRecordClient, IMyGameRecord } from "@/app/_hooks/data/gameHistory.types";
+
+/**
+ * Normalizes a game record from the current user's perspective.
+ * Determines which player is "me" and flips fields accordingly.
+ */
+export function normalizeGameRecord(
+    record: IGameRecordClient,
+    myUserId: string
+): IMyGameRecord {
+    const isPlayer1 = record.player1Id === myUserId;
+
+    const myLore = isPlayer1 ? record.player1Lore : record.player2Lore;
+    const opponentLore = isPlayer1 ? record.player2Lore : record.player1Lore;
+    const myDeckId = isPlayer1 ? record.player1DeckId : record.player2DeckId;
+    const myDeckColors = isPlayer1 ? record.player1DeckColors : record.player2DeckColors;
+    const opponentDeckId = isPlayer1 ? record.player2DeckId : record.player1DeckId;
+    const opponentDeckColors = isPlayer1 ? record.player2DeckColors : record.player1DeckColors;
+    const opponentSnapshot = isPlayer1 ? record.player2Snapshot : record.player1Snapshot;
+
+    let result: "win" | "loss" | "draw";
+    if (record.winnerId === "draw") {
+        result = "draw";
+    } else if (record.winnerId === myUserId) {
+        result = "win";
+    } else {
+        result = "loss";
+    }
+
+    const wasOtp = record.firstPlayerId === myUserId;
+
+    // Compute Bo3 score from win history
+    let bo3Score: string | undefined;
+    if (
+        record.gamesToWinMode === "bestOfThree" &&
+        record.gameWinHistory?.winnerIdsInOrder
+    ) {
+        bo3Score = computeBo3Score(
+            record.gameWinHistory.winnerIdsInOrder,
+            myUserId
+        );
+    }
+
+    return {
+        gameId: record.gameId,
+        matchId: record.matchId,
+        sequenceNumber: record.sequenceNumber,
+        gameFormat: record.gameFormat,
+        gamesToWinMode: record.gamesToWinMode,
+        matchmakingType: record.matchmakingType,
+        result,
+        wasOtp,
+        myLore,
+        opponentLore,
+        myDeckId,
+        myDeckColors,
+        opponentDeckId,
+        opponentDeckColors,
+        opponentSnapshot,
+        turnNumber: record.turnNumber,
+        durationMs: record.durationMs,
+        endedReason: record.endedReason,
+        startedAt: record.startedAt,
+        endedAt: record.endedAt,
+        setId: record.setId,
+        bo3Score,
+        bo3SetEndResult: record.bo3SetEndResult,
+    };
+}
+
+/**
+ * Computes the Bo3 score string from my perspective.
+ * e.g. "2-1", "0-2", "1-1"
+ */
+export function computeBo3Score(
+    winnerIdsInOrder: string[],
+    myUserId: string
+): string {
+    let myWins = 0;
+    let opponentWins = 0;
+    for (const winnerId of winnerIdsInOrder) {
+        if (winnerId === "draw") continue;
+        if (winnerId === myUserId) {
+            myWins++;
+        } else {
+            opponentWins++;
+        }
+    }
+    return `${myWins}-${opponentWins}`;
+}
+
+/**
+ * Formats a duration in ms to a human-readable string like "4m 32s".
+ */
+export function formatDuration(ms: number): string {
+    const totalSeconds = Math.floor(ms / 1000);
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+    if (minutes === 0) return `${seconds}s`;
+    return `${minutes}m ${seconds}s`;
+}
+
+/**
+ * Formats an ISO date string to a relative "time ago" string.
+ * - Under 1h: "Xm ago"
+ * - 1-24h: "Xh ago"
+ * - 1-7d: "Xd ago"
+ * - Older: "Mon DD" (e.g. "Apr 5")
+ */
+export function formatTimeAgo(isoDate: string): string {
+    const now = Date.now();
+    const then = new Date(isoDate).getTime();
+    const diffMs = now - then;
+    const diffMin = Math.floor(diffMs / 60_000);
+    const diffHours = Math.floor(diffMs / 3_600_000);
+    const diffDays = Math.floor(diffMs / 86_400_000);
+
+    if (diffMin < 1) return "just now";
+    if (diffMin < 60) return `${diffMin}m ago`;
+    if (diffHours < 24) return `${diffHours}h ago`;
+    if (diffDays < 7) return `${diffDays}d ago`;
+
+    const date = new Date(isoDate);
+    const month = date.toLocaleString("en-US", { month: "short" });
+    const day = date.getDate();
+    return `${month} ${day}`;
+}
+
+/** Filter metadata prepended to exported CSVs */
+export interface CsvFilterMeta {
+    sets: string[];       // human-readable set names, or ["All Sets"]
+    queues: string[];     // e.g. ["Quick", "Bot"] or ["All Queues"]
+    formats: string[];    // e.g. ["Core"] or ["All Formats"]
+    modes: string[];      // e.g. ["Best of One"] or ["All Modes"]
+    startDate?: string;   // ISO date or undefined
+    endDate?: string;     // ISO date or undefined
+}
+
+function buildFilterRows(meta: CsvFilterMeta): string[] {
+    const fromDate = meta.startDate ? meta.startDate.slice(0, 10) : "beginning";
+    const toDate = meta.endDate ? meta.endDate.slice(0, 10) : "now";
+    return [
+        `Set,Queue,Format,Mode,From,To`,
+        `"${meta.sets.join(", ")}","${meta.queues.join(", ")}","${meta.formats.join(", ")}","${meta.modes.join(", ")}",${fromDate},${toDate}`,
+    ];
+}
+
+function downloadCsv(lines: string[], filename: string): void {
+    const csv = lines.join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    link.click();
+    URL.revokeObjectURL(url);
+}
+
+/**
+ * Exports an array of game records to a CSV file download.
+ */
+export function exportGamesToCsv(games: IMyGameRecord[], filename: string, filters?: CsvFilterMeta): void {
+    const filterRows = filters ? buildFilterRows(filters) : [];
+    const header = "Result,My Deck,Opponent Deck,Opponent,My Lore,Opponent Lore,Turns,OTP/OTD,Date,Game ID,Match ID,Mode";
+    const rows = games.map((g) => {
+        const myDeck = g.myDeckColors?.join("/") ?? "unknown";
+        const oppDeck = g.opponentDeckColors?.join("/") ?? "unknown";
+        const otp = g.wasOtp ? "OTP" : "OTD";
+        const date = new Date(g.endedAt).toISOString();
+        const opponent = `"${g.opponentSnapshot.username.replace(/"/g, '""')}"`;
+        const mode = g.gamesToWinMode === "bestOfThree" ? "Bo3" : "Bo1";
+        return `${g.result},${myDeck},${oppDeck},${opponent},${g.myLore},${g.opponentLore},${g.turnNumber ?? ""},${otp},${date},${g.gameId},${g.matchId},${mode}`;
+    });
+    downloadCsv([...filterRows, "", header, ...rows], filename);
+}
+
+/**
+ * Exports an array of Bo3 match records to a CSV file download.
+ */
+export function exportMatchesToCsv(matches: IMyGameRecord[], filename: string, filters?: CsvFilterMeta): void {
+    const filterRows = filters ? buildFilterRows(filters) : [];
+    const header = "Result,Score,My Deck,Opponent Deck,Opponent,Date,Match ID";
+    const rows = matches.map((g) => {
+        const myDeck = g.myDeckColors?.join("/") ?? "unknown";
+        const oppDeck = g.opponentDeckColors?.join("/") ?? "unknown";
+        const result = g.bo3Score
+            ? (parseInt(g.bo3Score.split("-")[0], 10) > parseInt(g.bo3Score.split("-")[1], 10) ? "win" : "loss")
+            : g.result;
+        const opponent = `"${g.opponentSnapshot.username.replace(/"/g, '""')}"`;
+        const date = new Date(g.endedAt).toISOString();
+        return `${result},${g.bo3Score ?? ""},${myDeck},${oppDeck},${opponent},${date},${g.matchId}`;
+    });
+    downloadCsv([...filterRows, "", header, ...rows], filename);
+}
+
+/**
+ * Groups Bo3 game records by matchId and returns one summary per match
+ * using the latest game (highest sequenceNumber) as the representative record.
+ */
+export function groupBo3ByMatch(
+    records: IMyGameRecord[]
+): IMyGameRecord[] {
+    const matchMap = new Map<string, IMyGameRecord>();
+    for (const record of records) {
+        const existing = matchMap.get(record.matchId);
+        if (!existing || record.sequenceNumber > existing.sequenceNumber) {
+            matchMap.set(record.matchId, record);
+        }
+    }
+    return Array.from(matchMap.values()).sort(
+        (a, b) => new Date(b.endedAt).getTime() - new Date(a.endedAt).getTime()
+    );
+}
