@@ -134,6 +134,11 @@ export const getDeckFromServer = async (deckId: string): Promise<IDeckDetailedDa
 /**
  * Restores a soft-deleted deck by re-saving it via the save-deck endpoint.
  * The backend's saveDeckAsync detects the existing deleted deck and un-deletes it.
+ *
+ * TODO: Replace this workaround with a dedicated POST /restore-deck endpoint on the
+ * backend. The current approach re-uses /save-deck which re-prepends userId to the ID,
+ * requiring the client to strip the prefix first — a fragile coupling to the backend's
+ * ID format. A dedicated endpoint would accept the full composite deckId directly.
  */
 export const restoreDeckOnServer = async (deck: IDeckDetailedData): Promise<void> => {
     // The deck.id is the full composite ID (e.g. "dev_exe66-zyzkeu").
