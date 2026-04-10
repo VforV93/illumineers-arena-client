@@ -160,72 +160,51 @@ export function colorPairStatsToMatchupRecords(
     const map = new Map<
         string,
         {
-            totalGames: number;
-            otpWins: number;
-            otdWins: number;
-            draws: number;
+            total: { wins: number; losses: number; draws: number };
+            otp: { wins: number; losses: number; draws: number };
+            otd: { wins: number; losses: number; draws: number };
         }
     >();
 
     for (const e of entries) {
         if (!matchesFilter(e, filters)) continue;
 
+        // Use new structured fields if available, fall back to old flat fields
+        const eTotal = e.total ?? {
+            wins: e.otpWins + e.otdWins,
+            losses: e.totalGames - e.otpWins - e.otdWins - e.draws,
+            draws: e.draws,
+        };
+        const eOtp = e.otp ?? { wins: e.otpWins, losses: 0, draws: 0 };
+        const eOtd = e.otd ?? { wins: e.otdWins, losses: 0, draws: 0 };
+
         const existing = map.get(e.colorPair);
         if (existing) {
-            existing.totalGames += e.totalGames;
-            existing.otpWins += e.otpWins;
-            existing.otdWins += e.otdWins;
-            existing.draws += e.draws;
+            existing.total.wins += eTotal.wins;
+            existing.total.losses += eTotal.losses;
+            existing.total.draws += eTotal.draws;
+            existing.otp.wins += eOtp.wins;
+            existing.otp.losses += eOtp.losses;
+            existing.otp.draws += eOtp.draws;
+            existing.otd.wins += eOtd.wins;
+            existing.otd.losses += eOtd.losses;
+            existing.otd.draws += eOtd.draws;
         } else {
             map.set(e.colorPair, {
-                totalGames: e.totalGames,
-                otpWins: e.otpWins,
-                otdWins: e.otdWins,
-                draws: e.draws,
+                total: { ...eTotal },
+                otp: { ...eOtp },
+                otd: { ...eOtd },
             });
         }
     }
 
     const records: IColorMatchupRecord[] = [];
     for (const [colorPair, agg] of map.entries()) {
-        const { totalGames, otpWins, otdWins, draws } = agg;
-        const wins = otpWins + otdWins;
-        const losses = totalGames - wins - draws;
-
-        // OTP sub-record: otp games are those where this pair went first
-        // We approximate: totalGames/2 went first, otpWins won from that half
-        // losses in otp = (totalGames/2) - otpWins - (draws/2)
-        // To avoid fractional games, we use a simpler representation:
-        // otp.wins = otpWins, otp.losses = totalGames - otpWins - draws (approx), otp.draws = draws
-        // For winRate: winRate = otp.wins / (otp.wins + otp.losses + otp.draws)
-        // Better: We track otp win rate as otpWins/totalGames (since we don't know exact game split).
-        // The IColorMatchupRecord requires IWinLossRecord which winRate() computes as wins/(w+l+d).
-        // We model it so winRate(otp) == otpWins/totalGames:
-        //   otp.wins = otpWins, otp.losses = totalGames - otpWins - 0, otp.draws = 0
-        // This is the approximation specified in the task: winRate(otp) = otpWins/totalGames
-
-        // Per-player perspective: otpWins + otdWins + draws + losses = totalGames
-        // OTP% = otpWins / totalGames (fraction of all games won when going first)
-        // OTD% = otdWins / totalGames (fraction of all games won when going second)
-        // Total Win% = (otpWins + otdWins) / totalGames = OTP% + OTD%
-        // We model otp/otd sub-records so winRate() = wins / (wins+losses+draws) = otpWins / totalGames
         records.push({
             opponentColors: colorPair,
-            total: {
-                wins,
-                losses: losses < 0 ? 0 : losses,
-                draws,
-            },
-            otp: {
-                wins: otpWins,
-                losses: totalGames - otpWins,
-                draws: 0,
-            },
-            otd: {
-                wins: otdWins,
-                losses: totalGames - otdWins,
-                draws: 0,
-            },
+            total: agg.total,
+            otp: agg.otp,
+            otd: agg.otd,
         });
     }
 
@@ -247,56 +226,51 @@ export function colorPairStatsToMatchMatchupRecords(
     const map = new Map<
         string,
         {
-            totalMatches: number;
-            matchOtpWins: number;
-            matchOtdWins: number;
-            matchDraws: number;
+            total: { wins: number; losses: number; draws: number };
+            otp: { wins: number; losses: number; draws: number };
+            otd: { wins: number; losses: number; draws: number };
         }
     >();
 
     for (const e of entries) {
         if (!matchesFilter(e, filters)) continue;
 
+        // Use new structured match fields if available, fall back to old flat fields
+        const eTotal = e.matchTotal ?? {
+            wins: e.matchOtpWins + e.matchOtdWins,
+            losses: e.totalMatches - e.matchOtpWins - e.matchOtdWins - e.matchDraws,
+            draws: e.matchDraws,
+        };
+        const eOtp = e.matchOtp ?? { wins: e.matchOtpWins, losses: 0, draws: 0 };
+        const eOtd = e.matchOtd ?? { wins: e.matchOtdWins, losses: 0, draws: 0 };
+
         const existing = map.get(e.colorPair);
         if (existing) {
-            existing.totalMatches += e.totalMatches;
-            existing.matchOtpWins += e.matchOtpWins;
-            existing.matchOtdWins += e.matchOtdWins;
-            existing.matchDraws += e.matchDraws;
+            existing.total.wins += eTotal.wins;
+            existing.total.losses += eTotal.losses;
+            existing.total.draws += eTotal.draws;
+            existing.otp.wins += eOtp.wins;
+            existing.otp.losses += eOtp.losses;
+            existing.otp.draws += eOtp.draws;
+            existing.otd.wins += eOtd.wins;
+            existing.otd.losses += eOtd.losses;
+            existing.otd.draws += eOtd.draws;
         } else {
             map.set(e.colorPair, {
-                totalMatches: e.totalMatches,
-                matchOtpWins: e.matchOtpWins,
-                matchOtdWins: e.matchOtdWins,
-                matchDraws: e.matchDraws,
+                total: { ...eTotal },
+                otp: { ...eOtp },
+                otd: { ...eOtd },
             });
         }
     }
 
     const records: IColorMatchupRecord[] = [];
     for (const [colorPair, agg] of map.entries()) {
-        const { totalMatches, matchOtpWins, matchOtdWins, matchDraws } = agg;
-        const wins = matchOtpWins + matchOtdWins;
-        const losses = totalMatches - wins - matchDraws;
-
-        // Same per-player perspective at match level
         records.push({
             opponentColors: colorPair,
-            total: {
-                wins,
-                losses: losses < 0 ? 0 : losses,
-                draws: matchDraws,
-            },
-            otp: {
-                wins: matchOtpWins,
-                losses: totalMatches - matchOtpWins,
-                draws: 0,
-            },
-            otd: {
-                wins: matchOtdWins,
-                losses: totalMatches - matchOtdWins,
-                draws: 0,
-            },
+            total: agg.total,
+            otp: agg.otp,
+            otd: agg.otd,
         });
     }
 
@@ -327,6 +301,10 @@ export function archetypeMatchupsToMatrix(
             sideAWins: number;
             sideBWins: number;
             draws: number;
+            sideAOtpWins: number;
+            sideAOtdWins: number;
+            sideBOtpWins: number;
+            sideBOtdWins: number;
             matches: number;
             matchSideAWins: number;
             matchSideBWins: number;
@@ -346,6 +324,10 @@ export function archetypeMatchupsToMatrix(
             existing.sideAWins += e.sideAWins;
             existing.sideBWins += e.sideBWins;
             existing.draws += e.draws;
+            existing.sideAOtpWins += e.sideAOtpWins ?? 0;
+            existing.sideAOtdWins += e.sideAOtdWins ?? 0;
+            existing.sideBOtpWins += e.sideBOtpWins ?? 0;
+            existing.sideBOtdWins += e.sideBOtdWins ?? 0;
             existing.matches += e.totalMatches;
             existing.matchSideAWins += e.matchSideAWins;
             existing.matchSideBWins += e.matchSideBWins;
@@ -356,6 +338,10 @@ export function archetypeMatchupsToMatrix(
                 sideAWins: e.sideAWins,
                 sideBWins: e.sideBWins,
                 draws: e.draws,
+                sideAOtpWins: e.sideAOtpWins ?? 0,
+                sideAOtdWins: e.sideAOtdWins ?? 0,
+                sideBOtpWins: e.sideBOtpWins ?? 0,
+                sideBOtdWins: e.sideBOtdWins ?? 0,
                 matches: e.totalMatches,
                 matchSideAWins: e.matchSideAWins,
                 matchSideBWins: e.matchSideBWins,
@@ -386,6 +372,8 @@ export function archetypeMatchupsToMatrix(
                         isMirror: true,
                         matches: data.matches,
                         matchWinRate: mwr,
+                        matchOtpWinRate: mwr,
+                        matchOtdWinRate: null,
                     });
                 } else {
                     cells.push({
@@ -398,6 +386,8 @@ export function archetypeMatchupsToMatrix(
                         isMirror: true,
                         matches: 0,
                         matchWinRate: null,
+                        matchOtpWinRate: null,
+                        matchOtdWinRate: null,
                     });
                 }
                 continue;
@@ -420,6 +410,8 @@ export function archetypeMatchupsToMatrix(
                     isMirror: false,
                     matches: 0,
                     matchWinRate: null,
+                    matchOtpWinRate: null,
+                    matchOtdWinRate: null,
                 });
                 continue;
             }
@@ -430,16 +422,29 @@ export function archetypeMatchupsToMatrix(
             const rowMatchWins = row === sideA ? data.matchSideAWins : data.matchSideBWins;
             const mwr = data.matches > 0 ? rowMatchWins / data.matches : null;
 
+            // OTP/OTD win rates for the row side
+            const rowOtpWins = row === sideA ? data.sideAOtpWins : data.sideBOtpWins;
+            const rowOtdWins = row === sideA ? data.sideAOtdWins : data.sideBOtdWins;
+            const otpGames = data.sideAOtpWins + data.sideBOtdWins; // sideA OTP + sideB OTD = total games where sideA went first
+            const otdGames = data.sideAOtdWins + data.sideBOtpWins;
+            // Compute OTP/OTD win rates only when data is available
+            const hasOtpData = data.sideAOtpWins + data.sideAOtdWins + data.sideBOtpWins + data.sideBOtdWins > 0;
+            const rowOtpGames = row === sideA ? otpGames : otdGames;
+            const rowOtdGames = row === sideA ? otdGames : otpGames;
+
             cells.push({
                 rowColor: row,
                 colColor: col,
                 games: data.games,
                 winRate: wr,
-                otpWinRate: null,  // we don't have per-cell OTP data in archetype matchups
-                otdWinRate: null,
+                otpWinRate: hasOtpData && rowOtpGames > 0 ? rowOtpWins / rowOtpGames : null,
+                otdWinRate: hasOtpData && rowOtdGames > 0 ? rowOtdWins / rowOtdGames : null,
                 isMirror: false,
                 matches: data.matches,
                 matchWinRate: mwr,
+                // Match OTP/OTD: reuse game-level OTP/OTD rates (archetype data doesn't separate match-level OTP/OTD)
+                matchOtpWinRate: hasOtpData && rowOtpGames > 0 ? rowOtpWins / rowOtpGames : null,
+                matchOtdWinRate: hasOtpData && rowOtdGames > 0 ? rowOtdWins / rowOtdGames : null,
             });
         }
     }

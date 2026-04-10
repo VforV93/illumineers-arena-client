@@ -24,6 +24,12 @@ export interface IOtpOtdContextStats {
     matchDraws: number;
 }
 
+export interface IWinLossDraws {
+    wins: number;
+    losses: number;
+    draws: number;
+}
+
 export interface IOtpOtdColorPairStats {
     matchmakingType: string;
     format: string;
@@ -35,14 +41,24 @@ export interface IOtpOtdColorPairStats {
     avgDurationMs: number | null;
     avgTurnNumber: number | null;
 
-    // Game-level stats (from this color pair's perspective)
+    // Game-level stats with proper OTP/OTD breakdown
     totalGames: number;
-    otpWins: number;  // this color pair went first and won
-    otdWins: number;  // this color pair went second and won
+    total?: IWinLossDraws;
+    otp?: IWinLossDraws;   // games where this color pair went first
+    otd?: IWinLossDraws;   // games where this color pair went second
+
+    // DEPRECATED flat fields (backward compat with old aggregated data)
+    otpWins: number;
+    otdWins: number;
     draws: number;
 
     // Match-level stats
     totalMatches: number;
+    matchTotal?: IWinLossDraws;
+    matchOtp?: IWinLossDraws;
+    matchOtd?: IWinLossDraws;
+
+    // DEPRECATED flat match fields
     matchOtpWins: number;
     matchOtdWins: number;
     matchDraws: number;
@@ -65,6 +81,12 @@ export interface IArchetypeMatchupStats {
     sideAWins: number;
     sideBWins: number;
     draws: number;
+
+    // OTP/OTD per-side (optional — new data only)
+    sideAOtpWins?: number;
+    sideAOtdWins?: number;
+    sideBOtpWins?: number;
+    sideBOtdWins?: number;
 
     // Match-level stats
     totalMatches: number;
@@ -169,6 +191,8 @@ export interface IMatrixCell {
     // Match-level
     matches: number;
     matchWinRate: number | null;
+    matchOtpWinRate: number | null;
+    matchOtdWinRate: number | null;
 }
 
 export interface IMatchupMatrixData {
