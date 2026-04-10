@@ -6,6 +6,7 @@ import type {
     GlobalStatsFilters,
     IMatchupMatrixData,
     IMatrixCell,
+    IWinLossDraws,
 } from "@/app/_hooks/data/globalStats.types";
 import type { IColorMatchupRecord } from "@/app/_hooks/data/deckStats.types";
 
@@ -147,36 +148,27 @@ export function aggregateContextStats(
 // Color pair stats → matchup records
 // ---------------------------------------------------------------------------
 
+type WldExtractor = (e: IOtpOtdColorPairStats) => {
+    eTotal: IWinLossDraws;
+    eOtp: IWinLossDraws;
+    eOtd: IWinLossDraws;
+};
+
 /**
- * Converts global color pair stats into IColorMatchupRecord[] for use with
- * the existing MatchupTable and RadarChartCard components.
- *
- * Groups by colorPair and sums across all matching context entries.
+ * Shared accumulation loop for both game-level and match-level color-pair
+ * aggregation. Groups entries by colorPair, merges win/loss/draw counts,
+ * and returns records sorted descending by total games played.
  */
-export function colorPairStatsToMatchupRecords(
+function accumulateColorPairRecords(
     entries: IOtpOtdColorPairStats[],
-    filters: GlobalStatsFilters
+    filters: GlobalStatsFilters,
+    extract: WldExtractor
 ): IColorMatchupRecord[] {
-    const map = new Map<
-        string,
-        {
-            total: { wins: number; losses: number; draws: number };
-            otp: { wins: number; losses: number; draws: number };
-            otd: { wins: number; losses: number; draws: number };
-        }
-    >();
+    const map = new Map<string, { total: IWinLossDraws; otp: IWinLossDraws; otd: IWinLossDraws }>();
 
     for (const e of entries) {
         if (!matchesFilter(e, filters)) continue;
-
-        // Use new structured fields if available, fall back to old flat fields
-        const eTotal = e.total ?? {
-            wins: e.otpWins + e.otdWins,
-            losses: e.totalGames - e.otpWins - e.otdWins - e.draws,
-            draws: e.draws,
-        };
-        const eOtp = e.otp ?? { wins: e.otpWins, losses: 0, draws: 0 };
-        const eOtd = e.otd ?? { wins: e.otdWins, losses: 0, draws: 0 };
+        const { eTotal, eOtp, eOtd } = extract(e);
 
         const existing = map.get(e.colorPair);
         if (existing) {
@@ -200,14 +192,8 @@ export function colorPairStatsToMatchupRecords(
 
     const records: IColorMatchupRecord[] = [];
     for (const [colorPair, agg] of map.entries()) {
-        records.push({
-            opponentColors: colorPair,
-            total: agg.total,
-            otp: agg.otp,
-            otd: agg.otd,
-        });
+        records.push({ opponentColors: colorPair, total: agg.total, otp: agg.otp, otd: agg.otd });
     }
-
     return records.sort((a, b) => {
         const ag = a.total.wins + a.total.losses + a.total.draws;
         const bg = b.total.wins + b.total.losses + b.total.draws;
@@ -216,69 +202,41 @@ export function colorPairStatsToMatchupRecords(
 }
 
 /**
- * Same as colorPairStatsToMatchupRecords but uses MATCH-level fields
- * (totalMatches, matchOtpWins, matchOtdWins, matchDraws).
+ * Converts global color pair stats into IColorMatchupRecord[] using game-level fields.
+ * Falls back to the deprecated flat fields when the new structured fields are absent.
+ */
+export function colorPairStatsToMatchupRecords(
+    entries: IOtpOtdColorPairStats[],
+    filters: GlobalStatsFilters
+): IColorMatchupRecord[] {
+    return accumulateColorPairRecords(entries, filters, (e) => ({
+        eTotal: e.total ?? {
+            wins: e.otpWins + e.otdWins,
+            losses: e.totalGames - e.otpWins - e.otdWins - e.draws,
+            draws: e.draws,
+        },
+        eOtp: e.otp ?? { wins: e.otpWins, losses: 0, draws: 0 },
+        eOtd: e.otd ?? { wins: e.otdWins, losses: 0, draws: 0 },
+    }));
+}
+
+/**
+ * Converts global color pair stats into IColorMatchupRecord[] using match-level fields.
+ * Falls back to the deprecated flat match fields when the new structured fields are absent.
  */
 export function colorPairStatsToMatchMatchupRecords(
     entries: IOtpOtdColorPairStats[],
     filters: GlobalStatsFilters
 ): IColorMatchupRecord[] {
-    const map = new Map<
-        string,
-        {
-            total: { wins: number; losses: number; draws: number };
-            otp: { wins: number; losses: number; draws: number };
-            otd: { wins: number; losses: number; draws: number };
-        }
-    >();
-
-    for (const e of entries) {
-        if (!matchesFilter(e, filters)) continue;
-
-        // Use new structured match fields if available, fall back to old flat fields
-        const eTotal = e.matchTotal ?? {
+    return accumulateColorPairRecords(entries, filters, (e) => ({
+        eTotal: e.matchTotal ?? {
             wins: e.matchOtpWins + e.matchOtdWins,
             losses: e.totalMatches - e.matchOtpWins - e.matchOtdWins - e.matchDraws,
             draws: e.matchDraws,
-        };
-        const eOtp = e.matchOtp ?? { wins: e.matchOtpWins, losses: 0, draws: 0 };
-        const eOtd = e.matchOtd ?? { wins: e.matchOtdWins, losses: 0, draws: 0 };
-
-        const existing = map.get(e.colorPair);
-        if (existing) {
-            existing.total.wins += eTotal.wins;
-            existing.total.losses += eTotal.losses;
-            existing.total.draws += eTotal.draws;
-            existing.otp.wins += eOtp.wins;
-            existing.otp.losses += eOtp.losses;
-            existing.otp.draws += eOtp.draws;
-            existing.otd.wins += eOtd.wins;
-            existing.otd.losses += eOtd.losses;
-            existing.otd.draws += eOtd.draws;
-        } else {
-            map.set(e.colorPair, {
-                total: { ...eTotal },
-                otp: { ...eOtp },
-                otd: { ...eOtd },
-            });
-        }
-    }
-
-    const records: IColorMatchupRecord[] = [];
-    for (const [colorPair, agg] of map.entries()) {
-        records.push({
-            opponentColors: colorPair,
-            total: agg.total,
-            otp: agg.otp,
-            otd: agg.otd,
-        });
-    }
-
-    return records.sort((a, b) => {
-        const ag = a.total.wins + a.total.losses + a.total.draws;
-        const bg = b.total.wins + b.total.losses + b.total.draws;
-        return bg - ag;
-    });
+        },
+        eOtp: e.matchOtp ?? { wins: e.matchOtpWins, losses: 0, draws: 0 },
+        eOtd: e.matchOtd ?? { wins: e.matchOtdWins, losses: 0, draws: 0 },
+    }));
 }
 
 // ---------------------------------------------------------------------------
