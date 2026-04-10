@@ -103,8 +103,14 @@ const handler = NextAuth({
                 token.name = user?.name || token.name;
                 token.email = user?.email || token.email;
                 token.picture = user?.image || token.picture;
-                // Store provider access token for API calls (Discord guild roles, etc.)
-                token.accessToken = account.access_token;
+                // Only the Discord path downstream (guild-member / role sync) needs
+                // an OAuth access token. Google access tokens are short-lived, not
+                // refreshed, and we have no use for them — so we keep them OUT of
+                // the JWT cookie entirely. `isDiscordSession` already guards reads,
+                // but gating at the write site removes the cookie-size / surprise risk.
+                if (account.provider === 'discord') {
+                    token.accessToken = account.access_token;
+                }
             }
             return token;
         },

@@ -27,10 +27,3 @@ export function isAuthenticatedSession(session: Session | null): session is Auth
 export function isDiscordSession(session: Session | null): session is DiscordSession {
     return !!session?.accessToken && session?.user?.provider === 'discord';
 }
-
-/**
- * Type guard: checks if the session belongs to a Google-authenticated user.
- */
-export function isGoogleSession(session: Session | null): session is AuthenticatedSession {
-    return isAuthenticatedSession(session) && session?.user?.provider === 'google';
-}
