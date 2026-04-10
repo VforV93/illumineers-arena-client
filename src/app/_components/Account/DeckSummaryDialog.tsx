@@ -25,6 +25,7 @@ import {
     countByType,
     getTotalCount,
 } from "./accountUtils";
+import { inkKeyBackground, inkKeyLabel } from "@/app/_constants/statsColors";
 
 interface DeckSummaryDialogProps {
     deckId: string | null;
@@ -32,33 +33,12 @@ interface DeckSummaryDialogProps {
     onClose: () => void;
 }
 
-const INK_COLORS: Record<string, string> = {
-    amber: "#d4a040",
-    amethyst: "#7b3f9e",
-    emerald: "#1a8a4a",
-    ruby: "#c03030",
-    sapphire: "#2060c0",
-    steel: "#7a7a7a",
-};
-
-/** Returns a CSS background for an ink key. Solid for single ink, linear-gradient for dual. */
-function inkKeyBackground(inkKey: string): string {
-    const parts = inkKey.split("/");
-    if (parts.length === 1) {
-        return INK_COLORS[parts[0]] ?? "#555";
-    }
-    const c1 = INK_COLORS[parts[0]] ?? "#555";
-    const c2 = INK_COLORS[parts[1]] ?? "#555";
-    return `linear-gradient(to right, ${c1} 50%, ${c2} 50%)`;
-}
-
-/** Capitalize an ink key for display: "amethyst/steel" → "Amethyst/Steel" */
-function inkKeyLabel(inkKey: string): string {
-    return inkKey.split("/").map((s) => s.charAt(0).toUpperCase() + s.slice(1)).join("/");
-}
-
 /** Card types rendered in the list, in display order. */
 const CARD_TYPE_ORDER = ["Character", "Action", "Song", "Item", "Location"] as const;
+
+// ---------------------------------------------------------------------------
+// Sub-components
+// ---------------------------------------------------------------------------
 
 function TypeBadge({ label, count }: { label: string; count: number }) {
     return (
@@ -131,19 +111,24 @@ function CardTypeSection({ type, cards, onCardMouseEnter, onCardMouseLeave }: Ca
     );
 }
 
-export const DeckSummaryDialog: React.FC<DeckSummaryDialogProps> = ({
-    deckId,
-    opponentName,
-    onClose,
-}) => {
-    const isOpen = deckId !== null;
+export interface CostCurveBucket {
+    cost: number;
+    label: string;
+    total: number;
+    byInk: Map<string, number>;
+}
 
-    const { deck, isLoading, error } = useDeckQuery(deckId ?? undefined);
-    const { data: cardMapArray } = useCardMapQuery();
+interface CostCurveChartProps {
+    buckets: CostCurveBucket[];
+    maxTotal: number;
+}
 
-    const [previewCardType, setPreviewCardType] = useState<string>("");
-
-    // Cost curve tooltip state (rendered via portal to escape overflow clipping)
+/**
+ * Bar chart of deck cost curve with per-ink coloring.
+ * Owns its own hover tooltip state and renders the tooltip via a React portal
+ * to escape the dialog's overflow clipping.
+ */
+function CostCurveChart({ buckets, maxTotal }: CostCurveChartProps) {
     const [hoveredBucket, setHoveredBucket] = useState<number | null>(null);
     const [tooltipPos, setTooltipPos] = useState<{ top: number; left: number }>({ top: 0, left: 0 });
     const barRefs = useRef<Map<number, HTMLDivElement>>(new Map());
@@ -163,6 +148,135 @@ export const DeckSummaryDialog: React.FC<DeckSummaryDialogProps> = ({
     const handleBarLeave = useCallback(() => {
         setHoveredBucket(null);
     }, []);
+
+    const hoveredData = hoveredBucket !== null
+        ? buckets.find((b) => b.cost === hoveredBucket)
+        : null;
+
+    return (
+        <>
+            <div className="rounded-md bg-black/30 border border-border px-4 pt-3 pb-2">
+                <p className="text-xs text-muted-foreground mb-2 font-medium">
+                    Cost curve
+                </p>
+                <div className="flex items-end gap-1.5" style={{ height: "112px" }}>
+                    {buckets.map((bucket) => {
+                        const barHeight = Math.max(
+                            bucket.total > 0
+                                ? Math.round((bucket.total / maxTotal) * 80)
+                                : 0,
+                            bucket.total > 0 ? 4 : 0
+                        );
+                        const inkEntries = Array.from(bucket.byInk.entries());
+                        return (
+                            <div
+                                key={bucket.cost}
+                                ref={(el) => { if (el) barRefs.current.set(bucket.cost, el); }}
+                                className="flex flex-col items-center gap-1 flex-1"
+                                onMouseEnter={() => handleBarEnter(bucket.cost)}
+                                onMouseLeave={handleBarLeave}
+                            >
+                                {/* Card count — above the bar */}
+                                <span className="text-[10px] text-muted-foreground leading-none h-3">
+                                    {bucket.total > 0 ? bucket.total : ""}
+                                </span>
+                                {/* Bar segments, stacked by ink color */}
+                                <div
+                                    className="flex flex-col-reverse w-full overflow-hidden rounded-sm"
+                                    style={{ height: `${barHeight}px` }}
+                                >
+                                    {inkEntries.map(([inkKey, count]) => (
+                                        <div
+                                            key={inkKey}
+                                            style={{
+                                                height: bucket.total > 0
+                                                    ? `${(count / bucket.total) * 100}%`
+                                                    : "0%",
+                                                background: inkKeyBackground(inkKey),
+                                            }}
+                                        />
+                                    ))}
+                                </div>
+                                {/* Cost label with ink cost icon — below the bar */}
+                                <div className="relative w-5 h-5 shrink-0 flex items-center justify-center">
+                                    <img
+                                        src="/lorcana/ability/InkCost.svg"
+                                        className="w-5 h-5 absolute inset-0"
+                                        alt=""
+                                    />
+                                    <span className="relative text-[9px] font-bold text-foreground leading-none">
+                                        {bucket.label}
+                                    </span>
+                                </div>
+                            </div>
+                        );
+                    })}
+                </div>
+            </div>
+
+            {/* Tooltip — portal to escape dialog overflow clipping */}
+            {hoveredData && hoveredData.total > 0 && typeof document !== "undefined" &&
+                createPortal(
+                    <div
+                        className="fixed pointer-events-none"
+                        style={{
+                            top: tooltipPos.top - 8,
+                            left: tooltipPos.left,
+                            transform: "translate(-50%, -100%)",
+                            zIndex: 99999,
+                        }}
+                    >
+                        <div className="bg-popover border border-border rounded-md shadow-lg p-3 min-w-[160px]">
+                            <div className="flex items-baseline justify-between gap-4 mb-2">
+                                <span className="text-sm font-bold text-foreground">
+                                    Cost {hoveredData.label}
+                                </span>
+                                <span className="text-xs text-muted-foreground">
+                                    {hoveredData.total} cards
+                                </span>
+                            </div>
+                            <div className="border-t border-border mb-2" />
+                            {Array.from(hoveredData.byInk.entries()).map(([inkKey, count]) => (
+                                <div
+                                    key={inkKey}
+                                    className="flex items-center justify-between gap-3 py-0.5"
+                                >
+                                    <div className="flex items-center gap-1.5">
+                                        <span
+                                            className="w-2.5 h-2.5 rounded-full shrink-0"
+                                            style={{ background: inkKeyBackground(inkKey) }}
+                                        />
+                                        <span className="text-xs text-foreground">
+                                            {inkKeyLabel(inkKey)}
+                                        </span>
+                                    </div>
+                                    <span className="text-xs font-bold text-foreground">{count}</span>
+                                </div>
+                            ))}
+                        </div>
+                    </div>,
+                    document.body
+                )
+            }
+        </>
+    );
+}
+
+// ---------------------------------------------------------------------------
+// Main dialog
+// ---------------------------------------------------------------------------
+
+export const DeckSummaryDialog: React.FC<DeckSummaryDialogProps> = ({
+    deckId,
+    opponentName,
+    onClose,
+}) => {
+    const isOpen = deckId !== null;
+
+    const { deck, isLoading, error } = useDeckQuery(deckId ?? undefined);
+    const { data: cardMapArray } = useCardMapQuery();
+
+    const [previewCardType, setPreviewCardType] = useState<string>("");
 
     const {
         anchorElement,
@@ -199,7 +313,7 @@ export const DeckSummaryDialog: React.FC<DeckSummaryDialogProps> = ({
     const groupedCards = groupCardsByType(deckCards);
 
     // Cost curve: buckets 1–5, plus 6+ grouped.
-    const costBuckets = useMemo(() => {
+    const costBuckets = useMemo<CostCurveBucket[]>(() => {
         const buckets = new Map<number, { total: number; byInk: Map<string, number> }>();
 
         for (const card of deckCards) {
@@ -252,7 +366,6 @@ export const DeckSummaryDialog: React.FC<DeckSummaryDialogProps> = ({
     const inkColorsStr = inkColors.join("/");
 
     return (
-        <>
         <Dialog
             open={isOpen}
             onOpenChange={(open) => {
@@ -342,66 +455,7 @@ export const DeckSummaryDialog: React.FC<DeckSummaryDialogProps> = ({
                             </div>
                         </div>
 
-                        {/* Cost curve */}
-                        <div className="rounded-md bg-black/30 border border-border px-4 pt-3 pb-2">
-                            <p className="text-xs text-muted-foreground mb-2 font-medium">
-                                Cost curve
-                            </p>
-                            <div className="flex items-end gap-1.5" style={{ height: "112px" }}>
-                                {costBuckets.map((bucket) => {
-                                    const barHeight = Math.max(
-                                        bucket.total > 0
-                                            ? Math.round((bucket.total / maxBucketTotal) * 80)
-                                            : 0,
-                                        bucket.total > 0 ? 4 : 0
-                                    );
-                                    const inkEntries = Array.from(bucket.byInk.entries());
-                                    return (
-                                        <div
-                                            key={bucket.cost}
-                                            ref={(el) => { if (el) barRefs.current.set(bucket.cost, el); }}
-                                            className="flex flex-col items-center gap-1 flex-1"
-                                            onMouseEnter={() => handleBarEnter(bucket.cost)}
-                                            onMouseLeave={handleBarLeave}
-                                        >
-                                            {/* Card count — above the bar */}
-                                            <span className="text-[10px] text-muted-foreground leading-none h-3">
-                                                {bucket.total > 0 ? bucket.total : ""}
-                                            </span>
-                                            {/* Bar */}
-                                            <div
-                                                className="flex flex-col-reverse w-full overflow-hidden rounded-sm"
-                                                style={{ height: `${barHeight}px` }}
-                                            >
-                                                {inkEntries.map(([inkKey, count]) => (
-                                                    <div
-                                                        key={inkKey}
-                                                        style={{
-                                                            height:
-                                                                bucket.total > 0
-                                                                    ? `${(count / bucket.total) * 100}%`
-                                                                    : "0%",
-                                                            background: inkKeyBackground(inkKey),
-                                                        }}
-                                                    />
-                                                ))}
-                                            </div>
-                                            {/* Cost label with ink cost icon — below the bar */}
-                                            <div className="relative w-5 h-5 shrink-0 flex items-center justify-center">
-                                                <img
-                                                    src="/lorcana/ability/InkCost.svg"
-                                                    className="w-5 h-5 absolute inset-0"
-                                                    alt=""
-                                                />
-                                                <span className="relative text-[9px] font-bold text-foreground leading-none">
-                                                    {bucket.label}
-                                                </span>
-                                            </div>
-                                        </div>
-                                    );
-                                })}
-                            </div>
-                        </div>
+                        <CostCurveChart buckets={costBuckets} maxTotal={maxBucketTotal} />
 
                         {/* Card list grouped by type */}
                         <div className="flex flex-col gap-4 pb-2">
@@ -445,51 +499,5 @@ export const DeckSummaryDialog: React.FC<DeckSummaryDialogProps> = ({
                 />
             </DialogContent>
         </Dialog>
-        {/* Cost curve tooltip — rendered via portal to escape overflow clipping */}
-        {hoveredBucket !== null && typeof document !== "undefined" && (() => {
-            const bucket = costBuckets.find((b) => b.cost === hoveredBucket);
-            if (!bucket || bucket.total === 0) return null;
-            const inkEntries = Array.from(bucket.byInk.entries());
-            return createPortal(
-                <div
-                    className="fixed pointer-events-none"
-                    style={{
-                        top: tooltipPos.top - 8,
-                        left: tooltipPos.left,
-                        transform: "translate(-50%, -100%)",
-                        zIndex: 99999,
-                    }}
-                >
-                    <div className="bg-popover border border-border rounded-md shadow-lg p-3 min-w-[160px]">
-                        <div className="flex items-baseline justify-between gap-4 mb-2">
-                            <span className="text-sm font-bold text-foreground">
-                                Cost {bucket.label}
-                            </span>
-                            <span className="text-xs text-muted-foreground">
-                                {bucket.total} cards
-                            </span>
-                        </div>
-                        <div className="border-t border-border mb-2" />
-                        {inkEntries.map(([inkKey, count]) => (
-                            <div
-                                key={inkKey}
-                                className="flex items-center justify-between gap-3 py-0.5"
-                            >
-                                <div className="flex items-center gap-1.5">
-                                    <span
-                                        className="w-2.5 h-2.5 rounded-full shrink-0"
-                                        style={{ background: inkKeyBackground(inkKey) }}
-                                    />
-                                    <span className="text-xs text-foreground">{inkKeyLabel(inkKey)}</span>
-                                </div>
-                                <span className="text-xs font-bold text-foreground">{count}</span>
-                            </div>
-                        ))}
-                    </div>
-                </div>,
-                document.body
-            );
-        })()}
-        </>
     );
 };

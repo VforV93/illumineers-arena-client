@@ -27,6 +27,46 @@ export const RESULT_BG_CLASS = {
     draw: "bg-gray-500",
 } as const;
 
+// ---------------------------------------------------------------------------
+// Ink colors
+// ---------------------------------------------------------------------------
+
+/** Hex color for each Lorcana ink. Used for chart bars and CSS backgrounds. */
+export const INK_HEX: Record<string, string> = {
+    amber: "#d4a040",
+    amethyst: "#7b3f9e",
+    emerald: "#1a8a4a",
+    ruby: "#c03030",
+    sapphire: "#2060c0",
+    steel: "#7a7a7a",
+};
+
+/**
+ * Returns a CSS `background` value for a slash-separated ink key.
+ * Single ink → solid color; dual ink → left/right linear-gradient.
+ * e.g. "amethyst/steel" → "linear-gradient(to right, #7b3f9e 50%, #7a7a7a 50%)"
+ */
+export function inkKeyBackground(inkKey: string): string {
+    const parts = inkKey.split("/");
+    if (parts.length === 1) {
+        return INK_HEX[parts[0]] ?? "#555";
+    }
+    const c1 = INK_HEX[parts[0]] ?? "#555";
+    const c2 = INK_HEX[parts[1]] ?? "#555";
+    return `linear-gradient(to right, ${c1} 50%, ${c2} 50%)`;
+}
+
+/**
+ * Capitalizes a slash-separated ink key for display.
+ * e.g. "amethyst/steel" → "Amethyst/Steel"
+ */
+export function inkKeyLabel(inkKey: string): string {
+    return inkKey
+        .split("/")
+        .map((s) => s.charAt(0).toUpperCase() + s.slice(1))
+        .join("/");
+}
+
 /** Recharts series palette for radar / multi-line charts. */
 export const SERIES_COLORS = [
     "var(--chart-1, #3b82f6)",
