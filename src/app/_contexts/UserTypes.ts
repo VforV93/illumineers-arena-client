@@ -42,35 +42,6 @@ export interface IUserContextType {
     updateCardback: (cardbackPath: string) => void
 }
 
-// Extend Next-auth types
-declare module 'next-auth' {
-    interface User {
-        id: string;
-        provider: string;
-    }
-
-    interface Session {
-        jwtToken?: string;
-        accessToken?: string;
-        user: {
-            id: string | null;
-            name?: string | null;
-            email?: string | null;
-            image?: string | null;
-            provider: string;
-            userId?: string | null;
-        };
-    }
-}
-
-declare module 'next-auth/jwt'{
-    interface JWT {
-        id?: string;
-        name?: string;
-        email?: string;
-        picture?: string;
-        provider?: string;
-        providerId?: string;
-        userId?: string;
-    }
-}
+// NextAuth module augmentation lives in src/next-auth.d.ts. Do not declare
+// Session / User / JWT extensions here — TypeScript merges declarations
+// across files and the two locations drifted in the past.

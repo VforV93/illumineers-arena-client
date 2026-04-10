@@ -46,9 +46,6 @@ export const metadata: Metadata = {
         apple: '/apple-icon.png',
     },
     manifest: '/site.webmanifest',
-    other: {
-        'google-signin-client_id': process.env.GOOGLE_CLIENT_ID!,
-    },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -58,9 +55,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             data-scroll-behavior="smooth"
             className={`dark ${barlow.variable} ${lorcanaGlyphsFont.variable} font-barlow`}
         >
-            <head>
-                <script src="https://apis.google.com/js/platform.js" async defer></script>
-            </head>
             <body>
                 <ClientLayout>{children}</ClientLayout>
             </body>

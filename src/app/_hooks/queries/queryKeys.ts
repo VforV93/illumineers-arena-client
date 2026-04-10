@@ -10,6 +10,7 @@ export const USER_QUERY_KEYS = {
   ALL: ['user'] as const,
   DETAIL: ['user', 'detail'] as const,
   USERNAME_CHANGE_INFO: ['user', 'usernameChangeInfo'] as const,
+  KOFI_LINK_STATUS: ['user', 'kofiLinkStatus'] as const,
 } as const;
 
 // Deck-related query keys
