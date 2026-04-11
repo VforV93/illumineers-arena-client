@@ -100,3 +100,28 @@ export const setWelcomeUpdateMessage = async (): Promise<boolean> => {
     }
 };
 
+export interface KofiLinkStatus {
+    linked: boolean;
+    kofiEmail: string | null;
+    tierName: string | null;
+    isActive: boolean;
+}
+
+export const getKofiLinkStatus = async (): Promise<KofiLinkStatus> => {
+    try {
+        return await apiClient.get<KofiLinkStatus>('/kofi-link-status');
+    } catch (error) {
+        console.error(error);
+        throw error;
+    }
+};
+
+export const linkKofiEmail = async (kofiEmail: string): Promise<{ success: boolean; linked: boolean; pendingApplied: boolean; role?: Role }> => {
+    try {
+        return await apiClient.post<{ success: boolean; linked: boolean; pendingApplied: boolean; role?: Role }>('/link-kofi-email', { kofiEmail });
+    } catch (error) {
+        console.error(error);
+        throw error;
+    }
+};
+

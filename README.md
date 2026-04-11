@@ -15,7 +15,7 @@ For details on how to get started adding cards, see the [wiki](https://github.co
 
 ## Development Quickstart
 Follow these instructions to get to the point of being able to run the client and connect to a default game. These instructions assume you have a [server](https://github.com/VforV93/illumineers-arena) running locally.
-
+ 
 ### Prerequisites
 - Node.js 18 or higher
 - npm

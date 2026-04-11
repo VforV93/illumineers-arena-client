@@ -19,7 +19,7 @@ const Preferences: React.FC = () => {
                 <PreferencesComponent
                     sidebarOpen={false}
                     isPreferenceOpen={true}
-                    tabs={['general', 'soundOptions', 'cardBacks']}
+                    tabs={['general', 'kofi', 'soundOptions', 'cardBacks']}
                     variant={'homePage'}
                 />
             </div>

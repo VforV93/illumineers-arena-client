@@ -7,6 +7,27 @@ interface ApiClientOptions extends RequestInit {
     skipAuthCheck?: boolean; // Skip automatic logout on 401 errors
 }
 
+/**
+ * Extracts a human-readable message from an API error response body.
+ *
+ * Backend routes return a grab-bag of shapes: `{ error: '...' }`, `{ message: '...' }`,
+ * or the generic Express error middleware's `{ success: false, error: '...' }`.
+ * We type-guard each field so a non-string payload (e.g. `errors: string[]` or a
+ * nested object) can't leak `[object Object]` into the toast/UI.
+ */
+function extractApiErrorMessage(data: unknown): string {
+    if (typeof data === 'object' && data !== null) {
+        const maybeRecord = data as Record<string, unknown>;
+        if (typeof maybeRecord.error === 'string' && maybeRecord.error.length > 0) {
+            return maybeRecord.error;
+        }
+        if (typeof maybeRecord.message === 'string' && maybeRecord.message.length > 0) {
+            return maybeRecord.message;
+        }
+    }
+    return 'Unknown error';
+}
+
 class ApiClient {
     private baseUrl: string;
 
@@ -35,8 +56,7 @@ class ApiClient {
                     this.handleAuthError();
                     throw new Error('Authentication failed. Please sign in again.');
                 }
-                const errorMessage = (data && (data.error || data.message || data.errors)) || 'Unknown error';
-                throw new Error(errorMessage);
+                throw new Error(extractApiErrorMessage(data));
             }
 
             return data;

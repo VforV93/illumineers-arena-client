@@ -1,5 +1,6 @@
 import NextAuth from 'next-auth';
 import DiscordProvider from 'next-auth/providers/discord';
+import GoogleProvider from 'next-auth/providers/google';
 import type { JWT } from 'next-auth/jwt';
 import jwt from 'jsonwebtoken';
 
@@ -15,6 +16,10 @@ const handler = NextAuth({
             clientId: process.env.DISCORD_CLIENT_ID!,
             clientSecret: process.env.DISCORD_CLIENT_SECRET!,
             authorization: 'https://discord.com/oauth2/authorize?scope=identify+guilds.members.read',
+        }),
+        GoogleProvider({
+            clientId: process.env.GOOGLE_CLIENT_ID!,
+            clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
         }),
     ],
     session: {
@@ -98,8 +103,14 @@ const handler = NextAuth({
                 token.name = user?.name || token.name;
                 token.email = user?.email || token.email;
                 token.picture = user?.image || token.picture;
-                // Store Discord access token for API calls
-                token.accessToken = account.access_token;
+                // Only the Discord path downstream (guild-member / role sync) needs
+                // an OAuth access token. Google access tokens are short-lived, not
+                // refreshed, and we have no use for them — so we keep them OUT of
+                // the JWT cookie entirely. `isDiscordSession` already guards reads,
+                // but gating at the write site removes the cookie-size / surprise risk.
+                if (account.provider === 'discord') {
+                    token.accessToken = account.access_token;
+                }
             }
             return token;
         },
