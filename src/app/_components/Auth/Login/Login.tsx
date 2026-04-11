@@ -65,7 +65,7 @@ const Login: React.FC = () => {
             )}
             <div className="flex flex-col gap-3">
                 <AppButton
-                    className={`${buttonClass} bg-[#5865F2] hover:bg-[#4752C4] text-white`}
+                    className={`${buttonClass} bg-[#5865F2] hover:bg-[#4752C4] text-white mb-0`}
                     onClick={() => startLogin('discord')}
                     disabled={anyLoginInFlight}
                 >
