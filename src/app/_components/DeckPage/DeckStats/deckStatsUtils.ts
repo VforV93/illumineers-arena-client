@@ -142,14 +142,21 @@ function csvSafe(value: string): string {
 }
 
 /**
+ * Wraps a free-form label string as a single quoted CSV cell so that commas or
+ * quotes inside the label do not produce extra columns.
+ */
+function csvLabelRow(label: string): string {
+    return `"${label.replace(/"/g, '""')}"`;
+}
+
+/**
  * Generates a CSV string from the provided stats data and triggers a browser download.
  */
 export function exportStatsToCsv(data: CsvExportData): void {
     const lines: string[] = [];
-    const safeName = csvSafe(data.deckName);
 
     // Header section
-    lines.push(`Deck Stats Export — ${safeName}`);
+    lines.push(csvLabelRow(`Deck Stats Export — ${data.deckName}`));
     lines.push(`Exported at,${new Date().toISOString()}`);
     if (data.additionalDeckNames.length > 0) {
         lines.push(`Decks included,${csvSafe(data.deckName)},${data.additionalDeckNames.map(csvSafe).join(',')}`);
@@ -165,12 +172,12 @@ export function exportStatsToCsv(data: CsvExportData): void {
         return `"${list.replace(/"/g, '""')}"`;
     };
 
-    lines.push(`Deck List — ${csvSafe(data.deckName)}`);
+    lines.push(csvLabelRow(`Deck List — ${data.deckName}`));
     lines.push(formatCardList(data.deckCards));
     lines.push("");
 
     for (let i = 0; i < data.additionalDeckNames.length; i++) {
-        lines.push(`Deck List — ${csvSafe(data.additionalDeckNames[i])}`);
+        lines.push(csvLabelRow(`Deck List — ${data.additionalDeckNames[i]}`));
         const cards = data.additionalDeckCards[i] || [];
         lines.push(formatCardList(cards));
         lines.push("");
