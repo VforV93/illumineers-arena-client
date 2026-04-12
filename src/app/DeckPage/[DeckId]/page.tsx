@@ -75,7 +75,14 @@ const DeckDetails: React.FC = () => {
 
     // Card map + deck mutations for editing
     const { data: cardMap = [] } = useCardMapQuery();
-    const { saveDeck, editDeck, toggleFavorite, savedDecks } = useDecksQuery({});
+
+    // Tab state — declared before useDecksQuery so we can defer the saved-decks
+    // fetch until the Stats tab is actually opened.
+    const [activeTab, setActiveTab] = useState('deck');
+
+    const { saveDeck, editDeck, toggleFavorite, savedDecks } = useDecksQuery({
+        enabled: activeTab === 'stats',
+    });
 
     // Implemented cards and filters for add-card panel
     const {
@@ -89,9 +96,6 @@ const DeckDetails: React.FC = () => {
         selectedInkColors,
         setSelectedInkColors,
     } = useImplementedCardsQuery();
-
-    // Tab state
-    const [activeTab, setActiveTab] = useState('deck');
 
     // Lightweight deck list for multi-deck stats aggregation
     const userDeckList = useMemo(
