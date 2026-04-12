@@ -46,6 +46,7 @@ const MultiModeRadar: React.FC<{
         <MatchupRadarChart
             series={multiSeries}
             showAggregated={false}
+            aggregatedMatchups={source}
             viewMode="total"
             minGames={minGames}
         />
