@@ -1,4 +1,4 @@
-export { HistoryMatchPage as AccountPage } from "./GameHistoryPage";
+export { HistoryMatchesPage as AccountPage } from "./GameHistoryPage";
 export { GameHistoryRow } from "./GameHistoryRow";
 export { MatchHistoryRow } from "./MatchHistoryRow";
 export { GameLogDialog } from "./GameLogDialog";
