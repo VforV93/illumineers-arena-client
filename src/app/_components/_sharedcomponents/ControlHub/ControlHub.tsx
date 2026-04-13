@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import { format, parseISO } from 'date-fns';
 import { useQueue } from '@/app/_contexts/Queue.context';
 import { FaDiscord } from 'react-icons/fa';
@@ -72,10 +72,6 @@ const ControlHub: React.FC<IControlHubProps> = ({
         const id = setInterval(tick, 1000);
         return () => clearInterval(id);
     }, [isInBackgroundQueue, queueStartTime]);
-
-    const handleLeaveQueue = useCallback(() => {
-        leaveBackgroundQueue();
-    }, [leaveBackgroundQueue]);
 
     const { data: runtimeSettings } = useRuntimeSettingsQuery(!!user);
     const { data: activeGameData } = useActiveGameQuery();
@@ -169,7 +165,7 @@ const ControlHub: React.FC<IControlHubProps> = ({
             <span className="hidden sm:inline whitespace-nowrap">In Queue</span>
             <span className="tabular-nums text-amber-400/80">{queueElapsed}</span>
             <button
-                onClick={handleLeaveQueue}
+                onClick={leaveBackgroundQueue}
                 className="rounded-full p-0.5 text-amber-300 transition-colors hover:bg-amber-500/20 hover:text-amber-100 cursor-pointer"
                 aria-label="Leave queue"
             >
