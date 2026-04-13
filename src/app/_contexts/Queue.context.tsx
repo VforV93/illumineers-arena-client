@@ -46,7 +46,10 @@ export const QueueProvider = ({ children }: { children: ReactNode }) => {
     const [matchAccepted, setMatchAccepted] = useState(false);
     const [declineCooldownRemaining, setDeclineCooldownRemaining] = useState(0);
     const socketRef = useRef<Socket | null>(null);
-    const lastHeartbeatRef = useRef<number>(0);
+    /** Last time we received `queueHeartbeat` — never reset on reconnect; used for 15s abandon. */
+    const lastQueueHeartbeatAtRef = useRef<number>(0);
+    /** Last connect or queue heartbeat — used for 5s stale-socket reconnect (resets on `connect`). */
+    const lastConnectionLivenessAtRef = useRef<number>(0);
     const heartbeatTimerRef = useRef<NodeJS.Timeout | null>(null);
     const reconnectTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const reconnectingRef = useRef(false);
@@ -175,8 +178,14 @@ export const QueueProvider = ({ children }: { children: ReactNode }) => {
             auth: token ? { token } : undefined,
         });
 
-        newSocket.on('queueHeartbeat', (timestamp: number) => {
-            lastHeartbeatRef.current = timestamp;
+        newSocket.on('queueHeartbeat', () => {
+            const now = Date.now();
+            lastQueueHeartbeatAtRef.current = now;
+            lastConnectionLivenessAtRef.current = now;
+        });
+
+        newSocket.on('connect', () => {
+            lastConnectionLivenessAtRef.current = Date.now();
         });
 
         newSocket.on('lobbystate', (lobbyState: { users: ILobbyUserProps[]; matchingCountdownText: string }) => {
@@ -199,7 +208,9 @@ export const QueueProvider = ({ children }: { children: ReactNode }) => {
             // server stops heartbeats while matched, so the value is stale here.
             setMatchData(null);
             setMatchAccepted(false);
-            lastHeartbeatRef.current = Date.now();
+            const now = Date.now();
+            lastQueueHeartbeatAtRef.current = now;
+            lastConnectionLivenessAtRef.current = now;
         });
 
         newSocket.on('connection_error', (error: Error) => {
@@ -214,7 +225,6 @@ export const QueueProvider = ({ children }: { children: ReactNode }) => {
         }
 
         socketRef.current = newSocket;
-        lastHeartbeatRef.current = Date.now();
 
         // ── Heartbeat monitoring ─────────────────────────────────────────
         clearTimers();
@@ -225,22 +235,27 @@ export const QueueProvider = ({ children }: { children: ReactNode }) => {
             // and race with matchmakingFailed delivery. Keep the socket alive
             // and let lobbystate / matchmakingFailed / gamestate drive the UI.
             if (matchDataRef.current) {
-                lastHeartbeatRef.current = Date.now();
+                const now = Date.now();
+                lastQueueHeartbeatAtRef.current = now;
+                lastConnectionLivenessAtRef.current = now;
                 return;
             }
 
-            const secondsSince = Math.floor(
-                (Date.now() - lastHeartbeatRef.current) / 1000
+            const secondsSinceHeartbeat = Math.floor(
+                (Date.now() - lastQueueHeartbeatAtRef.current) / 1000
+            );
+            const secondsSinceLiveness = Math.floor(
+                (Date.now() - lastConnectionLivenessAtRef.current) / 1000
             );
 
-            if (secondsSince > 15) {
+            if (secondsSinceHeartbeat > 15) {
                 console.warn('Background queue: connection lost (15 s without heartbeat)');
                 disconnectSocketWithLeave();
                 resetQueueState();
                 return;
             }
 
-            if (secondsSince >= 5 && !reconnectingRef.current && socketRef.current) {
+            if (secondsSinceLiveness >= 5 && !reconnectingRef.current && socketRef.current) {
                 reconnectingRef.current = true;
                 socketRef.current.disconnect();
                 if (reconnectTimeoutRef.current) {
@@ -270,6 +285,8 @@ export const QueueProvider = ({ children }: { children: ReactNode }) => {
         setMatchData(null);
         sessionStorage.setItem(SESSION_KEY_IN_QUEUE, 'true');
         sessionStorage.setItem(SESSION_KEY_START_TIME, String(now));
+        lastQueueHeartbeatAtRef.current = now;
+        lastConnectionLivenessAtRef.current = now;
         createQueueSocket();
     }, [createQueueSocket]);
 
@@ -311,8 +328,11 @@ export const QueueProvider = ({ children }: { children: ReactNode }) => {
         const savedStart = sessionStorage.getItem(SESSION_KEY_START_TIME);
 
         if (wasInQueue && user?.id && !GAME_PROVIDER_PAGES.includes(pathname)) {
+            const now = Date.now();
             setIsInBackgroundQueue(true);
-            setQueueStartTime(savedStart ? Number(savedStart) : Date.now());
+            setQueueStartTime(savedStart ? Number(savedStart) : now);
+            lastQueueHeartbeatAtRef.current = now;
+            lastConnectionLivenessAtRef.current = now;
             createQueueSocket();
         }
     // Run only on mount + when auth resolves
