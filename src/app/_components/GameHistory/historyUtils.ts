@@ -1,5 +1,6 @@
 import type { IGameRecordClient, IMyGameRecord } from "@/app/_hooks/data/gameHistory.types";
 import type { IDeckCard } from "@/app/_hooks/data/cards";
+import { downloadCsvLines, formatCsvRow } from "@/app/_utils/csvExport";
 import { scoreToResult } from "./shared";
 
 // ---------------------------------------------------------------------------
@@ -187,22 +188,16 @@ function buildFilterRows(meta: CsvFilterMeta): string[] {
     const fromDate = meta.startDate ? meta.startDate.slice(0, 10) : "beginning";
     const toDate = meta.endDate ? meta.endDate.slice(0, 10) : "now";
     return [
-        `Set,Queue,Format,Mode,From,To`,
-        `"${meta.sets.join(", ")}","${meta.queues.join(", ")}","${meta.formats.join(", ")}","${meta.modes.join(", ")}",${fromDate},${toDate}`,
+        formatCsvRow(["Set", "Queue", "Format", "Mode", "From", "To"]),
+        formatCsvRow([
+            meta.sets.join(", "),
+            meta.queues.join(", "),
+            meta.formats.join(", "),
+            meta.modes.join(", "),
+            fromDate,
+            toDate,
+        ]),
     ];
-}
-
-function downloadCsv(lines: string[], filename: string): void {
-    const csv = lines.join("\n");
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = filename;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
 }
 
 /**
@@ -210,17 +205,37 @@ function downloadCsv(lines: string[], filename: string): void {
  */
 export function exportGamesToCsv(games: IMyGameRecord[], filename: string, filters?: CsvFilterMeta): void {
     const filterRows = filters ? buildFilterRows(filters) : [];
-    const header = "Result,My Deck,Opponent Deck,Opponent,My Lore,Opponent Lore,Turns,OTP/OTD,Date,Game ID,Match ID,Mode";
-    const rows = games.map((g) => {
-        const myDeck = g.myDeckColors?.join("/") ?? "unknown";
-        const oppDeck = g.opponentDeckColors?.join("/") ?? "unknown";
-        const otp = g.wasOtp ? "OTP" : "OTD";
-        const date = new Date(g.endedAt).toISOString();
-        const opponent = `"${g.opponentSnapshot.username.replace(/"/g, '""')}"`;
-        const mode = g.gamesToWinMode === "bestOfThree" ? "Bo3" : "Bo1";
-        return `${g.result},${myDeck},${oppDeck},${opponent},${g.myLore},${g.opponentLore},${g.turnNumber ?? ""},${otp},${date},${g.gameId},${g.matchId},${mode}`;
-    });
-    downloadCsv([...filterRows, "", header, ...rows], filename);
+    const header = formatCsvRow([
+        "Result",
+        "My Deck",
+        "Opponent Deck",
+        "Opponent",
+        "My Lore",
+        "Opponent Lore",
+        "Turns",
+        "OTP/OTD",
+        "Date",
+        "Game ID",
+        "Match ID",
+        "Mode",
+    ]);
+    const rows = games.map((g) =>
+        formatCsvRow([
+            g.result,
+            g.myDeckColors?.join("/") ?? "unknown",
+            g.opponentDeckColors?.join("/") ?? "unknown",
+            g.opponentSnapshot.username,
+            g.myLore,
+            g.opponentLore,
+            g.turnNumber ?? "",
+            g.wasOtp ? "OTP" : "OTD",
+            new Date(g.endedAt).toISOString(),
+            g.gameId,
+            g.matchId,
+            g.gamesToWinMode === "bestOfThree" ? "Bo3" : "Bo1",
+        ])
+    );
+    downloadCsvLines([...filterRows, "", header, ...rows], filename);
 }
 
 /**
@@ -228,16 +243,20 @@ export function exportGamesToCsv(games: IMyGameRecord[], filename: string, filte
  */
 export function exportMatchesToCsv(matches: IMyGameRecord[], filename: string, filters?: CsvFilterMeta): void {
     const filterRows = filters ? buildFilterRows(filters) : [];
-    const header = "Result,Score,My Deck,Opponent Deck,Opponent,Date,Match ID";
+    const header = formatCsvRow(["Result", "Score", "My Deck", "Opponent Deck", "Opponent", "Date", "Match ID"]);
     const rows = matches.map((g) => {
-        const myDeck = g.myDeckColors?.join("/") ?? "unknown";
-        const oppDeck = g.opponentDeckColors?.join("/") ?? "unknown";
         const result = g.bo3Score ? scoreToResult(g.bo3Score) : g.result;
-        const opponent = `"${g.opponentSnapshot.username.replace(/"/g, '""')}"`;
-        const date = new Date(g.endedAt).toISOString();
-        return `${result},${g.bo3Score ?? ""},${myDeck},${oppDeck},${opponent},${date},${g.matchId}`;
+        return formatCsvRow([
+            result,
+            g.bo3Score ?? "",
+            g.myDeckColors?.join("/") ?? "unknown",
+            g.opponentDeckColors?.join("/") ?? "unknown",
+            g.opponentSnapshot.username,
+            new Date(g.endedAt).toISOString(),
+            g.matchId,
+        ]);
     });
-    downloadCsv([...filterRows, "", header, ...rows], filename);
+    downloadCsvLines([...filterRows, "", header, ...rows], filename);
 }
 
 /**

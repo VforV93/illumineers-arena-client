@@ -9,6 +9,7 @@ import type {
     StatsFilters,
     CsvExportData,
 } from "@/app/_hooks/data/deckStats.types";
+import { downloadCsvLines, formatCsvCell, formatCsvRow } from "@/app/_utils/csvExport";
 
 export type { AvailableFilters, StatsFilters };
 export type { BreakdownFilters, CsvExportData } from "@/app/_hooks/data/deckStats.types";
@@ -224,41 +225,6 @@ export function totalGames(record: IWinLossRecord): number {
     return record.wins + record.losses + record.draws;
 }
 
-/** Escapes a string value for safe CSV cell output (handles commas, quotes, formula injection). */
-function csvSafe(value: string): string {
-    // Strip leading formula characters to prevent CSV formula injection
-    let safe = value.replace(/^[=+\-@\t\r]+/, '');
-    // If the value contains commas, quotes, or newlines, wrap in double quotes and escape inner quotes
-    if (/[,"\n\r]/.test(safe)) {
-        safe = `"${safe.replace(/"/g, '""')}"`;
-    }
-    return safe;
-}
-
-/**
- * Formats one CSV cell: finite numbers as plain literals; strings escaped via the same rules as `csvSafe`.
- * Use `formatCsvRow` for full rows so user-derived and numeric fields share one path.
- */
-export function formatCsvCell(value: string | number): string {
-    if (typeof value === "number") {
-        return Number.isFinite(value) ? String(value) : "";
-    }
-    return csvSafe(value);
-}
-
-/** Joins cells into one CSV line (every value runs through `formatCsvCell`). */
-export function formatCsvRow(cells: Array<string | number>): string {
-    return cells.map(formatCsvCell).join(",");
-}
-
-/**
- * Wraps a free-form label string as a single quoted CSV cell so that commas or
- * quotes inside the label do not produce extra columns.
- */
-function csvLabelRow(label: string): string {
-    return `"${label.replace(/"/g, '""')}"`;
-}
-
 /**
  * Generates a CSV string from the provided stats data and triggers a browser download.
  */
@@ -266,7 +232,7 @@ export function exportStatsToCsv(data: CsvExportData): void {
     const lines: string[] = [];
 
     // Header section
-    lines.push(csvLabelRow(`Deck Stats Export — ${data.deckName}`));
+    lines.push(formatCsvCell(`Deck Stats Export — ${data.deckName}`));
     lines.push(formatCsvRow(["Exported at", new Date().toISOString()]));
     if (data.additionalDeckNames.length > 0) {
         lines.push(formatCsvRow(["Decks included", data.deckName, ...data.additionalDeckNames]));
@@ -279,12 +245,12 @@ export function exportStatsToCsv(data: CsvExportData): void {
     const formatCardList = (cards: Array<{ name: string; count: number }>): string =>
         formatCsvCell(cards.map((c) => `${c.name} ${c.count}`).join(", "));
 
-    lines.push(csvLabelRow(`Deck List — ${data.deckName}`));
+    lines.push(formatCsvCell(`Deck List — ${data.deckName}`));
     lines.push(formatCardList(data.deckCards));
     lines.push("");
 
     for (let i = 0; i < data.additionalDeckNames.length; i++) {
-        lines.push(csvLabelRow(`Deck List — ${data.additionalDeckNames[i]}`));
+        lines.push(formatCsvCell(`Deck List — ${data.additionalDeckNames[i]}`));
         const cards = data.additionalDeckCards[i] || [];
         lines.push(formatCardList(cards));
         lines.push("");
@@ -404,19 +370,10 @@ export function exportStatsToCsv(data: CsvExportData): void {
         }
     }
 
-    const csvContent = lines.join("\n");
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
     const allNames = [data.deckName, ...data.additionalDeckNames];
     const nameSlug = allNames.map((n) => n.replace(/[^a-z0-9]+/gi, '-').toLowerCase()).join('+');
     const truncatedSlug = nameSlug.length > 80 ? nameSlug.slice(0, 80) + '-etc' : nameSlug;
-    link.download = `deck-stats-${truncatedSlug}.csv`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    downloadCsvLines(lines, `deck-stats-${truncatedSlug}.csv`);
 }
 
 /**
