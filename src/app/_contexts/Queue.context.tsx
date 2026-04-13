@@ -48,7 +48,10 @@ export const QueueProvider = ({ children }: { children: ReactNode }) => {
     const socketRef = useRef<Socket | null>(null);
     const lastHeartbeatRef = useRef<number>(0);
     const heartbeatTimerRef = useRef<NodeJS.Timeout | null>(null);
+    const reconnectTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const reconnectingRef = useRef(false);
+    /** Always points at the latest `createQueueSocket` for reconnect timeouts. */
+    const createQueueSocketRef = useRef<() => void>(() => {});
     // Mirror of matchData so the interval callback below can see it without a
     // stale closure. The queue heartbeat watcher must pause while a match is
     // being shown because the server stops sending queueHeartbeat once the
@@ -79,6 +82,11 @@ export const QueueProvider = ({ children }: { children: ReactNode }) => {
             clearInterval(heartbeatTimerRef.current);
             heartbeatTimerRef.current = null;
         }
+        if (reconnectTimeoutRef.current) {
+            clearTimeout(reconnectTimeoutRef.current);
+            reconnectTimeoutRef.current = null;
+        }
+        reconnectingRef.current = false;
     }, []);
 
     const resetQueueState = useCallback(() => {
@@ -235,15 +243,23 @@ export const QueueProvider = ({ children }: { children: ReactNode }) => {
             if (secondsSince >= 5 && !reconnectingRef.current && socketRef.current) {
                 reconnectingRef.current = true;
                 socketRef.current.disconnect();
-                // Recreate after a short delay
-                setTimeout(() => {
+                if (reconnectTimeoutRef.current) {
+                    clearTimeout(reconnectTimeoutRef.current);
+                }
+                reconnectTimeoutRef.current = setTimeout(() => {
+                    reconnectTimeoutRef.current = null;
                     reconnectingRef.current = false;
-                    createQueueSocket();
+                    if (sessionStorage.getItem(SESSION_KEY_IN_QUEUE) !== 'true') {
+                        return;
+                    }
+                    createQueueSocketRef.current();
                 }, 2000);
             }
         }, 1000);
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [user?.id, status, session?.jwtToken]);
+
+    createQueueSocketRef.current = createQueueSocket;
 
     // ── Public API ───────────────────────────────────────────────────────
 
