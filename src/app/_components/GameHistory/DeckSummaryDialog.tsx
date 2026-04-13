@@ -20,7 +20,6 @@ import CardPreviewPopover from "@/app/_components/_sharedcomponents/Cards/CardPr
 import { s3URLByCardId } from "@/app/_utils/s3Utils";
 import type { IDeckCard, ICardMapEntry } from "@/app/_hooks/data/cards";
 import {
-    normalizeType,
     groupCardsByType,
     countByType,
     getTotalCount,
