@@ -49,7 +49,8 @@ export interface IRecentGameResult {
     setId: string;
     otp: boolean;
     playedAt: string;
-    turnNumber: number;
+    /** Omitted on older persisted stats rows. */
+    turnNumber?: number;
 }
 
 export interface IDeckStatsEntity {

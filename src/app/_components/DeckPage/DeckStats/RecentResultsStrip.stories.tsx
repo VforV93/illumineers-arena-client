@@ -15,7 +15,7 @@ const makeResult = (
     setId: overrides.setId ?? "set11",
     otp: overrides.otp ?? true,
     playedAt: overrides.playedAt ?? new Date(Date.now() - 30 * 60 * 1000).toISOString(),
-    turnNumber: overrides.turnNumber!,
+    turnNumber: overrides.turnNumber,
 });
 
 const sampleResults: IRecentGameResult[] = [
@@ -76,7 +76,7 @@ export const MinTurnFilterStrict: Story = {
 export const NoTurnData: Story = {
     name: "Old results — no turnNumber field",
     args: {
-        results: sampleResults.map((r) => ({ ...r, turnNumber: undefined as unknown as number })),
+        results: sampleResults.map((r) => ({ ...r, turnNumber: undefined })),
         max: 20,
         minTurn: 5,
     },
