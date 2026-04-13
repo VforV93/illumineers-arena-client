@@ -274,7 +274,7 @@ export const DeckStatsTab: React.FC<DeckStatsTabProps> = ({ deckId, deckName, de
                         <div className="flex flex-col gap-1 sm:min-w-[140px] sm:max-w-[200px] sm:flex-1">
                             <span className="text-xs font-medium text-muted-foreground">
                                 Min turns{minTurn > 1 ? ` (${minTurn}+)` : ''}
-                                {minTurn > 1 && !mergedByTurn && (
+                                {minTurn > 1 && Object.keys(mergedByTurn).length === 0 && (
                                     <span className="ml-1 text-muted-foreground/60">(no data)</span>
                                 )}
                             </span>

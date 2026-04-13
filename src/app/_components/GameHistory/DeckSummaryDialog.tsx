@@ -138,7 +138,7 @@ function CostCurveChart({ buckets, maxTotal }: CostCurveChartProps) {
         if (el) {
             const rect = el.getBoundingClientRect();
             setTooltipPos({
-                top: rect.top + window.scrollY,
+                top: rect.top,
                 left: rect.left + rect.width / 2,
             });
         }
