@@ -22,7 +22,7 @@ interface FoundGameProps {
 }
 
 const FoundGame: React.FC<FoundGameProps> = ({ onDecline }) => {
-    const { lobbyState, connectedPlayer, gameState } = useGame();
+    const { lobbyState, connectedPlayer, gameState, sendMessage } = useGame();
     const connectedUser = lobbyState ? lobbyState.users.find((u: ILobbyUserProps) => u.id === connectedPlayer) : null;
     const opponentUser = lobbyState ? lobbyState.users.find((u: ILobbyUserProps) => u.id !== connectedPlayer) : null;
 
@@ -84,11 +84,15 @@ const FoundGame: React.FC<FoundGameProps> = ({ onDecline }) => {
     // Auto-accept when server countdown reaches 0
     useEffect(() => {
         if (!accepted && countdownNumber !== null && countdownNumber <= 0) {
+            sendMessage('matchmakingAccept');
             setAccepted(true);
         }
-    }, [accepted, countdownNumber]);
+    }, [accepted, countdownNumber, sendMessage]);
 
-    const handleAccept = () => setAccepted(true);
+    const handleAccept = () => {
+        sendMessage('matchmakingAccept');
+        setAccepted(true);
+    };
 
     const renderPlayerPlate = (
         username: string | null | undefined,

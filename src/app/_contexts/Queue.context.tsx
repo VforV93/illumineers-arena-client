@@ -49,6 +49,15 @@ export const QueueProvider = ({ children }: { children: ReactNode }) => {
     const lastHeartbeatRef = useRef<number>(0);
     const heartbeatTimerRef = useRef<NodeJS.Timeout | null>(null);
     const reconnectingRef = useRef(false);
+    // Mirror of matchData so the interval callback below can see it without a
+    // stale closure. The queue heartbeat watcher must pause while a match is
+    // being shown because the server stops sending queueHeartbeat once the
+    // player has been pulled into a lobby.
+    const matchDataRef = useRef<unknown>(null);
+
+    useEffect(() => {
+        matchDataRef.current = matchData;
+    }, [matchData]);
 
     const { user } = useUser();
     const { data: session, status } = useSession();
@@ -167,16 +176,14 @@ export const QueueProvider = ({ children }: { children: ReactNode }) => {
         });
 
         newSocket.on('matchmakingFailed', () => {
-            // Server couldn't create the match — reset so the user can retry.
-            resetQueueState();
-            disconnectSocketWithLeave();
-        });
-
-        newSocket.on('matchDeclined', () => {
-            // Opponent declined the match — go back to homepage.
-            disconnectSocketSilently();
-            resetQueueState();
-            router.push('/');
+            // Server has already re-queued us (e.g. opponent declined or dropped
+            // during countdown). Dismiss the match-found overlay and keep the
+            // background socket alive so the next match can be found. Reset the
+            // heartbeat anchor so the watcher doesn't immediately fire — the
+            // server stops heartbeats while matched, so the value is stale here.
+            setMatchData(null);
+            setMatchAccepted(false);
+            lastHeartbeatRef.current = Date.now();
         });
 
         newSocket.on('connection_error', (error: Error) => {
@@ -196,6 +203,16 @@ export const QueueProvider = ({ children }: { children: ReactNode }) => {
         // ── Heartbeat monitoring ─────────────────────────────────────────
         clearTimers();
         heartbeatTimerRef.current = setInterval(() => {
+            // Pause the watcher during match-found: the server stops sending
+            // queueHeartbeat while the player is matched into a lobby, so the
+            // watcher would otherwise disconnect+reconnect every few seconds
+            // and race with matchmakingFailed delivery. Keep the socket alive
+            // and let lobbystate / matchmakingFailed / gamestate drive the UI.
+            if (matchDataRef.current) {
+                lastHeartbeatRef.current = Date.now();
+                return;
+            }
+
             const secondsSince = Math.floor(
                 (Date.now() - lastHeartbeatRef.current) / 1000
             );
@@ -242,11 +259,13 @@ export const QueueProvider = ({ children }: { children: ReactNode }) => {
     }, [disconnectSocketWithLeave, resetQueueState, matchData, recordDecline]);
 
     const acceptMatch = useCallback(() => {
-        // Keep the background socket alive — the server will send 'gamestate'
-        // when the game starts (navigates to /GameBoard) or 'matchDeclined' if
-        // the opponent declines (navigates to /). Disconnecting here would cause
-        // GameProvider to reconnect and make both players appear "connected",
-        // which triggers game start before a decline can be processed.
+        // Tell the server this player has accepted. Once both players accept,
+        // the server starts the game immediately instead of waiting for the
+        // countdown to reach zero. Keep the background socket alive — the
+        // server will send 'gamestate' when the game starts (navigates to
+        // /GameBoard) or 'matchmakingFailed' if the opponent declines (the
+        // server re-queues us automatically).
+        socketRef.current?.emit('matchmakingAccept');
         setMatchAccepted(true);
     }, []);
 

@@ -238,12 +238,6 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
             resetStates();
         });
 
-        newSocket.on('matchDeclined', () => {
-            console.warn('Opponent declined the match');
-            resetStates();
-            router.push('/');
-        });
-
         newSocket.on('inactiveDisconnect', () => {
             // Timer expired — keep the socket alive so the player can still see
             // the board and receive the final game state. The backend will add
