@@ -7,7 +7,6 @@ import { AppCheckbox } from '@/app/_components/ui/AppCheckbox';
 import { MatchupRadarChart } from './MatchupRadarChart';
 import type { MatchupRadarSeries, RadarViewMode } from './MatchupRadarChart';
 import type { IColorMatchupRecord } from '@/app/_hooks/data/deckStats.types';
-import { winRate, totalGames } from './deckStatsUtils';
 import type { RadarControls } from './useRadarControls';
 
 /**

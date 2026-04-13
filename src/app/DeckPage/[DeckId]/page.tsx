@@ -117,6 +117,10 @@ const DeckDetails: React.FC = () => {
     const [selectedImplementedCardId, setSelectedImplementedCardId] = useState<string | null>(null);
     const [editedDeckName, setEditedDeckName] = useState('');
 
+    useEffect(() => {
+        setActiveTab('deck');
+    }, [isEditMode]);
+
     // Local save state
     const [isSaving, setIsSaving] = useState(false);
     const [editValidationError, setEditValidationError] = useState<string | null>(null);
