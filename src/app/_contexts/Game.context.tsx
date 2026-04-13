@@ -317,6 +317,14 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     };
 
     const sendGameMessage = (args: any[]) => {
+        // Once the game has a winner the board is frozen — don't send any more
+        // gameplay commands (chat is sent via a separate channel). The server
+        // also rejects these, but blocking here avoids spurious optimistic
+        // sounds and matches what the user sees on the closed popup.
+        if (gameState?.winners?.length) {
+            return;
+        }
+
         if (args[0] === 'statefulPromptResults') {
             args = [args[0], distributionPromptData, args[2]]
             clearDistributionPrompt();
