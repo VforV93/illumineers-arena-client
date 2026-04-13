@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import React, { useState } from "react";
+import { useState } from "react";
 import { RecentResultsStrip } from "./RecentResultsStrip";
 import type { IRecentGameResult } from "@/app/_hooks/data/deckStats.types";
 
@@ -85,7 +85,7 @@ export const NoTurnData: Story = {
 export const Interactive: Story = {
     name: "Interactive — adjust min turns",
     render: () => {
-        const [minTurn, setMinTurn] = React.useState(1);
+        const [minTurn, setMinTurn] = useState(1);
         return (
             <div className="flex flex-col gap-4">
                 <div className="flex flex-col gap-1">
