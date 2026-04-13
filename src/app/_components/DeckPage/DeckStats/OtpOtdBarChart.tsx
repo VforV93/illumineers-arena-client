@@ -11,39 +11,35 @@ import {
     Legend,
     ResponsiveContainer,
 } from "recharts";
-import type { IStatBlock } from "@/app/_hooks/data/deckStats.types";
+import type { IStatBlock, IWinLossRecord } from "@/app/_hooks/data/deckStats.types";
 import { CHART_FILL } from "@/app/_constants/statsColors";
 
 interface OtpOtdBarChartProps {
     stats: IStatBlock;
 }
 
-function pct(wins: number, losses: number, draws: number): string {
+function winRateSummary(record: IWinLossRecord): { winPct: string; total: number } {
+    const { wins, losses, draws } = record;
     const total = wins + losses + draws;
-    if (total === 0) return "0.0";
-    return ((wins / total) * 100).toFixed(1);
+    const winPct = total === 0 ? "0.0" : ((wins / total) * 100).toFixed(1);
+    return { winPct, total };
 }
 
 export const OtpOtdBarChart: React.FC<OtpOtdBarChartProps> = ({ stats }) => {
-    const otpTotal = stats.otp.wins + stats.otp.losses + stats.otp.draws;
-    const otdTotal = stats.otd.wins + stats.otd.losses + stats.otd.draws;
-    const otpWinPct = pct(stats.otp.wins, stats.otp.losses, stats.otp.draws);
-    const otdWinPct = pct(stats.otd.wins, stats.otd.losses, stats.otd.draws);
+    const rows = [
+        { chartShort: "OTP" as const, summaryHeading: "On the Play", record: stats.otp },
+        { chartShort: "OTD" as const, summaryHeading: "On the Draw", record: stats.otd },
+    ].map(({ chartShort, summaryHeading, record }) => {
+        const { winPct, total } = winRateSummary(record);
+        return { chartShort, summaryHeading, record, winPct, total };
+    });
 
-    const data = [
-        {
-            name: `OTP (${otpWinPct}%)`,
-            Wins: stats.otp.wins,
-            Losses: stats.otp.losses,
-            Draws: stats.otp.draws,
-        },
-        {
-            name: `OTD (${otdWinPct}%)`,
-            Wins: stats.otd.wins,
-            Losses: stats.otd.losses,
-            Draws: stats.otd.draws,
-        },
-    ];
+    const data = rows.map((r) => ({
+        name: `${r.chartShort} (${r.winPct}%)`,
+        Wins: r.record.wins,
+        Losses: r.record.losses,
+        Draws: r.record.draws,
+    }));
 
     return (
         <div className="flex flex-col gap-2">
@@ -63,10 +59,13 @@ export const OtpOtdBarChart: React.FC<OtpOtdBarChartProps> = ({ stats }) => {
                     <Bar dataKey="Draws" fill={CHART_FILL.draw} radius={[4, 4, 0, 0]} />
                 </BarChart>
             </ResponsiveContainer>
-            {/* Summary line with percentages */}
             <div className="flex flex-col sm:flex-row justify-around gap-1 sm:gap-4 text-xs text-muted-foreground">
-                <span>On the Play: <span className="font-medium text-foreground">{otpWinPct}%</span> win rate ({otpTotal} games)</span>
-                <span>On the Draw: <span className="font-medium text-foreground">{otdWinPct}%</span> win rate ({otdTotal} games)</span>
+                {rows.map((r) => (
+                    <span key={r.chartShort}>
+                        {r.summaryHeading}:{" "}
+                        <span className="font-medium text-foreground">{r.winPct}%</span> win rate ({r.total} games)
+                    </span>
+                ))}
             </div>
         </div>
     );
