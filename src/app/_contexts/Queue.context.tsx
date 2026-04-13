@@ -322,13 +322,16 @@ export const QueueProvider = ({ children }: { children: ReactNode }) => {
     }, [createQueueSocket]);
 
     const leaveBackgroundQueue = useCallback(() => {
-        if (matchData) {
+        // Read matchDataRef so we do not depend on `matchData` state — countdown
+        // updates would otherwise change this callback every second and churn
+        // context consumers that only need stable queue actions.
+        if (matchDataRef.current) {
             // Match was found and player is declining — apply cooldown.
             recordDecline();
         }
         disconnectSocketWithLeave();
         resetQueueState();
-    }, [disconnectSocketWithLeave, resetQueueState, matchData, recordDecline]);
+    }, [disconnectSocketWithLeave, resetQueueState, recordDecline]);
 
     const acceptMatch = useCallback(() => {
         if (matchAcceptSentRef.current) return;
