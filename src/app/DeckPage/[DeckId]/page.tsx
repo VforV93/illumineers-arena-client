@@ -118,7 +118,9 @@ const DeckDetails: React.FC = () => {
     const [editedDeckName, setEditedDeckName] = useState('');
 
     useEffect(() => {
-        setActiveTab('deck');
+        if (isEditMode) {
+            setActiveTab('deck');
+        }
     }, [isEditMode]);
 
     // Local save state
