@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Card, CardContent, CardHeader } from '@/app/_components/ui/card';
 import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
 import { AppSelect } from '@/app/_components/ui/AppSelect';
@@ -22,7 +22,6 @@ import {
     getAvailableFilters,
     filterBreakdowns,
     filterRecentResults,
-    aggregateStatBlocks,
     aggregateMatchups,
     aggregateStreaks,
     aggregateBo3StatBlocks,
@@ -30,9 +29,11 @@ import {
     aggregateBo3Streaks,
     hasBo3Data,
     exportStatsToCsv,
-    aggregateFromMinTurn,
+    aggregateStatsWithMinTurn,
     getMaxTurnFromByTurn,
     mergeByTurnMaps,
+    hasPerTurnBreakdown,
+    totalGames,
 } from './deckStatsUtils';
 import { OverallStatsCards } from './OverallStatsCards';
 import { WinLossDonut } from './WinLossDonut';
@@ -110,15 +111,19 @@ export const DeckStatsTab: React.FC<DeckStatsTabProps> = ({ deckId, deckName, de
         [filteredBreakdowns]
     );
     const maxTurn = useMemo(() => getMaxTurnFromByTurn(mergedByTurn), [mergedByTurn]);
+    const perTurnStatsAvailable = useMemo(() => hasPerTurnBreakdown(mergedByTurn), [mergedByTurn]);
 
-    // When minTurn > 1, use the by-turn aggregation to exclude short games.
-    // When minTurn === 1, use the flat stat totals (equivalent but avoids an unnecessary sum).
-    const aggregatedStats = useMemo(() => {
-        if (minTurn > 1) {
-            return aggregateFromMinTurn(mergedByTurn, minTurn);
+    // Avoid a stuck minTurn > 1 when filters change to a slice with no per-turn data.
+    useEffect(() => {
+        if (!perTurnStatsAvailable && minTurn > 1) {
+            setMinTurn(1);
         }
-        return aggregateStatBlocks(filteredBreakdowns.map((b) => b.stats));
-    }, [filteredBreakdowns, mergedByTurn, minTurn]);
+    }, [perTurnStatsAvailable, minTurn]);
+
+    const aggregatedStats = useMemo(
+        () => aggregateStatsWithMinTurn(filteredBreakdowns, mergedByTurn, minTurn),
+        [filteredBreakdowns, mergedByTurn, minTurn]
+    );
 
     const aggregatedMatchups = useMemo(() => aggregateMatchups(filteredBreakdowns.map((b) => b.matchups)), [filteredBreakdowns]);
     const streaks = useMemo(() => aggregateStreaks(filteredBreakdowns), [filteredBreakdowns]);
@@ -142,7 +147,7 @@ export const DeckStatsTab: React.FC<DeckStatsTabProps> = ({ deckId, deckName, de
     const bo3RadarSeries = useMemo(() => {
         if (!showBo3Section) return [];
         if (allStats.length <= 1) {
-            return [{ label: deckName, matchups: aggregatedBo3Matchups ?? [] }];
+            return [{ label: deckName, seriesKey: deckId, matchups: aggregatedBo3Matchups ?? [] }];
         }
         return allStats.map((s) => {
             const deckBreakdowns = filterBreakdowns([s], activeFilters);
@@ -150,7 +155,7 @@ export const DeckStatsTab: React.FC<DeckStatsTabProps> = ({ deckId, deckName, de
             const name = s.deckId === deckId
                 ? deckName
                 : userDecks.find((d) => d.id === s.deckId)?.name ?? s.deckId;
-            return { label: name, matchups: deckBo3Matchups ?? [] };
+            return { label: name, seriesKey: s.deckId, matchups: deckBo3Matchups ?? [] };
         });
     }, [allStats, activeFilters, deckId, deckName, userDecks, aggregatedBo3Matchups, showBo3Section]);
 
@@ -158,7 +163,7 @@ export const DeckStatsTab: React.FC<DeckStatsTabProps> = ({ deckId, deckName, de
     const radarSeries = useMemo(() => {
         if (allStats.length <= 1) {
             // Single deck — one series
-            return [{ label: deckName, matchups: aggregatedMatchups }];
+            return [{ label: deckName, seriesKey: deckId, matchups: aggregatedMatchups }];
         }
         // Multi-deck: build one series per deck from its own filtered breakdowns
         return allStats.map((s) => {
@@ -167,7 +172,7 @@ export const DeckStatsTab: React.FC<DeckStatsTabProps> = ({ deckId, deckName, de
             const name = s.deckId === deckId
                 ? deckName
                 : userDecks.find((d) => d.id === s.deckId)?.name ?? s.deckId;
-            return { label: name, matchups: deckMatchups };
+            return { label: name, seriesKey: s.deckId, matchups: deckMatchups };
         });
     }, [allStats, activeFilters, deckId, deckName, userDecks, aggregatedMatchups]);
 
@@ -274,9 +279,6 @@ export const DeckStatsTab: React.FC<DeckStatsTabProps> = ({ deckId, deckName, de
                         <div className="flex flex-col gap-1 sm:min-w-[140px] sm:max-w-[200px] sm:flex-1">
                             <span className="text-xs font-medium text-muted-foreground">
                                 Min turns{minTurn > 1 ? ` (${minTurn}+)` : ''}
-                                {minTurn > 1 && Object.keys(mergedByTurn).length === 0 && (
-                                    <span className="ml-1 text-muted-foreground/60">(no data)</span>
-                                )}
                             </span>
                             <input
                                 type="range"
@@ -284,7 +286,11 @@ export const DeckStatsTab: React.FC<DeckStatsTabProps> = ({ deckId, deckName, de
                                 max={Math.max(maxTurn, 2)}
                                 value={minTurn}
                                 onChange={(e) => setMinTurn(Number(e.target.value))}
-                                className="h-8 w-full accent-primary cursor-pointer"
+                                disabled={!perTurnStatsAvailable}
+                                title={!perTurnStatsAvailable
+                                    ? 'Per-turn game stats are not available for this view (legacy data). Play new games to enable this filter.'
+                                    : undefined}
+                                className={`h-8 w-full accent-primary ${perTurnStatsAvailable ? 'cursor-pointer' : 'cursor-not-allowed opacity-50'}`}
                                 aria-label={`Minimum turns: ${minTurn}`}
                             />
                         </div>
@@ -293,6 +299,12 @@ export const DeckStatsTab: React.FC<DeckStatsTabProps> = ({ deckId, deckName, de
                             Export CSV
                         </AppButton>
                     </div>
+                    {!perTurnStatsAvailable && totalGames(aggregatedStats.total) > 0 && (
+                        <p className="mt-3 text-sm text-amber-700 dark:text-amber-400/90 border border-amber-500/30 rounded-md px-3 py-2 bg-amber-500/10">
+                            Game length filtering is unavailable here because per-turn totals are missing (older stats).
+                            Overall wins, losses, and charts below use all games. New matches will populate turn-level data.
+                        </p>
+                    )}
                 </CardContent>
             </Card>
 
@@ -476,7 +488,7 @@ export const DeckStatsTab: React.FC<DeckStatsTabProps> = ({ deckId, deckName, de
             )}
 
             {/* Matchup note when min-turn filter is active (matchups have no by-turn breakdown) */}
-            {minTurn > 1 && (
+            {minTurn > 1 && perTurnStatsAvailable && (
                 <p className="text-xs text-muted-foreground px-1">
                     Matchup data is not filtered by min turns — per-turn breakdowns are only tracked at the game level.
                 </p>

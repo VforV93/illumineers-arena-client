@@ -38,7 +38,7 @@ const MultiModeRadar: React.FC<{
                     otd: modeRecord,
                 };
             });
-            return { label, matchups };
+            return { label, seriesKey: `mode:${mode}`, matchups };
         });
     }, [source, modes]);
 

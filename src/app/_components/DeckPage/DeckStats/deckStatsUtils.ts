@@ -110,6 +110,14 @@ function addStatBlock(acc: IStatBlock, src: IStatBlock): void {
 }
 
 /**
+ * True when merged per-turn buckets exist (game-level by-turn tracking is available).
+ * Legacy stats may have flat `stats` but an empty `byTurn` map.
+ */
+export function hasPerTurnBreakdown(byTurn: Record<number, IStatBlock>): boolean {
+    return Object.keys(byTurn).length > 0;
+}
+
+/**
  * Aggregates stats from a byTurn map for all turns >= minTurn.
  */
 export function aggregateFromMinTurn(
@@ -123,6 +131,23 @@ export function aggregateFromMinTurn(
         }
     }
     return acc;
+}
+
+/**
+ * Overall game stats for the KPI strip and charts, honoring `minTurn` when per-turn
+ * buckets exist. When `minTurn > 1` but `mergedByTurn` is empty (legacy payloads),
+ * returns flat totals from `breakdowns` so the UI does not show all zeros.
+ */
+export function aggregateStatsWithMinTurn(
+    breakdowns: IStatBreakdown[],
+    mergedByTurn: Record<number, IStatBlock>,
+    minTurn: number
+): IStatBlock {
+    const flat = aggregateStatBlocks(breakdowns.map((b) => b.stats));
+    if (minTurn <= 1 || !hasPerTurnBreakdown(mergedByTurn)) {
+        return flat;
+    }
+    return aggregateFromMinTurn(mergedByTurn, minTurn);
 }
 
 /**

@@ -17,8 +17,29 @@ import { SERIES_COLORS } from "@/app/_constants/statsColors";
 export type RadarViewMode = "total" | "otp" | "otd";
 
 export interface MatchupRadarSeries {
+    /** Legend / tooltip display name */
     label: string;
+    /**
+     * Stable unique id for this series in chart data (Recharts `dataKey`).
+     * When comparing decks, pass a deck id here so duplicate display names do not
+     * overwrite the same row fields.
+     */
+    seriesKey?: string;
     matchups: IColorMatchupRecord[];
+}
+
+/** Row-field / `dataKey` names must be unique; labels alone are not. */
+function resolveRadarDataKeys(series: MatchupRadarSeries[]): string[] {
+    const bases = series.map((s) => s.seriesKey ?? s.label);
+    const tally = new Map<string, number>();
+    for (const b of bases) tally.set(b, (tally.get(b) ?? 0) + 1);
+    const used = new Map<string, number>();
+    return bases.map((b) => {
+        if ((tally.get(b) ?? 0) <= 1) return b;
+        const n = (used.get(b) ?? 0) + 1;
+        used.set(b, n);
+        return n === 1 ? b : `${b}__${n}`;
+    });
 }
 
 interface MatchupRadarChartProps {
@@ -140,6 +161,7 @@ export const MatchupRadarChart: React.FC<MatchupRadarChartProps> = ({
         }
     }
     const axes = Array.from(allOpponentColors).sort();
+    const seriesDataKeys = resolveRadarDataKeys(series);
 
     if (axes.length === 0) {
         return (
@@ -157,10 +179,10 @@ export const MatchupRadarChart: React.FC<MatchupRadarChartProps> = ({
                 .map((c) => c.charAt(0).toUpperCase() + c.slice(1))
                 .join(" / "),
         };
-        for (const s of series) {
+        series.forEach((s, si) => {
             const m = s.matchups.find((mr) => mr.opponentColors === opColors);
-            point[s.label] = m ? matchupWinRate(m, viewMode) : 0;
-        }
+            point[seriesDataKeys[si]] = m ? matchupWinRate(m, viewMode) : 0;
+        });
         // Add aggregated data key when needed
         if (showAggregated && aggregatedMatchups && series.length > 1) {
             const aggMatch = aggregatedMatchups.find((m) => m.opponentColors === opColors);
@@ -186,9 +208,9 @@ export const MatchupRadarChart: React.FC<MatchupRadarChartProps> = ({
                     />
                     {series.map((s, i) => (
                         <Radar
-                            key={s.label}
+                            key={seriesDataKeys[i]}
                             name={s.label}
-                            dataKey={s.label}
+                            dataKey={seriesDataKeys[i]}
                             stroke={SERIES_COLORS[i % SERIES_COLORS.length]}
                             fill={SERIES_COLORS[i % SERIES_COLORS.length]}
                             fillOpacity={0.2}
