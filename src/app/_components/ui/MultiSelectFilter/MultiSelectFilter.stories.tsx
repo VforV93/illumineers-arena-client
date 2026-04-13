@@ -99,9 +99,9 @@ export const ModeFilter: Story = {
 export const FilterRow: Story = {
     render: () => {
         const [sets, setSets] = useState<string[] | null>(["set11"]);
-        const [queues, setQueues] = useState<string[] | null>([]);
-        const [formats, setFormats] = useState<string[] | null>([]);
-        const [modes, setModes] = useState<string[] | null>([]);
+        const [queues, setQueues] = useState<string[] | null>(null);
+        const [formats, setFormats] = useState<string[] | null>(null);
+        const [modes, setModes] = useState<string[] | null>(null);
         return (
             <div className="flex flex-wrap gap-2">
                 <MultiSelectFilter label="Sets" options={setOptions} selected={sets} onChange={setSets} />
