@@ -176,8 +176,9 @@ export const DeckStatsTab: React.FC<DeckStatsTabProps> = ({ deckId, deckName, de
         });
     }, [allStats, activeFilters, deckId, deckName, userDecks, aggregatedMatchups]);
 
-    // Shared "show aggregated" checkbox for multi-deck radar
-    const [showAggregatedRadar, setShowAggregatedRadar] = useState(false);
+    // Separate "show aggregated" toggles so game-level and Bo3 radars do not cross-control.
+    const [showAggregatedGameRadar, setShowAggregatedGameRadar] = useState(false);
+    const [showAggregatedBo3Radar, setShowAggregatedBo3Radar] = useState(false);
 
     // Per-section radar controls
     const gameRadarControls = useRadarControls(aggregatedMatchups);
@@ -469,8 +470,8 @@ export const DeckStatsTab: React.FC<DeckStatsTabProps> = ({ deckId, deckName, de
                             subtitle="Set win % against each color combination"
                             series={bo3RadarSeries}
                             aggregatedMatchups={aggregatedBo3Matchups}
-                            showAggregated={showAggregatedRadar}
-                            onShowAggregatedChange={setShowAggregatedRadar}
+                            showAggregated={showAggregatedBo3Radar}
+                            onShowAggregatedChange={setShowAggregatedBo3Radar}
                             showAggregatedToggle={additionalDeckIds.length > 0}
                             minGamesLabel="Min matches:"
                             controls={bo3RadarControls}
@@ -503,8 +504,8 @@ export const DeckStatsTab: React.FC<DeckStatsTabProps> = ({ deckId, deckName, de
                 subtitle="Win % against each color combination"
                 series={radarSeries}
                 aggregatedMatchups={aggregatedMatchups}
-                showAggregated={showAggregatedRadar}
-                onShowAggregatedChange={setShowAggregatedRadar}
+                showAggregated={showAggregatedGameRadar}
+                onShowAggregatedChange={setShowAggregatedGameRadar}
                 showAggregatedToggle={additionalDeckIds.length > 0}
                 controls={gameRadarControls}
             />
