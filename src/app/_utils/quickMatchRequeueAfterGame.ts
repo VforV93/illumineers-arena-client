@@ -72,7 +72,6 @@ export async function runQuickMatchRequeueAfterGame(options: {
     }
 
     sendMessage('manualDisconnect');
-    resetStates();
 
     try {
         const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/enter-queue`, {
@@ -93,16 +92,19 @@ export async function runQuickMatchRequeueAfterGame(options: {
                 (result && typeof result.message === 'string' && result.message) ||
                 `Could not re-enter the queue. You can try again from Quick Match. If this persists, please report it in the ${TITLE_LOWER} discord.`;
             window.alert(msg);
+            resetStates();
             router.push('/');
             return;
         }
 
+        resetStates();
         enterBackgroundQueue();
         router.push('/');
     } catch {
         window.alert(
             `Could not re-enter the queue (network error). Please try again from Quick Match or report in the ${TITLE_LOWER} discord.`
         );
+        resetStates();
         router.push('/');
     }
 }
