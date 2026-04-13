@@ -25,6 +25,7 @@ export const RecentResultsStrip: React.FC<RecentResultsStripProps> = ({
     /** Returns true when a result is excluded by the current minTurn filter. */
     const isFilteredOut = (r: IRecentGameResult): boolean => {
         if (minTurn <= 1) return false;
+        if (r.turnNumber == null) return false;
         return r.turnNumber < minTurn;
     };
 
@@ -53,7 +54,7 @@ export const RecentResultsStrip: React.FC<RecentResultsStripProps> = ({
                 case 'queue': av = a.matchmakingType; bv = b.matchmakingType; break;
                 case 'format': av = a.format; bv = b.format; break;
                 case 'mode': av = a.mode; bv = b.mode; break;
-                case 'turns': av = a.turnNumber; bv = b.turnNumber; break;
+                case 'turns': av = a.turnNumber ?? -1; bv = b.turnNumber ?? -1; break;
             }
             if (typeof av === 'string' && typeof bv === 'string') {
                 return sortDir === 'asc' ? av.localeCompare(bv) : bv.localeCompare(av);
@@ -92,7 +93,7 @@ export const RecentResultsStrip: React.FC<RecentResultsStripProps> = ({
                     <div
                         key={`${r.gameId}-${i}`}
                         className={`w-5 h-5 rounded-full ${RESULT_BG_CLASS[r.result as keyof typeof RESULT_BG_CLASS] ?? 'bg-gray-500'} flex items-center justify-center text-[11px] font-bold text-white transition-opacity ${isFilteredOut(r) ? 'opacity-40' : ''}`}
-                        title={`${r.result.toUpperCase()} vs ${r.opponentColors}${r.otp ? ' (OTP)' : ' (OTD)'} — T${r.turnNumber} — ${new Date(r.playedAt).toLocaleDateString()}`}
+                        title={`${r.result.toUpperCase()} vs ${r.opponentColors}${r.otp ? ' (OTP)' : ' (OTD)'}${r.turnNumber != null ? ` — T${r.turnNumber}` : ''} — ${new Date(r.playedAt).toLocaleDateString()}`}
                     >
                         {r.result.charAt(0).toUpperCase()}
                     </div>
@@ -139,7 +140,7 @@ export const RecentResultsStrip: React.FC<RecentResultsStripProps> = ({
                                 </td>
                                 <td className="py-2 px-3">
                                     <span className="px-1.5 py-0.5 rounded text-xs font-medium bg-muted text-muted-foreground">
-                                        T{r.turnNumber}
+                                        {r.turnNumber != null ? `T${r.turnNumber}` : '—'}
                                     </span>
                                 </td>
                                 <td className="py-2 px-3 text-muted-foreground capitalize">{r.matchmakingType}</td>

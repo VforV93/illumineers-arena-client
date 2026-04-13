@@ -15,7 +15,7 @@ const makeResult = (
     setId: overrides.setId ?? "set11",
     otp: overrides.otp ?? true,
     playedAt: overrides.playedAt ?? new Date(Date.now() - 30 * 60 * 1000).toISOString(),
-    turnNumber: overrides.turnNumber,
+    turnNumber: overrides.turnNumber!,
 });
 
 const sampleResults: IRecentGameResult[] = [
@@ -26,7 +26,7 @@ const sampleResults: IRecentGameResult[] = [
     makeResult({ gameId: "g5", result: "win", otp: true, turnNumber: 9, opponentColors: "steel/sapphire", playedAt: new Date(Date.now() - 8 * 60 * 60 * 1000).toISOString() }),
     makeResult({ gameId: "g6", result: "draw", otp: false, turnNumber: 20, opponentColors: "emerald/steel", playedAt: new Date(Date.now() - 10 * 60 * 60 * 1000).toISOString() }),
     makeResult({ gameId: "g7", result: "win", otp: true, turnNumber: 2, opponentColors: "ruby/emerald", playedAt: new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString() }),
-    makeResult({ gameId: "g8", result: "loss", otp: false, opponentColors: "amber/amethyst", playedAt: new Date(Date.now() - 14 * 60 * 60 * 1000).toISOString() }),
+    makeResult({ gameId: "g8", result: "loss", otp: false, turnNumber: 6, opponentColors: "amber/amethyst", playedAt: new Date(Date.now() - 14 * 60 * 60 * 1000).toISOString() }),
 ];
 
 const meta: Meta<typeof RecentResultsStrip> = {
@@ -76,7 +76,7 @@ export const MinTurnFilterStrict: Story = {
 export const NoTurnData: Story = {
     name: "Old results — no turnNumber field",
     args: {
-        results: sampleResults.map((r) => ({ ...r, turnNumber: undefined })),
+        results: sampleResults.map((r) => ({ ...r, turnNumber: undefined as unknown as number })),
         max: 20,
         minTurn: 5,
     },

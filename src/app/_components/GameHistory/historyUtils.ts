@@ -1,5 +1,6 @@
 import type { IGameRecordClient, IMyGameRecord } from "@/app/_hooks/data/gameHistory.types";
 import type { IDeckCard } from "@/app/_hooks/data/cards";
+import { scoreToResult } from "./shared";
 
 // ---------------------------------------------------------------------------
 // Deck card type utilities
@@ -229,9 +230,7 @@ export function exportMatchesToCsv(matches: IMyGameRecord[], filename: string, f
     const rows = matches.map((g) => {
         const myDeck = g.myDeckColors?.join("/") ?? "unknown";
         const oppDeck = g.opponentDeckColors?.join("/") ?? "unknown";
-        const result = g.bo3Score
-            ? (parseInt(g.bo3Score.split("-")[0], 10) > parseInt(g.bo3Score.split("-")[1], 10) ? "win" : "loss")
-            : g.result;
+        const result = g.bo3Score ? scoreToResult(g.bo3Score) : g.result;
         const opponent = `"${g.opponentSnapshot.username.replace(/"/g, '""')}"`;
         const date = new Date(g.endedAt).toISOString();
         return `${result},${g.bo3Score ?? ""},${myDeck},${oppDeck},${opponent},${date},${g.matchId}`;

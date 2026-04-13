@@ -202,7 +202,7 @@ export function totalGames(record: IWinLossRecord): number {
 /** Escapes a string value for safe CSV cell output (handles commas, quotes, formula injection). */
 function csvSafe(value: string): string {
     // Strip leading formula characters to prevent CSV formula injection
-    let safe = value.replace(/^[=+\-@\t\r]/, "'$&");
+    let safe = value.replace(/^[=+\-@\t\r]+/, '');
     // If the value contains commas, quotes, or newlines, wrap in double quotes and escape inner quotes
     if (/[,"\n\r]/.test(safe)) {
         safe = `"${safe.replace(/"/g, '""')}"`;
