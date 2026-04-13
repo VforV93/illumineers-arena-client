@@ -43,7 +43,7 @@ export default meta;
 type Story = StoryObj<typeof MatchHistoryRow>;
 
 export const MatchWin: Story = {
-    args: { game: base, myUserId: "me-001", onViewLog: () => {} },
+    args: { game: base, myUserId: "me-001", onViewLog: () => {}, onViewDeck: () => {} },
 };
 
 export const MatchLoss: Story = {
@@ -51,6 +51,7 @@ export const MatchLoss: Story = {
         game: { ...base, bo3Score: "0-2", result: "loss" },
         myUserId: "me-001",
         onViewLog: () => {},
+        onViewDeck: () => {},
     },
 };
 
@@ -59,22 +60,25 @@ export const MatchDraw: Story = {
         game: { ...base, bo3Score: "1-1", result: "draw" },
         myUserId: "me-001",
         onViewLog: () => {},
+        onViewDeck: () => {},
     },
 };
 
 export const ListOfMatches: Story = {
     render: () => (
         <div className="w-full max-w-2xl border border-border rounded-lg">
-            <MatchHistoryRow game={base} myUserId="me-001" onViewLog={() => {}} />
+            <MatchHistoryRow game={base} myUserId="me-001" onViewLog={() => {}} onViewDeck={() => {}} />
             <MatchHistoryRow
                 game={{ ...base, matchId: "m2", bo3Score: "0-2", result: "loss" }}
                 myUserId="me-001"
                 onViewLog={() => {}}
+                onViewDeck={() => {}}
             />
             <MatchHistoryRow
                 game={{ ...base, matchId: "m3", bo3Score: "1-1", result: "draw" }}
                 myUserId="me-001"
                 onViewLog={() => {}}
+                onViewDeck={() => {}}
             />
         </div>
     ),

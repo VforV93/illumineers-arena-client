@@ -46,7 +46,7 @@ function ControlledFilter(props: {
                 label={props.label}
                 options={props.options}
                 selected={selected}
-                onChange={setSelected}
+                onChange={(next) => setSelected(next ?? [])}
             />
             <p className="text-xs text-muted-foreground">
                 Selected: {selected.length === 0 ? "(all)" : selected.join(", ")}
@@ -97,10 +97,10 @@ export const FilterRow: Story = {
         const [modes, setModes] = useState<string[]>([]);
         return (
             <div className="flex flex-wrap gap-2">
-                <MultiSelectFilter label="Sets" options={setOptions} selected={sets} onChange={setSets} />
-                <MultiSelectFilter label="Queues" options={queueOptions} selected={queues} onChange={setQueues} />
-                <MultiSelectFilter label="Formats" options={formatOptions} selected={formats} onChange={setFormats} />
-                <MultiSelectFilter label="Modes" options={modeOptions} selected={modes} onChange={setModes} />
+                <MultiSelectFilter label="Sets" options={setOptions} selected={sets} onChange={(n) => setSets(n ?? [])} />
+                <MultiSelectFilter label="Queues" options={queueOptions} selected={queues} onChange={(n) => setQueues(n ?? [])} />
+                <MultiSelectFilter label="Formats" options={formatOptions} selected={formats} onChange={(n) => setFormats(n ?? [])} />
+                <MultiSelectFilter label="Modes" options={modeOptions} selected={modes} onChange={(n) => setModes(n ?? [])} />
             </div>
         );
     },
