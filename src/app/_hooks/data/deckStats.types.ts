@@ -35,6 +35,8 @@ export interface IStatBreakdown {
     matchMatchups?: IColorMatchupRecord[];
     currentMatchWinStreak?: number;
     longestMatchWinStreak?: number;
+    byTurn: Record<number, IStatBlock>;
+    byTurnMatch: Record<number, IStatBlock>;
 }
 
 export interface IRecentGameResult {
@@ -47,12 +49,15 @@ export interface IRecentGameResult {
     setId: string;
     otp: boolean;
     playedAt: string;
+    turnNumber: number;
 }
 
 export interface IDeckStatsEntity {
     deckId: string;
     userId: string;
     overall: IStatBlock;
+    overallByTurn: Record<number, IStatBlock>;
+    overallMatchByTurn: Record<number, IStatBlock>;
     breakdowns: IStatBreakdown[];
     recentResults: IRecentGameResult[];
     updatedAt: string;

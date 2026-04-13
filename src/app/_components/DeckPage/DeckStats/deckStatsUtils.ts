@@ -87,6 +87,75 @@ export function aggregateStatBlocks(blocks: IStatBlock[]): IStatBlock {
     };
 }
 
+// ---- By-turn helpers ----
+
+function createEmptyStatBlock(): IStatBlock {
+    return {
+        total: { wins: 0, losses: 0, draws: 0 },
+        otp: { wins: 0, losses: 0, draws: 0 },
+        otd: { wins: 0, losses: 0, draws: 0 },
+    };
+}
+
+function addStatBlock(acc: IStatBlock, src: IStatBlock): void {
+    acc.total.wins += src.total.wins;
+    acc.total.losses += src.total.losses;
+    acc.total.draws += src.total.draws;
+    acc.otp.wins += src.otp.wins;
+    acc.otp.losses += src.otp.losses;
+    acc.otp.draws += src.otp.draws;
+    acc.otd.wins += src.otd.wins;
+    acc.otd.losses += src.otd.losses;
+    acc.otd.draws += src.otd.draws;
+}
+
+/**
+ * Aggregates stats from a byTurn map for all turns >= minTurn.
+ */
+export function aggregateFromMinTurn(
+    byTurn: Record<number, IStatBlock>,
+    minTurn: number
+): IStatBlock {
+    const acc = createEmptyStatBlock();
+    for (const [turnStr, block] of Object.entries(byTurn)) {
+        if (Number(turnStr) >= minTurn) {
+            addStatBlock(acc, block);
+        }
+    }
+    return acc;
+}
+
+/**
+ * Returns the highest turn key present in a byTurn map.
+ * Returns 1 when the map is empty (safe default for slider max).
+ */
+export function getMaxTurnFromByTurn(
+    byTurn: Record<number, IStatBlock>
+): number {
+    const turns = Object.keys(byTurn).map(Number);
+    return turns.length > 0 ? Math.max(...turns) : 1;
+}
+
+/**
+ * Merges multiple byTurn maps (one per breakdown) into a single map,
+ * summing stat blocks for matching turn keys.
+ */
+export function mergeByTurnMaps(
+    maps: Array<Record<number, IStatBlock>>
+): Record<number, IStatBlock> {
+    const result: Record<number, IStatBlock> = {};
+    for (const map of maps) {
+        for (const [turnStr, block] of Object.entries(map)) {
+            const turn = Number(turnStr);
+            if (!result[turn]) {
+                result[turn] = createEmptyStatBlock();
+            }
+            addStatBlock(result[turn], block);
+        }
+    }
+    return result;
+}
+
 /**
  * Merges matchup arrays from multiple breakdowns by summing per opponentColors key.
  */

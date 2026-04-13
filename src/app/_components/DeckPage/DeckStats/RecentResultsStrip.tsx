@@ -8,16 +8,25 @@ import { RESULT_BG_CLASS, RESULT_TEXT_CLASS } from '@/app/_constants/statsColors
 interface RecentResultsStripProps {
     results: IRecentGameResult[];
     max?: number;
+    /** When > 1, results with turnNumber < minTurn are dimmed to indicate they are excluded from stats. */
+    minTurn?: number;
 }
 
-type ResultSortKey = 'date' | 'result' | 'opponent' | 'play' | 'queue' | 'format' | 'mode';
+type ResultSortKey = 'date' | 'result' | 'opponent' | 'play' | 'queue' | 'format' | 'mode' | 'turns';
 type SortDir = 'asc' | 'desc';
 
 export const RecentResultsStrip: React.FC<RecentResultsStripProps> = ({
     results,
     max = 20,
+    minTurn = 1,
 }) => {
     const visible = results.slice(0, max);
+
+    /** Returns true when a result is excluded by the current minTurn filter. */
+    const isFilteredOut = (r: IRecentGameResult): boolean => {
+        if (minTurn <= 1) return false;
+        return r.turnNumber < minTurn;
+    };
 
     const [sortKey, setSortKey] = useState<ResultSortKey>('date');
     const [sortDir, setSortDir] = useState<SortDir>('desc');
@@ -44,6 +53,7 @@ export const RecentResultsStrip: React.FC<RecentResultsStripProps> = ({
                 case 'queue': av = a.matchmakingType; bv = b.matchmakingType; break;
                 case 'format': av = a.format; bv = b.format; break;
                 case 'mode': av = a.mode; bv = b.mode; break;
+                case 'turns': av = a.turnNumber; bv = b.turnNumber; break;
             }
             if (typeof av === 'string' && typeof bv === 'string') {
                 return sortDir === 'asc' ? av.localeCompare(bv) : bv.localeCompare(av);
@@ -81,8 +91,8 @@ export const RecentResultsStrip: React.FC<RecentResultsStripProps> = ({
                 {sorted.map((r, i) => (
                     <div
                         key={`${r.gameId}-${i}`}
-                        className={`w-5 h-5 rounded-full ${RESULT_BG_CLASS[r.result as keyof typeof RESULT_BG_CLASS] ?? 'bg-gray-500'} flex items-center justify-center text-[11px] font-bold text-white`}
-                        title={`${r.result.toUpperCase()} vs ${r.opponentColors}${r.otp ? ' (OTP)' : ' (OTD)'} — ${new Date(r.playedAt).toLocaleDateString()}`}
+                        className={`w-5 h-5 rounded-full ${RESULT_BG_CLASS[r.result as keyof typeof RESULT_BG_CLASS] ?? 'bg-gray-500'} flex items-center justify-center text-[11px] font-bold text-white transition-opacity ${isFilteredOut(r) ? 'opacity-40' : ''}`}
+                        title={`${r.result.toUpperCase()} vs ${r.opponentColors}${r.otp ? ' (OTP)' : ' (OTD)'} — T${r.turnNumber} — ${new Date(r.playedAt).toLocaleDateString()}`}
                     >
                         {r.result.charAt(0).toUpperCase()}
                     </div>
@@ -91,13 +101,14 @@ export const RecentResultsStrip: React.FC<RecentResultsStripProps> = ({
 
             {/* Detailed list */}
             <div className="overflow-x-auto">
-                <table className="min-w-[520px] w-full text-xs">
+                <table className="min-w-[580px] w-full text-xs">
                     <thead>
                         <tr className="border-b border-border text-left">
                             <SortHeader label="Date" sortKeyVal="date" />
                             <SortHeader label="Result" sortKeyVal="result" />
                             <SortHeader label="Opponent" sortKeyVal="opponent" />
                             <SortHeader label="Play" sortKeyVal="play" />
+                            <SortHeader label="Turns" sortKeyVal="turns" />
                             <SortHeader label="Queue" sortKeyVal="queue" />
                             <SortHeader label="Format" sortKeyVal="format" />
                             <SortHeader label="Mode" sortKeyVal="mode" />
@@ -105,7 +116,10 @@ export const RecentResultsStrip: React.FC<RecentResultsStripProps> = ({
                     </thead>
                     <tbody>
                         {sorted.map((r, i) => (
-                            <tr key={`${r.gameId}-detail-${i}`} className="border-b border-border/50 hover:bg-muted/40">
+                            <tr
+                                key={`${r.gameId}-detail-${i}`}
+                                className={`border-b border-border/50 hover:bg-muted/40 transition-opacity ${isFilteredOut(r) ? 'opacity-40' : ''}`}
+                            >
                                 <td className="py-2 px-3 text-muted-foreground whitespace-nowrap">
                                     {new Date(r.playedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}{' '}
                                     <span className="text-muted-foreground/70">{new Date(r.playedAt).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}</span>
@@ -121,6 +135,11 @@ export const RecentResultsStrip: React.FC<RecentResultsStripProps> = ({
                                 <td className="py-2 px-3">
                                     <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${r.otp ? 'bg-blue-500/20 text-blue-400' : 'bg-orange-500/20 text-orange-400'}`}>
                                         {r.otp ? 'OTP' : 'OTD'}
+                                    </span>
+                                </td>
+                                <td className="py-2 px-3">
+                                    <span className="px-1.5 py-0.5 rounded text-xs font-medium bg-muted text-muted-foreground">
+                                        T{r.turnNumber}
                                     </span>
                                 </td>
                                 <td className="py-2 px-3 text-muted-foreground capitalize">{r.matchmakingType}</td>

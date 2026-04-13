@@ -30,6 +30,9 @@ import {
     aggregateBo3Streaks,
     hasBo3Data,
     exportStatsToCsv,
+    aggregateFromMinTurn,
+    getMaxTurnFromByTurn,
+    mergeByTurnMaps,
 } from './deckStatsUtils';
 import { OverallStatsCards } from './OverallStatsCards';
 import { WinLossDonut } from './WinLossDonut';
@@ -77,6 +80,7 @@ export const DeckStatsTab: React.FC<DeckStatsTabProps> = ({ deckId, deckName, de
     const [matchmakingFilter, setMatchmakingFilter] = useState<string>(ALL_VALUE);
     const [formatFilter, setFormatFilter] = useState<string>(ALL_VALUE);
     const [modeFilter, setModeFilter] = useState<string>(ALL_VALUE);
+    const [minTurn, setMinTurn] = useState<number>(1);
 
     // Available filter options
     const filterOptions = useMemo(() => getAvailableFilters(allStats), [allStats]);
@@ -99,7 +103,23 @@ export const DeckStatsTab: React.FC<DeckStatsTabProps> = ({ deckId, deckName, de
     // Filtered data
     const filteredBreakdowns = useMemo(() => filterBreakdowns(allStats, activeFilters), [allStats, activeFilters]);
     const filteredRecentResults = useMemo(() => filterRecentResults(allStats, activeFilters), [allStats, activeFilters]);
-    const aggregatedStats = useMemo(() => aggregateStatBlocks(filteredBreakdowns.map((b) => b.stats)), [filteredBreakdowns]);
+
+    // Merged byTurn map across all filtered breakdowns
+    const mergedByTurn = useMemo(
+        () => mergeByTurnMaps(filteredBreakdowns.map((b) => b.byTurn)),
+        [filteredBreakdowns]
+    );
+    const maxTurn = useMemo(() => getMaxTurnFromByTurn(mergedByTurn), [mergedByTurn]);
+
+    // When minTurn > 1, use the by-turn aggregation to exclude short games.
+    // When minTurn === 1, use the flat stat totals (equivalent but avoids an unnecessary sum).
+    const aggregatedStats = useMemo(() => {
+        if (minTurn > 1) {
+            return aggregateFromMinTurn(mergedByTurn, minTurn);
+        }
+        return aggregateStatBlocks(filteredBreakdowns.map((b) => b.stats));
+    }, [filteredBreakdowns, mergedByTurn, minTurn]);
+
     const aggregatedMatchups = useMemo(() => aggregateMatchups(filteredBreakdowns.map((b) => b.matchups)), [filteredBreakdowns]);
     const streaks = useMemo(() => aggregateStreaks(filteredBreakdowns), [filteredBreakdowns]);
 
@@ -249,6 +269,23 @@ export const DeckStatsTab: React.FC<DeckStatsTabProps> = ({ deckId, deckName, de
                                     { value: ALL_VALUE, label: 'All Modes' },
                                     ...filterOptions.modes.map((m) => ({ value: m, label: ModeLabels[m] ?? m })),
                                 ]}
+                            />
+                        </div>
+                        <div className="flex flex-col gap-1 sm:min-w-[140px] sm:max-w-[200px] sm:flex-1">
+                            <span className="text-xs font-medium text-muted-foreground">
+                                Min turns{minTurn > 1 ? ` (${minTurn}+)` : ''}
+                                {minTurn > 1 && !mergedByTurn && (
+                                    <span className="ml-1 text-muted-foreground/60">(no data)</span>
+                                )}
+                            </span>
+                            <input
+                                type="range"
+                                min={1}
+                                max={Math.max(maxTurn, 2)}
+                                value={minTurn}
+                                onChange={(e) => setMinTurn(Number(e.target.value))}
+                                className="h-8 w-full accent-primary cursor-pointer"
+                                aria-label={`Minimum turns: ${minTurn}`}
                             />
                         </div>
                         <AppButton variant="secondary" size="sm" onClick={handleExportCsv}>
@@ -438,6 +475,13 @@ export const DeckStatsTab: React.FC<DeckStatsTabProps> = ({ deckId, deckName, de
                 </>
             )}
 
+            {/* Matchup note when min-turn filter is active (matchups have no by-turn breakdown) */}
+            {minTurn > 1 && (
+                <p className="text-xs text-muted-foreground px-1">
+                    Matchup data is not filtered by min turns — per-turn breakdowns are only tracked at the game level.
+                </p>
+            )}
+
             {/* Radar chart */}
             <RadarChartCard
                 title="Matchup Win Rates by Opponent Colors"
@@ -466,7 +510,7 @@ export const DeckStatsTab: React.FC<DeckStatsTabProps> = ({ deckId, deckName, de
                     <h4 className="text-sm font-semibold text-foreground">Recent Results</h4>
                 </CardHeader>
                 <CardContent>
-                    <RecentResultsStrip results={filteredRecentResults} max={30} />
+                    <RecentResultsStrip results={filteredRecentResults} max={30} minTurn={minTurn} />
                 </CardContent>
             </Card>
         </div>
