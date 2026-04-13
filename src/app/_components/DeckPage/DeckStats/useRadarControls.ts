@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { RadarViewMode } from './MatchupRadarChart';
 import type { IColorMatchupRecord } from '@/app/_hooks/data/deckStats.types';
 import { totalGames } from './deckStatsUtils';
@@ -47,6 +47,11 @@ export function useRadarControls(matchups: IColorMatchupRecord[] | undefined): R
         }
         return max;
     }, [matchups]);
+
+    // Keep slider state in range when filters/data shrink max games (range input clamps visually only).
+    useEffect(() => {
+        setMinGames((prev) => (prev > maxGames ? maxGames : prev));
+    }, [maxGames]);
 
     return { viewModes, handleToggleMode, sortedModes, minGames, setMinGames, maxGames };
 }
