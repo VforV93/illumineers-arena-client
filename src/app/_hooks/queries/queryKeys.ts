@@ -4,6 +4,7 @@
  */
 
 import { Role } from "@/app/_utils/roleUtils";
+import type { GameHistoryFilters } from "@/app/_hooks/data/gameHistory.types";
 
 // User-related query keys
 export const USER_QUERY_KEYS = {
@@ -48,4 +49,43 @@ export const RUNTIME_SETTINGS_QUERY_KEYS = {
   ALL: ['runtime-settings'] as const,
 } as const;
 
+// Lorcana sets
+export const LORCANA_SETS_QUERY_KEYS = {
+  ALL: ['lorcana-sets'] as const,
+} as const;
+
+// Deck stats query keys
+export const DECK_STATS_QUERY_KEYS = {
+  ALL: ['deck-stats'] as const,
+  DETAIL: (id: string) => ['deck-stats', 'detail', id] as const,
+  BATCH: (ids: string[]) => ['deck-stats', 'batch', ...ids.sort()] as const,
+  IDS: ['deck-stats', 'ids'] as const,
+} as const;
+
+// Global stats query keys
+export const GLOBAL_STATS_QUERY_KEYS = {
+  ALL: ['global-stats'] as const,
+  SET: (setId: string) => ['global-stats', 'set', setId] as const,
+  WEEKLY: (weekId: string) => ['global-stats', 'weekly', weekId] as const,
+  WEEK_LIST: ['global-stats', 'week-list'] as const,
+  AVAILABLE_SETS: ['global-stats', 'available-sets'] as const,
+} as const;
+
+// Account / game history query keys
+function sortedJoin(arr?: string[]): string {
+  return arr?.slice().sort().join(',') ?? '';
+}
+
+export const ACCOUNT_QUERY_KEYS = {
+  ALL: ['account'] as const,
+  GAME_HISTORY_FILTERS: ['account', 'game-history-filters'] as const,
+  GAME_HISTORY: (mode: string, filters: GameHistoryFilters = {}) =>
+    ['account', 'game-history', mode, sortedJoin(filters.setIds), sortedJoin(filters.matchmakingTypes), sortedJoin(filters.gameFormats), filters.startDate ?? '', filters.endDate ?? ''] as const,
+  MATCH_GAMES: (matchId: string) => ['account', 'match-games', matchId] as const,
+  GAME_LOG: (gameId: string) => ['account', 'game-log', gameId] as const,
+  GAME_STATS: (filters: GameHistoryFilters) =>
+    ['account', 'game-stats', sortedJoin(filters.setIds), sortedJoin(filters.matchmakingTypes), sortedJoin(filters.gameFormats), sortedJoin(filters.modes), filters.startDate ?? '', filters.endDate ?? ''] as const,
+  MATCH_STATS: (filters: GameHistoryFilters) =>
+    ['account', 'match-stats', sortedJoin(filters.setIds), sortedJoin(filters.matchmakingTypes), sortedJoin(filters.gameFormats), filters.startDate ?? '', filters.endDate ?? ''] as const,
+} as const;
 

@@ -23,12 +23,18 @@ import { isSuperModRole } from '@/app/_utils/roleUtils';
 import { useRuntimeSettingsQuery } from '@/app/_hooks/queries/useRuntimeSettingsQuery';
 import { cn } from '@/lib/utils';
 
-const NAV_LINKS = [
+const NAV_LINKS: ReadonlyArray<{
+    href: string;
+    label: string;
+    disabled?: boolean;
+    disabledMessage?: string;
+}> = [
     { href: '/Unimplemented', label: 'Unimplemented' },
     { href: '/DeckPage', label: 'Decks' },
+    { href: '/Stats', label: 'Stats', disabled: true, disabledMessage: 'We are gathering data. \n Available Soon.' },
     { href: '/News', label: 'News' },
     { href: '/Terms', label: 'Terms' },
-] as const;
+];
 
 const SCROLL_THRESHOLD = 80;
 
@@ -168,11 +174,29 @@ const ControlHub: React.FC<IControlHubProps> = ({
                                 side="bottom"
                                 className="z-[10000] w-max min-w-[8rem] py-1"
                             >
-                                {NAV_LINKS.map(({ href, label }) => (
-                                    <DropdownMenuItem key={href} asChild>
-                                        <NextLink href={href}>{label}</NextLink>
-                                    </DropdownMenuItem>
-                                ))}
+                                {NAV_LINKS.map(({ href, label, disabled, disabledMessage }) =>
+                                    disabled ? (
+                                        <DropdownMenuItem
+                                            key={href}
+                                            disabled
+                                            onSelect={(e) => {
+                                                e.preventDefault();
+                                            }}
+                                            className="flex flex-col items-start gap-0.5"
+                                        >
+                                            <span>{label}</span>
+                                            {disabledMessage && (
+                                                <span className="text-[0.65rem] leading-tight text-muted-foreground whitespace-pre-line">
+                                                    {disabledMessage}
+                                                </span>
+                                            )}
+                                        </DropdownMenuItem>
+                                    ) : (
+                                        <DropdownMenuItem key={href} asChild>
+                                            <NextLink href={href}>{label}</NextLink>
+                                        </DropdownMenuItem>
+                                    )
+                                )}
                                 {user && (
                                     <>
                                         <DropdownMenuSeparator />
@@ -187,6 +211,11 @@ const ControlHub: React.FC<IControlHubProps> = ({
                                             )}
                                             {user.username}
                                         </DropdownMenuLabel>
+                                        <DropdownMenuItem asChild>
+                                            <NextLink href="/History">
+                                                Games History
+                                            </NextLink>
+                                        </DropdownMenuItem>
                                         <DropdownMenuItem asChild>
                                             <NextLink href="/Preferences">
                                                 Preferences
@@ -244,18 +273,32 @@ const ControlHub: React.FC<IControlHubProps> = ({
 
                     {/* Desktop: nav links and user + social */}
                     <nav className="hidden md:flex items-center gap-1 flex-1 justify-center md:justify-end">
-                        {NAV_LINKS.map(({ href, label }) => (
-                            <NextLink
-                                key={href}
-                                href={href}
-                                className={cn(
-                                    'px-3 py-2 text-sm font-medium text-foreground rounded-md',
-                                    linkHover
-                                )}
-                            >
-                                {label}
-                            </NextLink>
-                        ))}
+                        {NAV_LINKS.map(({ href, label, disabled, disabledMessage }) =>
+                            disabled ? (
+                                <span
+                                    key={href}
+                                    className="group relative px-3 py-2 text-sm font-medium text-muted-foreground/50 cursor-not-allowed select-none"
+                                >
+                                    {label}
+                                    {disabledMessage && (
+                                        <span className="pointer-events-none absolute left-1/2 top-full mt-1 -translate-x-1/2 whitespace-pre-line text-center rounded-md bg-popover px-3 py-1.5 text-xs text-popover-foreground shadow-md border border-border opacity-0 transition-opacity group-hover:opacity-100">
+                                            {disabledMessage}
+                                        </span>
+                                    )}
+                                </span>
+                            ) : (
+                                <NextLink
+                                    key={href}
+                                    href={href}
+                                    className={cn(
+                                        'px-3 py-2 text-sm font-medium text-foreground rounded-md',
+                                        linkHover
+                                    )}
+                                >
+                                    {label}
+                                </NextLink>
+                            )
+                        )}
                     </nav>
                     <div className="hidden md:flex items-center gap-2">
                         {user && (
@@ -280,6 +323,11 @@ const ControlHub: React.FC<IControlHubProps> = ({
                                     </Button>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent align="end" className="min-w-[10rem]">
+                                    <DropdownMenuItem asChild>
+                                        <NextLink href="/History">
+                                            Games History
+                                        </NextLink>
+                                    </DropdownMenuItem>
                                     <DropdownMenuItem asChild>
                                         <NextLink href="/Preferences">
                                             Preferences

@@ -9,6 +9,7 @@ export enum MatchmakingType {
     Custom = 'Custom',
     Private = 'Private',
     Quick = 'Quick',
+    Bot = 'Bot',
 }
 
 export enum GamesToWinMode {
@@ -66,6 +67,11 @@ export const FormatLabels: Record<LorcanaGameFormat, string> = {
     [LorcanaGameFormat.NextSetPreview]: 'Next Set Preview',
     [LorcanaGameFormat.Infinity]: 'Infinity',
     [LorcanaGameFormat.Invalid]: 'No format playable',
+};
+
+export const ModeLabels: Record<string, string> = {
+    [GamesToWinMode.BestOfOne]: 'Best of One',
+    [GamesToWinMode.BestOfThree]: 'Best of Three',
 };
 
 

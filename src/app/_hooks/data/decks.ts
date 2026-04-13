@@ -8,6 +8,7 @@ import { IDeckData } from '@/app/_hooks/data/cards';
 import { IUser } from '@/app/_contexts/UserTypes';
 import { apiClient } from './apiClient';
 import { v4 as uuid } from 'uuid';
+import type { IDeckStatsEntity } from '@/app/_hooks/data/deckStats.types';
 
 /**
  * Loads decks from the server
@@ -130,4 +131,69 @@ export const getDeckFromServer = async (deckId: string): Promise<IDeckDetailedDa
     }
 };
 
+/**
+ * Restores a soft-deleted deck by re-saving it via the save-deck endpoint.
+ * The backend's saveDeckAsync detects the existing deleted deck and un-deletes it.
+ *
+ * TODO: Replace this workaround with a dedicated POST /restore-deck endpoint on the
+ * backend. The current approach re-uses /save-deck which re-prepends userId to the ID,
+ * requiring the client to strip the prefix first — a fragile coupling to the backend's
+ * ID format. A dedicated endpoint would accept the full composite deckId directly.
+ */
+export const restoreDeckOnServer = async (deck: IDeckDetailedData): Promise<void> => {
+    // The deck.id is the full composite ID (e.g. "dev_exe66-zyzkeu").
+    // The save-deck endpoint prepends userId again, so we need the content-only
+    // portion (e.g. "zyzkeu"). Strip the "userId-" prefix.
+    const prefix = deck.userId ? deck.userId + "-" : "";
+    const contentId = prefix && deck.id.startsWith(prefix)
+        ? deck.id.slice(prefix.length)
+        : deck.id;
 
+    const payload = {
+        deck: {
+            id: contentId,
+            deck: {
+                deckJSON: deck.deck.deckJSON,
+                name: deck.deck.name,
+                favourite: deck.deck.favourite ?? false,
+                isBuiltInDeck: false,
+                ink_colors: deck.deck.ink_colors ?? [],
+                source: deck.deck.source ?? "Lorcana",
+            },
+        },
+    };
+    const data = await apiClient.post<{ success: boolean; message?: string }>("/save-deck", payload);
+    if (!data.success) {
+        throw new Error(data.message ?? "Failed to restore deck");
+    }
+};
+
+export const getDeckStatsFromServer = async (deckId: string): Promise<IDeckStatsEntity | null> => {
+    try {
+        const data = await apiClient.get<{ success: boolean; stats: IDeckStatsEntity | null }>(`/get-deck-stats/${deckId}`);
+        return data.stats;
+    } catch (error) {
+        console.error('Error getting deck stats:', error);
+        throw error;
+    }
+};
+
+export const getDeckStatsBatchFromServer = async (deckIds: string[]): Promise<IDeckStatsEntity[]> => {
+    try {
+        const data = await apiClient.post<{ success: boolean; stats: IDeckStatsEntity[] }>("/get-deck-stats-batch", { deckIds });
+        return data.stats;
+    } catch (error) {
+        console.error('Error getting deck stats batch:', error);
+        throw error;
+    }
+};
+
+export const getDeckStatIdsFromServer = async (): Promise<string[]> => {
+    try {
+        const data = await apiClient.get<{ success: boolean; deckIds: string[] }>('/get-deck-stat-ids');
+        return data.deckIds;
+    } catch (error) {
+        console.error('Error getting deck stat ids:', error);
+        throw error;
+    }
+};

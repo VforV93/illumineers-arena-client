@@ -8,11 +8,13 @@ import {
     useRuntimeSettingsMutation,
     dateTimeLocalToIso,
 } from '@/app/_hooks/queries';
+import { useLorcanaSetsQuery } from '@/app/_hooks/queries/useLorcanaSetsQuery';
 import { isSuperModRole } from '@/app/_utils/roleUtils';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/app/_components/ui/card';
 import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
 import { AppInput } from '@/app/_components/ui/AppInput';
 import { DateTimePicker } from '@/app/_components/ui/date-time-picker';
+import { AppSelect } from '@/app/_components/ui/AppSelect';
 
 export default function ServerSettingsPage() {
     const { user, isLoading: isUserLoading } = useUserQuery();
@@ -30,11 +32,20 @@ export default function ServerSettingsPage() {
         setMaintenanceAtLocal,
         gameFormatLastUpdatedAtLocal,
         setGameFormatLastUpdatedAtLocal,
+        currentSetId,
+        setCurrentSetId,
         isLoading: isRuntimeSettingsLoading,
         error: runtimeSettingsError,
     } = useRuntimeSettings(!!isSuperMod);
 
+    const { data: lorcanaSets, isLoading: isSetsLoading } = useLorcanaSetsQuery(!!isSuperMod);
+
     const { mutate: saveSettings, isPending: isSavingSettings, error: saveSettingsError } = useRuntimeSettingsMutation();
+
+    const setOptions = (lorcanaSets ?? []).map((s) => ({
+        value: s.id,
+        label: `${s.setName} (${s.abbreviation})`,
+    }));
 
     const handleSave = () => {
         setValidationError(null);
@@ -58,7 +69,13 @@ export default function ServerSettingsPage() {
             return;
         }
 
-        saveSettings({ maxOngoingGames: parsed, maintenanceAt: maintenanceAtIso, gameFormatLastUpdatedAt: gameFormatLastUpdatedAtIso },
+        saveSettings(
+            {
+                maxOngoingGames: parsed,
+                maintenanceAt: maintenanceAtIso,
+                gameFormatLastUpdatedAt: gameFormatLastUpdatedAtIso,
+                currentSetId: currentSetId || undefined,
+            },
             { onSuccess: () => setInfo('Saved. New value is live immediately.') }
         );
     };
@@ -153,6 +170,21 @@ export default function ServerSettingsPage() {
                                         )}
                                     </div>
                                 </div>
+
+                                <div className="space-y-2">
+                                    <label className="text-sm font-medium text-white/90 block">
+                                        Current set
+                                    </label>
+                                    <AppSelect
+                                        value={currentSetId || undefined}
+                                        onValueChange={setCurrentSetId}
+                                        placeholder={isSetsLoading ? 'Loading sets…' : 'Select a set…'}
+                                        options={setOptions}
+                                        disabled={isSetsLoading}
+                                        className="w-full"
+                                    />
+                                </div>
+
                                 <div className="rounded-lg border border-white/10 bg-white/5 px-4 py-3">
                                     <p className="text-xs font-medium uppercase tracking-wider text-white/50 mb-1.5">
                                         Current values
@@ -169,6 +201,12 @@ export default function ServerSettingsPage() {
                                         Game format last updated:{' '}
                                         {settings?.gameFormatLastUpdatedAt
                                             ? new Date(settings.gameFormatLastUpdatedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+                                            : '—'}
+                                    </p>
+                                    <p className="text-xs text-white/60 mt-1">
+                                        Current set:{' '}
+                                        {settings?.currentSetId
+                                            ? (setOptions.find((o) => o.value === settings.currentSetId)?.label ?? settings.currentSetId)
                                             : '—'}
                                     </p>
                                 </div>
@@ -201,4 +239,5 @@ export default function ServerSettingsPage() {
         </div>
     );
 }
+
 

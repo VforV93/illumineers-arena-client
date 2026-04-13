@@ -29,7 +29,32 @@ export { useChangeAvatarMutation } from './useUserQuery';
 export { useChangeCardbackMutation } from './useUserQuery';
 export { useUsernameChangeInfoQuery } from './useUserQuery';
 
+export {
+    useLorcanaSetsQuery,
+    type ILorcanaSetEntity,
+} from './useLorcanaSetsQuery';
+
+/* Global stats queries */
+export {
+    useSetGameStatsQuery,
+    useWeeklyGameStatsQuery,
+    useAvailableWeeksQuery,
+    useAvailableSetIdsQuery,
+} from './useGlobalStatsQuery';
+
 /* Deck-related queries */
 export { useDeckQuery } from './deck/useDeckQuery';
 export { useFavouriteDeck } from './deck/useFavouriteDeck';
-export { useDecksQuery } from './deck/useDecksQuery';
+export { useDecksQuery, useRestoreDeckMutation } from './deck/useDecksQuery';
+export { useDeckStatsQuery, useDeckStatsBatchQuery, useDeckStatIdsQuery } from './deck/useDeckStatsQuery';
+
+/* Account / game history queries */
+export {
+    useGameHistoryQuery,
+    useGameHistoryAvailableFiltersQuery,
+    useMatchGamesQuery,
+    useGameLogQuery,
+    useGameStatsQuery,
+    useMatchStatsQuery,
+} from './useAccountQuery';
+export type { GameHistoryFilters } from '@/app/_hooks/data/gameHistory.types';

@@ -8,6 +8,7 @@ export type RuntimeSettings = {
     maxOngoingGames: number;
     maintenanceAt: string | null;
     gameFormatLastUpdatedAt: string | null;
+    currentSetId?: string;
 };
 
 /** Alias for mutation payload; same shape as RuntimeSettings. */
@@ -72,9 +73,11 @@ export type RuntimeSettingsFormState = {
     maxOngoingGames: string;
     maintenanceAtLocal: string;
     gameFormatLastUpdatedAtLocal: string;
+    currentSetId: string;
     setMaxOngoingGames: (v: string) => void;
     setMaintenanceAtLocal: (v: string) => void;
     setGameFormatLastUpdatedAtLocal: (v: string) => void;
+    setCurrentSetId: (v: string) => void;
 };
 
 /**
@@ -85,6 +88,7 @@ export function useRuntimeSettingsFormState(data: RuntimeSettings | undefined): 
     const [maxOngoingGames, setMaxOngoingGames] = useState<string>('');
     const [maintenanceAtLocal, setMaintenanceAtLocal] = useState<string>('');
     const [gameFormatLastUpdatedAtLocal, setGameFormatLastUpdatedAtLocal] = useState<string>('');
+    const [currentSetId, setCurrentSetId] = useState<string>('');
 
     useEffect(() => {
         if (!data) return;
@@ -92,6 +96,7 @@ export function useRuntimeSettingsFormState(data: RuntimeSettings | undefined): 
         setMaxOngoingGames(String(data.maxOngoingGames));
         setMaintenanceAtLocal(data.maintenanceAt ? isoToDateTimeLocal(data.maintenanceAt) : '');
         setGameFormatLastUpdatedAtLocal(data.gameFormatLastUpdatedAt ? isoToDateTimeLocal(data.gameFormatLastUpdatedAt) : '');
+        setCurrentSetId(data.currentSetId ?? '');
     }, [data]);
 
     return {
@@ -99,9 +104,11 @@ export function useRuntimeSettingsFormState(data: RuntimeSettings | undefined): 
         maxOngoingGames,
         maintenanceAtLocal,
         gameFormatLastUpdatedAtLocal,
+        currentSetId,
         setMaxOngoingGames,
         setMaintenanceAtLocal,
         setGameFormatLastUpdatedAtLocal,
+        setCurrentSetId,
     };
 }
 

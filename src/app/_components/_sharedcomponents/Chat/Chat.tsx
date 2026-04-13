@@ -8,7 +8,7 @@ import { useCardPreview } from '@/app/_hooks/useCardPreview';
 import CardPreviewPopover from '@/app/_components/_sharedcomponents/Cards/CardPreviewPopover';
 import { s3URLByCard } from '@/app/_utils/s3Utils';
 import { ICardData } from '../Cards/CardTypes';
-import { AppSelect } from '@/app/_components/ui/AppSelect/AppSelect';
+import { AppSelect } from '@/app/_components/ui/AppSelect';
 import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
 import { AppInput } from '@/app/_components/ui/AppInput/AppInput';
 import FormattedText from '../FormattedText';
