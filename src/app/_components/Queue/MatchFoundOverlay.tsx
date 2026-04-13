@@ -1,9 +1,9 @@
 'use client';
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
 import PlayerAvatar from '@/app/_components/_sharedcomponents/PlayerAvatar';
 import { ILobbyUserProps } from '@/app/_components/Lobby/LobbyTypes';
 import { Role } from '@/app/_utils/roleUtils';
-import { useSoundHandler } from '@/app/_hooks/useSoundHandler';
+import { useMatchFoundCountdown } from '@/app/_hooks/useMatchFoundCountdown';
 import { useUser } from '@/app/_contexts/User.context';
 
 interface MatchFoundOverlayProps {
@@ -23,14 +23,11 @@ const MatchFoundOverlay: React.FC<MatchFoundOverlayProps> = ({
     onDecline,
 }) => {
     const { user } = useUser();
-    const { playFoundOpponentSound } = useSoundHandler();
-    const hasPlayedSoundRef = useRef(false);
-
-    // Extract the number from server countdown text (e.g. "Starting in 5" → 5)
-    const countdownNumber = (() => {
-        const match = matchData.matchingCountdownText.match(/(\d+)/);
-        return match ? parseInt(match[1], 10) : null;
-    })();
+    const { countdownNumber } = useMatchFoundCountdown({
+        countdownText: matchData.matchingCountdownText,
+        accepted,
+        onCountdownElapsed: onAccept,
+    });
 
     const connectedUser = matchData.users.find(
         (u) => u.id === user?.id
@@ -38,20 +35,6 @@ const MatchFoundOverlay: React.FC<MatchFoundOverlayProps> = ({
     const opponentUser = matchData.users.find(
         (u) => u.id !== user?.id
     );
-
-    useEffect(() => {
-        if (!hasPlayedSoundRef.current) {
-            playFoundOpponentSound();
-            hasPlayedSoundRef.current = true;
-        }
-    }, [playFoundOpponentSound]);
-
-    // Auto-accept when server countdown reaches 0
-    useEffect(() => {
-        if (countdownNumber !== null && countdownNumber <= 0) {
-            onAccept();
-        }
-    }, [countdownNumber, onAccept]);
 
     return (
         <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/70 backdrop-blur-sm">

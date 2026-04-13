@@ -1,10 +1,10 @@
 'use client';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Card } from '@/app/_components/ui/card';
 import { useGame } from '@/app/_contexts/Game.context';
 import { ILobbyUserProps } from '@/app/_components/Lobby/LobbyTypes';
 import { useRouter } from 'next/navigation'
-import { useSoundHandler } from '@/app/_hooks/useSoundHandler';
+import { useMatchFoundCountdown } from '@/app/_hooks/useMatchFoundCountdown';
 import PlayerAvatar from '@/app/_components/_sharedcomponents/PlayerAvatar';
 import { Role, roles_colors } from '@/app/_utils/roleUtils';
 
@@ -33,8 +33,16 @@ const FoundGame: React.FC<FoundGameProps> = ({ onDecline }) => {
     const [isPortrait, setIsPortrait] = useState(false);
     const [accepted, setAccepted] = useState(false);
 
-    const hasPlayedSoundRef = useRef(false);
-    const { playFoundOpponentSound } = useSoundHandler();
+    const onCountdownElapsed = useCallback(() => {
+        sendMessage('matchmakingAccept');
+        setAccepted(true);
+    }, [sendMessage]);
+
+    const { countdownNumber } = useMatchFoundCountdown({
+        countdownText,
+        accepted,
+        onCountdownElapsed,
+    });
 
     // Detect screen orientation (portrait vs landscape)
     useEffect(() => {
@@ -67,27 +75,6 @@ const FoundGame: React.FC<FoundGameProps> = ({ onDecline }) => {
         const timer = setTimeout(() => setStartAnimation(true), 50);
         return () => clearTimeout(timer);
     }, []);
-
-    useEffect(() => {
-        if (!hasPlayedSoundRef.current) {
-            playFoundOpponentSound();
-            hasPlayedSoundRef.current = true;
-        }
-    }, [playFoundOpponentSound]);
-
-    // Extract the number from server countdown text (e.g. "Starting in 5" → 5)
-    const countdownNumber = (() => {
-        const match = countdownText.match(/(\d+)/);
-        return match ? parseInt(match[1], 10) : null;
-    })();
-
-    // Auto-accept when server countdown reaches 0
-    useEffect(() => {
-        if (!accepted && countdownNumber !== null && countdownNumber <= 0) {
-            sendMessage('matchmakingAccept');
-            setAccepted(true);
-        }
-    }, [accepted, countdownNumber, sendMessage]);
 
     const handleAccept = () => {
         sendMessage('matchmakingAccept');
