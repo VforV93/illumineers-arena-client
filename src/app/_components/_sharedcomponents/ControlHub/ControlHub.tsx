@@ -22,6 +22,7 @@ import BetaTag from '@/app/_components/_sharedcomponents/BetaTag/BetaTag';
 import PlayerAvatar from '@/app/_components/_sharedcomponents/PlayerAvatar';
 import { isSuperModRole } from '@/app/_utils/roleUtils';
 import { useRuntimeSettingsQuery } from '@/app/_hooks/queries/useRuntimeSettingsQuery';
+import { useActiveGameQuery } from '@/app/_hooks/queries/useActiveGameQuery';
 import { cn } from '@/lib/utils';
 
 const NAV_LINKS: ReadonlyArray<{
@@ -77,6 +78,8 @@ const ControlHub: React.FC<IControlHubProps> = ({
     }, [leaveBackgroundQueue]);
 
     const { data: runtimeSettings } = useRuntimeSettingsQuery(!!user);
+    const { data: activeGameData } = useActiveGameQuery();
+    const hasActiveGame = activeGameData?.hasActiveGame === true;
     const maintenanceAt = runtimeSettings?.maintenanceAt ?? null;
     const maintenanceDate = maintenanceAt ? parseISO(maintenanceAt) : null;
     const hasValidMaintenanceDate =
@@ -208,6 +211,17 @@ const ControlHub: React.FC<IControlHubProps> = ({
                     <nav className="hidden md:flex items-stretch gap-1 flex-1 justify-end">
                         {/* In-queue indicator sits just left of the first nav link */}
                         {inQueuePill}
+                        {/* Continue Game button — shown when the user has an active lobby */}
+                        {hasActiveGame && (
+                            <div className="flex items-center px-2">
+                                <NextLink
+                                    href="/GameBoard"
+                                    className="animate-pulse bg-green-500 hover:bg-green-400 text-white text-sm font-semibold px-3 py-1.5 rounded-full transition-colors"
+                                >
+                                    Continue Game
+                                </NextLink>
+                            </div>
+                        )}
                         <div className="flex items-center gap-1">
                             {NAV_LINKS.map(({ href, label, disabled, disabledMessage }) =>
                                 disabled ? (
@@ -262,6 +276,20 @@ const ControlHub: React.FC<IControlHubProps> = ({
                                     side="bottom"
                                     className="z-[10000] w-max min-w-[8rem] py-1"
                                 >
+                                    {/* Continue Game — first item when the user has an active lobby */}
+                                    {hasActiveGame && (
+                                        <>
+                                            <DropdownMenuItem asChild>
+                                                <NextLink
+                                                    href="/GameBoard"
+                                                    className="animate-pulse bg-green-500 hover:bg-green-400 text-white font-semibold rounded-full"
+                                                >
+                                                    Continue Game
+                                                </NextLink>
+                                            </DropdownMenuItem>
+                                            <DropdownMenuSeparator />
+                                        </>
+                                    )}
                                     {NAV_LINKS.map(({ href, label, disabled, disabledMessage }) =>
                                         disabled ? (
                                             <DropdownMenuItem
