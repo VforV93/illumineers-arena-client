@@ -3,6 +3,9 @@ import { GamesToWinMode, LorcanaGameFormat } from '@/app/_constants/constants';
 import { getUserPayload } from '@/app/_utils/DeckStorageUtils';
 import { TITLE_LOWER } from '@/app/_utils/commonStrings';
 
+/** Prevents overlapping HTTP requeue + duplicate `enterBackgroundQueue` if the UI fires twice. */
+let backgroundRequeueAfterGameInFlight = false;
+
 type LobbyUserDeck = { deck?: unknown[]; deckID?: string };
 
 function isDeckPayload(d: unknown): d is LobbyUserDeck {
@@ -71,6 +74,11 @@ export async function runQuickMatchRequeueAfterGame(options: {
         deckBody.deckID = rawDeck.deckID;
     }
 
+    if (backgroundRequeueAfterGameInFlight) {
+        return;
+    }
+    backgroundRequeueAfterGameInFlight = true;
+
     sendMessage('manualDisconnect');
 
     try {
@@ -106,5 +114,7 @@ export async function runQuickMatchRequeueAfterGame(options: {
         );
         resetStates();
         router.push('/');
+    } finally {
+        backgroundRequeueAfterGameInFlight = false;
     }
 }

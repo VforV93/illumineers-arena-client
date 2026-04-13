@@ -26,6 +26,8 @@ function EndGameOptionsQuickMatch() {
     const { format: formatFallback, gamesToWinMode: gamesToWinFallback } = useMatchSettings();
 
     const [confirmConcedeBo3, setConfirmConcedeBo3] = React.useState(false);
+    const [requeuePending, setRequeuePending] = React.useState(false);
+    const requeueRunningRef = React.useRef(false);
 
     // Server-driven countdown: re-render every second so displayed value stays in sync
     const [, setTick] = React.useState(0);
@@ -62,19 +64,28 @@ function EndGameOptionsQuickMatch() {
         router.push('/');
     };
 
-    const handleRequeue = () =>
-        void runQuickMatchRequeueAfterGame({
-            lobbyState,
-            connectedPlayer,
-            sendMessage,
-            resetStates,
-            router,
-            enterBackgroundQueue,
-            user,
-            formatFallback,
-            gamesToWinFallback,
-            winHistoryGamesToWinMode: winHistory?.gamesToWinMode,
-        });
+    const handleRequeue = async () => {
+        if (requeueRunningRef.current) return;
+        requeueRunningRef.current = true;
+        setRequeuePending(true);
+        try {
+            await runQuickMatchRequeueAfterGame({
+                lobbyState,
+                connectedPlayer,
+                sendMessage,
+                resetStates,
+                router,
+                enterBackgroundQueue,
+                user,
+                formatFallback,
+                gamesToWinFallback,
+                winHistoryGamesToWinMode: winHistory?.gamesToWinMode,
+            });
+        } finally {
+            requeueRunningRef.current = false;
+            setRequeuePending(false);
+        }
+    };
 
     const handleProceedToNextGame = () => {
         sendLobbyMessage(['proceedToNextBo3Game']);
@@ -225,9 +236,10 @@ function EndGameOptionsQuickMatch() {
                     <div className="flex flex-row items-center mb-5">
                         <AppButton
                             variant="primary"
-                            onClick={handleRequeue}
+                            onClick={() => void handleRequeue()}
+                            disabled={requeuePending}
                         >
-                            New Quick Match
+                            {requeuePending ? 'Queueing…' : 'New Quick Match'}
                         </AppButton>
                         <span className={descClass}>
                             Reenter the queue for a new opponent.

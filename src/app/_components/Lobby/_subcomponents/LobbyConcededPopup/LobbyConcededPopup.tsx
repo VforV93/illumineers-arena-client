@@ -22,6 +22,9 @@ const LobbyConcededPopup: React.FC<ILobbyConcededPopupProps> = ({ gameType }) =>
 
     const isQuickMatch = gameType === MatchType.Quick;
 
+    const [requeuePending, setRequeuePending] = React.useState(false);
+    const requeueRunningRef = React.useRef(false);
+
     const winHistory = lobbyState?.winHistory || null;
     const winsPerPlayer: Record<string, number> = winHistory?.winsPerPlayer || {};
     const playerNames: Record<string, string> = winHistory?.playerNames || {};
@@ -88,19 +91,28 @@ const LobbyConcededPopup: React.FC<ILobbyConcededPopupProps> = ({ gameType }) =>
         router.push('/');
     };
 
-    const handleRequeue = () =>
-        void runQuickMatchRequeueAfterGame({
-            lobbyState,
-            connectedPlayer,
-            sendMessage,
-            resetStates,
-            router,
-            enterBackgroundQueue,
-            user,
-            formatFallback,
-            gamesToWinFallback,
-            winHistoryGamesToWinMode: winHistory?.gamesToWinMode,
-        });
+    const handleRequeue = async () => {
+        if (requeueRunningRef.current) return;
+        requeueRunningRef.current = true;
+        setRequeuePending(true);
+        try {
+            await runQuickMatchRequeueAfterGame({
+                lobbyState,
+                connectedPlayer,
+                sendMessage,
+                resetStates,
+                router,
+                enterBackgroundQueue,
+                user,
+                formatFallback,
+                gamesToWinFallback,
+                winHistoryGamesToWinMode: winHistory?.gamesToWinMode,
+            });
+        } finally {
+            requeueRunningRef.current = false;
+            setRequeuePending(false);
+        }
+    };
 
     const handleNewBo3RequestOrConfirm = () => {
         if (!rematchRequest) {
@@ -188,10 +200,10 @@ const LobbyConcededPopup: React.FC<ILobbyConcededPopupProps> = ({ gameType }) =>
                         <div className="flex items-center gap-3">
                             <AppButton
                                 variant="primary"
-                                onClick={handleRequeue}
-                                disabled={requeueDisabled}
+                                onClick={() => void handleRequeue()}
+                                disabled={requeueDisabled || requeuePending}
                             >
-                                Requeue
+                                {requeuePending ? 'Queueing…' : 'Requeue'}
                             </AppButton>
                             <p className="text-xs text-muted-foreground">
                                 Enter matchmaking again
