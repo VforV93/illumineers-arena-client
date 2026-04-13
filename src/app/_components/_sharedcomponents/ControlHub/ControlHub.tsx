@@ -154,6 +154,29 @@ const ControlHub: React.FC<IControlHubProps> = ({
         </div>
     );
 
+    // In-queue indicator used in both the desktop nav (left of the nav links)
+    // and the mobile right container (next to the hamburger). Rendered twice so
+    // visibility matches each layout's breakpoint; only one is ever on screen.
+    const inQueuePill = isInBackgroundQueue ? (
+        <div className="flex items-center gap-2 px-3 border-x border-amber-500/30 bg-amber-500/10 text-xs font-semibold text-amber-300">
+            <span className="relative flex h-2 w-2 shrink-0">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-400" />
+            </span>
+            <span className="hidden sm:inline whitespace-nowrap">In Queue</span>
+            <span className="tabular-nums text-amber-400/80">{queueElapsed}</span>
+            <button
+                onClick={handleLeaveQueue}
+                className="rounded-full p-0.5 text-amber-300 transition-colors hover:bg-amber-500/20 hover:text-amber-100 cursor-pointer"
+                aria-label="Leave queue"
+            >
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-3.5 h-3.5">
+                    <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
+                </svg>
+            </button>
+        </div>
+    ) : null;
+
     return (
         <>
             <MaintenanceBanner />
@@ -184,25 +207,7 @@ const ControlHub: React.FC<IControlHubProps> = ({
                     {/* Desktop: center nav */}
                     <nav className="hidden md:flex items-stretch gap-1 flex-1 justify-end">
                         {/* In-queue indicator sits just left of the first nav link */}
-                        {isInBackgroundQueue && (
-                            <div className="flex items-center gap-2 px-3 mr-1 border-x border-amber-500/30 bg-amber-500/10 text-xs font-semibold text-amber-300">
-                                <span className="relative flex h-2 w-2 shrink-0">
-                                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75" />
-                                    <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-400" />
-                                </span>
-                                <span className="hidden sm:inline whitespace-nowrap">In Queue</span>
-                                <span className="tabular-nums text-amber-400/80">{queueElapsed}</span>
-                                <button
-                                    onClick={handleLeaveQueue}
-                                    className="rounded-full p-0.5 text-amber-300 transition-colors hover:bg-amber-500/20 hover:text-amber-100 cursor-pointer"
-                                    aria-label="Leave queue"
-                                >
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-3.5 h-3.5">
-                                        <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
-                                    </svg>
-                                </button>
-                            </div>
-                        )}
+                        {inQueuePill}
                         <div className="flex items-center gap-1">
                             {NAV_LINKS.map(({ href, label }) => (
                                 <NextLink
@@ -221,6 +226,10 @@ const ControlHub: React.FC<IControlHubProps> = ({
 
                     {/* Right: mobile menu / desktop user+social */}
                     <div className="flex items-stretch">
+                        {/* Mobile: in-queue pill sits left of the hamburger */}
+                        <div className="flex items-stretch md:hidden">
+                            {inQueuePill}
+                        </div>
                         {/* Mobile: dropdown menu */}
                         <div className="flex items-center md:hidden px-3">
                             <DropdownMenu>
