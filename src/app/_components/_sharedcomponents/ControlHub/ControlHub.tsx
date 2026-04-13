@@ -209,18 +209,32 @@ const ControlHub: React.FC<IControlHubProps> = ({
                         {/* In-queue indicator sits just left of the first nav link */}
                         {inQueuePill}
                         <div className="flex items-center gap-1">
-                            {NAV_LINKS.map(({ href, label }) => (
-                                <NextLink
-                                    key={href}
-                                    href={href}
-                                    className={cn(
-                                        'px-3 py-2 text-sm font-medium text-foreground rounded-md',
-                                        linkHover
-                                    )}
-                                >
-                                    {label}
-                                </NextLink>
-                            ))}
+                            {NAV_LINKS.map(({ href, label, disabled, disabledMessage }) =>
+                                disabled ? (
+                                    <span
+                                        key={href}
+                                        className="group relative px-3 py-2 text-sm font-medium text-muted-foreground/50 cursor-not-allowed select-none"
+                                    >
+                                        {label}
+                                        {disabledMessage && (
+                                            <span className="pointer-events-none absolute left-1/2 top-full mt-1 -translate-x-1/2 whitespace-pre-line text-center rounded-md bg-popover px-3 py-1.5 text-xs text-popover-foreground shadow-md border border-border opacity-0 transition-opacity group-hover:opacity-100">
+                                                {disabledMessage}
+                                            </span>
+                                        )}
+                                    </span>
+                                ) : (
+                                    <NextLink
+                                        key={href}
+                                        href={href}
+                                        className={cn(
+                                            'px-3 py-2 text-sm font-medium text-foreground rounded-md',
+                                            linkHover
+                                        )}
+                                    >
+                                        {label}
+                                    </NextLink>
+                                )
+                            )}
                         </div>
                     </nav>
 
@@ -248,11 +262,29 @@ const ControlHub: React.FC<IControlHubProps> = ({
                                     side="bottom"
                                     className="z-[10000] w-max min-w-[8rem] py-1"
                                 >
-                                    {NAV_LINKS.map(({ href, label }) => (
-                                        <DropdownMenuItem key={href} asChild>
-                                            <NextLink href={href}>{label}</NextLink>
-                                        </DropdownMenuItem>
-                                    ))}
+                                    {NAV_LINKS.map(({ href, label, disabled, disabledMessage }) =>
+                                        disabled ? (
+                                            <DropdownMenuItem
+                                                key={href}
+                                                disabled
+                                                onSelect={(e) => {
+                                                    e.preventDefault();
+                                                }}
+                                                className="flex flex-col items-start gap-0.5"
+                                            >
+                                                <span>{label}</span>
+                                                {disabledMessage && (
+                                                    <span className="text-[0.65rem] leading-tight text-muted-foreground whitespace-pre-line">
+                                                        {disabledMessage}
+                                                    </span>
+                                                )}
+                                            </DropdownMenuItem>
+                                        ) : (
+                                            <DropdownMenuItem key={href} asChild>
+                                                <NextLink href={href}>{label}</NextLink>
+                                            </DropdownMenuItem>
+                                        )
+                                    )}
                                     {user && (
                                         <>
                                             <DropdownMenuSeparator />
@@ -267,6 +299,11 @@ const ControlHub: React.FC<IControlHubProps> = ({
                                                 )}
                                                 {user.username}
                                             </DropdownMenuLabel>
+                                            <DropdownMenuItem asChild>
+                                                <NextLink href="/History">
+                                                    Games History
+                                                </NextLink>
+                                            </DropdownMenuItem>
                                             <DropdownMenuItem asChild>
                                                 <NextLink href="/Preferences">
                                                     Preferences
@@ -346,6 +383,11 @@ const ControlHub: React.FC<IControlHubProps> = ({
                                         </Button>
                                     </DropdownMenuTrigger>
                                     <DropdownMenuContent align="end" className="min-w-[10rem]">
+                                        <DropdownMenuItem asChild>
+                                            <NextLink href="/History">
+                                                Games History
+                                            </NextLink>
+                                        </DropdownMenuItem>
                                         <DropdownMenuItem asChild>
                                             <NextLink href="/Preferences">
                                                 Preferences
