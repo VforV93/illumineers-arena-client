@@ -236,6 +236,22 @@ function csvSafe(value: string): string {
 }
 
 /**
+ * Formats one CSV cell: finite numbers as plain literals; strings escaped via the same rules as `csvSafe`.
+ * Use `formatCsvRow` for full rows so user-derived and numeric fields share one path.
+ */
+export function formatCsvCell(value: string | number): string {
+    if (typeof value === "number") {
+        return Number.isFinite(value) ? String(value) : "";
+    }
+    return csvSafe(value);
+}
+
+/** Joins cells into one CSV line (every value runs through `formatCsvCell`). */
+export function formatCsvRow(cells: Array<string | number>): string {
+    return cells.map(formatCsvCell).join(",");
+}
+
+/**
  * Wraps a free-form label string as a single quoted CSV cell so that commas or
  * quotes inside the label do not produce extra columns.
  */
@@ -251,20 +267,17 @@ export function exportStatsToCsv(data: CsvExportData): void {
 
     // Header section
     lines.push(csvLabelRow(`Deck Stats Export — ${data.deckName}`));
-    lines.push(`Exported at,${new Date().toISOString()}`);
+    lines.push(formatCsvRow(["Exported at", new Date().toISOString()]));
     if (data.additionalDeckNames.length > 0) {
-        lines.push(`Decks included,${csvSafe(data.deckName)},${data.additionalDeckNames.map(csvSafe).join(',')}`);
+        lines.push(formatCsvRow(["Decks included", data.deckName, ...data.additionalDeckNames]));
     } else {
-        lines.push(`Deck,${csvSafe(data.deckName)}`);
+        lines.push(formatCsvRow(["Deck", data.deckName]));
     }
     lines.push("");
 
-    // Deck lists — each deck's cards as a single comma-separated cell value
-    const formatCardList = (cards: Array<{ name: string; count: number }>): string => {
-        const list = cards.map((c) => `${c.name} ${c.count}`).join(', ');
-        // Wrap in quotes since it contains commas
-        return `"${list.replace(/"/g, '""')}"`;
-    };
+    // Deck lists — each deck's cards as one logical cell (commas / quotes / formula chars handled)
+    const formatCardList = (cards: Array<{ name: string; count: number }>): string =>
+        formatCsvCell(cards.map((c) => `${c.name} ${c.count}`).join(", "));
 
     lines.push(csvLabelRow(`Deck List — ${data.deckName}`));
     lines.push(formatCardList(data.deckCards));
@@ -281,13 +294,34 @@ export function exportStatsToCsv(data: CsvExportData): void {
     lines.push("Overall Stats");
     lines.push(",Total Games,Wins,Losses,Draws,Win Rate");
     lines.push(
-        `Total,${totalGames(data.overall.total)},${data.overall.total.wins},${data.overall.total.losses},${data.overall.total.draws},${winRate(data.overall.total).toFixed(1)}%`
+        formatCsvRow([
+            "Total",
+            totalGames(data.overall.total),
+            data.overall.total.wins,
+            data.overall.total.losses,
+            data.overall.total.draws,
+            `${winRate(data.overall.total).toFixed(1)}%`,
+        ])
     );
     lines.push(
-        `OTP,${totalGames(data.overall.otp)},${data.overall.otp.wins},${data.overall.otp.losses},${data.overall.otp.draws},${winRate(data.overall.otp).toFixed(1)}%`
+        formatCsvRow([
+            "OTP",
+            totalGames(data.overall.otp),
+            data.overall.otp.wins,
+            data.overall.otp.losses,
+            data.overall.otp.draws,
+            `${winRate(data.overall.otp).toFixed(1)}%`,
+        ])
     );
     lines.push(
-        `OTD,${totalGames(data.overall.otd)},${data.overall.otd.wins},${data.overall.otd.losses},${data.overall.otd.draws},${winRate(data.overall.otd).toFixed(1)}%`
+        formatCsvRow([
+            "OTD",
+            totalGames(data.overall.otd),
+            data.overall.otd.wins,
+            data.overall.otd.losses,
+            data.overall.otd.draws,
+            `${winRate(data.overall.otd).toFixed(1)}%`,
+        ])
     );
     lines.push("");
 
@@ -298,8 +332,8 @@ export function exportStatsToCsv(data: CsvExportData): void {
         const sorted = [...data.matchups].sort((a, b) => totalGames(b.total) - totalGames(a.total));
         for (const matchup of sorted) {
             lines.push(
-                [
-                    csvSafe(matchup.opponentColors),
+                formatCsvRow([
+                    matchup.opponentColors,
                     totalGames(matchup.total),
                     matchup.total.wins,
                     matchup.total.losses,
@@ -307,7 +341,7 @@ export function exportStatsToCsv(data: CsvExportData): void {
                     `${winRate(matchup.total).toFixed(1)}%`,
                     `${winRate(matchup.otp).toFixed(1)}%`,
                     `${winRate(matchup.otd).toFixed(1)}%`,
-                ].join(",")
+                ])
             );
         }
     }
@@ -318,13 +352,34 @@ export function exportStatsToCsv(data: CsvExportData): void {
         lines.push("Match Stats (Bo3 Sets)");
         lines.push(",Total Matches,Wins,Losses,Draws,Win Rate");
         lines.push(
-            `Total,${totalGames(data.bo3Overall.total)},${data.bo3Overall.total.wins},${data.bo3Overall.total.losses},${data.bo3Overall.total.draws},${winRate(data.bo3Overall.total).toFixed(1)}%`
+            formatCsvRow([
+                "Total",
+                totalGames(data.bo3Overall.total),
+                data.bo3Overall.total.wins,
+                data.bo3Overall.total.losses,
+                data.bo3Overall.total.draws,
+                `${winRate(data.bo3Overall.total).toFixed(1)}%`,
+            ])
         );
         lines.push(
-            `OTP,${totalGames(data.bo3Overall.otp)},${data.bo3Overall.otp.wins},${data.bo3Overall.otp.losses},${data.bo3Overall.otp.draws},${winRate(data.bo3Overall.otp).toFixed(1)}%`
+            formatCsvRow([
+                "OTP",
+                totalGames(data.bo3Overall.otp),
+                data.bo3Overall.otp.wins,
+                data.bo3Overall.otp.losses,
+                data.bo3Overall.otp.draws,
+                `${winRate(data.bo3Overall.otp).toFixed(1)}%`,
+            ])
         );
         lines.push(
-            `OTD,${totalGames(data.bo3Overall.otd)},${data.bo3Overall.otd.wins},${data.bo3Overall.otd.losses},${data.bo3Overall.otd.draws},${winRate(data.bo3Overall.otd).toFixed(1)}%`
+            formatCsvRow([
+                "OTD",
+                totalGames(data.bo3Overall.otd),
+                data.bo3Overall.otd.wins,
+                data.bo3Overall.otd.losses,
+                data.bo3Overall.otd.draws,
+                `${winRate(data.bo3Overall.otd).toFixed(1)}%`,
+            ])
         );
     }
 
@@ -335,8 +390,8 @@ export function exportStatsToCsv(data: CsvExportData): void {
         const sortedMatch = [...data.bo3Matchups].sort((a, b) => totalGames(b.total) - totalGames(a.total));
         for (const matchup of sortedMatch) {
             lines.push(
-                [
-                    csvSafe(matchup.opponentColors),
+                formatCsvRow([
+                    matchup.opponentColors,
                     totalGames(matchup.total),
                     matchup.total.wins,
                     matchup.total.losses,
@@ -344,7 +399,7 @@ export function exportStatsToCsv(data: CsvExportData): void {
                     `${winRate(matchup.total).toFixed(1)}%`,
                     `${winRate(matchup.otp).toFixed(1)}%`,
                     `${winRate(matchup.otd).toFixed(1)}%`,
-                ].join(",")
+                ])
             );
         }
     }
