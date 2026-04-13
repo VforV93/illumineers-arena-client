@@ -770,7 +770,7 @@ const DeckDetails: React.FC = () => {
                                         </>
                                     ),
                                 },
-                                {
+                                ...(!isBuiltInDeck ? [{
                                     value: 'stats',
                                     label: 'Stats',
                                     content: (
@@ -781,7 +781,7 @@ const DeckDetails: React.FC = () => {
                                             userDecks={userDeckList}
                                         />
                                     ),
-                                },
+                                }] : []),
                             ]}
                         />
                     )}
