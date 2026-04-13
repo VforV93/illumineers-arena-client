@@ -312,14 +312,15 @@ export const DeckSummaryDialog: React.FC<DeckSummaryDialogProps> = ({
     const typeCounts = countByType(deckCards);
     const groupedCards = groupCardsByType(deckCards);
 
-    // Cost curve: buckets 1–5, plus 6+ grouped.
+    // Cost curve: buckets 0–8, plus 9+ grouped (Math.min caps at 9).
+    // Drop leading / trailing empty buckets so unused extremes (e.g. 0 and 8–9+) do not render.
     const costBuckets = useMemo<CostCurveBucket[]>(() => {
         const buckets = new Map<number, { total: number; byInk: Map<string, number> }>();
 
         for (const card of deckCards) {
             const mapEntry = cardMap.get(card.id);
             const cost = mapEntry?.ink_cost ?? 0;
-            const bucket = Math.min(cost, 6);
+            const bucket = Math.min(cost, 9);
             const existing = buckets.get(bucket) ?? { total: 0, byInk: new Map() };
             existing.total += card.count;
             // Use card's ink_colors from deck JSON; fall back to card map.
@@ -335,16 +336,23 @@ export const DeckSummaryDialog: React.FC<DeckSummaryDialogProps> = ({
             buckets.set(bucket, existing);
         }
 
-        return Array.from({ length: 6 }, (_, i) => {
-            const bucketKey = i + 1;
+        const full = Array.from({ length: 10 }, (_, bucketKey) => {
             const data = buckets.get(bucketKey) ?? { total: 0, byInk: new Map<string, number>() };
             return {
                 cost: bucketKey,
-                label: bucketKey === 6 ? "6+" : String(bucketKey),
+                label: bucketKey === 9 ? "9+" : String(bucketKey),
                 total: data.total,
                 byInk: data.byInk,
             };
         });
+
+        const first = full.findIndex((b) => b.total > 0);
+        if (first === -1) return [];
+
+        let last = full.length - 1;
+        while (last > first && full[last].total === 0) last -= 1;
+
+        return full.slice(first, last + 1);
     }, [deckCards, cardMap]);
 
     const maxBucketTotal = Math.max(...costBuckets.map((b) => b.total), 1);
@@ -455,7 +463,9 @@ export const DeckSummaryDialog: React.FC<DeckSummaryDialogProps> = ({
                             </div>
                         </div>
 
-                        <CostCurveChart buckets={costBuckets} maxTotal={maxBucketTotal} />
+                        {costBuckets.length > 0 && (
+                            <CostCurveChart buckets={costBuckets} maxTotal={maxBucketTotal} />
+                        )}
 
                         {/* Card list grouped by type */}
                         <div className="flex flex-col gap-4 pb-2">

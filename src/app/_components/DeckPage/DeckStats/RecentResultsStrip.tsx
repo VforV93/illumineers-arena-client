@@ -15,12 +15,27 @@ interface RecentResultsStripProps {
 type ResultSortKey = 'date' | 'result' | 'opponent' | 'play' | 'queue' | 'format' | 'mode' | 'turns';
 type SortDir = 'asc' | 'desc';
 
+function takeMostRecentResults(results: IRecentGameResult[], max: number): IRecentGameResult[] {
+    if (results.length <= max) {
+        return [...results];
+    }
+    return [...results]
+        .sort((a, b) => {
+            const bt = new Date(b.playedAt).getTime();
+            const at = new Date(a.playedAt).getTime();
+            if (bt !== at) return bt - at;
+            return b.gameId.localeCompare(a.gameId);
+        })
+        .slice(0, max);
+}
+
 export const RecentResultsStrip: React.FC<RecentResultsStripProps> = ({
     results,
     max = 20,
     minTurn = 1,
 }) => {
-    const visible = results.slice(0, max);
+    /** Limit to the N newest games by wall-clock time; display sort applies only within this set. */
+    const visible = useMemo(() => takeMostRecentResults(results, max), [results, max]);
 
     /** Returns true when a result is excluded by the current minTurn filter. */
     const isFilteredOut = (r: IRecentGameResult): boolean => {
