@@ -42,13 +42,14 @@ export default meta;
 type Story = StoryObj<typeof GameHistoryRow>;
 
 export const Win: Story = {
-    args: { game: base, onViewLog: () => {} },
+    args: { game: base, onViewLog: () => {}, onViewDeck: () => {} },
 };
 
 export const Loss: Story = {
     args: {
         game: { ...base, result: "loss", myLore: 8, opponentLore: 20 },
         onViewLog: () => {},
+        onViewDeck: () => {},
     },
 };
 
@@ -56,17 +57,19 @@ export const Draw: Story = {
     args: {
         game: { ...base, result: "draw", myLore: 20, opponentLore: 20 },
         onViewLog: () => {},
+        onViewDeck: () => {},
     },
 };
 
 export const OnTheDraw: Story = {
-    args: { game: { ...base, wasOtp: false }, onViewLog: () => {} },
+    args: { game: { ...base, wasOtp: false }, onViewLog: () => {}, onViewDeck: () => {} },
 };
 
 export const BotOpponent: Story = {
     args: {
         game: { ...base, matchmakingType: "Bot", opponentSnapshot: { ...base.opponentSnapshot, username: "BotAI" } },
         onViewLog: () => {},
+        onViewDeck: () => {},
     },
 };
 
@@ -74,15 +77,16 @@ export const NoColors: Story = {
     args: {
         game: { ...base, myDeckColors: undefined, opponentDeckColors: undefined },
         onViewLog: () => {},
+        onViewDeck: () => {},
     },
 };
 
 export const ListOfGames: Story = {
     render: () => (
         <div className="w-full max-w-2xl border border-border rounded-lg">
-            <GameHistoryRow game={base} onViewLog={() => {}} />
-            <GameHistoryRow game={{ ...base, gameId: "g2", result: "loss", myLore: 5, opponentLore: 20, wasOtp: false }} onViewLog={() => {}} />
-            <GameHistoryRow game={{ ...base, gameId: "g3", result: "draw", myLore: 20, opponentLore: 20 }} onViewLog={() => {}} />
+            <GameHistoryRow game={base} onViewLog={() => {}} onViewDeck={() => {}} />
+            <GameHistoryRow game={{ ...base, gameId: "g2", result: "loss", myLore: 5, opponentLore: 20, wasOtp: false }} onViewLog={() => {}} onViewDeck={() => {}} />
+            <GameHistoryRow game={{ ...base, gameId: "g3", result: "draw", myLore: 20, opponentLore: 20 }} onViewLog={() => {}} onViewDeck={() => {}} />
         </div>
     ),
 };
