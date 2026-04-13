@@ -61,7 +61,7 @@ export const HistoryMatchesPage: React.FC = () => {
         fetchNextPage: fetchNextBo1,
         hasNextPage: hasNextBo1,
         isFetchingNextPage: isFetchingNextBo1,
-    } = useGameHistoryQuery("bestOfOne", activeFilters);
+    } = useGameHistoryQuery("bestOfOne", activeFilters, queriesEnabled);
 
     const bo1Games = useMemo(() => {
         if (!bo1Data) return [];
@@ -74,7 +74,7 @@ export const HistoryMatchesPage: React.FC = () => {
         fetchNextPage: fetchNextBo3,
         hasNextPage: hasNextBo3,
         isFetchingNextPage: isFetchingNextBo3,
-    } = useGameHistoryQuery("bestOfThree", activeFilters);
+    } = useGameHistoryQuery("bestOfThree", activeFilters, queriesEnabled);
 
     const bo3Matches = useMemo(() => {
         if (!bo3Data) return [];

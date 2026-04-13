@@ -20,7 +20,8 @@ export type { GameHistoryFilters };
 
 export const useGameHistoryQuery = (
     mode: "bestOfOne" | "bestOfThree",
-    filters: GameHistoryFilters = {}
+    filters: GameHistoryFilters = {},
+    enabled = true
 ) => {
     const isAuthenticated = useIsAuthenticated();
 
@@ -40,7 +41,7 @@ export const useGameHistoryQuery = (
         },
         initialPageParam: undefined as string | undefined,
         getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
-        enabled: isAuthenticated,
+        enabled: isAuthenticated && enabled,
         staleTime: 60 * 1000,
     });
 };
