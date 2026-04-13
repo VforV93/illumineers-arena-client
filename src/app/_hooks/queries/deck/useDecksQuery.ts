@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query';
 import { useSession } from 'next-auth/react';
 import { useUser } from '@/app/_contexts/User.context';
+import type { IUser } from '@/app/_contexts/UserTypes';
 import { StoredDeck, DisplayDeck, IDeckDetailedData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import { convertToDisplayDecks } from '@/app/_utils/DeckStorageUtils';
 import { loadDecks, deleteDecks, toggleFavouriteDeck, saveDeckToServer, editDeckOnServer, restoreDeckOnServer, type EditDeckResult } from '@/app/_hooks/data/decks';
@@ -11,6 +12,22 @@ interface UseDecksQueryOptions {
     format?: 'stored' | 'display';
     sortBy?: 'Favourites' | 'Name' | string;
     enabled?: boolean;
+}
+
+/** Body of `DECK_QUERY_KEYS.LISTS` — shared by `useQuery` and imperative cache updates. */
+async function fetchSortedStoredDecksList(
+    isAuthenticated: unknown,
+    user: IUser | null | undefined,
+): Promise<StoredDeck[]> {
+    if (!isAuthenticated || !user) {
+        return [];
+    }
+    const decks = await loadDecks();
+    return decks.sort((a, b) => {
+        if (a.favourite && !b.favourite) return -1;
+        if (!a.favourite && b.favourite) return 1;
+        return 0;
+    });
 }
 
 /**
@@ -29,18 +46,7 @@ export const useDecksQuery = (options: UseDecksQueryOptions = {}) => {
 
     const query = useQuery<StoredDeck[]>({
         queryKey: DECK_QUERY_KEYS.LISTS(role),
-        queryFn: async () => {
-            if (!isAuthenticated || !user) {
-                return [];
-            }
-            const decks = await loadDecks();
-            // Sort decks with favorites first
-            return decks.sort((a, b) => {
-                if (a.favourite && !b.favourite) return -1;
-                if (!a.favourite && b.favourite) return 1;
-                return 0;
-            });
-        },
+        queryFn: () => fetchSortedStoredDecksList(isAuthenticated, user),
         enabled: options.enabled ?? (!!isAuthenticated),
         staleTime: 300 * 1000, // 300 seconds
     });
@@ -106,9 +112,13 @@ export const useDecksQuery = (options: UseDecksQueryOptions = {}) => {
             }
             return deleteDecks(deckIds);
         },
-        onSuccess: () => {
-            // Invalidate decks list to refetch
-            queryClient.invalidateQueries({ queryKey: DECK_QUERY_KEYS.LISTS(role) });
+        onSuccess: async () => {
+            // `fetchQuery` updates the list cache even when every `useDecksQuery` observer
+            // uses `enabled: false` (disabled queries ignore invalidate/refetch).
+            await queryClient.fetchQuery({
+                queryKey: DECK_QUERY_KEYS.LISTS(role),
+                queryFn: () => fetchSortedStoredDecksList(isAuthenticated, user),
+            });
         },
     });
 
@@ -120,9 +130,11 @@ export const useDecksQuery = (options: UseDecksQueryOptions = {}) => {
             }
             return toggleFavouriteDeck(deckId, isFavorite);
         },
-        onSuccess: () => {
-            // Invalidate decks list to refetch
-            queryClient.invalidateQueries({ queryKey: DECK_QUERY_KEYS.LISTS(role) });
+        onSuccess: async () => {
+            await queryClient.fetchQuery({
+                queryKey: DECK_QUERY_KEYS.LISTS(role),
+                queryFn: () => fetchSortedStoredDecksList(isAuthenticated, user),
+            });
         },
     });
 
@@ -134,8 +146,11 @@ export const useDecksQuery = (options: UseDecksQueryOptions = {}) => {
             }
             return saveDeckToServer(deckData);
         },
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: DECK_QUERY_KEYS.LISTS(role) });
+        onSuccess: async () => {
+            await queryClient.fetchQuery({
+                queryKey: DECK_QUERY_KEYS.LISTS(role),
+                queryFn: () => fetchSortedStoredDecksList(isAuthenticated, user),
+            });
         },
     });
 
@@ -153,9 +168,12 @@ export const useDecksQuery = (options: UseDecksQueryOptions = {}) => {
             }
             return editDeckOnServer(deckId, payload);
         },
-        onSuccess: (result, { deckId }) => {
+        onSuccess: async (result, { deckId }) => {
             if (!result.success) return;
-            queryClient.invalidateQueries({ queryKey: DECK_QUERY_KEYS.LISTS(role) });
+            await queryClient.fetchQuery({
+                queryKey: DECK_QUERY_KEYS.LISTS(role),
+                queryFn: () => fetchSortedStoredDecksList(isAuthenticated, user),
+            });
             queryClient.invalidateQueries({ queryKey: DECK_QUERY_KEYS.DETAIL(deckId) });
         },
     });
@@ -197,10 +215,19 @@ export const useDecksQuery = (options: UseDecksQueryOptions = {}) => {
 
 export const useRestoreDeckMutation = () => {
     const queryClient = useQueryClient();
+    const { user } = useUser();
+    const { data: session } = useSession();
+    const role = user?.role;
+    const isAuthenticated = session?.user?.userId && user?.authenticated;
+
     return useMutation({
         mutationFn: (deck: IDeckDetailedData) => restoreDeckOnServer(deck),
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: DECK_QUERY_KEYS.ALL });
+        onSuccess: async (_void, deck) => {
+            await queryClient.fetchQuery({
+                queryKey: DECK_QUERY_KEYS.LISTS(role),
+                queryFn: () => fetchSortedStoredDecksList(isAuthenticated, user),
+            });
+            await queryClient.invalidateQueries({ queryKey: DECK_QUERY_KEYS.DETAIL(deck.id) });
         },
     });
 };
