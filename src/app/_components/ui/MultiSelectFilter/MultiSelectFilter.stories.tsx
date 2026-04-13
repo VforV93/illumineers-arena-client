@@ -37,9 +37,11 @@ type Story = StoryObj<typeof MultiSelectFilter>;
 function ControlledFilter(props: {
     label: string;
     options: MultiSelectOption[];
-    initialSelected?: string[];
+    initialSelected?: string[] | null;
 }) {
-    const [selected, setSelected] = useState<string[]>(props.initialSelected ?? []);
+    const [selected, setSelected] = useState<string[] | null>(
+        props.initialSelected !== undefined ? props.initialSelected : null,
+    );
     return (
         <div className="flex flex-col gap-3">
             <MultiSelectFilter
@@ -49,7 +51,12 @@ function ControlledFilter(props: {
                 onChange={setSelected}
             />
             <p className="text-xs text-muted-foreground">
-                Selected: {selected.length === 0 ? "(all)" : selected.join(", ")}
+                Selected:{" "}
+                {selected === null
+                    ? "(all)"
+                    : selected.length === 0
+                      ? "(none)"
+                      : selected.join(", ")}
             </p>
         </div>
     );
@@ -67,7 +74,7 @@ export const SetFilter: Story = {
 
 export const AllSelected: Story = {
     render: () => (
-        <ControlledFilter label="Sets" options={setOptions} initialSelected={[]} />
+        <ControlledFilter label="Sets" options={setOptions} initialSelected={null} />
     ),
 };
 
@@ -91,10 +98,10 @@ export const ModeFilter: Story = {
 
 export const FilterRow: Story = {
     render: () => {
-        const [sets, setSets] = useState<string[]>(["set11"]);
-        const [queues, setQueues] = useState<string[]>([]);
-        const [formats, setFormats] = useState<string[]>([]);
-        const [modes, setModes] = useState<string[]>([]);
+        const [sets, setSets] = useState<string[] | null>(["set11"]);
+        const [queues, setQueues] = useState<string[] | null>(null);
+        const [formats, setFormats] = useState<string[] | null>(null);
+        const [modes, setModes] = useState<string[] | null>(null);
         return (
             <div className="flex flex-wrap gap-2">
                 <MultiSelectFilter label="Sets" options={setOptions} selected={sets} onChange={setSets} />

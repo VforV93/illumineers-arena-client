@@ -1,0 +1,28 @@
+name: Pull Request Checks
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches:
+      - main
+jobs:
+  build:
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    env:
+      NODE_OPTIONS: '--max-old-space-size=6144'
+      # Placeholders so `next build` can compile without repo secrets (see .env.local.example)
+      NEXT_PUBLIC_ROOT_URL: 'http://localhost:9500'
+      NEXTAUTH_URL: 'http://localhost:3000'
+      NEXTAUTH_SECRET: 'ci-pull-request-build-placeholder-not-for-production'
+      DISCORD_CLIENT_ID: '0'
+      DISCORD_CLIENT_SECRET: 'ci-placeholder'
+      GOOGLE_CLIENT_ID: '0'
+      GOOGLE_CLIENT_SECRET: 'ci-placeholder'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+          cache: 'npm'
+      - run: npm ci
+      - run: npm run build
