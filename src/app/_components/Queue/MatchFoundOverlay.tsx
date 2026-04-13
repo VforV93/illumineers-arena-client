@@ -16,6 +16,9 @@ interface MatchFoundOverlayProps {
     onDecline: () => void;
 }
 
+/** Seconds to wait in the accepted state before showing a cancel escape. */
+const POST_ACCEPT_ESCAPE_SECONDS = 15;
+
 const MatchFoundOverlay: React.FC<MatchFoundOverlayProps> = ({
     matchData,
     accepted = false,
@@ -23,6 +26,20 @@ const MatchFoundOverlay: React.FC<MatchFoundOverlayProps> = ({
     onDecline,
 }) => {
     const { user } = useUser();
+    const [showPostAcceptCancel, setShowPostAcceptCancel] = React.useState(false);
+
+    React.useEffect(() => {
+        if (!accepted) {
+            setShowPostAcceptCancel(false);
+            return;
+        }
+        const timer = setTimeout(
+            () => setShowPostAcceptCancel(true),
+            POST_ACCEPT_ESCAPE_SECONDS * 1000
+        );
+        return () => clearTimeout(timer);
+    }, [accepted]);
+
     const { countdownNumber } = useMatchFoundCountdown({
         countdownText: matchData.matchingCountdownText,
         accepted,
@@ -82,9 +99,19 @@ const MatchFoundOverlay: React.FC<MatchFoundOverlayProps> = ({
 
                 {/* Actions */}
                 {accepted ? (
-                    <p className="text-sm text-amber-300 font-semibold tracking-wide uppercase">
-                        Waiting for opponent…
-                    </p>
+                    <div className="flex flex-col items-center gap-3">
+                        <p className="text-sm text-amber-300 font-semibold tracking-wide uppercase">
+                            Waiting for opponent…
+                        </p>
+                        {showPostAcceptCancel && (
+                            <button
+                                onClick={onDecline}
+                                className="rounded-lg border border-border bg-slate-800 px-4 py-2 text-xs font-semibold text-foreground transition-colors hover:bg-slate-700 cursor-pointer"
+                            >
+                                Cancel
+                            </button>
+                        )}
+                    </div>
                 ) : (
                     <div className="flex gap-3 w-full mt-1">
                         <button

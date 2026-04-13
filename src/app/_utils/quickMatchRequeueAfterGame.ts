@@ -81,6 +81,12 @@ export async function runQuickMatchRequeueAfterGame(options: {
 
     sendMessage('manualDisconnect');
 
+    // Allow the WebSocket disconnect to reach the server before the HTTP
+    // queue-entry request. The two travel over different transports, so
+    // without this pause the server may receive the POST first and reject
+    // it because the user still appears to be in a game.
+    await new Promise((resolve) => setTimeout(resolve, 500));
+
     try {
         const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/enter-queue`, {
             method: 'POST',

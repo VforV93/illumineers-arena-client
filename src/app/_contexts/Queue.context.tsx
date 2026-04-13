@@ -20,6 +20,9 @@ const SESSION_KEY_IN_QUEUE = 'backgroundQueue';
 const SESSION_KEY_START_TIME = 'backgroundQueueStartTime';
 const DECLINE_COOLDOWN_KEY = 'queueDeclineTime';
 const DECLINE_COOLDOWN_SECONDS = 15;
+/** Safety-net timeout: leave queue if no gamestate arrives within this many
+ *  seconds after the player has accepted a match. */
+const POST_ACCEPT_TIMEOUT_SECONDS = 30;
 
 // Pages where GameProvider manages the socket — queue socket must not compete
 const GAME_PROVIDER_PAGES = ['/GameBoard', '/lobby', '/quickGame'];
@@ -62,6 +65,8 @@ export const QueueProvider = ({ children }: { children: ReactNode }) => {
     const matchDataRef = useRef<unknown>(null);
     /** Prevents double `matchmakingAccept` when auto-accept and click run together. */
     const matchAcceptSentRef = useRef(false);
+    /** Timestamp when the player accepted a match — used for the post-accept safety timeout. */
+    const matchAcceptedAtRef = useRef<number | null>(null);
 
     useEffect(() => {
         matchDataRef.current = matchData;
@@ -70,8 +75,13 @@ export const QueueProvider = ({ children }: { children: ReactNode }) => {
     useEffect(() => {
         if (!matchData) {
             matchAcceptSentRef.current = false;
+            matchAcceptedAtRef.current = null;
         }
     }, [matchData]);
+
+    useEffect(() => {
+        matchAcceptedAtRef.current = matchAccepted ? Date.now() : null;
+    }, [matchAccepted]);
 
     const { user } = useUser();
     const { data: session, status } = useSession();
@@ -229,12 +239,33 @@ export const QueueProvider = ({ children }: { children: ReactNode }) => {
         // ── Heartbeat monitoring ─────────────────────────────────────────
         clearTimers();
         heartbeatTimerRef.current = setInterval(() => {
-            // Pause the watcher during match-found: the server stops sending
-            // queueHeartbeat while the player is matched into a lobby, so the
-            // watcher would otherwise disconnect+reconnect every few seconds
-            // and race with matchmakingFailed delivery. Keep the socket alive
-            // and let lobbystate / matchmakingFailed / gamestate drive the UI.
+            // Pause the normal heartbeat watcher during match-found: the
+            // server stops sending queueHeartbeat while the player is matched
+            // into a lobby, so the watcher would otherwise disconnect+reconnect
+            // every few seconds and race with matchmakingFailed delivery.
+            //
+            // However, once the player has accepted, enforce a safety timeout
+            // so a dead server or network partition doesn't trap them behind
+            // the full-screen overlay forever.
             if (matchDataRef.current) {
+                if (matchAcceptedAtRef.current) {
+                    const secondsSinceAccept = Math.floor(
+                        (Date.now() - matchAcceptedAtRef.current) / 1000
+                    );
+                    if (secondsSinceAccept > POST_ACCEPT_TIMEOUT_SECONDS) {
+                        console.warn(
+                            'Background queue: post-accept timeout —',
+                            'no game started within',
+                            POST_ACCEPT_TIMEOUT_SECONDS,
+                            's'
+                        );
+                        disconnectSocketWithLeave();
+                        resetQueueState();
+                        return;
+                    }
+                }
+                // Pre-accept (or still within the post-accept window): keep
+                // resetting timestamps so the normal 15 s watcher stays quiet.
                 const now = Date.now();
                 lastQueueHeartbeatAtRef.current = now;
                 lastConnectionLivenessAtRef.current = now;
