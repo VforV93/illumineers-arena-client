@@ -4,6 +4,10 @@ import { useGame } from '@/app/_contexts/Game.context';
 import { useRouter } from 'next/navigation';
 import { ILobbyUserProps } from '@/app/_components/Lobby/LobbyTypes';
 import { Bo3SetEndedReason, IBo3SetEndResult, MatchType, RematchMode } from '@/app/_constants/constants';
+import { useUser } from '@/app/_contexts/User.context';
+import { useQueue } from '@/app/_contexts/Queue.context';
+import { useMatchSettings } from '@/app/_hooks/useMatchSettings';
+import { runQuickMatchRequeueAfterGame } from '@/app/_utils/quickMatchRequeueAfterGame';
 
 interface ILobbyConcededPopupProps {
     gameType: MatchType;
@@ -12,6 +16,9 @@ interface ILobbyConcededPopupProps {
 const LobbyConcededPopup: React.FC<ILobbyConcededPopupProps> = ({ gameType }) => {
     const router = useRouter();
     const { lobbyState, connectedPlayer, sendLobbyMessage, sendMessage, resetStates, isSpectator } = useGame();
+    const { user } = useUser();
+    const { enterBackgroundQueue } = useQueue();
+    const { format: formatFallback, gamesToWinMode: gamesToWinFallback } = useMatchSettings();
 
     const isQuickMatch = gameType === MatchType.Quick;
 
@@ -81,11 +88,19 @@ const LobbyConcededPopup: React.FC<ILobbyConcededPopupProps> = ({ gameType }) =>
         router.push('/');
     };
 
-    const handleRequeue = async () => {
-        sendMessage('requeue');
-        resetStates();
-        router.push('/quickGame');
-    };
+    const handleRequeue = () =>
+        void runQuickMatchRequeueAfterGame({
+            lobbyState,
+            connectedPlayer,
+            sendMessage,
+            resetStates,
+            router,
+            enterBackgroundQueue,
+            user,
+            formatFallback,
+            gamesToWinFallback,
+            winHistoryGamesToWinMode: winHistory?.gamesToWinMode,
+        });
 
     const handleNewBo3RequestOrConfirm = () => {
         if (!rematchRequest) {

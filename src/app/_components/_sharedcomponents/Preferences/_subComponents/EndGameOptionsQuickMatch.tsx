@@ -6,6 +6,10 @@ import { useRouter } from 'next/navigation';
 import { useGame } from '@/app/_contexts/Game.context';
 import Bo3ScoreDisplay from './Bo3ScoreDisplay';
 import { GamesToWinMode, IBo3SetEndResult, RematchMode } from '@/app/_constants/constants';
+import { useUser } from '@/app/_contexts/User.context';
+import { useQueue } from '@/app/_contexts/Queue.context';
+import { useMatchSettings } from '@/app/_hooks/useMatchSettings';
+import { runQuickMatchRequeueAfterGame } from '@/app/_utils/quickMatchRequeueAfterGame';
 
 function EndGameOptionsQuickMatch() {
     const router = useRouter();
@@ -17,6 +21,9 @@ function EndGameOptionsQuickMatch() {
         connectedPlayer,
         isSpectator,
     } = useGame();
+    const { user } = useUser();
+    const { enterBackgroundQueue } = useQueue();
+    const { format: formatFallback, gamesToWinMode: gamesToWinFallback } = useMatchSettings();
 
     const [confirmConcedeBo3, setConfirmConcedeBo3] = React.useState(false);
 
@@ -55,11 +62,19 @@ function EndGameOptionsQuickMatch() {
         router.push('/');
     };
 
-    const handleRequeue = async () => {
-        sendMessage('requeue');
-        resetStates();
-        router.push('/quickGame');
-    };
+    const handleRequeue = () =>
+        void runQuickMatchRequeueAfterGame({
+            lobbyState,
+            connectedPlayer,
+            sendMessage,
+            resetStates,
+            router,
+            enterBackgroundQueue,
+            user,
+            formatFallback,
+            gamesToWinFallback,
+            winHistoryGamesToWinMode: winHistory?.gamesToWinMode,
+        });
 
     const handleProceedToNextGame = () => {
         sendLobbyMessage(['proceedToNextBo3Game']);
