@@ -54,9 +54,17 @@ export const QueueProvider = ({ children }: { children: ReactNode }) => {
     // being shown because the server stops sending queueHeartbeat once the
     // player has been pulled into a lobby.
     const matchDataRef = useRef<unknown>(null);
+    /** Prevents double `matchmakingAccept` when auto-accept and click run together. */
+    const matchAcceptSentRef = useRef(false);
 
     useEffect(() => {
         matchDataRef.current = matchData;
+    }, [matchData]);
+
+    useEffect(() => {
+        if (!matchData) {
+            matchAcceptSentRef.current = false;
+        }
     }, [matchData]);
 
     const { user } = useUser();
@@ -259,6 +267,8 @@ export const QueueProvider = ({ children }: { children: ReactNode }) => {
     }, [disconnectSocketWithLeave, resetQueueState, matchData, recordDecline]);
 
     const acceptMatch = useCallback(() => {
+        if (matchAcceptSentRef.current) return;
+        matchAcceptSentRef.current = true;
         // Tell the server this player has accepted. Once both players accept,
         // the server starts the game immediately instead of waiting for the
         // countdown to reach zero. Keep the background socket alive — the

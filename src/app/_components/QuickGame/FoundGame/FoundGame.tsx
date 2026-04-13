@@ -1,5 +1,5 @@
 'use client';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Card } from '@/app/_components/ui/card';
 import { useGame } from '@/app/_contexts/Game.context';
 import { ILobbyUserProps } from '@/app/_components/Lobby/LobbyTypes';
@@ -32,8 +32,11 @@ const FoundGame: React.FC<FoundGameProps> = ({ onDecline }) => {
     const [startAnimation, setStartAnimation] = useState(false);
     const [isPortrait, setIsPortrait] = useState(false);
     const [accepted, setAccepted] = useState(false);
+    const acceptSentRef = useRef(false);
 
-    const onCountdownElapsed = useCallback(() => {
+    const acceptMatch = useCallback(() => {
+        if (acceptSentRef.current) return;
+        acceptSentRef.current = true;
         sendMessage('matchmakingAccept');
         setAccepted(true);
     }, [sendMessage]);
@@ -41,7 +44,7 @@ const FoundGame: React.FC<FoundGameProps> = ({ onDecline }) => {
     const { countdownNumber } = useMatchFoundCountdown({
         countdownText,
         accepted,
-        onCountdownElapsed,
+        onCountdownElapsed: acceptMatch,
     });
 
     // Detect screen orientation (portrait vs landscape)
@@ -76,10 +79,7 @@ const FoundGame: React.FC<FoundGameProps> = ({ onDecline }) => {
         return () => clearTimeout(timer);
     }, []);
 
-    const handleAccept = () => {
-        sendMessage('matchmakingAccept');
-        setAccepted(true);
-    };
+    const handleAccept = acceptMatch;
 
     const renderPlayerPlate = (
         username: string | null | undefined,
