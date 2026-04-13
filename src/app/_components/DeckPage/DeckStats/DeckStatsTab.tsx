@@ -355,7 +355,10 @@ export const DeckStatsTab: React.FC<DeckStatsTabProps> = ({ deckId, deckName, de
                                 size="sm"
                                 onClick={() => {
                                     if (deckPickerValue && deckPickerValue !== '') {
-                                        setAdditionalDeckIds((prev) => [...prev, deckPickerValue]);
+                                        const idToAdd = deckPickerValue;
+                                        setAdditionalDeckIds((prev) =>
+                                            prev.includes(idToAdd) ? prev : [...prev, idToAdd]
+                                        );
                                         setDeckPickerValue('');
                                     }
                                 }}
