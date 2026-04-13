@@ -299,7 +299,7 @@ export function exportStatsToCsv(data: CsvExportData): void {
         for (const matchup of sorted) {
             lines.push(
                 [
-                    matchup.opponentColors,
+                    csvSafe(matchup.opponentColors),
                     totalGames(matchup.total),
                     matchup.total.wins,
                     matchup.total.losses,
@@ -336,7 +336,7 @@ export function exportStatsToCsv(data: CsvExportData): void {
         for (const matchup of sortedMatch) {
             lines.push(
                 [
-                    matchup.opponentColors,
+                    csvSafe(matchup.opponentColors),
                     totalGames(matchup.total),
                     matchup.total.wins,
                     matchup.total.losses,
