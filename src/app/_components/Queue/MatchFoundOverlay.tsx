@@ -114,7 +114,7 @@ const MatchFoundOverlay: React.FC<MatchFoundOverlayProps> = ({
                             onClick={onAccept}
                             className="flex-1 rounded-lg bg-amber-500 px-4 py-2.5 text-sm font-bold text-slate-900 transition-colors hover:bg-amber-400 cursor-pointer"
                         >
-                            Enter Game{countdownNumber !== null ? ` (${countdownNumber}s)` : ''}
+                            Accept{countdownNumber !== null ? ` (${countdownNumber}s)` : ''}
                         </button>
                     </div>
                 )}

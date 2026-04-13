@@ -182,26 +182,10 @@ const ControlHub: React.FC<IControlHubProps> = ({
                     </div>
 
                     {/* Desktop: center nav */}
-                    <nav className="hidden md:flex items-center gap-1 flex-1 justify-end">
-                        {NAV_LINKS.map(({ href, label }) => (
-                            <NextLink
-                                key={href}
-                                href={href}
-                                className={cn(
-                                    'px-3 py-2 text-sm font-medium text-foreground rounded-md',
-                                    linkHover
-                                )}
-                            >
-                                {label}
-                            </NextLink>
-                        ))}
-                    </nav>
-
-                    {/* Right: queue pill (always) + mobile menu / desktop user+social */}
-                    <div className="flex items-stretch">
-                        {/* In-queue indicator — always visible, full bar height */}
+                    <nav className="hidden md:flex items-stretch gap-1 flex-1 justify-end">
+                        {/* In-queue indicator sits just left of the first nav link */}
                         {isInBackgroundQueue && (
-                            <div className="flex items-center gap-2 px-3 border-l border-amber-500/30 bg-amber-500/10 text-xs font-semibold text-amber-300">
+                            <div className="flex items-center gap-2 px-3 mr-1 border-x border-amber-500/30 bg-amber-500/10 text-xs font-semibold text-amber-300">
                                 <span className="relative flex h-2 w-2 shrink-0">
                                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75" />
                                     <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-400" />
@@ -219,7 +203,24 @@ const ControlHub: React.FC<IControlHubProps> = ({
                                 </button>
                             </div>
                         )}
+                        <div className="flex items-center gap-1">
+                            {NAV_LINKS.map(({ href, label }) => (
+                                <NextLink
+                                    key={href}
+                                    href={href}
+                                    className={cn(
+                                        'px-3 py-2 text-sm font-medium text-foreground rounded-md',
+                                        linkHover
+                                    )}
+                                >
+                                    {label}
+                                </NextLink>
+                            ))}
+                        </div>
+                    </nav>
 
+                    {/* Right: mobile menu / desktop user+social */}
+                    <div className="flex items-stretch">
                         {/* Mobile: dropdown menu */}
                         <div className="flex items-center md:hidden px-3">
                             <DropdownMenu>
