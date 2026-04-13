@@ -17,7 +17,11 @@ const getRoleStyle = (role?: Role) => {
     };
 };
 
-const FoundGame: React.FC = () => {
+interface FoundGameProps {
+    onDecline?: () => void;
+}
+
+const FoundGame: React.FC<FoundGameProps> = ({ onDecline }) => {
     const { lobbyState, connectedPlayer, gameState } = useGame();
     const connectedUser = lobbyState ? lobbyState.users.find((u: ILobbyUserProps) => u.id === connectedPlayer) : null;
     const opponentUser = lobbyState ? lobbyState.users.find((u: ILobbyUserProps) => u.id !== connectedPlayer) : null;
@@ -27,6 +31,7 @@ const FoundGame: React.FC = () => {
     const [countdownText, setCountdownText] = useState('Connecting...');
     const [startAnimation, setStartAnimation] = useState(false);
     const [isPortrait, setIsPortrait] = useState(false);
+    const [accepted, setAccepted] = useState(false);
 
     const hasPlayedSoundRef = useRef(false);
     const { playFoundOpponentSound } = useSoundHandler();
@@ -69,6 +74,21 @@ const FoundGame: React.FC = () => {
             hasPlayedSoundRef.current = true;
         }
     }, [playFoundOpponentSound]);
+
+    // Extract the number from server countdown text (e.g. "Starting in 5" → 5)
+    const countdownNumber = (() => {
+        const match = countdownText.match(/(\d+)/);
+        return match ? parseInt(match[1], 10) : null;
+    })();
+
+    // Auto-accept when server countdown reaches 0
+    useEffect(() => {
+        if (!accepted && countdownNumber !== null && countdownNumber <= 0) {
+            setAccepted(true);
+        }
+    }, [accepted, countdownNumber]);
+
+    const handleAccept = () => setAccepted(true);
 
     const renderPlayerPlate = (
         username: string | null | undefined,
@@ -347,6 +367,26 @@ const FoundGame: React.FC = () => {
                 <div className="w-full mb-3 h-px bg-gradient-to-r from-transparent via-amber-400/50 to-transparent" />
 
                 {isPortrait ? renderPortraitLayout() : renderLandscapeLayout()}
+
+                {/* Accept / Decline actions */}
+                {!accepted && (
+                    <div className="flex gap-3 w-full max-w-sm px-6 mt-4">
+                        {onDecline && (
+                            <button
+                                onClick={onDecline}
+                                className="flex-1 rounded-lg border border-border bg-slate-800 px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-slate-700 cursor-pointer"
+                            >
+                                Decline
+                            </button>
+                        )}
+                        <button
+                            onClick={handleAccept}
+                            className="flex-1 rounded-lg bg-amber-500 px-4 py-2.5 text-sm font-bold text-slate-900 transition-colors hover:bg-amber-400 cursor-pointer"
+                        >
+                            Accept{countdownNumber !== null ? ` (${countdownNumber}s)` : ''}
+                        </button>
+                    </div>
+                )}
             </Card>
         </div>
     );

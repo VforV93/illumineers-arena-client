@@ -230,13 +230,18 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
 
         newSocket.on('connection_error', (error: any) => {
             console.error('Error joining lobby:', error);
-            alert(error);
             router.push('/');
         });
 
         newSocket.on('matchmakingFailed', (error: any) => {
             console.error('Matchmaking failed with error, requeueing:', error);
             resetStates();
+        });
+
+        newSocket.on('matchDeclined', () => {
+            console.warn('Opponent declined the match');
+            resetStates();
+            router.push('/');
         });
 
         newSocket.on('inactiveDisconnect', () => {

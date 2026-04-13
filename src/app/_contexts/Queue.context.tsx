@@ -1,0 +1,318 @@
+'use client';
+import React, {
+    createContext,
+    useContext,
+    useState,
+    useEffect,
+    useRef,
+    useCallback,
+    ReactNode,
+} from 'react';
+import io, { Socket } from 'socket.io-client';
+import { useUser } from './User.context';
+import { usePathname, useRouter } from 'next/navigation';
+import { useSession } from 'next-auth/react';
+import { isAuthenticatedSession } from '@/lib/auth';
+import { ILobbyUserProps } from '@/app/_components/Lobby/LobbyTypes';
+import MatchFoundOverlay from '@/app/_components/Queue/MatchFoundOverlay';
+
+const SESSION_KEY_IN_QUEUE = 'backgroundQueue';
+const SESSION_KEY_START_TIME = 'backgroundQueueStartTime';
+const DECLINE_COOLDOWN_KEY = 'queueDeclineTime';
+const DECLINE_COOLDOWN_SECONDS = 15;
+
+// Pages where GameProvider manages the socket — queue socket must not compete
+const GAME_PROVIDER_PAGES = ['/GameBoard', '/lobby', '/quickGame'];
+
+interface IQueueContextType {
+    isInBackgroundQueue: boolean;
+    queueStartTime: number | null;
+    matchData: { users: ILobbyUserProps[]; matchingCountdownText: string } | null;
+    matchAccepted: boolean;
+    declineCooldownRemaining: number;
+    enterBackgroundQueue: () => void;
+    leaveBackgroundQueue: () => void;
+    acceptMatch: () => void;
+    recordDecline: () => void;
+}
+
+const QueueContext = createContext<IQueueContextType | undefined>(undefined);
+
+export const QueueProvider = ({ children }: { children: ReactNode }) => {
+    const [isInBackgroundQueue, setIsInBackgroundQueue] = useState(false);
+    const [queueStartTime, setQueueStartTime] = useState<number | null>(null);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const [matchData, setMatchData] = useState<any>(null);
+    const [matchAccepted, setMatchAccepted] = useState(false);
+    const [declineCooldownRemaining, setDeclineCooldownRemaining] = useState(0);
+    const socketRef = useRef<Socket | null>(null);
+    const lastHeartbeatRef = useRef<number>(0);
+    const heartbeatTimerRef = useRef<NodeJS.Timeout | null>(null);
+    const reconnectingRef = useRef(false);
+
+    const { user } = useUser();
+    const { data: session, status } = useSession();
+    const pathname = usePathname();
+    const router = useRouter();
+
+    // ── Helpers ───────────────────────────────────────────────────────────
+
+    const clearTimers = useCallback(() => {
+        if (heartbeatTimerRef.current) {
+            clearInterval(heartbeatTimerRef.current);
+            heartbeatTimerRef.current = null;
+        }
+    }, []);
+
+    const resetQueueState = useCallback(() => {
+        setIsInBackgroundQueue(false);
+        setQueueStartTime(null);
+        setMatchData(null);
+        setMatchAccepted(false);
+        sessionStorage.removeItem(SESSION_KEY_IN_QUEUE);
+        sessionStorage.removeItem(SESSION_KEY_START_TIME);
+    }, []);
+
+    /** Intentional leave — tells the server the player wants out. */
+    const disconnectSocketWithLeave = useCallback(() => {
+        if (socketRef.current) {
+            socketRef.current.emit('manualDisconnect');
+            socketRef.current.disconnect();
+            socketRef.current = null;
+        }
+        clearTimers();
+    }, [clearTimers]);
+
+    /**
+     * Silent disconnect — does NOT send manualDisconnect so the server
+     * treats it as an unintentional drop and gives a grace period for
+     * the GameProvider socket to reconnect.
+     */
+    const disconnectSocketSilently = useCallback(() => {
+        if (socketRef.current) {
+            socketRef.current.disconnect();
+            socketRef.current = null;
+        }
+        clearTimers();
+    }, [clearTimers]);
+
+    // ── Decline cooldown ─────────────────────────────────────────────────
+
+    const recordDecline = useCallback(() => {
+        sessionStorage.setItem(DECLINE_COOLDOWN_KEY, String(Date.now()));
+    }, []);
+
+    useEffect(() => {
+        const check = () => {
+            const raw = sessionStorage.getItem(DECLINE_COOLDOWN_KEY);
+            if (!raw) {
+                setDeclineCooldownRemaining(0);
+                return;
+            }
+            const remaining = DECLINE_COOLDOWN_SECONDS - Math.floor((Date.now() - Number(raw)) / 1000);
+            if (remaining <= 0) {
+                sessionStorage.removeItem(DECLINE_COOLDOWN_KEY);
+                setDeclineCooldownRemaining(0);
+            } else {
+                setDeclineCooldownRemaining(remaining);
+            }
+        };
+        check();
+        const id = setInterval(check, 1000);
+        return () => clearInterval(id);
+    }, []);
+
+    // ── Socket creation ──────────────────────────────────────────────────
+
+    const createQueueSocket = useCallback(() => {
+        if (status === 'loading') return;
+
+        if (
+            process.env.NODE_ENV !== 'development' &&
+            (status === 'authenticated' || user?.authenticated) &&
+            !session?.jwtToken
+        ) {
+            return;
+        }
+
+        const connectedPlayerId = user?.id || '';
+        if (!connectedPlayerId) return;
+
+        const token = isAuthenticatedSession(session) ? session.jwtToken : undefined;
+
+        const newSocket = io(`${process.env.NEXT_PUBLIC_ROOT_URL}`, {
+            path: '/ws',
+            query: {
+                user: JSON.stringify(user),
+                lobby: JSON.stringify({ lobbyId: null }),
+                spectator: 'false',
+            },
+            auth: token ? { token } : undefined,
+        });
+
+        newSocket.on('queueHeartbeat', (timestamp: number) => {
+            lastHeartbeatRef.current = timestamp;
+        });
+
+        newSocket.on('lobbystate', (lobbyState: { users: ILobbyUserProps[]; matchingCountdownText: string }) => {
+            setMatchData(lobbyState);
+        });
+
+        newSocket.on('gamestate', () => {
+            // Game started while overlay was showing — go straight to the board.
+            // Silent disconnect so the server gives a grace period for GameProvider.
+            disconnectSocketSilently();
+            resetQueueState();
+            router.push('/GameBoard');
+        });
+
+        newSocket.on('matchmakingFailed', () => {
+            // Server couldn't create the match — reset so the user can retry.
+            resetQueueState();
+            disconnectSocketWithLeave();
+        });
+
+        newSocket.on('matchDeclined', () => {
+            // Opponent declined the match — go back to homepage.
+            disconnectSocketSilently();
+            resetQueueState();
+            router.push('/');
+        });
+
+        newSocket.on('connection_error', (error: Error) => {
+            console.error('Background queue connection error:', error);
+            disconnectSocketSilently();
+            resetQueueState();
+        });
+
+        // Disconnect any previous queue socket (silent — don't tell the server to leave)
+        if (socketRef.current) {
+            socketRef.current.disconnect();
+        }
+
+        socketRef.current = newSocket;
+        lastHeartbeatRef.current = Date.now();
+
+        // ── Heartbeat monitoring ─────────────────────────────────────────
+        clearTimers();
+        heartbeatTimerRef.current = setInterval(() => {
+            const secondsSince = Math.floor(
+                (Date.now() - lastHeartbeatRef.current) / 1000
+            );
+
+            if (secondsSince > 15) {
+                console.warn('Background queue: connection lost (15 s without heartbeat)');
+                disconnectSocketWithLeave();
+                resetQueueState();
+                return;
+            }
+
+            if (secondsSince >= 5 && !reconnectingRef.current && socketRef.current) {
+                reconnectingRef.current = true;
+                socketRef.current.disconnect();
+                // Recreate after a short delay
+                setTimeout(() => {
+                    reconnectingRef.current = false;
+                    createQueueSocket();
+                }, 2000);
+            }
+        }, 1000);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [user?.id, status, session?.jwtToken]);
+
+    // ── Public API ───────────────────────────────────────────────────────
+
+    const enterBackgroundQueue = useCallback(() => {
+        const now = Date.now();
+        setIsInBackgroundQueue(true);
+        setQueueStartTime(now);
+        setMatchData(null);
+        sessionStorage.setItem(SESSION_KEY_IN_QUEUE, 'true');
+        sessionStorage.setItem(SESSION_KEY_START_TIME, String(now));
+        createQueueSocket();
+    }, [createQueueSocket]);
+
+    const leaveBackgroundQueue = useCallback(() => {
+        if (matchData) {
+            // Match was found and player is declining — apply cooldown.
+            recordDecline();
+        }
+        disconnectSocketWithLeave();
+        resetQueueState();
+    }, [disconnectSocketWithLeave, resetQueueState, matchData, recordDecline]);
+
+    const acceptMatch = useCallback(() => {
+        // Keep the background socket alive — the server will send 'gamestate'
+        // when the game starts (navigates to /GameBoard) or 'matchDeclined' if
+        // the opponent declines (navigates to /). Disconnecting here would cause
+        // GameProvider to reconnect and make both players appear "connected",
+        // which triggers game start before a decline can be processed.
+        setMatchAccepted(true);
+    }, []);
+
+    // ── Auto-cleanup when navigating to GameProvider pages ───────────────
+
+    useEffect(() => {
+        if (GAME_PROVIDER_PAGES.includes(pathname) && socketRef.current) {
+            disconnectSocketSilently();
+            resetQueueState();
+        }
+    }, [pathname, disconnectSocketSilently, resetQueueState]);
+
+    // ── Restore from sessionStorage on mount (page refresh) ──────────────
+
+    useEffect(() => {
+        const wasInQueue = sessionStorage.getItem(SESSION_KEY_IN_QUEUE) === 'true';
+        const savedStart = sessionStorage.getItem(SESSION_KEY_START_TIME);
+
+        if (wasInQueue && user?.id && !GAME_PROVIDER_PAGES.includes(pathname)) {
+            setIsInBackgroundQueue(true);
+            setQueueStartTime(savedStart ? Number(savedStart) : Date.now());
+            createQueueSocket();
+        }
+    // Run only on mount + when auth resolves
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [user?.id, status, session?.jwtToken]);
+
+    // ── Cleanup on unmount ───────────────────────────────────────────────
+
+    useEffect(() => {
+        return () => {
+            disconnectSocketSilently();
+        };
+    }, [disconnectSocketSilently]);
+
+    return (
+        <QueueContext.Provider
+            value={{
+                isInBackgroundQueue,
+                queueStartTime,
+                matchData,
+                matchAccepted,
+                declineCooldownRemaining,
+                enterBackgroundQueue,
+                leaveBackgroundQueue,
+                acceptMatch,
+                recordDecline,
+            }}
+        >
+            {children}
+            {matchData && isInBackgroundQueue && (
+                <MatchFoundOverlay
+                    matchData={matchData}
+                    accepted={matchAccepted}
+                    onAccept={acceptMatch}
+                    onDecline={leaveBackgroundQueue}
+                />
+            )}
+        </QueueContext.Provider>
+    );
+};
+
+export const useQueue = () => {
+    const context = useContext(QueueContext);
+    if (!context) {
+        throw new Error('useQueue must be used within a QueueProvider');
+    }
+    return context;
+};

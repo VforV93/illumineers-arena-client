@@ -20,6 +20,8 @@ import { useMatchSettings } from '@/app/_hooks/useMatchSettings';
 import { useFavouriteDeckState } from '@/app/_hooks/useFavouriteDeckState';
 import MatchRulesLabel from '@/app/_components/_sharedcomponents/MatchRulesLabel/MatchRulesLabel';
 import { MatchSettingsGroup } from '@/app/_components/_sharedcomponents/MatchSettingsGroup/MatchSettingsGroup';
+import { Switch } from '@/app/_components/ui/switch';
+import { useQueue } from '@/app/_contexts/Queue.context';
 
 interface IQuickGameFormProps {
     format?: string | null;
@@ -36,6 +38,7 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
 }) => {
     const router = useRouter();
     const { user } = useUser();
+    const { isInBackgroundQueue, enterBackgroundQueue, declineCooldownRemaining } = useQueue();
 
     const {
         savedDecks,
@@ -49,7 +52,18 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
 
     // Common State
     const [deckList] = useState<string>('');
-    const [queueState, setQueueState] = useState<boolean>(false)
+    const [queueState, setQueueState] = useState<boolean>(false);
+    const [backgroundMode, setBackgroundMode] = useState<boolean>(() => {
+        if (typeof window !== 'undefined') {
+            return localStorage.getItem('backgroundQueueMode') === 'true';
+        }
+        return false;
+    });
+
+    const handleBackgroundModeChange = (checked: boolean) => {
+        setBackgroundMode(checked);
+        localStorage.setItem('backgroundQueueMode', String(checked));
+    };
 
     const {
         format,
@@ -84,6 +98,7 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
     // Handle Create Game Submission
     const handleJoinGameQueue = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
+        if (declineCooldownRemaining > 0) return;
         setQueueState(true);
         let userDeck;
         if (favouriteDeck) {
@@ -187,7 +202,13 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
             setDeckErrorSummary(null);
             setDeckErrorDetails(undefined);
             setErrorTitle('Deck Validation Error');
-            router.push('/quickGame');
+
+            if (backgroundMode) {
+                enterBackgroundQueue();
+                setQueueState(false);
+            } else {
+                router.push('/quickGame');
+            }
         } catch {
             setQueueState(false);
             setDeckErrorSummary('Error creating game.');
@@ -287,9 +308,28 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
                     }
                 /> */}
 
-                <AppButton type="submit" disabled={queueState} className="block mx-auto">
-                    {queueState ? 'Queueing...' : 'Join Queue'}
-                </AppButton>
+                <div className="flex items-center justify-center gap-3">
+                    <AppButton type="submit" disabled={queueState || isInBackgroundQueue || declineCooldownRemaining > 0} className="block">
+                        {isInBackgroundQueue
+                            ? 'In Queue...'
+                            : declineCooldownRemaining > 0
+                                ? `Cooldown: ${declineCooldownRemaining}s…`
+                                : queueState
+                                    ? 'Queueing...'
+                                    : 'Join Queue'}
+                    </AppButton>
+                    <label className="flex items-center gap-2 cursor-pointer select-none">
+                        <Switch
+                            checked={backgroundMode}
+                            onCheckedChange={handleBackgroundModeChange}
+                            disabled={queueState || isInBackgroundQueue || declineCooldownRemaining > 0}
+                            className=""
+                        />
+                        <span className="text-sm text-muted-foreground whitespace-nowrap">
+                            Browse while queuing
+                        </span>
+                    </label>
+                </div>
             </form>
             <ErrorModal
                 open={errorModalOpen}
