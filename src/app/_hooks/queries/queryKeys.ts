@@ -78,6 +78,7 @@ function sortedJoin(arr?: string[]): string {
 
 export const ACCOUNT_QUERY_KEYS = {
   ALL: ['account'] as const,
+  GAME_HISTORY_FILTERS: ['account', 'game-history-filters'] as const,
   GAME_HISTORY: (mode: string, filters: GameHistoryFilters = {}) =>
     ['account', 'game-history', mode, sortedJoin(filters.setIds), sortedJoin(filters.matchmakingTypes), sortedJoin(filters.gameFormats), filters.startDate ?? '', filters.endDate ?? ''] as const,
   MATCH_GAMES: (matchId: string) => ['account', 'match-games', matchId] as const,

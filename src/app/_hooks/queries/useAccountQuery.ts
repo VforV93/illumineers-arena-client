@@ -1,6 +1,7 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import {
     getGameHistoryFromServer,
+    getGameHistoryAvailableFiltersFromServer,
     getMatchGamesFromServer,
     getGameLogFromServer,
     getGameStatsFromServer,
@@ -15,8 +16,20 @@ import type {
     IMatchStats,
     GameHistoryFilters,
 } from "@/app/_hooks/data/gameHistory.types";
+import type { AvailableFilters } from "@/app/_hooks/data/deckStats.types";
 
 export type { GameHistoryFilters };
+
+export const useGameHistoryAvailableFiltersQuery = () => {
+    const isAuthenticated = useIsAuthenticated();
+
+    return useQuery<AvailableFilters>({
+        queryKey: ACCOUNT_QUERY_KEYS.GAME_HISTORY_FILTERS,
+        queryFn: getGameHistoryAvailableFiltersFromServer,
+        enabled: isAuthenticated,
+        staleTime: 60 * 1000,
+    });
+};
 
 export const useGameHistoryQuery = (
     mode: "bestOfOne" | "bestOfThree",

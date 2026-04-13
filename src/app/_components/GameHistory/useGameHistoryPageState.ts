@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useUser } from "@/app/_contexts/User.context";
-import { getAvailableFilters } from "@/app/_components/DeckPage/DeckStats/deckStatsUtils";
-import { useDeckStatIdsQuery, useDeckStatsBatchQuery } from "@/app/_hooks/queries";
+import { useGameHistoryAvailableFiltersQuery } from "@/app/_hooks/queries";
 import { SetCodeMap, FormatLabels, ModeLabels, LorcanaGameFormat } from "@/app/_constants/constants";
 import type { MultiSelectOption } from "@/app/_components/ui/MultiSelectFilter";
 import type { GameHistoryFilters } from "@/app/_hooks/queries";
@@ -13,6 +12,14 @@ import {
     exportMatchesToCsv,
 } from "./historyUtils";
 import type { CsvFilterMeta } from "./historyUtils";
+import type { AvailableFilters } from "@/app/_hooks/data/deckStats.types";
+
+const EMPTY_AVAILABLE_FILTERS: AvailableFilters = {
+    setIds: [],
+    matchmakingTypes: [],
+    formats: [],
+    modes: [],
+};
 
 // Build reverse lookup: "set1" -> set label
 const setNumberToLabel: Record<string, string> = {};
@@ -90,17 +97,9 @@ export function useAccountPageState(): AccountPageState {
     const [hasInitializedSet, setHasInitializedSet] = useState(false);
     const [isExporting, setIsExporting] = useState(false);
 
-    // Available filter options sourced from the user's deck stats.
-    // TODO: This couples the Account page to the DeckStats feature. Ideally the
-    // game-history API would return the available filter values based on the user's
-    // actual game history. Until a backend endpoint exists, this is the pragmatic
-    // workaround that avoids a separate round-trip to derive unique values.
-    const { data: deckStatIds = [] } = useDeckStatIdsQuery();
-    const { data: allDeckStats = [] } = useDeckStatsBatchQuery(deckStatIds);
-    const availableFilters = useMemo(
-        () => getAvailableFilters(allDeckStats),
-        [allDeckStats]
-    );
+    // Distinct filter axes from finished games (one lightweight aggregation on the server).
+    const { data: availableFilters = EMPTY_AVAILABLE_FILTERS } =
+        useGameHistoryAvailableFiltersQuery();
 
     // Default to the latest set on first data load
     const latestSetId = useMemo(() => {

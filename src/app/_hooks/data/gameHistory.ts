@@ -1,5 +1,13 @@
 import { apiClient } from "./apiClient";
+import type { AvailableFilters } from "./deckStats.types";
 import type { IGameHistoryPage, IGameRecordClient, IGameStats, IMatchStats } from "./gameHistory.types";
+
+const emptyAvailableFilters: AvailableFilters = {
+    setIds: [],
+    matchmakingTypes: [],
+    formats: [],
+    modes: [],
+};
 
 /** Appends common filter params shared across all game-history endpoints. */
 function appendFilterParams(
@@ -113,6 +121,14 @@ export const getMatchStatsFromServer = async (params: {
         `/account/match-stats${qs ? `?${qs}` : ""}`
     );
     return res.stats;
+};
+
+/** Distinct filter axes from the user's finished games (single small round-trip). */
+export const getGameHistoryAvailableFiltersFromServer = async (): Promise<AvailableFilters> => {
+    const res = await apiClient.get<{ success: boolean; filters: AvailableFilters }>(
+        "/account/game-history-filters"
+    );
+    return res.filters ?? emptyAvailableFilters;
 };
 
 export const getGameStatsFromServer = async (params: {
