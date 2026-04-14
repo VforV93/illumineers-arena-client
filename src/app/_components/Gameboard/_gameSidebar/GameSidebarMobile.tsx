@@ -10,6 +10,7 @@ const pulseChat = keyframes`
   100% { background: transparent; color: white; }
 `;
 import { SettingsOutlined, Flag, BugReport, Fullscreen, FullscreenExit, ChatBubbleOutline } from '@mui/icons-material';
+import Snackbar from '@mui/material/Snackbar';
 import Chat from '@/app/_components/_sharedcomponents/Chat/Chat';
 import PlayerAvatar from '@/app/_components/_sharedcomponents/PlayerAvatar';
 import BugReportDialog from '@/app/_components/_sharedcomponents/Preferences/_subComponents/BugReportDialog';
@@ -129,6 +130,7 @@ export default function GameSidebarMobile({
     const { openPopup } = usePopup();
     const router = useRouter();
     const [bugReportOpen, setBugReportOpen] = useState(false);
+    const [fullscreenSnackbarOpen, setFullscreenSnackbarOpen] = useState(false);
 
     const handleExitButton = () => {
         if (isSpectator) router.push('/');
@@ -143,7 +145,7 @@ export default function GameSidebarMobile({
         setChatMessage('');
     };
 
-    const { isFullscreen, toggleFullscreen } = useFullscreen();
+    const { isFullscreen, isSupported: fullscreenSupported, toggleFullscreen } = useFullscreen();
 
     const openNamePopover = (el: HTMLElement, name: string) => {
         setNameAnchorEl(el);
@@ -165,7 +167,7 @@ export default function GameSidebarMobile({
             </IconButton>
             <IconButton
                 size="small"
-                onClick={toggleFullscreen}
+                onClick={fullscreenSupported ? toggleFullscreen : () => setFullscreenSnackbarOpen(true)}
                 sx={controlButtonSx}
                 aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
             >
@@ -224,6 +226,13 @@ export default function GameSidebarMobile({
                     {chatSectionContent}
                 </GameSidebarFullOverlay>
                 <BugReportDialog open={bugReportOpen} onClose={handleCloseBugReport} />
+                <Snackbar
+                    open={fullscreenSnackbarOpen}
+                    autoHideDuration={4000}
+                    onClose={() => setFullscreenSnackbarOpen(false)}
+                    message="Tap Share → Add to Home Screen for fullscreen"
+                    anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
+                />
             </>
         );
     }
@@ -362,6 +371,13 @@ export default function GameSidebarMobile({
                 </Box>
             </Box>
             <BugReportDialog open={bugReportOpen} onClose={handleCloseBugReport} />
+            <Snackbar
+                open={fullscreenSnackbarOpen}
+                autoHideDuration={4000}
+                onClose={() => setFullscreenSnackbarOpen(false)}
+                message="Tap Share → Add to Home Screen for fullscreen"
+                anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
+            />
         </>
     );
 }

@@ -6,7 +6,6 @@ import { useDrop } from 'react-dnd';
 import { s3TokenImageURL, s3URLByCard } from '@/app/_utils/s3Utils';
 import { CardStyle, CardActionType } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import type { ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
-import GameCard from '@/app/_components/_sharedcomponents/Cards/GameCard';
 import { useCardPreview } from '@/app/_hooks/useCardPreview';
 import CardPreviewPopover from '@/app/_components/_sharedcomponents/Cards/CardPreviewPopover';
 import { useGame } from '@/app/_contexts/Game.context';
@@ -240,18 +239,6 @@ function InkwellZone({
             paddingLeft: '0.5rem',
             gap: '0.35rem',
             overflow: 'hidden',
-        },
-        // Altezza fissa dal ratio InPlay (367/376) per evitare stretch in flex
-        gameCardWrapper: {
-            width: `${cardPx}px`,
-            height: `${Math.round(cardPx * 1.4)}px`,
-            borderRadius: '0.375rem',
-
-            flexShrink: 0,
-            flexGrow: 0,
-            overflow: 'hidden',
-            display: 'block',
-            '& > div': { width: '100%', height: '100%', minHeight: 0 },
         },
         /** Pile stile DeckPile: cardback unica con numero centrale */
         pileContainer: {
