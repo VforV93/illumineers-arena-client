@@ -234,8 +234,12 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
             router.push('/');
         });
 
-        newSocket.on('matchmakingFailed', (error: any) => {
-            console.error('Matchmaking failed with error, requeueing:', error);
+        newSocket.on('matchmakingFailed', (reason: string) => {
+            if (reason === 'Opponent declined') {
+                console.info('Opponent declined match, requeueing');
+            } else {
+                console.error('Matchmaking failed with error, requeueing:', reason);
+            }
             resetStates();
         });
 

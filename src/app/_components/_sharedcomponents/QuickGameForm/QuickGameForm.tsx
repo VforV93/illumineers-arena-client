@@ -169,6 +169,22 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
                 }
             );
             const result = await response.json();
+            // Post-decline cooldown is a normal outcome (server returns 200, not 4xx).
+            if (
+                response.ok &&
+                result?.success === false &&
+                result.code === 'DECLINE_COOLDOWN' &&
+                typeof result.cooldownRemaining === 'number'
+            ) {
+                setQueueState(false);
+                const declineKey = 'queueDeclineTime';
+                const declineWindowSec = 15;
+                sessionStorage.setItem(
+                    declineKey,
+                    String(Date.now() - (declineWindowSec - result.cooldownRemaining) * 1000)
+                );
+                return;
+            }
             if (!response.ok) {
                 const errors = result.errors || {};
                 if (response.status === 403 || response.status === 503) {

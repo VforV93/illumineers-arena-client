@@ -42,7 +42,7 @@ export function useRequeueAfterGame() {
                 gamesToWinFallback,
                 winHistoryGamesToWinMode: lobbyState?.winHistory?.gamesToWinMode,
             });
-            if (!result.ok) {
+            if (!result.ok && !('silent' in result && result.silent)) {
                 setRequeueErrorMessage(result.message);
                 setRequeueErrorOpen(true);
             }

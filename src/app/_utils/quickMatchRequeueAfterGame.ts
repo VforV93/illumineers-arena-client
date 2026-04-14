@@ -8,7 +8,7 @@ let backgroundRequeueAfterGameInFlight = false;
 
 export type QuickMatchRequeueResult =
     | { ok: true }
-    | { ok: false; message: string };
+    | { ok: false; message: string; silent?: boolean };
 
 type LobbyUserDeck = { deck?: unknown[]; deckID?: string };
 
@@ -112,6 +112,20 @@ export async function runQuickMatchRequeueAfterGame(options: {
             credentials: 'include',
         });
         const result = await response.json().catch(() => ({}));
+
+        if (
+            response.ok &&
+            result &&
+            typeof result === 'object' &&
+            result.success === false &&
+            result.code === 'DECLINE_COOLDOWN'
+        ) {
+            if (disconnectedBeforeQueueRequest) {
+                resetStates();
+            }
+            router.push('/');
+            return { ok: false, message: '', silent: true };
+        }
 
         if (!response.ok) {
             if (disconnectedBeforeQueueRequest) {
