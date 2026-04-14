@@ -15,6 +15,8 @@ import { useSession } from 'next-auth/react';
 import { isAuthenticatedSession } from '@/lib/auth';
 import { ILobbyUserProps } from '@/app/_components/Lobby/LobbyTypes';
 import MatchFoundOverlay from '@/app/_components/Queue/MatchFoundOverlay';
+import { useQueryClient } from '@tanstack/react-query';
+import { GAME_QUERY_KEYS } from '@/app/_hooks/queries/queryKeys';
 
 const SESSION_KEY_IN_QUEUE = 'backgroundQueue';
 const SESSION_KEY_START_TIME = 'backgroundQueueStartTime';
@@ -87,6 +89,11 @@ export const QueueProvider = ({ children }: { children: ReactNode }) => {
     const { data: session, status } = useSession();
     const pathname = usePathname();
     const router = useRouter();
+    const queryClient = useQueryClient();
+
+    const invalidateActiveGameQuery = useCallback(() => {
+        void queryClient.invalidateQueries({ queryKey: GAME_QUERY_KEYS.ACTIVE_GAME });
+    }, [queryClient]);
 
     // ── Helpers ───────────────────────────────────────────────────────────
 
@@ -221,6 +228,10 @@ export const QueueProvider = ({ children }: { children: ReactNode }) => {
             const now = Date.now();
             lastQueueHeartbeatAtRef.current = now;
             lastConnectionLivenessAtRef.current = now;
+            // Transient matchmaking lobby may have flipped /active-game to true;
+            // without this, ControlHub keeps showing "Continue Game" until stale
+            // cache (15s) or the 30s poll refreshes.
+            invalidateActiveGameQuery();
         });
 
         newSocket.on('connection_error', (error: Error) => {
@@ -303,7 +314,7 @@ export const QueueProvider = ({ children }: { children: ReactNode }) => {
             }
         }, 1000);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [user?.id, status, session?.jwtToken]);
+    }, [user?.id, status, session?.jwtToken, invalidateActiveGameQuery]);
 
     createQueueSocketRef.current = createQueueSocket;
 
@@ -328,10 +339,11 @@ export const QueueProvider = ({ children }: { children: ReactNode }) => {
         if (matchDataRef.current) {
             // Match was found and player is declining — apply cooldown.
             recordDecline();
+            invalidateActiveGameQuery();
         }
         disconnectSocketWithLeave();
         resetQueueState();
-    }, [disconnectSocketWithLeave, resetQueueState, recordDecline]);
+    }, [disconnectSocketWithLeave, resetQueueState, recordDecline, invalidateActiveGameQuery]);
 
     const acceptMatch = useCallback(() => {
         if (matchAcceptSentRef.current) return;
@@ -349,10 +361,14 @@ export const QueueProvider = ({ children }: { children: ReactNode }) => {
     // ── Auto-cleanup when navigating to GameProvider pages ───────────────
 
     useEffect(() => {
-        if (GAME_PROVIDER_PAGES.includes(pathname) && socketRef.current) {
-            disconnectSocketSilently();
-            resetQueueState();
-        }
+        if (!GAME_PROVIDER_PAGES.includes(pathname)) return;
+        // Always clear queue state on GameProvider routes — not only when a queue
+        // socket is still attached. Other handlers (e.g. `gamestate`) may have
+        // already nulled `socketRef` without this effect having run, leaving
+        // stale sessionStorage that the restore effect would treat as "in queue"
+        // after a refresh on a non-game page.
+        disconnectSocketSilently();
+        resetQueueState();
     }, [pathname, disconnectSocketSilently, resetQueueState]);
 
     // ── Restore from sessionStorage on mount (page refresh) ──────────────
