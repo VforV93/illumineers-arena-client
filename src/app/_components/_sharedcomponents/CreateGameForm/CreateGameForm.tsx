@@ -19,6 +19,8 @@ import { useMatchSettings } from '@/app/_hooks/useMatchSettings';
 import { useFavouriteDeckState } from '@/app/_hooks/useFavouriteDeckState';
 import MatchRulesLabel from '@/app/_components/_sharedcomponents/MatchRulesLabel/MatchRulesLabel';
 import { MatchSettingsGroup } from '@/app/_components/_sharedcomponents/MatchSettingsGroup/MatchSettingsGroup';
+import { useActiveGameQuery } from '@/app/_hooks/queries/useActiveGameQuery';
+import { useQueue } from '@/app/_contexts/Queue.context';
 
 interface ICreateGameFormProps {
     savedDecks?: StoredDeck[];
@@ -35,6 +37,9 @@ const CreateGameForm: React.FC<ICreateGameFormProps> = ({
     const router = useRouter();
     const isCreateGamePath = pathname === '/creategame';
     const { user } = useUser();
+    const { data: activeGameData } = useActiveGameQuery();
+    const hasActiveGame = activeGameData?.hasActiveGame === true;
+    const { isInBackgroundQueue } = useQueue();
 
     const {
         savedDecks,
@@ -379,8 +384,8 @@ const CreateGameForm: React.FC<ICreateGameFormProps> = ({
                     </>
                 )}
 
-                <AppButton type="submit" className="block mx-auto">
-                    Create Game
+                <AppButton type="submit" disabled={hasActiveGame || isInBackgroundQueue} className="block mx-auto">
+                    {hasActiveGame ? 'Game in Progress' : isInBackgroundQueue ? 'In Queue' : 'Create Game'}
                 </AppButton>
             </form>
             {/* Secondary Card - Instructions (Only for /creategame path) */}

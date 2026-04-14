@@ -2,8 +2,8 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useSoundHandler } from '@/app/_hooks/useSoundHandler';
 
 /** First integer in server countdown copy (e.g. "Starting in 5" → 5). */
-export function parseMatchingCountdownNumber(countdownText: string): number | null {
-    const match = countdownText.match(/(\d+)/);
+function parseMatchingCountdownNumber(countdownText: string | null | undefined): number | null {
+    const match = (countdownText ?? '').match(/(\d+)/);
     return match ? parseInt(match[1], 10) : null;
 }
 

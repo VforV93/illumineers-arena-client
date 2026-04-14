@@ -22,6 +22,7 @@ import MatchRulesLabel from '@/app/_components/_sharedcomponents/MatchRulesLabel
 import { MatchSettingsGroup } from '@/app/_components/_sharedcomponents/MatchSettingsGroup/MatchSettingsGroup';
 import { Switch } from '@/app/_components/ui/switch';
 import { useQueue } from '@/app/_contexts/Queue.context';
+import { useActiveGameQuery } from '@/app/_hooks/queries/useActiveGameQuery';
 
 interface IQuickGameFormProps {
     format?: string | null;
@@ -39,6 +40,8 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
     const router = useRouter();
     const { user } = useUser();
     const { isInBackgroundQueue, enterBackgroundQueue, declineCooldownRemaining } = useQueue();
+    const { data: activeGameData } = useActiveGameQuery();
+    const hasActiveGame = activeGameData?.hasActiveGame === true;
 
     const {
         savedDecks,
@@ -309,20 +312,22 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
                 /> */}
 
                 <div className="flex items-center justify-center gap-3">
-                    <AppButton type="submit" disabled={queueState || isInBackgroundQueue || declineCooldownRemaining > 0} className="block">
-                        {isInBackgroundQueue
-                            ? 'In Queue...'
-                            : declineCooldownRemaining > 0
-                                ? `Cooldown: ${declineCooldownRemaining}s…`
-                                : queueState
-                                    ? 'Queueing...'
-                                    : 'Join Queue'}
+                    <AppButton type="submit" disabled={hasActiveGame || queueState || isInBackgroundQueue || declineCooldownRemaining > 0} className="block">
+                        {hasActiveGame
+                            ? 'Game in Progress'
+                            : isInBackgroundQueue
+                                ? 'In Queue...'
+                                : declineCooldownRemaining > 0
+                                    ? `Cooldown: ${declineCooldownRemaining}s…`
+                                    : queueState
+                                        ? 'Queueing...'
+                                        : 'Join Queue'}
                     </AppButton>
                     <label className="flex items-center gap-2 cursor-pointer select-none">
                         <Switch
                             checked={backgroundMode}
                             onCheckedChange={handleBackgroundModeChange}
-                            disabled={queueState || isInBackgroundQueue || declineCooldownRemaining > 0}
+                            disabled={hasActiveGame || queueState || isInBackgroundQueue || declineCooldownRemaining > 0}
                             className=""
                         />
                         <span className="text-sm text-muted-foreground whitespace-nowrap">
