@@ -240,18 +240,6 @@ function InkwellZone({
             gap: '0.35rem',
             overflow: 'hidden',
         },
-        // Altezza fissa dal ratio InPlay (367/376) per evitare stretch in flex
-        // gameCardWrapper: {
-        //     width: `${cardPx}px`,
-        //     height: `${Math.round(cardPx * 1.4)}px`,
-        //     borderRadius: '0.375rem',
-
-        //     flexShrink: 0,
-        //     flexGrow: 0,
-        //     overflow: 'hidden',
-        //     display: 'block',
-        //     '& > div': { width: '100%', height: '100%', minHeight: 0 },
-        // },
         /** Pile stile DeckPile: cardback unica con numero centrale */
         pileContainer: {
             width: `${pilePx}px`,
