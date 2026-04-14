@@ -52,6 +52,7 @@ const GameCard: React.FC<IGameCardProps> = ({
 
     const distributePromptType = gameState?.players[connectedPlayer]?.promptState.distributeAmongTargets?.type;
     const distributeHealing = distributePromptType === 'distributeHealing';
+    const moveDamage = distributePromptType === 'moveDamage';
     const distributeInk = distributePromptType === 'distributeInk';
     const isOpponentEffect = gameState?.players[connectedPlayer]?.promptState.isOpponentEffect;
 
@@ -522,7 +523,7 @@ const GameCard: React.FC<IGameCardProps> = ({
             display: 'flex',
             right: '40%',
             top: '40%',
-            background: distributeHealing
+            background: (distributeHealing || moveDamage)
                 ? 'rgba(0, 186, 255, 1)'
                 : distributeInk
                     ? 'rgba(123, 97, 255, 1)'
@@ -632,7 +633,7 @@ const GameCard: React.FC<IGameCardProps> = ({
             animation: 'fadeOut 500ms ease forwards',
             pointerEvents: 'none',
         },
-    }), [borderColor, card, cardInPlay, distributeHealing, isOpponentEffect, clickDisabled]);
+    }), [borderColor, card, cardInPlay, distributeHealing, moveDamage, isOpponentEffect, clickDisabled]);
 
     const baseRotate =
         card.exerted && card.zone !== 'inkwell' && card.zone !== 'location'
