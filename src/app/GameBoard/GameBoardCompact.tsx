@@ -184,7 +184,7 @@ export default function GameBoardCompact(props: GameBoardLayoutProps) {
                     {/* Row 1: Opponent Hand Area — same as GameBoardDesktop */}
                     <Box sx={styles.opponentHandRow}>
                         <DiscardPile trayPlayer={opponentPlayer} sx={{ marginTop: '0.375rem', flexShrink: 0 }} />
-                        <Box sx={{ flex: 1, minWidth: 0 }}>
+                        <Box sx={{ flex: 1, minWidth: 0, zIndex: 25, position: 'relative' }}>
                             <HandZoneFanScroll isOpponent cardback={opponentCardback} cards={opponentHand} compactSize={false} />
                         </Box>
                         <DeckPile trayPlayer={opponentPlayer} cardback={opponentCardback} cardCount={opponentDeckCount} sx={{ marginTop: '0.375rem', flexShrink: 0 }} />
@@ -316,7 +316,7 @@ export default function GameBoardCompact(props: GameBoardLayoutProps) {
                     {/* Row 6: Player Hand Area */}
                     <Box sx={styles.playerHandRow}>
                         <DiscardPile trayPlayer={connectedPlayer} sx={{ marginBottom: '0.375rem', flexShrink: 0 }} />
-                        <Box sx={{ flex: 1, minWidth: 0 }}>
+                        <Box sx={{ flex: 1, minWidth: 0, zIndex: 25, position: 'relative' }}>
                             <HandZoneFanScroll cardback={playerCardback} cards={playerHand} />
                         </Box>
                         <DeckPile trayPlayer={connectedPlayer} cardback={playerCardback} cardCount={playerDeckCount} sx={{ marginBottom: '0.375rem', flexShrink: 0 }} />

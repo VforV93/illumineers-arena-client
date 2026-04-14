@@ -59,6 +59,7 @@ function HandZoneFanScroll({
     const FAN_STEP = CARD_WIDTH/2;
     const FAN_STEP_HOVER = CARD_WIDTH/2;
     const touchStartPosRef = useRef<{ x: number; y: number } | null>(null);
+    const lastTouchXRef = useRef<number | null>(null);
     const gestureAxisRef = useRef<'undecided' | 'horizontal' | 'vertical'>('undecided');
     const activeLiftIndexRef = useRef<number | null>(null);
     /** Aggiornato in sync prima del TouchBackend su document, così canDrag è subito vero nello stesso touchmove. */
@@ -342,6 +343,7 @@ function HandZoneFanScroll({
                 if (!t) return;
                 gestureAxisRef.current = 'undecided';
                 touchStartPosRef.current = { x: t.clientX, y: t.clientY };
+                lastTouchXRef.current = t.clientX;
                 activeLiftIndexRef.current = index;
                 setTouchLiftIndex(index);
                 handDragArmUuidRef.current = null;
@@ -361,15 +363,23 @@ function HandZoneFanScroll({
                         armCardAtLiftIndex();
                     } else if (Math.abs(dx) > Math.abs(dy)) {
                         gestureAxisRef.current = 'horizontal';
+                        lastTouchXRef.current = t.clientX;
                     } else if (dy <= 0) {
                         gestureAxisRef.current = 'vertical';
                         armCardAtLiftIndex();
                     } else {
                         gestureAxisRef.current = 'horizontal';
+                        lastTouchXRef.current = t.clientX;
                     }
                 }
 
                 if (gestureAxisRef.current === 'horizontal') {
+                    // Manually drive scrollLeft so iOS scroll works despite pointer-events:none on scrollRef
+                    if (scrollRef.current && needsScroll && lastTouchXRef.current !== null) {
+                        scrollRef.current.scrollLeft += lastTouchXRef.current - t.clientX;
+                    }
+                    lastTouchXRef.current = t.clientX;
+
                     const next = indexUnderClientX(t.clientX);
                     if (next !== activeLiftIndexRef.current) {
                         activeLiftIndexRef.current = next;
@@ -380,6 +390,7 @@ function HandZoneFanScroll({
             onTouchEnd: () => {
                 gestureAxisRef.current = 'undecided';
                 touchStartPosRef.current = null;
+                lastTouchXRef.current = null;
             },
         };
     };
