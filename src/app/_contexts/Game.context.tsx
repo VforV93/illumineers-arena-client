@@ -9,6 +9,7 @@ import React, {
     useEffect,
     useRef,
     useMemo,
+    useCallback,
 } from 'react';
 import io, { Socket } from 'socket.io-client';
 import { useUser } from './User.context';
@@ -351,12 +352,12 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         return playerNames.find((name) => name !== player) || '';
     };
 
-    const resetStates = () => {
+    const resetStates = useCallback(() => {
         setLobbyState(null);
         setGameState(null);
         setFreeChatRequestPending(false);
         setFreeChatRequestSent(false);
-    }
+    }, []);
 
     const getConnectedPlayerPrompt = () => {
         if (!gameState) return '';
