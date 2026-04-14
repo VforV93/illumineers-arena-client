@@ -205,7 +205,7 @@ function EndGameOptionsQuickMatch() {
                             <AppButton
                                 variant="primary"
                                 onClick={handleProceedToNextGame}
-                                disabled={readyForNextGameDisabled}
+                                disabled={readyForNextGameDisabled || requeuePending}
                             >
                                 {readyForNextGameText}
                             </AppButton>
@@ -219,6 +219,7 @@ function EndGameOptionsQuickMatch() {
                             <AppButton
                                 variant="danger"
                                 onClick={handleConcedeBo3}
+                                disabled={requeuePending}
                             >
                                 {confirmConcedeBo3 ? 'Are you sure?' : 'Concede Best-of-Three'}
                             </AppButton>
@@ -232,7 +233,7 @@ function EndGameOptionsQuickMatch() {
                             <AppButton
                                 variant="primary"
                                 onClick={handleNewBo3RequestOrConfirm}
-                                disabled={newBo3ButtonDisabled}
+                                disabled={newBo3ButtonDisabled || requeuePending}
                             >
                                 {newBo3ButtonText}
                             </AppButton>
@@ -263,7 +264,7 @@ function EndGameOptionsQuickMatch() {
                         <AppButton
                             variant="primary"
                             onClick={handleRematchClick}
-                            disabled={rematchButtonDisabled}
+                            disabled={rematchButtonDisabled || requeuePending}
                         >
                             {rematchButtonText}
                         </AppButton>
@@ -281,7 +282,7 @@ function EndGameOptionsQuickMatch() {
                 <h3 className="mb-2 text-lg font-semibold">Home</h3>
                 <hr className="mb-5 border-border" />
                 <div className="flex flex-row items-center mb-5">
-                    <AppButton variant="danger" onClick={handleReturnHome}>
+                    <AppButton variant="danger" onClick={handleReturnHome} disabled={requeuePending}>
                         Return Home
                     </AppButton>
                     <span className={descClass}>Return to main page.</span>

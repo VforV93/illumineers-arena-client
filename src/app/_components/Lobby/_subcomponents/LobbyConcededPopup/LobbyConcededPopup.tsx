@@ -203,7 +203,7 @@ const LobbyConcededPopup: React.FC<ILobbyConcededPopupProps> = ({ gameType }) =>
                 <h3 className="mb-3 text-sm font-semibold text-foreground">Next Steps</h3>
                 <div className="flex flex-col gap-3">
                     <div className="flex items-center gap-3">
-                        <AppButton variant="danger" onClick={handleReturnHome}>
+                        <AppButton variant="danger" onClick={handleReturnHome} disabled={requeuePending}>
                             Return Home
                         </AppButton>
                         <p className="text-xs text-muted-foreground">
@@ -232,7 +232,7 @@ const LobbyConcededPopup: React.FC<ILobbyConcededPopupProps> = ({ gameType }) =>
                             <AppButton
                                 variant="primary"
                                 onClick={handleNewBo3RequestOrConfirm}
-                                disabled={newBo3ButtonDisabled}
+                                disabled={newBo3ButtonDisabled || requeuePending}
                             >
                                 {newBo3ButtonText}
                             </AppButton>

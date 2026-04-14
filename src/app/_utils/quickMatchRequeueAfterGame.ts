@@ -82,10 +82,13 @@ export async function runQuickMatchRequeueAfterGame(options: {
         return { ok: true };
     }
 
+    let disconnectedBeforeQueueRequest = false;
+
     try {
         backgroundRequeueAfterGameInFlight = true;
 
         sendMessage('manualDisconnect');
+        disconnectedBeforeQueueRequest = true;
 
         // Allow the WebSocket disconnect to reach the server before the HTTP
         // queue-entry request. The two travel over different transports, so
@@ -107,6 +110,9 @@ export async function runQuickMatchRequeueAfterGame(options: {
         const result = await response.json().catch(() => ({}));
 
         if (!response.ok) {
+            if (disconnectedBeforeQueueRequest) {
+                resetStates();
+            }
             const msg =
                 (result && typeof result.message === 'string' && result.message) ||
                 `Could not re-enter the queue. You can try again from Quick Match. If this persists, please report it in the ${TITLE_LOWER} discord.`;
@@ -118,6 +124,9 @@ export async function runQuickMatchRequeueAfterGame(options: {
         router.push('/');
         return { ok: true };
     } catch {
+        if (disconnectedBeforeQueueRequest) {
+            resetStates();
+        }
         return {
             ok: false,
             message: `Could not re-enter the queue (network error). Please try again from Quick Match or report in the ${TITLE_LOWER} discord.`,
