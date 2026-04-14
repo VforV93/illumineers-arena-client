@@ -79,7 +79,11 @@ export async function runQuickMatchRequeueAfterGame(options: {
     }
 
     if (backgroundRequeueAfterGameInFlight) {
-        return { ok: true };
+        return {
+            ok: false,
+            message:
+                'A background requeue is already in progress. Please wait a moment and try again if you still need a new match.',
+        };
     }
 
     let disconnectedBeforeQueueRequest = false;
