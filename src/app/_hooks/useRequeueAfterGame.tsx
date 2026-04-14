@@ -10,6 +10,8 @@ import { runQuickMatchRequeueAfterGame } from '@/app/_utils/quickMatchRequeueAft
 import { ErrorModal } from '@/app/_components/_sharedcomponents/Error/ErrorModal';
 
 const REQUEUE_ERROR_MODAL_TITLE = 'Could not re-enter the queue';
+/** Above `LobbyConcededPopup` / game overlays that use `z-[9999]`. */
+const REQUEUE_ERROR_MODAL_Z_INDEX = 10_000;
 
 export function useRequeueAfterGame() {
     const router = useRouter();
@@ -74,6 +76,7 @@ export function useRequeueAfterGame() {
                 onClose={handleRequeueErrorClose}
                 title={REQUEUE_ERROR_MODAL_TITLE}
                 errors={requeueErrorMessage}
+                zIndex={REQUEUE_ERROR_MODAL_Z_INDEX}
             />
         ),
         [requeueErrorOpen, requeueErrorMessage, handleRequeueErrorClose]

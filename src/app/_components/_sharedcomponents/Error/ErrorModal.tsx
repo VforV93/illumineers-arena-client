@@ -12,6 +12,8 @@ export interface ErrorModalProps {
     title: string;
     errors?: IDeckValidationFailures | string;
     format?: string;
+    /** Stacking order for overlay + panel (e.g. above full-screen UI at z-index 9999). */
+    zIndex?: number;
 }
 
 export const ErrorModal: React.FC<ErrorModalProps> = ({
@@ -20,6 +22,7 @@ export const ErrorModal: React.FC<ErrorModalProps> = ({
     title,
     errors,
     format = 'Core',
+    zIndex,
 }) => {
     let messages: string[];
     if (typeof errors === 'string') {
@@ -41,6 +44,7 @@ export const ErrorModal: React.FC<ErrorModalProps> = ({
                 </AppButton>
             }
             className="min-w-[400px] max-w-[90vw]"
+            zIndex={zIndex}
         >
             <ul className="list-disc list-inside m-0 pl-5 space-y-1 text-sm text-foreground">
                 {messages.map((msg, index) => (
