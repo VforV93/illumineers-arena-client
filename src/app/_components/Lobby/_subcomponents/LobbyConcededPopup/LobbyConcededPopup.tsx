@@ -4,11 +4,7 @@ import { useGame } from '@/app/_contexts/Game.context';
 import { useRouter } from 'next/navigation';
 import { ILobbyUserProps } from '@/app/_components/Lobby/LobbyTypes';
 import { Bo3SetEndedReason, IBo3SetEndResult, MatchType, RematchMode } from '@/app/_constants/constants';
-import { useUser } from '@/app/_contexts/User.context';
-import { useQueue } from '@/app/_contexts/Queue.context';
-import { useMatchSettings } from '@/app/_hooks/useMatchSettings';
-import { runQuickMatchRequeueAfterGame } from '@/app/_utils/quickMatchRequeueAfterGame';
-import { ErrorModal } from '@/app/_components/_sharedcomponents/Error/ErrorModal';
+import { useRequeueAfterGame } from '@/app/_hooks/useRequeueAfterGame';
 
 interface ILobbyConcededPopupProps {
     gameType: MatchType;
@@ -17,16 +13,9 @@ interface ILobbyConcededPopupProps {
 const LobbyConcededPopup: React.FC<ILobbyConcededPopupProps> = ({ gameType }) => {
     const router = useRouter();
     const { lobbyState, connectedPlayer, sendLobbyMessage, sendMessage, resetStates, isSpectator } = useGame();
-    const { user } = useUser();
-    const { enterBackgroundQueue } = useQueue();
-    const { format: formatFallback, gamesToWinMode: gamesToWinFallback } = useMatchSettings();
+    const { requeuePending, handleRequeue, requeueErrorModal } = useRequeueAfterGame();
 
     const isQuickMatch = gameType === MatchType.Quick;
-
-    const [requeuePending, setRequeuePending] = React.useState(false);
-    const requeueRunningRef = React.useRef(false);
-    const [requeueErrorOpen, setRequeueErrorOpen] = React.useState(false);
-    const [requeueErrorMessage, setRequeueErrorMessage] = React.useState('');
 
     const winHistory = lobbyState?.winHistory || null;
     const winsPerPlayer: Record<string, number> = winHistory?.winsPerPlayer || {};
@@ -94,33 +83,6 @@ const LobbyConcededPopup: React.FC<ILobbyConcededPopupProps> = ({ gameType }) =>
         router.push('/');
     };
 
-    const handleRequeue = async () => {
-        if (requeueRunningRef.current) return;
-        requeueRunningRef.current = true;
-        setRequeuePending(true);
-        try {
-            const result = await runQuickMatchRequeueAfterGame({
-                lobbyState,
-                connectedPlayer,
-                sendMessage,
-                resetStates,
-                router,
-                enterBackgroundQueue,
-                user,
-                formatFallback,
-                gamesToWinFallback,
-                winHistoryGamesToWinMode: winHistory?.gamesToWinMode,
-            });
-            if (!result.ok) {
-                setRequeueErrorMessage(result.message);
-                setRequeueErrorOpen(true);
-            }
-        } finally {
-            requeueRunningRef.current = false;
-            setRequeuePending(false);
-        }
-    };
-
     const handleNewBo3RequestOrConfirm = () => {
         if (!rematchRequest) {
             sendLobbyMessage(['requestRematch', RematchMode.NewBo3]);
@@ -148,13 +110,6 @@ const LobbyConcededPopup: React.FC<ILobbyConcededPopupProps> = ({ gameType }) =>
     }
 
     const isMaintenanceMode = process.env.NEXT_PUBLIC_DISABLE_CREATE_GAMES === 'true';
-
-    const handleRequeueErrorClose = () => {
-        setRequeueErrorOpen(false);
-        setRequeueErrorMessage('');
-        resetStates();
-        router.push('/');
-    };
 
     return (
         <>
@@ -244,12 +199,7 @@ const LobbyConcededPopup: React.FC<ILobbyConcededPopupProps> = ({ gameType }) =>
                 </div>
             </div>
         </div>
-        <ErrorModal
-            open={requeueErrorOpen}
-            onClose={handleRequeueErrorClose}
-            title="Could not re-enter the queue"
-            errors={requeueErrorMessage}
-        />
+        {requeueErrorModal}
         </>
     );
 };

@@ -6,11 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useGame } from '@/app/_contexts/Game.context';
 import Bo3ScoreDisplay from './Bo3ScoreDisplay';
 import { GamesToWinMode, IBo3SetEndResult, RematchMode } from '@/app/_constants/constants';
-import { useUser } from '@/app/_contexts/User.context';
-import { useQueue } from '@/app/_contexts/Queue.context';
-import { useMatchSettings } from '@/app/_hooks/useMatchSettings';
-import { runQuickMatchRequeueAfterGame } from '@/app/_utils/quickMatchRequeueAfterGame';
-import { ErrorModal } from '@/app/_components/_sharedcomponents/Error/ErrorModal';
+import { useRequeueAfterGame } from '@/app/_hooks/useRequeueAfterGame';
 
 function EndGameOptionsQuickMatch() {
     const router = useRouter();
@@ -22,15 +18,9 @@ function EndGameOptionsQuickMatch() {
         connectedPlayer,
         isSpectator,
     } = useGame();
-    const { user } = useUser();
-    const { enterBackgroundQueue } = useQueue();
-    const { format: formatFallback, gamesToWinMode: gamesToWinFallback } = useMatchSettings();
+    const { requeuePending, handleRequeue, requeueErrorModal } = useRequeueAfterGame();
 
     const [confirmConcedeBo3, setConfirmConcedeBo3] = React.useState(false);
-    const [requeuePending, setRequeuePending] = React.useState(false);
-    const requeueRunningRef = React.useRef(false);
-    const [requeueErrorOpen, setRequeueErrorOpen] = React.useState(false);
-    const [requeueErrorMessage, setRequeueErrorMessage] = React.useState('');
 
     // Server-driven countdown: re-render every second so displayed value stays in sync
     const [, setTick] = React.useState(0);
@@ -65,33 +55,6 @@ function EndGameOptionsQuickMatch() {
     const handleReturnHome = () => {
         sendMessage('manualDisconnect');
         router.push('/');
-    };
-
-    const handleRequeue = async () => {
-        if (requeueRunningRef.current) return;
-        requeueRunningRef.current = true;
-        setRequeuePending(true);
-        try {
-            const result = await runQuickMatchRequeueAfterGame({
-                lobbyState,
-                connectedPlayer,
-                sendMessage,
-                resetStates,
-                router,
-                enterBackgroundQueue,
-                user,
-                formatFallback,
-                gamesToWinFallback,
-                winHistoryGamesToWinMode: winHistory?.gamesToWinMode,
-            });
-            if (!result.ok) {
-                setRequeueErrorMessage(result.message);
-                setRequeueErrorOpen(true);
-            }
-        } finally {
-            requeueRunningRef.current = false;
-            setRequeuePending(false);
-        }
     };
 
     const handleProceedToNextGame = () => {
@@ -178,13 +141,6 @@ function EndGameOptionsQuickMatch() {
             },
             {} as Record<string, { user?: { username?: string } }>
         ) || {};
-
-    const handleRequeueErrorClose = () => {
-        setRequeueErrorOpen(false);
-        setRequeueErrorMessage('');
-        resetStates();
-        router.push('/');
-    };
 
     return (
         <>
@@ -288,12 +244,7 @@ function EndGameOptionsQuickMatch() {
                     <span className={descClass}>Return to main page.</span>
                 </div>
             </section>
-            <ErrorModal
-                open={requeueErrorOpen}
-                onClose={handleRequeueErrorClose}
-                title="Could not re-enter the queue"
-                errors={requeueErrorMessage}
-            />
+            {requeueErrorModal}
         </>
     );
 }
