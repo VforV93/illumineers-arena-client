@@ -4,7 +4,15 @@ import React, { useState, useEffect } from 'react';
 import { format, parseISO } from 'date-fns';
 import { useQueue } from '@/app/_contexts/Queue.context';
 import { FaDiscord } from 'react-icons/fa';
-import { IoChevronDown } from 'react-icons/io5';
+import {
+    IoChevronDown,
+    IoLayersOutline,
+    IoBarChartOutline,
+    IoBuildOutline,
+    IoNewspaperOutline,
+    IoDocumentTextOutline,
+    IoCompassOutline,
+} from 'react-icons/io5';
 import { HiMenu } from 'react-icons/hi';
 import NextLink from '@/app/_components/shared/NextLink/NextLink';
 import {
@@ -16,6 +24,13 @@ import {
     DropdownMenuTrigger,
 } from '@/app/_components/ui/dropdown-menu';
 import { Button } from '@/app/_components/ui/button';
+import {
+    NavigationMenu,
+    NavigationMenuContent,
+    NavigationMenuItem,
+    NavigationMenuList,
+    NavigationMenuTrigger,
+} from '@/components/ui/navigation-menu';
 import { IControlHubProps } from './ControlHubTypes';
 import { DISCORD_LINK, KOFI_LINK, TITLE } from '@/app/_utils/commonStrings';
 import BetaTag from '@/app/_components/_sharedcomponents/BetaTag/BetaTag';
@@ -25,17 +40,44 @@ import { useRuntimeSettingsQuery } from '@/app/_hooks/queries/useRuntimeSettings
 import { useActiveGameQuery } from '@/app/_hooks/queries/useActiveGameQuery';
 import { cn } from '@/lib/utils';
 
+// Plain nav links shown as individual items in the desktop bar and mobile dropdown.
 const NAV_LINKS: ReadonlyArray<{
     href: string;
     label: string;
+    icon: React.ComponentType<{ className?: string }>;
     disabled?: boolean;
     disabledMessage?: string;
 }> = [
-    { href: '/Unimplemented', label: 'Unimplemented' },
-    { href: '/DeckPage', label: 'Decks' },
-    { href: '/Stats', label: 'Stats', disabled: true, disabledMessage: 'We are gathering data. \n Available Soon.' },
-    { href: '/News', label: 'News' },
-    { href: '/Terms', label: 'Terms' },
+    { href: '/DeckPage', label: 'Decks', icon: IoLayersOutline },
+    { href: '/Stats', label: 'Stats', icon: IoBarChartOutline, disabled: true, disabledMessage: 'We are gathering data. \n Available Soon.' },
+];
+
+// Items grouped under the "Discover" NavigationMenu trigger on desktop.
+// Also rendered individually in the mobile dropdown.
+const MORE_NAV_ITEMS: ReadonlyArray<{
+    href: string;
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+    description: string;
+}> = [
+    {
+        href: '/Unimplemented',
+        label: 'Unimplemented',
+        icon: IoBuildOutline,
+        description: 'Browse cards not yet playable in the engine.',
+    },
+    {
+        href: '/News',
+        label: 'News',
+        icon: IoNewspaperOutline,
+        description: 'Latest platform updates and announcements.',
+    },
+    {
+        href: '/Terms',
+        label: 'Terms',
+        icon: IoDocumentTextOutline,
+        description: 'Terms of service and usage policy.',
+    },
 ];
 
 const SCROLL_THRESHOLD = 80;
@@ -224,12 +266,13 @@ const ControlHub: React.FC<IControlHubProps> = ({
                         {continueGamePill}
                         {inQueuePill}
                         <div className="flex items-center gap-1">
-                            {NAV_LINKS.map(({ href, label, disabled, disabledMessage }) =>
+                            {NAV_LINKS.map(({ href, label, icon: Icon, disabled, disabledMessage }) =>
                                 disabled ? (
                                     <span
                                         key={href}
-                                        className="group relative px-3 py-2 text-sm font-medium text-muted-foreground/50 cursor-not-allowed select-none"
+                                        className="group relative flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-muted-foreground/50 cursor-not-allowed select-none"
                                     >
+                                        <Icon className="w-4 h-4 shrink-0" />
                                         {label}
                                         {disabledMessage && (
                                             <span className="pointer-events-none absolute left-1/2 top-full mt-1 -translate-x-1/2 whitespace-pre-line text-center rounded-md bg-popover px-3 py-1.5 text-xs text-popover-foreground shadow-md border border-border opacity-0 transition-opacity group-hover:opacity-100">
@@ -242,14 +285,53 @@ const ControlHub: React.FC<IControlHubProps> = ({
                                         key={href}
                                         href={href}
                                         className={cn(
-                                            'px-3 py-2 text-sm font-medium text-foreground rounded-md',
+                                            'flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-foreground rounded-md',
                                             linkHover
                                         )}
                                     >
+                                        <Icon className="w-4 h-4 shrink-0" />
                                         {label}
                                     </NextLink>
                                 )
                             )}
+                            {/* "More" dropdown via shadcn NavigationMenu */}
+                            <NavigationMenu viewport={false}>
+                                <NavigationMenuList>
+                                    <NavigationMenuItem>
+                                        <NavigationMenuTrigger
+                                            className={cn(
+                                                'h-auto bg-transparent px-3 py-2 text-sm font-medium text-foreground',
+                                                'hover:bg-primary/10 hover:text-primary focus:bg-primary/10 focus:text-primary',
+                                                'data-[state=open]:bg-primary/10 data-[state=open]:text-primary',
+                                                'transition-colors duration-200'
+                                            )}
+                                        >
+                                            <IoCompassOutline className="w-4 h-4 shrink-0 mr-1.5" />
+                                            Discover
+                                        </NavigationMenuTrigger>
+                                        <NavigationMenuContent className="z-50 right-0 left-auto">
+                                            <ul className="grid w-[400px] gap-1 p-2 grid-cols-2">
+                                                {MORE_NAV_ITEMS.map(({ href, label, icon: Icon, description }) => (
+                                                    <li key={href}>
+                                                        <NextLink
+                                                            href={href}
+                                                            className="flex flex-col gap-1 rounded-md px-3 py-2.5 text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground outline-none"
+                                                        >
+                                                            <span className="flex items-center gap-1.5 font-medium leading-none">
+                                                                <Icon className="w-4 h-4 shrink-0 text-muted-foreground" />
+                                                                {label}
+                                                            </span>
+                                                            <span className="text-xs text-muted-foreground leading-snug pl-5">
+                                                                {description}
+                                                            </span>
+                                                        </NextLink>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </NavigationMenuContent>
+                                    </NavigationMenuItem>
+                                </NavigationMenuList>
+                            </NavigationMenu>
                         </div>
                     </nav>
 
@@ -278,7 +360,7 @@ const ControlHub: React.FC<IControlHubProps> = ({
                                     side="bottom"
                                     className="z-[10000] w-max min-w-[8rem] py-1"
                                 >
-                                    {NAV_LINKS.map(({ href, label, disabled, disabledMessage }) =>
+                                    {NAV_LINKS.map(({ href, label, icon: Icon, disabled, disabledMessage }) =>
                                         disabled ? (
                                             <DropdownMenuItem
                                                 key={href}
@@ -288,19 +370,33 @@ const ControlHub: React.FC<IControlHubProps> = ({
                                                 }}
                                                 className="flex flex-col items-start gap-0.5"
                                             >
-                                                <span>{label}</span>
+                                                <span className="flex items-center gap-2">
+                                                    <Icon className="w-4 h-4 shrink-0" />
+                                                    {label}
+                                                </span>
                                                 {disabledMessage && (
-                                                    <span className="text-[0.65rem] leading-tight text-muted-foreground whitespace-pre-line">
+                                                    <span className="text-[0.65rem] leading-tight text-muted-foreground whitespace-pre-line pl-6">
                                                         {disabledMessage}
                                                     </span>
                                                 )}
                                             </DropdownMenuItem>
                                         ) : (
                                             <DropdownMenuItem key={href} asChild>
-                                                <NextLink href={href}>{label}</NextLink>
+                                                <NextLink href={href} className="flex items-center gap-2">
+                                                    <Icon className="w-4 h-4 shrink-0" />
+                                                    {label}
+                                                </NextLink>
                                             </DropdownMenuItem>
                                         )
                                     )}
+                                    {MORE_NAV_ITEMS.map(({ href, label, icon: Icon }) => (
+                                        <DropdownMenuItem key={href} asChild>
+                                            <NextLink href={href} className="flex items-center gap-2">
+                                                <Icon className="w-4 h-4 shrink-0" />
+                                                {label}
+                                            </NextLink>
+                                        </DropdownMenuItem>
+                                    ))}
                                     {user && (
                                         <>
                                             <DropdownMenuSeparator />

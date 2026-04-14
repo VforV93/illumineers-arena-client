@@ -331,7 +331,7 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
                             className=""
                         />
                         <span className="text-sm text-muted-foreground whitespace-nowrap">
-                            Browse while queuing
+                            Keep exploring
                         </span>
                     </label>
                 </div>
