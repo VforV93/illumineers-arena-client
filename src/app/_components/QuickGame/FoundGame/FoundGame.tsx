@@ -1,10 +1,10 @@
 'use client';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Card } from '@/app/_components/ui/card';
 import { useGame } from '@/app/_contexts/Game.context';
 import { ILobbyUserProps } from '@/app/_components/Lobby/LobbyTypes';
 import { useRouter } from 'next/navigation'
-import { useSoundHandler } from '@/app/_hooks/useSoundHandler';
+import { useMatchFoundCountdown } from '@/app/_hooks/useMatchFoundCountdown';
 import PlayerAvatar from '@/app/_components/_sharedcomponents/PlayerAvatar';
 import { Role, roles_colors } from '@/app/_utils/roleUtils';
 
@@ -17,8 +17,12 @@ const getRoleStyle = (role?: Role) => {
     };
 };
 
-const FoundGame: React.FC = () => {
-    const { lobbyState, connectedPlayer, gameState } = useGame();
+interface FoundGameProps {
+    onDecline?: () => void;
+}
+
+const FoundGame: React.FC<FoundGameProps> = ({ onDecline }) => {
+    const { lobbyState, connectedPlayer, gameState, sendMessage } = useGame();
     const connectedUser = lobbyState ? lobbyState.users.find((u: ILobbyUserProps) => u.id === connectedPlayer) : null;
     const opponentUser = lobbyState ? lobbyState.users.find((u: ILobbyUserProps) => u.id !== connectedPlayer) : null;
 
@@ -27,9 +31,21 @@ const FoundGame: React.FC = () => {
     const [countdownText, setCountdownText] = useState('Connecting...');
     const [startAnimation, setStartAnimation] = useState(false);
     const [isPortrait, setIsPortrait] = useState(false);
+    const [accepted, setAccepted] = useState(false);
+    const acceptSentRef = useRef(false);
 
-    const hasPlayedSoundRef = useRef(false);
-    const { playFoundOpponentSound } = useSoundHandler();
+    const acceptMatch = useCallback(() => {
+        if (acceptSentRef.current) return;
+        acceptSentRef.current = true;
+        sendMessage('matchmakingAccept');
+        setAccepted(true);
+    }, [sendMessage]);
+
+    const { countdownNumber } = useMatchFoundCountdown({
+        countdownText,
+        accepted,
+        onCountdownElapsed: acceptMatch,
+    });
 
     // Detect screen orientation (portrait vs landscape)
     useEffect(() => {
@@ -63,12 +79,7 @@ const FoundGame: React.FC = () => {
         return () => clearTimeout(timer);
     }, []);
 
-    useEffect(() => {
-        if (!hasPlayedSoundRef.current) {
-            playFoundOpponentSound();
-            hasPlayedSoundRef.current = true;
-        }
-    }, [playFoundOpponentSound]);
+    const handleAccept = acceptMatch;
 
     const renderPlayerPlate = (
         username: string | null | undefined,
@@ -347,6 +358,26 @@ const FoundGame: React.FC = () => {
                 <div className="w-full mb-3 h-px bg-gradient-to-r from-transparent via-amber-400/50 to-transparent" />
 
                 {isPortrait ? renderPortraitLayout() : renderLandscapeLayout()}
+
+                {/* Accept / Decline actions */}
+                {!accepted && (
+                    <div className="flex gap-3 w-full max-w-sm px-6 mt-4">
+                        {onDecline && (
+                            <button
+                                onClick={onDecline}
+                                className="flex-1 rounded-lg border border-border bg-slate-800 px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-slate-700 cursor-pointer"
+                            >
+                                Decline
+                            </button>
+                        )}
+                        <button
+                            onClick={handleAccept}
+                            className="flex-1 rounded-lg bg-amber-500 px-4 py-2.5 text-sm font-bold text-slate-900 transition-colors hover:bg-amber-400 cursor-pointer"
+                        >
+                            Accept{countdownNumber !== null ? ` (${countdownNumber}s)` : ''}
+                        </button>
+                    </div>
+                )}
             </Card>
         </div>
     );

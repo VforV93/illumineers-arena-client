@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useGame } from '@/app/_contexts/Game.context';
 import Bo3ScoreDisplay from './Bo3ScoreDisplay';
 import { GamesToWinMode, IBo3SetEndResult, RematchMode } from '@/app/_constants/constants';
+import { useRequeueAfterGame } from '@/app/_hooks/useRequeueAfterGame';
 
 function EndGameOptionsQuickMatch() {
     const router = useRouter();
@@ -17,6 +18,7 @@ function EndGameOptionsQuickMatch() {
         connectedPlayer,
         isSpectator,
     } = useGame();
+    const { requeuePending, handleRequeue, requeueErrorModal } = useRequeueAfterGame();
 
     const [confirmConcedeBo3, setConfirmConcedeBo3] = React.useState(false);
 
@@ -53,12 +55,6 @@ function EndGameOptionsQuickMatch() {
     const handleReturnHome = () => {
         sendMessage('manualDisconnect');
         router.push('/');
-    };
-
-    const handleRequeue = async () => {
-        sendMessage('requeue');
-        resetStates();
-        router.push('/quickGame');
     };
 
     const handleProceedToNextGame = () => {
@@ -165,7 +161,7 @@ function EndGameOptionsQuickMatch() {
                             <AppButton
                                 variant="primary"
                                 onClick={handleProceedToNextGame}
-                                disabled={readyForNextGameDisabled}
+                                disabled={readyForNextGameDisabled || requeuePending}
                             >
                                 {readyForNextGameText}
                             </AppButton>
@@ -179,6 +175,7 @@ function EndGameOptionsQuickMatch() {
                             <AppButton
                                 variant="danger"
                                 onClick={handleConcedeBo3}
+                                disabled={requeuePending}
                             >
                                 {confirmConcedeBo3 ? 'Are you sure?' : 'Concede Best-of-Three'}
                             </AppButton>
@@ -192,7 +189,7 @@ function EndGameOptionsQuickMatch() {
                             <AppButton
                                 variant="primary"
                                 onClick={handleNewBo3RequestOrConfirm}
-                                disabled={newBo3ButtonDisabled}
+                                disabled={newBo3ButtonDisabled || requeuePending}
                             >
                                 {newBo3ButtonText}
                             </AppButton>
@@ -210,9 +207,10 @@ function EndGameOptionsQuickMatch() {
                     <div className="flex flex-row items-center mb-5">
                         <AppButton
                             variant="primary"
-                            onClick={handleRequeue}
+                            onClick={() => void handleRequeue()}
+                            disabled={requeuePending}
                         >
-                            New Quick Match
+                            {requeuePending ? 'Queueing…' : 'New Quick Match'}
                         </AppButton>
                         <span className={descClass}>
                             Reenter the queue for a new opponent.
@@ -222,7 +220,7 @@ function EndGameOptionsQuickMatch() {
                         <AppButton
                             variant="primary"
                             onClick={handleRematchClick}
-                            disabled={rematchButtonDisabled}
+                            disabled={rematchButtonDisabled || requeuePending}
                         >
                             {rematchButtonText}
                         </AppButton>
@@ -240,12 +238,13 @@ function EndGameOptionsQuickMatch() {
                 <h3 className="mb-2 text-lg font-semibold">Home</h3>
                 <hr className="mb-5 border-border" />
                 <div className="flex flex-row items-center mb-5">
-                    <AppButton variant="danger" onClick={handleReturnHome}>
+                    <AppButton variant="danger" onClick={handleReturnHome} disabled={requeuePending}>
                         Return Home
                     </AppButton>
                     <span className={descClass}>Return to main page.</span>
                 </div>
             </section>
+            {requeueErrorModal}
         </>
     );
 }

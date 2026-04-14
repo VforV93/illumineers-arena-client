@@ -16,6 +16,8 @@ import FavoriteDeckSelector from '../FavoriteDeckSelector';
 import { useFavouriteDeckState } from '@/app/_hooks/useFavouriteDeckState';
 import { useCreateBotGameMutation } from '@/app/_hooks/queries/useCreateBotGameMutation';
 import { BotGameApiError } from '@/app/_hooks/data/games';
+import { useActiveGameQuery } from '@/app/_hooks/queries/useActiveGameQuery';
+import { useQueue } from '@/app/_contexts/Queue.context';
 
 const INK_ICON_URL = (color: string) => `/lorcana/inks/${color}.svg`;
 
@@ -57,6 +59,9 @@ const BotGameForm: React.FC<IBotGameFormProps> = ({
 }) => {
     const router = useRouter();
     const { user } = useUser();
+    const { data: activeGameData } = useActiveGameQuery();
+    const hasActiveGame = activeGameData?.hasActiveGame === true;
+    const { isInBackgroundQueue } = useQueue();
 
     const {
         savedDecks,
@@ -224,8 +229,8 @@ const BotGameForm: React.FC<IBotGameFormProps> = ({
                     </div>
                 </div>
 
-                <AppButton type="submit" disabled={submitting} className="block mx-auto">
-                    {submitting ? 'Starting...' : 'Start Game'}
+                <AppButton type="submit" disabled={hasActiveGame || isInBackgroundQueue || submitting} className="block mx-auto">
+                    {hasActiveGame ? 'Game in Progress' : isInBackgroundQueue ? 'In Queue' : submitting ? 'Starting...' : 'Start Game'}
                 </AppButton>
             </form>
             <ErrorModal

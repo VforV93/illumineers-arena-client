@@ -9,6 +9,7 @@ import React, {
     useEffect,
     useRef,
     useMemo,
+    useCallback,
 } from 'react';
 import io, { Socket } from 'socket.io-client';
 import { useUser } from './User.context';
@@ -230,12 +231,15 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
 
         newSocket.on('connection_error', (error: any) => {
             console.error('Error joining lobby:', error);
-            alert(error);
             router.push('/');
         });
 
-        newSocket.on('matchmakingFailed', (error: any) => {
-            console.error('Matchmaking failed with error, requeueing:', error);
+        newSocket.on('matchmakingFailed', (reason: string) => {
+            if (reason === 'Opponent declined') {
+                console.info('Opponent declined match, requeueing');
+            } else {
+                console.error('Matchmaking failed with error, requeueing:', reason);
+            }
             resetStates();
         });
 
@@ -318,6 +322,14 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     };
 
     const sendGameMessage = (args: any[]) => {
+        // Once the game has a winner the board is frozen — don't send any more
+        // gameplay commands (chat is sent via a separate channel). The server
+        // also rejects these, but blocking here avoids spurious optimistic
+        // sounds and matches what the user sees on the closed popup.
+        if (gameState?.winners?.length) {
+            return;
+        }
+
         if (args[0] === 'statefulPromptResults') {
             args = [args[0], distributionPromptData, args[2]]
             clearDistributionPrompt();
@@ -344,12 +356,12 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         return playerNames.find((name) => name !== player) || '';
     };
 
-    const resetStates = () => {
+    const resetStates = useCallback(() => {
         setLobbyState(null);
         setGameState(null);
         setFreeChatRequestPending(false);
         setFreeChatRequestSent(false);
-    }
+    }, []);
 
     const getConnectedPlayerPrompt = () => {
         if (!gameState) return '';

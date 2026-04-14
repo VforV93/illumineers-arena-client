@@ -2,6 +2,7 @@
  * Central export file for all query hooks
  */
 export { useUserQuery } from './useUserQuery';
+export { useActiveGameQuery } from './useActiveGameQuery';
 export { useOngoingGamesQuery } from './useOngoingGamesQuery';
 export { useAvailableLobbiesQuery } from './useAvailableLobbiesQuery';
 export { useUnimplementedCardsQuery } from './useUnimplementedCardsQuery';

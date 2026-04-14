@@ -2,8 +2,17 @@
 
 import React, { useState, useEffect } from 'react';
 import { format, parseISO } from 'date-fns';
+import { useQueue } from '@/app/_contexts/Queue.context';
 import { FaDiscord } from 'react-icons/fa';
-import { IoChevronDown } from 'react-icons/io5';
+import {
+    IoChevronDown,
+    IoLayersOutline,
+    IoBarChartOutline,
+    IoBuildOutline,
+    IoNewspaperOutline,
+    IoDocumentTextOutline,
+    IoCompassOutline,
+} from 'react-icons/io5';
 import { HiMenu } from 'react-icons/hi';
 import NextLink from '@/app/_components/shared/NextLink/NextLink';
 import {
@@ -15,25 +24,60 @@ import {
     DropdownMenuTrigger,
 } from '@/app/_components/ui/dropdown-menu';
 import { Button } from '@/app/_components/ui/button';
+import {
+    NavigationMenu,
+    NavigationMenuContent,
+    NavigationMenuItem,
+    NavigationMenuList,
+    NavigationMenuTrigger,
+} from '@/components/ui/navigation-menu';
 import { IControlHubProps } from './ControlHubTypes';
 import { DISCORD_LINK, KOFI_LINK, TITLE } from '@/app/_utils/commonStrings';
 import BetaTag from '@/app/_components/_sharedcomponents/BetaTag/BetaTag';
 import PlayerAvatar from '@/app/_components/_sharedcomponents/PlayerAvatar';
 import { isSuperModRole } from '@/app/_utils/roleUtils';
 import { useRuntimeSettingsQuery } from '@/app/_hooks/queries/useRuntimeSettingsQuery';
+import { useActiveGameQuery } from '@/app/_hooks/queries/useActiveGameQuery';
 import { cn } from '@/lib/utils';
 
+// Plain nav links shown as individual items in the desktop bar and mobile dropdown.
 const NAV_LINKS: ReadonlyArray<{
     href: string;
     label: string;
+    icon: React.ComponentType<{ className?: string }>;
     disabled?: boolean;
     disabledMessage?: string;
 }> = [
-    { href: '/Unimplemented', label: 'Unimplemented' },
-    { href: '/DeckPage', label: 'Decks' },
-    { href: '/Stats', label: 'Stats', disabled: true, disabledMessage: 'We are gathering data. \n Available Soon.' },
-    { href: '/News', label: 'News' },
-    { href: '/Terms', label: 'Terms' },
+    { href: '/DeckPage', label: 'Decks', icon: IoLayersOutline },
+    { href: '/Stats', label: 'Stats', icon: IoBarChartOutline, disabled: true, disabledMessage: 'We are gathering data. \n Available Soon.' },
+];
+
+// Items grouped under the "Discover" NavigationMenu trigger on desktop.
+// Also rendered individually in the mobile dropdown.
+const MORE_NAV_ITEMS: ReadonlyArray<{
+    href: string;
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+    description: string;
+}> = [
+    {
+        href: '/Unimplemented',
+        label: 'Unimplemented',
+        icon: IoBuildOutline,
+        description: 'Browse cards not yet playable in the engine.',
+    },
+    {
+        href: '/News',
+        label: 'News',
+        icon: IoNewspaperOutline,
+        description: 'Latest platform updates and announcements.',
+    },
+    {
+        href: '/Terms',
+        label: 'Terms',
+        icon: IoDocumentTextOutline,
+        description: 'Terms of service and usage policy.',
+    },
 ];
 
 const SCROLL_THRESHOLD = 80;
@@ -45,6 +89,8 @@ const ControlHub: React.FC<IControlHubProps> = ({
     onTitleClick,
 }) => {
     const [isScrolled, setIsScrolled] = useState(false);
+    const { isInBackgroundQueue, queueStartTime, leaveBackgroundQueue } = useQueue();
+    const [queueElapsed, setQueueElapsed] = useState('0:00');
 
     useEffect(() => {
         const onScroll = () => setIsScrolled(window.scrollY > SCROLL_THRESHOLD);
@@ -52,7 +98,26 @@ const ControlHub: React.FC<IControlHubProps> = ({
         window.addEventListener('scroll', onScroll, { passive: true });
         return () => window.removeEventListener('scroll', onScroll);
     }, []);
+
+    useEffect(() => {
+        if (!isInBackgroundQueue || !queueStartTime) {
+            setQueueElapsed('0:00');
+            return;
+        }
+        const tick = () => {
+            const seconds = Math.floor((Date.now() - queueStartTime) / 1000);
+            const m = Math.floor(seconds / 60);
+            const s = seconds % 60;
+            setQueueElapsed(`${m}:${s.toString().padStart(2, '0')}`);
+        };
+        tick();
+        const id = setInterval(tick, 1000);
+        return () => clearInterval(id);
+    }, [isInBackgroundQueue, queueStartTime]);
+
     const { data: runtimeSettings } = useRuntimeSettingsQuery(!!user);
+    const { data: activeGameData } = useActiveGameQuery();
+    const hasActiveGame = activeGameData?.hasActiveGame === true;
     const maintenanceAt = runtimeSettings?.maintenanceAt ?? null;
     const maintenanceDate = maintenanceAt ? parseISO(maintenanceAt) : null;
     const hasValidMaintenanceDate =
@@ -130,20 +195,58 @@ const ControlHub: React.FC<IControlHubProps> = ({
         </div>
     );
 
+    // In-queue indicator used in both the desktop nav (left of the nav links)
+    // and the mobile right container (next to the hamburger). Rendered twice so
+    // visibility matches each layout's breakpoint; only one is ever on screen.
+    const inQueuePill = isInBackgroundQueue ? (
+        <div className="flex items-center gap-2 px-3 border-x border-amber-500/30 bg-amber-500/10 text-xs font-semibold text-amber-300">
+            <span className="relative flex h-2 w-2 shrink-0">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-400" />
+            </span>
+            <span className="inline whitespace-nowrap">In Queue</span>
+            <span className="tabular-nums text-amber-400/80">{queueElapsed}</span>
+            <button
+                onClick={leaveBackgroundQueue}
+                className="rounded-full p-0.5 text-amber-300 transition-colors hover:bg-amber-500/20 hover:text-amber-100 cursor-pointer"
+                aria-label="Leave queue"
+            >
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4">
+                    <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
+                </svg>
+            </button>
+        </div>
+    ) : null;
+
+    // Continue-game pill — same structural pattern as inQueuePill but green.
+    // Rendered twice (desktop nav + mobile header) so only one is ever visible.
+    const continueGamePill = hasActiveGame ? (
+        <NextLink
+            href="/GameBoard"
+            className="flex items-center gap-2 px-3 border-x border-green-500/30 bg-green-500/10 text-xs font-semibold text-green-300 transition-colors hover:bg-green-500/20 hover:text-green-100"
+        >
+            <span className="relative flex h-2 w-2 shrink-0">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-green-400" />
+            </span>
+            <span className="inline whitespace-nowrap">Continue Game</span>
+        </NextLink>
+    ) : null;
+
     return (
         <>
             <MaintenanceBanner />
             {/* Main hub: different layout by breakpoint */}
             <header className="sticky top-0 z-40 w-full border-b border-border bg-background/70 backdrop-blur-md supports-[backdrop-filter]:bg-background/30">
-                <div className="flex h-11 md:h-12 items-center justify-between gap-4 px-4 md:px-6">
-                    {/* Context title (desktop): lobby, app title, mini logo in home dopo scroll + Beta tag */}
-                    <div className="flex items-center gap-2 shrink-0 min-w-0">
+                <div className="flex h-11 md:h-12 items-stretch justify-between">
+                    {/* Left: logo + title */}
+                    <div className="flex items-center gap-2 shrink-0 min-w-0 px-4 md:px-6">
                         {((isScrolled && isHomePage) || !isHomePage) && (
                             <>
                                 <img
                                     src="/lorcana/logo.svg"
                                     alt="Lorcana"
-                                    className="w-8 w-8 shrink-0"
+                                    className="w-8 h-8 shrink-0"
                                 />
                                 <button
                                     type="button"
@@ -156,61 +259,242 @@ const ControlHub: React.FC<IControlHubProps> = ({
                             </>
                         )}
                     </div>
-                    {/* Mobile: dropdown menu */}
-                    <div className="flex-1 flex justify-end md:hidden">
-                        <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                                <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    className="h-8 w-8 shrink-0 rounded-md transition-colors duration-200 hover:bg-primary/10 hover:text-primary"
-                                    aria-label="Open menu"
-                                >
-                                    <HiMenu className="h-5 w-5" />
-                                </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent
-                                align="end"
-                                side="bottom"
-                                className="z-[10000] w-max min-w-[8rem] py-1"
-                            >
-                                {NAV_LINKS.map(({ href, label, disabled, disabledMessage }) =>
-                                    disabled ? (
-                                        <DropdownMenuItem
-                                            key={href}
-                                            disabled
-                                            onSelect={(e) => {
-                                                e.preventDefault();
-                                            }}
-                                            className="flex flex-col items-start gap-0.5"
-                                        >
-                                            <span>{label}</span>
-                                            {disabledMessage && (
-                                                <span className="text-[0.65rem] leading-tight text-muted-foreground whitespace-pre-line">
-                                                    {disabledMessage}
-                                                </span>
+
+                    {/* Desktop: center nav */}
+                    <nav className="hidden md:flex items-stretch gap-1 flex-1 justify-end">
+                        {/* Contextual status pills sit just left of the nav links */}
+                        {continueGamePill}
+                        {inQueuePill}
+                        <div className="flex items-center gap-1">
+                            {NAV_LINKS.map(({ href, label, icon: Icon, disabled, disabledMessage }) =>
+                                disabled ? (
+                                    <span
+                                        key={href}
+                                        className="group relative flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-muted-foreground/50 cursor-not-allowed select-none"
+                                    >
+                                        <Icon className="w-4 h-4 shrink-0" />
+                                        {label}
+                                        {disabledMessage && (
+                                            <span className="pointer-events-none absolute left-1/2 top-full mt-1 -translate-x-1/2 whitespace-pre-line text-center rounded-md bg-popover px-3 py-1.5 text-xs text-popover-foreground shadow-md border border-border opacity-0 transition-opacity group-hover:opacity-100">
+                                                {disabledMessage}
+                                            </span>
+                                        )}
+                                    </span>
+                                ) : (
+                                    <NextLink
+                                        key={href}
+                                        href={href}
+                                        className={cn(
+                                            'flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-foreground rounded-md',
+                                            linkHover
+                                        )}
+                                    >
+                                        <Icon className="w-4 h-4 shrink-0" />
+                                        {label}
+                                    </NextLink>
+                                )
+                            )}
+                            {/* "More" dropdown via shadcn NavigationMenu */}
+                            <NavigationMenu viewport={false}>
+                                <NavigationMenuList>
+                                    <NavigationMenuItem>
+                                        <NavigationMenuTrigger
+                                            className={cn(
+                                                'h-auto bg-transparent px-3 py-2 text-sm font-medium text-foreground',
+                                                'hover:bg-primary/10 hover:text-primary focus:bg-primary/10 focus:text-primary',
+                                                'data-[state=open]:bg-primary/10 data-[state=open]:text-primary',
+                                                'transition-colors duration-200'
                                             )}
-                                        </DropdownMenuItem>
-                                    ) : (
+                                        >
+                                            <IoCompassOutline className="w-4 h-4 shrink-0 mr-1.5" />
+                                            Discover
+                                        </NavigationMenuTrigger>
+                                        <NavigationMenuContent className="z-50 right-0 left-auto">
+                                            <ul className="grid w-[400px] gap-1 p-2 grid-cols-2">
+                                                {MORE_NAV_ITEMS.map(({ href, label, icon: Icon, description }) => (
+                                                    <li key={href}>
+                                                        <NextLink
+                                                            href={href}
+                                                            className="flex flex-col gap-1 rounded-md px-3 py-2.5 text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground outline-none"
+                                                        >
+                                                            <span className="flex items-center gap-1.5 font-medium leading-none">
+                                                                <Icon className="w-4 h-4 shrink-0 text-muted-foreground" />
+                                                                {label}
+                                                            </span>
+                                                            <span className="text-xs text-muted-foreground leading-snug pl-5">
+                                                                {description}
+                                                            </span>
+                                                        </NextLink>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </NavigationMenuContent>
+                                    </NavigationMenuItem>
+                                </NavigationMenuList>
+                            </NavigationMenu>
+                        </div>
+                    </nav>
+
+                    {/* Right: mobile menu / desktop user+social */}
+                    <div className="flex items-stretch">
+                        {/* Mobile: status pills sit left of the hamburger */}
+                        <div className="flex items-stretch md:hidden">
+                            {continueGamePill}
+                            {inQueuePill}
+                        </div>
+                        {/* Mobile: dropdown menu */}
+                        <div className="flex items-center md:hidden px-3">
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        className="h-8 w-8 shrink-0 rounded-md transition-colors duration-200 hover:bg-primary/10 hover:text-primary"
+                                        aria-label="Open menu"
+                                    >
+                                        <HiMenu className="h-5 w-5" />
+                                    </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent
+                                    align="end"
+                                    side="bottom"
+                                    className="z-[10000] w-max min-w-[8rem] py-1"
+                                >
+                                    {NAV_LINKS.map(({ href, label, icon: Icon, disabled, disabledMessage }) =>
+                                        disabled ? (
+                                            <DropdownMenuItem
+                                                key={href}
+                                                disabled
+                                                onSelect={(e) => {
+                                                    e.preventDefault();
+                                                }}
+                                                className="flex flex-col items-start gap-0.5"
+                                            >
+                                                <span className="flex items-center gap-2">
+                                                    <Icon className="w-4 h-4 shrink-0" />
+                                                    {label}
+                                                </span>
+                                                {disabledMessage && (
+                                                    <span className="text-[0.65rem] leading-tight text-muted-foreground whitespace-pre-line pl-6">
+                                                        {disabledMessage}
+                                                    </span>
+                                                )}
+                                            </DropdownMenuItem>
+                                        ) : (
+                                            <DropdownMenuItem key={href} asChild>
+                                                <NextLink href={href} className="flex items-center gap-2">
+                                                    <Icon className="w-4 h-4 shrink-0" />
+                                                    {label}
+                                                </NextLink>
+                                            </DropdownMenuItem>
+                                        )
+                                    )}
+                                    {MORE_NAV_ITEMS.map(({ href, label, icon: Icon }) => (
                                         <DropdownMenuItem key={href} asChild>
-                                            <NextLink href={href}>{label}</NextLink>
+                                            <NextLink href={href} className="flex items-center gap-2">
+                                                <Icon className="w-4 h-4 shrink-0" />
+                                                {label}
+                                            </NextLink>
                                         </DropdownMenuItem>
-                                    )
-                                )}
-                                {user && (
-                                    <>
-                                        <DropdownMenuSeparator />
-                                        <DropdownMenuLabel className="flex items-center gap-2 font-normal">
+                                    ))}
+                                    {user && (
+                                        <>
+                                            <DropdownMenuSeparator />
+                                            <DropdownMenuLabel className="flex items-center gap-2 font-normal">
+                                                {user.preferences.avatar && (
+                                                    <PlayerAvatar
+                                                        avatar={user.preferences.avatar}
+                                                        role={user.role}
+                                                        size={32}
+                                                        borderSize={2}
+                                                    />
+                                                )}
+                                                {user.username}
+                                            </DropdownMenuLabel>
+                                            <DropdownMenuItem asChild>
+                                                <NextLink href="/History">
+                                                    Games History
+                                                </NextLink>
+                                            </DropdownMenuItem>
+                                            <DropdownMenuItem asChild>
+                                                <NextLink href="/Preferences">
+                                                    Preferences
+                                                </NextLink>
+                                            </DropdownMenuItem>
+                                            {isSuperModRole(user.role) && (
+                                                <DropdownMenuItem asChild>
+                                                    <NextLink href="/admin/server-settings">
+                                                        Server settings
+                                                    </NextLink>
+                                                </DropdownMenuItem>
+                                            )}
+                                            <DropdownMenuItem
+                                                onSelect={handleLogout}
+                                                className="cursor-pointer focus:bg-destructive/10 focus:text-destructive"
+                                            >
+                                                Log out
+                                            </DropdownMenuItem>
+                                        </>
+                                    )}
+                                    <DropdownMenuSeparator />
+                                    <DropdownMenuLabel className="text-muted-foreground font-normal">
+                                        Community
+                                    </DropdownMenuLabel>
+                                    <DropdownMenuItem asChild>
+                                        <a
+                                            href={DISCORD_LINK}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="flex items-center gap-2"
+                                        >
+                                            <FaDiscord className="h-4 w-4" />
+                                            Discord
+                                        </a>
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem asChild>
+                                        <a
+                                            href={KOFI_LINK}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="flex items-center gap-2"
+                                        >
+                                            <img
+                                                src="/kofi_icon.svg"
+                                                alt=""
+                                                width={16}
+                                                height={16}
+                                            />
+                                            Ko-fi
+                                        </a>
+                                    </DropdownMenuItem>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                        </div>
+
+                        {/* Desktop: user dropdown + social */}
+                        <div className="hidden md:flex items-center gap-2 px-4">
+                            {user && (
+                                <DropdownMenu>
+                                    <DropdownMenuTrigger asChild>
+                                        <Button
+                                            variant="ghost"
+                                            className="font-medium text-sm text-blue-100 bg-blue-900 gap-2 h-9 px-2 rounded-md transition-colors duration-200 hover:bg-blue-800 hover:text-white"
+                                        >
                                             {user.preferences.avatar && (
                                                 <PlayerAvatar
                                                     avatar={user.preferences.avatar}
                                                     role={user.role}
-                                                    size={32}
-                                                    borderSize={2}
+                                                    size={45}
+                                                    borderSize={3}
                                                 />
                                             )}
-                                            {user.username}
-                                        </DropdownMenuLabel>
+                                            <span className="max-w-[8rem] truncate">
+                                                {user.username}
+                                            </span>
+                                            <IoChevronDown className="h-4 w-4 shrink-0 opacity-70" />
+                                        </Button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent align="end" className="min-w-[10rem]">
                                         <DropdownMenuItem asChild>
                                             <NextLink href="/History">
                                                 Games History
@@ -228,129 +512,18 @@ const ControlHub: React.FC<IControlHubProps> = ({
                                                 </NextLink>
                                             </DropdownMenuItem>
                                         )}
+                                        <DropdownMenuSeparator />
                                         <DropdownMenuItem
                                             onSelect={handleLogout}
                                             className="cursor-pointer focus:bg-destructive/10 focus:text-destructive"
                                         >
                                             Log out
                                         </DropdownMenuItem>
-                                    </>
-                                )}
-                                <DropdownMenuSeparator />
-                                <DropdownMenuLabel className="text-muted-foreground font-normal">
-                                    Community
-                                </DropdownMenuLabel>
-                                <DropdownMenuItem asChild>
-                                    <a
-                                        href={DISCORD_LINK}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="flex items-center gap-2"
-                                    >
-                                        <FaDiscord className="h-4 w-4" />
-                                        Discord
-                                    </a>
-                                </DropdownMenuItem>
-                                <DropdownMenuItem asChild>
-                                    <a
-                                        href={KOFI_LINK}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="flex items-center gap-2"
-                                    >
-                                        <img
-                                            src="/kofi_icon.svg"
-                                            alt=""
-                                            width={16}
-                                            height={16}
-                                        />
-                                        Ko-fi
-                                    </a>
-                                </DropdownMenuItem>
-                            </DropdownMenuContent>
-                        </DropdownMenu>
-                    </div>
-
-                    {/* Desktop: nav links and user + social */}
-                    <nav className="hidden md:flex items-center gap-1 flex-1 justify-center md:justify-end">
-                        {NAV_LINKS.map(({ href, label, disabled, disabledMessage }) =>
-                            disabled ? (
-                                <span
-                                    key={href}
-                                    className="group relative px-3 py-2 text-sm font-medium text-muted-foreground/50 cursor-not-allowed select-none"
-                                >
-                                    {label}
-                                    {disabledMessage && (
-                                        <span className="pointer-events-none absolute left-1/2 top-full mt-1 -translate-x-1/2 whitespace-pre-line text-center rounded-md bg-popover px-3 py-1.5 text-xs text-popover-foreground shadow-md border border-border opacity-0 transition-opacity group-hover:opacity-100">
-                                            {disabledMessage}
-                                        </span>
-                                    )}
-                                </span>
-                            ) : (
-                                <NextLink
-                                    key={href}
-                                    href={href}
-                                    className={cn(
-                                        'px-3 py-2 text-sm font-medium text-foreground rounded-md',
-                                        linkHover
-                                    )}
-                                >
-                                    {label}
-                                </NextLink>
-                            )
-                        )}
-                    </nav>
-                    <div className="hidden md:flex items-center gap-2">
-                        {user && (
-                            <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                    <Button
-                                        variant="ghost"
-                                        className="font-medium text-sm text-blue-100 bg-blue-900 gap-2 h-9 px-2 rounded-md transition-colors duration-200 hover:bg-blue-800 hover:text-white"
-                                    >
-                                        {user.preferences.avatar && (
-                                            <PlayerAvatar
-                                                avatar={user.preferences.avatar}
-                                                role={user.role}
-                                                size={45}
-                                                borderSize={3}
-                                            />
-                                        )}
-                                        <span className="max-w-[8rem] truncate">
-                                            {user.username}
-                                        </span>
-                                        <IoChevronDown className="h-4 w-4 shrink-0 opacity-70" />
-                                    </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end" className="min-w-[10rem]">
-                                    <DropdownMenuItem asChild>
-                                        <NextLink href="/History">
-                                            Games History
-                                        </NextLink>
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem asChild>
-                                        <NextLink href="/Preferences">
-                                            Preferences
-                                        </NextLink>
-                                    </DropdownMenuItem>
-                                    {isSuperModRole(user.role) && (
-                                        <DropdownMenuItem asChild>
-                                            <NextLink href="/admin/server-settings">
-                                                Server settings
-                                            </NextLink>
-                                        </DropdownMenuItem>
-                                    )}
-                                    <DropdownMenuSeparator />
-                                    <DropdownMenuItem
-                                        onSelect={handleLogout}
-                                        className="cursor-pointer focus:bg-destructive/10 focus:text-destructive"
-                                    >
-                                        Log out
-                                    </DropdownMenuItem>
-                                </DropdownMenuContent>
-                            </DropdownMenu>
-                        )}
-                        <SocialLinks />
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
+                            )}
+                            <SocialLinks />
+                        </div>
                     </div>
                 </div>
             </header>

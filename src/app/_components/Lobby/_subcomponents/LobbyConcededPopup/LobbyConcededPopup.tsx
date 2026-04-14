@@ -4,6 +4,7 @@ import { useGame } from '@/app/_contexts/Game.context';
 import { useRouter } from 'next/navigation';
 import { ILobbyUserProps } from '@/app/_components/Lobby/LobbyTypes';
 import { Bo3SetEndedReason, IBo3SetEndResult, MatchType, RematchMode } from '@/app/_constants/constants';
+import { useRequeueAfterGame } from '@/app/_hooks/useRequeueAfterGame';
 
 interface ILobbyConcededPopupProps {
     gameType: MatchType;
@@ -12,6 +13,7 @@ interface ILobbyConcededPopupProps {
 const LobbyConcededPopup: React.FC<ILobbyConcededPopupProps> = ({ gameType }) => {
     const router = useRouter();
     const { lobbyState, connectedPlayer, sendLobbyMessage, sendMessage, resetStates, isSpectator } = useGame();
+    const { requeuePending, handleRequeue, requeueErrorModal } = useRequeueAfterGame();
 
     const isQuickMatch = gameType === MatchType.Quick;
 
@@ -81,12 +83,6 @@ const LobbyConcededPopup: React.FC<ILobbyConcededPopupProps> = ({ gameType }) =>
         router.push('/');
     };
 
-    const handleRequeue = async () => {
-        sendMessage('requeue');
-        resetStates();
-        router.push('/quickGame');
-    };
-
     const handleNewBo3RequestOrConfirm = () => {
         if (!rematchRequest) {
             sendLobbyMessage(['requestRematch', RematchMode.NewBo3]);
@@ -116,6 +112,7 @@ const LobbyConcededPopup: React.FC<ILobbyConcededPopupProps> = ({ gameType }) =>
     const isMaintenanceMode = process.env.NEXT_PUBLIC_DISABLE_CREATE_GAMES === 'true';
 
     return (
+        <>
         <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/70">
             <div className="w-full max-w-md rounded-xl border border-border bg-background px-8 py-6 shadow-xl">
                 <h2 className="mb-2 text-center text-xl font-semibold text-foreground">
@@ -161,7 +158,7 @@ const LobbyConcededPopup: React.FC<ILobbyConcededPopupProps> = ({ gameType }) =>
                 <h3 className="mb-3 text-sm font-semibold text-foreground">Next Steps</h3>
                 <div className="flex flex-col gap-3">
                     <div className="flex items-center gap-3">
-                        <AppButton variant="danger" onClick={handleReturnHome}>
+                        <AppButton variant="danger" onClick={handleReturnHome} disabled={requeuePending}>
                             Return Home
                         </AppButton>
                         <p className="text-xs text-muted-foreground">
@@ -173,10 +170,10 @@ const LobbyConcededPopup: React.FC<ILobbyConcededPopupProps> = ({ gameType }) =>
                         <div className="flex items-center gap-3">
                             <AppButton
                                 variant="primary"
-                                onClick={handleRequeue}
-                                disabled={requeueDisabled}
+                                onClick={() => void handleRequeue()}
+                                disabled={requeueDisabled || requeuePending}
                             >
-                                Requeue
+                                {requeuePending ? 'Queueing…' : 'Requeue'}
                             </AppButton>
                             <p className="text-xs text-muted-foreground">
                                 Enter matchmaking again
@@ -190,7 +187,7 @@ const LobbyConcededPopup: React.FC<ILobbyConcededPopupProps> = ({ gameType }) =>
                             <AppButton
                                 variant="primary"
                                 onClick={handleNewBo3RequestOrConfirm}
-                                disabled={newBo3ButtonDisabled}
+                                disabled={newBo3ButtonDisabled || requeuePending}
                             >
                                 {newBo3ButtonText}
                             </AppButton>
@@ -202,6 +199,8 @@ const LobbyConcededPopup: React.FC<ILobbyConcededPopupProps> = ({ gameType }) =>
                 </div>
             </div>
         </div>
+        {requeueErrorModal}
+        </>
     );
 };
 

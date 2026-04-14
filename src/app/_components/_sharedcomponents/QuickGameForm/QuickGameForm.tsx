@@ -20,6 +20,9 @@ import { useMatchSettings } from '@/app/_hooks/useMatchSettings';
 import { useFavouriteDeckState } from '@/app/_hooks/useFavouriteDeckState';
 import MatchRulesLabel from '@/app/_components/_sharedcomponents/MatchRulesLabel/MatchRulesLabel';
 import { MatchSettingsGroup } from '@/app/_components/_sharedcomponents/MatchSettingsGroup/MatchSettingsGroup';
+import { Switch } from '@/app/_components/ui/switch';
+import { useQueue } from '@/app/_contexts/Queue.context';
+import { useActiveGameQuery } from '@/app/_hooks/queries/useActiveGameQuery';
 
 interface IQuickGameFormProps {
     format?: string | null;
@@ -36,6 +39,9 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
 }) => {
     const router = useRouter();
     const { user } = useUser();
+    const { isInBackgroundQueue, enterBackgroundQueue, declineCooldownRemaining } = useQueue();
+    const { data: activeGameData } = useActiveGameQuery();
+    const hasActiveGame = activeGameData?.hasActiveGame === true;
 
     const {
         savedDecks,
@@ -49,7 +55,18 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
 
     // Common State
     const [deckList] = useState<string>('');
-    const [queueState, setQueueState] = useState<boolean>(false)
+    const [queueState, setQueueState] = useState<boolean>(false);
+    const [backgroundMode, setBackgroundMode] = useState<boolean>(() => {
+        if (typeof window !== 'undefined') {
+            return localStorage.getItem('backgroundQueueMode') === 'true';
+        }
+        return false;
+    });
+
+    const handleBackgroundModeChange = (checked: boolean) => {
+        setBackgroundMode(checked);
+        localStorage.setItem('backgroundQueueMode', String(checked));
+    };
 
     const {
         format,
@@ -84,6 +101,7 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
     // Handle Create Game Submission
     const handleJoinGameQueue = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
+        if (declineCooldownRemaining > 0) return;
         setQueueState(true);
         let userDeck;
         if (favouriteDeck) {
@@ -151,6 +169,22 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
                 }
             );
             const result = await response.json();
+            // Post-decline cooldown is a normal outcome (server returns 200, not 4xx).
+            if (
+                response.ok &&
+                result?.success === false &&
+                result.code === 'DECLINE_COOLDOWN' &&
+                typeof result.cooldownRemaining === 'number'
+            ) {
+                setQueueState(false);
+                const declineKey = 'queueDeclineTime';
+                const declineWindowSec = 15;
+                sessionStorage.setItem(
+                    declineKey,
+                    String(Date.now() - (declineWindowSec - result.cooldownRemaining) * 1000)
+                );
+                return;
+            }
             if (!response.ok) {
                 const errors = result.errors || {};
                 if (response.status === 403 || response.status === 503) {
@@ -187,7 +221,13 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
             setDeckErrorSummary(null);
             setDeckErrorDetails(undefined);
             setErrorTitle('Deck Validation Error');
-            router.push('/quickGame');
+
+            if (backgroundMode) {
+                enterBackgroundQueue();
+                setQueueState(false);
+            } else {
+                router.push('/quickGame');
+            }
         } catch {
             setQueueState(false);
             setDeckErrorSummary('Error creating game.');
@@ -287,9 +327,30 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
                     }
                 /> */}
 
-                <AppButton type="submit" disabled={queueState} className="block mx-auto">
-                    {queueState ? 'Queueing...' : 'Join Queue'}
-                </AppButton>
+                <div className="flex items-center justify-center gap-3">
+                    <AppButton type="submit" disabled={hasActiveGame || queueState || isInBackgroundQueue || declineCooldownRemaining > 0} className="block">
+                        {hasActiveGame
+                            ? 'Game in Progress'
+                            : isInBackgroundQueue
+                                ? 'In Queue...'
+                                : declineCooldownRemaining > 0
+                                    ? `Cooldown: ${declineCooldownRemaining}s…`
+                                    : queueState
+                                        ? 'Queueing...'
+                                        : 'Join Queue'}
+                    </AppButton>
+                    <label className="flex items-center gap-2 cursor-pointer select-none">
+                        <Switch
+                            checked={backgroundMode}
+                            onCheckedChange={handleBackgroundModeChange}
+                            disabled={hasActiveGame || queueState || isInBackgroundQueue || declineCooldownRemaining > 0}
+                            className=""
+                        />
+                        <span className="text-sm text-muted-foreground whitespace-nowrap">
+                            Keep exploring
+                        </span>
+                    </label>
+                </div>
             </form>
             <ErrorModal
                 open={errorModalOpen}

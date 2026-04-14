@@ -26,6 +26,7 @@ export const GAME_QUERY_KEYS = {
   ALL: ['games'] as const,
   ONGOING: ['games', 'ongoing'] as const,
   LOBBIES: ['games', 'lobbies'] as const,
+  ACTIVE_GAME: ['games', 'active-game'] as const,
 } as const;
 
 // Card-related query keys
