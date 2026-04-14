@@ -8,6 +8,7 @@ import { useUser } from '@/app/_contexts/User.context';
 import { useQueue } from '@/app/_contexts/Queue.context';
 import { useMatchSettings } from '@/app/_hooks/useMatchSettings';
 import { runQuickMatchRequeueAfterGame } from '@/app/_utils/quickMatchRequeueAfterGame';
+import { ErrorModal } from '@/app/_components/_sharedcomponents/Error/ErrorModal';
 
 interface ILobbyConcededPopupProps {
     gameType: MatchType;
@@ -24,6 +25,8 @@ const LobbyConcededPopup: React.FC<ILobbyConcededPopupProps> = ({ gameType }) =>
 
     const [requeuePending, setRequeuePending] = React.useState(false);
     const requeueRunningRef = React.useRef(false);
+    const [requeueErrorOpen, setRequeueErrorOpen] = React.useState(false);
+    const [requeueErrorMessage, setRequeueErrorMessage] = React.useState('');
 
     const winHistory = lobbyState?.winHistory || null;
     const winsPerPlayer: Record<string, number> = winHistory?.winsPerPlayer || {};
@@ -96,7 +99,7 @@ const LobbyConcededPopup: React.FC<ILobbyConcededPopupProps> = ({ gameType }) =>
         requeueRunningRef.current = true;
         setRequeuePending(true);
         try {
-            await runQuickMatchRequeueAfterGame({
+            const result = await runQuickMatchRequeueAfterGame({
                 lobbyState,
                 connectedPlayer,
                 sendMessage,
@@ -108,6 +111,10 @@ const LobbyConcededPopup: React.FC<ILobbyConcededPopupProps> = ({ gameType }) =>
                 gamesToWinFallback,
                 winHistoryGamesToWinMode: winHistory?.gamesToWinMode,
             });
+            if (!result.ok) {
+                setRequeueErrorMessage(result.message);
+                setRequeueErrorOpen(true);
+            }
         } finally {
             requeueRunningRef.current = false;
             setRequeuePending(false);
@@ -142,7 +149,15 @@ const LobbyConcededPopup: React.FC<ILobbyConcededPopupProps> = ({ gameType }) =>
 
     const isMaintenanceMode = process.env.NEXT_PUBLIC_DISABLE_CREATE_GAMES === 'true';
 
+    const handleRequeueErrorClose = () => {
+        setRequeueErrorOpen(false);
+        setRequeueErrorMessage('');
+        resetStates();
+        router.push('/');
+    };
+
     return (
+        <>
         <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/70">
             <div className="w-full max-w-md rounded-xl border border-border bg-background px-8 py-6 shadow-xl">
                 <h2 className="mb-2 text-center text-xl font-semibold text-foreground">
@@ -229,6 +244,13 @@ const LobbyConcededPopup: React.FC<ILobbyConcededPopupProps> = ({ gameType }) =>
                 </div>
             </div>
         </div>
+        <ErrorModal
+            open={requeueErrorOpen}
+            onClose={handleRequeueErrorClose}
+            title="Could not re-enter the queue"
+            errors={requeueErrorMessage}
+        />
+        </>
     );
 };
 

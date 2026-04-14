@@ -6,6 +6,10 @@ import { TITLE_LOWER } from '@/app/_utils/commonStrings';
 /** Prevents overlapping HTTP requeue + duplicate `enterBackgroundQueue` if the UI fires twice. */
 let backgroundRequeueAfterGameInFlight = false;
 
+export type QuickMatchRequeueResult =
+    | { ok: true }
+    | { ok: false; message: string };
+
 type LobbyUserDeck = { deck?: unknown[]; deckID?: string };
 
 function isDeckPayload(d: unknown): d is LobbyUserDeck {
@@ -29,7 +33,7 @@ export async function runQuickMatchRequeueAfterGame(options: {
     formatFallback: LorcanaGameFormat;
     gamesToWinFallback: GamesToWinMode;
     winHistoryGamesToWinMode?: GamesToWinMode;
-}): Promise<void> {
+}): Promise<QuickMatchRequeueResult> {
     const {
         lobbyState,
         connectedPlayer,
@@ -50,7 +54,7 @@ export async function runQuickMatchRequeueAfterGame(options: {
         sendMessage('requeue');
         resetStates();
         router.push('/quickGame');
-        return;
+        return { ok: true };
     }
 
     const users = lobbyState?.users;
@@ -63,7 +67,7 @@ export async function runQuickMatchRequeueAfterGame(options: {
         sendMessage('requeue');
         resetStates();
         router.push('/quickGame');
-        return;
+        return { ok: true };
     }
 
     const format = lobbyState?.gameFormat ?? formatFallback;
@@ -75,19 +79,20 @@ export async function runQuickMatchRequeueAfterGame(options: {
     }
 
     if (backgroundRequeueAfterGameInFlight) {
-        return;
+        return { ok: true };
     }
-    backgroundRequeueAfterGameInFlight = true;
-
-    sendMessage('manualDisconnect');
-
-    // Allow the WebSocket disconnect to reach the server before the HTTP
-    // queue-entry request. The two travel over different transports, so
-    // without this pause the server may receive the POST first and reject
-    // it because the user still appears to be in a game.
-    await new Promise((resolve) => setTimeout(resolve, 500));
 
     try {
+        backgroundRequeueAfterGameInFlight = true;
+
+        sendMessage('manualDisconnect');
+
+        // Allow the WebSocket disconnect to reach the server before the HTTP
+        // queue-entry request. The two travel over different transports, so
+        // without this pause the server may receive the POST first and reject
+        // it because the user still appears to be in a game.
+        await new Promise((resolve) => setTimeout(resolve, 500));
+
         const response = await fetch(`${process.env.NEXT_PUBLIC_ROOT_URL}/enter-queue`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -105,21 +110,18 @@ export async function runQuickMatchRequeueAfterGame(options: {
             const msg =
                 (result && typeof result.message === 'string' && result.message) ||
                 `Could not re-enter the queue. You can try again from Quick Match. If this persists, please report it in the ${TITLE_LOWER} discord.`;
-            window.alert(msg);
-            resetStates();
-            router.push('/');
-            return;
+            return { ok: false, message: msg };
         }
 
         resetStates();
         enterBackgroundQueue();
         router.push('/');
+        return { ok: true };
     } catch {
-        window.alert(
-            `Could not re-enter the queue (network error). Please try again from Quick Match or report in the ${TITLE_LOWER} discord.`
-        );
-        resetStates();
-        router.push('/');
+        return {
+            ok: false,
+            message: `Could not re-enter the queue (network error). Please try again from Quick Match or report in the ${TITLE_LOWER} discord.`,
+        };
     } finally {
         backgroundRequeueAfterGameInFlight = false;
     }

@@ -10,6 +10,7 @@ import { useUser } from '@/app/_contexts/User.context';
 import { useQueue } from '@/app/_contexts/Queue.context';
 import { useMatchSettings } from '@/app/_hooks/useMatchSettings';
 import { runQuickMatchRequeueAfterGame } from '@/app/_utils/quickMatchRequeueAfterGame';
+import { ErrorModal } from '@/app/_components/_sharedcomponents/Error/ErrorModal';
 
 function EndGameOptionsQuickMatch() {
     const router = useRouter();
@@ -28,6 +29,8 @@ function EndGameOptionsQuickMatch() {
     const [confirmConcedeBo3, setConfirmConcedeBo3] = React.useState(false);
     const [requeuePending, setRequeuePending] = React.useState(false);
     const requeueRunningRef = React.useRef(false);
+    const [requeueErrorOpen, setRequeueErrorOpen] = React.useState(false);
+    const [requeueErrorMessage, setRequeueErrorMessage] = React.useState('');
 
     // Server-driven countdown: re-render every second so displayed value stays in sync
     const [, setTick] = React.useState(0);
@@ -69,7 +72,7 @@ function EndGameOptionsQuickMatch() {
         requeueRunningRef.current = true;
         setRequeuePending(true);
         try {
-            await runQuickMatchRequeueAfterGame({
+            const result = await runQuickMatchRequeueAfterGame({
                 lobbyState,
                 connectedPlayer,
                 sendMessage,
@@ -81,6 +84,10 @@ function EndGameOptionsQuickMatch() {
                 gamesToWinFallback,
                 winHistoryGamesToWinMode: winHistory?.gamesToWinMode,
             });
+            if (!result.ok) {
+                setRequeueErrorMessage(result.message);
+                setRequeueErrorOpen(true);
+            }
         } finally {
             requeueRunningRef.current = false;
             setRequeuePending(false);
@@ -171,6 +178,13 @@ function EndGameOptionsQuickMatch() {
             },
             {} as Record<string, { user?: { username?: string } }>
         ) || {};
+
+    const handleRequeueErrorClose = () => {
+        setRequeueErrorOpen(false);
+        setRequeueErrorMessage('');
+        resetStates();
+        router.push('/');
+    };
 
     return (
         <>
@@ -273,6 +287,12 @@ function EndGameOptionsQuickMatch() {
                     <span className={descClass}>Return to main page.</span>
                 </div>
             </section>
+            <ErrorModal
+                open={requeueErrorOpen}
+                onClose={handleRequeueErrorClose}
+                title="Could not re-enter the queue"
+                errors={requeueErrorMessage}
+            />
         </>
     );
 }
