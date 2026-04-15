@@ -94,6 +94,6 @@ const _getHoloMaskImageName = (rarity: Rarity, effect?: string) => {
         case Rarity.Enchanted:
             return 'silver';
         default:
-            return '';
+            return 'silver';
     }
 }

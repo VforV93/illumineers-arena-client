@@ -529,9 +529,9 @@ const foilTopShine = (maskUrl: string) => ({
 });
 
 
-export const cardHoloStyle = (id: string, effect: 'iconic' | 'enchanted' = 'enchanted', variantEffect?: string) => {
+export const cardHoloStyle = (id: string, effect: Rarity, variantEffect?: string) => {
 
-    const maskUrl = HoloMaskCardImageURL(id, effect as Rarity, CardStyle.InPlay, variantEffect);
+    const maskUrl = HoloMaskCardImageURL(id, effect, CardStyle.InPlay, variantEffect);
     const effectConfig = variantEffect ? HOLO_EFFECT_CONFIGS[variantEffect] : undefined;
 
     if (effectConfig) {
@@ -741,5 +741,6 @@ export const cardHoloStyle = (id: string, effect: 'iconic' | 'enchanted' = 'ench
 export const isHolo = (rarity: Rarity) => {
     return rarity === Rarity.Enchanted ||
      rarity === Rarity.Iconic ||
-     rarity === Rarity.SpecialChallengeEnchanted
+     rarity === Rarity.SpecialChallengeEnchanted ||
+     rarity === Rarity.SpecialChallenge
 }

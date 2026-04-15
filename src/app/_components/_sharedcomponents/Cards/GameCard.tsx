@@ -62,12 +62,7 @@ const GameCard: React.FC<IGameCardProps> = ({
 
     const isHolo = card.variant && isHoloChecker(card.variant.rarity);
 
-    const holoEffect: 'iconic' | 'enchanted' | undefined =
-        card.variant?.rarity === Rarity.Iconic
-            ? 'iconic'
-            : card.variant?.rarity === Rarity.Enchanted || card.variant?.rarity === Rarity.SpecialChallengeEnchanted
-                ? 'enchanted'
-                : undefined;
+    const holoEffect: Rarity | undefined = card.variant?.rarity;
 
     const cardUrl = s3URLByCard(card, cardStyle, cardback);
     const fullCardUrl = s3URLByCard(card, CardStyle.Plain, cardback);

@@ -6,7 +6,8 @@ import { useScreenOrientation } from '@/app/_utils/useScreenOrientation';
 import MusicalNotesAnimation from './MusicalNotesAnimation';
 import { useGame } from '@/app/_contexts/Game.context';
 import { ICardData, IInkColor } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
-import { cardHoloStyle } from '@/app/_components/_sharedcomponents/Cards/HoloUtils';
+import { cardHoloStyle, isHolo } from '@/app/_components/_sharedcomponents/Cards/HoloUtils';
+import { Rarity } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 
 interface ILastPlayedCard {
     setId: {
@@ -16,6 +17,7 @@ interface ILastPlayedCard {
     variant?: {
         variantCardId: string;
         rarity: string;
+        effect?: string;
     };
     cardType: string;
     actionId: string;
@@ -57,7 +59,6 @@ function musicalNotesVisualScale(isNarrowMobile: boolean, isPortrait: boolean): 
 }
 
 const styles = {
-    holoStyle: cardHoloStyle,
     actionOverlay: (left: boolean, isNarrowMobile: boolean, isPortrait: boolean) => ({
         position: 'absolute' as const,
         top: 0,
@@ -183,7 +184,13 @@ const ActionAnimation: React.FC = () => {
                     sx={{
                         ...styles.actionCardBase,
                         width: cardWidth,
-                        ...(actionCardAnimation.card.variant?.rarity === 'enchanted' ? styles.holoStyle : {}),
+                        ...(actionCardAnimation.card.variant && isHolo(actionCardAnimation.card.variant.rarity as Rarity)
+                            ? cardHoloStyle(
+                                actionCardAnimation.card.variant.variantCardId,
+                                actionCardAnimation.card.variant.rarity as Rarity,
+                                actionCardAnimation.card.variant.effect,
+                            )
+                            : {}),
                         backgroundImage: `url(${s3URLByCard(actionCardAnimation.card as unknown as ICardData)})`,
                     }}
                 >
