@@ -60,7 +60,7 @@ const GameCard: React.FC<IGameCardProps> = ({
     const cardInOpponentsHand = card.controllerId !== connectedPlayer && card.zone === 'hand';
     const cardInOpponentsInkwellNotVisible = card.zone === 'inkwell' && !card.id;
 
-    const isHolo = card.variant && isHoloChecker(card.variant.rarity);
+    const isHolo = card.variant && isHoloChecker(card.variant.rarity, card.variant?.effect as Rarity | undefined);
 
     const holoEffect: Rarity | undefined = card.variant?.rarity;
 

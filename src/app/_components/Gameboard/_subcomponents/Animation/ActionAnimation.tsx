@@ -184,7 +184,7 @@ const ActionAnimation: React.FC = () => {
                     sx={{
                         ...styles.actionCardBase,
                         width: cardWidth,
-                        ...(actionCardAnimation.card.variant && isHolo(actionCardAnimation.card.variant.rarity as Rarity)
+                        ...(actionCardAnimation.card.variant && isHolo(actionCardAnimation.card.variant.rarity as Rarity, actionCardAnimation.card.variant.effect as Rarity | undefined)
                             ? cardHoloStyle(
                                 actionCardAnimation.card.variant.variantCardId,
                                 actionCardAnimation.card.variant.rarity as Rarity,

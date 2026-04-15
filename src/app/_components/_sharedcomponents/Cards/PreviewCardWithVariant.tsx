@@ -300,7 +300,7 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
                                         style={{ backgroundImage: `url(${s3URLByCardId(variant.id)})` }}
                                     />
                                     <div className="flex-1 flex flex-col gap-1 min-w-0">
-                                        { isHolo(variant.rarity) && (
+                                        { isHolo(variant.rarity, variant?.effect as Rarity | undefined) && (
                                             <BlackTooltip title="holo effect in game" placement="right">
                                                 <span className="card-holo-tag text-[0.625rem] font-bold relative z-[2]">
                                                     ✨ Holographic ✨

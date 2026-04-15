@@ -140,34 +140,34 @@ const radialGlare = (r: string, g: string, b: string, aInner: number, aMid: numb
 `;
 
 interface HoloEffectConfig {
-    // ::before
-    beforeBg: string;
-    beforeSize: string;
-    beforeRepeat: string;
-    /** Per-layer CSS background-blend-mode, comma-separated. Controls how bg layers blend with each other. */
-    beforeBgBlend?: string;
-    beforeAnimation: ReturnType<typeof keyframes>;
-    beforeDuration: string;
-    beforeBlend: string;
-    beforeOpacity: number;
-    beforeFilter: string;
-    angle?: string;
-    d?: string;
-    // ::after
-    afterBg: string;
-    afterSize: string;
-    afterRepeat: string;
-    afterBlend: string;
-    afterOpacity: number;
-    afterAnimation: ReturnType<typeof keyframes>;
-    afterDuration: string;
+  // ::before
+  beforeBg: string;
+  beforeSize: string;
+  beforeRepeat: string;
+  /** Per-layer CSS background-blend-mode, comma-separated. Controls how bg layers blend with each other. */
+  beforeBgBlend?: string;
+  beforeAnimation: ReturnType<typeof keyframes>;
+  beforeDuration: string;
+  beforeBlend: string;
+  beforeOpacity: number;
+  beforeFilter: string;
+  angle?: string;
+  d?: string;
+  // ::after
+  afterBg: string;
+  afterSize: string;
+  afterRepeat: string;
+  afterBlend: string;
+  afterOpacity: number;
+  afterAnimation: ReturnType<typeof keyframes>;
+  afterDuration: string;
 }
 
 const HOLO_EFFECT_CONFIGS: Record<string, HoloEffectConfig> = {
 
-    // Mirrors current enchanted style exactly
-    silver: {
-        beforeBg: `
+  // Mirrors current enchanted style exactly
+  silver: {
+    beforeBg: `
           url('/lorcana/holo/vertwavec.jpg'),
           url('/lorcana/holo/lore.jpg'),
           url('/lorcana/holo/satin.jpg'),
@@ -194,14 +194,14 @@ const HOLO_EFFECT_CONFIGS: Record<string, HoloEffectConfig> = {
             rgba(255, 255, 255, 0.00) 58%
           )
         `,
-        beforeSize: '220% 120%, 180% 120%, 80% 80%, 340% 220%, 220% 220%, 280% 280%',
-        beforeRepeat: 'repeat, no-repeat, repeat, repeat, no-repeat, repeat',
-        beforeAnimation: holoAnimation,
-        beforeDuration: '6s',
-        beforeBlend: 'darken',
-        beforeOpacity: 0.34,
-        beforeFilter: 'brightness(0.9) contrast(1.8) saturate(1.35)',
-        afterBg: `
+    beforeSize: '220% 120%, 180% 120%, 80% 80%, 340% 220%, 220% 220%, 280% 280%',
+    beforeRepeat: 'repeat, no-repeat, repeat, repeat, no-repeat, repeat',
+    beforeAnimation: holoAnimation,
+    beforeDuration: '6s',
+    beforeBlend: 'darken',
+    beforeOpacity: 0.34,
+    beforeFilter: 'brightness(0.9) contrast(1.8) saturate(1.35)',
+    afterBg: `
           radial-gradient(
             farthest-corner circle at 35% 60%,
             rgba(255, 255, 255, 0.85) 8%,
@@ -209,17 +209,17 @@ const HOLO_EFFECT_CONFIGS: Record<string, HoloEffectConfig> = {
             rgba(0, 0, 0, 0.55) 90%
           )
         `,
-        afterSize: '100% 100%',
-        afterRepeat: 'no-repeat',
-        afterBlend: 'overlay',
-        afterOpacity: 0.25,
-        afterAnimation: holoGlareAnimation,
-        afterDuration: '6s',
-    },
+    afterSize: '100% 100%',
+    afterRepeat: 'no-repeat',
+    afterBlend: 'overlay',
+    afterOpacity: 0.25,
+    afterAnimation: holoGlareAnimation,
+    afterDuration: '6s',
+  },
 
-    // Mirrors current iconic style exactly
-    lore: {
-        beforeBg: `
+  // Mirrors current iconic style exactly
+  lore: {
+    beforeBg: `
           url('/lorcana/holo/vertwavec.jpg'),
           url('/lorcana/holo/lore.jpg'),
           url('/lorcana/holo/satin.jpg'),
@@ -246,14 +246,14 @@ const HOLO_EFFECT_CONFIGS: Record<string, HoloEffectConfig> = {
             rgba(255, 255, 255, 0.00) 58%
           )
         `,
-        beforeSize: '220% 120%, 180% 120%, 80% 80%, 340% 220%, 220% 220%, 280% 280%',
-        beforeRepeat: 'repeat, no-repeat, repeat, repeat, no-repeat, repeat',
-        beforeAnimation: holoAnimation,
-        beforeDuration: '6s',
-        beforeBlend: 'darken',
-        beforeOpacity: 0.34,
-        beforeFilter: 'brightness(0.9) contrast(1.8) saturate(1.35)',
-        afterBg: `
+    beforeSize: '220% 120%, 180% 120%, 80% 80%, 340% 220%, 220% 220%, 280% 280%',
+    beforeRepeat: 'repeat, no-repeat, repeat, repeat, no-repeat, repeat',
+    beforeAnimation: holoAnimation,
+    beforeDuration: '6s',
+    beforeBlend: 'darken',
+    beforeOpacity: 0.34,
+    beforeFilter: 'brightness(0.9) contrast(1.8) saturate(1.35)',
+    afterBg: `
           url('/lorcana/holo/lore.jpg'),
           radial-gradient(
             farthest-corner circle at 35% 60%,
@@ -262,242 +262,242 @@ const HOLO_EFFECT_CONFIGS: Record<string, HoloEffectConfig> = {
             rgba(0, 0, 0, 0.55) 90%
           )
         `,
-        afterSize: 'cover, 140% 140%',
-        afterRepeat: 'no-repeat, no-repeat',
-        afterBlend: 'soft-light',
-        afterOpacity: 0.60,
-        afterAnimation: holoIconicGlareAnimation,
-        afterDuration: '6s',
-    },
+    afterSize: 'cover, 140% 140%',
+    afterRepeat: 'no-repeat, no-repeat',
+    afterBlend: 'soft-light',
+    afterOpacity: 0.60,
+    afterAnimation: holoIconicGlareAnimation,
+    afterDuration: '6s',
+  },
 
-    lava: {
-        // lava.png is the texture mask: multiply blends it with lava-gradient beneath,
-        // so dark crust blocks color and bright channels let the warm gradient through
-        beforeBg: newBeforeBg('lava.png', 'lava-gradient.png'),
-        beforeSize: NEW_BEFORE_SIZE,
-        beforeRepeat: NEW_BEFORE_REPEAT,
-        beforeBgBlend: 'multiply, normal, overlay, normal',
-        beforeAnimation: holoLavaMixAnimation,
-        beforeDuration: '10s',
-        beforeBlend: 'multiply',
-        beforeOpacity: 0.35,
-        beforeFilter: 'brightness(0.9) contrast(1.8) saturate(2.2)',
-        // 3-zone glare: orange fire core, white sparkle highlight, cyan wave shimmer
-        afterBg: `
+  lava: {
+    // lava.png is the texture mask: multiply blends it with lava-gradient beneath,
+    // so dark crust blocks color and bright channels let the warm gradient through
+    beforeBg: newBeforeBg('lava.png', 'lava-gradient.png'),
+    beforeSize: NEW_BEFORE_SIZE,
+    beforeRepeat: NEW_BEFORE_REPEAT,
+    beforeBgBlend: 'multiply, normal, overlay, normal',
+    beforeAnimation: holoLavaMixAnimation,
+    beforeDuration: '10s',
+    beforeBlend: 'multiply',
+    beforeOpacity: 0.35,
+    beforeFilter: 'brightness(0.9) contrast(1.8) saturate(2.2)',
+    // 3-zone glare: orange fire core, white sparkle highlight, cyan wave shimmer
+    afterBg: `
           ${radialGlare('255', '120', '0', 0.80, 0.40)},
           radial-gradient(ellipse 50% 50% at 72% 28%, rgba(255, 255, 180, 0.55) 0%, rgba(255, 255, 255, 0) 65%),
           radial-gradient(ellipse 70% 40% at 28% 72%, rgba(0, 200, 255, 0.35) 0%, rgba(0, 0, 0, 0) 65%)
         `,
-        afterSize: '140% 140%, 120% 120%, 150% 150%',
-        afterRepeat: 'no-repeat, no-repeat, no-repeat',
-        afterBlend: 'screen',
-        afterOpacity: 0.35,
-        afterAnimation: holoGlareAnimation,
-        afterDuration: '10s',
-    },
+    afterSize: '140% 140%, 120% 120%, 150% 150%',
+    afterRepeat: 'no-repeat, no-repeat, no-repeat',
+    afterBlend: 'screen',
+    afterOpacity: 0.35,
+    afterAnimation: holoGlareAnimation,
+    afterDuration: '10s',
+  },
 
-    magma: {
-        beforeBg: newBeforeBg('lava.png', 'lava-gradient.png'),
-        beforeSize: NEW_BEFORE_SIZE,
-        beforeRepeat: NEW_BEFORE_REPEAT,
-        beforeBgBlend: 'multiply, normal, overlay, normal',
-        beforeAnimation: holoLavaMixAnimation,
-        beforeDuration: '10s',
-        beforeBlend: 'color-dodge',
-        beforeOpacity: 0.7,
-        beforeFilter: 'brightness(0.9) contrast(1.8) saturate(2.2)',
-        afterBg: `
+  magma: {
+    beforeBg: newBeforeBg('lava.png', 'lava-gradient.png'),
+    beforeSize: NEW_BEFORE_SIZE,
+    beforeRepeat: NEW_BEFORE_REPEAT,
+    beforeBgBlend: 'multiply, normal, overlay, normal',
+    beforeAnimation: holoLavaMixAnimation,
+    beforeDuration: '10s',
+    beforeBlend: 'color-dodge',
+    beforeOpacity: 0.7,
+    beforeFilter: 'brightness(0.9) contrast(1.8) saturate(2.2)',
+    afterBg: `
           ${radialGlare('255', '120', '0', 0.80, 0.40)},
           radial-gradient(ellipse 50% 50% at 72% 28%, rgba(255, 255, 180, 0.55) 0%, rgba(255, 255, 255, 0) 65%),
           radial-gradient(ellipse 70% 40% at 28% 72%, rgba(0, 200, 255, 0.35) 0%, rgba(0, 0, 0, 0) 65%)
         `,
-        afterSize: '140% 140%, 120% 120%, 150% 150%',
-        afterRepeat: 'no-repeat, no-repeat, no-repeat',
-        afterBlend: 'screen',
-        afterOpacity: 0.35,
-        afterAnimation: holoGlareAnimation,
-        afterDuration: '10s',
-    },
+    afterSize: '140% 140%, 120% 120%, 150% 150%',
+    afterRepeat: 'no-repeat, no-repeat, no-repeat',
+    afterBlend: 'screen',
+    afterOpacity: 0.35,
+    afterAnimation: holoGlareAnimation,
+    afterDuration: '10s',
+  },
 
-    glitter: {
-        beforeBg: newBeforeBg('glitter-pattern.png', 'glitter-gradient.png'),
-        beforeSize: NEW_BEFORE_SIZE,
-        beforeRepeat: NEW_BEFORE_REPEAT,
-        beforeAnimation: holoGlitterAnimation,
-        beforeDuration: '2s',
-        beforeBlend: 'screen',
-        beforeOpacity: 0.55,
-        beforeFilter: 'brightness(1.2) contrast(1.5) saturate(2.0)',
-        afterBg: radialGlare('255', '255', '255', 0.90, 0.60),
-        afterSize: '140% 140%',
-        afterRepeat: 'no-repeat',
-        afterBlend: 'overlay',
-        afterOpacity: 0.40,
-        afterAnimation: holoGlareAnimation,
-        afterDuration: '2s',
-    },
+  glitter: {
+    beforeBg: newBeforeBg('glitter-pattern.png', 'glitter-gradient.png'),
+    beforeSize: NEW_BEFORE_SIZE,
+    beforeRepeat: NEW_BEFORE_REPEAT,
+    beforeAnimation: holoGlitterAnimation,
+    beforeDuration: '2s',
+    beforeBlend: 'screen',
+    beforeOpacity: 0.55,
+    beforeFilter: 'brightness(1.2) contrast(1.5) saturate(2.0)',
+    afterBg: radialGlare('255', '255', '255', 0.90, 0.60),
+    afterSize: '140% 140%',
+    afterRepeat: 'no-repeat',
+    afterBlend: 'overlay',
+    afterOpacity: 0.40,
+    afterAnimation: holoGlareAnimation,
+    afterDuration: '2s',
+  },
 
-    satin: {
-        beforeBg: newBeforeBg('satin-noise.png', 'satin-gradient.png'),
-        beforeSize: NEW_BEFORE_SIZE,
-        beforeRepeat: NEW_BEFORE_REPEAT,
-        beforeAnimation: holoSatinAnimation,
-        beforeDuration: '8s',
-        beforeBlend: 'overlay',
-        beforeOpacity: 0.38,
-        beforeFilter: 'brightness(1.05) contrast(1.4) saturate(0.9)',
-        angle: '45deg',
-        afterBg: radialGlare('255', '255', '255', 0.70, 0.30),
-        afterSize: '200% 200%',
-        afterRepeat: 'no-repeat',
-        afterBlend: 'overlay',
-        afterOpacity: 0.20,
-        afterAnimation: holoGlareAnimation,
-        afterDuration: '8s',
-    },
+  satin: {
+    beforeBg: newBeforeBg('satin-noise.png', 'satin-gradient.png'),
+    beforeSize: NEW_BEFORE_SIZE,
+    beforeRepeat: NEW_BEFORE_REPEAT,
+    beforeAnimation: holoSatinAnimation,
+    beforeDuration: '8s',
+    beforeBlend: 'overlay',
+    beforeOpacity: 0.38,
+    beforeFilter: 'brightness(1.05) contrast(1.4) saturate(0.9)',
+    angle: '45deg',
+    afterBg: radialGlare('255', '255', '255', 0.70, 0.30),
+    afterSize: '200% 200%',
+    afterRepeat: 'no-repeat',
+    afterBlend: 'overlay',
+    afterOpacity: 0.20,
+    afterAnimation: holoGlareAnimation,
+    afterDuration: '8s',
+  },
 
-    seawave: {
-        beforeBg: newBeforeBg('seawave.png', 'seawave-gradient.png'),
-        beforeSize: NEW_BEFORE_SIZE,
-        beforeRepeat: NEW_BEFORE_REPEAT,
-        beforeBgBlend: 'multiply, normal, overlay, normal',
-        beforeAnimation: holoSeaWaveAnimation,
-        beforeDuration: '16s',
-        beforeBlend: 'screen',
-        beforeOpacity: 0.45,
-        beforeFilter: 'brightness(0.95) contrast(1.7) saturate(1.8)',
-        afterBg: radialGlare('0', '220', '255', 0.75, 0.40),
-        afterSize: '140% 140%',
-        afterRepeat: 'no-repeat',
-        afterBlend: 'overlay',
-        afterOpacity: 0.22,
-        afterAnimation: holoGlareAnimation,
-        afterDuration: '9s',
-    },
+  seawave: {
+    beforeBg: newBeforeBg('seawave.png', 'seawave-gradient.png'),
+    beforeSize: NEW_BEFORE_SIZE,
+    beforeRepeat: NEW_BEFORE_REPEAT,
+    beforeBgBlend: 'multiply, normal, overlay, normal',
+    beforeAnimation: holoSeaWaveAnimation,
+    beforeDuration: '16s',
+    beforeBlend: 'screen',
+    beforeOpacity: 0.45,
+    beforeFilter: 'brightness(0.95) contrast(1.7) saturate(1.8)',
+    afterBg: radialGlare('0', '220', '255', 0.75, 0.40),
+    afterSize: '140% 140%',
+    afterRepeat: 'no-repeat',
+    afterBlend: 'overlay',
+    afterOpacity: 0.22,
+    afterAnimation: holoGlareAnimation,
+    afterDuration: '9s',
+  },
 
-    verticalwave: {
-        beforeBg: newBeforeBg('seawave.png', 'seawave-gradient.png'),
-        beforeSize: NEW_BEFORE_SIZE,
-        beforeRepeat: NEW_BEFORE_REPEAT,
-        beforeBgBlend: 'multiply, normal, overlay, normal',
-        beforeAnimation: holoSeaWaveAnimation,
-        beforeDuration: '14s',
-        beforeBlend: 'hard-light',
-        beforeOpacity: 0.45,
-        beforeFilter: 'brightness(0.95) contrast(1.7) saturate(1.8)',
-        angle: '90deg',
-        afterBg: radialGlare('0', '220', '255', 0.75, 0.40),
-        afterSize: '140% 140%',
-        afterRepeat: 'no-repeat',
-        afterBlend: 'overlay',
-        afterOpacity: 0.22,
-        afterAnimation: holoGlareAnimation,
-        afterDuration: '8s',
-    },
+  verticalwave: {
+    beforeBg: newBeforeBg('seawave.png', 'seawave-gradient.png'),
+    beforeSize: NEW_BEFORE_SIZE,
+    beforeRepeat: NEW_BEFORE_REPEAT,
+    beforeBgBlend: 'multiply, normal, overlay, normal',
+    beforeAnimation: holoSeaWaveAnimation,
+    beforeDuration: '14s',
+    beforeBlend: 'hard-light',
+    beforeOpacity: 0.45,
+    beforeFilter: 'brightness(0.95) contrast(1.7) saturate(1.8)',
+    angle: '90deg',
+    afterBg: radialGlare('0', '220', '255', 0.75, 0.40),
+    afterSize: '140% 140%',
+    afterRepeat: 'no-repeat',
+    afterBlend: 'overlay',
+    afterOpacity: 0.22,
+    afterAnimation: holoGlareAnimation,
+    afterDuration: '8s',
+  },
 
-    calendarwave: {
-        beforeBg: newBeforeBg('seawave.png', 'seawave-gradient.png'),
-        beforeSize: NEW_BEFORE_SIZE,
-        beforeRepeat: NEW_BEFORE_REPEAT,
-        beforeAnimation: holoAnimation,
-        beforeDuration: '7s',
-        beforeBlend: 'darken',
-        beforeOpacity: 0.38,
-        beforeFilter: 'brightness(1.0) contrast(1.8) saturate(1.4)',
-        afterBg: radialGlare('255', '180', '120', 0.75, 0.40),
-        afterSize: '140% 140%',
-        afterRepeat: 'no-repeat',
-        afterBlend: 'overlay',
-        afterOpacity: 0.22,
-        afterAnimation: holoGlareAnimation,
-        afterDuration: '7s',
-    },
+  calendarwave: {
+    beforeBg: newBeforeBg('seawave.png', 'seawave-gradient.png'),
+    beforeSize: NEW_BEFORE_SIZE,
+    beforeRepeat: NEW_BEFORE_REPEAT,
+    beforeAnimation: holoAnimation,
+    beforeDuration: '7s',
+    beforeBlend: 'darken',
+    beforeOpacity: 0.38,
+    beforeFilter: 'brightness(1.0) contrast(1.8) saturate(1.4)',
+    afterBg: radialGlare('255', '180', '120', 0.75, 0.40),
+    afterSize: '140% 140%',
+    afterRepeat: 'no-repeat',
+    afterBlend: 'overlay',
+    afterOpacity: 0.22,
+    afterAnimation: holoGlareAnimation,
+    afterDuration: '7s',
+  },
 
-    rainbowpillars: {
-        beforeBg: newBeforeBg('vertwavec.jpg', 'seawave-gradient.png'),
-        beforeSize: '200% 200%, 200% 100%, cover, 180px 220%',
-        beforeRepeat: NEW_BEFORE_REPEAT,
-        beforeAnimation: holoAnimation,
-        beforeDuration: '5s',
-        beforeBlend: 'screen',
-        beforeOpacity: 0.42,
-        beforeFilter: 'brightness(1.0) contrast(1.6) saturate(2.2)',
-        angle: '0deg',
-        d: '180px',
-        afterBg: radialGlare('255', '255', '255', 0.90, 0.50),
-        afterSize: '140% 140%',
-        afterRepeat: 'no-repeat',
-        afterBlend: 'overlay',
-        afterOpacity: 0.30,
-        afterAnimation: holoGlareAnimation,
-        afterDuration: '5s',
-    },
+  rainbowpillars: {
+    beforeBg: newBeforeBg('vertwavec.jpg', 'seawave-gradient.png'),
+    beforeSize: '200% 200%, 200% 100%, cover, 180px 220%',
+    beforeRepeat: NEW_BEFORE_REPEAT,
+    beforeAnimation: holoAnimation,
+    beforeDuration: '5s',
+    beforeBlend: 'screen',
+    beforeOpacity: 0.42,
+    beforeFilter: 'brightness(1.0) contrast(1.6) saturate(2.2)',
+    angle: '0deg',
+    d: '180px',
+    afterBg: radialGlare('255', '255', '255', 0.90, 0.50),
+    afterSize: '140% 140%',
+    afterRepeat: 'no-repeat',
+    afterBlend: 'overlay',
+    afterOpacity: 0.30,
+    afterAnimation: holoGlareAnimation,
+    afterDuration: '5s',
+  },
 
-    tempest: {
-        beforeBg: newBeforeBg('tempest.png', 'tempest-gradient.png'),
-        beforeSize: NEW_BEFORE_SIZE,
-        beforeRepeat: NEW_BEFORE_REPEAT,
-        beforeBgBlend: 'multiply, normal, overlay, normal',
-        beforeAnimation: holoTempestAnimation,
-        beforeDuration: '6s',
-        beforeBlend: 'overlay',
-        beforeOpacity: 0.7,
-        beforeFilter: 'brightness(1.1) contrast(2.0) saturate(1.7)',
-        afterBg: radialGlare('160', '80', '255', 0.80, 0.50),
-        afterSize: '140% 140%',
-        afterRepeat: 'no-repeat',
-        afterBlend: 'screen',
-        afterOpacity: 0.35,
-        afterAnimation: holoGlareAnimation,
-        afterDuration: '3s',
-    },
+  tempest: {
+    beforeBg: newBeforeBg('tempest.png', 'tempest-gradient.png'),
+    beforeSize: NEW_BEFORE_SIZE,
+    beforeRepeat: NEW_BEFORE_REPEAT,
+    beforeBgBlend: 'multiply, normal, overlay, normal',
+    beforeAnimation: holoTempestAnimation,
+    beforeDuration: '6s',
+    beforeBlend: 'overlay',
+    beforeOpacity: 0.7,
+    beforeFilter: 'brightness(1.1) contrast(2.0) saturate(1.7)',
+    afterBg: radialGlare('160', '80', '255', 0.80, 0.50),
+    afterSize: '140% 140%',
+    afterRepeat: 'no-repeat',
+    afterBlend: 'screen',
+    afterOpacity: 0.35,
+    afterAnimation: holoGlareAnimation,
+    afterDuration: '3s',
+  },
 
-    freeform1: {
-        beforeBg: newBeforeBg('satin-noise.png', 'glitter-gradient.png'),
-        beforeSize: NEW_BEFORE_SIZE,
-        beforeRepeat: NEW_BEFORE_REPEAT,
-        beforeAnimation: holoAnimation,
-        beforeDuration: '4s',
-        beforeBlend: 'screen',
-        beforeOpacity: 0.45,
-        beforeFilter: 'brightness(1.15) contrast(1.8) saturate(2.0)',
-        angle: '55deg',
-        afterBg: radialGlare('255', '0', '200', 0.80, 0.45),
-        afterSize: '140% 140%',
-        afterRepeat: 'no-repeat',
-        afterBlend: 'overlay',
-        afterOpacity: 0.30,
-        afterAnimation: holoGlareAnimation,
-        afterDuration: '4s',
-    },
+  freeform1: {
+    beforeBg: newBeforeBg('satin-noise.png', 'glitter-gradient.png'),
+    beforeSize: NEW_BEFORE_SIZE,
+    beforeRepeat: NEW_BEFORE_REPEAT,
+    beforeAnimation: holoAnimation,
+    beforeDuration: '4s',
+    beforeBlend: 'screen',
+    beforeOpacity: 0.45,
+    beforeFilter: 'brightness(1.15) contrast(1.8) saturate(2.0)',
+    angle: '55deg',
+    afterBg: radialGlare('255', '0', '200', 0.80, 0.45),
+    afterSize: '140% 140%',
+    afterRepeat: 'no-repeat',
+    afterBlend: 'overlay',
+    afterOpacity: 0.30,
+    afterAnimation: holoGlareAnimation,
+    afterDuration: '4s',
+  },
 
-    freeform2: {
-        beforeBg: newBeforeBg('satin-noise.png', 'glitter-gradient.png'),
-        beforeSize: NEW_BEFORE_SIZE,
-        beforeRepeat: NEW_BEFORE_REPEAT,
-        beforeAnimation: holoAnimation,
-        beforeDuration: '5s',
-        beforeBlend: 'screen',
-        beforeOpacity: 0.45,
-        beforeFilter: 'brightness(1.15) contrast(1.8) saturate(2.0)',
-        angle: '135deg',
-        afterBg: radialGlare('0', '200', '255', 0.80, 0.45),
-        afterSize: '140% 140%',
-        afterRepeat: 'no-repeat',
-        afterBlend: 'overlay',
-        afterOpacity: 0.30,
-        afterAnimation: holoGlareAnimation,
-        afterDuration: '5s',
-    },
+  freeform2: {
+    beforeBg: newBeforeBg('satin-noise.png', 'glitter-gradient.png'),
+    beforeSize: NEW_BEFORE_SIZE,
+    beforeRepeat: NEW_BEFORE_REPEAT,
+    beforeAnimation: holoAnimation,
+    beforeDuration: '5s',
+    beforeBlend: 'screen',
+    beforeOpacity: 0.45,
+    beforeFilter: 'brightness(1.15) contrast(1.8) saturate(2.0)',
+    angle: '135deg',
+    afterBg: radialGlare('0', '200', '255', 0.80, 0.45),
+    afterSize: '140% 140%',
+    afterRepeat: 'no-repeat',
+    afterBlend: 'overlay',
+    afterOpacity: 0.30,
+    afterAnimation: holoGlareAnimation,
+    afterDuration: '5s',
+  },
 };
 
 // Shared .foil-top-shine style — identical across all effects
 const foilTopShine = (maskUrl: string) => ({
-    position: 'absolute',
-    inset: 0,
-    borderRadius: '0.5rem',
-    pointerEvents: 'none',
-    backgroundImage: `
+  position: 'absolute',
+  inset: 0,
+  borderRadius: '0.5rem',
+  pointerEvents: 'none',
+  backgroundImage: `
       linear-gradient(
         90deg,
         rgba(255, 255, 255, 0) 0%,
@@ -512,113 +512,113 @@ const foilTopShine = (maskUrl: string) => ({
         rgba(255, 255, 255, 0) 18px
       )
     `,
-    backgroundSize: '300% 300%, 160% 160%',
-    backgroundPosition: '50% 50%, 50% 50%',
-    backgroundRepeat: 'no-repeat, repeat',
-    mixBlendMode: 'overlay',
-    opacity: 0.28,
-    transform: 'translateZ(0)',
-    WebkitMaskImage: `url(${maskUrl})`,
-    WebkitMaskSize: 'cover',
-    WebkitMaskRepeat: 'no-repeat',
-    maskImage: `url(${maskUrl})`,
-    maskSize: 'cover',
-    maskRepeat: 'no-repeat',
-    animation: `${holoAnimation} 9s linear infinite`,
-    zIndex: 3,
+  backgroundSize: '300% 300%, 160% 160%',
+  backgroundPosition: '50% 50%, 50% 50%',
+  backgroundRepeat: 'no-repeat, repeat',
+  mixBlendMode: 'overlay',
+  opacity: 0.28,
+  transform: 'translateZ(0)',
+  WebkitMaskImage: `url(${maskUrl})`,
+  WebkitMaskSize: 'cover',
+  WebkitMaskRepeat: 'no-repeat',
+  maskImage: `url(${maskUrl})`,
+  maskSize: 'cover',
+  maskRepeat: 'no-repeat',
+  animation: `${holoAnimation} 9s linear infinite`,
+  zIndex: 3,
 });
 
 
 export const cardHoloStyle = (id: string, effect: Rarity, variantEffect?: string) => {
 
-    const maskUrl = HoloMaskCardImageURL(id, effect, CardStyle.InPlay, variantEffect);
-    const effectConfig = variantEffect ? HOLO_EFFECT_CONFIGS[variantEffect] : undefined;
+  const maskUrl = HoloMaskCardImageURL(id, effect, CardStyle.InPlay, variantEffect);
+  const effectConfig = variantEffect ? HOLO_EFFECT_CONFIGS[variantEffect] : undefined;
 
-    if (effectConfig) {
-        return {
-            '--d': effectConfig.d ?? '360px',
-            '--angle': effectConfig.angle ?? '120deg',
-            '--topmask': `url(${maskUrl})`,
-            position: 'relative',
-            overflow: 'hidden',
-            isolation: 'isolate',
-            zIndex: 1,
-            '&::before': {
-                content: '""',
-                position: 'absolute',
-                display: 'block',
-                width: '100%',
-                top: 0,
-                left: 0,
-                right: 0,
-                bottom: 0,
-                borderRadius: '0.5rem',
-                pointerEvents: 'none',
-                backgroundImage: effectConfig.beforeBg,
-                backgroundSize: effectConfig.beforeSize,
-                backgroundRepeat: effectConfig.beforeRepeat,
-                backgroundPosition: '50% 0%, 50% 0%, center, 0% 50%',
-                ...(effectConfig.beforeBgBlend ? { backgroundBlendMode: effectConfig.beforeBgBlend } : {}),
-                WebkitMaskImage: `url(${maskUrl})`,
-                WebkitMaskSize: 'cover',
-                WebkitMaskRepeat: 'no-repeat',
-                WebkitMaskPosition: 'center',
-                WebkitMaskSourceType: 'luminance',
-                maskImage: `url(${maskUrl})`,
-                maskSize: 'cover',
-                maskRepeat: 'no-repeat',
-                maskPosition: 'center',
-                maskMode: 'luminance',
-                animation: `${effectConfig.beforeAnimation} ${effectConfig.beforeDuration} linear infinite`,
-                mixBlendMode: effectConfig.beforeBlend,
-                opacity: effectConfig.beforeOpacity,
-                filter: effectConfig.beforeFilter,
-                zIndex: 1,
-            },
-            '&::after': {
-                content: '""',
-                position: 'absolute',
-                inset: 0,
-                borderRadius: '0.5rem',
-                pointerEvents: 'none',
-                backgroundImage: effectConfig.afterBg,
-                backgroundSize: effectConfig.afterSize,
-                backgroundRepeat: effectConfig.afterRepeat,
-                backgroundPosition: '35% 60%',
-                mixBlendMode: effectConfig.afterBlend,
-                opacity: effectConfig.afterOpacity,
-                animation: `${effectConfig.afterAnimation} ${effectConfig.afterDuration} linear infinite`,
-                zIndex: 2,
-            },
-            '& .foil-top-shine': foilTopShine(maskUrl),
-        };
-    }
-
-    // Fallback — existing isIconic branch, unchanged
-    const isIconic = effect === 'iconic';
+  if (effectConfig) {
     return {
-        '--d': '360px',
-        '--angle': '120deg',
-        '--texture-vertwavec': 'url(/lorcana/holo/vertwavec.jpg)',
-        '--texture-horizwavec': 'url(/lorcana/holo/lore.jpg)',
-        '--tex-satin': 'url(/lorcana/holo/satin.jpg)',
-        '--topmask': `url(${maskUrl})`,
-        position: 'relative',
-        overflow: 'hidden',
-        isolation: 'isolate',
+      '--d': effectConfig.d ?? '360px',
+      '--angle': effectConfig.angle ?? '120deg',
+      '--topmask': `url(${maskUrl})`,
+      position: 'relative',
+      overflow: 'hidden',
+      isolation: 'isolate',
+      zIndex: 1,
+      '&::before': {
+        content: '""',
+        position: 'absolute',
+        display: 'block',
+        width: '100%',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        borderRadius: '0.5rem',
+        pointerEvents: 'none',
+        backgroundImage: effectConfig.beforeBg,
+        backgroundSize: effectConfig.beforeSize,
+        backgroundRepeat: effectConfig.beforeRepeat,
+        backgroundPosition: '50% 0%, 50% 0%, center, 0% 50%',
+        ...(effectConfig.beforeBgBlend ? { backgroundBlendMode: effectConfig.beforeBgBlend } : {}),
+        WebkitMaskImage: `url(${maskUrl})`,
+        WebkitMaskSize: 'cover',
+        WebkitMaskRepeat: 'no-repeat',
+        WebkitMaskPosition: 'center',
+        WebkitMaskSourceType: 'luminance',
+        maskImage: `url(${maskUrl})`,
+        maskSize: 'cover',
+        maskRepeat: 'no-repeat',
+        maskPosition: 'center',
+        maskMode: 'luminance',
+        animation: `${effectConfig.beforeAnimation} ${effectConfig.beforeDuration} linear infinite`,
+        mixBlendMode: effectConfig.beforeBlend,
+        opacity: effectConfig.beforeOpacity,
+        filter: effectConfig.beforeFilter,
         zIndex: 1,
-        '&::before': {
-            content: '""',
-            position: 'absolute',
-            display: 'block',
-            width: '100%',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            borderRadius: '0.5rem',
-            pointerEvents: 'none',
-            backgroundImage: `
+      },
+      '&::after': {
+        content: '""',
+        position: 'absolute',
+        inset: 0,
+        borderRadius: '0.5rem',
+        pointerEvents: 'none',
+        backgroundImage: effectConfig.afterBg,
+        backgroundSize: effectConfig.afterSize,
+        backgroundRepeat: effectConfig.afterRepeat,
+        backgroundPosition: '35% 60%',
+        mixBlendMode: effectConfig.afterBlend,
+        opacity: effectConfig.afterOpacity,
+        animation: `${effectConfig.afterAnimation} ${effectConfig.afterDuration} linear infinite`,
+        zIndex: 2,
+      },
+      '& .foil-top-shine': foilTopShine(maskUrl),
+    };
+  }
+
+  // Fallback — existing isIconic branch, unchanged
+  const isIconic = effect === 'iconic';
+  return {
+    '--d': '360px',
+    '--angle': '120deg',
+    '--texture-vertwavec': 'url(/lorcana/holo/vertwavec.jpg)',
+    '--texture-horizwavec': 'url(/lorcana/holo/lore.jpg)',
+    '--tex-satin': 'url(/lorcana/holo/satin.jpg)',
+    '--topmask': `url(${maskUrl})`,
+    position: 'relative',
+    overflow: 'hidden',
+    isolation: 'isolate',
+    zIndex: 1,
+    '&::before': {
+      content: '""',
+      position: 'absolute',
+      display: 'block',
+      width: '100%',
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+      borderRadius: '0.5rem',
+      pointerEvents: 'none',
+      backgroundImage: `
               var(--texture-vertwavec),
               var(--texture-horizwavec),
               var(--tex-satin),
@@ -645,33 +645,33 @@ export const cardHoloStyle = (id: string, effect: Rarity, variantEffect?: string
                 rgba(255, 255, 255, 0.00) 58%
               )
             `,
-            backgroundSize: '220% 120%, 180% 120%, 80% 80%, 340% 220%, 220% 220%, 280% 280%',
-            backgroundRepeat: 'repeat, no-repeat, repeat, repeat, no-repeat, repeat',
-            backgroundPosition: '0% 0%, 20% 20%, 50% 50%, 0% 50%, 0% 0%, 50% 50%',
-            WebkitMaskImage: `url(${maskUrl})`,
-            WebkitMaskSize: 'cover',
-            WebkitMaskRepeat: 'no-repeat',
-            WebkitMaskPosition: 'center',
-            WebkitMaskSourceType: 'luminance',
-            maskImage: `url(${maskUrl})`,
-            maskSize: 'cover',
-            maskRepeat: 'no-repeat',
-            maskPosition: 'center',
-            maskMode: 'luminance',
-            animation: `${holoAnimation} 6s linear infinite`,
-            mixBlendMode: 'darken',
-            opacity: 0.34,
-            filter: 'brightness(0.9) contrast(1.8) saturate(1.35)',
-            zIndex: 1,
-        },
-        '&::after': {
-            content: '""',
-            position: 'absolute',
-            inset: 0,
-            borderRadius: '0.5rem',
-            pointerEvents: 'none',
-            backgroundImage: isIconic
-            ? `
+      backgroundSize: '220% 120%, 180% 120%, 80% 80%, 340% 220%, 220% 220%, 280% 280%',
+      backgroundRepeat: 'repeat, no-repeat, repeat, repeat, no-repeat, repeat',
+      backgroundPosition: '0% 0%, 20% 20%, 50% 50%, 0% 50%, 0% 0%, 50% 50%',
+      WebkitMaskImage: `url(${maskUrl})`,
+      WebkitMaskSize: 'cover',
+      WebkitMaskRepeat: 'no-repeat',
+      WebkitMaskPosition: 'center',
+      WebkitMaskSourceType: 'luminance',
+      maskImage: `url(${maskUrl})`,
+      maskSize: 'cover',
+      maskRepeat: 'no-repeat',
+      maskPosition: 'center',
+      maskMode: 'luminance',
+      animation: `${holoAnimation} 6s linear infinite`,
+      mixBlendMode: 'darken',
+      opacity: 0.34,
+      filter: 'brightness(0.9) contrast(1.8) saturate(1.35)',
+      zIndex: 1,
+    },
+    '&::after': {
+      content: '""',
+      position: 'absolute',
+      inset: 0,
+      borderRadius: '0.5rem',
+      pointerEvents: 'none',
+      backgroundImage: isIconic
+        ? `
               var(--texture-horizwavec),
               radial-gradient(
                 farthest-corner circle at 35% 60%,
@@ -680,7 +680,7 @@ export const cardHoloStyle = (id: string, effect: Rarity, variantEffect?: string
                 rgba(0, 0, 0, 0.55) 90%
               )
             `
-            : `
+        : `
               radial-gradient(
                 farthest-corner circle at 35% 60%,
                 rgba(255, 255, 255, 0.85) 8%,
@@ -688,22 +688,22 @@ export const cardHoloStyle = (id: string, effect: Rarity, variantEffect?: string
                 rgba(0, 0, 0, 0.55) 90%
               )
             `,
-            backgroundSize: isIconic ? 'cover, 140% 140%' : '100% 100%',
-            backgroundRepeat: isIconic ? 'no-repeat, no-repeat' : 'no-repeat',
-            backgroundPosition: isIconic ? 'center, 28% 62%' : '28% 62%',
-            mixBlendMode: isIconic ? 'soft-light' : 'overlay',
-            opacity: isIconic ? 0.6 : 0.25,
-            animation: isIconic
-                ? `${holoIconicGlareAnimation} 6s linear infinite`
-                : `${holoGlareAnimation} 6s linear infinite`,
-            zIndex: 2,
-        },
-        '& .foil-top-shine': {
-            position: 'absolute',
-            inset: 0,
-            borderRadius: '0.5rem',
-            pointerEvents: 'none',
-            backgroundImage: `
+      backgroundSize: isIconic ? 'cover, 140% 140%' : '100% 100%',
+      backgroundRepeat: isIconic ? 'no-repeat, no-repeat' : 'no-repeat',
+      backgroundPosition: isIconic ? 'center, 28% 62%' : '28% 62%',
+      mixBlendMode: isIconic ? 'soft-light' : 'overlay',
+      opacity: isIconic ? 0.6 : 0.25,
+      animation: isIconic
+        ? `${holoIconicGlareAnimation} 6s linear infinite`
+        : `${holoGlareAnimation} 6s linear infinite`,
+      zIndex: 2,
+    },
+    '& .foil-top-shine': {
+      position: 'absolute',
+      inset: 0,
+      borderRadius: '0.5rem',
+      pointerEvents: 'none',
+      backgroundImage: `
               linear-gradient(
                 90deg,
                 rgba(255, 255, 255, 0) 0%,
@@ -718,29 +718,33 @@ export const cardHoloStyle = (id: string, effect: Rarity, variantEffect?: string
                 rgba(255, 255, 255, 0) 18px
               )
             `,
-            backgroundSize: '300% 300%, 160% 160%',
-            backgroundPosition: '50% 50%, 50% 50%',
-            backgroundRepeat: 'no-repeat, repeat',
-            mixBlendMode: 'overlay',
-            opacity: 0.28,
-            transform: 'translateZ(0)',
-            WebkitMaskImage: 'var(--topmask)',
-            WebkitMaskSize: 'cover',
-            WebkitMaskRepeat: 'no-repeat',
-            maskImage: 'var(--topmask)',
-            maskSize: 'cover',
-            maskRepeat: 'no-repeat',
-            animation: `${holoAnimation} 9s linear infinite`,
-            zIndex: 3,
-        },
-    };
+      backgroundSize: '300% 300%, 160% 160%',
+      backgroundPosition: '50% 50%, 50% 50%',
+      backgroundRepeat: 'no-repeat, repeat',
+      mixBlendMode: 'overlay',
+      opacity: 0.28,
+      transform: 'translateZ(0)',
+      WebkitMaskImage: 'var(--topmask)',
+      WebkitMaskSize: 'cover',
+      WebkitMaskRepeat: 'no-repeat',
+      maskImage: 'var(--topmask)',
+      maskSize: 'cover',
+      maskRepeat: 'no-repeat',
+      animation: `${holoAnimation} 9s linear infinite`,
+      zIndex: 3,
+    },
+  };
 };
 
 
 
-export const isHolo = (rarity: Rarity) => {
+export const isHolo = (rarity: Rarity, holoEffect: Rarity | undefined) => {
+  if (holoEffect) {
     return rarity === Rarity.Enchanted ||
-     rarity === Rarity.Iconic ||
-     rarity === Rarity.SpecialChallengeEnchanted ||
-     rarity === Rarity.SpecialChallenge
+      rarity === Rarity.Iconic ||
+      rarity === Rarity.SpecialChallengeEnchanted ||
+      rarity === Rarity.SpecialChallenge
+  } else {
+    return false;
+  }
 }
