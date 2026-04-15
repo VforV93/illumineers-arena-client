@@ -57,18 +57,22 @@ export const holoIconicGlareAnimation = keyframes`
 // Each controls 4 background-position values matching the 4-layer ::before
 // structure used by new effects: [pattern, gradient-bar, silver-shine, repeating-gradient]
 
-// Slow downward drift with pulse — 10 s
+// Continuous bottom-to-top scroll — 10 s, seamless loop
 export const holoLavaAnimation = keyframes`
-    0%   { background-position: 50% 0%,   50% 0%,   center, 0% 50%;   }
-    33%  { background-position: 50% 60%,  50% 40%,  center, 33% 50%;  }
-    66%  { background-position: 70% 80%,  30% 60%,  center, 66% 50%;  }
+    0%   { background-position: 50% 100%, 50% 100%, center, 0% 50%;   animation-timing-function: linear; }
     100% { background-position: 50% 0%,   50% 0%,   center, 100% 50%; }
 `;
 
-// Very slow Y-only crawl — 14 s
+// 4-layer: lava up — 10 s, seamless loop
+// Layer order: lava.png | lava-gradient.png | silver-shine.png | repeating-gradient
+export const holoLavaMixAnimation = keyframes`
+    0%   { background-position: 50% 100%, 50% 100%, center, 0% 50%;   animation-timing-function: linear; }
+    100% { background-position: 50% 0%,   50% 0%,   center, 100% 50%; }
+`;
+
+// Very slow continuous bottom-to-top scroll — 14 s, seamless loop
 export const holoMagmaAnimation = keyframes`
-    0%   { background-position: 50% 0%,   50% 0%,   center, 0% 50%;   }
-    50%  { background-position: 50% 100%, 50% 100%, center, 50% 50%;  }
+    0%   { background-position: 50% 100%, 50% 100%, center, 0% 50%;   animation-timing-function: linear; }
     100% { background-position: 50% 0%,   50% 0%,   center, 100% 50%; }
 `;
 
@@ -91,18 +95,14 @@ export const holoSatinAnimation = keyframes`
 
 // Horizontal undulation — 9 s
 export const holoSeaWaveAnimation = keyframes`
-    0%   { background-position: 0% 50%,   0% 50%,   center, 0% 50%;   }
-    50%  { background-position: 100% 50%, 100% 50%, center, 50% 50%;  }
-    100% { background-position: 0% 50%,   0% 50%,   center, 100% 50%; }
+    0%   { background-position: 50% 100%, 50% 100%, center, 0% 50%;   animation-timing-function: linear; }
+    100% { background-position: 50% 0%,   50% 0%,   center, 100% 50%; }
 `;
 
-// Chaotic X+Y jumps — 3 s
+// Texture pinned at center, gradient sweeps left-to-right — 6 s, seamless loop
 export const holoTempestAnimation = keyframes`
-    0%   { background-position: 10% 20%, 90% 80%, center, 0% 50%;   }
-    25%  { background-position: 90% 10%, 10% 90%, center, 25% 50%;  }
-    50%  { background-position: 30% 90%, 70% 10%, center, 50% 50%;  }
-    75%  { background-position: 70% 60%, 30% 40%, center, 75% 50%;  }
-    100% { background-position: 10% 20%, 90% 80%, center, 100% 50%; }
+    0%   { background-position: center, 0% 50%,   center, 0% 50%;   animation-timing-function: linear; }
+    100% { background-position: center, 100% 50%, center, 100% 50%; }
 `;
 
 
@@ -144,6 +144,8 @@ interface HoloEffectConfig {
     beforeBg: string;
     beforeSize: string;
     beforeRepeat: string;
+    /** Per-layer CSS background-blend-mode, comma-separated. Controls how bg layers blend with each other. */
+    beforeBgBlend?: string;
     beforeAnimation: ReturnType<typeof keyframes>;
     beforeDuration: string;
     beforeBlend: string;
@@ -269,19 +271,27 @@ const HOLO_EFFECT_CONFIGS: Record<string, HoloEffectConfig> = {
     },
 
     lava: {
+        // lava.png is the texture mask: multiply blends it with lava-gradient beneath,
+        // so dark crust blocks color and bright channels let the warm gradient through
         beforeBg: newBeforeBg('lava.png', 'lava-gradient.png'),
         beforeSize: NEW_BEFORE_SIZE,
         beforeRepeat: NEW_BEFORE_REPEAT,
-        beforeAnimation: holoLavaAnimation,
+        beforeBgBlend: 'multiply, normal, overlay, normal',
+        beforeAnimation: holoLavaMixAnimation,
         beforeDuration: '10s',
-        beforeBlend: 'darken',
-        beforeOpacity: 0.45,
-        beforeFilter: 'brightness(0.85) contrast(2.2) saturate(1.8)',
-        afterBg: radialGlare('255', '120', '0', 0.80, 0.40),
-        afterSize: '140% 140%',
-        afterRepeat: 'no-repeat',
+        beforeBlend: 'multiply',
+        beforeOpacity: 0.35,
+        beforeFilter: 'brightness(0.9) contrast(1.8) saturate(2.2)',
+        // 3-zone glare: orange fire core, white sparkle highlight, cyan wave shimmer
+        afterBg: `
+          ${radialGlare('255', '120', '0', 0.80, 0.40)},
+          radial-gradient(ellipse 50% 50% at 72% 28%, rgba(255, 255, 180, 0.55) 0%, rgba(255, 255, 255, 0) 65%),
+          radial-gradient(ellipse 70% 40% at 28% 72%, rgba(0, 200, 255, 0.35) 0%, rgba(0, 0, 0, 0) 65%)
+        `,
+        afterSize: '140% 140%, 120% 120%, 150% 150%',
+        afterRepeat: 'no-repeat, no-repeat, no-repeat',
         afterBlend: 'screen',
-        afterOpacity: 0.30,
+        afterOpacity: 0.35,
         afterAnimation: holoGlareAnimation,
         afterDuration: '10s',
     },
@@ -290,18 +300,23 @@ const HOLO_EFFECT_CONFIGS: Record<string, HoloEffectConfig> = {
         beforeBg: newBeforeBg('lava.png', 'lava-gradient.png'),
         beforeSize: NEW_BEFORE_SIZE,
         beforeRepeat: NEW_BEFORE_REPEAT,
-        beforeAnimation: holoMagmaAnimation,
-        beforeDuration: '14s',
-        beforeBlend: 'push-light',
-        beforeOpacity: 0.50,
-        beforeFilter: 'brightness(0.75) contrast(2.5) saturate(1.5)',
-        afterBg: radialGlare('180', '10', '0', 0.80, 0.40),
-        afterSize: '140% 140%',
-        afterRepeat: 'no-repeat',
-        afterBlend: 'difference',
-        afterOpacity: 0.28,
+        beforeBgBlend: 'multiply, normal, overlay, normal',
+        beforeAnimation: holoLavaMixAnimation,
+        beforeDuration: '10s',
+        beforeBlend: 'color-dodge',
+        beforeOpacity: 0.7,
+        beforeFilter: 'brightness(0.9) contrast(1.8) saturate(2.2)',
+        afterBg: `
+          ${radialGlare('255', '120', '0', 0.80, 0.40)},
+          radial-gradient(ellipse 50% 50% at 72% 28%, rgba(255, 255, 180, 0.55) 0%, rgba(255, 255, 255, 0) 65%),
+          radial-gradient(ellipse 70% 40% at 28% 72%, rgba(0, 200, 255, 0.35) 0%, rgba(0, 0, 0, 0) 65%)
+        `,
+        afterSize: '140% 140%, 120% 120%, 150% 150%',
+        afterRepeat: 'no-repeat, no-repeat, no-repeat',
+        afterBlend: 'screen',
+        afterOpacity: 0.35,
         afterAnimation: holoGlareAnimation,
-        afterDuration: '14s',
+        afterDuration: '10s',
     },
 
     glitter: {
@@ -345,11 +360,12 @@ const HOLO_EFFECT_CONFIGS: Record<string, HoloEffectConfig> = {
         beforeBg: newBeforeBg('seawave.png', 'seawave-gradient.png'),
         beforeSize: NEW_BEFORE_SIZE,
         beforeRepeat: NEW_BEFORE_REPEAT,
+        beforeBgBlend: 'multiply, normal, overlay, normal',
         beforeAnimation: holoSeaWaveAnimation,
         beforeDuration: '9s',
-        beforeBlend: 'darken',
-        beforeOpacity: 0.38,
-        beforeFilter: 'brightness(0.95) contrast(1.7) saturate(1.6)',
+        beforeBlend: 'screen',
+        beforeOpacity: 0.45,
+        beforeFilter: 'brightness(0.95) contrast(1.7) saturate(1.8)',
         afterBg: radialGlare('0', '220', '255', 0.75, 0.40),
         afterSize: '140% 140%',
         afterRepeat: 'no-repeat',
@@ -360,14 +376,15 @@ const HOLO_EFFECT_CONFIGS: Record<string, HoloEffectConfig> = {
     },
 
     verticalwave: {
-        beforeBg: newBeforeBg('vertwavec.jpg', 'seawave-gradient.png'),
+        beforeBg: newBeforeBg('seawave.png', 'seawave-gradient.png'),
         beforeSize: NEW_BEFORE_SIZE,
         beforeRepeat: NEW_BEFORE_REPEAT,
+        beforeBgBlend: 'multiply, normal, overlay, normal',
         beforeAnimation: holoSeaWaveAnimation,
         beforeDuration: '8s',
-        beforeBlend: 'darken',
-        beforeOpacity: 0.38,
-        beforeFilter: 'brightness(0.95) contrast(1.7) saturate(1.6)',
+        beforeBlend: 'hard-light',
+        beforeOpacity: 0.45,
+        beforeFilter: 'brightness(0.95) contrast(1.7) saturate(1.8)',
         angle: '90deg',
         afterBg: radialGlare('0', '220', '255', 0.75, 0.40),
         afterSize: '140% 140%',
@@ -420,10 +437,11 @@ const HOLO_EFFECT_CONFIGS: Record<string, HoloEffectConfig> = {
         beforeBg: newBeforeBg('tempest.png', 'tempest-gradient.png'),
         beforeSize: NEW_BEFORE_SIZE,
         beforeRepeat: NEW_BEFORE_REPEAT,
+        beforeBgBlend: 'multiply, normal, overlay, normal',
         beforeAnimation: holoTempestAnimation,
-        beforeDuration: '3s',
-        beforeBlend: 'screen',
-        beforeOpacity: 0.48,
+        beforeDuration: '6s',
+        beforeBlend: 'overlay',
+        beforeOpacity: 0.7,
         beforeFilter: 'brightness(1.1) contrast(2.0) saturate(1.7)',
         afterBg: radialGlare('160', '80', '255', 0.80, 0.50),
         afterSize: '140% 140%',
@@ -540,6 +558,7 @@ export const cardHoloStyle = (id: string, effect: 'iconic' | 'enchanted' = 'ench
                 backgroundSize: effectConfig.beforeSize,
                 backgroundRepeat: effectConfig.beforeRepeat,
                 backgroundPosition: '50% 0%, 50% 0%, center, 0% 50%',
+                ...(effectConfig.beforeBgBlend ? { backgroundBlendMode: effectConfig.beforeBgBlend } : {}),
                 WebkitMaskImage: `url(${maskUrl})`,
                 WebkitMaskSize: 'cover',
                 WebkitMaskRepeat: 'no-repeat',
