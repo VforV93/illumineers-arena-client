@@ -38,6 +38,7 @@ const BOT_OPPONENTS: IBotOpponent[] = [
         colors: ['amber','amethyst'],
         description: 'Questing midrange. Builds a wide board and races to 20 lore with Pocahontas.',
     },
+
     {
         value: 'Scar',
         name: 'Scar',
