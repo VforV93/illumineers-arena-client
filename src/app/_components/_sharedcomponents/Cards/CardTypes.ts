@@ -1,7 +1,31 @@
 import { DeckSource, IDeckCard } from '@/app/_hooks/data/cards';
 import { LorcanaGameFormat } from '@/app/_constants/constants';
 import { ValueOf } from 'next/dist/shared/lib/constants';
-import { Rarity } from './HoloUtils';
+
+export enum Rarity {
+    Common = 'common',
+    Uncommon = 'uncommon',
+    Rare = 'rare',
+    SuperRare = 'super_rare',
+    Legendary = 'legendary',
+    Enchanted = 'enchanted',
+    D100 = 'd100',
+    D23 = 'd23',
+    Epic = 'epic',
+    Iconic = 'iconic',
+    Special = 'special',
+    SpecialCruise = 'special_cruise',
+    SpecialDark = 'special_dark',
+    SpecialSands = 'special_sands',
+    SpecialStars = 'special_stars',
+    SpecialGlitter = 'special_glitter',
+    SpecialLocation = 'special_location',
+    SpecialChallenge = 'special_challenge',
+    SpecialTentacles = 'special_tentacles',
+    SpecialBorderBook = 'special_border_book',
+    SpecialChallengeBook = 'special_challenge_book',
+    SpecialChallengeEnchanted = 'special_challenge_enchanted',
+}
 
 export type GameCardData = ICardData | IServerCardData | IOpponentHiddenCardData | IPromptDisplayCardData;
 
@@ -62,7 +86,7 @@ export interface ICardData {
     parentCardId?: string;
     count?: number;
     id?: string;
-    variant?: { variantCardId: string; rarity: Rarity };
+    variant?: { variantCardId: string; rarity: Rarity; effect?: string };
     name?: string;
     subtitle?: string;
     unimplemented?: boolean;

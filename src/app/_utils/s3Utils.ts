@@ -11,6 +11,7 @@ import {
     isSetCodeCard,
     parseSetId
 } from '@/app/_components/_sharedcomponents/Cards/cardUtils';
+import { Rarity } from '../_components/_sharedcomponents/Cards/CardTypes';
 
 export const s3ImageURL = (path: string) => {
     return path;
@@ -66,4 +67,33 @@ export const s3SimpleCardImageURL = (set: string, number: string, cardStyle: Car
 export const s3TokenImageURL = (token_name: string) => {
     return `/lorcana/game/${token_name}.png`;
     // return s3ImageURL(`game/${token_name}.webp`);
+}
+
+export const HoloMaskCardImageURL = (id: string, rarity: Rarity, cardStyle: CardStyle = CardStyle.Plain, effect?: string) => {
+
+    const postfix = _getHoloMaskImageName(rarity, effect);
+
+    const { set, number } = parseSetId(id);
+    const format = cardStyle === CardStyle.InPlay ? '_crop' : '';
+    const imagePath = `cards/${set}/${number}_${set}/${'small_foil_mask_' + postfix + format}.webp`;
+
+    return `${CDN_ENDPOINT}/${imagePath}`;
+    // return `lorcana/holo/mask/${imagePath}`;
+};
+
+
+const _getHoloMaskImageName = (rarity: Rarity, effect?: string) => {
+    if (effect) {
+        return effect;
+    }
+    switch (rarity) {
+        case Rarity.Common:
+            return '';
+        case Rarity.Iconic:
+            return 'lore';
+        case Rarity.Enchanted:
+            return 'silver';
+        default:
+            return '';
+    }
 }

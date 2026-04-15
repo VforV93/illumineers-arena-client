@@ -31,12 +31,14 @@ const _useSaveVariantPreferenceMutation = (role: Role | undefined) => {
             cardId,
             variantCardId,
             rarity,
+            effect,
         }: {
             cardId: string;
             variantCardId: string;
             rarity: Rarity;
+            effect?: string;
         }) => {
-            return saveCardVariantPreference(cardId, variantCardId, rarity);
+            return saveCardVariantPreference(cardId, variantCardId, rarity, effect);
         },
         onSuccess: () => {
             // Invalidate variant preferences to refetch

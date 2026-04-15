@@ -234,12 +234,13 @@ const DeckDetails: React.FC = () => {
         router.push('/DeckPage');
     }
 
-    const handleVariantChange = async (cardId: string, newVariantId: string, rarity: Rarity) => {
+    const handleVariantChange = async (cardId: string, newVariantId: string, rarity: Rarity, effect?: string) => {
         try {
             await saveVariantPreferenceMutation.mutateAsync({
                 cardId,
                 variantCardId: newVariantId,
                 rarity,
+                effect,
             });
             // The mutation will automatically invalidate and refetch preferences
         } catch (error) {
