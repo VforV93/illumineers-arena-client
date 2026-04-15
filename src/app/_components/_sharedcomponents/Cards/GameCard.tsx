@@ -60,9 +60,7 @@ const GameCard: React.FC<IGameCardProps> = ({
     const cardInOpponentsHand = card.controllerId !== connectedPlayer && card.zone === 'hand';
     const cardInOpponentsInkwellNotVisible = card.zone === 'inkwell' && !card.id;
 
-    const isHolo = card.variant && isHoloChecker(card.variant.rarity, card.variant?.effect as Rarity | undefined);
-
-    const holoEffect: Rarity | undefined = card.variant?.rarity;
+    const isHolo = card.variant && isHoloChecker(card.variant.rarity, card.variant?.effect);
 
     const cardUrl = s3URLByCard(card, cardStyle, cardback);
     const fullCardUrl = s3URLByCard(card, CardStyle.Plain, cardback);
@@ -316,8 +314,8 @@ const GameCard: React.FC<IGameCardProps> = ({
                 boxShadow: borderColor && card.zone !== 'hand' ? `0 0 20px 0px ${borderColor}` : 'none',
             },
         },
-        cardHolo: holoEffect
-            ? cardHoloStyle((card as ICardData).variant?.variantCardId || card.id || '', holoEffect, (card as ICardData).variant?.effect)
+        cardHolo: isHolo
+            ? cardHoloStyle((card as ICardData).variant?.variantCardId || card.id || '', card.variant!.rarity as Rarity, card.variant?.effect)
             : {},
         cardOverlay: {
             borderRadius: '0.5rem',

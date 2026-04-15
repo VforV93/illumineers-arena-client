@@ -6,7 +6,7 @@ export { Rarity } from './CardTypes';
 
 // ─── Existing keyframes (unchanged) ──────────────────────────────────────────
 
-export const holoAnimation = keyframes`
+const holoAnimation = keyframes`
     0% {
         background-position: 0% 0%, 20% 20%, 50% 50%, 0% 50%, 0% 0%, 50% 50%;
     }
@@ -15,7 +15,7 @@ export const holoAnimation = keyframes`
     }
 `;
 
-export const holoGlareAnimation = keyframes`
+const holoGlareAnimation = keyframes`
     0% {
         background-position: 28% 62%;
     }
@@ -34,7 +34,7 @@ export const holoGlareAnimation = keyframes`
 `;
 
 // For iconic: keep the lore texture fixed (first layer), move only the radial-gradient (second layer)
-export const holoIconicGlareAnimation = keyframes`
+const holoIconicGlareAnimation = keyframes`
     0% {
         background-position: center, 28% 62%;
     }
@@ -58,26 +58,26 @@ export const holoIconicGlareAnimation = keyframes`
 // structure used by new effects: [pattern, gradient-bar, silver-shine, repeating-gradient]
 
 // Continuous bottom-to-top scroll — 10 s, seamless loop (travels exactly one full tile: 200% → 0%)
-export const holoLavaAnimation = keyframes`
-    0%   { background-position: 50% 200%, 50% 200%, center, 0% 50%;   animation-timing-function: linear; }
-    100% { background-position: 50% 0%,   50% 0%,   center, 100% 50%; }
-`;
+// const holoLavaAnimation = keyframes`
+//     0%   { background-position: 50% 200%, 50% 200%, center, 0% 50%;   animation-timing-function: linear; }
+//     100% { background-position: 50% 0%,   50% 0%,   center, 100% 50%; }
+// `;
 
 // 4-layer: lava up — 10 s, seamless loop (travels exactly one full tile: 200% → 0%)
 // Layer order: lava.png | lava-gradient.png | silver-shine.png | repeating-gradient
-export const holoLavaMixAnimation = keyframes`
+const holoLavaMixAnimation = keyframes`
     0%   { background-position: 50% 200%, 50% 200%, center, 0% 50%;   animation-timing-function: linear; }
     100% { background-position: 50% 0%,   50% 0%,   center, 100% 50%; }
 `;
 
 // Very slow continuous bottom-to-top scroll — 14 s, seamless loop (travels exactly one full tile: 200% → 0%)
-export const holoMagmaAnimation = keyframes`
-    0%   { background-position: 50% 200%, 50% 200%, center, 0% 50%;   animation-timing-function: linear; }
-    100% { background-position: 50% 0%,   50% 0%,   center, 100% 50%; }
-`;
+// const holoMagmaAnimation = keyframes`
+//     0%   { background-position: 50% 200%, 50% 200%, center, 0% 50%;   animation-timing-function: linear; }
+//     100% { background-position: 50% 0%,   50% 0%,   center, 100% 50%; }
+// `;
 
 // Fast scatter — 2 s
-export const holoGlitterAnimation = keyframes`
+const holoGlitterAnimation = keyframes`
     0%   { background-position: 20% 30%, 80% 70%, center, 0% 50%;   }
     20%  { background-position: 80% 10%, 20% 90%, center, 20% 50%;  }
     40%  { background-position: 40% 80%, 60% 20%, center, 40% 50%;  }
@@ -87,20 +87,20 @@ export const holoGlitterAnimation = keyframes`
 `;
 
 // Diagonal sweep — 8 s
-export const holoSatinAnimation = keyframes`
+const holoSatinAnimation = keyframes`
     0%   { background-position: 0% 0%,     0% 0%,     center, 0% 50%;   }
     50%  { background-position: 100% 100%, 100% 100%, center, 50% 50%;  }
     100% { background-position: 0% 0%,     0% 0%,     center, 100% 50%; }
 `;
 
 // Horizontal undulation — 9 s, seamless loop (travels exactly one full tile: 200% → 0%)
-export const holoSeaWaveAnimation = keyframes`
+const holoSeaWaveAnimation = keyframes`
     0%   { background-position: 50% 200%, 50% 200%, center, 0% 50%;   animation-timing-function: linear; }
     100% { background-position: 50% 0%,   50% 0%,   center, 100% 50%; }
 `;
 
 // Texture pinned at center, gradient sweeps left-to-right — 6 s, seamless loop (travels exactly one full tile: 0% → 200%)
-export const holoTempestAnimation = keyframes`
+const holoTempestAnimation = keyframes`
     0%   { background-position: center, 0% 50%,   center, 0% 50%;   animation-timing-function: linear; }
     100% { background-position: center, 200% 50%, center, 200% 50%; }
 `;
@@ -738,7 +738,7 @@ export const cardHoloStyle = (id: string, effect: Rarity, variantEffect?: string
 
 
 
-export const isHolo = (rarity: Rarity, holoEffect: Rarity | undefined) => {
+export const isHolo = (rarity: Rarity, holoEffect: string | undefined) => {
   if (holoEffect) {
     return rarity === Rarity.Enchanted ||
       rarity === Rarity.Iconic ||

@@ -189,7 +189,7 @@ const ActionAnimation: React.FC = () => {
                             ...(actionCardAnimation.card.variant &&
                             isHolo(
                                 actionCardAnimation.card.variant.rarity as Rarity,
-                                actionCardAnimation.card.variant.effect as Rarity | undefined,
+                                actionCardAnimation.card.variant.effect,
                             )
                                 ? cardHoloStyle(
                                       actionCardAnimation.card.variant.variantCardId,
