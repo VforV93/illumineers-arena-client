@@ -77,14 +77,14 @@ export const ModeLabels: Record<string, string> = {
 
 export const LORCANA_GAME_FORMATS: LorcanaGameFormat[] = [
     LorcanaGameFormat.Core,
-    // LorcanaGameFormat.NextSetPreview,  // TODO: Add back when we have a next set preview format
+    LorcanaGameFormat.NextSetPreview,  // TODO: Add back when we have a next set preview format
     LorcanaGameFormat.Infinity,
 ];
 
 /** Central place to control which formats are currently enabled/selectable in the UI */
 export const ENABLED_LORCANA_GAME_FORMATS: LorcanaGameFormat[] = [
     LorcanaGameFormat.Core,
-    // LorcanaGameFormat.NextSetPreview, // TODO: Add back when we have a next set preview format
+    LorcanaGameFormat.NextSetPreview, // TODO: Add back when we have a next set preview format
     // LorcanaGameFormat.Infinity, // TODO: Add back when we have a infinity format
 ];
 
@@ -160,7 +160,12 @@ export const SetCodeMap: Record<string, ISetCodeMap> = {
         number: '11',
         name: 'Winterspell',
         label: 'WSP',
-    }
+    },
+    WIL: {
+        number: '12',
+        name: 'Wilds Unknown',
+        label: 'WIL',
+    },
 }
 
 export const cardbacks = [
