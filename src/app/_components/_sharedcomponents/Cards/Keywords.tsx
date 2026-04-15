@@ -27,10 +27,11 @@ const KeywordItem: React.FC<KeywordComponentProps> = ({ title, description, icon
             backgroundColor: 'rgba(0, 0, 0, 0.6)',
             borderRadius: isLocation ? '0.375rem' : '0 0.375rem 0.375rem 0',
             paddingRight: '0.2rem',
-            marginLeft: '0.2rem',
+            marginLeft: '0rem',
             // width: isLocation ? '20%' : '85%',
             height: isLocation ? '100%' : '25%',
             '&:hover': {
+                marginLeft: '0.3rem',
                 backgroundColor: 'rgba(0, 0, 0, 0.8)',
                 transform: 'scale(1.3)',
             },

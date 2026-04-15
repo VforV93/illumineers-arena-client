@@ -20,9 +20,9 @@ import Keywords from './Keywords';
 import CardValueAdjuster from './CardValueAdjuster';
 import { BlackTooltip } from './BlackTooltip';
 import UnderCardsIndicator from './UnderCardsIndicator';
-import { cardHoloStyle } from './HoloUtils';
+import { cardHoloStyle, isHolo as isHoloChecker } from './HoloUtils';
 import { useUnderCards } from '@/app/_hooks/useUnderCards';
-import { isHolo as isHoloChecker } from './HoloUtils';
+import { Rarity } from './CardTypes';
 interface IGameCardProps {
     card: ICardData;
     onClick?: () => void;
@@ -60,7 +60,7 @@ const GameCard: React.FC<IGameCardProps> = ({
     const cardInOpponentsHand = card.controllerId !== connectedPlayer && card.zone === 'hand';
     const cardInOpponentsInkwellNotVisible = card.zone === 'inkwell' && !card.id;
 
-    const isHolo = card.variant && isHoloChecker(card.variant.rarity);
+    const isHolo = card.variant && isHoloChecker(card.variant.rarity, card.variant?.effect);
 
     const cardUrl = s3URLByCard(card, cardStyle, cardback);
     const fullCardUrl = s3URLByCard(card, CardStyle.Plain, cardback);
@@ -126,7 +126,6 @@ const GameCard: React.FC<IGameCardProps> = ({
         if (!imageUrl) return;
         handlePreviewOpen(event, `url(${imageUrl})`);
     };
-
 
     const localPopoverConfig = (): { anchorOrigin: PopoverOrigin, transformOrigin: PopoverOrigin } => popoverConfig();
 
@@ -314,7 +313,9 @@ const GameCard: React.FC<IGameCardProps> = ({
                 boxShadow: borderColor && card.zone !== 'hand' ? `0 0 20px 0px ${borderColor}` : 'none',
             },
         },
-        cardHolo: cardHoloStyle,
+        cardHolo: isHolo
+            ? cardHoloStyle((card as ICardData).variant?.variantCardId || card.id || '', card.variant!.rarity as Rarity, card.variant?.effect)
+            : {},
         cardOverlay: {
             borderRadius: '0.5rem',
             position: 'absolute',

@@ -21,7 +21,8 @@ import { Button } from '@/app/_components/ui/button';
 import { cn } from '@/lib/utils';
 import UpgradeButton from '../UpgradeButton';
 import { isCardVariantMapAvailable, Role } from '@/app/_utils/roleUtils';
-import { isHolo, Rarity } from './HoloUtils';
+import { isHolo } from './HoloUtils';
+import { Rarity } from './CardTypes';
 
 interface PreviewCardWithVariantProps {
     type: string;
@@ -30,7 +31,7 @@ interface PreviewCardWithVariantProps {
     cardId?: string;
     variantMap?: ICardVariantMap;
     selectedVariantId?: string;
-    onVariantChange?: (cardId: string, newVariantId: string, rarity: Rarity) => void;
+    onVariantChange?: (cardId: string, newVariantId: string, rarity: Rarity, effect?: string) => void;
     onRemoveCard?: (cardId: string) => void;
     onIncrementCard?: (cardId: string) => void;
     onDecrementCard?: (cardId: string) => void;
@@ -94,10 +95,10 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
         setVariantDialogOpen(true);
     };
 
-    const handleSelectVariant = (variantId: string, rarity: Rarity) => {
+    const handleSelectVariant = (variantId: string, rarity: Rarity, effect?: string) => {
         setSelectedVariant(variantId);
         if (cardId) {
-            onVariantChange?.(cardId, variantId, rarity);
+            onVariantChange?.(cardId, variantId, rarity, effect);
         }
         setVariantDialogOpen(false);
     };
@@ -292,14 +293,14 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
                                         selectedVariant === variant.id &&
                                             'border-primary bg-primary/10 ring-2 ring-primary/20'
                                     )}
-                                    onClick={() => handleSelectVariant(variant.id, variant.rarity)}
+                                    onClick={() => handleSelectVariant(variant.id, variant.rarity, variant.effect)}
                                 >
                                     <div
                                         className="w-20 aspect-[1/1.4] rounded-sm bg-cover bg-center shrink-0 border-border"
                                         style={{ backgroundImage: `url(${s3URLByCardId(variant.id)})` }}
                                     />
                                     <div className="flex-1 flex flex-col gap-1 min-w-0">
-                                        { isHolo(variant.rarity) && (
+                                        { isHolo(variant.rarity, variant?.effect) && (
                                             <BlackTooltip title="holo effect in game" placement="right">
                                                 <span className="card-holo-tag text-[0.625rem] font-bold relative z-[2]">
                                                     ✨ Holographic ✨
