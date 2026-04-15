@@ -1,5 +1,6 @@
 import React from 'react';
 import { Box, useMediaQuery } from '@mui/material';
+import type { SxProps, Theme } from '@mui/material/styles';
 import { keyframes } from '@mui/system';
 import { s3URLByCard } from '@/app/_utils/s3Utils';
 import { useScreenOrientation } from '@/app/_utils/useScreenOrientation';
@@ -181,18 +182,24 @@ const ActionAnimation: React.FC = () => {
                 )}
             >
                 <Box
-                    sx={{
-                        ...styles.actionCardBase,
-                        width: cardWidth,
-                        ...(actionCardAnimation.card.variant && isHolo(actionCardAnimation.card.variant.rarity as Rarity, actionCardAnimation.card.variant.effect as Rarity | undefined)
-                            ? cardHoloStyle(
-                                actionCardAnimation.card.variant.variantCardId,
+                    sx={
+                        {
+                            ...styles.actionCardBase,
+                            width: cardWidth,
+                            ...(actionCardAnimation.card.variant &&
+                            isHolo(
                                 actionCardAnimation.card.variant.rarity as Rarity,
-                                actionCardAnimation.card.variant.effect,
+                                actionCardAnimation.card.variant.effect as Rarity | undefined,
                             )
-                            : {}),
-                        backgroundImage: `url(${s3URLByCard(actionCardAnimation.card as unknown as ICardData)})`,
-                    }}
+                                ? cardHoloStyle(
+                                      actionCardAnimation.card.variant.variantCardId,
+                                      actionCardAnimation.card.variant.rarity as Rarity,
+                                      actionCardAnimation.card.variant.effect,
+                                  )
+                                : {}),
+                            backgroundImage: `url(${s3URLByCard(actionCardAnimation.card as unknown as ICardData)})`,
+                        } as SxProps<Theme>
+                    }
                 >
                 </Box>
             </Box>
