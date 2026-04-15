@@ -127,7 +127,6 @@ const GameCard: React.FC<IGameCardProps> = ({
         handlePreviewOpen(event, `url(${imageUrl})`);
     };
 
-
     const localPopoverConfig = (): { anchorOrigin: PopoverOrigin, transformOrigin: PopoverOrigin } => popoverConfig();
 
     const showValueAdjuster = () => {
