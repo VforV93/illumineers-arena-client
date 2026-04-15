@@ -57,22 +57,22 @@ export const holoIconicGlareAnimation = keyframes`
 // Each controls 4 background-position values matching the 4-layer ::before
 // structure used by new effects: [pattern, gradient-bar, silver-shine, repeating-gradient]
 
-// Continuous bottom-to-top scroll — 10 s, seamless loop
+// Continuous bottom-to-top scroll — 10 s, seamless loop (travels exactly one full tile: 200% → 0%)
 export const holoLavaAnimation = keyframes`
-    0%   { background-position: 50% 100%, 50% 100%, center, 0% 50%;   animation-timing-function: linear; }
+    0%   { background-position: 50% 200%, 50% 200%, center, 0% 50%;   animation-timing-function: linear; }
     100% { background-position: 50% 0%,   50% 0%,   center, 100% 50%; }
 `;
 
-// 4-layer: lava up — 10 s, seamless loop
+// 4-layer: lava up — 10 s, seamless loop (travels exactly one full tile: 200% → 0%)
 // Layer order: lava.png | lava-gradient.png | silver-shine.png | repeating-gradient
 export const holoLavaMixAnimation = keyframes`
-    0%   { background-position: 50% 100%, 50% 100%, center, 0% 50%;   animation-timing-function: linear; }
+    0%   { background-position: 50% 200%, 50% 200%, center, 0% 50%;   animation-timing-function: linear; }
     100% { background-position: 50% 0%,   50% 0%,   center, 100% 50%; }
 `;
 
-// Very slow continuous bottom-to-top scroll — 14 s, seamless loop
+// Very slow continuous bottom-to-top scroll — 14 s, seamless loop (travels exactly one full tile: 200% → 0%)
 export const holoMagmaAnimation = keyframes`
-    0%   { background-position: 50% 100%, 50% 100%, center, 0% 50%;   animation-timing-function: linear; }
+    0%   { background-position: 50% 200%, 50% 200%, center, 0% 50%;   animation-timing-function: linear; }
     100% { background-position: 50% 0%,   50% 0%,   center, 100% 50%; }
 `;
 
@@ -93,16 +93,16 @@ export const holoSatinAnimation = keyframes`
     100% { background-position: 0% 0%,     0% 0%,     center, 100% 50%; }
 `;
 
-// Horizontal undulation — 9 s
+// Horizontal undulation — 9 s, seamless loop (travels exactly one full tile: 200% → 0%)
 export const holoSeaWaveAnimation = keyframes`
-    0%   { background-position: 50% 100%, 50% 100%, center, 0% 50%;   animation-timing-function: linear; }
+    0%   { background-position: 50% 200%, 50% 200%, center, 0% 50%;   animation-timing-function: linear; }
     100% { background-position: 50% 0%,   50% 0%,   center, 100% 50%; }
 `;
 
-// Texture pinned at center, gradient sweeps left-to-right — 6 s, seamless loop
+// Texture pinned at center, gradient sweeps left-to-right — 6 s, seamless loop (travels exactly one full tile: 0% → 200%)
 export const holoTempestAnimation = keyframes`
     0%   { background-position: center, 0% 50%,   center, 0% 50%;   animation-timing-function: linear; }
-    100% { background-position: center, 100% 50%, center, 100% 50%; }
+    100% { background-position: center, 200% 50%, center, 200% 50%; }
 `;
 
 
@@ -362,7 +362,7 @@ const HOLO_EFFECT_CONFIGS: Record<string, HoloEffectConfig> = {
         beforeRepeat: NEW_BEFORE_REPEAT,
         beforeBgBlend: 'multiply, normal, overlay, normal',
         beforeAnimation: holoSeaWaveAnimation,
-        beforeDuration: '9s',
+        beforeDuration: '16s',
         beforeBlend: 'screen',
         beforeOpacity: 0.45,
         beforeFilter: 'brightness(0.95) contrast(1.7) saturate(1.8)',
@@ -381,7 +381,7 @@ const HOLO_EFFECT_CONFIGS: Record<string, HoloEffectConfig> = {
         beforeRepeat: NEW_BEFORE_REPEAT,
         beforeBgBlend: 'multiply, normal, overlay, normal',
         beforeAnimation: holoSeaWaveAnimation,
-        beforeDuration: '8s',
+        beforeDuration: '14s',
         beforeBlend: 'hard-light',
         beforeOpacity: 0.45,
         beforeFilter: 'brightness(0.95) contrast(1.7) saturate(1.8)',
