@@ -215,7 +215,7 @@ function GeneralTab() {
                                 >
                                     ?
                                 </button>
-                                {user.role !== Role.Enchanted && (
+                                {user.role !== Role.Enchanted && user.role !== Role.Bot && (
                                     <UpgradeButton />
                                 )}
                             </div>

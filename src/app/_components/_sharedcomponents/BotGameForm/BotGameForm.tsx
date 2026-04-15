@@ -12,6 +12,7 @@ import { DeckJSON, parseInputAsDeckData } from '@/app/_utils/checkJson';
 import { StoredDeck } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import { getUserPayload } from '@/app/_utils/DeckStorageUtils';
 import { TITLE_LOWER } from '@/app/_utils/commonStrings';
+import { Role, roles_colors } from '@/app/_utils/roleUtils';
 import FavoriteDeckSelector from '../FavoriteDeckSelector';
 import { useFavouriteDeckState } from '@/app/_hooks/useFavouriteDeckState';
 import { useCreateBotGameMutation } from '@/app/_hooks/queries/useCreateBotGameMutation';
@@ -34,7 +35,7 @@ const BOT_OPPONENTS: IBotOpponent[] = [
         value: 'Ursula',
         name: 'Ursula',
         avatar: 'legendary/profile-18',
-        colors: ['amethyst', 'amber'],
+        colors: ['amber','amethyst'],
         description: 'Questing midrange. Builds a wide board and races to 20 lore with Pocahontas.',
     },
     {
@@ -194,7 +195,7 @@ const BotGameForm: React.FC<IBotGameFormProps> = ({
                                     ].join(' ')}
                                 >
                                     {/* Avatar */}
-                                    <div className="flex-shrink-0 overflow-hidden rounded-full border-2 border-border w-10 h-10">
+                                    <div className="flex-shrink-0 overflow-hidden rounded-full border-2 w-10 h-10" style={{ borderColor: roles_colors[Role.Bot] }}>
                                         <img
                                             src={`/lorcana/avatar/${opp.avatar}.webp`}
                                             alt={opp.name}
