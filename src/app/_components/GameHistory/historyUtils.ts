@@ -140,15 +140,18 @@ export function computeBo3Score(
 
 /**
  * Returns true if a Bo3 match representative record represents a completed match.
- * A match is complete if a player naturally reached 2 wins, or a forfeiting player is known.
- * Incomplete matches (server crashes mid-match) have no forfeiting player and no natural winner.
+ * A match is complete if any explicit end result is recorded (concession, one-player timeout,
+ * both-players timeout, or natural 2-win) — all four variants carry a bo3SetEndResult stamp.
+ * Incomplete matches (server crashes mid-match) have no bo3SetEndResult and no 2-win score.
  */
 export function isMatchComplete(record: IMyGameRecord): boolean {
-    // Has an explicit forfeiting player (concession or timeout between games)
-    if (record.bo3SetEndResult?.concedingPlayerId || record.bo3SetEndResult?.timeoutPlayerId) {
+    // Any stamped bo3SetEndResult means the match was definitively concluded.
+    // This covers all four end reasons: Concede, OnePlayerLobbyTimeout,
+    // BothPlayersLobbyTimeout, and WonTwoGames.
+    if (record.bo3SetEndResult) {
         return true;
     }
-    // Natural completion: someone reached 2 wins
+    // Fallback: natural 2-win completion (covers older records that may lack bo3SetEndResult)
     if (record.bo3Score) {
         const parts = record.bo3Score.split("-");
         const myWins = parseInt(parts[0] ?? "0", 10);
