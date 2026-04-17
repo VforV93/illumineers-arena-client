@@ -2,6 +2,7 @@ import type { IGameRecordClient, IMyGameRecord } from "@/app/_hooks/data/gameHis
 import type { IDeckCard } from "@/app/_hooks/data/cards";
 import { downloadCsvLines, formatCsvRow } from "@/app/_utils/csvExport";
 import { scoreToResult } from "./shared";
+import type { GameResult } from "./shared";
 
 // ---------------------------------------------------------------------------
 // Deck card type utilities
@@ -138,6 +139,26 @@ export function computeBo3Score(
 }
 
 /**
+ * Returns true if a Bo3 match representative record represents a completed match.
+ * A match is complete if a player naturally reached 2 wins, or a forfeiting player is known.
+ * Incomplete matches (server crashes mid-match) have no forfeiting player and no natural winner.
+ */
+export function isMatchComplete(record: IMyGameRecord): boolean {
+    // Has an explicit forfeiting player (concession or timeout between games)
+    if (record.bo3SetEndResult?.concedingPlayerId || record.bo3SetEndResult?.timeoutPlayerId) {
+        return true;
+    }
+    // Natural completion: someone reached 2 wins
+    if (record.bo3Score) {
+        const parts = record.bo3Score.split("-");
+        const myWins = parseInt(parts[0] ?? "0", 10);
+        const oppWins = parseInt(parts[1] ?? "0", 10);
+        return myWins >= 2 || oppWins >= 2;
+    }
+    return false;
+}
+
+/**
  * Formats a duration in ms to a human-readable string like "4m 32s".
  */
 export function formatDuration(ms: number): string {
@@ -241,11 +262,14 @@ export function exportGamesToCsv(games: IMyGameRecord[], filename: string, filte
 /**
  * Exports an array of Bo3 match records to a CSV file download.
  */
-export function exportMatchesToCsv(matches: IMyGameRecord[], filename: string, filters?: CsvFilterMeta): void {
+export function exportMatchesToCsv(matches: IMyGameRecord[], filename: string, myUserId: string, filters?: CsvFilterMeta): void {
     const filterRows = filters ? buildFilterRows(filters) : [];
     const header = formatCsvRow(["Result", "Score", "My Deck", "Opponent Deck", "Opponent", "Date", "Match ID"]);
     const rows = matches.map((g) => {
-        const result = g.bo3Score ? scoreToResult(g.bo3Score) : g.result;
+        const forfeitingId = g.bo3SetEndResult?.concedingPlayerId ?? g.bo3SetEndResult?.timeoutPlayerId;
+        const result: GameResult = forfeitingId
+            ? (forfeitingId === myUserId ? "loss" : "win")
+            : (g.bo3Score ? scoreToResult(g.bo3Score) : g.result);
         return formatCsvRow([
             result,
             g.bo3Score ?? "",
@@ -273,7 +297,7 @@ export function groupBo3ByMatch(
             matchMap.set(record.matchId, record);
         }
     }
-    return Array.from(matchMap.values()).sort(
-        (a, b) => new Date(b.endedAt).getTime() - new Date(a.endedAt).getTime()
-    );
+    return Array.from(matchMap.values())
+        .filter(isMatchComplete)
+        .sort((a, b) => new Date(b.endedAt).getTime() - new Date(a.endedAt).getTime());
 }

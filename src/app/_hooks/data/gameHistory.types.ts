@@ -69,7 +69,7 @@ export interface IMyGameRecord {
     endedAt: string;
     setId: string;
     bo3Score?: string;
-    bo3SetEndResult?: { endedReason: string };
+    bo3SetEndResult?: { endedReason: string; concedingPlayerId?: string; timeoutPlayerId?: string };
 }
 
 /** Page of game history results */
