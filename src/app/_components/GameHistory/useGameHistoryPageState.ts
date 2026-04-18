@@ -266,6 +266,7 @@ export function useAccountPageState(): AccountPageState {
                 exportMatchesToCsv(
                     groupBo3ByMatch(normalizedBo3),
                     "match-history.csv",
+                    userId,
                     csvFilterMeta
                 );
                 exportGamesToCsv(normalizedBo3, "match-games-history.csv", csvFilterMeta);

@@ -37,6 +37,12 @@ export const MatchHistoryRow: React.FC<MatchHistoryRowProps> = ({ game, myUserId
         navigator.clipboard.writeText(game.matchId).catch(() => {});
     };
 
+    // Compute authoritative match-level result, overriding score-based result for mid-match forfeits
+    const forfeitingId = game.bo3SetEndResult?.concedingPlayerId ?? game.bo3SetEndResult?.timeoutPlayerId;
+    const matchResult = forfeitingId
+        ? (forfeitingId === myUserId ? "loss" as const : "win" as const)
+        : scoreToResult(score);
+
     return (
         <div className="border-b border-border/50 last:border-b-0">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 py-2 px-3 rounded-lg hover:bg-muted/40 transition-colors">
@@ -53,7 +59,7 @@ export const MatchHistoryRow: React.FC<MatchHistoryRowProps> = ({ game, myUserId
                     )}
                 </button>
 
-                <ResultBadge result={scoreToResult(score)} />
+                <ResultBadge result={matchResult} />
 
                 <span className="text-sm font-bold text-foreground shrink-0">{score}</span>
 
