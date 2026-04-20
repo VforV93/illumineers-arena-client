@@ -148,10 +148,6 @@ export const DiceRollPopupModal = ({ data }: DiceRollPopupModalProps) => {
                 <div className="flex flex-col items-center gap-3">
                     <span className="text-sm font-semibold text-muted-foreground">You</span>
                     <Dice
-                        // faceVariant="number"
-                        // numberFontSize="3rem"
-                        // numberColor="rgb(159, 2, 2)"
-                        // bgColor="rgb(250, 118, 118)"
                         ref={myDiceRef}
                         size={85}
                         triggers={NO_TRIGGERS}

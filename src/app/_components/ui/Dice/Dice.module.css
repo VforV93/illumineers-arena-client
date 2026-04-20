@@ -45,7 +45,6 @@
     grid-template-columns: repeat(5, 1fr);
     border-radius: 12px;
     box-shadow: inset 0 0 6px #000000;
-    /* background-color: #fff; */
 }
 
 .defaultFace div {

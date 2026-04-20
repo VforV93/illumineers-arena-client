@@ -179,7 +179,7 @@ const Dice = React.forwardRef<DiceRef, DiceProps>(function Dice(props, ref) {
         sound,
         triggers = ['click'],
         faceVariant = 'dots',
-        numberFontSize = '45%',
+        numberFontSize = '1rem',
         numberColor = '#000',
         bgColor = '#fff',
         // Remaining CSSProperties passed as button inline style
