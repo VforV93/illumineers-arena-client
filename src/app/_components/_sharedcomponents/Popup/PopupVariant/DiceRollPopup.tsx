@@ -12,7 +12,7 @@ const NO_TRIGGERS: string[] = [];
 
 // How long to show the result before sending the ack to the server.
 const TIE_ACK_DELAY_MS = 2000;
-const WIN_ACK_DELAY_MS = 5000;
+const WIN_ACK_DELAY_MS = 2000;
 
 const clampDie = (value: number | null): DiceValue | null => {
     if (value == null || value < 1 || value > 6) return null;
