@@ -23,6 +23,7 @@ export interface IGameRecordClient {
     player2DeckColors?: string[];
     winnerId: string | "draw";
     firstPlayerId?: string;
+    firstPlayerChooserId?: string;
     gameWinHistory: {
         gamesToWinMode: string;
         winnerIdsInOrder?: string[];
