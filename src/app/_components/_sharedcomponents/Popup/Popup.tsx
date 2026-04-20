@@ -2,10 +2,11 @@
 
 import { PopupData, PopupType, usePopup } from '@/app/_contexts/Popup.context';
 import React from 'react';
-import { DefaultPopup, BagPopup, ChooseModalPopup, DropdownPopup, OrderCardsPopup, PilePopup, SelectCardsPopup } from './Popup.types';
+import { DefaultPopup, BagPopup, ChooseModalPopup, DiceRollPopup, DropdownPopup, OrderCardsPopup, PilePopup, SelectCardsPopup } from './Popup.types';
 import { DefaultPopupModal } from './PopupVariant/DefaultPopup';
 import { BagPopupModal } from './PopupVariant/BagPopup';
 import { ChooseModalPopupModal } from './PopupVariant/ChooseModalPopup';
+import { DiceRollPopupModal } from './PopupVariant/DiceRollPopup';
 import { OrderCardsPopupModal } from './PopupVariant/OrderCardsPopup';
 import { PilePopupModal } from './PopupVariant/PilePopup';
 import { SelectCardsPopupModal } from './PopupVariant/SelectCardsPopup';
@@ -30,6 +31,8 @@ function renderPopupContent(type: PopupType, data: PopupData) {
             return <BagPopupModal data={data as BagPopup} />;
         case 'chooseModal':
             return <ChooseModalPopupModal data={data as ChooseModalPopup} />;
+        case 'diceRoll':
+            return <DiceRollPopupModal data={data as DiceRollPopup} />;
         case 'list':
             return <ListOptionPopupModal data={data as DefaultPopup} />;
         case 'pile':
@@ -52,8 +55,8 @@ const PopupShell: React.FC<IPopupShellProps> = ({ sidebarOpen = false }) => {
 
     if (popups.length === 0) return null;
 
-    const nonDefaultPopups = popups.filter((p) => p.type !== 'default' && p.type !== 'bag' && p.type !== 'list' && p.type !== 'chooseModal');
-    const defaultPopups = popups.filter((p) => p.type === 'default' || p.type === 'bag' || p.type === 'chooseModal');
+    const nonDefaultPopups = popups.filter((p) => p.type !== 'default' && p.type !== 'bag' && p.type !== 'list' && p.type !== 'chooseModal' && p.type !== 'diceRoll');
+    const defaultPopups = popups.filter((p) => p.type === 'default' || p.type === 'bag' || p.type === 'chooseModal' || p.type === 'diceRoll');
     const listPopups = popups.filter((p) => p.type === 'list');
 
     const hasDiscardPilePopupOpen = nonDefaultPopups.some(

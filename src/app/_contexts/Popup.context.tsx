@@ -4,6 +4,7 @@ import {
     DefaultPopup,
     BagPopup,
     ChooseModalPopup,
+    DiceRollPopup,
     DropdownPopup,
     OrderCardsPopup,
     PilePopup,
@@ -16,6 +17,7 @@ export type PopupData =
   | DefaultPopup
   | BagPopup
   | ChooseModalPopup
+  | DiceRollPopup
   | ListOptionPopup
   | SelectCardsPopup
   | PilePopup

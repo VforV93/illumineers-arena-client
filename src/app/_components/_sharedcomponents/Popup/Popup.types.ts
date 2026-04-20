@@ -103,4 +103,16 @@ export type OrderCardsPopup = {
     description?: string;
     cards: ICardData[];
     source: PopupSource;
+}
+
+export type DiceRollPopup = {
+    type: 'diceRoll';
+    uuid: string;
+    title: string;
+    myRoll: number | null;
+    opponentRoll: number | null;
+    isTie: boolean;
+    hasRolled: boolean;
+    rollButton: PopupButton | null;
+    source: PopupSource;
 };

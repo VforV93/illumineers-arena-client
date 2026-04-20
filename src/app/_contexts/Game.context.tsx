@@ -180,6 +180,19 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
                         source: PopupSource.PromptState
                     });
                 }
+                else if (promptType === 'rollDice') {
+                    const diceRollState = promptState.diceRollState;
+                    return openPopup('diceRoll', {
+                        uuid: promptUuid,
+                        title: menuTitle || 'Roll for First Player',
+                        myRoll: diceRollState?.myRoll ?? null,
+                        opponentRoll: diceRollState?.opponentRoll ?? null,
+                        isTie: diceRollState?.isTie ?? false,
+                        hasRolled: diceRollState?.hasRolled ?? false,
+                        rollButton: buttons && buttons.length > 0 ? buttons[0] : null,
+                        source: PopupSource.PromptState
+                    });
+                }
                 else if (buttons.length > 0 && menuTitle && promptUuid && !selectCardMode) {
                     // make an exception for
                     return openPopup('list', {
