@@ -45,7 +45,7 @@
     grid-template-columns: repeat(5, 1fr);
     border-radius: 12px;
     box-shadow: inset 0 0 6px #000000;
-    background-color: #fff;
+    /* background-color: #fff; */
 }
 
 .defaultFace div {
@@ -54,12 +54,26 @@
     justify-content: center;
 }
 
-.defaultFace span {
+/* Dot variant */
+.defaultFace span:not(.numberFace) {
     width: 60%;
     height: 60%;
     box-shadow: 0 0 6px #000000;
     border-radius: 50%;
     background-color: #000;
+}
+
+/* Number variant – single large digit centred on the face */
+.numberFace {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-family: inherit;
+    line-height: 1;
+    user-select: none;
 }
 
 /* ─── Face rotations (resting positions by value) ────────────────────────── */

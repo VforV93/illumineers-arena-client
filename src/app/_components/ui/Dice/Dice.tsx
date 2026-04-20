@@ -8,10 +8,18 @@
 
 import * as React from 'react';
 import styles from './Dice.module.css';
+import { lorcanaNumberFont } from '@/app/lorcanaNumberFont';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 export type DiceValue = 1 | 2 | 3 | 4 | 5 | 6;
+
+/** Controls what is rendered inside each face. */
+export type DiceFaceVariant =
+    /** Classic pips (dots) layout — default. */
+    | 'dots'
+    /** Large numeric character centred on the face. */
+    | 'number';
 
 export interface DiceProps extends React.CSSProperties {
     /** Rolling animation duration in milliseconds. Default: 1000 */
@@ -30,6 +38,8 @@ export interface DiceProps extends React.CSSProperties {
     cheatValue?: DiceValue;
     /** Custom background colour for the face */
     faceBg?: string;
+    /** Custom background colour for the dice */
+    bgColor?: string;
     /** Absolute placement shorthand, e.g. "top-left" */
     placement?: string;
     /** URL for a sound played on roll */
@@ -40,6 +50,16 @@ export interface DiceProps extends React.CSSProperties {
      * want to drive rolls imperatively via the ref). Default: ['click']
      */
     triggers?: string[];
+    /**
+     * What to render inside each face.
+     * 'dots'   – classic pip layout (default)
+     * 'number' – large numeric character centred on the face
+     */
+    faceVariant?: DiceFaceVariant;
+    /** Font size for the number variant as a CSS value. Default: '45%' */
+    numberFontSize?: string;
+    /** Text colour for the number variant. Default: '#000' */
+    numberColor?: string;
 }
 
 export type DiceRef = {
@@ -83,18 +103,56 @@ const DEFAULT_FACE_GRID: Record<DiceValue, number[]> = {
 
 const FACE_VALUES: DiceValue[] = [1, 2, 3, 4, 5, 6];
 
-function buildFaceArray(size: number, faces: string[], faceBg?: string): SingleFace[] {
+function buildDotsChildren(value: DiceValue, bgColor?: string): React.ReactNode {
+    return (
+        <div className={styles.defaultFace} style={{ backgroundColor: bgColor }}>
+            {Array.from({ length: 25 }, (_, idx) => (
+                <div key={idx}>
+                    {DEFAULT_FACE_GRID[value].includes(idx) && <span />}
+                </div>
+            ))}
+        </div>
+    );
+}
+
+function buildNumberChildren(
+    value: DiceValue,
+    fontSize: string,
+    color: string,
+    bgColor?: string,
+): React.ReactNode {
+    return (
+        <div className={styles.defaultFace} style={{ backgroundColor: bgColor }}>
+            <span
+                className={styles.numberFace}
+                style={{
+                    fontSize,
+                    color,
+                    fontFamily: lorcanaNumberFont.style.fontFamily,
+                }}
+            >
+                {value}
+            </span>
+        </div>
+    );
+}
+
+function buildFaceArray(
+    size: number,
+    faces: string[],
+    faceVariant: DiceFaceVariant,
+    numberFontSize: string,
+    numberColor: string,
+    faceBg?: string,
+    bgColor?: string,
+): SingleFace[] {
     return FACE_VALUES.map((value) => ({
         className: `${styles.face3d}`,
-        children: !faces[value - 1] ? (
-            <div className={styles.defaultFace}>
-                {Array.from({ length: 25 }, (_, idx) => (
-                    <div key={idx}>
-                        {DEFAULT_FACE_GRID[value].includes(idx) && <span />}
-                    </div>
-                ))}
-            </div>
-        ) : null,
+        children: !faces[value - 1]
+            ? faceVariant === 'number'
+                ? buildNumberChildren(value, numberFontSize, numberColor, bgColor)
+                : buildDotsChildren(value, bgColor)
+            : null,
         style: {
             ...FACE_TRANSFORM[value](size / 2),
             width: size,
@@ -120,6 +178,10 @@ const Dice = React.forwardRef<DiceRef, DiceProps>(function Dice(props, ref) {
         placement,
         sound,
         triggers = ['click'],
+        faceVariant = 'dots',
+        numberFontSize = '45%',
+        numberColor = '#000',
+        bgColor = '#fff',
         // Remaining CSSProperties passed as button inline style
         ...rest
     } = props;
@@ -162,10 +224,10 @@ const Dice = React.forwardRef<DiceRef, DiceProps>(function Dice(props, ref) {
         return () => window.removeEventListener('keypress', keyPressHandler);
     }, [triggers, handleDiceRoll]);
 
-    // Recompute faces when size/faces/faceBg changes
+    // Recompute faces when appearance props change
     React.useEffect(() => {
-        setFaceArray(buildFaceArray(size, faces, faceBg));
-    }, [size, faces.length, faceBg]);
+        setFaceArray(buildFaceArray(size, faces, faceVariant, numberFontSize, numberColor, faceBg, bgColor));
+    }, [size, faces.length, faceVariant, numberFontSize, numberColor, faceBg, bgColor]);
 
     // Placement (absolute positioning shorthand)
     React.useEffect(() => {
