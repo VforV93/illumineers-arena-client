@@ -35,7 +35,11 @@ export const AppDialog: React.FC<AppDialogProps> = ({
     zIndex = 50,
 }) => (
     <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className={cn(className)} zIndex={zIndex}>
+        <DialogContent
+            className={cn(className)}
+            zIndex={zIndex}
+            {...(!description ? { 'aria-describedby': undefined } : {})}
+        >
             <DialogHeader className="shrink-0">
                 <DialogTitle>{title}</DialogTitle>
                 {description && (

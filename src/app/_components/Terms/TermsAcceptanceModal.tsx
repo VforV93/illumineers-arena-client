@@ -4,6 +4,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import {
     Dialog,
     DialogContent,
+    DialogDescription,
     DialogHeader,
     DialogTitle,
     DialogFooter,
@@ -62,6 +63,9 @@ const TermsAcceptanceModal: React.FC<TermsAcceptanceModalProps> = ({ open, onAcc
                     <DialogTitle className="text-xl font-semibold text-foreground m-0 sm:text-2xl">
                         Terms of Service
                     </DialogTitle>
+                    <DialogDescription className="sr-only">
+                        Scroll through the full terms, then accept to continue.
+                    </DialogDescription>
                 </DialogHeader>
                 <div className="my-3 border-t border-border mx-4 sm:my-4 sm:mx-6 shrink-0" />
                 <div className="flex-1 min-h-0 mb-4 mx-4 overflow-hidden flex flex-col sm:mb-6 sm:mx-6">

@@ -140,7 +140,10 @@ const Lobby = () => {
 
             {/* Deck dialog */}
             <Dialog open={isDeckOpen} onOpenChange={setIsDeckOpen}>
-                <DialogContent className="max-h-[85vh] w-[95vw] max-w-5xl border-1 border-border  p-4 bg-background">
+                <DialogContent
+                    className="max-h-[85vh] w-[95vw] max-w-5xl border-1 border-border  p-4 bg-background"
+                    aria-describedby={undefined}
+                >
                     <div className="h-[70vh] w-full">
                         <Deck />
                     </div>

@@ -43,6 +43,9 @@ import { FormatBadge } from '@/app/_components/ui/badge';
 import { BlackTooltip } from '@/app/_components/_sharedcomponents/Cards/BlackTooltip';
 import { Rarity } from '@/app/_components/_sharedcomponents/Cards/HoloUtils';
 
+/** Initial batch size for the filtered card grid; combobox uses the full filtered list. */
+const FILTERED_CARDS_GRID_PAGE_SIZE = 200;
+
 const DeckDetails: React.FC = () => {
     const router = useRouter();
     const params = useParams();
@@ -109,6 +112,9 @@ const DeckDetails: React.FC = () => {
     const [editedDeckCards, setEditedDeckCards] = useState<IDeckCard[]>([]);
     const [originalDeckCards, setOriginalDeckCards] = useState<IDeckCard[]>([]);
     const [selectedImplementedCardId, setSelectedImplementedCardId] = useState<string | null>(null);
+    const [filteredCardsGridVisibleCount, setFilteredCardsGridVisibleCount] = useState(
+        FILTERED_CARDS_GRID_PAGE_SIZE,
+    );
     const [editedDeckName, setEditedDeckName] = useState('');
 
     useEffect(() => {
@@ -158,6 +164,10 @@ const DeckDetails: React.FC = () => {
             setSelectedImplementedCardId(null);
         }
     }, [filteredCards, selectedImplementedCardId]);
+
+    useEffect(() => {
+        setFilteredCardsGridVisibleCount(FILTERED_CARDS_GRID_PAGE_SIZE);
+    }, [setFilter, typeFilter, selectedInkColors]);
 
     const currentDeckCards: IDeckCard[] = isEditMode
         ? editedDeckCards
@@ -416,6 +426,7 @@ const DeckDetails: React.FC = () => {
         [editedDeckCards, originalDeckCards],
     );
 
+
     const renderEditControls = () => (
         <div className="flex min-h-0 flex-1 flex-col gap-4">
             <div className="flex shrink-0 flex-wrap gap-4 items-start">
@@ -490,7 +501,7 @@ const DeckDetails: React.FC = () => {
                         Select card to add
                     </span>
                     <Combobox
-                        items={filteredCards.slice(0, 200)}
+                        items={filteredCards}
                         value={selectedCardOption}
                         itemToStringValue={(card) => card.nameAndSubtitle}
                         onValueChange={(card) =>
@@ -524,9 +535,15 @@ const DeckDetails: React.FC = () => {
                 <div className="flex min-h-0 w-full flex-1 flex-col">
                     <span className="shrink-0 text-xs font-semibold text-muted-foreground">
                         All cards (filtered)
+                        {filteredCards.length > filteredCardsGridVisibleCount ? (
+                            <span className="font-normal">
+                                {' '}
+                                — showing {filteredCardsGridVisibleCount} of {filteredCards.length}
+                            </span>
+                        ) : null}
                     </span>
-                    <div className="flex min-h-0 flex-1 flex-wrap content-start gap-1 overflow-y-auto pt-4 pr-1">
-                        {filteredCards.slice(0, 200).map((card) => (
+                    <div className="flex min-h-0 flex-1 flex-wrap content-start justify-center gap-1 overflow-y-auto pt-4 pr-1">
+                        {filteredCards.slice(0, filteredCardsGridVisibleCount).map((card) => (
                             <button
                                 key={card.id}
                                 type="button"
@@ -545,6 +562,23 @@ const DeckDetails: React.FC = () => {
                             </button>
                         ))}
                     </div>
+                    {filteredCards.length > filteredCardsGridVisibleCount ? (
+                        <div className="flex shrink-0 justify-center pt-2">
+                            <AppButton
+                                type="button"
+                                variant="secondary"
+                                size="sm"
+                                onClick={() =>
+                                    setFilteredCardsGridVisibleCount((n) =>
+                                        Math.min(n + FILTERED_CARDS_GRID_PAGE_SIZE, filteredCards.length),
+                                    )
+                                }
+                            >
+                                Show more (
+                                {filteredCards.length - filteredCardsGridVisibleCount} remaining)
+                            </AppButton>
+                        </div>
+                    ) : null}
                 </div>
             )}
         </div>
