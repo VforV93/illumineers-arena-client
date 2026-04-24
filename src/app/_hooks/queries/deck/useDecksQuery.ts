@@ -175,7 +175,7 @@ export const useDecksQuery = (options: UseDecksQueryOptions = {}) => {
         await toggleFavoriteMutation.mutateAsync({ deckId, isFavorite });
     };
 
-    const saveDeckHandler = async (deckData: IDeckData): Promise<string | null> => {
+    const saveDeckHandler = async (deckData: IDeckData): Promise<string> => {
         return await saveDeckMutation.mutateAsync({ deckData });
     };
 

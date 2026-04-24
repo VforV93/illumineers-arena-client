@@ -44,6 +44,7 @@ import { LorcanaGameFormat } from '@/app/_constants/constants';
 import { FormatBadge } from '@/app/_components/ui/badge';
 import { BlackTooltip } from '@/app/_components/_sharedcomponents/Cards/BlackTooltip';
 import { Rarity } from '@/app/_components/_sharedcomponents/Cards/HoloUtils';
+import { IInkColor } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 
 /** Initial batch size for the filtered card grid; combobox uses the full filtered list. */
 const FILTERED_CARDS_GRID_PAGE_SIZE = 200;
@@ -88,8 +89,8 @@ const DeckDetails: React.FC = () => {
         implementedCards = [],
         filteredCards,
         availableSets,
-        setFilter,
-        setSetFilter,
+        activeSetFilter,
+        setActiveSetFilter,
         typeFilter,
         setTypeFilter,
         selectedInkColors,
@@ -169,7 +170,7 @@ const DeckDetails: React.FC = () => {
 
     useEffect(() => {
         setFilteredCardsGridVisibleCount(FILTERED_CARDS_GRID_PAGE_SIZE);
-    }, [setFilter, typeFilter, selectedInkColors]);
+    }, [activeSetFilter, typeFilter, selectedInkColors]);
 
     const currentDeckCards: IDeckCard[] = isEditMode
         ? editedDeckCards
@@ -298,40 +299,35 @@ const DeckDetails: React.FC = () => {
 
     const handleAddSelectedImplementedCard = () => {
         if (!selectedCardOption) return;
-        let didAdd = false;
-        setEditedDeckCards((prev) => {
-            const existing = prev.find((card) => card.id === selectedCardOption.id);
-            if (existing) {
-                if ((existing.count || 0) >= 4) {
-                    return prev;
-                }
-                didAdd = true;
-                return prev.map((card) =>
+
+        const existing = editedDeckCards.find((card) => card.id === selectedCardOption.id);
+
+        if (existing) {
+            if ((existing.count || 0) >= 4) return;
+            setEditedDeckCards((prev) =>
+                prev.map((card) =>
                     card.id === selectedCardOption.id
                         ? { ...card, count: (card.count || 0) + 1 }
                         : card,
-                );
-            }
-
-            const mapEntry = cardMap.find((entry) => entry.id === selectedCardOption.id);
-            if (!mapEntry) {
-                return prev;
-            }
-
-            const newCard: IDeckCard = {
-                id: mapEntry.id,
-                internal_name: mapEntry.internal_name,
-                count: 1,
-                ink_colors: mapEntry.ink_colors,
-                type: mapEntry.type,
-            };
-
-            didAdd = true;
-            return [...prev, newCard];
-        });
-        if (didAdd) {
+                ),
+            );
             toast.success('Card added');
+            return;
         }
+
+        const mapEntry = cardMap.find((entry) => entry.id === selectedCardOption.id);
+        if (!mapEntry) return;
+
+        const newCard: IDeckCard = {
+            id: mapEntry.id,
+            internal_name: mapEntry.internal_name,
+            count: 1,
+            ink_colors: mapEntry.ink_colors,
+            type: mapEntry.type,
+        };
+
+        setEditedDeckCards((prev) => [...prev, newCard]);
+        toast.success('Card added');
     };
 
     const handleDiscardClick = () => {
@@ -388,11 +384,9 @@ const DeckDetails: React.FC = () => {
         }
     };
 
-    const handleInkColorToggle = (color: 'amber' | 'emerald' | 'amethyst' | 'ruby' | 'sapphire' | 'steel') => {
+    const handleInkColorToggle = (color: IInkColor) => {
         setSelectedInkColors((prev) =>
-            prev.includes(color as any)
-                ? prev.filter((c) => c !== (color as any))
-                : [...prev, color as any],
+            prev.includes(color) ? prev.filter((c) => c !== color) : [...prev, color],
         );
     };
 
@@ -464,8 +458,8 @@ const DeckDetails: React.FC = () => {
                     </h3>
                     <AppSelect
                         aria-label="Set filter"
-                        value={setFilter}
-                        onValueChange={(value) => setSetFilter(value)}
+                        value={activeSetFilter}
+                        onValueChange={(value) => setActiveSetFilter(value)}
                         placeholder="Set"
                         options={[
                             { value: 'All', label: 'All' },
@@ -616,6 +610,21 @@ const DeckDetails: React.FC = () => {
             )}
         </div>
     );
+
+    if (deckLoading) {
+        return (
+            <PageContainer>
+                <div
+                    className="flex min-h-[200px] w-full items-center justify-center"
+                    role="status"
+                    aria-live="polite"
+                >
+                    <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" aria-hidden />
+                    <span className="sr-only">Loading deck</span>
+                </div>
+            </PageContainer>
+        );
+    }
 
     return (
         <PageContainer>

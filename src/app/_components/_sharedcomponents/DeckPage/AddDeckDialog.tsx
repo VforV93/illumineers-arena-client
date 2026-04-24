@@ -53,9 +53,6 @@ const AddDeckDialog: React.FC<AddDeckDialogProps> = ({
             }
             else if (deckData) {
                 const deckID = await saveDeck(deckData);
-                if (!deckID) {
-                    throw new Error('There was an error when saving the deck to the server.');
-                }
                 deckData.deckID = deckID;
                 onSuccess(deckData, deckTitle);
                 // Reset form
