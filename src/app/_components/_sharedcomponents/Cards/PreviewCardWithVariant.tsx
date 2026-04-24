@@ -9,7 +9,6 @@ import { parseSetId } from './cardUtils';
 import { s3URLByCardId } from '@/app/_utils/s3Utils';
 import { BlackTooltip } from './BlackTooltip';
 import { SetCodeMap } from '@/app/_constants/constants';
-import type { PopoverOrigin } from '@mui/material';
 import {
     Dialog,
     DialogContent,
@@ -40,6 +39,8 @@ interface PreviewCardWithVariantProps {
     isNew?: boolean;
     size?: 'sm' | 'md';
     showCount?: boolean;
+    /** Close hover preview when any scrollable ancestor scrolls (e.g. Add card grid). Avoids fighting overflow scroll. */
+    closePreviewOnScroll?: boolean;
 }
 
 const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
@@ -58,6 +59,7 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
     isNew = false,
     size = 'md',
     showCount = true,
+    closePreviewOnScroll = false,
 }) => {
     const [anchorElement, setAnchorElement] = React.useState<HTMLElement | null>(null);
     const [previewImage, setPreviewImage] = React.useState<string | null>(null);
@@ -68,7 +70,9 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
     const [selectedVariant, setSelectedVariant] = useState<string>(selectedVariantId || cardId || '');
 
     useEffect(() => {
-        setSelectedVariant(selectedVariantId || cardId || '');
+        setTimeout(() => {
+            setSelectedVariant(selectedVariantId || cardId || '');
+        }, 100);
     }, [selectedVariantId, cardId]);
 
     const hasVariantOptions = cardId && variantMap ? _hasVariants(cardId, variantMap) : false;
@@ -90,6 +94,30 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
         setPreviewImage(null);
     };
 
+    useEffect(() => {
+        if (!closePreviewOnScroll || !anchorElement) return undefined;
+
+        const closeOnScroll = () => {
+            clearTimeout(hoverTimeout.current);
+            setAnchorElement(null);
+            setPreviewImage(null);
+        };
+
+        const scrollTargets: (HTMLElement | Window)[] = [];
+        let node: HTMLElement | null = anchorElement.parentElement;
+        while (node) {
+            const { overflowY, overflowX } = getComputedStyle(node);
+            if (/(auto|scroll|overlay)/.test(`${overflowY}${overflowX}`)) {
+                scrollTargets.push(node);
+            }
+            node = node.parentElement;
+        }
+        scrollTargets.push(window);
+
+        scrollTargets.forEach((el) => el.addEventListener('scroll', closeOnScroll, { passive: true }));
+        return () => scrollTargets.forEach((el) => el.removeEventListener('scroll', closeOnScroll));
+    }, [closePreviewOnScroll, anchorElement]);
+
     const handleVariantButtonClick = (e: React.MouseEvent) => {
         e.stopPropagation();
         setVariantDialogOpen(true);
@@ -102,11 +130,6 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
         }
         setVariantDialogOpen(false);
     };
-
-    const popoverConfig = (): { anchorOrigin: PopoverOrigin; transformOrigin: PopoverOrigin } => ({
-        anchorOrigin: { vertical: 'center', horizontal: -5 },
-        transformOrigin: { vertical: 'center', horizontal: 'right' },
-    });
 
     return (
         <>
@@ -244,8 +267,7 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
                 onClose={handlePreviewClose}
                 previewImage={previewImage}
                 cardType={type}
-                anchorOrigin={popoverConfig().anchorOrigin}
-                transformOrigin={popoverConfig().transformOrigin}
+                placement="left"
             />
 
             <Dialog open={variantDialogOpen} onOpenChange={setVariantDialogOpen}>

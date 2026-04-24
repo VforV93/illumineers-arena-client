@@ -435,6 +435,7 @@ const DeckDetails: React.FC = () => {
                         Set filter
                     </h3>
                     <AppSelect
+                        aria-label="Set filter"
                         value={setFilter}
                         onValueChange={(value) => setSetFilter(value)}
                         placeholder="Set"
@@ -455,6 +456,7 @@ const DeckDetails: React.FC = () => {
                         Card type
                     </h3>
                     <AppSelect
+                        aria-label="Card type"
                         value={typeFilter}
                         onValueChange={(value) => setTypeFilter(value)}
                         placeholder="Type"
@@ -558,6 +560,7 @@ const DeckDetails: React.FC = () => {
                                     size="sm"
                                     showCount={false}
                                     isNew={card.id === selectedImplementedCardId}
+                                    closePreviewOnScroll
                                 />
                             </button>
                         ))}
@@ -789,8 +792,12 @@ const DeckDetails: React.FC = () => {
                 </CardContent>
             </Card>
             {isEditMode && !isBuiltInDeck && (
-                <AppDialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen} title={"Add card"}
-                className="max-w-4xl min-w-[90vw] flex max-h-[90vh] min-h-0 flex-col overflow-hidden">
+                <AppDialog
+                    open={isEditDialogOpen}
+                    onOpenChange={setIsEditDialogOpen}
+                    title="Add card"
+                    className="max-w-4xl min-w-[90vw] flex max-h-[90vh] min-h-0 flex-col overflow-hidden"
+                >
                     <div className="mt-4 flex min-h-0 flex-1 flex-col gap-4">
                         {renderEditControls()}
                     </div>
