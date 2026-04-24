@@ -35,7 +35,9 @@ import {
 } from '@/app/_components/ui/combobox';
 import { IDeckCard } from '@/app/_hooks/data/cards';
 import { generateDeterministicDeckID } from '@/app/_utils/DeckStorageUtils';
-import { Pencil, RotateCcw, Star } from 'lucide-react';
+import { Clipboard, Loader2, Pencil, Plus, RotateCcw, Save, Star, Undo2 } from 'lucide-react';
+import { toast } from 'sonner';
+import { formatDecklistText } from '@/app/_utils/decklistFormat';
 import { s3CardImageURL } from '@/app/_utils/s3Utils';
 import PreviewCardWithVariant from '@/app/_components/_sharedcomponents/Cards/PreviewCardWithVariant';
 import { LorcanaGameFormat } from '@/app/_constants/constants';
@@ -125,7 +127,7 @@ const DeckDetails: React.FC = () => {
 
     // Local save state
     const [isSaving, setIsSaving] = useState(false);
-    const [editValidationError, setEditValidationError] = useState<string | null>(null);
+    const [showDecklistCopied, setShowDecklistCopied] = useState(false);
 
     // Favourite state — synced from server, toggled locally for immediate feedback
     const [isFavourite, setIsFavourite] = useState(false);
@@ -296,12 +298,14 @@ const DeckDetails: React.FC = () => {
 
     const handleAddSelectedImplementedCard = () => {
         if (!selectedCardOption) return;
+        let didAdd = false;
         setEditedDeckCards((prev) => {
             const existing = prev.find((card) => card.id === selectedCardOption.id);
             if (existing) {
                 if ((existing.count || 0) >= 4) {
                     return prev;
                 }
+                didAdd = true;
                 return prev.map((card) =>
                     card.id === selectedCardOption.id
                         ? { ...card, count: (card.count || 0) + 1 }
@@ -322,8 +326,12 @@ const DeckDetails: React.FC = () => {
                 type: mapEntry.type,
             };
 
+            didAdd = true;
             return [...prev, newCard];
         });
+        if (didAdd) {
+            toast.success('Card added');
+        }
     };
 
     const handleDiscardClick = () => {
@@ -331,24 +339,14 @@ const DeckDetails: React.FC = () => {
         if (deck) {
             setEditedDeckName(deck.deck.name);
         }
-        setEditValidationError(null);
         setIsEditMode(false);
         setIsEditDialogOpen(false);
     };
 
     const handleSaveClick = async () => {
         if (!deck) return;
-        if (displayCardCount < 60) {
-            setEditValidationError('Deck must have at least 60 cards before it can be saved.');
-            return;
-        }
-        if (displayInkColors.length > 2) {
-            setEditValidationError('Deck must have at most 2 ink colors before it can be saved.');
-            return;
-        }
         try {
             setIsSaving(true);
-            setEditValidationError(null);
 
             const updatedDeckCards = editedDeckCards;
             const inkColors = Array.from(
@@ -366,6 +364,11 @@ const DeckDetails: React.FC = () => {
             });
 
             if (!result.success) {
+                const msg = result.message ?? '';
+                if (/no changes to save/i.test(msg)) {
+                    toast.info(msg);
+                    return;
+                }
                 setDeckErrorDetails(result.message);
                 setErrorModalOpen(true);
                 return;
@@ -397,21 +400,31 @@ const DeckDetails: React.FC = () => {
 
     const cardCountWarning = isEditMode && displayCardCount < 60;
     const cardCountTooltipMessage = cardCountWarning
-        ? `This deck has only ${displayCardCount} cards. Most formats require at least 60 and cannot be saved yet.`
+        ? `This deck has only ${displayCardCount} cards. Most constructed formats use at least 60 cards.`
         : null;
 
     const inkColorsAlert =
         isEditMode && displayInkColors.length > 2
             ? (
                 <p className="text-xs text-yellow-400 text-center">
-                    This deck has {displayInkColors.length} ink colors. Most formats allow at most 2 and it cannot be saved yet.
+                    This deck has {displayInkColors.length} ink colors. Most constructed formats use at most 2.
                 </p>
             )
             : null;
 
-    const hasEditWarnings = Boolean(inkColorsAlert);
+    const cardCountHint =
+        isEditMode && displayCardCount < 60
+            ? (
+                <p className="text-xs text-yellow-400 text-center">
+                    {displayCardCount} cards — most constructed formats use at least 60.
+                </p>
+            )
+            : null;
+
+    const hasEditWarnings = Boolean(inkColorsAlert || cardCountHint);
     const editWarningsBlock = hasEditWarnings ? (
         <div className="w-full flex flex-col gap-1 mb-2 p-2 rounded-lg bg-muted/60 border border-yellow-500/40">
+            {cardCountHint}
             {inkColorsAlert}
         </div>
     ) : null;
@@ -426,6 +439,21 @@ const DeckDetails: React.FC = () => {
         [editedDeckCards, originalDeckCards],
     );
 
+    const decklistPlainText = useMemo(() => {
+        if (!deck?.deck.deckJSON?.length) return '';
+        return formatDecklistText(deck.deck.deckJSON, cardMap);
+    }, [deck, cardMap]);
+
+    const handleCopyDecklist = () => {
+        if (!decklistPlainText) return;
+        void navigator.clipboard
+            .writeText(decklistPlainText)
+            .then(() => {
+                setShowDecklistCopied(true);
+                setTimeout(() => { setShowDecklistCopied(false); }, 1000);
+            })
+            .catch((err) => { console.error('Failed to copy deck list', err); });
+    };
 
     const renderEditControls = () => (
         <div className="flex min-h-0 flex-1 flex-col gap-4">
@@ -556,8 +584,10 @@ const DeckDetails: React.FC = () => {
                                     type={card.types}
                                     count={1}
                                     url={s3CardImageURL(card)}
+                                    inkColors={card.inkColors}
                                     cardId={card.id}
                                     size="sm"
+                                    containerClassName="w-20 md:w-32"
                                     showCount={false}
                                     isNew={card.id === selectedImplementedCardId}
                                     closePreviewOnScroll
@@ -654,19 +684,19 @@ const DeckDetails: React.FC = () => {
                                 ))}
                             </div>
                         </div>
-                        <div className="flex flex-col items-center gap-3 flex-wrap">
+                        <div className="flex w-full min-w-0 max-w-md flex-col items-end gap-3 sm:ml-auto">
                             {cardCountTooltipMessage ? (
                                 <BlackTooltip title={cardCountTooltipMessage} placement="top">
-                                    <p className="text-sm text-yellow-400 cursor-default">
+                                    <p className="text-right text-sm text-yellow-400 cursor-default">
                                         {displayCardCount} cards
                                     </p>
                                 </BlackTooltip>
                             ) : (
-                                <p className="text-sm text-muted-foreground">
+                                <p className="text-right text-sm text-muted-foreground">
                                     {displayCardCount} cards
                                 </p>
                             )}
-                            {isDeleted ? (
+                            {isDeleted && (
                                 <AppButton
                                     onClick={() => { if (deck) restoreMutation.mutate(deck); }}
                                     disabled={restoreMutation.isPending}
@@ -674,43 +704,71 @@ const DeckDetails: React.FC = () => {
                                     <RotateCcw className="mr-2 h-4 w-4" />
                                     {restoreMutation.isPending ? 'Restoring...' : 'Restore deck'}
                                 </AppButton>
-                            ) : !isBuiltInDeck && (
-                                !isEditMode ? (
-                                    <AppButton onClick={handleEditDeck}>
-                                        <Pencil className="mr-2 h-4 w-4" />
-                                        Edit deck
-                                    </AppButton>
-                                ) : (
-                                    <div className="flex flex-col items-center gap-2">
-                                        <div className="flex gap-2">
+                            )}
+                            {!isDeleted && !isEditMode && (
+                                <div className="flex w-full min-w-0 flex-wrap items-center justify-end gap-2">
+                                    {!!decklistPlainText && (
+                                        <div className="relative">
                                             <AppButton
+                                                type="button"
                                                 variant="secondary"
-                                                onClick={handleDiscardClick}
-                                                disabled={isSaving}
+                                                onClick={handleCopyDecklist}
                                             >
-                                                Discard
+                                                <Clipboard className="mr-2 h-4 w-4" />
+                                                Copy decklist
                                             </AppButton>
-                                            <AppButton
-                                                onClick={handleSaveClick}
-                                                disabled={isSaving || displayCardCount < 60 || displayInkColors.length > 2}
-                                            >
-                                                {isSaving ? 'Saving...' : 'Save'}
-                                            </AppButton>
+                                            {showDecklistCopied && (
+                                                <span
+                                                    role="status"
+                                                    className="pointer-events-none absolute -top-8 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded bg-primary px-2 py-1 text-xs text-primary-foreground"
+                                                >
+                                                    Copied!
+                                                </span>
+                                            )}
                                         </div>
-                                        <AppButton
-                                            variant="ghost"
-                                            onClick={() => setIsEditDialogOpen(true)}
-                                        >
-                                            <span className="mr-1 h-3 w-3 flex items-center justify-center text-success-foreground font-bold">＋</span>
-                                            Add card
+                                    )}
+                                    {!isBuiltInDeck && (
+                                        <AppButton onClick={handleEditDeck}>
+                                            <Pencil className="mr-2 h-4 w-4" />
+                                            Edit deck
                                         </AppButton>
-                                        {editValidationError && (
-                                            <p className="text-xs text-destructive text-center max-w-[240px]">
-                                                {editValidationError}
-                                            </p>
+                                    )}
+                                </div>
+                            )}
+                            {!isDeleted && isEditMode && !isBuiltInDeck && (
+                                <div className="flex w-full min-w-0 flex-wrap items-center justify-end gap-2">
+                                    <AppButton
+                                        type="button"
+                                        variant="secondary"
+                                        onClick={handleDiscardClick}
+                                        disabled={isSaving}
+                                    >
+                                        <Undo2 className="mr-2 h-4 w-4 shrink-0" />
+                                        Discard
+                                    </AppButton>
+                                    <AppButton
+                                        type="button"
+                                        variant="done"
+                                        hideShortcut
+                                        onClick={handleSaveClick}
+                                        disabled={isSaving}
+                                    >
+                                        {isSaving ? (
+                                            <Loader2 className="mr-2 h-4 w-4 shrink-0 animate-spin" />
+                                        ) : (
+                                            <Save className="mr-2 h-4 w-4 shrink-0" />
                                         )}
-                                    </div>
-                                )
+                                        {isSaving ? 'Saving...' : 'Save'}
+                                    </AppButton>
+                                    <AppButton
+                                        type="button"
+                                        variant="secondary"
+                                        onClick={() => setIsEditDialogOpen(true)}
+                                    >
+                                        <Plus className="mr-2 h-4 w-4 shrink-0" />
+                                        Add cards
+                                    </AppButton>
+                                </div>
                             )}
                         </div>
                     </div>
@@ -795,7 +853,7 @@ const DeckDetails: React.FC = () => {
                 <AppDialog
                     open={isEditDialogOpen}
                     onOpenChange={setIsEditDialogOpen}
-                    title="Add card"
+                    title="Add cards"
                     className="max-w-4xl min-w-[90vw] flex max-h-[90vh] min-h-0 flex-col overflow-hidden"
                 >
                     <div className="mt-4 flex min-h-0 flex-1 flex-col gap-4">

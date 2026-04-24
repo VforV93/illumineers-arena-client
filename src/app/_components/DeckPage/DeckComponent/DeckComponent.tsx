@@ -149,6 +149,7 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
                                         key={card.id}
                                         count={card.count}
                                         url={s3URLByServerCardData({ ...card, variant_card_id: preferredVariantCardId })}
+                                        inkColors={card.ink_colors}
                                         cardId={card.id}
                                         variantMap={variantMap}
                                         selectedVariantId={preferredVariantCardId}

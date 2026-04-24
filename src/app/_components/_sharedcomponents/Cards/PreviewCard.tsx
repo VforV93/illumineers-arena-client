@@ -8,6 +8,7 @@ interface PreviewCardProps {
     notImplemented?: boolean;
     isNew?: boolean;
     size?: 'sm' | 'md';
+    inkColors?: string[];
 }
 
 /**

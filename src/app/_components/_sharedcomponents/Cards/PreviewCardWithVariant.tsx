@@ -5,7 +5,7 @@ import { lorcanaNumberFont } from '@/app/lorcanaNumberFont';
 import CardPreviewPopover from './CardPreviewPopover';
 import { ICardVariantMap, IVariantArt } from '@/app/_hooks/data/variants';
 import { Sparkles, X, Trash2, Minus, Plus } from 'lucide-react';
-import { parseSetId } from './cardUtils';
+import { parseSetId, previewCardImageFallbackBackground } from './cardUtils';
 import { s3URLByCardId } from '@/app/_utils/s3Utils';
 import { BlackTooltip } from './BlackTooltip';
 import { SetCodeMap } from '@/app/_constants/constants';
@@ -38,9 +38,13 @@ interface PreviewCardWithVariantProps {
     role?: Role;
     isNew?: boolean;
     size?: 'sm' | 'md';
+    /** When set, overrides the default width from `size` (e.g. `w-20 md:w-32` for Add-cards: small below `md`, `md` width from `md` up). */
+    containerClassName?: string;
     showCount?: boolean;
     /** Close hover preview when any scrollable ancestor scrolls (e.g. Add card grid). Avoids fighting overflow scroll. */
     closePreviewOnScroll?: boolean;
+    /** Used as the visible background under card art until the image loads or if it fails. */
+    inkColors?: string[];
 }
 
 const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
@@ -58,8 +62,10 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
     role = Role.Common,
     isNew = false,
     size = 'md',
+    containerClassName,
     showCount = true,
     closePreviewOnScroll = false,
+    inkColors,
 }) => {
     const [anchorElement, setAnchorElement] = React.useState<HTMLElement | null>(null);
     const [previewImage, setPreviewImage] = React.useState<string | null>(null);
@@ -136,14 +142,17 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
             <div
                 className={cn(
                     'rounded-lg flex flex-col items-center relative transition-transform',
-                    size === 'sm' ? 'w-20' : 'w-32',
+                    containerClassName ?? (size === 'sm' ? 'w-20' : 'w-32'),
                     isNew &&
                         'ring-2 ring-amber-400 ring-offset-2 ring-offset-background shadow-[0_0_16px_rgba(251,191,36,0.65)]',
                 )}
             >
                 <div
-                    className="rounded-sm border-border relative bg-cover bg-no-repeat aspect-[1/1.4] w-full box-border shadow-sm"
-                    style={{ backgroundImage: `url(${url})` }}
+                    className="rounded-sm border-border relative bg-cover bg-center bg-no-repeat aspect-[1/1.4] w-full box-border shadow-sm"
+                    style={{
+                        backgroundColor: previewCardImageFallbackBackground(inkColors),
+                        backgroundImage: `url(${url})`,
+                    }}
                     onMouseEnter={handlePreviewOpen}
                     onMouseLeave={handlePreviewClose}
                     data-card-url={url}
