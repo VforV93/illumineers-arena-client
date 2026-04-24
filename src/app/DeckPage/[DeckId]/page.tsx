@@ -748,8 +748,7 @@ const DeckDetails: React.FC = () => {
                                     </AppButton>
                                     <AppButton
                                         type="button"
-                                        variant="done"
-                                        hideShortcut
+                                        variant="save"
                                         onClick={handleSaveClick}
                                         disabled={isSaving}
                                     >

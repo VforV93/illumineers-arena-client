@@ -7,6 +7,7 @@ export type AppButtonVariant =
     | 'primary'
     | 'secondary'
     | 'danger'
+    | 'save'
     | 'ghost'
     | 'pass'
     | 'done'
@@ -43,6 +44,8 @@ const mapVariant = (variant: AppButtonVariant | undefined): ButtonProps['variant
             return 'outline';
         case 'danger':
             return 'destructive';
+        case 'save':
+            return 'save';
         case 'ghost':
             return 'ghost';
         case 'pass':

@@ -6,6 +6,7 @@ export type ButtonVariant =
     | 'outline'
     | 'ghost'
     | 'destructive'
+    | 'save'
     | 'pass'
     | 'done'
     | 'cancel'
@@ -27,6 +28,8 @@ const variantClasses: Record<ButtonVariant, string> = {
         'bg-muted text-foreground hover:bg-muted/80',
     destructive:
         'bg-destructive text-white hover:bg-destructive/90',
+    save:
+    'bg-emerald-600 text-white hover:bg-emerald-700',
     // Yellow / "pass" call-to-action
     pass:
         'bg-amber-600 hover:bg-amber-700 text-black border border-amber-400 hover:border-amber-400 shadow-[0_0_6px_rgba(204,172,0,0.4)] hover:shadow-[0_0_8px_rgba(204,172,0,0.6)]',
