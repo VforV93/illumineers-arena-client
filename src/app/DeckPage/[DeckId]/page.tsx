@@ -24,12 +24,6 @@ import { Card, CardHeader, CardContent } from '@/app/_components/ui/card';
 import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
 import { AppInput } from '@/app/_components/ui/AppInput';
 import { AppSelect } from '@/app/_components/ui/AppSelect';
-import {
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-} from '@/app/_components/ui/dialog';
 import { AppDialog } from '@/app/_components/ui/AppDialog';
 import {
     Combobox,
@@ -423,8 +417,8 @@ const DeckDetails: React.FC = () => {
     );
 
     const renderEditControls = () => (
-        <>
-            <div className="flex flex-wrap gap-4 items-start">
+        <div className="flex min-h-0 flex-1 flex-col gap-4">
+            <div className="flex shrink-0 flex-wrap gap-4 items-start">
                 <div className="flex flex-col gap-2 min-w-[140px] flex-1">
                     <h3 className="text-sm font-semibold text-foreground">
                         Set filter
@@ -527,11 +521,11 @@ const DeckDetails: React.FC = () => {
                 </div>
             </div>
             {filteredCards.length > 0 && (
-                <div className="w-full mt-4">
-                    <span className="text-xs font-semibold text-muted-foreground">
+                <div className="flex min-h-0 w-full flex-1 flex-col">
+                    <span className="shrink-0 text-xs font-semibold text-muted-foreground">
                         All cards (filtered)
                     </span>
-                    <div className="pt-4 flex flex-wrap gap-1 max-h-[320px] overflow-y-auto pr-1">
+                    <div className="flex min-h-0 flex-1 flex-wrap content-start gap-1 overflow-y-auto pt-4 pr-1">
                         {filteredCards.slice(0, 200).map((card) => (
                             <button
                                 key={card.id}
@@ -553,7 +547,7 @@ const DeckDetails: React.FC = () => {
                     </div>
                 </div>
             )}
-        </>
+        </div>
     );
 
     return (
@@ -761,16 +755,12 @@ const DeckDetails: React.FC = () => {
                 </CardContent>
             </Card>
             {isEditMode && !isBuiltInDeck && (
-                <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-                    <DialogContent className="max-w-[1000px] w-full max-h-[85vh] overflow-y-auto">
-                        <DialogHeader>
-                            <DialogTitle>Add card</DialogTitle>
-                        </DialogHeader>
-                        <div className="mt-4 flex flex-col gap-4">
-                            {renderEditControls()}
-                        </div>
-                    </DialogContent>
-                </Dialog>
+                <AppDialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen} title={"Add card"}
+                className="max-w-4xl min-w-[90vw] flex max-h-[90vh] min-h-0 flex-col overflow-hidden">
+                    <div className="mt-4 flex min-h-0 flex-1 flex-col gap-4">
+                        {renderEditControls()}
+                    </div>
+                </AppDialog>
             )}
             <AppDialog
                 open={unimplementedDialogOpen}

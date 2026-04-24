@@ -36,7 +36,7 @@ export const AppDialog: React.FC<AppDialogProps> = ({
 }) => (
     <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className={cn(className)} zIndex={zIndex}>
-            <DialogHeader>
+            <DialogHeader className="shrink-0">
                 <DialogTitle>{title}</DialogTitle>
                 {description && (
                     <DialogDescription>{description}</DialogDescription>
