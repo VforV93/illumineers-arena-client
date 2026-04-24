@@ -34,7 +34,7 @@ const DeckScrollableBox: React.FC<DeckScrollableBoxProps> = ({
     const useTailwind = Boolean(mainContainerClassName);
 
     return (
-        <div className="h-full w-full overflow-auto">
+        <div className="min-h-0 w-full flex-1 overflow-auto">
             {useTailwind ? (
                 <div className={mainContainerClassName}>
                     {groups.map((group) => (

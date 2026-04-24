@@ -1,6 +1,6 @@
 import React from 'react';
-import { Card } from '@/app/_components/ui/card';
 import { ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
+import { cn } from '@/lib/utils';
 import { useGame } from '@/app/_contexts/Game.context';
 import { ILobbyUserProps } from '@/app/_components/Lobby/LobbyTypes';
 import PreviewCard from '../../_sharedcomponents/Cards/PreviewCard';
@@ -63,23 +63,24 @@ const Deck: React.FC = () => {
         0
     ) ?? 0;
 
-    const mainContainerClassName = 'flex flex-wrap gap-3 p-3 text-wrap';
+    const mainContainerClassName = 'flex flex-wrap gap-3 p-3 text-wrap justify-center';
+    /** sm width on small screens; slightly larger from md so the dialog grid stays readable. */
+    const deckPreviewContainerClass = 'w-20 md:w-28';
 
     return (
-        <div className="h-full w-full">
-            <div className="flex h-full w-full flex-col border-0 pt-3">
-                <div className="sticky top-0 z-10 flex h-[50px] w-full items-center justify-between">
-                    <h2 className="ml-2.5 text-2xl font-bold text-foreground">Your Deck</h2>
+        <div className="flex h-full min-h-0 w-full flex-col">
+            <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col border-0 pt-3">
+                <div className="sticky top-0 z-10 flex h-[50px] w-full shrink-0 items-center justify-end">
                     <div className="mr-4 flex items-center text-sm text-foreground">
                         <span
-                            className="mr-1 h-[45px] w-[45px] bg-contain bg-center bg-no-repeat"
+                            className="mr-1 h-[35px] w-[35px] bg-contain bg-center bg-no-repeat md:h-[45px] md:w-[45px]"
                             style={{ backgroundImage: 'url(/cards.svg)' }}
                         />
-                        <span className="mr-1 text-2xl">{deckCount}</span>
+                        <span className="mr-1 text-lg md:text-2xl">{deckCount}</span>
                     </div>
                 </div>
                 {hasUnimplementedCards && (
-                    <div className="mx-4 mb-3 mt-2 flex items-start gap-2 rounded border border-amber-500/60 bg-amber-500/10 p-2">
+                    <div className="mx-4 mb-3 mt-2 flex shrink-0 items-start gap-2 rounded border border-amber-500/60 bg-amber-500/10 p-2">
                         <span
                             className="mt-0.5 h-6 w-6 shrink-0 bg-contain bg-center bg-no-repeat"
                             style={{ backgroundImage: 'url(/not-implemented.svg)' }}
@@ -109,13 +110,14 @@ const Deck: React.FC = () => {
                                         notImplemented={isCardNotImplemented(card.id)}
                                         url={s3URLByCard(card)}
                                         size="sm"
+                                        containerClassName={deckPreviewContainerClass}
                                     />
                                 ))}
                             </>
                         )}
                     />
                 ) : (
-                    <div className={mainContainerClassName}>
+                    <div className={cn('min-h-0 flex-1 overflow-auto', mainContainerClassName)}>
                         {sortedUserMain.map((card: ICardData) => (
                             <PreviewCard
                                 type={card.type}
@@ -124,6 +126,7 @@ const Deck: React.FC = () => {
                                 notImplemented={isCardNotImplemented(card.id)}
                                 url={s3URLByCard(card)}
                                 size="sm"
+                                containerClassName={deckPreviewContainerClass}
                             />
                         ))}
                     </div>
