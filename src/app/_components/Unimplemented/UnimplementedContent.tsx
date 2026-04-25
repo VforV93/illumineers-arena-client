@@ -27,8 +27,8 @@ export const UnimplementedContent: React.FC = () => {
         unimplementedCards,
         filteredCards,
         availableSets,
-        setFilter,
-        setSetFilter,
+        activeSetFilter,
+        setActiveSetFilter,
         searchQuery,
         setSearchQuery,
         selectedInkColors,
@@ -67,8 +67,8 @@ export const UnimplementedContent: React.FC = () => {
                 <div className="flex items-center justify-center ml-0 sm:ml-16">
                     <h3 className="text-base font-semibold text-foreground mr-2">Set filter</h3>
                     <AppSelect
-                        value={setFilter}
-                        onValueChange={setSetFilter}
+                        value={activeSetFilter}
+                        onValueChange={setActiveSetFilter}
                         placeholder="Set"
                         options={[
                             { value: 'All', label: 'All' },

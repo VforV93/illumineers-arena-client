@@ -1,0 +1,163 @@
+/* Lore counter: CSS module so cqw/cqh and rules apply reliably (styled-jsx + Fragment
+   can block updates; 65cqw = 65% of the container’s width — original design). */
+
+.loreCounter {
+    flex-shrink: 0;
+    border-radius: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    background: url('/lorcana/game/Lore.svg');
+    background-position: center;
+    background-size: contain;
+    background-repeat: no-repeat;
+    aspect-ratio: 18 / 25;
+    align-self: stretch;
+    height: 100%;
+    min-height: 0;
+    min-width: 3.25rem;
+    isolation: isolate;
+    --d: 400px;
+    --angle: 45deg;
+    container-type: size;
+}
+
+.loreCounterCompact {
+    width: 2.8rem;
+    height: 2.8rem;
+    min-width: unset;
+    min-height: unset;
+    align-self: auto;
+    aspect-ratio: 1 / 1;
+    background-position: 50% 52%;
+}
+
+.loreCounter::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: repeating-linear-gradient(
+        var(--angle),
+        #ff0000,
+        #ff8000,
+        #ffff00,
+        #80ff00,
+        #00ff00,
+        #00ff80,
+        #00ffff,
+        #0080ff,
+        #0000ff,
+        #8000ff,
+        #ff00ff,
+        #ff0080,
+        #ff0000,
+        #ff8000,
+        #ffff00,
+        #80ff00,
+        #00ff00,
+        #00ff80,
+        #00ffff,
+        #0080ff,
+        #0000ff,
+        #8000ff,
+        #ff00ff,
+        #ff0080 var(--d)
+    );
+    background-size: calc(var(--d) / sin(var(--angle))) 100%;
+    animation: loreHolographic 10s linear infinite reverse;
+    mix-blend-mode: lighten;
+    opacity: 0.5;
+    border-radius: inherit;
+    z-index: 1;
+    mask-image: url('/lorcana/game/Lore.svg');
+    mask-size: contain;
+    mask-repeat: no-repeat;
+    mask-position: center;
+    -webkit-mask-image: url('/lorcana/game/Lore.svg');
+    -webkit-mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+}
+
+.count {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    line-height: 1;
+    font-size: 65cqw;
+    font-weight: bold;
+    color: #ffffff;
+    text-shadow: 0 0 8px rgba(0, 0, 0, 0.6);
+    -webkit-text-stroke: 0.06em rgba(0, 0, 0, 0.35);
+    paint-order: stroke fill;
+    z-index: 2;
+    position: relative;
+    top: 8cqw;
+}
+
+.countCompact {
+    font-size: 2.3rem;
+    -webkit-text-stroke: 0.06em rgba(0, 0, 0, 0.35);
+    top: 0;
+}
+
+.animations {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+    z-index: 3;
+}
+
+.change {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    font-size: 2rem;
+    font-weight: bold;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    animation: loreFloatUp 1.5s ease-out forwards;
+}
+
+.changeCompact {
+    font-size: 1.2rem;
+}
+
+.changeIncrement {
+    color: lime;
+    text-shadow: 0 0 8px rgba(0, 255, 0, 0.6);
+}
+
+.changeDecrement {
+    color: red;
+    text-shadow: 0 0 8px rgba(255, 0, 0, 0.6);
+}
+
+@keyframes loreFloatUp {
+    0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+    }
+    100% {
+        opacity: 0;
+        transform: translate(-50%, calc(-50% - 50px)) scale(1.2);
+    }
+}
+
+@keyframes loreHolographic {
+    0% {
+        background-position: calc(var(--d) / sin(var(--angle))) 0;
+    }
+    100% {
+        background-position: 0 0;
+    }
+}

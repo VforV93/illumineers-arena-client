@@ -8,11 +8,12 @@ import {
     IoChevronDown,
     IoLayersOutline,
     IoBarChartOutline,
-    IoBuildOutline,
     IoNewspaperOutline,
     IoDocumentTextOutline,
     IoCompassOutline,
 } from 'react-icons/io5';
+import { FiAlertTriangle } from "react-icons/fi";
+
 import { HiMenu } from 'react-icons/hi';
 import NextLink from '@/app/_components/shared/NextLink/NextLink';
 import {
@@ -63,7 +64,7 @@ const MORE_NAV_ITEMS: ReadonlyArray<{
     {
         href: '/Unimplemented',
         label: 'Unimplemented',
-        icon: IoBuildOutline,
+        icon: FiAlertTriangle,
         description: 'Browse cards not yet playable in the engine.',
     },
     {
@@ -251,7 +252,7 @@ const ControlHub: React.FC<IControlHubProps> = ({
                                 <button
                                     type="button"
                                     onClick={() => onTitleClick?.()}
-                                    className="text-sm font-semibold text-foreground hover:text-primary truncate text-left cursor-pointer"
+                                    className="text-sm md:visible hidden md:block font-semibold text-foreground hover:text-primary truncate text-left cursor-pointer"
                                 >
                                     {TITLE}
                                 </button>

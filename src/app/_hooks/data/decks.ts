@@ -86,7 +86,7 @@ export const saveDeckToServer = async (deckData: IDeckData) => {
         }
         return data.deck.id;
     } catch (error) {
-        throw new Error(error as string);
+        throw error instanceof Error ? error : new Error(String(error));
     }
 };
 

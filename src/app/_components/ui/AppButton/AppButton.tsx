@@ -7,6 +7,7 @@ export type AppButtonVariant =
     | 'primary'
     | 'secondary'
     | 'danger'
+    | 'save'
     | 'ghost'
     | 'pass'
     | 'done'
@@ -14,6 +15,8 @@ export type AppButtonVariant =
     | 'questAll';
 export interface AppButtonProps extends Omit<ButtonProps, 'variant'> {
     variant?: AppButtonVariant;
+    /** When true, do not show the variant keyboard hint (e.g. ↵ for `done`). */
+    hideShortcut?: boolean;
 }
 
 export interface AppButtonInternalProps extends AppButtonProps {
@@ -41,6 +44,8 @@ const mapVariant = (variant: AppButtonVariant | undefined): ButtonProps['variant
             return 'outline';
         case 'danger':
             return 'destructive';
+        case 'save':
+            return 'save';
         case 'ghost':
             return 'ghost';
         case 'pass':
@@ -58,8 +63,8 @@ const mapVariant = (variant: AppButtonVariant | undefined): ButtonProps['variant
 };
 
 const AppButtonInternal = React.forwardRef<HTMLButtonElement, AppButtonInternalProps>(
-    ({ variant = 'primary', flex, className, children, ...props }, ref) => {
-        const shortcut = getShortcut(variant);
+    ({ variant = 'primary', flex, className, children, hideShortcut, ...props }, ref) => {
+        const shortcut = hideShortcut ? null : getShortcut(variant);
 
         return (
             <Button
@@ -78,6 +83,8 @@ const AppButtonInternal = React.forwardRef<HTMLButtonElement, AppButtonInternalP
         );
     }
 );
+
+AppButtonInternal.displayName = 'AppButtonInternal';
 
 export const AppButton = React.forwardRef<HTMLButtonElement, AppButtonProps>(
     ({ variant = 'primary', className, children, ...props }, ref) => {

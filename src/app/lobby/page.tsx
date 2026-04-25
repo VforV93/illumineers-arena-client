@@ -7,8 +7,8 @@ import Deck from '../_components/Lobby/Deck/Deck';
 import SetUp from '../_components/Lobby/SetUp/SetUp';
 import { useGame } from '@/app/_contexts/Game.context';
 import Chat from '@/app/_components/_sharedcomponents/Chat/Chat';
-import { Dialog, DialogContent } from '@/app/_components/ui/dialog';
 import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
+import { AppDialog } from '@/app/_components/ui/AppDialog';
 
 const Lobby = () => {
     const pathname = usePathname();
@@ -139,13 +139,19 @@ const Lobby = () => {
             )}
 
             {/* Deck dialog */}
-            <Dialog open={isDeckOpen} onOpenChange={setIsDeckOpen}>
-                <DialogContent className="max-h-[85vh] w-[95vw] max-w-5xl border-1 border-border  p-4 bg-background">
-                    <div className="h-[70vh] w-full">
+            <AppDialog
+                open={isDeckOpen}
+                onOpenChange={setIsDeckOpen}
+                title="Your Deck"
+                showCloseButton
+                className="max-w-4xl min-w-[90vw] flex max-h-[90vh] min-h-0 flex-col overflow-hidden"
+            >
+                <div className="mt-4 flex min-h-0 min-w-0 flex-1 flex-col gap-4">
+                    <div className="flex min-h-0 min-w-0 flex-1 flex-col">
                         <Deck />
                     </div>
-                </DialogContent>
-            </Dialog>
+                </div>
+            </AppDialog>
         </div>
     );
 };

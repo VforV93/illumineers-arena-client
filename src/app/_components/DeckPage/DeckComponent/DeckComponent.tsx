@@ -43,6 +43,7 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
         cardStyle: {
             borderRadius: '1.1em',
             height: '100%',
+            minHeight: 0,
             width: '100%',
             display: 'flex',
             flexDirection: 'column',
@@ -149,6 +150,7 @@ const DeckComponent: React.FC<DeckComponentProps> = ({
                                         key={card.id}
                                         count={card.count}
                                         url={s3URLByServerCardData({ ...card, variant_card_id: preferredVariantCardId })}
+                                        inkColors={card.ink_colors}
                                         cardId={card.id}
                                         variantMap={variantMap}
                                         selectedVariantId={preferredVariantCardId}

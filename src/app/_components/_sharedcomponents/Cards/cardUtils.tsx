@@ -1,4 +1,36 @@
-import { ICardData, CardStyle, IServerCardData, ISetCode, IPreviewCard, CardActionType } from './CardTypes'
+import {
+    ICardData,
+    CardStyle,
+    IServerCardData,
+    ISetCode,
+    IPreviewCard,
+    CardActionType,
+    IInkColor,
+} from './CardTypes';
+
+/** Muted ink tones for preview placeholders (under card art while loading or on image error). */
+const INK_PREVIEW_FALLBACK_HEX: Record<IInkColor, string> = {
+    amber: '#B8892E',
+    amethyst: '#6B4682',
+    emerald: '#257A52',
+    ruby: '#A82832',
+    sapphire: '#245C9E',
+    steel: '#5C6B78',
+};
+
+const NEUTRAL_PREVIEW_FALLBACK_HEX = '#3f3f46';
+
+/**
+ * Solid background for card preview areas when art is loading or missing.
+ * Uses the first ink color when available.
+ */
+export const previewCardImageFallbackBackground = (inkColors: string[] | undefined): string => {
+    const first = inkColors?.[0]?.toLowerCase();
+    if (first && Object.prototype.hasOwnProperty.call(INK_PREVIEW_FALLBACK_HEX, first)) {
+        return INK_PREVIEW_FALLBACK_HEX[first as IInkColor];
+    }
+    return NEUTRAL_PREVIEW_FALLBACK_HEX;
+};
 
 export interface ICardUtils {
     getBorderColor: (card: ICardData, player: string, promptType?: string) => string;

@@ -5,11 +5,10 @@ import { lorcanaNumberFont } from '@/app/lorcanaNumberFont';
 import CardPreviewPopover from './CardPreviewPopover';
 import { ICardVariantMap, IVariantArt } from '@/app/_hooks/data/variants';
 import { Sparkles, X, Trash2, Minus, Plus } from 'lucide-react';
-import { parseSetId } from './cardUtils';
+import { parseSetId, previewCardImageFallbackBackground } from './cardUtils';
 import { s3URLByCardId } from '@/app/_utils/s3Utils';
 import { BlackTooltip } from './BlackTooltip';
 import { SetCodeMap } from '@/app/_constants/constants';
-import type { PopoverOrigin } from '@mui/material';
 import {
     Dialog,
     DialogContent,
@@ -39,7 +38,13 @@ interface PreviewCardWithVariantProps {
     role?: Role;
     isNew?: boolean;
     size?: 'sm' | 'md';
+    /** When set, overrides the default width from `size` (e.g. `w-20 md:w-32` for Add-cards: small below `md`, `md` width from `md` up). */
+    containerClassName?: string;
     showCount?: boolean;
+    /** Close hover preview when any scrollable ancestor scrolls (e.g. Add card grid). Avoids fighting overflow scroll. */
+    closePreviewOnScroll?: boolean;
+    /** Used as the visible background under card art until the image loads or if it fails. */
+    inkColors?: string[];
 }
 
 const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
@@ -57,7 +62,10 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
     role = Role.Common,
     isNew = false,
     size = 'md',
+    containerClassName,
     showCount = true,
+    closePreviewOnScroll = false,
+    inkColors,
 }) => {
     const [anchorElement, setAnchorElement] = React.useState<HTMLElement | null>(null);
     const [previewImage, setPreviewImage] = React.useState<string | null>(null);
@@ -68,7 +76,9 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
     const [selectedVariant, setSelectedVariant] = useState<string>(selectedVariantId || cardId || '');
 
     useEffect(() => {
-        setSelectedVariant(selectedVariantId || cardId || '');
+        setTimeout(() => {
+            setSelectedVariant(selectedVariantId || cardId || '');
+        }, 100);
     }, [selectedVariantId, cardId]);
 
     const hasVariantOptions = cardId && variantMap ? _hasVariants(cardId, variantMap) : false;
@@ -90,6 +100,30 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
         setPreviewImage(null);
     };
 
+    useEffect(() => {
+        if (!closePreviewOnScroll || !anchorElement) return undefined;
+
+        const closeOnScroll = () => {
+            clearTimeout(hoverTimeout.current);
+            setAnchorElement(null);
+            setPreviewImage(null);
+        };
+
+        const scrollTargets: (HTMLElement | Window)[] = [];
+        let node: HTMLElement | null = anchorElement.parentElement;
+        while (node) {
+            const { overflowY, overflowX } = getComputedStyle(node);
+            if (/(auto|scroll|overlay)/.test(`${overflowY}${overflowX}`)) {
+                scrollTargets.push(node);
+            }
+            node = node.parentElement;
+        }
+        scrollTargets.push(window);
+
+        scrollTargets.forEach((el) => el.addEventListener('scroll', closeOnScroll, { passive: true }));
+        return () => scrollTargets.forEach((el) => el.removeEventListener('scroll', closeOnScroll));
+    }, [closePreviewOnScroll, anchorElement]);
+
     const handleVariantButtonClick = (e: React.MouseEvent) => {
         e.stopPropagation();
         setVariantDialogOpen(true);
@@ -103,24 +137,22 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
         setVariantDialogOpen(false);
     };
 
-    const popoverConfig = (): { anchorOrigin: PopoverOrigin; transformOrigin: PopoverOrigin } => ({
-        anchorOrigin: { vertical: 'center', horizontal: -5 },
-        transformOrigin: { vertical: 'center', horizontal: 'right' },
-    });
-
     return (
         <>
             <div
                 className={cn(
                     'rounded-lg flex flex-col items-center relative transition-transform',
-                    size === 'sm' ? 'w-20' : 'w-32',
+                    containerClassName ?? (size === 'sm' ? 'w-20' : 'w-32'),
                     isNew &&
                         'ring-2 ring-amber-400 ring-offset-2 ring-offset-background shadow-[0_0_16px_rgba(251,191,36,0.65)]',
                 )}
             >
                 <div
-                    className="rounded-sm border-border relative bg-cover bg-no-repeat aspect-[1/1.4] w-full box-border shadow-sm"
-                    style={{ backgroundImage: `url(${url})` }}
+                    className="rounded-sm border-border relative bg-cover bg-center bg-no-repeat aspect-[1/1.4] w-full box-border shadow-sm"
+                    style={{
+                        backgroundColor: previewCardImageFallbackBackground(inkColors),
+                        backgroundImage: `url(${url})`,
+                    }}
                     onMouseEnter={handlePreviewOpen}
                     onMouseLeave={handlePreviewClose}
                     data-card-url={url}
@@ -244,8 +276,7 @@ const PreviewCardWithVariant: React.FC<PreviewCardWithVariantProps> = ({
                 onClose={handlePreviewClose}
                 previewImage={previewImage}
                 cardType={type}
-                anchorOrigin={popoverConfig().anchorOrigin}
-                transformOrigin={popoverConfig().transformOrigin}
+                placement="left"
             />
 
             <Dialog open={variantDialogOpen} onOpenChange={setVariantDialogOpen}>

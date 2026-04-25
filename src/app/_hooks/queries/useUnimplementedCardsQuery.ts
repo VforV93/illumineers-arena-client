@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { CARD_QUERY_KEYS } from './queryKeys';
 import { IPreviewCard, IPreviewServerCard, IInkColor } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
-import { ISetCodeMap, SetCodeMap } from '@/app/_constants/constants';
+import { SetCodeMap } from '@/app/_constants/constants';
 import { apiClient } from '@/app/_hooks/data/apiClient';
 
 const fetchUnimplementedCards = async (): Promise<IPreviewCard[]> => {
@@ -28,17 +28,15 @@ const fetchUnimplementedCards = async (): Promise<IPreviewCard[]> => {
     });
 };
 
+const NO_UNIMPLEMENTED_CARDS: IPreviewCard[] = [];
+
 /**
  * Hook to fetch unimplemented cards and manage filter state.
  * Cached for 5 minutes as this data doesn't change frequently.
  */
 export const useUnimplementedCardsQuery = () => {
-    const [unimplementedCards, setUnimplementedCards] = useState<IPreviewCard[]>([]);
-    const [filteredCards, setFilteredCards] = useState<IPreviewCard[]>([]);
-    const [availableSets, setAvailableSets] = useState<ISetCodeMap[]>([]);
-
     // Filter state
-    const [setFilter, setSetFilter] = useState('All');
+    const [activeSetFilter, setActiveSetFilter] = useState('All');
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedInkColors, setSelectedInkColors] = useState<IInkColor[]>([]);
 
@@ -49,13 +47,10 @@ export const useUnimplementedCardsQuery = () => {
     });
 
     const { data } = query;
+    const unimplementedCards = data ?? NO_UNIMPLEMENTED_CARDS;
 
-    // Sync query data into local state + derive available sets
-    useEffect(() => {
-        if (!data) return;
-
-        setUnimplementedCards(data);
-        setFilteredCards(data);
+    const availableSets = useMemo(() => {
+        if (!data) return [];
 
         const sets = data.reduce((acc: string[], card: IPreviewCard) => {
             if (card.setId && card.setId.set) {
@@ -67,19 +62,16 @@ export const useUnimplementedCardsQuery = () => {
             return acc;
         }, []);
 
-        const setNames = sets.map((set: string) => SetCodeMap[set as keyof typeof SetCodeMap]);
-
-        setAvailableSets(setNames);
+        return sets.map((set: string) => SetCodeMap[set as keyof typeof SetCodeMap]);
     }, [data]);
 
-    // Apply filters whenever filter criteria change
-    useEffect(() => {
+    const filteredCards = useMemo(() => {
         let results = unimplementedCards;
 
         // Apply set filter if not "All"
-        if (setFilter !== 'All') {
+        if (activeSetFilter !== 'All') {
             results = results.filter((card: IPreviewCard) =>
-                card.setId && card.setId.set.toUpperCase() === setFilter
+                card.setId && card.setId.set.toUpperCase() === activeSetFilter
             );
         }
 
@@ -118,16 +110,16 @@ export const useUnimplementedCardsQuery = () => {
             });
         }
 
-        setFilteredCards(results);
-    }, [unimplementedCards, setFilter, searchQuery, selectedInkColors]);
+        return results;
+    }, [unimplementedCards, activeSetFilter, searchQuery, selectedInkColors]);
 
     return {
         ...query,
         unimplementedCards,
         filteredCards,
         availableSets,
-        setFilter,
-        setSetFilter,
+        activeSetFilter,
+        setActiveSetFilter,
         searchQuery,
         setSearchQuery,
         selectedInkColors,

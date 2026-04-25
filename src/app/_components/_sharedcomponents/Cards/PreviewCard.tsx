@@ -8,6 +8,9 @@ interface PreviewCardProps {
     notImplemented?: boolean;
     isNew?: boolean;
     size?: 'sm' | 'md';
+    /** Overrides width from `size` (e.g. `w-20 md:w-28` for responsive card size). */
+    containerClassName?: string;
+    inkColors?: string[];
 }
 
 /**

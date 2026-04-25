@@ -25,6 +25,7 @@ import {
     getTotalCount,
 } from "./historyUtils";
 import { inkKeyBackground, inkKeyLabel } from "@/app/_constants/statsColors";
+import { formatDecklistText } from "@/app/_utils/decklistFormat";
 
 interface DeckSummaryDialogProps {
     deckId: string | null;
@@ -314,9 +315,10 @@ export const DeckSummaryDialog: React.FC<DeckSummaryDialogProps> = ({
     // Cost curve: buckets 0–8, plus 9+ grouped (Math.min caps at 9).
     // Drop leading / trailing empty buckets so unused extremes (e.g. 0 and 8–9+) do not render.
     const costBuckets = useMemo<CostCurveBucket[]>(() => {
+        const cards = deck?.deck.deckJSON ?? [];
         const buckets = new Map<number, { total: number; byInk: Map<string, number> }>();
 
-        for (const card of deckCards) {
+        for (const card of cards) {
             const mapEntry = cardMap.get(card.id);
             const cost = mapEntry?.ink_cost ?? 0;
             const bucket = Math.min(cost, 9);
@@ -352,22 +354,14 @@ export const DeckSummaryDialog: React.FC<DeckSummaryDialogProps> = ({
         while (last > first && full[last].total === 0) last -= 1;
 
         return full.slice(first, last + 1);
-    }, [deckCards, cardMap]);
+    }, [deck, cardMap]);
 
     const maxBucketTotal = Math.max(...costBuckets.map((b) => b.total), 1);
 
     const copyDecklist = () => {
         if (!deck) return;
-        const lines = deck.deck.deckJSON.map((c) => {
-            const mapEntry = cardMap.get(c.id);
-            const displayName = mapEntry
-                ? mapEntry.subtitle
-                    ? `${mapEntry.name} - ${mapEntry.subtitle}`
-                    : mapEntry.name
-                : c.internal_name;
-            return `${c.count} ${displayName}`;
-        });
-        navigator.clipboard.writeText(lines.join("\n")).catch(() => {});
+        const text = formatDecklistText(deck.deck.deckJSON, cardMap);
+        navigator.clipboard.writeText(text).catch(() => {});
     };
 
     const inkColorsStr = inkColors.join("/");

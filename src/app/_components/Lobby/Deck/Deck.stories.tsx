@@ -55,6 +55,7 @@ const mockGameValue = {
 const withProviders = (Story: React.ComponentType) => (
     <GameContext.Provider value={mockGameValue as any}>
         <div className="h-[400px] w-full max-w-2xl bg-stone-900 p-4">
+            <h2 className="mb-2 text-2xl font-bold text-foreground">Your Deck</h2>
             <Story />
         </div>
     </GameContext.Provider>
@@ -88,6 +89,7 @@ export const EmptyDeck: Story = {
                 } as any}
             >
                 <div className="h-[400px] w-full max-w-2xl bg-stone-900 p-4">
+                    <h2 className="mb-2 text-2xl font-bold text-foreground">Your Deck</h2>
                     <Story />
                 </div>
             </GameContext.Provider>

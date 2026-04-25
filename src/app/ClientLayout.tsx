@@ -8,6 +8,7 @@ import { ThemeContextProvider } from '@/app/_contexts/Theme.context';
 import AuthGuard from '@/app/_components/Auth/AuthGuard';
 import TermsGuard from '@/app/_components/Terms/TermsGuard';
 import Footer from '@/app/_components/_sharedcomponents/Footer/Footer';
+import { Toaster } from '@/app/_components/ui/sonner';
 
 const ClientProviders = dynamic(
     () => import('@/app/_components/ClientProviders/ClientProviders'),
@@ -31,6 +32,7 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
             {!hideShell && <Navbar />}
             <main className="flex-1 flex flex-col min-h-0">{children}</main>
             {!hideShell && <Footer />}
+            <Toaster />
         </div>
     );
 

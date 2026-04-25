@@ -18,6 +18,13 @@ import {
 } from '@/app/_components/ui/select';
 import { FormatBadge } from '@/app/_components/ui/badge';
 
+const LivePulseDot: React.FC = () => (
+    <span className="relative flex h-2 w-2 shrink-0" aria-hidden>
+        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />
+        <span className="relative inline-flex h-2 w-2 rounded-full bg-green-400" />
+    </span>
+);
+
 interface MatchSettingsGroupProps {
     format: LorcanaGameFormat;
     onFormatChange: (format: LorcanaGameFormat) => void;
@@ -111,11 +118,23 @@ export const MatchSettingsGroup: React.FC<MatchSettingsGroupProps> = ({
             </div>
             {gamesNumberAvailable && (
             <div className="flex items-center justify-center gap-3 border-t border-border/60 py-1.5 text-[11px] text-muted-foreground">
-                <span className="inline-flex items-center gap-1">
+                <span
+                    className={cn(
+                        'inline-flex items-center gap-1',
+                        matchesInProgress > 0 && 'text-green-400'
+                    )}
+                >
+                    {matchesInProgress > 0 ? <LivePulseDot /> : null}
                     <Gamepad2 className="h-3 w-3" aria-hidden />
                     <span>{matchesInProgress}</span>
                 </span>
-                <span className="inline-flex items-center gap-1">
+                <span
+                    className={cn(
+                        'inline-flex items-center gap-1',
+                        playersInQueue > 0 && 'text-green-400'
+                    )}
+                >
+                    {playersInQueue > 0 ? <LivePulseDot /> : null}
                     <User className="h-3 w-3" aria-hidden />
                     <span>{playersInQueue}</span>
                 </span>

@@ -87,13 +87,15 @@ const styles = {
     },
     opponentZonesRow: {
         display: 'grid',
-        gridTemplateColumns: 'auto 0.85fr 1fr',
+        /* minmax: Firefox often undersizes a plain auto column; LoreCounter width tracks row height. */
+        gridTemplateColumns: 'minmax(3.5rem, max-content) 0.85fr 1fr',
         gap: '0.375rem',
         minHeight: 0,
     },
     playerZonesRow: {
         display: 'grid',
-        gridTemplateColumns: 'auto 0.85fr 1fr auto',
+        /* Same first column as opponent row for a consistent lore column. */
+        gridTemplateColumns: 'minmax(3.5rem, max-content) 0.85fr 1fr auto',
         gap: '0.375rem',
         minHeight: 0,
     },

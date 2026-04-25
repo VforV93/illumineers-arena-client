@@ -1,6 +1,7 @@
 'use client';
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
+import { useQueryClient } from '@tanstack/react-query';
 import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
 import { Loader2, Trash2, Plus, Star } from 'lucide-react';
 import { IDeckData } from '@/app/_hooks/data/cards';
@@ -8,12 +9,16 @@ import AddDeckDialog from '@/app/_components/_sharedcomponents/DeckPage/AddDeckD
 import ConfirmationDialog from '@/app/_components/_sharedcomponents/DeckPage/ConfirmationDialog';
 import { DisplayDeck } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import { useDecksQuery } from '@/app/_hooks/queries';
+import { DECK_QUERY_KEYS } from '@/app/_hooks/queries/queryKeys';
+import { useUser } from '@/app/_contexts/User.context';
 import { BlackTooltip } from '../_components/_sharedcomponents/Cards/BlackTooltip';
 import { PageContainer } from '@/app/_components/_sharedcomponents/PageContainer/PageContainer';
 import { Card, CardHeader, CardContent } from '@/app/_components/ui/card';
 import { AppTabs } from '@/app/_components/ui/AppTabs/AppTabs';
 import { FormatBadge } from '@/app/_components/ui/badge';
 import { LorcanaGameFormat, SetCodeMap } from '../_constants/constants';
+import { ErrorModal } from '@/app/_components/_sharedcomponents/Error/ErrorModal';
+import { toast } from 'sonner';
 
 const SET_CODE_ORDER = Object.keys(SetCodeMap);
 const OTHER_SET = 'Other';
@@ -117,14 +122,13 @@ const ScrollableTitle: React.FC<{ children: string }> = ({ children }) => {
 const DeckPage: React.FC = () => {
     const [sortBy, setSortBy] = useState<string>('Favourites');
     const [activeTab, setActiveTab] = useState<DeckGroup>(CUSTOM_DECK_GROUP);
-    // const [userDecks, setUserDecks] = useState<DisplayDeck[]>([]);
-    // const [structuredDecks, setStructuredDecks] = useState<DisplayDeck[]>([]);
     const [addDeckDialogOpen, setAddDeckDialogOpen] = useState<boolean>(false);
     const [deleteDialogOpen, setDeleteDialogOpen] = useState<boolean>(false);
     const [deckToDelete, setDeckToDelete] = useState<string | null>(null);
-    const [ConfirmationDialogMessage, setConfirmationDialogMessage] = useState<string>('');
+    const [confirmationDialogMessage, setConfirmationDialogMessage] = useState<string>('');
     const router = useRouter();
-    // const { user } = useUser();
+    const queryClient = useQueryClient();
+    const { user } = useUser();
 
     // Use TanStack Query to fetch decks and deck mutations
     const {
@@ -136,12 +140,10 @@ const DeckPage: React.FC = () => {
         error: decksError,
     } = useDecksQuery({ format: 'display', sortBy });
 
-    // Handle fetch errors
-    useEffect(() => {
-        if (decksError) {
-            alert('Server error when fetching decks');
-        }
-    }, [decksError]);
+    const onCloseDecksFetchError = () => {
+        queryClient.removeQueries({ queryKey: DECK_QUERY_KEYS.LISTS(user?.role) });
+        router.push('/');
+    };
 
 
     // Handle successful deck addition
@@ -168,8 +170,7 @@ const DeckPage: React.FC = () => {
         try {
             await toggleFavorite(deckId, deckFav);
         } catch (error) {
-            alert('There was an error when toggling favorite.');
-            console.log(error);
+            toast.error('There was an error when toggling favorite.');
         }
     };
 
@@ -413,7 +414,7 @@ const DeckPage: React.FC = () => {
             <ConfirmationDialog
                 open={deleteDialogOpen}
                 title="Delete Deck"
-                message={ConfirmationDialogMessage}
+                message={confirmationDialogMessage}
                 onCancel={() => {
                     setDeleteDialogOpen(false);
                     setDeckToDelete(null);
@@ -421,6 +422,12 @@ const DeckPage: React.FC = () => {
                 onConfirm={handleDeleteDeck}
                 confirmButtonText="Delete"
                 cancelButtonText="Cancel"
+            />
+            <ErrorModal
+                open={Boolean(decksError)}
+                onClose={onCloseDecksFetchError}
+                title={'Couldn\'t load decks'}
+                errors={decksError || 'A server error occurred when fetching decks.'}
             />
         </>
     );
