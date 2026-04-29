@@ -53,6 +53,8 @@ export interface IPreviewServerCard {
 export interface Keyword {
     name: ValueOf<KeywordName>;
     number?: number;
+    /** Present when the keyword has an associated activated ability (e.g. Boost). */
+    abilityUuid?: string;
 }
 
 export enum KeywordName {

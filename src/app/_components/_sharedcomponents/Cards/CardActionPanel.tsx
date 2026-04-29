@@ -8,6 +8,7 @@ import LocationMoveCostIcon from './LocationMoveCostIcon';
 import FormattedText from '../FormattedText';
 import { lorcanaNumberFont } from '@/app/lorcanaNumberFont';
 import InkCostIcon from './InkCostIcon';
+import { MousePointerClick } from 'lucide-react';
 
 
 const inkColorMap: Record<IInkColor, { primary: string; secondary: string; tertiary: string }> = {
@@ -181,7 +182,12 @@ const CardActionPanel: React.FC<CardActionPanelProps> = ({ card, anchorEl, onAct
                 }}
             >
                 {card.cost !== undefined && (
-                    <InkCostIcon cost={card.cost} inkable={card.inkable ?? false} className="shrink-0 mr-2" />
+                    <InkCostIcon
+                        cost={card.cost}
+                        printedCost={card.printedCost}
+                        inkable={card.inkable ?? false}
+                        className="shrink-0 mr-2"
+                    />
                 )}
                 <div className="flex flex-col min-w-0 flex-1">
                     <span
@@ -288,19 +294,49 @@ const CardActionPanel: React.FC<CardActionPanelProps> = ({ card, anchorEl, onAct
                     className="flex flex-wrap gap-1 px-3 py-1.5"
                     style={{ backgroundColor: `${colors.secondary}20` }}
                 >
-                    {card.keywords.map((kw: Keyword, i: number) => (
-                        <span
-                            key={i}
-                            className="text-[10px] font-semibold rounded px-1.5 py-0.5 uppercase tracking-wider"
-                            style={{
-                                backgroundColor: `${colors.primary}30`,
-                                color: colors.tertiary,
-                                border: `1px solid ${colors.primary}50`,
-                            }}
-                        >
-                            {String(kw.name)}{kw.number !== undefined ? ` +${kw.number}` : ''}
-                        </span>
-                    ))}
+                    {card.keywords.map((kw: Keyword, i: number) => {
+                        const label = `${String(kw.name)}${kw.number !== undefined ? ` +${kw.number}` : ''}`;
+                        const kwStyle = {
+                            backgroundColor: `${colors.primary}30`,
+                            color: colors.tertiary,
+                            border: `1px solid ${colors.tertiary}`,
+                        };
+                        const legalActivated = kw.abilityUuid
+                            ? (card.legalActionDetails?.activatedAbilities ?? []).find(
+                                (ab) => ab.abilityUuid === kw.abilityUuid
+                            )
+                            : undefined;
+
+                        if (legalActivated) {
+                            return (
+                                <button
+                                    key={i}
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        onAction(CardActionType.ActivatedAbility, legalActivated.abilityUuid);
+                                    }}
+                                    className="relative text-[10px] font-semibold rounded px-1.5 py-0.5 uppercase tracking-wider cursor-pointer overflow-hidden"
+                                    style={kwStyle}
+                                >
+                                    <span className="absolute inset-0 rounded animate-pulse bg-white/30" />
+                                    <span className="relative flex items-center gap-1">
+                                        {label}
+                                        <MousePointerClick size={16} className="shrink-0" />
+                                    </span>
+                                </button>
+                            );
+                        }
+
+                        return (
+                            <span
+                                key={i}
+                                className="text-[10px] font-semibold rounded px-1.5 py-0.5 uppercase tracking-wider"
+                                style={kwStyle}
+                            >
+                                {label}
+                            </span>
+                        );
+                    })}
                 </div>
             )}
 
