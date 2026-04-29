@@ -107,7 +107,9 @@ export interface ICardData {
     keywords?: Keyword[];
     questValue?: number;
     freshInk?: boolean;
+    printedCost?: number;
     cost?: number;
+    inkable?: boolean;
     exerted?: boolean;
     damage?: number;
     setId: ICardSetId;
@@ -124,7 +126,7 @@ export interface ICardData {
     sentinel?: boolean;
     types?: string[];
     subtypes?: string[];
-    cardAbilities?: Array<{ abilityType: string; title: string; gained: boolean }>;
+    cardAbilities?: Array<{ abilityType: string; title: string; gained: boolean; abilityUuid?: string }>;
     ownerId: string;
     controllerId: string;
     selectionState?: 'viewOnly' | 'selectable' | 'unselectable' | 'selected' | 'invalid';

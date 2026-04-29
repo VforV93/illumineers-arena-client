@@ -7,6 +7,7 @@ import WillpowerIcon from './WillpowerIcon';
 import LocationMoveCostIcon from './LocationMoveCostIcon';
 import FormattedText from '../FormattedText';
 import { lorcanaNumberFont } from '@/app/lorcanaNumberFont';
+import InkCostIcon from './InkCostIcon';
 
 
 const inkColorMap: Record<IInkColor, { primary: string; secondary: string; tertiary: string }> = {
@@ -18,15 +19,22 @@ const inkColorMap: Record<IInkColor, { primary: string; secondary: string; terti
     steel: { primary: '#9daaad', secondary: '#3a494b', tertiary: '#dce0e6' },
 };
 
-const actionLabels: Record<string, (card: ICardData) => string> = {
-    [CardActionType.Play]: (card) => `Play${card.cost !== undefined ? ` (${card.cost})` : ''}`,
-    [CardActionType.Ink]: () => 'Ink',
-    [CardActionType.Quest]: () => 'Quest',
-    [CardActionType.Challenge]: () => 'Challenge',
-    [CardActionType.MoveToLocation]: () => 'Move to Location',
-    [CardActionType.PlayWithSing]: () => 'Sing',
-    [CardActionType.PlayWithShift]: () => 'Shift',
-    [CardActionType.PlayWithSingTogether]: () => 'Sing Together',
+const getSubtypeItems = (card: ICardData): string[] => {
+    if (card.subtypes && card.subtypes.length > 0) {
+        return card.subtypes.map((s) => s.replace(/_/g, ' '));
+    }
+    return card.printedType ? [card.printedType] : [];
+};
+
+const actionLabels: Record<string, string> = {
+    [CardActionType.Play]: 'Play',
+    [CardActionType.Ink]: 'Ink',
+    [CardActionType.Quest]: 'Quest',
+    [CardActionType.Challenge]: 'Challenge',
+    [CardActionType.MoveToLocation]: 'Move to Location',
+    [CardActionType.PlayWithSing]: 'Sing',
+    [CardActionType.PlayWithShift]: 'Shift',
+    [CardActionType.PlayWithSingTogether]: 'Sing Together',
 };
 
 const actionShortcuts: Record<string, string> = {
@@ -50,6 +58,25 @@ const getAdditionalStrength = (keywords: Keyword[] | undefined, additionalStreng
 };
 
 const PANEL_WIDTH = 280;
+
+interface AbilityContentProps {
+    title: string;
+    gained: boolean | undefined;
+    primaryColor: string;
+}
+
+const AbilityContent: React.FC<AbilityContentProps> = ({ title, gained, primaryColor }) => (
+    <>
+        {gained && (
+            <span
+                className="font-black text-white uppercase text-[10px] tracking-wide rounded-sm px-1 py-0.5 mr-1 inline-block leading-none bg-black/50"
+            >
+                gained
+            </span>
+        )}
+        <FormattedText text={title} />
+    </>
+);
 
 interface CardActionPanelProps {
     card: ICardData;
@@ -148,11 +175,14 @@ const CardActionPanel: React.FC<CardActionPanelProps> = ({ card, anchorEl, onAct
         >
             {/* Name Bar */}
             <div
-                className="flex items-center justify-between px-3 py-2"
+                className="flex items-center justify-between pr-3 py-1"
                 style={{
                     background: nameBarGradient,
                 }}
             >
+                {card.cost !== undefined && (
+                    <InkCostIcon cost={card.cost} inkable={card.inkable ?? false} className="shrink-0 mr-2" />
+                )}
                 <div className="flex flex-col min-w-0 flex-1">
                     <span
                         className="font-bold text-sm truncate uppercase tracking-wide"
@@ -226,9 +256,7 @@ const CardActionPanel: React.FC<CardActionPanelProps> = ({ card, anchorEl, onAct
 
             {/* Classes Row */}
             {(() => {
-                const subtypeItems = (card.subtypes && card.subtypes.length > 0)
-                    ? card.subtypes.map((s) => s.charAt(0).toUpperCase() + s.slice(1))
-                    : card.printedType ? [card.printedType] : [];
+                const subtypeItems = getSubtypeItems(card);
                 const classesGradient = (card.inkColors?.length ?? 0) > 1
                     ? `linear-gradient(135deg, ${card.inkColors.map((c, i) => {
                         const pct = Math.round((i / (card.inkColors.length - 1)) * 100);
@@ -237,7 +265,7 @@ const CardActionPanel: React.FC<CardActionPanelProps> = ({ card, anchorEl, onAct
                     : colors.primary;
                 return (
                     <div
-                        className="flex items-center justify-center gap-1.5 p-1"
+                        className="flex items-center justify-center gap-1.5 p-0.5"
                         style={{ background: classesGradient }}
                     >
                         {subtypeItems.map((cls, i) => (
@@ -276,8 +304,21 @@ const CardActionPanel: React.FC<CardActionPanelProps> = ({ card, anchorEl, onAct
                 </div>
             )}
 
-            {/* Effects */}
-            {(() => {
+            {/* Effects / Unimplemented warning */}
+            {card.unimplemented ? (
+                <div
+                    style={{ backgroundColor: '#efd28c' }}
+                    className="p-2 flex flex-row items-center gap-2"
+                >
+                    <div
+                        className="shrink-0 bg-contain bg-no-repeat bg-center"
+                        style={{ backgroundImage: 'url(/not-implemented.svg)', width: 28, height: 28 }}
+                    />
+                    <p className="text-xs text-black leading-snug m-0">
+                        This card is not fully implemented yet and may not function properly.
+                    </p>
+                </div>
+            ) : (() => {
                 const abilityTypeLabelMap: Record<string, string> = {
                     triggered: 'Trigger',
                     replacementEffect: 'Replace',
@@ -290,24 +331,40 @@ const CardActionPanel: React.FC<CardActionPanelProps> = ({ card, anchorEl, onAct
                     title: a.title,
                     typeLabel: abilityTypeLabelMap[a.abilityType] ?? a.abilityType,
                     gained: a.gained,
+                    abilityUuid: a.abilityUuid,
                 }));
                 if (!effects.length) return null;
                 return (
                     <div style={{ backgroundColor: '#efd28c' }} className="p-2 flex flex-row gap-1">
                         <div className="flex flex-col gap-1.5 flex-1">
-                        {effects.map((a, i) => (
-                            <p key={i} className="text-xs text-black leading-snug m-0">
-                                {a.gained && (
-                                    <span
-                                        className="font-black text-white uppercase text-[10px] tracking-wide rounded-sm px-1 py-0.5 mr-1 inline-block leading-none"
-                                        style={{ backgroundColor: `${colors.primary}99` }}
+                            {effects.map((a, i) => {
+                                const legalActivated = a.abilityUuid
+                                    ? (card.legalActionDetails?.activatedAbilities ?? []).find(
+                                        (ab) => ab.abilityUuid === a.abilityUuid
+                                    )
+                                    : undefined;
+                                const isClickable = !!legalActivated;
+
+                                return isClickable ? (
+                                    <button
+                                        key={i}
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            onAction(CardActionType.ActivatedAbility, legalActivated.abilityUuid);
+                                        }}
+                                        className="relative text-xs text-black leading-snug m-0 text-left w-full rounded hover:bg-black/10 border border-[#1a1a2e8a] transition-colors cursor-pointer p-2 -mx-0.5"
                                     >
-                                        {a.typeLabel}
-                                    </span>
-                                )}
-                                <FormattedText text={a.title} />
-                            </p>
-                        ))}
+                                        <span className="absolute inset-0 rounded animate-pulse bg-white/50" />
+                                        <span className="relative">
+                                            <AbilityContent title={a.title} gained={a.gained} primaryColor={colors.primary} />
+                                        </span>
+                                    </button>
+                                ) : (
+                                    <p key={i} className="text-xs text-black leading-snug m-0 p-1">
+                                        <AbilityContent title={a.title} gained={a.gained} primaryColor={colors.primary} />
+                                    </p>
+                                );
+                            })}
                         </div>
                         {!!card.questValue && (
                             <div className="flex flex-col items-center justify-center shrink-0">
@@ -326,7 +383,7 @@ const CardActionPanel: React.FC<CardActionPanelProps> = ({ card, anchorEl, onAct
             {/* Action Buttons */}
             <div className="p-1.5 flex flex-wrap gap-1">
                 {actions.map((actionType, index) => {
-                    const label = actionLabels[actionType]?.(card) ?? actionType;
+                    const label = actionLabels[actionType] ?? actionType;
                     const shortcut = actionShortcuts[actionType];
                     const isOddLast = actions.length % 2 !== 0 && index === actions.length - 1;
                     return (
@@ -345,24 +402,6 @@ const CardActionPanel: React.FC<CardActionPanelProps> = ({ card, anchorEl, onAct
                                     {shortcut}
                                 </kbd>
                             )}
-                        </button>
-                    );
-                })}
-                {/* Activated ability buttons */}
-                {(card.legalActionDetails?.activatedAbilities ?? []).map((ab, index) => {
-                    const totalButtons = actions.length + (card.legalActionDetails?.activatedAbilities?.length ?? 0);
-                    const isOddLast = totalButtons % 2 !== 0 && index === (card.legalActionDetails?.activatedAbilities?.length ?? 0) - 1 && actions.length % 2 === 0;
-                    return (
-                        <button
-                            key={ab.abilityUuid}
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                onAction(CardActionType.ActivatedAbility, ab.abilityUuid);
-                            }}
-                            className="flex items-center justify-between px-3 py-2 rounded-lg text-sm text-white/90 hover:bg-white/10 transition-colors cursor-pointer text-left"
-                            style={{ flexBasis: isOddLast ? '100%' : 'calc(50% - 0.125rem)' }}
-                        >
-                            <span>{ab.title}</span>
                         </button>
                     );
                 })}
