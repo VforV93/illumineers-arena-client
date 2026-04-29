@@ -54,7 +54,7 @@ const PANEL_WIDTH = 280;
 interface CardActionPanelProps {
     card: ICardData;
     anchorEl: HTMLElement | null;
-    onAction: (actionType: CardActionType) => void;
+    onAction: (actionType: CardActionType, abilityUuid?: string) => void;
     onClose: () => void;
 }
 
@@ -75,7 +75,7 @@ const CardActionPanel: React.FC<CardActionPanelProps> = ({ card, anchorEl, onAct
     const nameBarGradient = `linear-gradient(135deg, ${gradientColors})`;
 
     const actions = (card.legalActions || []).filter(
-        (a) => a !== CardActionType.Other && actionLabels[a]
+        (a) => a !== CardActionType.Other && a !== CardActionType.ActivatedAbility && actionLabels[a]
     );
 
     // Calculate position based on anchor element
@@ -133,7 +133,6 @@ const CardActionPanel: React.FC<CardActionPanelProps> = ({ card, anchorEl, onAct
 
 
 
-    console.log('card', card);
     const panel = (
         <div
             ref={panelRef}
@@ -227,8 +226,9 @@ const CardActionPanel: React.FC<CardActionPanelProps> = ({ card, anchorEl, onAct
 
             {/* Classes Row */}
             {(() => {
-                const classes: string[] = ['Storyborn', 'Hero', 'Villain'];
-                const items = classes.length > 0 ? classes : card.printedType ? [card.printedType] : [];
+                const subtypeItems = (card.subtypes && card.subtypes.length > 0)
+                    ? card.subtypes.map((s) => s.charAt(0).toUpperCase() + s.slice(1))
+                    : card.printedType ? [card.printedType] : [];
                 const classesGradient = (card.inkColors?.length ?? 0) > 1
                     ? `linear-gradient(135deg, ${card.inkColors.map((c, i) => {
                         const pct = Math.round((i / (card.inkColors.length - 1)) * 100);
@@ -240,7 +240,7 @@ const CardActionPanel: React.FC<CardActionPanelProps> = ({ card, anchorEl, onAct
                         className="flex items-center justify-center gap-1.5 p-1"
                         style={{ background: classesGradient }}
                     >
-                        {items.map((cls, i) => (
+                        {subtypeItems.map((cls, i) => (
                             <React.Fragment key={cls}>
                                 {i > 0 && (
                                     <span className="text-white/60 text-[10px]">·</span>
@@ -278,24 +278,34 @@ const CardActionPanel: React.FC<CardActionPanelProps> = ({ card, anchorEl, onAct
 
             {/* Effects */}
             {(() => {
-                const effects = [
-                    { title: 'Bodyguard', text: 'This character may enter play exerted. Opponents must challenge them first.' },
-                    { title: 'Stands His Ground', text: '<EXERT> This character can\'t challenge.' },
-                ];
+                const abilityTypeLabelMap: Record<string, string> = {
+                    triggered: 'Trigger',
+                    replacementEffect: 'Replace',
+                    damageModification: 'Mod',
+                    effect: 'Action',
+                    constant: 'Passive',
+                };
+
+                const effects = (card.cardAbilities ?? []).map((a) => ({
+                    title: a.title,
+                    typeLabel: abilityTypeLabelMap[a.abilityType] ?? a.abilityType,
+                    gained: a.gained,
+                }));
                 if (!effects.length) return null;
                 return (
                     <div style={{ backgroundColor: '#efd28c' }} className="p-2 flex flex-row gap-1">
                         <div className="flex flex-col gap-1.5 flex-1">
-                        {effects.map((effect, i) => (
+                        {effects.map((a, i) => (
                             <p key={i} className="text-xs text-black leading-snug m-0">
-                                {effect.title && (
-                                    <strong
-                                        className="font-black text-white uppercase text-[10px] tracking-wide rounded-sm px-1 py-0.5 mr-1 inline-block leading-none bg-black/70"
+                                {a.gained && (
+                                    <span
+                                        className="font-black text-white uppercase text-[10px] tracking-wide rounded-sm px-1 py-0.5 mr-1 inline-block leading-none"
+                                        style={{ backgroundColor: `${colors.primary}99` }}
                                     >
-                                        {effect.title}
-                                    </strong>
+                                        {a.typeLabel}
+                                    </span>
                                 )}
-                                <FormattedText text={effect.text} />
+                                <FormattedText text={a.title} />
                             </p>
                         ))}
                         </div>
@@ -335,6 +345,24 @@ const CardActionPanel: React.FC<CardActionPanelProps> = ({ card, anchorEl, onAct
                                     {shortcut}
                                 </kbd>
                             )}
+                        </button>
+                    );
+                })}
+                {/* Activated ability buttons */}
+                {(card.legalActionDetails?.activatedAbilities ?? []).map((ab, index) => {
+                    const totalButtons = actions.length + (card.legalActionDetails?.activatedAbilities?.length ?? 0);
+                    const isOddLast = totalButtons % 2 !== 0 && index === (card.legalActionDetails?.activatedAbilities?.length ?? 0) - 1 && actions.length % 2 === 0;
+                    return (
+                        <button
+                            key={ab.abilityUuid}
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                onAction(CardActionType.ActivatedAbility, ab.abilityUuid);
+                            }}
+                            className="flex items-center justify-between px-3 py-2 rounded-lg text-sm text-white/90 hover:bg-white/10 transition-colors cursor-pointer text-left"
+                            style={{ flexBasis: isOddLast ? '100%' : 'calc(50% - 0.125rem)' }}
+                        >
+                            <span>{ab.title}</span>
                         </button>
                     );
                 })}

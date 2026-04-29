@@ -188,8 +188,12 @@ const GameCard: React.FC<IGameCardProps> = ({
         (onClick || defaultClickFunction)();
     }
 
-    const handleActionPanelAction = React.useCallback((actionType: CardActionType) => {
-        sendGameMessage(['directAction', { sourceCardUuid: card.uuid, actionType }]);
+    const handleActionPanelAction = React.useCallback((actionType: CardActionType, abilityUuid?: string) => {
+        const payload: Record<string, unknown> = { sourceCardUuid: card.uuid, actionType };
+        if (abilityUuid) {
+            payload.abilityUuid = abilityUuid;
+        }
+        sendGameMessage(['directAction', payload]);
         setShowActionPanel(false);
     }, [sendGameMessage, card.uuid]);
 

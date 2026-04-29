@@ -73,6 +73,7 @@ export enum CardActionType {
     PlayWithSingTogether = 'playWithSingTogether',
     Ink = 'ink',
     Other = 'other',
+    ActivatedAbility = 'activatedAbility',
 }
 
 export interface ILegalActionDetails {
@@ -80,6 +81,7 @@ export interface ILegalActionDetails {
     playWithSing?: { legalSingerUuids: string[] };
     playWithShift?: { legalTargetUuids: string[] };
     moveToLocation?: { legalTargetUuids: string[] };
+    activatedAbilities?: Array<{ abilityUuid: string; title: string }>;
 }
 export interface ICardData {
     uuid: string;
@@ -121,6 +123,8 @@ export interface ICardData {
     printedType?: string;
     sentinel?: boolean;
     types?: string[];
+    subtypes?: string[];
+    cardAbilities?: Array<{ abilityType: string; title: string; gained: boolean }>;
     ownerId: string;
     controllerId: string;
     selectionState?: 'viewOnly' | 'selectable' | 'unselectable' | 'selected' | 'invalid';
