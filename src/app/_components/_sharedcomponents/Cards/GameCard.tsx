@@ -182,17 +182,19 @@ const GameCard: React.FC<IGameCardProps> = ({
     }
 
     const handleClick = () => {
-        if (clickDisabled()) {
+        const prompt = getConnectedPlayerPrompt();
+        const isActionWindow = prompt?.promptType === 'actionWindow';
+
+        // Open the card panel for any identified (visible) card during action window —
+        // no legal-action requirement; the panel works as a card inspector too.
+        // Hidden/face-down cards have no card.id so they naturally fall through.
+        if (isActionWindow && card.id && !showValueAdjuster() && !disabled) {
+            setShowActionPanel(true);
+            onActionPanelChange?.(true);
             return;
         }
 
-        // Show card action panel when card has legal actions during actionWindow
-        const prompt = getConnectedPlayerPrompt();
-        const hasActions = card.legalActions && card.legalActions.length > 0;
-        const isActionWindow = prompt?.promptType === 'actionWindow';
-        if (hasActions && isActionWindow && card.controllerId === connectedPlayer) {
-            setShowActionPanel(true);
-            onActionPanelChange?.(true);
+        if (clickDisabled()) {
             return;
         }
 

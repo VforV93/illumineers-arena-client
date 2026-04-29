@@ -78,10 +78,10 @@ export const getBorderColor = (card: ICardData, player: string, promptType: stri
     if (card.selected) {
         return 'var(--selection-blue)';
     }
-        
+
     if (card.selectable) {
         return card.controllerId === player ? 'var(--selection-green)' : 'var(--selection-red)';
-    };
+    }
 
     return '';
 }
