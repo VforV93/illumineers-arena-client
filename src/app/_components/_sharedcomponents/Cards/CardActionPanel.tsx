@@ -176,7 +176,7 @@ const CardActionPanel: React.FC<CardActionPanelProps> = ({ card, anchorEl, onAct
         >
             {/* Name Bar */}
             <div
-                className="flex items-center justify-between pr-3 py-1"
+                className="flex items-stretch justify-between pr-3 py-1 min-h-9"
                 style={{
                     background: nameBarGradient,
                 }}
@@ -186,10 +186,10 @@ const CardActionPanel: React.FC<CardActionPanelProps> = ({ card, anchorEl, onAct
                         cost={card.cost}
                         printedCost={card.printedCost}
                         inkable={card.inkable ?? false}
-                        className="shrink-0 mr-2"
+                        className="shrink-0 mr-2 self-center"
                     />
                 )}
-                <div className="flex flex-col min-w-0 flex-1">
+                <div className="flex flex-col justify-center min-w-0 flex-1">
                     <span
                         className="font-bold text-sm truncate uppercase tracking-wide"
                         style={{ color: colors.secondary, textShadow: `0 1px 0 ${colors.tertiary}40` }}
@@ -203,23 +203,32 @@ const CardActionPanel: React.FC<CardActionPanelProps> = ({ card, anchorEl, onAct
                     )}
                 </div>
                 {(card.strength !== undefined || card.willpower !== undefined || card.moveCost !== undefined) && (
-                    <div className="flex items-center gap-0 shrink-0 ml-2">
+                    <div className="flex items-stretch gap-0 shrink-0 ml-2 min-h-0 flex-1">
                         {card.moveCost !== undefined && (
-                            <LocationMoveCostIcon variant={inkColor!} number={card.moveCost} width={36} height={36} />
+                            <div className="relative flex h-full min-h-0 shrink-0 items-stretch">
+                                <div className="h-full aspect-square max-h-full min-w-0 w-auto">
+                                    <LocationMoveCostIcon
+                                        variant={inkColor!}
+                                        number={card.moveCost}
+                                        className="size-full min-h-0 min-w-0"
+                                    />
+                                </div>
+                            </div>
                         )}
                         {card.strength !== undefined && (
-                            <div className="relative top-[-1px]">
-                                <StrengthIcon
-                                    variant={inkColor!}
-                                    number={card.strength || 0}
-                                    additionalNumber={getAdditionalStrength(card.keywords, card.additionalStrength, card.isAttacker ?? false)}
-                                    width={36}
-                                    height={36}
-                                />
+                            <div className="relative flex h-full min-h-0 shrink-0 items-stretch">
+                                <div className="h-full aspect-square max-h-full min-w-0 w-auto">
+                                    <StrengthIcon
+                                        variant={inkColor!}
+                                        number={card.strength || 0}
+                                        additionalNumber={getAdditionalStrength(card.keywords, card.additionalStrength, card.isAttacker ?? false)}
+                                        className="size-full min-h-0 min-w-0"
+                                    />
+                                </div>
                             </div>
                         )}
                         {card.willpower !== undefined && (
-                            <div style={{ position: 'relative', display: 'inline-flex', flexShrink: 0 }}>
+                            <div className="relative flex h-full min-h-0 shrink-0 items-stretch">
                                 {Number(card.damage) > 0 && (
                                     <div style={{
                                         position: 'absolute',
@@ -245,14 +254,15 @@ const CardActionPanel: React.FC<CardActionPanelProps> = ({ card, anchorEl, onAct
                                         </span>
                                     </div>
                                 )}
-                                <div className="relative left-[-6px]">
-                                    <WillpowerIcon
-                                        variant={inkColor!}
-                                        number={card.willpower || 0}
-                                        additionalNumber={card.additionalWillpower ?? 0}
-                                        width={36}
-                                        height={36}
-                                    />
+                                <div className="relative left-[-6px] flex h-full min-h-0 items-stretch">
+                                    <div className="h-full aspect-square max-h-full min-w-0 w-auto">
+                                        <WillpowerIcon
+                                            variant={inkColor!}
+                                            number={card.willpower || 0}
+                                            additionalNumber={card.additionalWillpower ?? 0}
+                                            className="size-full min-h-0 min-w-0"
+                                        />
+                                    </div>
                                 </div>
                             </div>
                         )}
@@ -417,7 +427,7 @@ const CardActionPanel: React.FC<CardActionPanelProps> = ({ card, anchorEl, onAct
             <div className="h-px" style={{ backgroundColor: `${colors.primary}40` }} />
 
             {/* Action Buttons */}
-            <div className="p-1.5 flex flex-wrap gap-1">
+            <div className="p-1 flex flex-wrap gap-1">
                 {actions.map((actionType, index) => {
                     const label = actionLabels[actionType] ?? actionType;
                     const shortcut = actionShortcuts[actionType];
@@ -429,7 +439,7 @@ const CardActionPanel: React.FC<CardActionPanelProps> = ({ card, anchorEl, onAct
                                 e.stopPropagation();
                                 onAction(actionType);
                             }}
-                            className="flex items-center justify-between px-3 py-2 rounded-lg text-sm text-white/90 hover:bg-white/10 transition-colors cursor-pointer text-left"
+                            className="flex items-center justify-between p-2 rounded-lg text-sm text-white/90 hover:bg-white/10 transition-colors cursor-pointer text-left"
                             style={{ flexBasis: isOddLast ? '100%' : 'calc(50% - 0.125rem)' }}
                         >
                             <span>{label}</span>
