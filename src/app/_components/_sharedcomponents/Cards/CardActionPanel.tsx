@@ -9,6 +9,7 @@ import FormattedText from '../FormattedText';
 import { lorcanaNumberFont } from '@/app/lorcanaNumberFont';
 import InkCostIcon from './InkCostIcon';
 import { MousePointerClick } from 'lucide-react';
+import { getAdditionalStrength } from './cardUtils';
 
 
 const inkColorMap: Record<IInkColor, { primary: string; secondary: string; tertiary: string }> = {
@@ -27,35 +28,49 @@ const getSubtypeItems = (card: ICardData): string[] => {
     return card.printedType ? [card.printedType] : [];
 };
 
-const actionLabels: Record<string, string> = {
-    [CardActionType.Play]: 'Play',
-    [CardActionType.Ink]: 'Ink',
-    [CardActionType.Quest]: 'Quest',
-    [CardActionType.Challenge]: 'Challenge',
-    [CardActionType.MoveToLocation]: 'Move to Location',
-    [CardActionType.PlayWithSing]: 'Sing',
-    [CardActionType.PlayWithShift]: 'Shift',
-    [CardActionType.PlayWithSingTogether]: 'Sing Together',
-};
-
-const actionShortcuts: Record<string, string> = {
-    [CardActionType.Play]: 'P',
-    [CardActionType.Ink]: 'I',
-    [CardActionType.Quest]: 'Q',
-    [CardActionType.Challenge]: 'C',
-    [CardActionType.MoveToLocation]: 'L',
-    [CardActionType.PlayWithSing]: 'S',
-    [CardActionType.PlayWithShift]: 'H',
-    [CardActionType.PlayWithSingTogether]: 'T',
-};
-
-const getAdditionalStrength = (keywords: Keyword[] | undefined, additionalStrength: number | undefined, isAttacking: boolean): number => {
-    if (!isAttacking || !keywords) {
-        return additionalStrength ?? 0;
+/**
+ * Build a CSS linear-gradient string (135deg) from an array of ink colors.
+ * For a single color a two-stop gradient from primary to tertiary is used;
+ * for multiple colors each gets an equal-spaced stop at its primary.
+ * Pass `solidSingleColor` to return a flat `colors.primary` instead of the
+ * two-stop fallback (used by ClassesRow which wants a solid background).
+ */
+const buildInkGradient = (
+    inkColors: IInkColor[],
+    colors: { primary: string; secondary: string; tertiary: string },
+    solidSingleColor = false,
+): string => {
+    if (inkColors.length > 1) {
+        const stops = inkColors
+            .map((c, i) => {
+                const pct = Math.round((i / (inkColors.length - 1)) * 100);
+                return `${inkColorMap[c as IInkColor]?.primary ?? '#9daaad'} ${pct}%`;
+            })
+            .join(', ');
+        return `linear-gradient(135deg, ${stops})`;
     }
-    return (additionalStrength ?? 0) + keywords
-        .filter(keyword => keyword.name === KeywordName.Challenger)
-        .reduce((acc: number, { number }) => acc + (number ?? 0), 0);
+    if (solidSingleColor) return colors.primary;
+    return `linear-gradient(135deg, ${colors.primary}, ${colors.tertiary})`;
+};
+
+const actionMeta: Record<string, { label: string; shortcut: string }> = {
+    [CardActionType.Play]: { label: 'Play', shortcut: 'P' },
+    [CardActionType.Ink]: { label: 'Ink', shortcut: 'I' },
+    [CardActionType.Quest]: { label: 'Quest', shortcut: 'Q' },
+    [CardActionType.Challenge]: { label: 'Challenge', shortcut: 'C' },
+    [CardActionType.MoveToLocation]: { label: 'Move to Location', shortcut: 'L' },
+    [CardActionType.PlayWithSing]: { label: 'Sing', shortcut: 'S' },
+    [CardActionType.PlayWithShift]: { label: 'Shift', shortcut: 'H' },
+    [CardActionType.PlayWithSingTogether]: { label: 'Sing Together', shortcut: 'T' },
+};
+
+const abilityTypeLabelMap: Record<string, string> = {
+    triggered: 'Trigger',
+    replacementEffect: 'Replace',
+    damageModification: 'Mod',
+    effect: 'Action',
+    constant: 'Passive',
+    printedText: '',
 };
 
 const PANEL_WIDTH = 280;
@@ -119,6 +134,156 @@ interface CardActionPanelProps {
     onClose: () => void;
 }
 
+// ---------------------------------------------------------------------------
+// NameBar sub-component
+// ---------------------------------------------------------------------------
+
+interface NameBarProps {
+    card: ICardData;
+    colors: { primary: string; secondary: string; tertiary: string };
+    inkColor: IInkColor | undefined;
+    nameBarGradient: string;
+    nameBarHasStats: boolean;
+    isDragging: boolean;
+    onPointerDown: (e: React.PointerEvent) => void;
+}
+
+const NameBar: React.FC<NameBarProps> = ({
+    card,
+    colors,
+    inkColor,
+    nameBarGradient,
+    nameBarHasStats,
+    isDragging,
+    onPointerDown,
+}) => (
+    <div
+        className={`flex min-w-0 items-stretch gap-1 pl-1 py-1 min-h-9 touch-none ${
+            isDragging ? 'cursor-grabbing select-none' : 'cursor-grab'
+        }`}
+        style={{ background: nameBarGradient }}
+        title="Drag to move"
+        onPointerDown={onPointerDown}
+    >
+        {card.cost !== undefined && (
+            <InkCostIcon
+                cost={card.cost}
+                printedCost={card.printedCost}
+                inkable={card.inkable ?? false}
+                className="shrink-0 self-center"
+            />
+        )}
+        <div className="flex min-h-0 min-w-0 flex-1 basis-0 flex-col justify-center overflow-hidden">
+            <span
+                className="min-w-0 font-bold text-sm 2xl:text-xs truncate uppercase tracking-wide"
+                style={{ color: colors.secondary, textShadow: `0 1px 0 ${colors.tertiary}40` }}
+            >
+                {card.name}
+            </span>
+            {card.subtitle && (
+                <span className="min-w-0 text-xs truncate" style={{ color: `${colors.secondary}cc` }}>
+                    {card.subtitle}
+                </span>
+            )}
+        </div>
+        {nameBarHasStats && (
+            <div className="flex shrink-0 items-center gap-0 self-center">
+                {card.moveCost !== undefined && (
+                    <div className="relative size-9 shrink-0">
+                        <LocationMoveCostIcon
+                            variant={inkColor!}
+                            number={card.moveCost}
+                            className="size-full"
+                        />
+                    </div>
+                )}
+                {card.strength !== undefined && (
+                    <div className="relative size-9 shrink-0">
+                        <StrengthIcon
+                            variant={inkColor!}
+                            number={card.strength || 0}
+                            additionalNumber={getAdditionalStrength(card.keywords, card.additionalStrength, card.isAttacker ?? false)}
+                            className="size-full"
+                        />
+                    </div>
+                )}
+                {card.willpower !== undefined && (
+                    <div className="relative size-9 shrink-0 top-[1px]">
+                        {Number(card.damage) > 0 && (
+                            <div style={{
+                                position: 'absolute',
+                                right: '0',
+                                top: '1.1rem',
+                                zIndex: 0,
+                                background: 'rgba(255,0,0,0.85)',
+                                display: 'flex',
+                                alignItems: 'center',
+                                borderRadius: '0.25rem',
+                                justifyContent: 'flex-start',
+                            }}>
+                                <span style={{
+                                    fontFamily: lorcanaNumberFont.style.fontFamily,
+                                    fontSize: '0.75rem',
+                                    fontWeight: 700,
+                                    color: 'white',
+                                    padding: '0.15rem',
+                                    textShadow: '0 1px 2px rgba(0,0,0,0.6)',
+                                }}>
+                                    -{card.damage}
+                                </span>
+                            </div>
+                        )}
+                        <div className={`relative size-full ${Number(card.damage) > 0 ? 'right-[6px]' : ''}`}>
+                            <WillpowerIcon
+                                variant={inkColor!}
+                                number={card.willpower || 0}
+                                additionalNumber={card.additionalWillpower ?? 0}
+                                className="size-full"
+                            />
+                        </div>
+                    </div>
+                )}
+            </div>
+        )}
+    </div>
+);
+
+// ---------------------------------------------------------------------------
+// ClassesRow sub-component
+// ---------------------------------------------------------------------------
+
+interface ClassesRowProps {
+    card: ICardData;
+    colors: { primary: string; secondary: string; tertiary: string };
+}
+
+const ClassesRow: React.FC<ClassesRowProps> = ({ card, colors }) => {
+    const subtypeItems = getSubtypeItems(card);
+    const classesGradient = buildInkGradient(card.inkColors ?? [], colors, true);
+
+    return (
+        <div
+            className="flex items-center justify-center gap-1.5 p-0.5"
+            style={{ background: classesGradient }}
+        >
+            {subtypeItems.map((cls, i) => (
+                <React.Fragment key={cls}>
+                    {i > 0 && (
+                        <span className="text-white/60 text-[10px]">·</span>
+                    )}
+                    <span className="text-[10px] font-semibold text-white/90 uppercase tracking-wider">
+                        {cls}
+                    </span>
+                </React.Fragment>
+            ))}
+        </div>
+    );
+};
+
+// ---------------------------------------------------------------------------
+// Main component
+// ---------------------------------------------------------------------------
+
 const CardActionPanel: React.FC<CardActionPanelProps> = ({ card, anchorEl, onAction, onClose }) => {
     const panelRef = useRef<HTMLDivElement>(null);
     const [position, setPosition] = useState<{ top: number; left: number } | null>(null);
@@ -179,20 +344,13 @@ const CardActionPanel: React.FC<CardActionPanelProps> = ({ card, anchorEl, onAct
     const inkColor = card.inkColors?.[0] as IInkColor | undefined;
     const colors = inkColor ? inkColorMap[inkColor] : inkColorMap.steel;
 
-    // Build gradient using all ink colors (one stop per color)
-    const gradientColors = (card.inkColors?.length ?? 0) > 1
-        ? card.inkColors.map((c, i) => {
-            const pct = Math.round((i / (card.inkColors.length - 1)) * 100);
-            return `${inkColorMap[c as IInkColor]?.primary ?? '#9daaad'} ${pct}%`;
-        }).join(', ')
-        : `${colors.primary}, ${colors.tertiary}`;
-    const nameBarGradient = `linear-gradient(135deg, ${gradientColors})`;
+    const nameBarGradient = buildInkGradient(card.inkColors ?? [], colors);
 
     const nameBarHasStats =
         card.strength !== undefined || card.willpower !== undefined || card.moveCost !== undefined;
 
     const actions = (card.legalActions || []).filter(
-        (a) => a !== CardActionType.Other && a !== CardActionType.ActivatedAbility && actionLabels[a]
+        (a) => a !== CardActionType.Other && a !== CardActionType.ActivatedAbility && actionMeta[a]
     );
 
     // Smart position from anchor: prefer above, else below, else nudge; re-run on panel size, scroll, resize
@@ -264,7 +422,7 @@ const CardActionPanel: React.FC<CardActionPanelProps> = ({ card, anchorEl, onAct
                 return;
             }
             const key = e.key.toUpperCase();
-            const matchedAction = actions.find((a) => actionShortcuts[a] === key);
+            const matchedAction = actions.find((a) => actionMeta[a]?.shortcut === key);
             if (matchedAction) {
                 e.preventDefault();
                 e.stopPropagation();
@@ -291,125 +449,18 @@ const CardActionPanel: React.FC<CardActionPanelProps> = ({ card, anchorEl, onAct
             onClick={(e) => e.stopPropagation()}
         >
             {/* Name Bar — drag handle */}
-            <div
-                className={`flex min-w-0 items-stretch gap-1 pl-1 py-1 min-h-9 touch-none ${
-                    isDragging ? 'cursor-grabbing select-none' : 'cursor-grab'
-                }`}
-                style={{
-                    background: nameBarGradient,
-                }}
-                title="Drag to move"
+            <NameBar
+                card={card}
+                colors={colors}
+                inkColor={inkColor}
+                nameBarGradient={nameBarGradient}
+                nameBarHasStats={nameBarHasStats}
+                isDragging={isDragging}
                 onPointerDown={onNameBarPointerDown}
-            >
-                {card.cost !== undefined && (
-                    <InkCostIcon
-                        cost={card.cost}
-                        printedCost={card.printedCost}
-                        inkable={card.inkable ?? false}
-                        className="shrink-0 self-center"
-                    />
-                )}
-                <div className="flex min-h-0 min-w-0 flex-1 basis-0 flex-col justify-center overflow-hidden">
-                    <span
-                        className="min-w-0 font-bold text-sm 2xl:text-xs truncate uppercase tracking-wide"
-                        style={{ color: colors.secondary, textShadow: `0 1px 0 ${colors.tertiary}40` }}
-                    >
-                        {card.name}
-                    </span>
-                    {card.subtitle && (
-                        <span className="min-w-0 text-xs truncate" style={{ color: `${colors.secondary}cc` }}>
-                            {card.subtitle}
-                        </span>
-                    )}
-                </div>
-                {nameBarHasStats && (
-                    <div className="flex shrink-0 items-center gap-0 self-center">
-                        {card.moveCost !== undefined && (
-                            <div className="relative size-9 shrink-0">
-                                <LocationMoveCostIcon
-                                    variant={inkColor!}
-                                    number={card.moveCost}
-                                    className="size-full"
-                                />
-                            </div>
-                        )}
-                        {card.strength !== undefined && (
-                            <div className="relative size-9 shrink-0">
-                                <StrengthIcon
-                                    variant={inkColor!}
-                                    number={card.strength || 0}
-                                    additionalNumber={getAdditionalStrength(card.keywords, card.additionalStrength, card.isAttacker ?? false)}
-                                    className="size-full"
-                                />
-                            </div>
-                        )}
-                        {card.willpower !== undefined && (
-                            <div className="relative size-9 shrink-0 top-[1px]">
-                                {Number(card.damage) > 0 && (
-                                    <div style={{
-                                        position: 'absolute',
-                                        right: '0',
-                                        top: '1.1rem',
-                                        zIndex: 0,
-                                        background: 'rgba(255,0,0,0.85)',
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        borderRadius: '0.25rem',
-                                        justifyContent: 'flex-start',
-                                    }}>
-                                        <span style={{
-                                            fontFamily: lorcanaNumberFont.style.fontFamily,
-                                            fontSize: '0.75rem',
-                                            fontWeight: 700,
-                                            color: 'white',
-                                            padding: '0.15rem',
-                                            textShadow: '0 1px 2px rgba(0,0,0,0.6)',
-                                        }}>
-                                            -{card.damage}
-                                        </span>
-                                    </div>
-                                )}
-                                <div className={`relative size-full ${Number(card.damage) > 0 ? 'right-[6px]' : ''}`}>
-                                    <WillpowerIcon
-                                        variant={inkColor!}
-                                        number={card.willpower || 0}
-                                        additionalNumber={card.additionalWillpower ?? 0}
-                                        className="size-full"
-                                    />
-                                </div>
-                            </div>
-                        )}
-                    </div>
-                )}
-            </div>
+            />
 
             {/* Classes Row */}
-            {(() => {
-                const subtypeItems = getSubtypeItems(card);
-                const classesGradient = (card.inkColors?.length ?? 0) > 1
-                    ? `linear-gradient(135deg, ${card.inkColors.map((c, i) => {
-                        const pct = Math.round((i / (card.inkColors.length - 1)) * 100);
-                        return `${inkColorMap[c as IInkColor]?.primary ?? '#9daaad'} ${pct}%`;
-                    }).join(', ')})`
-                    : colors.primary;
-                return (
-                    <div
-                        className="flex items-center justify-center gap-1.5 p-0.5"
-                        style={{ background: classesGradient }}
-                    >
-                        {subtypeItems.map((cls, i) => (
-                            <React.Fragment key={cls}>
-                                {i > 0 && (
-                                    <span className="text-white/60 text-[10px]">·</span>
-                                )}
-                                <span className="text-[10px] font-semibold text-white/90 uppercase tracking-wider">
-                                    {cls}
-                                </span>
-                            </React.Fragment>
-                        ))}
-                    </div>
-                );
-            })()}
+            <ClassesRow card={card} colors={colors} />
 
             {/* Keywords Row */}
             {card.keywords && card.keywords.length > 0 && (
@@ -478,15 +529,6 @@ const CardActionPanel: React.FC<CardActionPanelProps> = ({ card, anchorEl, onAct
                     </p>
                 </div>
             ) : (() => {
-                const abilityTypeLabelMap: Record<string, string> = {
-                    triggered: 'Trigger',
-                    replacementEffect: 'Replace',
-                    damageModification: 'Mod',
-                    effect: 'Action',
-                    constant: 'Passive',
-                    printedText: '',
-                };
-
                 const effects = (card.cardAbilities ?? []).map((a) => ({
                     title: a.title,
                     typeLabel: abilityTypeLabelMap[a.abilityType] ?? a.abilityType,
@@ -543,8 +585,9 @@ const CardActionPanel: React.FC<CardActionPanelProps> = ({ card, anchorEl, onAct
             {/* Action Buttons */}
             <div className="p-1 flex flex-wrap gap-1">
                 {actions.map((actionType, index) => {
-                    const label = actionLabels[actionType] ?? actionType;
-                    const shortcut = actionShortcuts[actionType];
+                    const meta = actionMeta[actionType];
+                    const label = meta?.label ?? actionType;
+                    const shortcut = meta?.shortcut;
                     const isOddLast = actions.length % 2 !== 0 && index === actions.length - 1;
                     return (
                         <button

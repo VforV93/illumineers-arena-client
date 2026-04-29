@@ -65,6 +65,13 @@ export enum KeywordName {
     Resist = 'resist',
 }
 
+export interface ICardAbility {
+    abilityType: 'triggered' | 'effect' | 'constant' | 'event' | 'alternatePlay' | 'printedText' | 'replacementEffect' | 'damageModification';
+    title: string;
+    gained: boolean;
+    abilityUuid?: string;
+}
+
 export enum CardActionType {
     Quest = 'quest',
     Challenge = 'challenge',
@@ -128,7 +135,7 @@ export interface ICardData {
     sentinel?: boolean;
     types?: string[];
     subtypes?: string[];
-    cardAbilities?: Array<{ abilityType: 'triggered' | 'effect' | 'constant' | 'event' | 'alternatePlay' | 'printedText' | 'replacementEffect' | 'damageModification'; title: string; gained: boolean; abilityUuid?: string }>;
+    cardAbilities?: ICardAbility[];
     ownerId: string;
     controllerId: string;
     selectionState?: 'viewOnly' | 'selectable' | 'unselectable' | 'selected' | 'invalid';
