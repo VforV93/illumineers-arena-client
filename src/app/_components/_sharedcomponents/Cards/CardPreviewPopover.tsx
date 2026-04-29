@@ -112,10 +112,7 @@ const CardPreviewPopover: React.FC<CardPreviewPopoverProps> = ({
             popperOptions={CARD_PREVIEW_POPPER_OPTIONS}
             /** Popper does not use MUI Modal / ModalManager, so it never applies `aria-hidden` to the Radix dialog or other ancestors (unlike `Popover`). */
             modifiers={CARD_PREVIEW_OFFSET_MODIFIERS}
-            sx={{
-                pointerEvents: 'none',
-                zIndex: (theme) => theme.zIndex.modal,
-            }}
+            sx={{ pointerEvents: 'none', zIndex: 2100 }}
         >
             <Box sx={styles.cardPreview} tabIndex={-1}>
                 <Box

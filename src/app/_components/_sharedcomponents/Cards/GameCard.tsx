@@ -36,6 +36,8 @@ interface IGameCardProps {
     preservePopupsOnClick?: boolean;
     /** Su pointer coarse: ref con UUID carta armata per drag (stesso tick del TouchBackend). */
     handDragArmUuidRef?: React.MutableRefObject<string | null>;
+    /** Called when the card action panel opens (true) or closes (false). */
+    onActionPanelChange?: (open: boolean) => void;
 }
 
 const GameCard: React.FC<IGameCardProps> = ({
@@ -48,6 +50,7 @@ const GameCard: React.FC<IGameCardProps> = ({
     cardback = '1',
     preservePopupsOnClick = false,
     handDragArmUuidRef,
+    onActionPanelChange,
 }) => {
     const { sendGameMessage, connectedPlayer, getConnectedPlayerPrompt, distributionPromptData, gameState } = useGame();
     const { clearPopups, togglePopup } = usePopup();
@@ -88,6 +91,16 @@ const GameCard: React.FC<IGameCardProps> = ({
     const [isHit, setIsHit] = React.useState<boolean>(false);
     const [isShaking, setIsShaking] = React.useState<boolean>(false);
     const [showActionPanel, setShowActionPanel] = React.useState(false);
+
+    // Keep a ref to the latest onActionPanelChange so effects and callbacks can call it
+    // without listing it in dependency arrays. The prop is typically an inline arrow in
+    // HandZoneFanScroll, so its reference changes on every render; putting it in deps
+    // would re-run the legalActions effect immediately after the panel opens (because
+    // opening the panel triggers setPinnedIndex → parent re-render → new callback ref).
+    const onActionPanelChangeRef = React.useRef(onActionPanelChange);
+    React.useLayoutEffect(() => {
+        onActionPanelChangeRef.current = onActionPanelChange;
+    });
 
     const cardInPlay = cardStyle === CardStyle.InPlay;
 
@@ -179,6 +192,7 @@ const GameCard: React.FC<IGameCardProps> = ({
         const isActionWindow = prompt?.promptType === 'actionWindow';
         if (hasActions && isActionWindow && card.controllerId === connectedPlayer) {
             setShowActionPanel(true);
+            onActionPanelChange?.(true);
             return;
         }
 
@@ -195,10 +209,12 @@ const GameCard: React.FC<IGameCardProps> = ({
         }
         sendGameMessage(['directAction', payload]);
         setShowActionPanel(false);
+        onActionPanelChangeRef.current?.(false);
     }, [sendGameMessage, card.uuid]);
 
     const handleActionPanelClose = React.useCallback(() => {
         setShowActionPanel(false);
+        onActionPanelChangeRef.current?.(false);
     }, []);
 
     const subcardClick = (subCard: ICardData) => {
@@ -256,15 +272,20 @@ const GameCard: React.FC<IGameCardProps> = ({
         dragPreview(getEmptyImage(), { captureDraggingState: true });
     }, [dragPreview]);
 
-    // Close action panel when dragging starts or legalActions change
+    // Close action panel when dragging starts or legalActions change.
+    // NOTE: onActionPanelChange must never be called inside a setShowActionPanel updater
+    // because updaters run during React's render phase — calling another component's setState
+    // there triggers "Cannot update a component while rendering" in concurrent mode.
     React.useEffect(() => {
         if (isDragging || isAnyCardDragging) {
             setShowActionPanel(false);
+            onActionPanelChangeRef.current?.(false);
         }
     }, [isDragging, isAnyCardDragging]);
 
     React.useEffect(() => {
         setShowActionPanel(false);
+        onActionPanelChangeRef.current?.(false);
     }, [card.legalActions]);
 
     // Close preview (and cancel pending long-press) whenever any drag is active.

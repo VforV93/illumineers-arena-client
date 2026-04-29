@@ -49,6 +49,7 @@ function HandZoneFanScroll({
     const scrollRef = useRef<HTMLDivElement>(null);
     const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
     const [touchLiftIndex, setTouchLiftIndex] = useState<number | null>(null);
+    const [pinnedIndex, setPinnedIndex] = useState<number | null>(null);
     /** Solo per forzare re-render dopo arm (touchAction / canDrag); la verità è in handDragArmUuidRef. */
     const [, setHandDragArmRenderTick] = useState(0);
     const [containerWidth, setContainerWidth] = useState(0);
@@ -112,6 +113,9 @@ function HandZoneFanScroll({
     const n = cards.length;
     const displayCards = n > 0 ? cards : [];
     const cardHeight = CARD_WIDTH / CARD_ASPECT;
+    // Hover/touch determines the fan spread. pinnedIndex is handled independently via
+    // isPinned on FanCardInScroll so both the pinned card and a hovered card can be
+    // lifted simultaneously without blocking normal scroll-and-hover behaviour.
     const liftIndex = hoveredIndex ?? touchLiftIndex;
     const showFullIndex = liftIndex !== null;
 
@@ -164,6 +168,13 @@ function HandZoneFanScroll({
 
         wasDraggingRef.current = isAnyCardDragging;
     }, [isAnyCardDragging]);
+
+    // Clear pinnedIndex if the card it references has left the hand (e.g. was played).
+    React.useEffect(() => {
+        if (pinnedIndex !== null && pinnedIndex >= displayCards.length) {
+            setPinnedIndex(null);
+        }
+    }, [displayCards.length, pinnedIndex]);
 
     const fanHeight = useMemo(() => {
         return Math.ceil(cardHeight * HOVER_SCALE) + HOVER_LIFT_PX;
@@ -476,6 +487,7 @@ function HandZoneFanScroll({
                                     translateY={pos.translateY}
                                     rotation={pos.rotation}
                                     isHighlighted={isHighlighted}
+                                    isPinned={pinnedIndex === index}
                                     isArmed={armedUuid === card.uuid}
                                     distanceFromHovered={distanceFromHovered}
                                     n={n}
@@ -498,6 +510,9 @@ function HandZoneFanScroll({
                                         handDragArmUuidRef={
                                             coarsePointer ? handDragArmUuidRef : undefined
                                         }
+                                        onActionPanelChange={(open: boolean) => {
+                                            setPinnedIndex(open ? index : null);
+                                        }}
                                     />
                                 </FanCardInScroll>
                             );
@@ -531,6 +546,7 @@ interface FanCardInScrollProps {
     translateY: number;
     rotation: number;
     isHighlighted: boolean;
+    isPinned?: boolean;
     isArmed?: boolean;
     distanceFromHovered: number | null;
     n: number;
@@ -554,6 +570,7 @@ function FanCardInScroll({
     translateY,
     rotation,
     isHighlighted,
+    isPinned = false,
     isArmed = false,
     distanceFromHovered,
     n,
@@ -566,7 +583,8 @@ function FanCardInScroll({
 }: FanCardInScrollProps) {
     const fade = getFadeStyle(distanceFromHovered);
     const baseZIndex = index + 1;
-    const zIndex = isHighlighted ? 1000 + index : baseZIndex;
+    // Pinned card sits just below an actively hovered card so both can be lifted at once.
+    const zIndex = isHighlighted ? 1000 + index : isPinned ? 999 : baseZIndex;
     const cardRef = useRef<HTMLDivElement>(null);
     const wheelOptsRef = useRef({ onWheelScroll, needsHorizontalScroll });
     wheelOptsRef.current = { onWheelScroll, needsHorizontalScroll };
@@ -617,10 +635,11 @@ function FanCardInScroll({
                 touchAction: isArmed ? 'none' : 'pan-x',
             }}
             animate={{
-                y: isHighlighted ? -HOVER_LIFT_PX : translateY,
-                rotate: isHighlighted ? 0 : rotation,
-                scale: isHighlighted ? HOVER_SCALE : fade.scale,
-                opacity: fade.opacity,
+                y: isHighlighted || isPinned ? -HOVER_LIFT_PX : translateY,
+                rotate: isHighlighted || isPinned ? 0 : rotation,
+                scale: isHighlighted || isPinned ? HOVER_SCALE : fade.scale,
+                // Pinned card stays fully opaque even when another card is hovered nearby.
+                opacity: isPinned ? 1 : fade.opacity,
             }}
             transition={{
                 type: 'spring',
