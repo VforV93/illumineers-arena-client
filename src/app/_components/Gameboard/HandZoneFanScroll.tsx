@@ -49,7 +49,7 @@ function HandZoneFanScroll({
     const scrollRef = useRef<HTMLDivElement>(null);
     const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
     const [touchLiftIndex, setTouchLiftIndex] = useState<number | null>(null);
-    const [pinnedIndex, setPinnedIndex] = useState<number | null>(null);
+    const [pinnedUuid, setPinnedUuid] = useState<string | null>(null);
     /** Solo per forzare re-render dopo arm (touchAction / canDrag); la verità è in handDragArmUuidRef. */
     const [, setHandDragArmRenderTick] = useState(0);
     const [containerWidth, setContainerWidth] = useState(0);
@@ -112,6 +112,8 @@ function HandZoneFanScroll({
 
     const n = cards.length;
     const displayCards = n > 0 ? cards : [];
+    // Derive the current index from the pinned UUID so index shifts (e.g. after playing a card) never stale-pin a different card.
+    const pinnedIndex = pinnedUuid !== null ? displayCards.findIndex((c) => c.uuid === pinnedUuid) : null;
     const cardHeight = CARD_WIDTH / CARD_ASPECT;
     // Hover/touch determines the fan spread. pinnedIndex is handled independently via
     // isPinned on FanCardInScroll so both the pinned card and a hovered card can be
@@ -169,12 +171,23 @@ function HandZoneFanScroll({
         wasDraggingRef.current = isAnyCardDragging;
     }, [isAnyCardDragging]);
 
-    // Clear pinnedIndex if the card it references has left the hand (e.g. was played).
+    // Clear pinnedUuid if the pinned card has left the hand (e.g. was played).
+    // Also suppress hover so the fan reflow doesn't lift the card that slides under the cursor.
     React.useEffect(() => {
-        if (pinnedIndex !== null && pinnedIndex >= displayCards.length) {
-            setPinnedIndex(null);
-        }
-    }, [displayCards.length, pinnedIndex]);
+        if (pinnedUuid === null || displayCards.some((c) => c.uuid === pinnedUuid)) return;
+        setPinnedUuid(null);
+        setHoveredIndex(null);
+        ignoreHoverUntilMouseMoveRef.current = true;
+        if (typeof window === 'undefined') return;
+        const unlockHover = () => {
+            ignoreHoverUntilMouseMoveRef.current = false;
+        };
+        window.addEventListener('mousemove', unlockHover, { once: true });
+        return () => {
+            window.removeEventListener('mousemove', unlockHover);
+            ignoreHoverUntilMouseMoveRef.current = false;
+        };
+    }, [displayCards.length, pinnedUuid]);
 
     const fanHeight = useMemo(() => {
         return Math.ceil(cardHeight * HOVER_SCALE) + HOVER_LIFT_PX;
@@ -511,7 +524,20 @@ function HandZoneFanScroll({
                                             coarsePointer ? handDragArmUuidRef : undefined
                                         }
                                         onActionPanelChange={(open: boolean) => {
-                                            setPinnedIndex(open ? index : null);
+                                            if (open) {
+                                                setPinnedUuid(card.uuid);
+                                            } else {
+                                                setPinnedUuid(null);
+                                                // Suppress hover so the fan reflow after closing the panel doesn't
+                                                // immediately lift the card that slides under the cursor.
+                                                setHoveredIndex(null);
+                                                ignoreHoverUntilMouseMoveRef.current = true;
+                                                if (typeof window !== 'undefined') {
+                                                    window.addEventListener('mousemove', () => {
+                                                        ignoreHoverUntilMouseMoveRef.current = false;
+                                                    }, { once: true });
+                                                }
+                                            }
                                         }}
                                     />
                                 </FanCardInScroll>
