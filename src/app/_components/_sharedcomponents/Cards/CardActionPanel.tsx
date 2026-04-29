@@ -188,6 +188,9 @@ const CardActionPanel: React.FC<CardActionPanelProps> = ({ card, anchorEl, onAct
         : `${colors.primary}, ${colors.tertiary}`;
     const nameBarGradient = `linear-gradient(135deg, ${gradientColors})`;
 
+    const nameBarHasStats =
+        card.strength !== undefined || card.willpower !== undefined || card.moveCost !== undefined;
+
     const actions = (card.legalActions || []).filter(
         (a) => a !== CardActionType.Other && a !== CardActionType.ActivatedAbility && actionLabels[a]
     );
@@ -289,7 +292,7 @@ const CardActionPanel: React.FC<CardActionPanelProps> = ({ card, anchorEl, onAct
         >
             {/* Name Bar — drag handle */}
             <div
-                className={`flex items-stretch justify-between pl-1 py-1 min-h-9 touch-none ${
+                className={`flex min-w-0 items-stretch gap-1 pl-1 py-1 min-h-9 touch-none ${
                     isDragging ? 'cursor-grabbing select-none' : 'cursor-grab'
                 }`}
                 style={{
@@ -303,54 +306,50 @@ const CardActionPanel: React.FC<CardActionPanelProps> = ({ card, anchorEl, onAct
                         cost={card.cost}
                         printedCost={card.printedCost}
                         inkable={card.inkable ?? false}
-                        className="shrink-0 mr-2 self-center"
+                        className="shrink-0 self-center"
                     />
                 )}
-                <div className="flex flex-col justify-center min-w-0 flex-1">
+                <div className="flex min-h-0 min-w-0 flex-1 basis-0 flex-col justify-center overflow-hidden">
                     <span
-                        className="font-bold text-sm truncate uppercase tracking-wide"
+                        className="min-w-0 font-bold text-sm 2xl:text-xs truncate uppercase tracking-wide"
                         style={{ color: colors.secondary, textShadow: `0 1px 0 ${colors.tertiary}40` }}
                     >
                         {card.name}
                     </span>
                     {card.subtitle && (
-                        <span className="text-xs truncate" style={{ color: `${colors.secondary}cc` }}>
+                        <span className="min-w-0 text-xs truncate" style={{ color: `${colors.secondary}cc` }}>
                             {card.subtitle}
                         </span>
                     )}
                 </div>
-                {(card.strength !== undefined || card.willpower !== undefined || card.moveCost !== undefined) && (
-                    <div className="flex items-stretch gap-0 shrink-0 ml-2 min-h-0 flex-1 justify-end">
+                {nameBarHasStats && (
+                    <div className="flex shrink-0 items-center gap-0 self-center">
                         {card.moveCost !== undefined && (
-                            <div className="relative flex h-full min-h-0 shrink-0 items-stretch">
-                                <div className="h-full aspect-square max-h-full min-w-0 w-auto">
-                                    <LocationMoveCostIcon
-                                        variant={inkColor!}
-                                        number={card.moveCost}
-                                        className="size-full min-h-0 min-w-0"
-                                    />
-                                </div>
+                            <div className="relative size-9 shrink-0">
+                                <LocationMoveCostIcon
+                                    variant={inkColor!}
+                                    number={card.moveCost}
+                                    className="size-full"
+                                />
                             </div>
                         )}
                         {card.strength !== undefined && (
-                            <div className="relative flex h-full min-h-0 shrink-0 items-stretch">
-                                <div className="h-full aspect-square max-h-full min-w-0 w-auto">
-                                    <StrengthIcon
-                                        variant={inkColor!}
-                                        number={card.strength || 0}
-                                        additionalNumber={getAdditionalStrength(card.keywords, card.additionalStrength, card.isAttacker ?? false)}
-                                        className="size-full min-h-0 min-w-0"
-                                    />
-                                </div>
+                            <div className="relative size-9 shrink-0">
+                                <StrengthIcon
+                                    variant={inkColor!}
+                                    number={card.strength || 0}
+                                    additionalNumber={getAdditionalStrength(card.keywords, card.additionalStrength, card.isAttacker ?? false)}
+                                    className="size-full"
+                                />
                             </div>
                         )}
                         {card.willpower !== undefined && (
-                            <div className="relative flex h-full min-h-0 shrink-0 items-stretch">
+                            <div className="relative size-9 shrink-0 top-[1px]">
                                 {Number(card.damage) > 0 && (
                                     <div style={{
                                         position: 'absolute',
                                         right: '0',
-                                        top: '1.4rem',
+                                        top: '1.1rem',
                                         zIndex: 0,
                                         background: 'rgba(255,0,0,0.85)',
                                         display: 'flex',
@@ -370,15 +369,13 @@ const CardActionPanel: React.FC<CardActionPanelProps> = ({ card, anchorEl, onAct
                                         </span>
                                     </div>
                                 )}
-                                <div className={`relative flex h-full min-h-0 items-stretch ${Number(card.damage) > 0 ? 'right-[6px]' : ''}`}>
-                                    <div className="h-full aspect-square max-h-full min-w-0 w-auto mt-[1px]">
-                                        <WillpowerIcon
-                                            variant={inkColor!}
-                                            number={card.willpower || 0}
-                                            additionalNumber={card.additionalWillpower ?? 0}
-                                            className="size-full min-h-0 min-w-0"
-                                        />
-                                    </div>
+                                <div className={`relative size-full ${Number(card.damage) > 0 ? 'right-[6px]' : ''}`}>
+                                    <WillpowerIcon
+                                        variant={inkColor!}
+                                        number={card.willpower || 0}
+                                        additionalNumber={card.additionalWillpower ?? 0}
+                                        className="size-full"
+                                    />
                                 </div>
                             </div>
                         )}
