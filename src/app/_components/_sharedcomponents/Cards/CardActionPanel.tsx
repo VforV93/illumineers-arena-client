@@ -176,7 +176,7 @@ const CardActionPanel: React.FC<CardActionPanelProps> = ({ card, anchorEl, onAct
         >
             {/* Name Bar */}
             <div
-                className="flex items-stretch justify-between pr-3 py-1 min-h-9"
+                className="flex items-stretch justify-between pl-1 py-1 min-h-9"
                 style={{
                     background: nameBarGradient,
                 }}
@@ -203,7 +203,7 @@ const CardActionPanel: React.FC<CardActionPanelProps> = ({ card, anchorEl, onAct
                     )}
                 </div>
                 {(card.strength !== undefined || card.willpower !== undefined || card.moveCost !== undefined) && (
-                    <div className="flex items-stretch gap-0 shrink-0 ml-2 min-h-0 flex-1">
+                    <div className="flex items-stretch gap-0 shrink-0 ml-2 min-h-0 flex-1 justify-end">
                         {card.moveCost !== undefined && (
                             <div className="relative flex h-full min-h-0 shrink-0 items-stretch">
                                 <div className="h-full aspect-square max-h-full min-w-0 w-auto">
@@ -232,14 +232,13 @@ const CardActionPanel: React.FC<CardActionPanelProps> = ({ card, anchorEl, onAct
                                 {Number(card.damage) > 0 && (
                                     <div style={{
                                         position: 'absolute',
-                                        right: '-0.8rem',
-                                        bottom: '0.5rem',
+                                        right: '0',
+                                        top: '1.4rem',
                                         zIndex: 0,
-                                        width: '1.6rem',
-                                        height: '1.6rem',
-                                        background: 'linear-gradient(270deg, rgba(255,0,0,0) 0%, rgba(255,0,0,0.85) 55%, #FF0000 100%)',
+                                        background: 'rgba(255,0,0,0.85)',
                                         display: 'flex',
                                         alignItems: 'center',
+                                        borderRadius: '0.25rem',
                                         justifyContent: 'flex-start',
                                     }}>
                                         <span style={{
@@ -247,15 +246,15 @@ const CardActionPanel: React.FC<CardActionPanelProps> = ({ card, anchorEl, onAct
                                             fontSize: '0.75rem',
                                             fontWeight: 700,
                                             color: 'white',
-                                            paddingLeft: '0.25rem',
+                                            padding: '0.15rem',
                                             textShadow: '0 1px 2px rgba(0,0,0,0.6)',
                                         }}>
                                             -{card.damage}
                                         </span>
                                     </div>
                                 )}
-                                <div className="relative left-[-6px] flex h-full min-h-0 items-stretch">
-                                    <div className="h-full aspect-square max-h-full min-w-0 w-auto">
+                                <div className={`relative flex h-full min-h-0 items-stretch ${Number(card.damage) > 0 ? 'right-[6px]' : ''}`}>
+                                    <div className="h-full aspect-square max-h-full min-w-0 w-auto mt-[1px]">
                                         <WillpowerIcon
                                             variant={inkColor!}
                                             number={card.willpower || 0}
