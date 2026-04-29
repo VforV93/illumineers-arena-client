@@ -23,6 +23,8 @@ import UnderCardsIndicator from './UnderCardsIndicator';
 import { cardHoloStyle, isHolo as isHoloChecker } from './HoloUtils';
 import { useUnderCards } from '@/app/_hooks/useUnderCards';
 import { Rarity } from './CardTypes';
+import CardActionPanel from './CardActionPanel';
+
 interface IGameCardProps {
     card: ICardData;
     onClick?: () => void;
@@ -85,6 +87,7 @@ const GameCard: React.FC<IGameCardProps> = ({
     });
     const [isHit, setIsHit] = React.useState<boolean>(false);
     const [isShaking, setIsShaking] = React.useState<boolean>(false);
+    const [showActionPanel, setShowActionPanel] = React.useState(false);
 
     const cardInPlay = cardStyle === CardStyle.InPlay;
 
@@ -169,11 +172,30 @@ const GameCard: React.FC<IGameCardProps> = ({
         if (clickDisabled()) {
             return;
         }
-        if (!preservePopupsOnClick && getConnectedPlayerPrompt()?.selectCardMode !== 'multiple') {
+
+        // Show card action panel when card has legal actions during actionWindow
+        const prompt = getConnectedPlayerPrompt();
+        const hasActions = card.legalActions && card.legalActions.length > 0;
+        const isActionWindow = prompt?.promptType === 'actionWindow';
+        if (hasActions && isActionWindow && card.controllerId === connectedPlayer) {
+            setShowActionPanel(true);
+            return;
+        }
+
+        if (!preservePopupsOnClick && prompt?.selectCardMode !== 'multiple') {
             clearPopups();
         }
         (onClick || defaultClickFunction)();
     }
+
+    const handleActionPanelAction = React.useCallback((actionType: CardActionType) => {
+        sendGameMessage(['directAction', { sourceCardUuid: card.uuid, actionType }]);
+        setShowActionPanel(false);
+    }, [sendGameMessage, card.uuid]);
+
+    const handleActionPanelClose = React.useCallback(() => {
+        setShowActionPanel(false);
+    }, []);
 
     const subcardClick = (subCard: ICardData) => {
         if (subCard.selectable) {
@@ -229,6 +251,17 @@ const GameCard: React.FC<IGameCardProps> = ({
         // Hide the native HTML5 drag ghost; we provide our own preview layer.
         dragPreview(getEmptyImage(), { captureDraggingState: true });
     }, [dragPreview]);
+
+    // Close action panel when dragging starts or legalActions change
+    React.useEffect(() => {
+        if (isDragging || isAnyCardDragging) {
+            setShowActionPanel(false);
+        }
+    }, [isDragging, isAnyCardDragging]);
+
+    React.useEffect(() => {
+        setShowActionPanel(false);
+    }, [card.legalActions]);
 
     // Close preview (and cancel pending long-press) whenever any drag is active.
     React.useEffect(() => {
@@ -824,6 +857,15 @@ const GameCard: React.FC<IGameCardProps> = ({
                     </Box>
                 )}
             </Box>
+
+            {showActionPanel && (
+                <CardActionPanel
+                    card={card}
+                    anchorEl={cardElementRef.current}
+                    onAction={handleActionPanelAction}
+                    onClose={handleActionPanelClose}
+                />
+            )}
 
             <CardPreviewPopover
                 open={open}
