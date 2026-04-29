@@ -44,3 +44,10 @@ export const CustomClass: Story = {
         className: 'text-lg text-muted-foreground',
     },
 };
+
+export const UnorderedList: Story = {
+    args: {
+        text:
+            'Before list.\n<ul><li>First item with [bold].</li><li>Second: <STRENGTH> 2 and <LORE> 1.</li></ul>After list.',
+    },
+};

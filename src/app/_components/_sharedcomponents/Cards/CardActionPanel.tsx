@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Image from 'next/image';
 import { CardActionType, ICardData, IInkColor, Keyword, KeywordName } from './CardTypes';
@@ -59,6 +59,39 @@ const getAdditionalStrength = (keywords: Keyword[] | undefined, additionalStreng
 };
 
 const PANEL_WIDTH = 280;
+const PANEL_ANCHOR_GAP = 8;
+const PANEL_VIEW_MARGIN = 8;
+
+/** Place the menu: try above the card, else below, else nudge within the viewport. */
+function computeActionPanelPosition(
+    anchor: DOMRect,
+    panelWidth: number,
+    panelHeight: number,
+    viewW: number,
+    viewH: number,
+): { top: number; left: number } {
+    let left = anchor.left + anchor.width / 2 - panelWidth / 2;
+    left = Math.max(PANEL_VIEW_MARGIN, Math.min(left, viewW - panelWidth - PANEL_VIEW_MARGIN));
+
+    if (panelHeight + 2 * PANEL_VIEW_MARGIN > viewH) {
+        return { top: PANEL_VIEW_MARGIN, left };
+    }
+
+    const minY = PANEL_VIEW_MARGIN;
+    const maxY = viewH - panelHeight - PANEL_VIEW_MARGIN;
+    const aboveTop = anchor.top - panelHeight - PANEL_ANCHOR_GAP;
+    const belowTop = anchor.bottom + PANEL_ANCHOR_GAP;
+    const bottomFits = (y: number) => y + panelHeight <= viewH - PANEL_VIEW_MARGIN;
+
+    if (aboveTop >= minY && bottomFits(aboveTop)) {
+        return { top: aboveTop, left };
+    }
+    if (belowTop >= minY && bottomFits(belowTop)) {
+        return { top: belowTop, left };
+    }
+    const nudged = Math.max(minY, Math.min(maxY, aboveTop));
+    return { top: nudged, left };
+}
 
 interface AbilityContentProps {
     title: string;
@@ -100,8 +133,14 @@ const CardActionPanel: React.FC<CardActionPanelProps> = ({ card, anchorEl, onAct
     const clampPanelPosition = (left: number, top: number) => {
         const h = panelRef.current?.offsetHeight ?? 400;
         return {
-            left: Math.max(8, Math.min(left, window.innerWidth - PANEL_WIDTH - 8)),
-            top: Math.max(8, Math.min(top, window.innerHeight - h - 8)),
+            left: Math.max(
+                PANEL_VIEW_MARGIN,
+                Math.min(left, window.innerWidth - PANEL_WIDTH - PANEL_VIEW_MARGIN),
+            ),
+            top: Math.max(
+                PANEL_VIEW_MARGIN,
+                Math.min(top, window.innerHeight - h - PANEL_VIEW_MARGIN),
+            ),
         };
     };
 
@@ -153,20 +192,47 @@ const CardActionPanel: React.FC<CardActionPanelProps> = ({ card, anchorEl, onAct
         (a) => a !== CardActionType.Other && a !== CardActionType.ActivatedAbility && actionLabels[a]
     );
 
-    // Calculate position based on anchor element
-    useEffect(() => {
+    // Smart position from anchor: prefer above, else below, else nudge; re-run on panel size, scroll, resize
+    useLayoutEffect(() => {
         if (!anchorEl) return;
-        const rect = anchorEl.getBoundingClientRect();
-        const panelHeight = panelRef.current?.offsetHeight || 400;
 
-        // Center horizontally on the card, clamp to viewport
-        let left = rect.left + rect.width / 2 - PANEL_WIDTH / 2;
-        left = Math.max(8, Math.min(left, window.innerWidth - PANEL_WIDTH - 8));
+        const updateFromAnchor = () => {
+            if (dragStateRef.current) return;
+            const rect = anchorEl.getBoundingClientRect();
+            const h = panelRef.current?.offsetHeight || 400;
+            setPosition(
+                computeActionPanelPosition(rect, PANEL_WIDTH, h, window.innerWidth, window.innerHeight),
+            );
+        };
 
-        // Always above the card
-        const top = rect.top - panelHeight - 8;
+        updateFromAnchor();
 
-        setPosition({ top, left });
+        const panel = panelRef.current;
+        const ro = new ResizeObserver(() => updateFromAnchor());
+        if (panel) ro.observe(panel);
+
+        let scrollRaf: number | null = null;
+        const onScroll = () => {
+            if (scrollRaf) return;
+            scrollRaf = requestAnimationFrame(() => {
+                scrollRaf = null;
+                updateFromAnchor();
+            });
+        };
+        const onWin = () => updateFromAnchor();
+
+        window.addEventListener('scroll', onScroll, true);
+        window.addEventListener('resize', onWin);
+        const rafId = requestAnimationFrame(() => {
+            requestAnimationFrame(updateFromAnchor);
+        });
+
+        return () => {
+            ro.disconnect();
+            window.removeEventListener('scroll', onScroll, true);
+            window.removeEventListener('resize', onWin);
+            cancelAnimationFrame(rafId);
+        };
     }, [anchorEl]);
 
     // Click-outside to close
