@@ -484,6 +484,7 @@ const CardActionPanel: React.FC<CardActionPanelProps> = ({ card, anchorEl, onAct
                     damageModification: 'Mod',
                     effect: 'Action',
                     constant: 'Passive',
+                    printedText: '',
                 };
 
                 const effects = (card.cardAbilities ?? []).map((a) => ({

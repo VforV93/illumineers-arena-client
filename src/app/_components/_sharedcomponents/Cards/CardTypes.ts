@@ -128,7 +128,7 @@ export interface ICardData {
     sentinel?: boolean;
     types?: string[];
     subtypes?: string[];
-    cardAbilities?: Array<{ abilityType: string; title: string; gained: boolean; abilityUuid?: string }>;
+    cardAbilities?: Array<{ abilityType: 'triggered' | 'effect' | 'constant' | 'event' | 'alternatePlay' | 'printedText' | 'replacementEffect' | 'damageModification'; title: string; gained: boolean; abilityUuid?: string }>;
     ownerId: string;
     controllerId: string;
     selectionState?: 'viewOnly' | 'selectable' | 'unselectable' | 'selected' | 'invalid';
