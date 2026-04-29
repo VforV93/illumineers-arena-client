@@ -89,6 +89,53 @@ interface CardActionPanelProps {
 const CardActionPanel: React.FC<CardActionPanelProps> = ({ card, anchorEl, onAction, onClose }) => {
     const panelRef = useRef<HTMLDivElement>(null);
     const [position, setPosition] = useState<{ top: number; left: number } | null>(null);
+    const [isDragging, setIsDragging] = useState(false);
+    const dragStateRef = useRef<{
+        startX: number;
+        startY: number;
+        startLeft: number;
+        startTop: number;
+    } | null>(null);
+
+    const clampPanelPosition = (left: number, top: number) => {
+        const h = panelRef.current?.offsetHeight ?? 400;
+        return {
+            left: Math.max(8, Math.min(left, window.innerWidth - PANEL_WIDTH - 8)),
+            top: Math.max(8, Math.min(top, window.innerHeight - h - 8)),
+        };
+    };
+
+    const onNameBarPointerDown = (e: React.PointerEvent) => {
+        if (e.button !== 0 || position == null) return;
+        e.preventDefault();
+        dragStateRef.current = {
+            startX: e.clientX,
+            startY: e.clientY,
+            startLeft: position.left,
+            startTop: position.top,
+        };
+        setIsDragging(true);
+        const onMove = (ev: PointerEvent) => {
+            if (!dragStateRef.current) return;
+            const d = dragStateRef.current;
+            setPosition(
+                clampPanelPosition(
+                    d.startLeft + (ev.clientX - d.startX),
+                    d.startTop + (ev.clientY - d.startY),
+                ),
+            );
+        };
+        const onEnd = () => {
+            dragStateRef.current = null;
+            setIsDragging(false);
+            window.removeEventListener('pointermove', onMove);
+            window.removeEventListener('pointerup', onEnd);
+            window.removeEventListener('pointercancel', onEnd);
+        };
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onEnd);
+        window.addEventListener('pointercancel', onEnd);
+    };
 
     const inkColor = card.inkColors?.[0] as IInkColor | undefined;
     const colors = inkColor ? inkColorMap[inkColor] : inkColorMap.steel;
@@ -174,12 +221,16 @@ const CardActionPanel: React.FC<CardActionPanelProps> = ({ card, anchorEl, onAct
             }}
             onClick={(e) => e.stopPropagation()}
         >
-            {/* Name Bar */}
+            {/* Name Bar — drag handle */}
             <div
-                className="flex items-stretch justify-between pl-1 py-1 min-h-9"
+                className={`flex items-stretch justify-between pl-1 py-1 min-h-9 touch-none ${
+                    isDragging ? 'cursor-grabbing select-none' : 'cursor-grab'
+                }`}
                 style={{
                     background: nameBarGradient,
                 }}
+                title="Drag to move"
+                onPointerDown={onNameBarPointerDown}
             >
                 {card.cost !== undefined && (
                     <InkCostIcon
