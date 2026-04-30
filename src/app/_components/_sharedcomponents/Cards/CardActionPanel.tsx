@@ -129,7 +129,7 @@ const AbilityContent: React.FC<AbilityContentProps> = ({ title, gained, primaryC
 
 interface CardActionPanelProps {
     card: ICardData;
-    anchorEl: HTMLElement | null;
+    anchorRef: React.RefObject<HTMLElement | null>;
     onAction: (actionType: CardActionType, abilityUuid?: string) => void;
     onClose: () => void;
 }
@@ -284,7 +284,7 @@ const ClassesRow: React.FC<ClassesRowProps> = ({ card, colors }) => {
 // Main component
 // ---------------------------------------------------------------------------
 
-const CardActionPanel: React.FC<CardActionPanelProps> = ({ card, anchorEl, onAction, onClose }) => {
+const CardActionPanel: React.FC<CardActionPanelProps> = ({ card, anchorRef, onAction, onClose }) => {
     const panelRef = useRef<HTMLDivElement>(null);
     const [position, setPosition] = useState<{ top: number; left: number } | null>(null);
     const [isDragging, setIsDragging] = useState(false);
@@ -353,17 +353,32 @@ const CardActionPanel: React.FC<CardActionPanelProps> = ({ card, anchorEl, onAct
         (a) => a !== CardActionType.Other && a !== CardActionType.ActivatedAbility && actionMeta[a]
     );
 
-    // Smart position from anchor: prefer above, else below, else nudge; re-run on panel size, scroll, resize
+    // Smart position from anchor: prefer above, else below, else nudge. Re-sync on scroll, resize,
+    // panel resize, and every frame while open (hand cards move via transforms, not scroll).
     useLayoutEffect(() => {
-        if (!anchorEl) return;
-
         const updateFromAnchor = () => {
+            const el = anchorRef.current;
+            if (!el) return;
             if (dragStateRef.current) return;
-            const rect = anchorEl.getBoundingClientRect();
+            const rect = el.getBoundingClientRect();
             const h = panelRef.current?.offsetHeight || 400;
-            setPosition(
-                computeActionPanelPosition(rect, PANEL_WIDTH, h, window.innerWidth, window.innerHeight),
+            const next = computeActionPanelPosition(
+                rect,
+                PANEL_WIDTH,
+                h,
+                window.innerWidth,
+                window.innerHeight,
             );
+            setPosition((prev) => {
+                if (
+                    prev &&
+                    Math.abs(prev.top - next.top) < 0.5 &&
+                    Math.abs(prev.left - next.left) < 0.5
+                ) {
+                    return prev;
+                }
+                return next;
+            });
         };
 
         updateFromAnchor();
@@ -388,13 +403,23 @@ const CardActionPanel: React.FC<CardActionPanelProps> = ({ card, anchorEl, onAct
             requestAnimationFrame(updateFromAnchor);
         });
 
+        // Anchor can move from CSS transforms (e.g. hand fan hover / Framer Motion) without any scroll
+        // event on window; keep panel aligned while it is open.
+        let syncRafId = 0;
+        const syncLoop = () => {
+            updateFromAnchor();
+            syncRafId = requestAnimationFrame(syncLoop);
+        };
+        syncRafId = requestAnimationFrame(syncLoop);
+
         return () => {
             ro.disconnect();
             window.removeEventListener('scroll', onScroll, true);
             window.removeEventListener('resize', onWin);
             cancelAnimationFrame(rafId);
+            cancelAnimationFrame(syncRafId);
         };
-    }, [anchorEl]);
+    }, [anchorRef]);
 
     // Click-outside to close
     useEffect(() => {

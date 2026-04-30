@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Box, PopoverOrigin, Typography } from '@mui/material';
 import Image, { ImageProps } from 'next/image';
 import { useDrag, useDragLayer } from 'react-dnd';
@@ -36,8 +36,6 @@ interface IGameCardProps {
     preservePopupsOnClick?: boolean;
     /** Su pointer coarse: ref con UUID carta armata per drag (stesso tick del TouchBackend). */
     handDragArmUuidRef?: React.MutableRefObject<string | null>;
-    /** Called when the card action panel opens (true) or closes (false). */
-    onActionPanelChange?: (open: boolean) => void;
 }
 
 // ---------------------------------------------------------------------------
@@ -46,15 +44,12 @@ interface IGameCardProps {
 
 const ImageWithFallback = (props: ImageProps) => {
     const fallbackSrc = '/lorcana/cardbacks/card-back-1.webp';
-    const [error, setError] = useState<boolean | null>(null);
-
-    useEffect(() => {
-        setError(null);
-    }, [props.src]);
+    const [error, setError] = useState(false);
 
     return (
         <Image
             {...props}
+            alt={props.alt ?? ''}
             onError={(_e) => setError(true)}
             src={error ? fallbackSrc : props.src}
         />
@@ -470,7 +465,6 @@ const GameCard: React.FC<IGameCardProps> = ({
     cardback = '1',
     preservePopupsOnClick = false,
     handDragArmUuidRef,
-    onActionPanelChange,
 }) => {
     const { sendGameMessage, connectedPlayer, getConnectedPlayerPrompt, distributionPromptData, gameState } = useGame();
     const { clearPopups, togglePopup } = usePopup();
@@ -511,16 +505,6 @@ const GameCard: React.FC<IGameCardProps> = ({
     const [isHit, setIsHit] = React.useState<boolean>(false);
     const [isShaking, setIsShaking] = React.useState<boolean>(false);
     const [showActionPanel, setShowActionPanel] = React.useState(false);
-
-    // Keep a ref to the latest onActionPanelChange so effects and callbacks can call it
-    // without listing it in dependency arrays. The prop is typically an inline arrow in
-    // HandZoneFanScroll, so its reference changes on every render; putting it in deps
-    // would re-run the legalActions effect immediately after the panel opens (because
-    // opening the panel triggers setPinnedIndex → parent re-render → new callback ref).
-    const onActionPanelChangeRef = React.useRef(onActionPanelChange);
-    React.useLayoutEffect(() => {
-        onActionPanelChangeRef.current = onActionPanelChange;
-    });
 
     const cardInPlay = cardStyle === CardStyle.InPlay;
 
@@ -584,11 +568,7 @@ const GameCard: React.FC<IGameCardProps> = ({
         return true;
     };
 
-    if (!card) {
-        return null;
-    }
-
-    const notImplemented = (card: ICardData) => card?.hasOwnProperty('unimplemented') && card.unimplemented;
+    const notImplemented = (c: ICardData) => c?.hasOwnProperty('unimplemented') && c.unimplemented;
 
 
     const defaultClickFunction = () => {
@@ -603,14 +583,17 @@ const GameCard: React.FC<IGameCardProps> = ({
 
     const handleClick = () => {
         const prompt = getConnectedPlayerPrompt();
-        const isActionWindow = prompt?.promptType === 'actionWindow';
+        // The server omits `promptType` from waiting prompts and strips the opponent's `promptState`
+        // entirely from your view, so "opponent action window" is not visible via prompts alone.
+        // `gameState.phase === 'action'` is authoritative for the main phase (ink + action window).
+        const isActionWindow =
+            prompt?.promptType === 'actionWindow' || gameState?.phase === 'action';
 
         // Open the card panel for any identified (visible) card during action window —
         // no legal-action requirement; the panel works as a card inspector too.
         // Hidden/face-down cards have no card.id so they naturally fall through.
         if (isActionWindow && card.id && !showValueAdjuster() && !disabled) {
             setShowActionPanel(true);
-            onActionPanelChange?.(true);
             return;
         }
 
@@ -631,12 +614,10 @@ const GameCard: React.FC<IGameCardProps> = ({
         }
         sendGameMessage(['directAction', payload]);
         setShowActionPanel(false);
-        onActionPanelChangeRef.current?.(false);
     }, [sendGameMessage, card.uuid]);
 
     const handleActionPanelClose = React.useCallback(() => {
         setShowActionPanel(false);
-        onActionPanelChangeRef.current?.(false);
     }, []);
 
     const subcardClick = (subCard: ICardData) => {
@@ -675,6 +656,29 @@ const GameCard: React.FC<IGameCardProps> = ({
         return false;
     };
 
+    /** Drag gating for `touchAction` only (no hand arm ref — avoids reading refs during render). */
+    const canDragForTouchAction = (): boolean => {
+        if (!card.selectable || disabled) return false;
+        if (card.controllerId !== connectedPlayer) return false;
+        const promptType = getConnectedPlayerPrompt()?.promptType;
+
+        if (card.zone === 'hand') {
+            const base = promptType === 'ink' || promptType === 'actionWindow';
+            return base;
+        }
+
+        if (card.zone === 'character' || card.zone === 'location') {
+            const hasDraggableAction =
+                !!card.questValue ||
+                hasLegalAction(card, CardActionType.MoveToLocation) ||
+                hasLegalAction(card, CardActionType.Challenge);
+
+            return hasDraggableAction && promptType === 'actionWindow';
+        }
+
+        return false;
+    };
+
     const cardElementRef = React.useRef<HTMLDivElement | null>(null);
     const longPressTimerRef = React.useRef<number | undefined>(undefined);
     const touchStartPosRef = React.useRef<{ x: number; y: number } | null>(null);
@@ -691,26 +695,26 @@ const GameCard: React.FC<IGameCardProps> = ({
 
     // Single drag effect: hide the native HTML5 ghost, close the action panel,
     // and cancel any pending long-press / preview whenever a drag is active.
-    // NOTE: onActionPanelChange must never be called inside a setShowActionPanel updater
-    // because updaters run during React's render phase — calling another component's setState
-    // there triggers "Cannot update a component while rendering" in concurrent mode.
     React.useEffect(() => {
         dragPreview(getEmptyImage(), { captureDraggingState: true });
 
         if (isDragging || isAnyCardDragging) {
             setShowActionPanel(false);
-            onActionPanelChangeRef.current?.(false);
             clearTimeout(longPressTimerRef.current);
             longPressTimerRef.current = undefined;
             handlePreviewClose();
         }
     }, [dragPreview, isDragging, isAnyCardDragging, handlePreviewClose]);
 
-    // Close action panel when legalActions change.
+    // Close the panel when legal actions actually change (content), not when a new array
+    // reference arrives with the same payload — otherwise the panel closes as soon as it opens.
+    const legalActionsKey = React.useMemo(
+        () => JSON.stringify(card.legalActions ?? []),
+        [card.legalActions],
+    );
     React.useEffect(() => {
         setShowActionPanel(false);
-        onActionPanelChangeRef.current?.(false);
-    }, [card.legalActions]);
+    }, [legalActionsKey]);
 
     const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
         if (cardInOpponentsHand || cardInOpponentsInkwellNotVisible) return;
@@ -784,7 +788,7 @@ const GameCard: React.FC<IGameCardProps> = ({
                 // don't override it here so the single-level declaration stays authoritative.
                 ...(card.zone !== 'hand' || !handDragArmUuidRef
                     ? {
-                        touchAction: canDragCard()
+                        touchAction: canDragForTouchAction()
                             ? card.zone === 'hand'
                                 ? 'pan-x'
                                 : 'none'
@@ -814,6 +818,7 @@ const GameCard: React.FC<IGameCardProps> = ({
 
                     <span style={{ backgroundColor: 'rgba(0, 0, 0, 0.3)', borderRadius: '0 0 0.5rem 0.5rem' }}>
                         <ImageWithFallback
+                            key={cardUrl}
                             src={cardUrl}
                             alt={`${card.printedType || 'Card'} image`}
                             width={667}
@@ -949,7 +954,7 @@ const GameCard: React.FC<IGameCardProps> = ({
             {showActionPanel && (
                 <CardActionPanel
                     card={card}
-                    anchorEl={cardElementRef.current}
+                    anchorRef={cardElementRef}
                     onAction={handleActionPanelAction}
                     onClose={handleActionPanelClose}
                 />
