@@ -3,12 +3,34 @@ import { Box, Popper } from '@mui/material';
 import type { PopoverOrigin } from '@mui/material';
 import type { PopperPlacementType } from '@mui/material/Popper';
 import type { Options } from '@popperjs/core';
+import { viewport } from '@popperjs/core';
 
 /** Stable references — inline objects in JSX made MUI Popper destroy/recreate every parent re-render (e.g. grid selection), which broke scroll tracking. */
 const CARD_PREVIEW_POPPER_OPTIONS: Pick<Options, 'strategy'> = { strategy: 'fixed' };
 
-const CARD_PREVIEW_OFFSET_MODIFIERS: NonNullable<Options['modifiers']> = [
+/**
+ * With `strategy: 'fixed'`, clipping against scroll parents (`clippingParents`) can mismatch the
+ * visible viewport vs MUI Popover. Merge modifiers after MUI defaults so flip/preventOverflow use
+ * viewport bounds — same practical behavior as Popover staying on-screen.
+ */
+const CARD_PREVIEW_POPPER_MODIFIERS: NonNullable<Options['modifiers']> = [
     { name: 'offset', options: { offset: [0, 8] } },
+    {
+        name: 'preventOverflow',
+        options: {
+            boundary: viewport,
+            altAxis: true,
+            padding: 8,
+        },
+    },
+    {
+        name: 'flip',
+        options: {
+            boundary: viewport,
+            padding: 8,
+            fallbackPlacements: ['right', 'left', 'bottom', 'top'],
+        },
+    },
 ];
 
 interface CardPreviewPopoverProps {
@@ -111,7 +133,7 @@ const CardPreviewPopover: React.FC<CardPreviewPopoverProps> = ({
             /** Viewport-fixed strategy; options/modifiers must stay referentially stable (see module-level constants). */
             popperOptions={CARD_PREVIEW_POPPER_OPTIONS}
             /** Popper does not use MUI Modal / ModalManager, so it never applies `aria-hidden` to the Radix dialog or other ancestors (unlike `Popover`). */
-            modifiers={CARD_PREVIEW_OFFSET_MODIFIERS}
+            modifiers={CARD_PREVIEW_POPPER_MODIFIERS}
             sx={{ pointerEvents: 'none', zIndex: 2100 }}
         >
             <Box sx={styles.cardPreview} tabIndex={-1}>
