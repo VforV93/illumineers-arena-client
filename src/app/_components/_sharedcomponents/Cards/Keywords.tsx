@@ -3,6 +3,12 @@ import { Box } from '@mui/material';
 import { Keyword, KeywordName } from './CardTypes';
 import { BlackTooltip } from './BlackTooltip';
 
+/** Title-style label: first character uppercase (JS strings have no `capitalize`). */
+function capitalizeLabel(s: string): string {
+    if (!s) return s;
+    return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
 export interface KeywordsProps {
     keywords: Keyword[];
     isLocation?: boolean;
@@ -18,10 +24,9 @@ interface KeywordComponentProps {
 
 const KeywordItem: React.FC<KeywordComponentProps> = ({ keyword, description, icon, isLocation = false }) => {
     const { name, number } = keyword;
-    const title = name;
     const fullWidth = number !== undefined;
 
-    const plusSign = keyword.name === KeywordName.Shift || keyword.name === KeywordName.Boost ? '' : '+';
+    const plusSign = keyword.name === KeywordName.Shift || keyword.name === KeywordName.Boost || keyword.name === KeywordName.UniversalShift ? '' : '+';
 
     const styles = ({
         keywordBox: {
@@ -63,7 +68,7 @@ const KeywordItem: React.FC<KeywordComponentProps> = ({ keyword, description, ic
     const full_Width = isLocation ? '25%' : '100%';
 
     return (
-        <BlackTooltip placement='top' title={<><b>{title.toString()}</b>: {description}</>}>
+        <BlackTooltip placement='top' title={<><b>{capitalizeLabel(String(name))}</b>: {description}</>}>
             <Box sx={{ ...styles.keywordBox, width: fullWidth ? full_Width : width }}>
                 <Box
                     sx={{

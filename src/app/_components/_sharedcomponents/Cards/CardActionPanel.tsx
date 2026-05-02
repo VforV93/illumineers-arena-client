@@ -523,7 +523,7 @@ const CardActionPanel: React.FC<CardActionPanelProps> = ({
                 >
                     <div className="flex flex-wrap gap-1 flex-1 min-w-0 items-center">
                         {(card.keywords ?? []).map((kw: Keyword, i: number) => {
-                            const plus = (kw.name === KeywordName.Shift || kw.name === KeywordName.Boost) ? ' ' : '+';
+                            const plus = (kw.name === KeywordName.Shift || kw.name === KeywordName.Boost || kw.name === KeywordName.UniversalShift) ? ' ' : '+';
                             const label = `${String(kw.name)}${kw.number !== undefined ? `${plus}${kw.number}` : ''}`;
                             const kwStyle = {
                                 backgroundColor: `${colors.primary}30`,

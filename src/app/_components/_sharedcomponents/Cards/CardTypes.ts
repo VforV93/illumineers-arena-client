@@ -66,12 +66,14 @@ export enum KeywordName {
     Singer = 'singer',
     Resist = 'resist',
     Shift = 'shift',
-    boost = 'boost',
+    UniversalShift = 'universal shift',
+    PuppyShift = 'puppy shift',
+    DiscardShift = 'discard shift',
     Alert = 'alert',
     Ward = 'ward',
     Vanish = 'vanish',
     Boost = 'boost',
-    Support = 'support',
+    Support = 'support'
 }
 
 export interface ICardAbility {
