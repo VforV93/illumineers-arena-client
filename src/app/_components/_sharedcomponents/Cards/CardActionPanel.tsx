@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Image from 'next/image';
 import { CardActionType, ICardData, IInkColor, Keyword, KeywordName } from './CardTypes';
@@ -113,10 +113,9 @@ function computeActionPanelPosition(
 interface AbilityContentProps {
     title: string;
     gained: boolean | undefined;
-    primaryColor: string;
 }
 
-const AbilityContent: React.FC<AbilityContentProps> = ({ title, gained, primaryColor }) => (
+const AbilityContent: React.FC<AbilityContentProps> = ({ title, gained }) => (
     <>
         {gained && (
             <span
@@ -368,8 +367,15 @@ const CardActionPanel: React.FC<CardActionPanelProps> = ({
     const nameBarHasStats =
         card.strength !== undefined || card.willpower !== undefined || card.moveCost !== undefined;
 
-    const actions = (card.legalActions || []).filter(
-        (a) => a !== CardActionType.Other && a !== CardActionType.ActivatedAbility && actionMeta[a]
+    const actions = useMemo(
+        () =>
+            (card.legalActions || []).filter(
+                (a) =>
+                    a !== CardActionType.Other &&
+                    a !== CardActionType.ActivatedAbility &&
+                    actionMeta[a],
+            ),
+        [card.legalActions],
     );
 
     // Smart position from anchor: prefer above, else below, else nudge. Re-sync on scroll, resize,
@@ -656,12 +662,12 @@ const CardActionPanel: React.FC<CardActionPanelProps> = ({
                                     >
                                         <span className="absolute inset-0 rounded animate-pulse bg-white/50" />
                                         <span className="relative">
-                                            <AbilityContent title={a.title} gained={a.gained} primaryColor={colors.primary} />
+                                            <AbilityContent title={a.title} gained={a.gained} />
                                         </span>
                                     </button>
                                 ) : (
                                     <p key={i} className="text-xs text-black leading-snug m-0 p-1">
-                                        <AbilityContent title={a.title} gained={a.gained} primaryColor={colors.primary} />
+                                        <AbilityContent title={a.title} gained={a.gained} />
                                     </p>
                                 );
                             })}
