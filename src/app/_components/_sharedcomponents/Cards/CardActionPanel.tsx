@@ -367,7 +367,6 @@ const CardActionPanel: React.FC<CardActionPanelProps> = ({
     const nameBarHasStats =
         card.strength !== undefined || card.willpower !== undefined || card.moveCost !== undefined;
 
-        
     const actions = useMemo(
         () =>
             (card.legalActions || []).filter(
@@ -523,7 +522,7 @@ const CardActionPanel: React.FC<CardActionPanelProps> = ({
                 >
                     <div className="flex flex-wrap gap-1 flex-1 min-w-0 items-center">
                         {(card.keywords ?? []).map((kw: Keyword, i: number) => {
-                            const plus = (kw.name === KeywordName.Shift || kw.name === KeywordName.Boost || kw.name === KeywordName.UniversalShift) ? ' ' : '+';
+                            const plus = (kw.name === KeywordName.Shift || kw.name === KeywordName.Boost || kw.name === KeywordName.UniversalShift || kw.name === KeywordName.PuppyShift) ? ' ' : '+';
                             const label = `${String(kw.name)}${kw.number !== undefined ? `${plus}${kw.number}` : ''}`;
                             const kwStyle = {
                                 backgroundColor: `${colors.primary}30`,

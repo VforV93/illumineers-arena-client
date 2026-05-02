@@ -26,7 +26,7 @@ const KeywordItem: React.FC<KeywordComponentProps> = ({ keyword, description, ic
     const { name, number } = keyword;
     const fullWidth = number !== undefined;
 
-    const plusSign = keyword.name === KeywordName.Shift || keyword.name === KeywordName.Boost || keyword.name === KeywordName.UniversalShift ? '' : '+';
+    const plusSign = keyword.name === KeywordName.Shift || keyword.name === KeywordName.Boost || keyword.name === KeywordName.UniversalShift || keyword.name === KeywordName.PuppyShift ? '' : '+';
 
     const styles = ({
         keywordBox: {
