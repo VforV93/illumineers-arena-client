@@ -583,17 +583,13 @@ const GameCard: React.FC<IGameCardProps> = ({
 
     const handleClick = () => {
         const prompt = getConnectedPlayerPrompt();
-        // The server omits `promptType` from waiting prompts and strips the opponent's `promptState`
-        // entirely from your view, so "opponent action window" is not visible via prompts alone.
-        // `gameState.phase === 'action'` is authoritative for the main phase (ink + action window).
-        const isActionWindow =
-            prompt?.promptType === 'actionWindow';
+        const isActionWindow = prompt?.promptType === 'actionWindow';
         const isMyTurn = gameState?.players[connectedPlayer]?.isActivePlayer === true;
 
         // Open the card panel for any identified (visible) card during action window —
         // no legal-action requirement; the panel works as a card inspector too.
         // Hidden/face-down cards have no card.id so they naturally fall through.
-        if ((isActionWindow || !isMyTurn) && card.id && !showValueAdjuster() && !disabled) {
+        if ((isActionWindow || (!isMyTurn && !prompt?.isOpponentEffect)) && card.id && !showValueAdjuster() && !disabled) {
             setShowActionPanel(true);
             return;
         }
