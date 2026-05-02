@@ -367,6 +367,7 @@ const CardActionPanel: React.FC<CardActionPanelProps> = ({
     const nameBarHasStats =
         card.strength !== undefined || card.willpower !== undefined || card.moveCost !== undefined;
 
+        
     const actions = useMemo(
         () =>
             (card.legalActions || []).filter(
