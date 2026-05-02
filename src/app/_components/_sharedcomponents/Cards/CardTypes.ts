@@ -61,8 +61,17 @@ export enum KeywordName {
     Bodyguard = 'bodyguard',
     Challenger = 'challenger',
     Evasive = 'evasive',
+    Reckless = 'reckless',
+    Rush = 'rush',
     Singer = 'singer',
     Resist = 'resist',
+    Shift = 'shift',
+    boost = 'boost',
+    Alert = 'alert',
+    Ward = 'ward',
+    Vanish = 'vanish',
+    Boost = 'boost',
+    Support = 'support',
 }
 
 export interface ICardAbility {

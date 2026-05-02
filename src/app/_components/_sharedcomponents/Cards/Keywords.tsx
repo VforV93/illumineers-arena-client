@@ -1,6 +1,6 @@
 import React from 'react';
 import { Box } from '@mui/material';
-import { Keyword } from './CardTypes';
+import { Keyword, KeywordName } from './CardTypes';
 import { BlackTooltip } from './BlackTooltip';
 
 export interface KeywordsProps {
@@ -10,15 +10,19 @@ export interface KeywordsProps {
 
 // Keyword component
 interface KeywordComponentProps {
-    title: string;
+    keyword: Keyword;
     description: React.ReactNode;
     icon: string;
-    number?: number;
-    fullWidth?: boolean;
     isLocation?: boolean;
 }
 
-const KeywordItem: React.FC<KeywordComponentProps> = ({ title, description, icon, number, fullWidth = false, isLocation = false }) => {
+const KeywordItem: React.FC<KeywordComponentProps> = ({ keyword, description, icon, isLocation = false }) => {
+    const { name, number } = keyword;
+    const title = name;
+    const fullWidth = number !== undefined;
+
+    const plusSign = keyword.name === KeywordName.Shift || keyword.name === KeywordName.Boost ? '' : '+';
+
     const styles = ({
         keywordBox: {
             containerType: 'size',
@@ -59,7 +63,7 @@ const KeywordItem: React.FC<KeywordComponentProps> = ({ title, description, icon
     const full_Width = isLocation ? '25%' : '100%';
 
     return (
-        <BlackTooltip placement='top' title={<><b>{title}</b>: {description}</>}>
+        <BlackTooltip placement='top' title={<><b>{title.toString()}</b>: {description}</>}>
             <Box sx={{ ...styles.keywordBox, width: fullWidth ? full_Width : width }}>
                 <Box
                     sx={{
@@ -68,7 +72,7 @@ const KeywordItem: React.FC<KeywordComponentProps> = ({ title, description, icon
                     }}
                 />
                 {number !== undefined && (
-                    <Box sx={styles.keywordText}>+{number}</Box>
+                    <Box sx={styles.keywordText}>{plusSign}{number}</Box>
                 )}
             </Box>
         </BlackTooltip>
@@ -115,131 +119,124 @@ const Keywords: React.FC<KeywordsProps> = ({ keywords, isLocation = false }) => 
 
     return (
         <Box sx={styles.keywordContainer}>
-            {aggregatedKeywords.map(({ name: keyword, number }, index) => {
-                switch (keyword) {
-                    case 'challenger':
+            {aggregatedKeywords.map((keyword, index) => {
+                const key = `${keyword.name.toString()}-${index}`;
+                switch (keyword.name) {
+                    case KeywordName.Challenger:
                         return (
                             <KeywordItem
-                                key={`${keyword}-${index}`}
-                                title="Challenger"
-                                description={`While challenging this character gets +${number} Strength`}
+                                key={key}
+                                keyword={keyword}
+                                description={`While challenging this character gets +${keyword.number} Strength`}
                                 icon="/lorcana/game/challenger.svg"
-                                number={number}
-                                fullWidth={true}
                                 isLocation={isLocation}
                             />
                         );
-                    case 'bodyguard':
+                    case KeywordName.Bodyguard:
                         return (
                             <KeywordItem
-                                key={`${keyword}-${index}`}
-                                title="Bodyguard"
+                                key={key}
+                                keyword={keyword}
                                 description={<>An opposing character who challenges one of your characters must choose one with <b>Bodyguard</b> (if able)</>}
                                 icon="/lorcana/game/bodyguard.svg"
                                 isLocation={isLocation}
                             />
                         );
-                    case 'evasive':
+                    case KeywordName.Evasive:
                         return (
                             <KeywordItem
-                                key={`${keyword}-${index}`}
-                                title="Evasive"
+                                key={key}
+                                keyword={keyword}
                                 description={<>Only characters with <b>Evasive</b> can challenge this character.</>}
                                 icon="/lorcana/game/evasive.svg"
                                 isLocation={isLocation}
                             />
                         );
-                    case 'singer':
+                    case KeywordName.Singer:
                         return (
                             <KeywordItem
-                                key={`${keyword}-${index}`}
-                                title="Singer"
-                                description={`This character counts as cost ${number} to sing songs.`}
+                                key={key}
+                                keyword={keyword}
+                                description={`This character counts as cost ${keyword.number} to sing songs.`}
                                 icon="/lorcana/game/singer.svg"
-                                number={number}
-                                fullWidth={true}    
                                 isLocation={isLocation}
                             />
                         );
-                    case 'rush':
+                    case KeywordName.Rush:
                         return (
                             <KeywordItem
-                                key={`${keyword}-${index}`}
-                                title="Rush"
+                                key={key}
+                                keyword={keyword}
                                 description="This character can challenge the turn he is played."
                                 icon="/lorcana/game/rush.svg"
                                 isLocation={isLocation}
                             />
                         );
-                    case 'support':
+                    case KeywordName.Support:
                         return (
                             <KeywordItem
-                                key={`${keyword}-${index}`}
-                                title="Support"
+                                key={key}
+                                keyword={keyword}
                                 description="When this character quests, you may add its Strength value to another chosen character's Strength until the end of the turn."
                                 icon="/lorcana/game/support.svg"
                                 isLocation={isLocation}
                             />
                         );
-                    case 'vanish':
+                    case KeywordName.Vanish:
                         return (
                             <KeywordItem
-                                key={`${keyword}-${index}`}
-                                title="Vanish"
+                                key={key}
+                                keyword={keyword}
                                 description="When an opponent chooses this character for an action, banish them."
                                 icon="/lorcana/game/vanish.svg"
                                 isLocation={isLocation}
                             />
                         );
-                    case 'resist':
+                    case KeywordName.Resist:
                         return (
                             <KeywordItem
-                                key={`${keyword}-${index}`}
-                                title="Resist"
-                                description={`Damage dealt to this character is reduced by ${number}.`}
+                                key={key}
+                                keyword={keyword}
+                                description={`Damage dealt to this character is reduced by ${keyword.number}.`}
                                 icon="/lorcana/game/resist2.svg"
-                                number={number}
-                                fullWidth={true}
                                 isLocation={isLocation}
                             />
                         );
-                    case 'ward':
+                    case KeywordName.Ward:
                         return (
                             <KeywordItem
-                                key={`${keyword}-${index}`}
-                                title="Ward"
+                                key={key}
+                                keyword={keyword}
                                 description="Opponents can't choose this character except to challenge."
                                 icon="/lorcana/game/ward.svg"
                                 isLocation={isLocation}
                             />
                         );
-                    case 'reckless':
+                    case KeywordName.Reckless:
                         return (
                             <KeywordItem
-                                key={`${keyword}-${index}`}
-                                title="Reckless"
+                                key={key}
+                                keyword={keyword}
                                 description="This character can't quest and must challenge each turn if able."
                                 icon="/lorcana/game/reckless.svg"
                                 isLocation={isLocation}
                             />
                         );
-                    case 'boost':
+                    case KeywordName.Boost:
                         return (
                             <KeywordItem
-                                key={`${keyword}-${index}`}
-                                title="Boost"
-                                description={`Once during your turn, you may pay ${number} ink to put the top card of your deck facedown under this character.`}
+                                key={key}
+                                keyword={keyword}
+                                description={`Once during your turn, you may pay ${keyword.number} ink to put the top card of your deck facedown under this character.`}
                                 icon="/lorcana/game/boost.svg"
-                                number={number}  
-                                fullWidth={true}
                                 isLocation={isLocation}
                             />
                         );
-                    case 'alert':
+                    case KeywordName.Alert:
                         return (
                             <KeywordItem
-                                key={`${keyword}-${index}`}
-                                title="Alert"
+                                key={key}
+                                keyword={keyword}
                                 description={'This character can challenge as if they had Evasive.'}
                                 icon="/lorcana/game/alert.svg"
                                 isLocation={isLocation}

@@ -10,6 +10,8 @@ import { lorcanaNumberFont } from '@/app/lorcanaNumberFont';
 import InkCostIcon from './InkCostIcon';
 import { MousePointerClick } from 'lucide-react';
 import { getAdditionalStrength } from './cardUtils';
+import { s3URLByCard } from '@/app/_utils/s3Utils';
+import UnderCardsIndicator from './UnderCardsIndicator';
 
 
 const inkColorMap: Record<IInkColor, { primary: string; secondary: string; tertiary: string }> = {
@@ -132,6 +134,13 @@ interface CardActionPanelProps {
     anchorRef: React.RefObject<HTMLElement | null>;
     onAction: (actionType: CardActionType, abilityUuid?: string) => void;
     onClose: () => void;
+    /** Same hover preview / click selection as GameCard shift affordance */
+    onShiftedCardMouseEnter?: (e: React.MouseEvent<HTMLElement>) => void;
+    onShiftedCardMouseLeave?: () => void;
+    onShiftedCardClick?: (shiftedCard: ICardData) => void;
+    /** Same pile popup as GameCard `UnderCardsIndicator` */
+    onUnderCardsClick?: (e: React.MouseEvent<HTMLElement>) => void;
+    underCardsSelectable?: boolean;
 }
 
 // ---------------------------------------------------------------------------
@@ -284,7 +293,17 @@ const ClassesRow: React.FC<ClassesRowProps> = ({ card, colors }) => {
 // Main component
 // ---------------------------------------------------------------------------
 
-const CardActionPanel: React.FC<CardActionPanelProps> = ({ card, anchorRef, onAction, onClose }) => {
+const CardActionPanel: React.FC<CardActionPanelProps> = ({
+    card,
+    anchorRef,
+    onAction,
+    onClose,
+    onShiftedCardMouseEnter,
+    onShiftedCardMouseLeave,
+    onShiftedCardClick,
+    onUnderCardsClick,
+    underCardsSelectable,
+}) => {
     const panelRef = useRef<HTMLDivElement>(null);
     const [position, setPosition] = useState<{ top: number; left: number } | null>(null);
     const [isDragging, setIsDragging] = useState(false);
@@ -487,55 +506,109 @@ const CardActionPanel: React.FC<CardActionPanelProps> = ({ card, anchorRef, onAc
             {/* Classes Row */}
             <ClassesRow card={card} colors={colors} />
 
-            {/* Keywords Row */}
-            {card.keywords && card.keywords.length > 0 && (
+            {/* Keywords Row (+ under-cards + shifted icons on the right, matching GameCard) */}
+            {((card.keywords && card.keywords.length > 0) ||
+                (card.shiftedCards && card.shiftedCards.length > 0) ||
+                (card.underCards && card.underCards.length > 0)) && (
                 <div
-                    className="flex flex-wrap gap-1 px-3 py-1.5"
+                    className="flex flex-row items-center gap-2 px-3 py-1.5"
                     style={{ backgroundColor: `${colors.secondary}20` }}
                 >
-                    {card.keywords.map((kw: Keyword, i: number) => {
-                        const label = `${String(kw.name)}${kw.number !== undefined ? ` +${kw.number}` : ''}`;
-                        const kwStyle = {
-                            backgroundColor: `${colors.primary}30`,
-                            color: colors.tertiary,
-                            border: `1px solid ${colors.tertiary}`,
-                        };
-                        const legalActivated = kw.abilityUuid
-                            ? (card.legalActionDetails?.activatedAbilities ?? []).find(
-                                (ab) => ab.abilityUuid === kw.abilityUuid
-                            )
-                            : undefined;
+                    <div className="flex flex-wrap gap-1 flex-1 min-w-0 items-center">
+                        {(card.keywords ?? []).map((kw: Keyword, i: number) => {
+                            const plus = (kw.name === KeywordName.Shift || kw.name === KeywordName.Boost) ? ' ' : '+';
+                            const label = `${String(kw.name)}${kw.number !== undefined ? `${plus}${kw.number}` : ''}`;
+                            const kwStyle = {
+                                backgroundColor: `${colors.primary}30`,
+                                color: colors.tertiary,
+                                border: `1px solid ${colors.tertiary}`,
+                            };
+                            const legalActivated = kw.abilityUuid
+                                ? (card.legalActionDetails?.activatedAbilities ?? []).find(
+                                    (ab) => ab.abilityUuid === kw.abilityUuid
+                                )
+                                : undefined;
 
-                        if (legalActivated) {
+                            if (legalActivated) {
+                                return (
+                                    <button
+                                        key={i}
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            onAction(CardActionType.ActivatedAbility, legalActivated.abilityUuid);
+                                        }}
+                                        className="relative text-[10px] font-semibold rounded px-1.5 py-0.5 uppercase tracking-wider cursor-pointer overflow-hidden"
+                                        style={kwStyle}
+                                    >
+                                        <span className="absolute inset-0 rounded animate-pulse bg-white/30" />
+                                        <span className="relative flex items-center gap-1">
+                                            {label}
+                                            <MousePointerClick size={16} className="shrink-0" />
+                                        </span>
+                                    </button>
+                                );
+                            }
+
                             return (
-                                <button
+                                <span
                                     key={i}
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        onAction(CardActionType.ActivatedAbility, legalActivated.abilityUuid);
-                                    }}
-                                    className="relative text-[10px] font-semibold rounded px-1.5 py-0.5 uppercase tracking-wider cursor-pointer overflow-hidden"
+                                    className="text-[10px] font-semibold rounded px-1.5 py-0.5 uppercase tracking-wider"
                                     style={kwStyle}
                                 >
-                                    <span className="absolute inset-0 rounded animate-pulse bg-white/30" />
-                                    <span className="relative flex items-center gap-1">
-                                        {label}
-                                        <MousePointerClick size={16} className="shrink-0" />
-                                    </span>
-                                </button>
+                                    {label}
+                                </span>
                             );
-                        }
-
-                        return (
-                            <span
-                                key={i}
-                                className="text-[10px] font-semibold rounded px-1.5 py-0.5 uppercase tracking-wider"
-                                style={kwStyle}
-                            >
-                                {label}
-                            </span>
-                        );
-                    })}
+                        })}
+                    </div>
+                    {card.underCards && card.underCards.length > 0 && onUnderCardsClick && (
+                        <div className="flex shrink-0 items-center">
+                            <UnderCardsIndicator
+                                layout="inline"
+                                count={card.underCards.length}
+                                onClick={(e) => {
+                                    onUnderCardsClick(e);
+                                    onClose();
+                                }}
+                                zone={card.zone}
+                                selectable={underCardsSelectable ?? false}
+                                position="bottom"
+                            />
+                        </div>
+                    )}
+                    {card.shiftedCards && card.shiftedCards.length > 0 && (
+                        <div className="flex shrink-0 gap-1 items-center">
+                            {card.shiftedCards.map((shiftedCard: ICardData) => (
+                                <button
+                                    key={`panel-shifted-${shiftedCard.uuid}`}
+                                    type="button"
+                                    className="z-[3] flex items-center justify-center rounded-md bg-black/50 aspect-square w-7 hover:bg-black/80 hover:scale-[1.3] transition-transform shrink-0 p-0 border-0"
+                                    style={{
+                                        cursor: shiftedCard.selectable ? 'pointer' : 'normal',
+                                        backgroundColor: `${colors.primary}30`,
+                                        color: colors.tertiary,
+                                    }}
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        onShiftedCardClick?.(shiftedCard);
+                                    }}
+                                    onMouseEnter={onShiftedCardMouseEnter}
+                                    onMouseLeave={onShiftedCardMouseLeave}
+                                    data-card-url={s3URLByCard(shiftedCard)}
+                                    data-card-type={shiftedCard.printedType}
+                                    data-card-id={
+                                        shiftedCard.setId
+                                            ? `${shiftedCard.setId.set}_${shiftedCard.setId.number}`
+                                            : shiftedCard.id
+                                    }
+                                >
+                                    <span
+                                        className="w-full aspect-square bg-contain bg-no-repeat bg-center shrink-0"
+                                        style={{ backgroundImage: 'url(/lorcana/game/shift.svg)' }}
+                                    />
+                                </button>
+                            ))}
+                        </div>
+                    )}
                 </div>
             )}
 

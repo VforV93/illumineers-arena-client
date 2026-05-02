@@ -958,6 +958,11 @@ const GameCard: React.FC<IGameCardProps> = ({
                     anchorRef={cardElementRef}
                     onAction={handleActionPanelAction}
                     onClose={handleActionPanelClose}
+                    onShiftedCardMouseEnter={guardedHandlePreviewOpen}
+                    onShiftedCardMouseLeave={handlePreviewClose}
+                    onShiftedCardClick={subcardClick}
+                    onUnderCardsClick={handleUnderCardsClick}
+                    underCardsSelectable={isUnderCardsSelectable}
                 />
             )}
 
