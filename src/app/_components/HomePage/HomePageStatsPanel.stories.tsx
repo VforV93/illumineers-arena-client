@@ -223,6 +223,51 @@ export const MasterIllumineer: Story = {
 };
 
 /**
+ * Player with win/loss/draw record — shows the win rate row.
+ * Uses Glimmer Caller III with 12 wins, 8 losses, and 1 draw.
+ */
+export const WithWinRate: Story = {
+    decorators: [
+        withProviders(
+            makeQueryClient({
+                'Ranked:core:bestOfOne': {
+                    tier: RankTier.GlimmerCaller,
+                    subTier: 3,
+                    points: 270,
+                    winStreak: 2,
+                    wins: 12,
+                    losses: 8,
+                    draws: 1,
+                },
+            })
+        ),
+    ],
+    render: () => <HomePageStatsPanel />,
+};
+
+/**
+ * Master Illumineer with a win/loss record — shows win rate without streak UI.
+ */
+export const MasterIllumineerWithWinRate: Story = {
+    decorators: [
+        withProviders(
+            makeQueryClient({
+                'Ranked:core:bestOfOne': {
+                    tier: RankTier.MasterIllumineer,
+                    subTier: null,
+                    points: 1600,
+                    isMasterIllumineer: true,
+                    wins: 30,
+                    losses: 10,
+                    draws: 0,
+                },
+            })
+        ),
+    ],
+    render: () => <HomePageStatsPanel />,
+};
+
+/**
  * Loading state — ranking query is not yet resolved.
  * Achieved by using a fresh client with no pre-seeded cache and no network.
  */

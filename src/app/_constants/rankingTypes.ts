@@ -12,6 +12,10 @@ export interface IRankingSummary {
     points?: number;
     winStreak?: number;
     isMasterIllumineer?: boolean;
+    /** Match-level W/L/D counters for this season */
+    wins?: number;
+    losses?: number;
+    draws?: number;
     // Season peak — highest rank reached this season (cleared at season reset)
     peakPoints?: number;
     peakTier?: RankTier;

@@ -49,6 +49,9 @@ interface TierInfoProps {
     masterRank?: number;
     masterTotal?: number;
     tierConfig: IRankingTierConfig | null;
+    wins?: number;
+    losses?: number;
+    draws?: number;
 }
 
 interface TierSubRow { subTier: number | null; from: number; to: number | null; winPoints: number; lossPoints: number; canDeRank: boolean }
@@ -78,7 +81,7 @@ function buildTierGroups(tierProgression: ITierDefinition[]): TierGroup[] {
     }));
 }
 
-const TierInfo: React.FC<TierInfoProps> = ({ tier, subTier, points, winStreak, isMasterIllumineer, masterRank, masterTotal, tierConfig }) => {
+const TierInfo: React.FC<TierInfoProps> = ({ tier, subTier, points, winStreak, isMasterIllumineer, masterRank, masterTotal, tierConfig, wins, losses, draws }) => {
     const [rankInfoOpen, setRankInfoOpen] = useState(false);
 
     const tierGroups = useMemo(
@@ -280,6 +283,34 @@ const TierInfo: React.FC<TierInfoProps> = ({ tier, subTier, points, winStreak, i
                             )}
                         </div>
                     )}
+
+                    {/* Win rate row — only shown when the player has at least 1 game */}
+                    {(() => {
+                        const w = wins ?? 0;
+                        const l = losses ?? 0;
+                        const d = draws ?? 0;
+                        const total = w + l + d;
+                        if (total === 0) return null;
+                        const winRate = Math.round((w / total) * 100);
+                        return (
+                            <div className="flex items-center gap-1.5 text-[11px] mt-0.5 text-muted-foreground">
+                                <span className="font-semibold text-emerald-400">{w}W</span>
+                                <span>/</span>
+                                <span className="font-semibold text-rose-400">{l}L</span>
+                                {d > 0 && (
+                                    <>
+                                        <span>/</span>
+                                        <span className="font-semibold text-amber-300">{d}D</span>
+                                    </>
+                                )}
+                                <span>—</span>
+                                <span>
+                                    Win rate:{' '}
+                                    <span className="font-semibold text-foreground">{winRate}%</span>
+                                </span>
+                            </div>
+                        );
+                    })()}
                 </div>
             </div>
 
@@ -609,6 +640,9 @@ const HomePageStatsPanel: React.FC = () => {
                         masterRank={masterRanks?.[rankingKey]?.rank}
                         masterTotal={masterRanks?.[rankingKey]?.total}
                         tierConfig={tierConfig}
+                        wins={rankingEntry?.wins}
+                        losses={rankingEntry?.losses}
+                        draws={rankingEntry?.draws}
                     />
                 )}
 
