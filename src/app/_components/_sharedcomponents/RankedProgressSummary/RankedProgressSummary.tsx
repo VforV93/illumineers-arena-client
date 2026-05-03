@@ -2,55 +2,13 @@
 
 import React from 'react';
 import TierBadge from '@/app/_components/_sharedcomponents/TierBadge/TierBadge';
-import type { IRankingUpdateSnapshot, IRankingTierConfig, ITierDefinition } from '@/app/_constants/rankingTypes';
+import type { IRankingUpdateSnapshot, IRankingTierConfig } from '@/app/_constants/rankingTypes';
 import { RankTier, TIER_COLORS, getTierLabel } from '@/app/_constants/rankingTypes';
+import { computeProgress, computeTierBounds } from '@/app/_utils/rankingUtils';
 
 interface RankedProgressSummaryProps {
     snapshot: IRankingUpdateSnapshot;
     tierConfig: IRankingTierConfig | null;
-    isWin: boolean;
-}
-
-function computeProgress(currentPoints: number, tierProgression: ITierDefinition[]): number {
-    let nextThreshold: number | null = null;
-    for (const t of tierProgression) {
-        if (t.pointsThreshold > currentPoints) {
-            nextThreshold = t.pointsThreshold;
-            break;
-        }
-    }
-    if (nextThreshold === null) return 100;
-    let currentThreshold = 0;
-    for (let i = tierProgression.length - 1; i >= 0; i--) {
-        if (tierProgression[i].pointsThreshold <= currentPoints) {
-            currentThreshold = tierProgression[i].pointsThreshold;
-            break;
-        }
-    }
-    const span = nextThreshold - currentThreshold;
-    if (span <= 0) return 100;
-    return Math.min(100, ((currentPoints - currentThreshold) / span) * 100);
-}
-
-function computeTierBounds(
-    currentPoints: number,
-    tierProgression: ITierDefinition[]
-): { lowerBound: number; upperBound: number | null } {
-    let upperBound: number | null = null;
-    for (const t of tierProgression) {
-        if (t.pointsThreshold > currentPoints) {
-            upperBound = t.pointsThreshold;
-            break;
-        }
-    }
-    let lowerBound = 0;
-    for (let i = tierProgression.length - 1; i >= 0; i--) {
-        if (tierProgression[i].pointsThreshold <= currentPoints) {
-            lowerBound = tierProgression[i].pointsThreshold;
-            break;
-        }
-    }
-    return { lowerBound, upperBound };
 }
 
 function RankedProgressSummary({ snapshot, tierConfig }: RankedProgressSummaryProps) {
@@ -74,8 +32,6 @@ function RankedProgressSummary({ snapshot, tierConfig }: RankedProgressSummaryPr
             ? Object.values(RankTier).indexOf(tierAfter.tier) >
               Object.values(RankTier).indexOf(tierBefore.tier)
             : (tierAfter.subTier ?? 0) > (tierBefore.subTier ?? 0));
-
-    const wasDemotion = tierChanged && !wasPromotion;
 
     const mmrDelta = snapshot.mmrAfter.rating - snapshot.mmrBefore.rating;
 
@@ -115,10 +71,6 @@ function RankedProgressSummary({ snapshot, tierConfig }: RankedProgressSummaryPr
                     </span>
                 </div>
             )}
-
-            {/* Suppress unused variable warning for wasDemotion — it mirrors wasPromotion
-                and is kept for symmetry with the spec but the UI uses tierChanged + !wasPromotion */}
-            {wasDemotion && null}
 
             <div className="flex items-center gap-3">
                 <TierBadge tier={displayTier.tier} subTier={displayTier.subTier} size="lg" />

@@ -5,7 +5,7 @@ import type { ITierDefinition, IStreakBonus } from '@/app/_constants/rankingType
 import { TIER_COLORS, RankTier, subTierToRoman } from '@/app/_constants/rankingTypes';
 import TierBadge from '@/app/_components/_sharedcomponents/TierBadge/TierBadge';
 import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
-import { SetCodeMap } from '@/app/_constants/constants';
+import { resolveSetName } from '@/app/_utils/rankingUtils';
 
 export interface RankingConfigSectionProps {
     tierProgression: ITierDefinition[];
@@ -22,13 +22,7 @@ export function RankingConfigSection({ tierProgression, streakBonuses, version, 
     const [isReloading, setIsReloading] = useState(false);
     const [reloadMessage, setReloadMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
-    const setLabel = (() => {
-        if (!setId) return '—';
-        const byKey = SetCodeMap[setId];
-        if (byKey) return byKey.name;
-        const numericPart = setId.replace(/^set/i, '');
-        return Object.values(SetCodeMap).find((s) => s.number === numericPart)?.name ?? setId;
-    })();
+    const setLabel = resolveSetName(setId) ?? '—';
 
     const dateOptions: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'short', day: 'numeric' };
     const seasonLabel = validFrom && validTo

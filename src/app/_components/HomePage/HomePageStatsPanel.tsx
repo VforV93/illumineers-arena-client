@@ -26,38 +26,14 @@ import {
     type ITierDefinition,
     type IRankingTierConfig,
 } from '@/app/_constants/rankingTypes';
-import { GamesToWinMode, LorcanaGameFormat, RANKED_LORCANA_GAME_FORMATS, SetCodeMap } from '@/app/_constants/constants';
+import { GamesToWinMode, LorcanaGameFormat, RANKED_LORCANA_GAME_FORMATS } from '@/app/_constants/constants';
+import { computeProgress, computeTierBounds, resolveSetName } from '@/app/_utils/rankingUtils';
 import { getUserPayload } from '@/app/_utils/DeckStorageUtils';
 import { parseInputAsDeckData, DeckJSON } from '@/app/_utils/checkJson';
 import {
     DeckValidationFailureReason,
     IDeckValidationFailures,
 } from '@/app/_validators/DeckValidation/DeckValidationTypes';
-
-// ---------------------------------------------------------------------------
-// Tier progress helpers
-// ---------------------------------------------------------------------------
-
-function computeProgress(currentPoints: number, tierProgression: ITierDefinition[]): number {
-    let nextThreshold: number | null = null;
-    for (const t of tierProgression) {
-        if (t.pointsThreshold > currentPoints) {
-            nextThreshold = t.pointsThreshold;
-            break;
-        }
-    }
-    if (nextThreshold === null) return 100;
-    let currentThreshold = 0;
-    for (let i = tierProgression.length - 1; i >= 0; i--) {
-        if (tierProgression[i].pointsThreshold <= currentPoints) {
-            currentThreshold = tierProgression[i].pointsThreshold;
-            break;
-        }
-    }
-    const span = nextThreshold - currentThreshold;
-    if (span <= 0) return 100;
-    return Math.min(100, ((currentPoints - currentThreshold) / span) * 100);
-}
 
 // ---------------------------------------------------------------------------
 // Sub-component: Tier info section shown when the player has ranking data
@@ -114,24 +90,8 @@ const TierInfo: React.FC<TierInfoProps> = ({ tier, subTier, points, winStreak, i
     const color = TIER_COLORS[tier] ?? '#8B8B8B';
     const label = getTierLabel(tier, subTier);
 
-    // Next threshold for progress bar
-    let nextThreshold: number | null = null;
-    for (const t of tierConfig.tierProgression) {
-        if (t.pointsThreshold > points) {
-            nextThreshold = t.pointsThreshold;
-            break;
-        }
-    }
+    const { lowerBound: currentThreshold, upperBound: nextThreshold } = computeTierBounds(points, tierConfig.tierProgression);
     const progress = computeProgress(points, tierConfig.tierProgression);
-
-    // Lower bound: largest threshold <= current points
-    let currentThreshold = 0;
-    for (let i = tierConfig.tierProgression.length - 1; i >= 0; i--) {
-        if (tierConfig.tierProgression[i].pointsThreshold <= points) {
-            currentThreshold = tierConfig.tierProgression[i].pointsThreshold;
-            break;
-        }
-    }
 
     // Win streak — only relevant for streak-eligible tiers
     const hasStreakBonus = tierConfig.tierProgression.some((t) => t.tier === tier && t.hasStreakBonus);
@@ -413,16 +373,10 @@ const HomePageStatsPanel: React.FC = () => {
 
     // Season info popover
     const dateOptions: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'short', day: 'numeric' };
-    const seasonSetName = useMemo(() => {
-        const id = tierConfig?.setId;
-        if (!id) return null;
-        // Try direct key lookup first (e.g. 'WIL'), then match by set number (e.g. 'set12' → number '12')
-        const byKey = SetCodeMap[id];
-        if (byKey) return byKey.name;
-        const numericPart = id.replace(/^set/i, '');
-        const byNumber = Object.values(SetCodeMap).find((s) => s.number === numericPart);
-        return byNumber?.name ?? id;
-    }, [tierConfig?.setId]);
+    const seasonSetName = useMemo(
+        () => resolveSetName(tierConfig?.setId ?? null),
+        [tierConfig?.setId]
+    );
     const seasonFrom = tierConfig?.validFrom ? new Date(tierConfig.validFrom).toLocaleDateString('en-US', dateOptions) : null;
     const seasonTo = tierConfig?.validTo ? new Date(tierConfig.validTo).toLocaleDateString('en-US', dateOptions) : null;
 
