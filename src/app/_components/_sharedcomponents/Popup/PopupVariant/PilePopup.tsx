@@ -1,20 +1,42 @@
 import { usePopup } from '@/app/_contexts/Popup.context';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { BiMinus, BiPlus } from 'react-icons/bi';
 import GameCard from '../../Cards/GameCard';
 import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
 import { PilePopup, PopupButton } from '../Popup.types';
 import { useGame } from '@/app/_contexts/Game.context';
 import FormattedText from '../../FormattedText';
+import { ICardData } from '../../Cards/CardTypes';
 
 interface ButtonProps {
     data: PilePopup;
 }
 
+/** Pile uuids are `${playerId}-discard` or `${playerId}-inkwell`; re-read from game state so the list updates after e.g. Ink from this panel. */
+function getLivePileCardsIfApplicable(data: PilePopup, gameState: { players?: Record<string, { cardPiles?: Record<string, ICardData[]> }> } | null | undefined): ICardData[] {
+    if (!gameState?.players) return data.cards;
+    const { uuid } = data;
+    if (uuid.endsWith('-discard')) {
+        const playerId = uuid.slice(0, -'-discard'.length);
+        const pile = gameState.players[playerId]?.cardPiles?.discard;
+        if (Array.isArray(pile)) return pile;
+    } else if (uuid.endsWith('-inkwell')) {
+        const playerId = uuid.slice(0, -'-inkwell'.length);
+        const pile = gameState.players[playerId]?.cardPiles?.inkwell;
+        if (Array.isArray(pile)) return pile;
+    }
+    return data.cards;
+}
+
 export const PilePopupModal = ({ data }: ButtonProps) => {
     const { closePopup } = usePopup();
-    const { sendGameMessage } = useGame();
+    const { sendGameMessage, gameState } = useGame();
     const [isMinimized, setIsMinimized] = useState(false);
+
+    const displayCards = useMemo(
+        () => getLivePileCardsIfApplicable(data, gameState),
+        [data, gameState],
+    );
 
     const handleMinimize = (e: React.MouseEvent<HTMLButtonElement>) => {
         e.stopPropagation();
@@ -50,7 +72,7 @@ export const PilePopupModal = ({ data }: ButtonProps) => {
                         )}
 
                         <div className="flex flex-row flex-wrap gap-3 w-full py-2 justify-center">
-                            {data.cards.map((card, index) => (
+                            {displayCards.map((card, index) => (
                                 <div
                                     key={`${card.uuid}-${index}`}
                                     className="flex flex-col items-center gap-2 w-[9rem] shrink-0 sm:w-[8rem]"
@@ -64,7 +86,7 @@ export const PilePopupModal = ({ data }: ButtonProps) => {
                             ))}
                         </div>
 
-                        {data.cards.length === 0 && (
+                        {displayCards.length === 0 && (
                             <p className="text-base text-muted-foreground text-center py-4 sm:text-sm">
                                 No cards to display
                             </p>

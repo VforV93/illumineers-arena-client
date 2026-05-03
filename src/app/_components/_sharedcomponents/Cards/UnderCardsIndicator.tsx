@@ -8,6 +8,9 @@ export interface UnderCardsIndicatorProps {
     onClick: (event: React.MouseEvent<HTMLElement>) => void;
     zone?: string;
     selectable?: boolean;
+    /** Default `overlay`: absolute on card art. `inline`: panel / flex row (no absolute offsets). */
+    layout?: 'overlay' | 'inline';
+    position?: 'right-start' | 'right-end' | 'left-start' | 'left-end' | 'top' | 'bottom' | 'top-start' | 'top-end' | 'bottom-start' | 'bottom-end';
 }
 
 const UnderCardsIndicator: React.FC<UnderCardsIndicatorProps> = ({
@@ -15,6 +18,8 @@ const UnderCardsIndicator: React.FC<UnderCardsIndicatorProps> = ({
     onClick,
     zone = '',
     selectable = false,
+    layout = 'overlay',
+    position = 'right-start',
 }) => {
 
     const color = selectable ? 'rgb(165, 245, 100)' : 'black';
@@ -40,27 +45,51 @@ const UnderCardsIndicator: React.FC<UnderCardsIndicatorProps> = ({
 
     const isLocation = zone === 'location';
 
-    const underCardIconStyles = {
-        position: 'absolute' as const,
-        width: isLocation ? '18%' : '35%',
-        bottom: '-5%',
-        right: isLocation ? '8%' : 'auto',
-        left: isLocation ? 'auto' : '-4%',
-        aspectRatio: '41 / 30',
-        backgroundSize: 'contain',
-        backgroundRepeat: 'no-repeat',
-        backgroundImage: `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgContent())}")`,
-        zIndex: 5,
-        cursor: 'pointer',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        containerType: 'size' as const,
-        borderRadius: '0.5rem',
-        filter: selectable
-            ? 'drop-shadow(0 0 3px #72F979)'
-            : 'none',
-    };
+    const underCardIconStyles =
+        layout === 'inline'
+            ? {
+                  position: 'relative' as const,
+                  width: '2.75rem',
+                  bottom: 'auto',
+                  right: 'auto',
+                  left: 'auto',
+                  aspectRatio: '41 / 30',
+                  backgroundSize: 'contain',
+                  backgroundRepeat: 'no-repeat',
+                  backgroundImage: `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgContent())}")`,
+                  zIndex: 5,
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  containerType: 'size' as const,
+                  borderRadius: '0.5rem',
+                  flexShrink: 0,
+                  filter: selectable
+                      ? 'drop-shadow(0 0 3px #72F979)'
+                      : 'none',
+              }
+            : {
+                  position: 'absolute' as const,
+                  width: isLocation ? '18%' : '35%',
+                  bottom: '-5%',
+                  right: isLocation ? '8%' : 'auto',
+                  left: isLocation ? 'auto' : '-4%',
+                  aspectRatio: '41 / 30',
+                  backgroundSize: 'contain',
+                  backgroundRepeat: 'no-repeat',
+                  backgroundImage: `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgContent())}")`,
+                  zIndex: 5,
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  containerType: 'size' as const,
+                  borderRadius: '0.5rem',
+                  filter: selectable
+                      ? 'drop-shadow(0 0 3px #72F979)'
+                      : 'none',
+              };
 
     const underCardNumberStyles = {
         fontSize: '30cqw',
@@ -74,7 +103,7 @@ const UnderCardsIndicator: React.FC<UnderCardsIndicatorProps> = ({
     const tooltipTitle = `${count} card${count > 1 ? 's' : ''} under`;
 
     return (
-        <BlackTooltip title={tooltipTitle} placement="right-start">
+        <BlackTooltip title={tooltipTitle} placement={position}>
             <Box sx={underCardIconStyles} onClick={onClick}>
                 <Typography sx={underCardNumberStyles}>{count}</Typography>
             </Box>

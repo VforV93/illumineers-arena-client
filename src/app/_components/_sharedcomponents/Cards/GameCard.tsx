@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Box, PopoverOrigin, Typography } from '@mui/material';
 import Image, { ImageProps } from 'next/image';
 import { useDrag, useDragLayer } from 'react-dnd';
@@ -8,7 +8,7 @@ import { GAME_CARD_DRAG_TYPE, IN_PLAY_EXERTED_CHARACTER_ROTATE_DEG } from '@/app
 import { useGame } from '@/app/_contexts/Game.context';
 import { usePopup } from '@/app/_contexts/Popup.context';
 import { s3URLByCard } from '@/app/_utils/s3Utils';
-import { getBorderColor, hasLegalAction } from './cardUtils';
+import { getBorderColor, getAdditionalStrength, hasLegalAction } from './cardUtils';
 import { DistributionEntry } from '@/app/_hooks/useDistributionPrompt';
 import { lorcanaNumberFont } from '@/app/lorcanaNumberFont';
 import { useCardPreview } from '@/app/_hooks/useCardPreview';
@@ -23,6 +23,8 @@ import UnderCardsIndicator from './UnderCardsIndicator';
 import { cardHoloStyle, isHolo as isHoloChecker } from './HoloUtils';
 import { useUnderCards } from '@/app/_hooks/useUnderCards';
 import { Rarity } from './CardTypes';
+import CardActionPanel from './CardActionPanel';
+
 interface IGameCardProps {
     card: ICardData;
     onClick?: () => void;
@@ -36,242 +38,54 @@ interface IGameCardProps {
     handDragArmUuidRef?: React.MutableRefObject<string | null>;
 }
 
-const GameCard: React.FC<IGameCardProps> = ({
+// ---------------------------------------------------------------------------
+// ImageWithFallback helper — defined before the main component for readability
+// ---------------------------------------------------------------------------
+
+const ImageWithFallback = (props: ImageProps) => {
+    const fallbackSrc = '/lorcana/cardbacks/card-back-1.webp';
+    const [error, setError] = useState(false);
+
+    return (
+        <Image
+            {...props}
+            alt={props.alt ?? ''}
+            onError={(_e) => setError(true)}
+            src={error ? fallbackSrc : props.src}
+        />
+    );
+};
+
+// ---------------------------------------------------------------------------
+// useGameCardStyles — extracts all memoised style/class values from the component
+// ---------------------------------------------------------------------------
+
+interface UseGameCardStylesInput {
+    borderColor: string | null;
+    card: ICardData;
+    cardInPlay: boolean;
+    distributeHealing: boolean;
+    moveDamage: boolean;
+    distributeInk: boolean;
+    isOpponentEffect: boolean | undefined;
+    isAnyCardDragging: boolean;
+    isHolo: boolean | undefined;
+    clickDisabled: () => boolean;
+}
+
+function useGameCardStyles({
+    borderColor,
     card,
-    onClick,
-    cardStyle = CardStyle.Plain,
-    subcards: _subcards = [],
-    disabled = false,
-    isFading = false,
-    cardback = '1',
-    preservePopupsOnClick = false,
-    handDragArmUuidRef,
-}) => {
-    const { sendGameMessage, connectedPlayer, getConnectedPlayerPrompt, distributionPromptData, gameState } = useGame();
-    const { clearPopups, togglePopup } = usePopup();
-
-    const distributePromptType = gameState?.players[connectedPlayer]?.promptState.distributeAmongTargets?.type;
-    const distributeHealing = distributePromptType === 'distributeHealing';
-    const moveDamage = distributePromptType === 'moveDamage';
-    const distributeInk = distributePromptType === 'distributeInk';
-    const isOpponentEffect = gameState?.players[connectedPlayer]?.promptState.isOpponentEffect;
-
-    const cardInPlayersHand = card.controllerId === connectedPlayer && card.zone === 'hand';
-    const cardInOpponentsHand = card.controllerId !== connectedPlayer && card.zone === 'hand';
-    const cardInOpponentsInkwellNotVisible = card.zone === 'inkwell' && !card.id;
-
-    const isHolo = card.variant && isHoloChecker(card.variant.rarity, card.variant?.effect);
-
-    const cardUrl = s3URLByCard(card, cardStyle, cardback);
-    const fullCardUrl = s3URLByCard(card, CardStyle.Plain, cardback);
-
-    const {
-        anchorElement,
-        open,
-        handlePreviewOpen,
-        handlePreviewOpenElement,
-        handlePreviewClose,
-        popoverConfig,
-        previewImage,
-        setPreviewImage
-    } = useCardPreview({
-        hoverDelay: 200,
-        defaultAnchorOrigin: cardInPlayersHand
-            ? ({ vertical: -5, horizontal: 'center' } as unknown as PopoverOrigin)
-            : ({ vertical: 'center', horizontal: -5 } as unknown as PopoverOrigin),
-        defaultTransformOrigin: cardInPlayersHand
-            ? { vertical: 'bottom', horizontal: 'center' }
-            : { vertical: 'center', horizontal: 'right' },
-    });
-    const [isHit, setIsHit] = React.useState<boolean>(false);
-    const [isShaking, setIsShaking] = React.useState<boolean>(false);
-
-    const cardInPlay = cardStyle === CardStyle.InPlay;
-
-    // Global drag state: true if any card is currently being dragged
-    const { isAnyCardDragging } = useDragLayer((monitor) => ({
-        isAnyCardDragging: monitor.isDragging(),
-    }));
-
-    // Track damage changes to trigger hit effect
-    const prevDamageRef = React.useRef<number | undefined>(undefined);
-    React.useEffect(() => {
-        const currentDamage = card.damage || 0;
-        const prevDamage = prevDamageRef.current;
-
-        // Trigger effect when damage increases from any value (including 0)
-        if ((prevDamage !== undefined) && (currentDamage > prevDamage) && (currentDamage > 0)) {
-            setIsHit(true);
-            setIsShaking(true);
-
-            // Reset hit effect after animation
-            const hitTimer = setTimeout(() => setIsHit(false), 220);
-            const shakeTimer = setTimeout(() => setIsShaking(false), 300);
-
-            return () => {
-                prevDamageRef.current = currentDamage;
-                clearTimeout(hitTimer);
-                clearTimeout(shakeTimer);
-            };
-        }
-
-        // Update previous damage reference
-        prevDamageRef.current = currentDamage;
-    }, [card.damage]);
-
-
-    const guardedHandlePreviewOpen = (event: React.MouseEvent<HTMLElement>) => {
-        if (cardInOpponentsHand) return;
-        const imageUrl = event.currentTarget.getAttribute('data-card-url');
-        if (!imageUrl) return;
-        handlePreviewOpen(event, `url(${imageUrl})`);
-    };
-
-    const localPopoverConfig = (): { anchorOrigin: PopoverOrigin, transformOrigin: PopoverOrigin } => popoverConfig();
-
-    const showValueAdjuster = () => {
-        const prompt = getConnectedPlayerPrompt();
-
-        // Ensure prompt is valid and conditions are met
-        if (!prompt || prompt.promptType !== 'distributeAmongTargets' || !card.selectable || !distributionPromptData) {
-            return false;
-        }
-
-        const maxTargets = prompt.distributeAmongTargets.maxTargets;
-        const isInDistributionData = distributionPromptData.valueDistribution.some((item: DistributionEntry) => item.uuid === card.uuid);
-
-        // If maxTargets is defined and already reached, allow only if the card is part of the selection
-        if (maxTargets && distributionPromptData.valueDistribution.length >= maxTargets && !isInDistributionData) {
-            return false;
-        }
-
-        return true;
-    };
-
-    if (!card) {
-        return null;
-    }
-
-    const notImplemented = (card: ICardData) => card?.hasOwnProperty('unimplemented') && card.unimplemented;
-
-
-    const defaultClickFunction = () => {
-        if (card.selectable) {
-            sendGameMessage(['cardClicked', card.uuid]);
-        }
-    };
-
-    const clickDisabled = () => {
-        return showValueAdjuster() || disabled || card.selectable === false;
-    }
-
-    const handleClick = () => {
-        if (clickDisabled()) {
-            return;
-        }
-        if (!preservePopupsOnClick && getConnectedPlayerPrompt()?.selectCardMode !== 'multiple') {
-            clearPopups();
-        }
-        (onClick || defaultClickFunction)();
-    }
-
-    const subcardClick = (subCard: ICardData) => {
-        if (subCard.selectable) {
-            handlePreviewClose();
-            setPreviewImage(null);
-            sendGameMessage(['cardClicked', subCard.uuid]);
-        }
-    }
-
-    const { isUnderCardsSelectable, handleUnderCardsClick } = useUnderCards(card, cardback);
-
-    const canDragCard = (): boolean => {
-        if (!card.selectable || disabled) return false;
-        if (card.controllerId !== connectedPlayer) return false;
-        const promptType = getConnectedPlayerPrompt()?.promptType;
-
-        if (card.zone === 'hand') {
-            const base = promptType === 'ink' || promptType === 'actionWindow';
-            if (!base) return false;
-            if (handDragArmUuidRef) {
-                return handDragArmUuidRef.current === card.uuid;
-            }
-            return true;
-        }
-
-        if (card.zone === 'character' || card.zone === 'location') {
-            const hasDraggableAction =
-                !!card.questValue ||
-                hasLegalAction(card, CardActionType.MoveToLocation) ||
-                hasLegalAction(card, CardActionType.Challenge);
-
-            return hasDraggableAction && promptType === 'actionWindow';
-        }
-
-        return false;
-    };
-
-    const cardElementRef = React.useRef<HTMLDivElement | null>(null);
-    const longPressTimerRef = React.useRef<number | undefined>(undefined);
-    const touchStartPosRef = React.useRef<{ x: number; y: number } | null>(null);
-
-    const [{ isDragging }, dragRef, dragPreview] = useDrag({
-        type: GAME_CARD_DRAG_TYPE,
-        item: () => ({
-            card,
-            originRect: cardElementRef.current?.getBoundingClientRect() ?? null,
-        }),
-        canDrag: canDragCard,
-        collect: (monitor) => ({ isDragging: monitor.isDragging() }),
-    });
-
-    React.useEffect(() => {
-        // Hide the native HTML5 drag ghost; we provide our own preview layer.
-        dragPreview(getEmptyImage(), { captureDraggingState: true });
-    }, [dragPreview]);
-
-    // Close preview (and cancel pending long-press) whenever any drag is active.
-    React.useEffect(() => {
-        if (isDragging || isAnyCardDragging) {
-            clearTimeout(longPressTimerRef.current);
-            longPressTimerRef.current = undefined;
-            handlePreviewClose();
-        }
-    }, [isDragging, isAnyCardDragging, handlePreviewClose]);
-
-    const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
-        if (cardInOpponentsHand || cardInOpponentsInkwellNotVisible) return;
-        const t = e.touches[0];
-        touchStartPosRef.current = { x: t.clientX, y: t.clientY };
-        longPressTimerRef.current = window.setTimeout(() => {
-            if (cardElementRef.current) {
-                handlePreviewOpenElement(cardElementRef.current, `url(${fullCardUrl})`);
-            }
-        }, 500);
-    };
-
-    const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
-        if (!touchStartPosRef.current || longPressTimerRef.current === undefined) return;
-        const t = e.touches[0];
-        const dx = t.clientX - touchStartPosRef.current.x;
-        const dy = t.clientY - touchStartPosRef.current.y;
-        if (Math.hypot(dx, dy) > 10) {
-            clearTimeout(longPressTimerRef.current);
-            longPressTimerRef.current = undefined;
-        }
-    };
-
-    const handleTouchEnd = () => {
-        clearTimeout(longPressTimerRef.current);
-        longPressTimerRef.current = undefined;
-        touchStartPosRef.current = null;
-        handlePreviewClose();
-    };
-
-    const borderColor = getBorderColor(card, connectedPlayer, getConnectedPlayerPrompt()?.promptType, cardStyle);
-    const distributionAmount = distributionPromptData?.valueDistribution.find((item: DistributionEntry) => item.uuid === card.uuid)?.amount || 0;
-
-    const styles = React.useMemo(() => ({
+    cardInPlay,
+    distributeHealing,
+    moveDamage,
+    distributeInk,
+    isOpponentEffect,
+    isAnyCardDragging,
+    isHolo,
+    clickDisabled,
+}: UseGameCardStylesInput) {
+    return React.useMemo(() => ({
         cardContainer: {
             position: 'relative',
             backgroundColor: card.keywords && card.keywords.length > 0 ? 'black' : 'transparent',
@@ -507,7 +321,7 @@ const GameCard: React.FC<IGameCardProps> = ({
             position: 'absolute',
             top: '25%',
             left: '25%',
-            display: notImplemented(card) ? 'flex' : 'none',
+            display: card.unimplemented ? 'flex' : 'none',
             backgroundImage: 'url(/not-implemented.svg)',
             backgroundSize: 'contain',
             backgroundPosition: 'center',
@@ -634,7 +448,315 @@ const GameCard: React.FC<IGameCardProps> = ({
             animation: 'fadeOut 500ms ease forwards',
             pointerEvents: 'none',
         },
-    }), [borderColor, card, cardInPlay, distributeHealing, moveDamage, isOpponentEffect, clickDisabled]);
+    }), [borderColor, card, cardInPlay, distributeHealing, moveDamage, distributeInk, isOpponentEffect, isAnyCardDragging, isHolo, clickDisabled]);
+}
+
+// ---------------------------------------------------------------------------
+// Main component
+// ---------------------------------------------------------------------------
+
+const GameCard: React.FC<IGameCardProps> = ({
+    card,
+    onClick,
+    cardStyle = CardStyle.Plain,
+    subcards: _subcards = [],
+    disabled = false,
+    isFading = false,
+    cardback = '1',
+    preservePopupsOnClick = false,
+    handDragArmUuidRef,
+}) => {
+    const { sendGameMessage, connectedPlayer, getConnectedPlayerPrompt, distributionPromptData, gameState } = useGame();
+    const { clearPopups, togglePopup } = usePopup();
+
+    const distributePromptType = gameState?.players[connectedPlayer]?.promptState.distributeAmongTargets?.type;
+    const distributeHealing = distributePromptType === 'distributeHealing';
+    const moveDamage = distributePromptType === 'moveDamage';
+    const distributeInk = distributePromptType === 'distributeInk';
+    const isOpponentEffect = gameState?.players[connectedPlayer]?.promptState.isOpponentEffect;
+
+    const cardInPlayersHand = card.controllerId === connectedPlayer && card.zone === 'hand';
+    const cardInOpponentsHand = card.controllerId !== connectedPlayer && card.zone === 'hand';
+    const cardInOpponentsInkwellNotVisible = card.zone === 'inkwell' && !card.id;
+
+    const isHolo = card.variant && isHoloChecker(card.variant.rarity, card.variant?.effect);
+
+    const cardUrl = s3URLByCard(card, cardStyle, cardback);
+    const fullCardUrl = s3URLByCard(card, CardStyle.Plain, cardback);
+
+    const {
+        anchorElement,
+        open,
+        handlePreviewOpen,
+        handlePreviewOpenElement,
+        handlePreviewClose,
+        popoverConfig,
+        previewImage,
+        setPreviewImage
+    } = useCardPreview({
+        hoverDelay: 200,
+        defaultAnchorOrigin: cardInPlayersHand
+            ? ({ vertical: -5, horizontal: 'center' } as unknown as PopoverOrigin)
+            : ({ vertical: 'center', horizontal: -5 } as unknown as PopoverOrigin),
+        defaultTransformOrigin: cardInPlayersHand
+            ? { vertical: 'bottom', horizontal: 'center' }
+            : { vertical: 'center', horizontal: 'right' },
+    });
+    const [isHit, setIsHit] = React.useState<boolean>(false);
+    const [isShaking, setIsShaking] = React.useState<boolean>(false);
+    const [showActionPanel, setShowActionPanel] = React.useState(false);
+
+    const cardInPlay = cardStyle === CardStyle.InPlay;
+
+    // Global drag state: true if any card is currently being dragged
+    const { isAnyCardDragging } = useDragLayer((monitor) => ({
+        isAnyCardDragging: monitor.isDragging(),
+    }));
+
+    // Track damage changes to trigger hit effect
+    const prevDamageRef = React.useRef<number | undefined>(undefined);
+    React.useEffect(() => {
+        const currentDamage = card.damage || 0;
+        const prevDamage = prevDamageRef.current;
+
+        // Trigger effect when damage increases from any value (including 0)
+        if ((prevDamage !== undefined) && (currentDamage > prevDamage) && (currentDamage > 0)) {
+            setIsHit(true);
+            setIsShaking(true);
+
+            // Reset hit effect after animation
+            const hitTimer = setTimeout(() => setIsHit(false), 220);
+            const shakeTimer = setTimeout(() => setIsShaking(false), 300);
+
+            return () => {
+                prevDamageRef.current = currentDamage;
+                clearTimeout(hitTimer);
+                clearTimeout(shakeTimer);
+            };
+        }
+
+        // Update previous damage reference
+        prevDamageRef.current = currentDamage;
+    }, [card.damage]);
+
+
+    const guardedHandlePreviewOpen = (event: React.MouseEvent<HTMLElement>) => {
+        if (cardInOpponentsHand) return;
+        const imageUrl = event.currentTarget.getAttribute('data-card-url');
+        if (!imageUrl) return;
+        handlePreviewOpen(event, `url(${imageUrl})`);
+    };
+
+    const localPopoverConfig = (): { anchorOrigin: PopoverOrigin, transformOrigin: PopoverOrigin } => popoverConfig();
+
+    const showValueAdjuster = () => {
+        const prompt = getConnectedPlayerPrompt();
+
+        // Ensure prompt is valid and conditions are met
+        if (!prompt || prompt.promptType !== 'distributeAmongTargets' || !card.selectable || !distributionPromptData) {
+            return false;
+        }
+
+        const maxTargets = prompt.distributeAmongTargets.maxTargets;
+        const isInDistributionData = distributionPromptData.valueDistribution.some((item: DistributionEntry) => item.uuid === card.uuid);
+
+        // If maxTargets is defined and already reached, allow only if the card is part of the selection
+        if (maxTargets && distributionPromptData.valueDistribution.length >= maxTargets && !isInDistributionData) {
+            return false;
+        }
+
+        return true;
+    };
+
+    const notImplemented = (c: ICardData) => c?.hasOwnProperty('unimplemented') && c.unimplemented;
+
+
+    const defaultClickFunction = () => {
+        if (card.selectable) {
+            sendGameMessage(['cardClicked', card.uuid]);
+        }
+    };
+
+    const clickDisabled = () => {
+        return showValueAdjuster() || disabled || card.selectable === false;
+    }
+
+    const handleClick = () => {
+        const prompt = getConnectedPlayerPrompt();
+        const isActionWindow = prompt?.promptType === 'actionWindow';
+        const isMyTurn = gameState?.players[connectedPlayer]?.isActivePlayer === true;
+
+        // Open the card panel for any identified (visible) card during action window —
+        // no legal-action requirement; the panel works as a card inspector too.
+        // Hidden/face-down cards have no card.id so they naturally fall through.
+        if ((isActionWindow || (!isMyTurn && !prompt?.isOpponentEffect)) && card.id && !showValueAdjuster() && !disabled) {
+            setShowActionPanel(true);
+            return;
+        }
+
+        if (clickDisabled()) {
+            return;
+        }
+
+        if (!preservePopupsOnClick && prompt?.selectCardMode !== 'multiple') {
+            clearPopups();
+        }
+        (onClick || defaultClickFunction)();
+    }
+
+    const handleActionPanelAction = React.useCallback((actionType: CardActionType, abilityUuid?: string) => {
+        const payload: Record<string, unknown> = { sourceCardUuid: card.uuid, actionType };
+        if (abilityUuid) {
+            payload.abilityUuid = abilityUuid;
+        }
+        sendGameMessage(['directAction', payload]);
+        setShowActionPanel(false);
+    }, [sendGameMessage, card.uuid]);
+
+    const handleActionPanelClose = React.useCallback(() => {
+        setShowActionPanel(false);
+    }, []);
+
+    const subcardClick = (subCard: ICardData) => {
+        if (subCard.selectable) {
+            handlePreviewClose();
+            setPreviewImage(null);
+            sendGameMessage(['cardClicked', subCard.uuid]);
+        }
+    }
+
+    const { isUnderCardsSelectable, handleUnderCardsClick } = useUnderCards(card, cardback);
+
+    const canDragCard = (): boolean => {
+        if (!card.selectable || disabled) return false;
+        if (card.controllerId !== connectedPlayer) return false;
+        const promptType = getConnectedPlayerPrompt()?.promptType;
+
+        if (card.zone === 'hand') {
+            const base = promptType === 'ink' || promptType === 'actionWindow';
+            if (!base) return false;
+            if (handDragArmUuidRef) {
+                return handDragArmUuidRef.current === card.uuid;
+            }
+            return true;
+        }
+
+        if (card.zone === 'character' || card.zone === 'location') {
+            const hasDraggableAction =
+                !!card.questValue ||
+                hasLegalAction(card, CardActionType.MoveToLocation) ||
+                hasLegalAction(card, CardActionType.Challenge);
+
+            return hasDraggableAction && promptType === 'actionWindow';
+        }
+
+        return false;
+    };
+
+    /** Drag gating for `touchAction` only (no hand arm ref — avoids reading refs during render). */
+    const canDragForTouchAction = (): boolean => {
+        if (!card.selectable || disabled) return false;
+        if (card.controllerId !== connectedPlayer) return false;
+        const promptType = getConnectedPlayerPrompt()?.promptType;
+
+        if (card.zone === 'hand') {
+            const base = promptType === 'ink' || promptType === 'actionWindow';
+            return base;
+        }
+
+        if (card.zone === 'character' || card.zone === 'location') {
+            const hasDraggableAction =
+                !!card.questValue ||
+                hasLegalAction(card, CardActionType.MoveToLocation) ||
+                hasLegalAction(card, CardActionType.Challenge);
+
+            return hasDraggableAction && promptType === 'actionWindow';
+        }
+
+        return false;
+    };
+
+    const cardElementRef = React.useRef<HTMLDivElement | null>(null);
+    const longPressTimerRef = React.useRef<number | undefined>(undefined);
+    const touchStartPosRef = React.useRef<{ x: number; y: number } | null>(null);
+
+    const [{ isDragging }, dragRef, dragPreview] = useDrag({
+        type: GAME_CARD_DRAG_TYPE,
+        item: () => ({
+            card,
+            originRect: cardElementRef.current?.getBoundingClientRect() ?? null,
+        }),
+        canDrag: canDragCard,
+        collect: (monitor) => ({ isDragging: monitor.isDragging() }),
+    });
+
+    // Single drag effect: hide the native HTML5 ghost, close the action panel,
+    // and cancel any pending long-press / preview whenever a drag is active.
+    React.useEffect(() => {
+        dragPreview(getEmptyImage(), { captureDraggingState: true });
+
+        if (isDragging || isAnyCardDragging) {
+            setShowActionPanel(false);
+            clearTimeout(longPressTimerRef.current);
+            longPressTimerRef.current = undefined;
+            handlePreviewClose();
+        }
+    }, [dragPreview, isDragging, isAnyCardDragging, handlePreviewClose]);
+
+    // Close the panel when legal actions actually change (content), not when a new array
+    // reference arrives with the same payload — otherwise the panel closes as soon as it opens.
+    const legalActionsKey = React.useMemo(
+        () => JSON.stringify(card.legalActions ?? []),
+        [card.legalActions],
+    );
+    React.useEffect(() => {
+        setShowActionPanel(false);
+    }, [legalActionsKey]);
+
+    const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+        if (cardInOpponentsHand || cardInOpponentsInkwellNotVisible) return;
+        const t = e.touches[0];
+        touchStartPosRef.current = { x: t.clientX, y: t.clientY };
+        longPressTimerRef.current = window.setTimeout(() => {
+            if (cardElementRef.current) {
+                handlePreviewOpenElement(cardElementRef.current, `url(${fullCardUrl})`);
+            }
+        }, 500);
+    };
+
+    const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
+        if (!touchStartPosRef.current || longPressTimerRef.current === undefined) return;
+        const t = e.touches[0];
+        const dx = t.clientX - touchStartPosRef.current.x;
+        const dy = t.clientY - touchStartPosRef.current.y;
+        if (Math.hypot(dx, dy) > 10) {
+            clearTimeout(longPressTimerRef.current);
+            longPressTimerRef.current = undefined;
+        }
+    };
+
+    const handleTouchEnd = () => {
+        clearTimeout(longPressTimerRef.current);
+        longPressTimerRef.current = undefined;
+        touchStartPosRef.current = null;
+        handlePreviewClose();
+    };
+
+    const borderColor = getBorderColor(card, connectedPlayer, getConnectedPlayerPrompt()?.promptType, cardStyle);
+    const distributionAmount = distributionPromptData?.valueDistribution.find((item: DistributionEntry) => item.uuid === card.uuid)?.amount || 0;
+
+    const styles = useGameCardStyles({
+        borderColor,
+        card,
+        cardInPlay,
+        distributeHealing,
+        moveDamage,
+        distributeInk,
+        isOpponentEffect,
+        isAnyCardDragging,
+        isHolo,
+        clickDisabled,
+    });
 
     const baseRotate =
         card.exerted && card.zone !== 'inkwell' && card.zone !== 'location'
@@ -663,7 +785,7 @@ const GameCard: React.FC<IGameCardProps> = ({
                 // don't override it here so the single-level declaration stays authoritative.
                 ...(card.zone !== 'hand' || !handDragArmUuidRef
                     ? {
-                        touchAction: canDragCard()
+                        touchAction: canDragForTouchAction()
                             ? card.zone === 'hand'
                                 ? 'pan-x'
                                 : 'none'
@@ -693,6 +815,7 @@ const GameCard: React.FC<IGameCardProps> = ({
 
                     <span style={{ backgroundColor: 'rgba(0, 0, 0, 0.3)', borderRadius: '0 0 0.5rem 0.5rem' }}>
                         <ImageWithFallback
+                            key={cardUrl}
                             src={cardUrl}
                             alt={`${card.printedType || 'Card'} image`}
                             width={667}
@@ -825,6 +948,20 @@ const GameCard: React.FC<IGameCardProps> = ({
                 )}
             </Box>
 
+            {showActionPanel && (
+                <CardActionPanel
+                    card={card}
+                    anchorRef={cardElementRef}
+                    onAction={handleActionPanelAction}
+                    onClose={handleActionPanelClose}
+                    onShiftedCardMouseEnter={guardedHandlePreviewOpen}
+                    onShiftedCardMouseLeave={handlePreviewClose}
+                    onShiftedCardClick={subcardClick}
+                    onUnderCardsClick={handleUnderCardsClick}
+                    underCardsSelectable={isUnderCardsSelectable}
+                />
+            )}
+
             <CardPreviewPopover
                 open={open}
                 anchorElement={anchorElement}
@@ -867,36 +1004,3 @@ const GameCard: React.FC<IGameCardProps> = ({
 };
 
 export default React.memo(GameCard);
-
-
-
-const getAdditionalStrength = (keywords: Keyword[] | undefined, additionalStrength: number | undefined, isAttacking: boolean): number => {
-    if (!isAttacking || !keywords) {
-        return additionalStrength ?? 0;
-    }
-
-    return (additionalStrength ?? 0) + keywords.filter(keyword => keyword.name === KeywordName.Challenger).reduce((acc: number, { name, number }) => {
-        if (name === KeywordName.Challenger) {
-            return acc + (number ?? 0);
-        }
-        return acc;
-    }, 0);
-}
-
-
-const ImageWithFallback = (props: ImageProps) => {
-        const fallbackSrc = '/lorcana/cardbacks/card-back-1.webp';
-        const [error, setError] = useState<boolean | null>(null)
-      
-        useEffect(() => {
-          setError(null)
-        }, [props.src])
-        return (
-          <Image
-          {...props}
-            onError={ (_e) => setError(true)}
-            src={error ? fallbackSrc : props.src}
-          />
-        )
-      }
-

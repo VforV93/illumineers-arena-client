@@ -6,6 +6,8 @@ import {
     IPreviewCard,
     CardActionType,
     IInkColor,
+    Keyword,
+    KeywordName
 } from './CardTypes';
 
 /** Muted ink tones for preview placeholders (under card art while loading or on image error). */
@@ -33,7 +35,8 @@ export const previewCardImageFallbackBackground = (inkColors: string[] | undefin
 };
 
 export interface ICardUtils {
-    getBorderColor: (card: ICardData, player: string, promptType?: string) => string;
+    getBorderColor: (card: ICardData, player: string, promptType?: string) => string | null;
+    getAdditionalStrength: (keywords: Keyword[] | undefined, additionalStrength: number | undefined, isAttacking: boolean) => number;
 }
 
 // Type guard to check if the card is ICardData
@@ -42,7 +45,7 @@ export const isGameCard = (card: ICardData | IServerCardData | ISetCode | IPrevi
 };
 
 export const isSetCodeCard = (card: ICardData | IServerCardData | ISetCode | IPreviewCard): card is ISetCode => {
-    return /* (card as ISetCode).type !== undefined || */ (card as ISetCode).setId !== undefined;
+    return (card as ISetCode).setId !== undefined;
 };
 
 export const isPreviewCard = (card:ICardData | IServerCardData | ISetCode | IPreviewCard): card is IPreviewCard => {
@@ -60,14 +63,14 @@ export const parseSetId = (fullCardId: string): { set: string; number: string } 
 };
 
 
-export const getBorderColor = (card: ICardData, player: string, promptType: string = '', style: CardStyle = CardStyle.Plain) => {
-    if (!card) return '';
+export const getBorderColor = (card: ICardData, player: string, promptType: string = '', style: CardStyle = CardStyle.Plain): string | null => {
+    if (!card) return null;
 
     if (style === CardStyle.Prompt) {
         if (card.selected) {
             return 'var(--selection-blue)';
         } else {
-            return '';
+            return null;
         }
     }
 
@@ -78,13 +81,22 @@ export const getBorderColor = (card: ICardData, player: string, promptType: stri
     if (card.selected) {
         return 'var(--selection-blue)';
     }
-        
+
     if (card.selectable) {
         return card.controllerId === player ? 'var(--selection-green)' : 'var(--selection-red)';
-    };
+    }
 
-    return '';
+    return null;
 }
+
+export const getAdditionalStrength = (keywords: Keyword[] | undefined, additionalStrength: number | undefined, isAttacking: boolean): number => {
+    if (!isAttacking || !keywords) {
+        return additionalStrength ?? 0;
+    }
+    return (additionalStrength ?? 0) + keywords
+        .filter(keyword => keyword.name === KeywordName.Challenger)
+        .reduce((acc: number, { number }) => acc + (number ?? 0), 0);
+};
 
 
 export const hasLegalAction = (card: ICardData, ...actions: CardActionType[]) =>

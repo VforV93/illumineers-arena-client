@@ -53,14 +53,34 @@ export interface IPreviewServerCard {
 export interface Keyword {
     name: ValueOf<KeywordName>;
     number?: number;
+    /** Present when the keyword has an associated activated ability (e.g. Boost). */
+    abilityUuid?: string;
 }
 
 export enum KeywordName {
     Bodyguard = 'bodyguard',
     Challenger = 'challenger',
     Evasive = 'evasive',
+    Reckless = 'reckless',
+    Rush = 'rush',
     Singer = 'singer',
     Resist = 'resist',
+    Shift = 'shift',
+    UniversalShift = 'universal shift',
+    PuppyShift = 'puppy shift',
+    DiscardShift = 'discard shift',
+    Alert = 'alert',
+    Ward = 'ward',
+    Vanish = 'vanish',
+    Boost = 'boost',
+    Support = 'support'
+}
+
+export interface ICardAbility {
+    abilityType: 'triggered' | 'effect' | 'constant' | 'event' | 'alternatePlay' | 'printedText' | 'replacementEffect' | 'damageModification';
+    title: string;
+    gained: boolean;
+    abilityUuid?: string;
 }
 
 export enum CardActionType {
@@ -73,6 +93,7 @@ export enum CardActionType {
     PlayWithSingTogether = 'playWithSingTogether',
     Ink = 'ink',
     Other = 'other',
+    ActivatedAbility = 'activatedAbility',
 }
 
 export interface ILegalActionDetails {
@@ -80,6 +101,7 @@ export interface ILegalActionDetails {
     playWithSing?: { legalSingerUuids: string[] };
     playWithShift?: { legalTargetUuids: string[] };
     moveToLocation?: { legalTargetUuids: string[] };
+    activatedAbilities?: Array<{ abilityUuid: string; title: string }>;
 }
 export interface ICardData {
     uuid: string;
@@ -105,7 +127,9 @@ export interface ICardData {
     keywords?: Keyword[];
     questValue?: number;
     freshInk?: boolean;
+    printedCost?: number;
     cost?: number;
+    inkable?: boolean;
     exerted?: boolean;
     damage?: number;
     setId: ICardSetId;
@@ -121,6 +145,8 @@ export interface ICardData {
     printedType?: string;
     sentinel?: boolean;
     types?: string[];
+    subtypes?: string[];
+    cardAbilities?: ICardAbility[];
     ownerId: string;
     controllerId: string;
     selectionState?: 'viewOnly' | 'selectable' | 'unselectable' | 'selected' | 'invalid';
