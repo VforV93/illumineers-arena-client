@@ -30,7 +30,6 @@ export const BagPopupModal = ({ data }: ButtonProps) => {
     const { user } = useUser();
     const { minimizedPopups, setPopupMinimized } = usePopup();
 
-    if (minimizedPopups[data.uuid]) return null;
     const cardback = user?.preferences?.cardback ?? '1';
 
     const buttonsWithCards = useMemo(() => {
@@ -49,6 +48,8 @@ export const BagPopupModal = ({ data }: ButtonProps) => {
         e.stopPropagation();
         setPopupMinimized(data.uuid, true);
     };
+
+    if (minimizedPopups[data.uuid]) return null;
 
     return (
         <div className="flex flex-col gap-4 w-full min-w-0">

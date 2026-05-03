@@ -31,9 +31,6 @@ export const ChooseModalPopupModal = ({ data }: ChooseModalPopupModalProps) => {
     const { user } = useUser();
     const { minimizedPopups, setPopupMinimized } = usePopup();
     const cardback = user?.preferences?.cardback ?? '1';
-
-    if (minimizedPopups[data.uuid]) return null;
-
     const playerState = gameState?.players?.[connectedPlayer];
     const timeRemaining = playerState?.timeRemaining as number | undefined;
     const timeRemainingStatus = playerState?.timeRemainingStatus as string | undefined;
@@ -58,6 +55,8 @@ export const ChooseModalPopupModal = ({ data }: ChooseModalPopupModalProps) => {
         e.stopPropagation();
         setPopupMinimized(data.uuid, true);
     };
+
+    if (minimizedPopups[data.uuid]) return null;
 
     return (
         <div className="flex flex-col gap-4 w-full min-w-0">

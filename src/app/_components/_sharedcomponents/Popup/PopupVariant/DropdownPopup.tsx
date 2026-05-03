@@ -15,8 +15,6 @@ export const DropdownPopupModal = ({ data }: ButtonProps) => {
     const { closePopup, minimizedPopups, setPopupMinimized } = usePopup();
     const [selectedOption, setSelectedOption] = useState('');
 
-    if (minimizedPopups[data.uuid]) return null;
-
     const handleDone = () => {
         sendGameMessage(['menuButton', selectedOption, data.uuid]);
         closePopup(data.uuid);
@@ -28,6 +26,8 @@ export const DropdownPopupModal = ({ data }: ButtonProps) => {
     };
 
     const options = data.options.map((opt) => ({ value: opt, label: opt }));
+
+    if (minimizedPopups[data.uuid]) return null;
 
     return (
         <div className="flex flex-col gap-4 w-full min-w-0">

@@ -183,8 +183,6 @@ export const OrderCardsPopupModal = ({ data }: OrderCardsPopupProps) => {
     const { sendGameMessage } = useGame();
     const { minimizedPopups, setPopupMinimized } = usePopup();
 
-    if (minimizedPopups[data.uuid]) return null;
-
     const [cards, setCards] = useState<ICardData[]>(data.cards);
     const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
 
@@ -216,6 +214,8 @@ export const OrderCardsPopupModal = ({ data }: OrderCardsPopupProps) => {
         e.stopPropagation();
         setPopupMinimized(data.uuid, true);
     };
+
+    if (minimizedPopups[data.uuid]) return null;
 
     return (
         <div className="flex flex-col gap-4 w-full min-w-0">

@@ -32,8 +32,6 @@ export const PilePopupModal = ({ data }: ButtonProps) => {
     const { closePopup, minimizedPopups, setPopupMinimized } = usePopup();
     const { sendGameMessage, gameState } = useGame();
 
-    if (minimizedPopups[data.uuid]) return null;
-
     const displayCards = useMemo(
         () => getLivePileCardsIfApplicable(data, gameState),
         [data, gameState],
@@ -43,6 +41,8 @@ export const PilePopupModal = ({ data }: ButtonProps) => {
         e.stopPropagation();
         setPopupMinimized(data.uuid, true);
     };
+
+    if (minimizedPopups[data.uuid]) return null;
 
     return (
         <div className="flex flex-col w-full min-w-0 max-h-[80dvh]">

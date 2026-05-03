@@ -14,14 +14,14 @@ export const DefaultPopupModal = ({ data }: ButtonProps) => {
     const { sendGameMessage, gameState, connectedPlayer } = useGame();
     const { minimizedPopups, setPopupMinimized } = usePopup();
 
-    if (minimizedPopups[data.uuid]) return null;
-
     const triggerWindow = gameState?.players[connectedPlayer]?.promptState?.promptType === 'triggerWindow';
 
     const handleMinimize = (e: MouseEvent<HTMLButtonElement>) => {
         e.stopPropagation();
         setPopupMinimized(data.uuid, true);
     };
+
+    if (minimizedPopups[data.uuid]) return null;
 
     return (
         <div className="flex flex-col gap-4 w-full min-w-0">
