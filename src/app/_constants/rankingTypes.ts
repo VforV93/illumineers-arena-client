@@ -61,6 +61,9 @@ export interface IRankingTierConfig {
     streakBonuses: IStreakBonus[];
     version: number;
     isActive: boolean;
+    validFrom: string;   // ISO date string — season start
+    validTo: string;     // ISO date string — season end
+    setId: string;       // references lorcanaSets collection
 }
 
 /** Colors for each tier */

@@ -5,17 +5,35 @@ import type { ITierDefinition, IStreakBonus } from '@/app/_constants/rankingType
 import { TIER_COLORS, RankTier, subTierToRoman } from '@/app/_constants/rankingTypes';
 import TierBadge from '@/app/_components/_sharedcomponents/TierBadge/TierBadge';
 import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
+import { SetCodeMap } from '@/app/_constants/constants';
 
 export interface RankingConfigSectionProps {
     tierProgression: ITierDefinition[];
     streakBonuses: IStreakBonus[];
     version: number;
+    isActive: boolean;
+    validFrom: string;
+    validTo: string;
+    setId: string;
     onReload: () => Promise<void>;
 }
 
-export function RankingConfigSection({ tierProgression, streakBonuses, version, onReload }: RankingConfigSectionProps) {
+export function RankingConfigSection({ tierProgression, streakBonuses, version, isActive, validFrom, validTo, setId, onReload }: RankingConfigSectionProps) {
     const [isReloading, setIsReloading] = useState(false);
     const [reloadMessage, setReloadMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+    const setLabel = (() => {
+        if (!setId) return '—';
+        const byKey = SetCodeMap[setId];
+        if (byKey) return byKey.name;
+        const numericPart = setId.replace(/^set/i, '');
+        return Object.values(SetCodeMap).find((s) => s.number === numericPart)?.name ?? setId;
+    })();
+
+    const dateOptions: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'short', day: 'numeric' };
+    const seasonLabel = validFrom && validTo
+        ? `${new Date(validFrom).toLocaleDateString('en-US', dateOptions)} → ${new Date(validTo).toLocaleDateString('en-US', dateOptions)}`
+        : '—';
 
     const handleReload = async () => {
         setIsReloading(true);
@@ -39,8 +57,21 @@ export function RankingConfigSection({ tierProgression, streakBonuses, version, 
                     <span className="text-[11px] font-semibold text-white/50 border border-white/20 rounded px-1.5 py-0.5 tabular-nums">
                         v{version}
                     </span>
+                    <span className={`text-[11px] font-semibold rounded px-1.5 py-0.5 ${isActive ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-rose-500/20 text-rose-400 border border-rose-500/30'}`}>
+                        {isActive ? 'Active' : 'Inactive'}
+                    </span>
                 </div>
                 <p className="text-xs text-white/50 mt-0.5">Loaded from DB at startup.</p>
+            </div>
+
+            {/* Season metadata */}
+            <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-white/50">
+                <span>
+                    Set: <span className="text-white/80">{setLabel}</span>
+                </span>
+                <span>
+                    Season: <span className="text-white/80">{seasonLabel}</span>
+                </span>
             </div>
 
             {/* Tier progression table */}

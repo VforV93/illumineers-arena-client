@@ -253,6 +253,10 @@ export default function ServerSettingsPage() {
                                     tierProgression={tierConfig.tierProgression}
                                     streakBonuses={tierConfig.streakBonuses}
                                     version={tierConfig.version}
+                                    isActive={tierConfig.isActive}
+                                    validFrom={tierConfig.validFrom}
+                                    validTo={tierConfig.validTo}
+                                    setId={tierConfig.setId}
                                     onReload={reloadRankingConfig}
                                 />
                             ) : (

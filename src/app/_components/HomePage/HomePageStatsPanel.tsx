@@ -10,6 +10,7 @@ import { useUser } from '@/app/_contexts/User.context';
 import { useQueue } from '@/app/_contexts/Queue.context';
 import { useDecksQuery } from '@/app/_hooks/queries/deck/useDecksQuery';
 import { useRankingQuery } from '@/app/_hooks/queries/useRankingQuery';
+import { Popover, PopoverContent, PopoverTrigger } from '@/app/_components/ui/popover';
 import { useMatchSettings } from '@/app/_hooks/useMatchSettings';
 import { useFavouriteDeck, LAST_SELECTED_DECK_RANKED_STORAGE_KEY } from '@/app/_hooks/queries/deck/useFavouriteDeck';
 import { useActiveGameQuery } from '@/app/_hooks/queries/useActiveGameQuery';
@@ -25,7 +26,7 @@ import {
     type ITierDefinition,
     type IRankingTierConfig,
 } from '@/app/_constants/rankingTypes';
-import { GamesToWinMode, LorcanaGameFormat, RANKED_LORCANA_GAME_FORMATS } from '@/app/_constants/constants';
+import { GamesToWinMode, LorcanaGameFormat, RANKED_LORCANA_GAME_FORMATS, SetCodeMap } from '@/app/_constants/constants';
 import { getUserPayload } from '@/app/_utils/DeckStorageUtils';
 import { parseInputAsDeckData, DeckJSON } from '@/app/_utils/checkJson';
 import {
@@ -383,6 +384,21 @@ const HomePageStatsPanel: React.FC = () => {
     const { data: activeGameData } = useActiveGameQuery();
     const hasActiveGame = activeGameData?.hasActiveGame === true;
 
+    // Season info popover
+    const dateOptions: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'short', day: 'numeric' };
+    const seasonSetName = useMemo(() => {
+        const id = tierConfig?.setId;
+        if (!id) return null;
+        // Try direct key lookup first (e.g. 'WIL'), then match by set number (e.g. 'set12' → number '12')
+        const byKey = SetCodeMap[id];
+        if (byKey) return byKey.name;
+        const numericPart = id.replace(/^set/i, '');
+        const byNumber = Object.values(SetCodeMap).find((s) => s.number === numericPart);
+        return byNumber?.name ?? id;
+    }, [tierConfig?.setId]);
+    const seasonFrom = tierConfig?.validFrom ? new Date(tierConfig.validFrom).toLocaleDateString('en-US', dateOptions) : null;
+    const seasonTo = tierConfig?.validTo ? new Date(tierConfig.validTo).toLocaleDateString('en-US', dateOptions) : null;
+
     // Queue state
     const [queueState, setQueueState] = useState(false);
     const [keepExploring, setKeepExploring] = useState(false);
@@ -502,9 +518,34 @@ const HomePageStatsPanel: React.FC = () => {
         <AppCard className="h-full bg-black/60 backdrop-blur-[20px] p-0 border-border text-card-foreground">
             <CardContent className="p-6 space-y-4">
                 {/* Header — always full opacity */}
-                <h2 className="text-2xl font-semibold text-foreground">
-                    Ranked Matches
-                </h2>
+                <div className="flex items-center justify-center gap-2">
+                    <h2 className="text-2xl font-semibold text-foreground tracking-widest uppercase">
+                        Ranked
+                    </h2>
+                    {tierConfig && (
+                        <Popover>
+                            <PopoverTrigger asChild>
+                                <button
+                                    type="button"
+                                    className="w-[18px] h-[18px] min-w-[18px] p-0 text-[10px] font-bold rounded bg-white/10 text-primary cursor-pointer hover:bg-white/15 leading-none inline-flex items-center justify-center"
+                                    aria-label="View season information"
+                                >
+                                    ?
+                                </button>
+                            </PopoverTrigger>
+                            <PopoverContent align="center" className="max-w-[260px] text-sm">
+                                <p className="font-semibold text-foreground">
+                                    {seasonSetName ? `${seasonSetName} Season` : 'Ranked Season'}
+                                </p>
+                                <p className="text-muted-foreground mt-1">
+                                    {seasonFrom && seasonTo
+                                        ? `${seasonFrom} → ${seasonTo}`
+                                        : 'Season dates not configured.'}
+                                </p>
+                            </PopoverContent>
+                        </Popover>
+                    )}
+                </div>
 
                 {/* Body — grayed out when inactive */}
                 <div className={!tierConfig?.isActive && !rankingLoading ? 'opacity-50' : undefined}>

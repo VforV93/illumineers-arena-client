@@ -43,6 +43,10 @@ const meta: Meta<typeof RankingConfigSection> = {
         tierProgression: SAMPLE_TIER_PROGRESSION,
         streakBonuses: SAMPLE_STREAK_BONUSES,
         version: 1,
+        isActive: true,
+        validFrom: '2026-05-10T00:00:00.000Z',
+        validTo: '2026-07-13T00:00:00.000Z',
+        setId: 'set12',
         onReload: async () => {
             await new Promise((resolve) => setTimeout(resolve, 800));
         },
@@ -69,5 +73,8 @@ export const EmptyConfig: Story = {
     args: {
         tierProgression: [],
         streakBonuses: [],
+        validFrom: '2026-05-10T00:00:00.000Z',
+        validTo: '2026-07-13T00:00:00.000Z',
+        setId: 'set12',
     },
 };
