@@ -7,24 +7,39 @@ import { cn } from '@/lib/utils';
 import { useOngoingGamesQuery } from '@/app/_hooks/queries/useOngoingGamesQuery';
 import { useUser } from '@/app/_contexts/User.context';
 import { isAuthenticatedSession } from '@/lib/auth';
+import { Role } from '@/app/_utils/roleUtils';
+import PlayerAvatar from '@/app/_components/_sharedcomponents/PlayerAvatar/PlayerAvatar';
+import TierBadge from '@/app/_components/_sharedcomponents/TierBadge/TierBadge';
+import { parseTierString } from '@/app/_constants/rankingTypes';
 
 type OngoingGame = {
     id: string;
     isPrivate: boolean;
     player1Username: string;
     player2Username: string;
+    player1Lore: number;
+    player2Lore: number;
+    turnNumber: number;
+    player1InkColors: string[];
+    player2InkColors: string[];
+    player1Role: string;
+    player2Role: string;
+    player1Avatar: string;
+    player2Avatar: string;
+    spectatorCount: number;
     matchmakingType: string;
     lorcanaFormat: string;
     gamesToWinMode: string;
+    player1RankTier?: string | null;
+    player1RankSubTier?: number | null;
+    player2RankTier?: string | null;
+    player2RankSubTier?: number | null;
 };
 
-type GameViewMode = 'ranked' | 'casual';
+type GameViewMode = 'all' | 'ranked' | 'casual';
 
 function buildFormatLabel(game: OngoingGame): string {
-    const typeLabel =
-        game.matchmakingType === 'Ranked'
-            ? 'Ranked'
-            : 'Casual';
+    const typeLabel = game.matchmakingType === 'Ranked' ? 'Ranked' : 'Casual';
 
     const formatLabel =
         game.lorcanaFormat === 'core'
@@ -45,6 +60,36 @@ function buildFormatLabel(game: OngoingGame): string {
     return `${typeLabel} · ${formatLabel} · ${modeLabel}`;
 }
 
+// Ink color name → drop-shadow filter value
+const inkShadowFilter: Record<string, string> = {
+    amber: 'drop-shadow(0 0 3px rgba(251,191,36,0.8))',
+    amethyst: 'drop-shadow(0 0 3px rgba(167,139,250,0.8))',
+    emerald: 'drop-shadow(0 0 3px rgba(52,211,153,0.8))',
+    ruby: 'drop-shadow(0 0 3px rgba(248,113,113,0.8))',
+    sapphire: 'drop-shadow(0 0 3px rgba(96,165,250,0.8))',
+    steel: 'drop-shadow(0 0 3px rgba(148,163,184,0.8))',
+};
+
+function InkIcon({ ink }: { ink: string }) {
+    return (
+        <img
+            src={`/lorcana/inks/${ink}.svg`}
+            alt={ink}
+            title={ink}
+            className="h-[18px] w-[18px] object-contain -ml-1 first:ml-0"
+            style={{ filter: inkShadowFilter[ink.toLowerCase()] }}
+            aria-hidden
+        />
+    );
+}
+
+function RankBadge({ rankTier, isRanked }: { rankTier?: string | null; isRanked: boolean }) {
+    if (!isRanked) return null;
+    const parsed = parseTierString(rankTier ?? undefined);
+    if (!parsed) return null;
+    return <TierBadge tier={parsed.tier} subTier={parsed.subTier} size="sm" />;
+}
+
 interface HomePageOngoingGamesTableProps {
     className?: string;
 }
@@ -58,7 +103,7 @@ const HomePageOngoingGamesTable: React.FC<HomePageOngoingGamesTableProps> = ({
     const { data, isLoading } = useOngoingGamesQuery();
 
     const [visibleCount, setVisibleCount] = useState(15);
-    const [viewMode, setViewMode] = useState<GameViewMode>('ranked');
+    const [viewMode, setViewMode] = useState<GameViewMode>('all');
 
     const allGames = useMemo((): OngoingGame[] => {
         if (!data) return [];
@@ -66,12 +111,22 @@ const HomePageOngoingGamesTable: React.FC<HomePageOngoingGamesTableProps> = ({
             byFormat.ongoingGames.map((game) => ({
                 id: game.id,
                 isPrivate: game.isPrivate,
-                player1Username:
-                    (game as unknown as { player1Username?: string }).player1Username ??
-                    game.player1Id,
-                player2Username:
-                    (game as unknown as { player2Username?: string }).player2Username ??
-                    game.player2Id,
+                player1Username: game.player1Username ?? game.player1Id,
+                player2Username: game.player2Username ?? game.player2Id,
+                player1Lore: game.player1Lore ?? 0,
+                player2Lore: game.player2Lore ?? 0,
+                turnNumber: game.turnNumber ?? 1,
+                player1InkColors: game.player1InkColors ?? [],
+                player2InkColors: game.player2InkColors ?? [],
+                player1Role: game.player1Role ?? 'Common',
+                player2Role: game.player2Role ?? 'Common',
+                player1Avatar: game.player1Avatar ?? '',
+                player2Avatar: game.player2Avatar ?? '',
+                spectatorCount: game.spectatorCount ?? 0,
+                player1RankTier: game.player1RankTier ?? null,
+                player1RankSubTier: game.player1RankSubTier ?? null,
+                player2RankTier: game.player2RankTier ?? null,
+                player2RankSubTier: game.player2RankSubTier ?? null,
                 matchmakingType: byFormat.format.matchmakingType ?? 'Quick',
                 lorcanaFormat: byFormat.format.LorcanaFormat,
                 gamesToWinMode: byFormat.format.gamesToWinMode,
@@ -79,15 +134,11 @@ const HomePageOngoingGamesTable: React.FC<HomePageOngoingGamesTableProps> = ({
         );
     }, [data]);
 
-    const filteredGames = useMemo(
-        () =>
-            allGames.filter((game) =>
-                viewMode === 'ranked'
-                    ? game.matchmakingType === 'Ranked'
-                    : game.matchmakingType !== 'Ranked'
-            ),
-        [allGames, viewMode]
-    );
+    const filteredGames = useMemo(() => {
+        if (viewMode === 'all') return allGames;
+        if (viewMode === 'ranked') return allGames.filter((g) => g.matchmakingType === 'Ranked');
+        return allGames.filter((g) => g.matchmakingType !== 'Ranked');
+    }, [allGames, viewMode]);
 
     const visibleGames = useMemo(
         () => filteredGames.slice(0, visibleCount),
@@ -129,6 +180,16 @@ const HomePageOngoingGamesTable: React.FC<HomePageOngoingGamesTableProps> = ({
         }
     };
 
+    const tabLabel =
+        viewMode === 'ranked'
+            ? 'RANKED GAMES IN PROGRESS'
+            : viewMode === 'casual'
+              ? 'CASUAL GAMES IN PROGRESS'
+              : 'ALL GAMES IN PROGRESS';
+
+    const footerLabel =
+        viewMode === 'ranked' ? 'ranked' : viewMode === 'casual' ? 'casual' : '';
+
     return (
         <AppCard
             className={cn(
@@ -137,50 +198,58 @@ const HomePageOngoingGamesTable: React.FC<HomePageOngoingGamesTableProps> = ({
             )}
         >
             <CardContent className="p-4 md:p-5 space-y-3">
+                {/* Header */}
                 <div className="flex items-center justify-between gap-3">
-                    <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                        <span className="relative flex h-2 w-2 shrink-0">
+                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />
+                            <span className="relative inline-flex rounded-full h-2 w-2 bg-green-400" />
+                        </span>
                         <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                            {viewMode === 'ranked'
-                                ? 'Ranked games in progress'
-                                : 'Casual games in progress'}
+                            {tabLabel}
                         </p>
                     </div>
-                    <div className="flex items-center gap-2">
-                        <div className="inline-flex items-center gap-1 rounded-full bg-black/40 p-0.5 border border-border/60">
-                            <button
-                                type="button"
-                                className={cn(
-                                    'px-2 py-0.5 text-[0.7rem] font-medium rounded-full transition-colors',
-                                    viewMode === 'ranked'
-                                        ? 'bg-emerald-600/80 text-white'
-                                        : 'text-muted-foreground hover:text-foreground'
-                                )}
-                                onClick={() => {
-                                    setViewMode('ranked');
-                                    setVisibleCount(15);
-                                }}
-                            >
-                                Ranked
-                            </button>
-                            <button
-                                type="button"
-                                className={cn(
-                                    'px-2 py-0.5 text-[0.7rem] font-medium rounded-full transition-colors',
-                                    viewMode === 'casual'
-                                        ? 'bg-sky-600/80 text-white'
-                                        : 'text-muted-foreground hover:text-foreground'
-                                )}
-                                onClick={() => {
-                                    setViewMode('casual');
-                                    setVisibleCount(15);
-                                }}
-                            >
-                                Casual
-                            </button>
-                        </div>
+                    <div className="inline-flex items-center gap-1 rounded-full bg-black/40 p-0.5 border border-border/60">
+                        <button
+                            type="button"
+                            className={cn(
+                                'px-2 py-0.5 text-[0.7rem] font-medium rounded-full transition-colors',
+                                viewMode === 'all'
+                                    ? 'bg-white/20 text-white'
+                                    : 'text-muted-foreground hover:text-foreground'
+                            )}
+                            onClick={() => { setViewMode('all'); setVisibleCount(15); }}
+                        >
+                            All
+                        </button>
+                        <button
+                            type="button"
+                            className={cn(
+                                'px-2 py-0.5 text-[0.7rem] font-medium rounded-full transition-colors',
+                                viewMode === 'ranked'
+                                    ? 'bg-emerald-600/80 text-white'
+                                    : 'text-muted-foreground hover:text-foreground'
+                            )}
+                            onClick={() => { setViewMode('ranked'); setVisibleCount(15); }}
+                        >
+                            Ranked
+                        </button>
+                        <button
+                            type="button"
+                            className={cn(
+                                'px-2 py-0.5 text-[0.7rem] font-medium rounded-full transition-colors',
+                                viewMode === 'casual'
+                                    ? 'bg-sky-600/80 text-white'
+                                    : 'text-muted-foreground hover:text-foreground'
+                            )}
+                            onClick={() => { setViewMode('casual'); setVisibleCount(15); }}
+                        >
+                            Casual
+                        </button>
                     </div>
                 </div>
 
+                {/* Table */}
                 <div className="relative -mx-4 md:mx-0">
                     <div className="overflow-x-auto">
                         {isLoading ? (
@@ -192,73 +261,170 @@ const HomePageOngoingGamesTable: React.FC<HomePageOngoingGamesTableProps> = ({
                                 No games in progress
                             </div>
                         ) : (
-                            <table className="w-full border-collapse text-xs md:text-sm">
+                            <table className="w-full border-collapse text-xs">
                                 <thead>
                                     <tr className="border-b border-border/60 bg-black/40">
-                                        <th className="whitespace-nowrap px-4 py-2 text-left font-semibold text-muted-foreground">
+                                        <th className="whitespace-nowrap px-3 py-2 text-center font-semibold text-muted-foreground">
                                             Player 1
                                         </th>
-                                        <th className="whitespace-nowrap px-4 py-2 text-left font-semibold text-muted-foreground">
+                                        <th className="whitespace-nowrap px-3 py-2 text-center font-semibold text-muted-foreground">
+                                            Score
+                                        </th>
+                                        <th className="whitespace-nowrap px-3 py-2 text-center font-semibold text-muted-foreground">
                                             Player 2
                                         </th>
-                                        <th className="whitespace-nowrap px-4 py-2 text-center font-semibold text-muted-foreground">
+                                        <th className="whitespace-nowrap px-3 py-2 text-center font-semibold text-muted-foreground">
+                                            Turn
+                                        </th>
+                                        <th className="whitespace-nowrap px-3 py-2 text-center font-semibold text-muted-foreground">
                                             Format
                                         </th>
-                                        <th className="whitespace-nowrap px-4 py-2 text-right font-semibold text-muted-foreground">
+                                        <th className="whitespace-nowrap px-3 py-2 text-center font-semibold text-muted-foreground">
+                                            Spectators
+                                        </th>
+                                        <th className="whitespace-nowrap px-3 py-2 text-right font-semibold text-muted-foreground">
                                             Actions
                                         </th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {visibleGames.map((game) => (
-                                        <tr
-                                            key={game.id}
-                                            className="border-b border-border/40 hover:bg-black/40 transition-colors"
-                                        >
-                                            <td className="px-4 py-2 align-middle">
-                                                <div className="flex items-center gap-2">
-                                                    <span className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-amber-400/70 bg-gradient-to-br from-amber-300 via-amber-500 to-amber-700 text-[0.6rem] font-black text-black">
-                                                        R
+                                    {visibleGames.map((game) => {
+                                        const isRanked = game.matchmakingType === 'Ranked';
+                                        const p1Leading = game.player1Lore > game.player2Lore;
+                                        const p2Leading = game.player2Lore > game.player1Lore;
+
+                                        return (
+                                            <tr
+                                                key={game.id}
+                                                className="border-b border-border/40 hover:bg-black/40 transition-colors"
+                                            >
+                                                {/* P1 side */}
+                                                <td className="px-1 py-2 align-middle">
+                                                    <div className="flex items-center justify-end gap-1.5">
+                                                        <RankBadge rankTier={game.player1RankTier} isRanked={isRanked} />
+                                                        <span className="truncate max-w-[7rem] md:max-w-[9rem] font-medium text-foreground">
+                                                            {game.player1Username}
+                                                        </span>
+                                                        <PlayerAvatar
+                                                            avatar={game.player1Avatar}
+                                                            role={(game.player1Role as Role) ?? Role.Common}
+                                                            size={28}
+                                                            borderSize={2}
+                                                        />
+                                                        <div className="flex items-center">
+                                                            {game.player1InkColors.map((ink) => (
+                                                                <InkIcon key={ink} ink={ink} />
+                                                            ))}
+                                                        </div>
+                                                    </div>
+                                                </td>
+
+                                                {/* Score */}
+                                                <td className="px-2 py-2 text-center align-middle whitespace-nowrap">
+                                                    <span className="inline-flex items-center gap-1">
+                                                        <img
+                                                            src="/lorcana/game/Lore.svg"
+                                                            alt="lore"
+                                                            className="h-3.5 w-3.5 object-contain opacity-80 inline-block"
+                                                            aria-hidden
+                                                        />
+                                                        <span className={cn(
+                                                            'tabular-nums font-mono font-semibold',
+                                                            p1Leading ? 'text-amber-300' : 'text-muted-foreground'
+                                                        )}>
+                                                            {game.player1Lore}
+                                                        </span>
+                                                        <span className="text-muted-foreground">—</span>
+                                                        <span className={cn(
+                                                            'tabular-nums font-mono font-semibold',
+                                                            p2Leading ? 'text-amber-300' : 'text-muted-foreground'
+                                                        )}>
+                                                            {game.player2Lore}
+                                                        </span>
+                                                        <img
+                                                            src="/lorcana/game/Lore.svg"
+                                                            alt="lore"
+                                                            className="h-3.5 w-3.5 object-contain opacity-80 inline-block"
+                                                            aria-hidden
+                                                        />
                                                     </span>
-                                                    <span className="truncate max-w-[8rem] md:max-w-[10rem] text-sm font-medium text-foreground">
-                                                        {game.player1Username}
+                                                </td>
+
+                                                {/* P2 side (mirrored) */}
+                                                <td className="px-1 py-2 align-middle">
+                                                    <div className="flex items-center justify-start gap-1.5">
+                                                        <div className="flex items-center">
+                                                            {game.player2InkColors.map((ink) => (
+                                                                <InkIcon key={ink} ink={ink} />
+                                                            ))}
+                                                        </div>
+                                                        <PlayerAvatar
+                                                            avatar={game.player2Avatar}
+                                                            role={(game.player2Role as Role) ?? Role.Common}
+                                                            size={28}
+                                                            borderSize={2}
+                                                        />
+                                                        <span className="truncate max-w-[7rem] md:max-w-[9rem] font-medium text-foreground">
+                                                            {game.player2Username}
+                                                        </span>
+                                                        <RankBadge rankTier={game.player2RankTier} isRanked={isRanked} />
+                                                    </div>
+                                                </td>
+
+                                                {/* Turn */}
+                                                <td className="px-3 py-2 text-center align-middle whitespace-nowrap">
+                                                    <span className="inline-flex items-center justify-center rounded-full bg-zinc-800/80 px-2 py-0.5 text-[0.65rem] font-medium text-zinc-300 border border-zinc-700/60">
+                                                        Turn {game.turnNumber}
                                                     </span>
-                                                </div>
-                                            </td>
-                                            <td className="px-4 py-2 align-middle">
-                                                <div className="flex items-center gap-2">
-                                                    <span className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-sky-400/70 bg-gradient-to-br from-sky-300 via-sky-500 to-sky-700 text-[0.6rem] font-black text-black">
-                                                        R
+                                                </td>
+
+                                                {/* Format */}
+                                                <td className="px-3 py-2 text-center align-middle">
+                                                    <span className={cn(
+                                                        'inline-flex items-center justify-center rounded-full px-2.5 py-0.5 text-[0.65rem] font-medium border',
+                                                        isRanked
+                                                            ? 'bg-amber-900/40 text-amber-200 border-amber-600/50'
+                                                            : 'bg-sky-900/40 text-sky-200 border-sky-600/50'
+                                                    )}>
+                                                        {buildFormatLabel(game)}
                                                     </span>
-                                                    <span className="truncate max-w-[8rem] md:max-w-[10rem] text-sm font-medium text-foreground">
-                                                        {game.player2Username}
-                                                    </span>
-                                                </div>
-                                            </td>
-                                            <td className="px-4 py-2 text-center align-middle">
-                                                <span className="inline-flex items-center justify-center rounded-full bg-indigo-900/70 px-2.5 py-0.5 text-[0.7rem] font-medium text-indigo-100 border border-indigo-500/60">
-                                                    {buildFormatLabel(game)}
-                                                </span>
-                                            </td>
-                                            <td className="px-4 py-2 text-right align-middle">
-                                                <Button
-                                                    size="sm"
-                                                    variant="outline"
-                                                    className="text-xs"
-                                                    disabled={game.isPrivate}
-                                                    onClick={() => handleSpectate(game.id)}
-                                                >
-                                                    Spectate
-                                                </Button>
-                                            </td>
-                                        </tr>
-                                    ))}
+                                                </td>
+
+                                                {/* Spectators */}
+                                                <td className="px-3 py-2 text-center align-middle whitespace-nowrap">
+                                                    {game.spectatorCount > 0 ? (
+                                                        <span className="inline-flex items-center justify-center gap-1 text-[0.65rem] text-muted-foreground">
+                                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-3.5 w-3.5">
+                                                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                                                                <circle cx="12" cy="12" r="3" />
+                                                            </svg>
+                                                            {game.spectatorCount}
+                                                        </span>
+                                                    ) : null}
+                                                </td>
+
+                                                {/* Actions */}
+                                                <td className="px-3 py-2 text-right align-middle">
+                                                    <Button
+                                                        size="sm"
+                                                        variant="outline"
+                                                        className="text-xs"
+                                                        disabled={game.isPrivate}
+                                                        onClick={() => handleSpectate(game.id)}
+                                                    >
+                                                        Spectate
+                                                    </Button>
+                                                </td>
+                                            </tr>
+                                        );
+                                    })}
                                 </tbody>
                             </table>
                         )}
                     </div>
                 </div>
 
+                {/* Footer */}
                 <div className="pt-2 flex items-center justify-between gap-3">
                     <p className="text-[0.7rem] text-muted-foreground">
                         Showing{' '}
@@ -268,8 +434,8 @@ const HomePageOngoingGamesTable: React.FC<HomePageOngoingGamesTableProps> = ({
                         of{' '}
                         <span className="font-semibold text-foreground">
                             {filteredGames.length}
-                        </span>{' '}
-                        {viewMode === 'ranked' ? 'ranked' : 'casual'} games
+                        </span>
+                        {footerLabel ? ` ${footerLabel}` : ''} games
                     </p>
                     {hasMore && (
                         <Button

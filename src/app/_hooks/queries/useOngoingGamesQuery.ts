@@ -14,6 +14,23 @@ interface OngoingGamePreview {
     isPrivate: boolean;
     player1Id: string;
     player2Id: string;
+    player1Username: string;
+    player2Username: string;
+    // Enriched game state fields
+    player1Lore: number;
+    player2Lore: number;
+    turnNumber: number;
+    player1InkColors: string[];
+    player2InkColors: string[];
+    player1Role: string;
+    player2Role: string;
+    player1Avatar: string;
+    player2Avatar: string;
+    spectatorCount: number;
+    player1RankTier?: string | null;
+    player1RankSubTier?: number | null;
+    player2RankTier?: string | null;
+    player2RankSubTier?: number | null;
 }
 
 interface OngoingGamesByFormat {
