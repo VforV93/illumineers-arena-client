@@ -39,7 +39,6 @@ export type IPlayerChatMessageArray = [IPlayerChatMessage, ...(string | number)[
 export type IChatMessageContent = IAlertMessage | IPlayerChatMessageArray | (IChatObject | string | number)[];
 export interface IChatEntry {
     date: string;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     message: any;
 }
 export interface IGameChat {
