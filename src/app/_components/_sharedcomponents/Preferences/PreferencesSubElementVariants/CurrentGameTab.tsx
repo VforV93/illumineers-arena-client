@@ -3,14 +3,18 @@
 import React, { useState, useEffect } from 'react';
 import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
 import { useGame } from '@/app/_contexts/Game.context';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import BugReport from '@/app/_components/_sharedcomponents/Preferences/_subComponents/BugReport';
 
 function CurrentGameTab() {
-    const { sendGameMessage, connectedPlayer, gameState, isSpectator } = useGame();
+    const { sendGameMessage, connectedPlayer, gameState, isSpectator, lobbyState } = useGame();
     const router = useRouter();
+    const searchParams = useSearchParams();
+    // lobbyState.id is present for players; spectators get the lobby ID via the URL gameId param
+    const lobbyId = lobbyState?.id ?? searchParams.get('gameId');
     const currentPlayerName = gameState.players[connectedPlayer]?.name;
     const [confirmConcede, setConfirmConcede] = useState(false);
+    const [copied, setCopied] = useState(false);
 
     useEffect(() => {
         if (confirmConcede) {
@@ -30,6 +34,14 @@ function CurrentGameTab() {
 
     const handleLeaveSpectatorMode = () => {
         router.push('/');
+    };
+
+    const handleShare = async () => {
+        if (!lobbyId) return;
+        const url = `${window.location.origin}/spectate/${lobbyId}`;
+        await navigator.clipboard.writeText(url);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
     };
 
     const sectionClass = 'mb-14';
@@ -70,6 +82,18 @@ function CurrentGameTab() {
                     </div>
                 </section>
             )}
+            <section className={sectionClass}>
+                <h3 className="mb-2 text-lg font-semibold">Share</h3>
+                <hr className="mb-5 border-border" />
+                <div className="flex flex-row items-center gap-4">
+                    <AppButton variant="secondary" onClick={handleShare}>
+                        {copied ? 'Copied!' : 'Share'}
+                    </AppButton>
+                    <span className={descClass}>
+                        Copy a link anyone can use to spectate this game.
+                    </span>
+                </div>
+            </section>
             <BugReport />
         </>
     );
