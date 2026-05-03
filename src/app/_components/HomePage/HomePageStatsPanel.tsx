@@ -57,9 +57,12 @@ interface TierInfoProps {
     tier: RankTier;
     subTier: number | null;
     points: number;
+    isMasterIllumineer?: boolean;
+    masterRank?: number;
+    masterTotal?: number;
 }
 
-const TierInfo: React.FC<TierInfoProps> = ({ tier, subTier, points }) => {
+const TierInfo: React.FC<TierInfoProps> = ({ tier, subTier, points, isMasterIllumineer, masterRank, masterTotal }) => {
     const color = TIER_COLORS[tier] ?? '#8B8B8B';
     const nextThreshold = getNextTierThreshold(points);
     const progress = computeProgress(points);
@@ -71,26 +74,39 @@ const TierInfo: React.FC<TierInfoProps> = ({ tier, subTier, points }) => {
                 <TierBadge tier={tier} subTier={subTier} size="lg" />
                 <div className="flex flex-col">
                     <span className="text-sm font-semibold text-foreground">{label}</span>
-                    <span className="text-xs text-muted-foreground">{points} pts</span>
-                </div>
-            </div>
-            {/* Progress bar */}
-            <div className="space-y-1">
-                <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
-                    <div
-                        className="h-full rounded-full transition-all duration-500"
-                        style={{ width: `${progress}%`, backgroundColor: color }}
-                    />
-                </div>
-                <div className="flex justify-between text-[10px] text-muted-foreground">
-                    <span>{points} pts</span>
-                    {nextThreshold !== null ? (
-                        <span>{nextThreshold} pts</span>
+                    {isMasterIllumineer && masterRank != null ? (
+                        <span className="text-xs text-muted-foreground">
+                            Rank <span className="font-semibold text-amber-300">#{masterRank}</span>
+                            {masterTotal != null && <span> of {masterTotal}</span>}
+                        </span>
                     ) : (
-                        <span>Master Illumineer</span>
+                        <span className="text-xs text-muted-foreground">{points} pts</span>
                     )}
                 </div>
             </div>
+            {/* Progress bar — hidden for Master Illumineer, show rank info instead */}
+            {isMasterIllumineer ? (
+                <div className="text-[10px] text-muted-foreground text-center">
+                    Ranked by MMR among all Master Illumineers
+                </div>
+            ) : (
+                <div className="space-y-1">
+                    <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+                        <div
+                            className="h-full rounded-full transition-all duration-500"
+                            style={{ width: `${progress}%`, backgroundColor: color }}
+                        />
+                    </div>
+                    <div className="flex justify-between text-[10px] text-muted-foreground">
+                        <span>{points} pts</span>
+                        {nextThreshold !== null ? (
+                            <span>{nextThreshold} pts</span>
+                        ) : (
+                            <span>Master Illumineer</span>
+                        )}
+                    </div>
+                </div>
+            )}
         </div>
     );
 };
@@ -117,7 +133,7 @@ const HomePageStatsPanel: React.FC = () => {
     } = useMatchSettings();
 
     // Ranking
-    const { ranking, isLoading: rankingLoading } = useRankingQuery();
+    const { ranking, masterRanks, isLoading: rankingLoading } = useRankingQuery();
     const rankingKey = `Ranked:${format}:${gamesToWinMode}`;
     const rankingEntry = ranking?.[rankingKey] ?? null;
 
@@ -253,6 +269,9 @@ const HomePageStatsPanel: React.FC = () => {
                         tier={currentTier}
                         subTier={currentSubTier}
                         points={currentPoints}
+                        isMasterIllumineer={rankingEntry?.isMasterIllumineer}
+                        masterRank={masterRanks?.[rankingKey]?.rank}
+                        masterTotal={masterRanks?.[rankingKey]?.total}
                     />
                 )}
 

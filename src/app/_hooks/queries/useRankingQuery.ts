@@ -6,6 +6,7 @@ import type { IRankingSummary } from "@/app/_constants/rankingTypes";
 interface RankingResponse {
     success: boolean;
     ranking: Record<string, IRankingSummary> | null;
+    masterRanks?: Record<string, { rank: number; total: number }>;
 }
 
 async function fetchRanking(): Promise<RankingResponse> {
@@ -24,6 +25,7 @@ export function useRankingQuery() {
 
     return {
         ranking: query.data?.ranking ?? null,
+        masterRanks: query.data?.masterRanks ?? null,
         isLoading: query.isLoading,
         error: query.error,
         refetch: query.refetch,
