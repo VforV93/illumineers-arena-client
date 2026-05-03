@@ -69,44 +69,41 @@ const TierInfo: React.FC<TierInfoProps> = ({ tier, subTier, points, isMasterIllu
     const label = getTierLabel(tier, subTier);
 
     return (
-        <div className="flex flex-col gap-2">
-            <div className="flex items-center gap-3">
-                <TierBadge tier={tier} subTier={subTier} size="lg" />
-                <div className="flex flex-col">
+        <div className="flex items-center gap-3">
+            <TierBadge tier={tier} subTier={subTier} size="lg" />
+            <div className="flex flex-col flex-1 gap-1">
+                <div className="flex items-baseline justify-between">
                     <span className="text-sm font-semibold text-foreground">{label}</span>
                     {isMasterIllumineer && masterRank != null ? (
                         <span className="text-xs text-muted-foreground">
                             Rank <span className="font-semibold text-amber-300">#{masterRank}</span>
                             {masterTotal != null && <span> of {masterTotal}</span>}
                         </span>
-                    ) : (
-                        <span className="text-xs text-muted-foreground">{points} pts</span>
-                    )}
+                    ) : null}
                 </div>
+                {isMasterIllumineer ? (
+                    <div className="text-[10px] text-muted-foreground">
+                        Ranked by MMR among all Master Illumineers
+                    </div>
+                ) : (
+                    <div className="space-y-0.5">
+                        <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+                            <div
+                                className="h-full rounded-full transition-all duration-500"
+                                style={{ width: `${progress}%`, backgroundColor: color }}
+                            />
+                        </div>
+                        <div className="flex justify-between text-[10px] text-muted-foreground">
+                            <span>{points} pts</span>
+                            {nextThreshold !== null ? (
+                                <span>{nextThreshold} pts</span>
+                            ) : (
+                                <span>Master Illumineer</span>
+                            )}
+                        </div>
+                    </div>
+                )}
             </div>
-            {/* Progress bar — hidden for Master Illumineer, show rank info instead */}
-            {isMasterIllumineer ? (
-                <div className="text-[10px] text-muted-foreground text-center">
-                    Ranked by MMR among all Master Illumineers
-                </div>
-            ) : (
-                <div className="space-y-1">
-                    <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
-                        <div
-                            className="h-full rounded-full transition-all duration-500"
-                            style={{ width: `${progress}%`, backgroundColor: color }}
-                        />
-                    </div>
-                    <div className="flex justify-between text-[10px] text-muted-foreground">
-                        <span>{points} pts</span>
-                        {nextThreshold !== null ? (
-                            <span>{nextThreshold} pts</span>
-                        ) : (
-                            <span>Master Illumineer</span>
-                        )}
-                    </div>
-                </div>
-            )}
         </div>
     );
 };
