@@ -89,43 +89,44 @@ const PopupShell: React.FC<IPopupShellProps> = ({ sidebarOpen = false }) => {
 
     return (
         <div className={overlayClass} style={{ pointerEvents: 'none' }}>
-            {popupsToRender.map((popup, index) => (
-                <div
-                    key={popup.uuid}
-                    className={cn(
-                        'fixed inset-0 flex',
-                        minimizedPopups[popup.uuid] &&
-                            !isMulliganSelectPopup(popup) &&
-                            'pointer-events-none hidden',
-                        isMulliganSelectPopup(popup)
-                            ? MULLIGAN_POPUP_OVERLAY_LAYOUT_CLASS
-                            : cn('items-center justify-center p-3 sm:p-4', popupSafeAreaPadding)
-                    )}
-                    style={{
-                        zIndex: 50 + index,
-                        pointerEvents: 'auto',
-                    }}
-                    onClick={() => focusPopup(popup.uuid)}
-                >
+            {popupsToRender.map((popup, index) => {
+                const isMinimized =
+                    Boolean(minimizedPopups[popup.uuid]) && !isMulliganSelectPopup(popup);
+                return (
                     <div
-                        className={getModalCardClass(popup.type, isMulliganSelectPopup(popup))}
-                        onClick={(e) => e.stopPropagation()}
+                        key={popup.uuid}
+                        className={cn(
+                            'fixed inset-0 flex',
+                            isMinimized ? 'pointer-events-none hidden' : 'pointer-events-auto',
+                            isMulliganSelectPopup(popup)
+                                ? MULLIGAN_POPUP_OVERLAY_LAYOUT_CLASS
+                                : cn('items-center justify-center p-3 sm:p-4', popupSafeAreaPadding)
+                        )}
+                        style={{
+                            zIndex: 50 + index,
+                        }}
+                        onClick={() => focusPopup(popup.uuid)}
                     >
                         <div
-                            className={cn(
-                                'flex-1 min-h-0 overflow-x-hidden px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-6',
-                                isMulliganSelectPopup(popup)
-                                    ? MULLIGAN_POPUP_BODY_WRAPPER_CLASS
-                                    : popup.type === 'select'
-                                      ? 'flex flex-col overflow-hidden'
-                                      : 'overflow-y-auto'
-                            )}
+                            className={getModalCardClass(popup.type, isMulliganSelectPopup(popup))}
+                            onClick={(e) => e.stopPropagation()}
                         >
-                            {renderPopupContent(popup.type, popup)}
+                            <div
+                                className={cn(
+                                    'flex-1 min-h-0 overflow-x-hidden px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-6',
+                                    isMulliganSelectPopup(popup)
+                                        ? MULLIGAN_POPUP_BODY_WRAPPER_CLASS
+                                        : popup.type === 'select'
+                                          ? 'flex flex-col overflow-hidden'
+                                          : 'overflow-y-auto'
+                                )}
+                            >
+                                {renderPopupContent(popup.type, popup)}
+                            </div>
                         </div>
                     </div>
-                </div>
-            ))}
+                );
+            })}
         </div>
     );
 };
