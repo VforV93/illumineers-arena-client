@@ -19,7 +19,6 @@ export interface IChatObject {
     printedType?: string;
 }
 
-
 export interface IAlertMessage {
     alert: {
         type: 'notification' | 'warning' | 'danger' | 'readyStatus';
