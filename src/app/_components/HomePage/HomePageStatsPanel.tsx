@@ -8,7 +8,7 @@ import { useUser } from '@/app/_contexts/User.context';
 import { useDecksQuery } from '@/app/_hooks/queries/deck/useDecksQuery';
 import { useRankingQuery } from '@/app/_hooks/queries/useRankingQuery';
 import { useMatchSettings } from '@/app/_hooks/useMatchSettings';
-import { useFavouriteDeckState } from '@/app/_hooks/useFavouriteDeckState';
+import { useFavouriteDeck, LAST_SELECTED_DECK_RANKED_STORAGE_KEY } from '@/app/_hooks/queries/deck/useFavouriteDeck';
 import { ErrorModal } from '@/app/_components/_sharedcomponents/Error/ErrorModal';
 import FavoriteDeckSelector from '@/app/_components/_sharedcomponents/FavoriteDeckSelector/FavoriteDeckSelector';
 import { MatchSettingsGroup } from '@/app/_components/_sharedcomponents/MatchSettingsGroup/MatchSettingsGroup';
@@ -103,11 +103,10 @@ const HomePageStatsPanel: React.FC = () => {
     const router = useRouter();
     const { user } = useUser();
 
-    // Decks
+    // Decks — use the localStorage-backed hook so the selection persists across games
     const { savedDecks: queriedDecks } = useDecksQuery();
-    const { savedDecks, favouriteDeck, setFavouriteDeck } = useFavouriteDeckState({
-        savedDecks: queriedDecks,
-    });
+    const savedDecks = queriedDecks ?? [];
+    const { favouriteDeck, setFavouriteDeck } = useFavouriteDeck(savedDecks as { deckID: string }[], LAST_SELECTED_DECK_RANKED_STORAGE_KEY);
 
     // Match settings
     const {
