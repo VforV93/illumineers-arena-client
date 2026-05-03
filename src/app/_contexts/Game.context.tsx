@@ -23,7 +23,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useDistributionPrompt, IDistributionPromptData } from '@/app/_hooks/useDistributionPrompt';
 import { useSoundHandler } from '../_hooks/useSoundHandler';
 import type { IRankingUpdateSnapshot } from '@/app/_constants/rankingTypes';
-import { RANKING_QUERY_KEYS, WALLET_QUERY_KEYS } from '@/app/_hooks/queries/queryKeys';
+import { RANKING_QUERY_KEYS } from '@/app/_hooks/queries/queryKeys';
 
 interface IGameContextType {
     gameState: any;
@@ -316,7 +316,6 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         newSocket.on('rankingUpdate', (data: IRankingUpdateSnapshot) => {
             setRankingUpdate(data);
             queryClient.invalidateQueries({ queryKey: RANKING_QUERY_KEYS.ALL });
-            queryClient.invalidateQueries({ queryKey: WALLET_QUERY_KEYS.ALL });
         });
 
         if (socket) {
