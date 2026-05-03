@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SessionProvider } from 'next-auth/react';
 import HomePageStatsPanel from './HomePageStatsPanel';
 import { RankTier, type IRankingTierConfig } from '@/app/_constants/rankingTypes';
+import { QueueProvider } from '@/app/_contexts/Queue.context';
 
 // ---------------------------------------------------------------------------
 // Storybook-only mock tier config.
@@ -14,6 +15,7 @@ import { RankTier, type IRankingTierConfig } from '@/app/_constants/rankingTypes
 
 const MOCK_TIER_CONFIG: IRankingTierConfig = {
     version: 1,
+    isActive: true,
     tierProgression: [
         { tier: RankTier.InkInitiate,     subTier: 1,    pointsThreshold: 0,    winPoints: 10, lossPoints: 0,   canDeRank: false, hasStreakBonus: true  },
         { tier: RankTier.InkInitiate,     subTier: 2,    pointsThreshold: 30,   winPoints: 10, lossPoints: 0,   canDeRank: true,  hasStreakBonus: true  },
@@ -64,9 +66,11 @@ const withProviders = (queryClient: QueryClient) =>
         return (
             <SessionProvider>
                 <QueryClientProvider client={queryClient}>
-                    <div className="w-full max-w-md p-4">
-                        <Story />
-                    </div>
+                    <QueueProvider>
+                        <div className="w-full max-w-md p-4">
+                            <Story />
+                        </div>
+                    </QueueProvider>
                 </QueryClientProvider>
             </SessionProvider>
         );

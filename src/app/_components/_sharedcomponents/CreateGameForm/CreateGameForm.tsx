@@ -196,55 +196,6 @@ const CreateGameForm: React.FC<ICreateGameFormProps> = ({
         }
     };
 
-    const styles = {
-        formControlStyle: {
-            mb: '1rem',
-        },
-        labelTextStyle: {
-            mb: '.5em',
-            color: 'white',
-        },
-        labelTextStyleSecondary: {
-            color: '#aaaaaa',
-            display: 'inline',
-        },
-        checkboxStyle: {
-            color: '#fff',
-            '&.Mui-checked': {
-                color: '#fff',
-            },
-        },
-        checkboxAndRadioGroupTextStyle: {
-            color: '#fff',
-            fontSize: '1em',
-        },
-        submitButtonStyle: {
-            display: 'block',
-            ml: 'auto',
-            mr: 'auto',
-        },
-        errorMessageStyle: {
-            color: 'var(--initiative-red);',
-            mt: '0.5rem'
-        },
-        errorMessageLink: {
-            cursor: 'pointer',
-            color: 'var(--selection-red);',
-            textDecorationColor: 'var(--initiative-red);',
-        },
-        manageDecks: {
-            mt: '1rem',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-        },
-        manageDecksContainer: {
-            display: 'flex',
-            justifyContent: 'start',
-            width: '100%',
-            mb: '1rem',
-        }
-    }
     return (
         <div className="space-y-4">
             <h2 className="text-2xl font-semibold text-foreground">

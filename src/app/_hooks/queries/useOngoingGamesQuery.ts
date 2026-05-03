@@ -5,6 +5,7 @@ import { GamesToWinMode, LorcanaGameFormat } from '@/app/_constants/constants';
 interface GameFormat {
     LorcanaFormat: LorcanaGameFormat;
     gamesToWinMode: GamesToWinMode;
+    matchmakingType?: string;
 }
 
 /** Preview for one ongoing match (server omits private games from per-format lists). */

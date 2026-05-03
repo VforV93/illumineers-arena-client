@@ -5,11 +5,14 @@ import { useRouter } from 'next/navigation';
 import { AppCard, CardContent } from '@/app/_components/ui/AppCard/AppCard';
 import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
 import { AppDialog } from '@/app/_components/ui/AppDialog/AppDialog';
+import { Switch } from '@/app/_components/ui/switch';
 import { useUser } from '@/app/_contexts/User.context';
+import { useQueue } from '@/app/_contexts/Queue.context';
 import { useDecksQuery } from '@/app/_hooks/queries/deck/useDecksQuery';
 import { useRankingQuery } from '@/app/_hooks/queries/useRankingQuery';
 import { useMatchSettings } from '@/app/_hooks/useMatchSettings';
 import { useFavouriteDeck, LAST_SELECTED_DECK_RANKED_STORAGE_KEY } from '@/app/_hooks/queries/deck/useFavouriteDeck';
+import { useActiveGameQuery } from '@/app/_hooks/queries/useActiveGameQuery';
 import { ErrorModal } from '@/app/_components/_sharedcomponents/Error/ErrorModal';
 import FavoriteDeckSelector from '@/app/_components/_sharedcomponents/FavoriteDeckSelector/FavoriteDeckSelector';
 import { MatchSettingsGroup } from '@/app/_components/_sharedcomponents/MatchSettingsGroup/MatchSettingsGroup';
@@ -375,6 +378,11 @@ const HomePageStatsPanel: React.FC = () => {
     const currentTier = rankingEntry?.tier ?? RankTier.InkInitiate;
     const currentSubTier = rankingEntry?.subTier ?? 1;
 
+    // Queue context
+    const { isInBackgroundQueue, enterBackgroundQueue, declineCooldownRemaining } = useQueue();
+    const { data: activeGameData } = useActiveGameQuery();
+    const hasActiveGame = activeGameData?.hasActiveGame === true;
+
     // Queue state
     const [queueState, setQueueState] = useState(false);
     const [keepExploring, setKeepExploring] = useState(false);
@@ -476,7 +484,10 @@ const HomePageStatsPanel: React.FC = () => {
 
             setDeckErrorDetails(undefined);
             setErrorTitle('Error');
-            if (!keepExploring) {
+            if (keepExploring) {
+                enterBackgroundQueue();
+                setQueueState(false);
+            } else {
                 router.push('/quickGame');
             }
         } catch {
@@ -541,21 +552,25 @@ const HomePageStatsPanel: React.FC = () => {
                         />
                     </div>
                     <div className="flex items-center justify-center gap-4">
-                        <AppButton type="submit" disabled={queueState || !tierConfig?.isActive} className="">
+                        <AppButton
+                        type="submit"
+                        disabled={
+                            queueState ||
+                            !tierConfig?.isActive ||
+                            isInBackgroundQueue ||
+                            hasActiveGame ||
+                            declineCooldownRemaining > 0
+                        }
+                        className=""
+                    >
                             {queueState ? 'Joining queue...' : 'Join Ranked Queue'}
                         </AppButton>
                         <label className="flex items-center gap-2 cursor-pointer select-none">
-                            <button
-                                type="button"
-                                role="switch"
-                                aria-checked={keepExploring}
-                                onClick={() => setKeepExploring((v) => !v)}
-                                className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${keepExploring ? 'bg-primary' : 'bg-input'}`}
-                            >
-                                <span
-                                    className={`pointer-events-none inline-block h-4 w-4 rounded-full bg-white shadow-lg ring-0 transition-transform duration-200 ease-in-out ${keepExploring ? 'translate-x-4' : 'translate-x-0'}`}
-                                />
-                            </button>
+                            <Switch
+                                checked={keepExploring}
+                                onCheckedChange={setKeepExploring}
+                                aria-label="Keep exploring after joining queue"
+                            />
                             <span className="text-xs text-muted-foreground">Keep exploring</span>
                         </label>
                     </div>
