@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Box, Typography, IconButton, keyframes } from '@mui/material';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
-import { SettingsOutlined, Flag, BugReport, ChatBubbleOutline, Fullscreen, FullscreenExit, Visibility } from '@mui/icons-material';
+import { SettingsOutlined, Flag, BugReport, ExitToApp, ChatBubbleOutline, Fullscreen, FullscreenExit, Visibility } from '@mui/icons-material';
 import { useOpponentChatNotification } from '@/app/_hooks/useOpponentChatNotification';
 
 const pulseChat = keyframes`
@@ -180,9 +180,11 @@ export default function GameSidebarDesktop({
 
     const controlsButtons = (
         <>
-            <IconButton size="small" onClick={handleOpenBugReport} sx={controlButtonSx} aria-label="Bug report">
-                <BugReport fontSize="small" />
-            </IconButton>
+            {!isSpectator && (
+                <IconButton size="small" onClick={handleOpenBugReport} sx={controlButtonSx} aria-label="Bug report">
+                    <BugReport fontSize="small" />
+                </IconButton>
+            )}
             <IconButton size="small" onClick={() => preferenceToggle?.()} sx={controlButtonSx} aria-label="Preferences">
                 <SettingsOutlined fontSize="small" />
             </IconButton>
@@ -195,7 +197,7 @@ export default function GameSidebarDesktop({
                 {isFullscreen ? <FullscreenExit fontSize="small" /> : <Fullscreen fontSize="small" />}
             </IconButton>
             <IconButton size="small" onClick={handleExitButton} sx={controlButtonSx} aria-label="Exit">
-                <Flag fontSize="small" />
+                {isSpectator ? <ExitToApp fontSize="small" /> : <Flag fontSize="small" />}
             </IconButton>
             {spectatorCount > 0 && (
                 <Box
