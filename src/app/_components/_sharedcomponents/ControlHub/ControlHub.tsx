@@ -11,6 +11,7 @@ import {
     IoNewspaperOutline,
     IoDocumentTextOutline,
     IoCompassOutline,
+    IoTrophyOutline,
 } from 'react-icons/io5';
 import { FiAlertTriangle } from "react-icons/fi";
 
@@ -50,9 +51,10 @@ const NAV_LINKS: ReadonlyArray<{
     disabled?: boolean;
     disabledMessage?: string;
 }> = [
-        { href: '/DeckPage', label: 'Decks', icon: IoLayersOutline },
-        { href: '/Stats', label: 'Stats', icon: IoBarChartOutline, disabled: true, disabledMessage: 'We are gathering data. \n Available Soon.' },
-    ];
+    { href: '/DeckPage', label: 'Decks', icon: IoLayersOutline },
+    { href: '/Leaderboard', label: 'Leaderboard', icon: IoTrophyOutline },
+    { href: '/Stats', label: 'Stats', icon: IoBarChartOutline, disabled: true, disabledMessage: 'We are gathering data. \n Available Soon.' },
+];
 
 // Items grouped under the "Discover" NavigationMenu trigger on desktop.
 // Also rendered individually in the mobile dropdown.
