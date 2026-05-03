@@ -3,6 +3,7 @@ import { useState } from 'react';
 import FavoriteDeckSelector from './FavoriteDeckSelector';
 import { StoredDeck } from '../Cards/CardTypes';
 import { DeckSource } from '@/app/_hooks/data/cards';
+import { LorcanaGameFormat } from '@/app/_constants/constants';
 
 const mockDecks: StoredDeck[] = [
     {
@@ -13,6 +14,7 @@ const mockDecks: StoredDeck[] = [
         source: DeckSource.Lorcana,
         deckJSON: [],
         ink_colors: ['amber', 'steel'],
+        gameFormats: [LorcanaGameFormat.Core],
     },
     {
         deckID: 'deck-2',
@@ -22,6 +24,7 @@ const mockDecks: StoredDeck[] = [
         source: DeckSource.Lorcana,
         deckJSON: [],
         ink_colors: ['ruby', 'emerald'],
+        gameFormats: [LorcanaGameFormat.Core],
     },
 ];
 
