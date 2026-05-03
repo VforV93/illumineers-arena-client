@@ -59,3 +59,6 @@ export {
     useMatchStatsQuery,
 } from './useAccountQuery';
 export type { GameHistoryFilters } from '@/app/_hooks/data/gameHistory.types';
+
+/* Ranking queries */
+export { useRankingQuery, useRankingForQueue, RANKING_QUERY_KEY } from './useRankingQuery';
