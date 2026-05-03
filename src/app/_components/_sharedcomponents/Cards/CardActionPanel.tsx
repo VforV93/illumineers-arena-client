@@ -639,10 +639,11 @@ const CardActionPanel: React.FC<CardActionPanelProps> = ({
                     gained: a.gained,
                     abilityUuid: a.abilityUuid,
                 }));
-                if (!effects.length) return null;
+                const showQuestLore = !!card.questValue;
+                if (!effects.length && !showQuestLore) return null;
                 return (
                     <div style={{ backgroundColor: '#efd28c' }} className="p-2 flex flex-row gap-1">
-                        <div className="flex flex-col gap-1.5 flex-1">
+                        <div className="flex flex-col gap-1.5 flex-1 min-w-0">
                             {effects.map((a, i) => {
                                 const legalActivated = a.abilityUuid
                                     ? (card.legalActionDetails?.activatedAbilities ?? []).find(
@@ -672,9 +673,9 @@ const CardActionPanel: React.FC<CardActionPanelProps> = ({
                                 );
                             })}
                         </div>
-                        {!!card.questValue && (
+                        {showQuestLore && (
                             <div className="flex flex-col items-center justify-center shrink-0">
-                                {Array.from({ length: card.questValue }).map((_, i) => (
+                                {Array.from({ length: card.questValue ?? 0 }).map((_, i) => (
                                     <Image key={i} src={card.printedType === 'location' ? '/lorcana/game/point_location.png' : '/lorcana/game/point.png'} alt="lore" width={15} height={15} />
                                 ))}
                             </div>
