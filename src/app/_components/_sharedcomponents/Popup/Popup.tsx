@@ -14,6 +14,11 @@ import { DropdownPopupModal } from './PopupVariant/DropdownPopup';
 import { LeaveGamePopupModule } from './PopupVariant/LeaveGamePopup';
 import { ListOptionPopupModal } from './PopupVariant/ListOptionPopup';
 import { cn } from '@/lib/utils';
+import {
+    isMulliganSelectPopup,
+    MULLIGAN_POPUP_BODY_WRAPPER_CLASS,
+    MULLIGAN_POPUP_OVERLAY_LAYOUT_CLASS,
+} from './PopupVariant/mulliganSelectCards.constants';
 
 /** Padding that respects notches / home indicators on phones */
 const popupSafeAreaPadding =
@@ -77,12 +82,17 @@ const PopupShell: React.FC<IPopupShellProps> = ({ sidebarOpen = false }) => {
         sidebarOpen && 'md:pl-[266px]'
     );
 
-    const getModalCardClass = (type: PopupType) =>
+    const getModalCardClass = (type: PopupType, fullBleedSelectMulligan = false) =>
         cn(
-            'w-full max-w-full max-h-[100dvh] sm:max-h-[90dvh] min-h-0',
-            type === 'select' || type === 'pile' || type === 'orderCards' ? 'sm:max-w-4xl' : 'sm:max-w-lg',
-            'flex flex-col rounded-none border-0 bg-card text-card-foreground text-base shadow-none sm:rounded-xl sm:border sm:shadow-xl',
-            'overflow-hidden'
+            'w-full max-w-full max-h-[100dvh] min-h-0',
+            fullBleedSelectMulligan
+                ? 'h-[100dvh] max-h-[100dvh] min-h-[100dvh] sm:max-w-none rounded-none border-0 bg-transparent text-card-foreground shadow-none'
+                : cn(
+                      'sm:max-h-[90dvh]',
+                      type === 'select' || type === 'pile' || type === 'orderCards' ? 'sm:max-w-4xl' : 'sm:max-w-lg',
+                      'bg-card shadow-none sm:rounded-xl sm:border sm:shadow-xl'
+                  ),
+            'flex flex-col rounded-none border-0 text-base text-card-foreground overflow-hidden'
         );
 
     return (
@@ -95,8 +105,10 @@ const PopupShell: React.FC<IPopupShellProps> = ({ sidebarOpen = false }) => {
                         <div
                             key={popup.uuid}
                             className={cn(
-                                'fixed inset-0 flex items-center justify-center p-3 sm:p-4',
-                                popupSafeAreaPadding
+                                'fixed inset-0 flex',
+                                isMulliganSelectPopup(popup)
+                                    ? MULLIGAN_POPUP_OVERLAY_LAYOUT_CLASS
+                                    : cn('items-center justify-center p-3 sm:p-4', popupSafeAreaPadding)
                             )}
                             style={{
                                 zIndex: 50 + index,
@@ -105,15 +117,17 @@ const PopupShell: React.FC<IPopupShellProps> = ({ sidebarOpen = false }) => {
                             onClick={() => focusPopup(popup.uuid)}
                         >
                             <div
-                                className={getModalCardClass(popup.type)}
+                                className={getModalCardClass(popup.type, isMulliganSelectPopup(popup))}
                                 onClick={(e) => e.stopPropagation()}
                             >
                                 <div
                                     className={cn(
                                         'flex-1 min-h-0 overflow-x-hidden px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-6',
-                                        popup.type === 'select'
-                                            ? 'flex flex-col overflow-hidden'
-                                            : 'overflow-y-auto'
+                                        isMulliganSelectPopup(popup)
+                                            ? MULLIGAN_POPUP_BODY_WRAPPER_CLASS
+                                            : popup.type === 'select'
+                                              ? 'flex flex-col overflow-hidden'
+                                              : 'overflow-y-auto'
                                     )}
                                 >
                                     {renderPopupContent(popup.type, popup)}

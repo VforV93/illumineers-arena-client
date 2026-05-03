@@ -9,6 +9,8 @@ import { CardStyle } from '../../Cards/CardTypes';
 import GameCard from '../../Cards/GameCard';
 import { PlayerTimerBadge } from '@/app/_components/_sharedcomponents/PlayerTimer/PlayerTimerBadge';
 import { GamePromptButton } from '@/app/_components/Gameboard/_shared/GamePromptButton';
+import { MulliganSelectCardsPopupModal } from './MulliganSelectCardsPopup';
+import { MULLIGAN_SELECT_POPUP_TITLE } from './mulliganSelectCards.constants';
 
 interface ButtonProps {
     data: SelectCardsPopup;
@@ -54,6 +56,8 @@ export const SelectCardsPopupModal = ({ data }: ButtonProps) => {
         </div>
     );
 
+    const isMulliganStep = data.title === MULLIGAN_SELECT_POPUP_TITLE;
+
     if (isMinimized) {
         return (
             <div className="flex flex-col gap-4 w-full min-w-0">
@@ -74,28 +78,31 @@ export const SelectCardsPopupModal = ({ data }: ButtonProps) => {
         );
     }
 
+    if (isMulliganStep) {
+        return <MulliganSelectCardsPopupModal data={data} />;
+    }
+
     return (
         <div className="flex flex-col gap-4 w-full min-w-0">
             <header className="flex items-center justify-center gap-2 relative w-full shrink-0">
                 <h2 className="text-xl font-medium text-center text-foreground flex-1 min-w-0 truncate px-10 sm:text-lg">
                     {data.title}
                 </h2>
-                {(data.title === 'Mulligan Step' && timeRemaining) ?
+                {timeRemaining ?
                     <PlayerTimerBadge
                         timeRemaining={timeRemaining}
                         timeRemainingStatus={timeRemainingStatus}
                         className="absolute right-10 top-1/2 -translate-y-1/2 sm:right-8"
                     />
-                    : (
-                        <button
-                            type="button"
-                            className="absolute right-0 top-1/2 -translate-y-1/2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
-                            aria-label="Minimize"
-                            onClick={handleMinimize}
-                        >
-                            <BiMinus size={22} />
-                        </button>
-                    )}
+                :   <button
+                        type="button"
+                        className="absolute right-0 top-1/2 -translate-y-1/2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
+                        aria-label="Minimize"
+                        onClick={handleMinimize}
+                    >
+                        <BiMinus size={22} />
+                    </button>
+                }
             </header>
 
             {data.description && (
@@ -146,13 +153,13 @@ export const SelectCardsPopupModal = ({ data }: ButtonProps) => {
             <footer className="flex flex-wrap gap-2 justify-center shrink-0 pt-1">
                 {data.buttons.map((button, index) => (
                     <GamePromptButton
-                    key={`${button.arg}:${index}`}
-                    button={button}
-                    sendGameMessage={sendGameMessage}
-                    disabled={button.disabled}
-                    className="w-auto"
-                    size="lg"
-                />
+                        key={`${button.arg}:${index}`}
+                        button={button}
+                        sendGameMessage={sendGameMessage}
+                        disabled={button.disabled}
+                        className="w-auto"
+                        size="lg"
+                    />
                 ))}
             </footer>
         </div>
