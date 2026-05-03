@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Box, Typography, IconButton, keyframes } from '@mui/material';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
-import { SettingsOutlined, Flag, BugReport, ExitToApp, ChatBubbleOutline, Fullscreen, FullscreenExit, Visibility } from '@mui/icons-material';
+import { SettingsOutlined, Flag, BugReport, ExitToApp, ChatBubbleOutline, Fullscreen, FullscreenExit } from '@mui/icons-material';
 import { useOpponentChatNotification } from '@/app/_hooks/useOpponentChatNotification';
 
 const pulseChat = keyframes`
@@ -29,6 +29,7 @@ import {
     useSidebarWidthFull,
     useSidebarWidthCompact,
 } from './GameSidebarShared';
+import { SpectatorBadge } from './SpectatorBadge';
 import { useFullscreen } from '@/app/_hooks/useFullscreen';
 import { formatTime } from '../../_sharedcomponents/PlayerTimer/PlayerTimerBadge';
 
@@ -199,24 +200,7 @@ export default function GameSidebarDesktop({
             <IconButton size="small" onClick={handleExitButton} sx={controlButtonSx} aria-label="Exit">
                 {isSpectator ? <ExitToApp fontSize="small" /> : <Flag fontSize="small" />}
             </IconButton>
-            {spectatorCount > 0 && (
-                <Box
-                    sx={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '2px',
-                        color: 'rgba(255,255,255,0.55)',
-                        fontSize: '0.65rem',
-                        fontWeight: 600,
-                        px: 0.5,
-                        lineHeight: 1,
-                    }}
-                    title={`${spectatorCount} spectator${spectatorCount !== 1 ? 's' : ''} watching`}
-                >
-                    <Visibility sx={{ fontSize: '1rem' }} />
-                    <span>{spectatorCount}</span>
-                </Box>
-            )}
+            {spectatorCount > 0 && <SpectatorBadge count={spectatorCount} />}
         </>
     );
 

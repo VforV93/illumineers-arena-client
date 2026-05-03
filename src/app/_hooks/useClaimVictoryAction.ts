@@ -14,8 +14,9 @@ export function useClaimVictoryAction() {
     );
 
     const claimVictory = useCallback(() => {
+        if (isSpectator) return;
         sendGameMessage(['claimVictory']);
-    }, [sendGameMessage]);
+    }, [isSpectator, sendGameMessage]);
 
     return { canClaimVictory, claimVictoryDeadline, claimVictory };
 }
