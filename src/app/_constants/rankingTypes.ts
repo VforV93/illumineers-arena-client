@@ -93,3 +93,32 @@ export function subTierToRoman(subTier: number | null): string {
     const romanNumerals: Record<number, string> = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV' };
     return romanNumerals[subTier] ?? String(subTier);
 }
+
+/** Maps both canonical RankTier values and legacy no-space key names to the correct RankTier */
+const TIER_STRING_MAP_PARSE: Record<string, RankTier> = {
+    // Canonical values (from Lobby.ts / production data)
+    "Ink Initiate": RankTier.InkInitiate,
+    "Glimmer Caller": RankTier.GlimmerCaller,
+    "Lore Seeker": RankTier.LoreSeeker,
+    "Illuminary Adept": RankTier.IlluminaryAdept,
+    "Master Illumineer": RankTier.MasterIllumineer,
+    // Legacy no-space names (old seed data)
+    "InkInitiate": RankTier.InkInitiate,
+    "GlimmerCaller": RankTier.GlimmerCaller,
+    "LoreSeeker": RankTier.LoreSeeker,
+    "IlluminaryAdept": RankTier.IlluminaryAdept,
+};
+
+/**
+ * Parses a stored tier string like "Glimmer Caller - 2" into { tier, subTier }.
+ * Returns null for undefined input or unrecognized tier names.
+ */
+export function parseTierString(s: string | undefined): { tier: RankTier; subTier: number | null } | null {
+    if (!s) return null;
+    const dashIdx = s.lastIndexOf(" - ");
+    const baseName = dashIdx === -1 ? s : s.slice(0, dashIdx);
+    const tier = TIER_STRING_MAP_PARSE[baseName];
+    if (!tier) return null;
+    const subTier = dashIdx === -1 ? null : parseInt(s.slice(dashIdx + 3), 10);
+    return { tier, subTier: isNaN(subTier as number) ? null : (subTier as number) };
+}

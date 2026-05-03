@@ -4,6 +4,17 @@ import { downloadCsvLines, formatCsvRow } from "@/app/_utils/csvExport";
 import { scoreToResult } from "./shared";
 import type { GameResult } from "./shared";
 
+/**
+ * Computes the authoritative match-level result from the current user's perspective.
+ * A mid-match forfeit (concede or timeout) overrides the score-based result.
+ */
+export function getMatchResult(game: IMyGameRecord, myUserId: string): GameResult {
+    const forfeitingId = game.bo3SetEndResult?.concedingPlayerId ?? game.bo3SetEndResult?.timeoutPlayerId;
+    return forfeitingId
+        ? (forfeitingId === myUserId ? "loss" : "win")
+        : (game.bo3Score ? scoreToResult(game.bo3Score) : game.result);
+}
+
 // ---------------------------------------------------------------------------
 // Deck card type utilities
 // ---------------------------------------------------------------------------
@@ -285,10 +296,7 @@ export function exportMatchesToCsv(matches: IMyGameRecord[], filename: string, m
     const filterRows = filters ? buildFilterRows(filters) : [];
     const header = formatCsvRow(["Result", "Score", "My Deck", "Opponent Deck", "Opponent", "Date", "Match ID"]);
     const rows = matches.map((g) => {
-        const forfeitingId = g.bo3SetEndResult?.concedingPlayerId ?? g.bo3SetEndResult?.timeoutPlayerId;
-        const result: GameResult = forfeitingId
-            ? (forfeitingId === myUserId ? "loss" : "win")
-            : (g.bo3Score ? scoreToResult(g.bo3Score) : g.result);
+        const result = getMatchResult(g, myUserId);
         return formatCsvRow([
             result,
             g.bo3Score ?? "",

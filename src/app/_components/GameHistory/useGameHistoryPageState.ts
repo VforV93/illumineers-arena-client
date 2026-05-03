@@ -39,6 +39,11 @@ function isExplicitlyEmpty(v: FilterState): boolean {
     return v !== null && v.length === 0;
 }
 
+/** Converts FilterState → API value: null or empty → undefined (no filter), non-empty → that array. */
+function toApiFilter(v: FilterState): string[] | undefined {
+    return v !== null && v.length > 0 ? v : undefined;
+}
+
 export type ActiveTab = "games" | "matches";
 
 export interface AccountPageState {
@@ -166,11 +171,6 @@ export function useAccountPageState(): AccountPageState {
         }
     }, [showBo1, showBo3, activeTab]);
 
-    // Convert FilterState → API value: null → undefined (no filter), [...] → that array
-    function toApiFilter(v: FilterState): string[] | undefined {
-        return v !== null && v.length > 0 ? v : undefined;
-    }
-
     const activeFilters: GameHistoryFilters = useMemo(
         () => ({
             setIds: toApiFilter(selectedSets),
@@ -179,7 +179,6 @@ export function useAccountPageState(): AccountPageState {
             startDate,
             endDate,
         }),
-        // eslint-disable-next-line react-hooks/exhaustive-deps
         [selectedSets, selectedQueues, selectedFormats, startDate, endDate]
     );
 
@@ -197,7 +196,6 @@ export function useAccountPageState(): AccountPageState {
             base.modes = ["bestOfOne"];
         }
         return base;
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [
         selectedSets,
         selectedQueues,
