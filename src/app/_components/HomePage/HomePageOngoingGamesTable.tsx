@@ -270,7 +270,7 @@ const HomePageOngoingGamesTable: React.FC<HomePageOngoingGamesTableProps> = ({
                 className
             )}
         >
-            <CardContent className="p-4 md:p-5 space-y-3">
+            <CardContent className="space-y-3">
                 {/* Header */}
                 <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2">
