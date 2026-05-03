@@ -93,6 +93,7 @@ export const BagPopupModal = ({ data }: ButtonProps) => {
                                     <FormattedText text={button.text} />
                                 </div>
                                 <AppButton
+                                    className="w-full shrink-0 basis-full sm:w-auto sm:basis-auto"
                                     variant={'secondary'}
                                     disabled={button.disabled}
                                     onClick={() => {
