@@ -197,18 +197,34 @@ function EndGameOptionsQuickMatch() {
                         </div>
                     )}
                     {isBo3SetComplete && (
-                        <div className="flex flex-row items-center">
-                            <AppButton
-                                variant="primary"
-                                onClick={handleNewBo3RequestOrConfirm}
-                                disabled={newBo3ButtonDisabled || requeuePending}
-                            >
-                                {newBo3ButtonText}
-                            </AppButton>
-                            <span className={descClass}>
-                                Start another best-of-three with your opponent.
-                            </span>
-                        </div>
+                        <>
+                            <h3 className="mb-2 text-lg font-semibold">Rematch</h3>
+                            <hr className="mb-5 border-border" />
+                            <div className="flex flex-row items-center mb-5">
+                                <AppButton
+                                    variant="primary"
+                                    onClick={() => void handleRequeue()}
+                                    disabled={requeuePending}
+                                >
+                                    {requeuePending ? 'Queueing…' : isRanked ? 'New Ranked Match' : 'New Quick Match'}
+                                </AppButton>
+                                <span className={descClass}>
+                                    Reenter the queue for a new opponent.
+                                </span>
+                            </div>
+                            <div className="flex flex-row items-center">
+                                <AppButton
+                                    variant="primary"
+                                    onClick={handleNewBo3RequestOrConfirm}
+                                    disabled={newBo3ButtonDisabled || requeuePending}
+                                >
+                                    {newBo3ButtonText}
+                                </AppButton>
+                                <span className={descClass}>
+                                    Start another best-of-three with your opponent.
+                                </span>
+                            </div>
+                        </>
                     )}
                 </section>
             )}
@@ -222,7 +238,7 @@ function EndGameOptionsQuickMatch() {
                             onClick={() => void handleRequeue()}
                             disabled={requeuePending}
                         >
-                            {requeuePending ? 'Queueing…' : lobbyState?.gameType === 'Ranked' ? 'New Ranked Match' : 'New Quick Match'}
+                            {requeuePending ? 'Queueing…' : isRanked ? 'New Ranked Game' : 'New Quick Game'}
                         </AppButton>
                         <span className={descClass}>
                             Reenter the queue for a new opponent.
