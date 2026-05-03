@@ -206,9 +206,6 @@ export default function GameSidebarMobile({
 
     const chatSectionContent = (
         <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden' }}>
-            <Box sx={{ padding: '1rem 1rem 0.5rem 1rem' }}>
-                <Typography sx={{ fontSize: '0.75rem', fontWeight: 600, color: 'rgba(255, 255, 255, 0.6)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '0.75rem' }}>Chat</Typography>
-            </Box>
             <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden' }}>
                 <Chat chatHistory={gameState?.messages ?? []} chatMessage={chatMessage} setChatMessage={setChatMessage} handleChatSubmit={handleGameChat} setIsFocused={setIsFocused} />
             </Box>

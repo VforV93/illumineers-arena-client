@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 export enum ChatObjectType {
     Player = 'player',
     Card = 'card',
@@ -51,4 +53,10 @@ export interface IChatProps {
     setChatMessage: (message: string) => void;
     handleChatSubmit: () => void;
     setIsFocused?: (focused: boolean) => void;
+    /** When true (default), Chat renders the heading row (e.g. "Chat") and places free-chat request UI beside it when applicable. When false, the parent owns the heading and full-width controls stay below the input row. */
+    showChatHeading?: boolean;
+    /** Label for the built-in heading; default "Chat". */
+    chatHeadingText?: string;
+    /** Rendered before the heading label (e.g. drawer collapse control). */
+    chatHeadingPrefix?: ReactNode;
 }

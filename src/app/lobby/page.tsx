@@ -101,6 +101,7 @@ const Lobby = () => {
                             </div>
                             <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
                                 <Chat
+                                    showChatHeading={false}
                                     chatHistory={lobbyState.gameChat?.messages || []}
                                     chatMessage={chatMessage}
                                     setChatMessage={setChatMessage}
@@ -129,6 +130,7 @@ const Lobby = () => {
                     </div>
                     <div className="flex h-[calc(100dvh-4rem)] min-h-0 flex-1 flex-col overflow-y-auto">
                         <Chat
+                            showChatHeading={false}
                             chatHistory={lobbyState.gameChat?.messages || []}
                             chatMessage={chatMessage}
                             setChatMessage={setChatMessage}

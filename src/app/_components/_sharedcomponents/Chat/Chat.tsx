@@ -76,6 +76,9 @@ const Chat: React.FC<IChatProps> = ({
     setChatMessage,
     handleChatSubmit,
     setIsFocused,
+    showChatHeading = true,
+    chatHeadingText = 'Chat',
+    chatHeadingPrefix,
 }) => {
     const { connectedPlayer, isSpectator, getOpponent, freeChatEnabled, freeChatRequestPending, setFreeChatRequestPending, freeChatRequestSent, setFreeChatRequestSent, sendLobbyMessage, lobbyState } = useGame();
     const chatEndRef = useRef<HTMLDivElement | null>(null);
@@ -237,8 +240,85 @@ const Chat: React.FC<IChatProps> = ({
         return () => document.removeEventListener('mousedown', handleMouseDown);
     }, [setIsFocused]);
 
+    /** Free-chat promotion (compact for header row, full-width fallback when heading is external). */
+    const renderFreeChatRequestControls = (layout: 'inline' | 'stacked') => {
+        if (isSpectator || lobbyState?.isBotGame || freeChatEnabled || freeChatRequestPending) {
+            return null;
+        }
+        if (layout === 'inline') {
+            if (freeChatRequestSent) {
+                return (
+                    <span
+                        className="text-xs text-right truncate max-w-[min(180px,50%)] shrink"
+                        style={{ color: CHAT_COLORS.sendIconDisabled }}
+                        title="Waiting for opponent to accept or decline..."
+                    >
+                        Waiting for opponent...
+                    </span>
+                );
+            }
+            return (
+                <AppButton
+                    type="button"
+                    variant="ghost"
+                    className="h-8 shrink-0 text-xs gap-1 px-2.5 whitespace-nowrap"
+                    title="Request free chat"
+                    aria-label="Request free chat"
+                    onClick={() => {
+                        sendLobbyMessage(['requestFreeChat']);
+                        setFreeChatRequestSent(true);
+                    }}
+                >
+                    <MessageSquare className="h-3.5 w-3.5 flex-shrink-0" />
+                    <span className="hidden sm:inline">Request free chat</span>
+                    <span className="sm:hidden">Free chat</span>
+                </AppButton>
+            );
+        }
+        if (freeChatRequestSent) {
+            return (
+                <div
+                    className="w-full text-center text-md md:text-xs py-1"
+                    style={{ color: CHAT_COLORS.sendIconDisabled }}
+                >
+                    Waiting for opponent to accept or decline...
+                </div>
+            );
+        }
+        return (
+            <AppButton
+                type="button"
+                variant="ghost"
+                className="w-full h-8 text-xs gap-1.5"
+                title="Request free chat"
+                aria-label="Request free chat"
+                onClick={() => {
+                    sendLobbyMessage(['requestFreeChat']);
+                    setFreeChatRequestSent(true);
+                }}
+            >
+                <MessageSquare className="h-3.5 w-3.5" />
+                Request free chat
+            </AppButton>
+        );
+    };
+
     return (
         <>
+            {showChatHeading && (
+                <div className="flex items-center justify-between gap-2 flex-wrap px-2 pt-2 pb-1 md:px-4 md:pt-4 md:pb-2 shrink-0">
+                    <div className="flex min-w-0 items-center gap-2">
+                        {chatHeadingPrefix ? <span className="flex shrink-0 items-center">{chatHeadingPrefix}</span> : null}
+                        <span
+                            className="text-xs font-semibold uppercase tracking-wider truncate"
+                            style={{ color: 'rgba(255, 255, 255, 0.6)' }}
+                        >
+                            {chatHeadingText}
+                        </span>
+                    </div>
+                    <div className="flex min-w-0 items-center gap-2 justify-end">{renderFreeChatRequestControls('inline')}</div>
+                </div>
+            )}
             <div
                 className="mt-1 mb-1 w-full"
                 style={{ backgroundColor: CHAT_COLORS.divider, height: 1 }}
@@ -347,32 +427,9 @@ const Chat: React.FC<IChatProps> = ({
                                     </AppButton>
                                 </div>
 
-                                {/* Request free-chat — full-width row below the send row */}
-                                {!freeChatRequestPending && (
-                                    freeChatRequestSent ? (
-                                        <div
-                                            className="w-full text-center text-md md:text-xs py-1"
-                                            style={{ color: CHAT_COLORS.sendIconDisabled }}
-                                        >
-                                            Waiting for opponent to accept or decline...
-                                        </div>
-                                    ) : (
-                                        <AppButton
-                                            type="button"
-                                            variant="secondary"
-                                            className="w-full h-8 text-xs gap-1.5"
-                                            title="Request free chat"
-                                            aria-label="Request free chat"
-                                            onClick={() => {
-                                                sendLobbyMessage(['requestFreeChat']);
-                                                setFreeChatRequestSent(true);
-                                            }}
-                                        >
-                                            <MessageSquare className="h-3.5 w-3.5" />
-                                            Request free chat
-                                        </AppButton>
-                                    )
-                                )}
+                                {/* Request free-chat — beside title when Chat owns the heading, else full-width row */}
+                                {!showChatHeading &&
+                                    renderFreeChatRequestControls('stacked')}
                             </>
                         )}
                     </div>
