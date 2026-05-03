@@ -125,3 +125,34 @@ export function parseTierString(s: string | undefined): { tier: RankTier; subTie
     const subTier = dashIdx === -1 ? null : parseInt(s.slice(dashIdx + 3), 10);
     return { tier, subTier: isNaN(subTier as number) ? null : (subTier as number) };
 }
+
+// --- Tix Wallet ---
+
+export enum TixRewardReason {
+    WeeklyRankReward  = 'weeklyRankReward',
+    SeasonEndReward   = 'seasonEndReward',
+    DailyObjective    = 'dailyObjective',
+    WeeklyObjective   = 'weeklyObjective',
+    AdminGrant        = 'adminGrant',
+}
+
+export interface ITixLedgerEntry {
+    _id?: string;
+    userId: string;
+    amount: number;
+    balanceAfter: number;
+    reason: TixRewardReason;
+    dedupKey: string;
+    seasonId?: string;
+    weekId?: string;
+    gameId?: string;
+    objectiveId?: string;
+    metadata?: Record<string, unknown>;
+    createdAt: string;
+}
+
+export interface IUserWalletEntity {
+    userId: string;
+    tixBalance: number;
+    updatedAt: string;
+}

@@ -77,6 +77,11 @@ export const RANKING_QUERY_KEYS = {
   ALL: ['ranking'] as const,
 } as const;
 
+// Wallet / Tix query keys
+export const WALLET_QUERY_KEYS = {
+  ALL: ['wallet'] as const,
+} as const;
+
 // Account / game history query keys
 function sortedJoin(arr?: string[]): string {
   return arr?.slice().sort().join(',') ?? '';
