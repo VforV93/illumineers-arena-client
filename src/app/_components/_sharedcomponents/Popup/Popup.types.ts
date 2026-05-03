@@ -39,14 +39,6 @@ export type BagPopup = {
     source: PopupSource;
 };
 
-export type ListOptionPopup = {
-    type: 'list';
-    uuid: string;
-    title: string;
-    description?: string;
-    buttons: PopupButton[];
-    source: PopupSource;
-};
 export type SelectCardsPopup = {
     type: 'select';
     uuid: string;

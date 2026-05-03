@@ -160,26 +160,12 @@ export default function GameSidebarDesktop({
             minHeight: 0,
             overflow: 'hidden',
         },
-        chatSectionHeader: {
-            padding: '1rem 1rem 0.5rem 1rem',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.5rem',
-        },
         chatSectionContent: {
             flex: 1,
             display: 'flex',
             flexDirection: 'column',
             minHeight: 0,
             overflow: 'hidden',
-        },
-        sectionTitle: {
-            fontSize: '0.75rem',
-            fontWeight: 600,
-            color: 'rgba(255, 255, 255, 0.6)',
-            textTransform: 'uppercase' as const,
-            letterSpacing: '0.05em',
-            marginBottom: '0.75rem',
         },
         controlsColumn: {
             display: 'flex',
@@ -237,9 +223,6 @@ export default function GameSidebarDesktop({
 
     const chatSectionContent = (
         <Box sx={styles.chatSection}>
-            <Box sx={styles.chatSectionHeader}>
-                <Typography sx={styles.sectionTitle}>Chat</Typography>
-            </Box>
             <Box sx={styles.chatSectionContent}>
                 <Chat
                     chatHistory={gameState?.messages ?? []}

@@ -1,8 +1,9 @@
 'use client';
 
+import { usePopup } from '@/app/_contexts/Popup.context';
 import { type MouseEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
-import { BiMinus, BiPlus } from 'react-icons/bi';
+import { BiMinus } from 'react-icons/bi';
 import { useDrag, useDrop } from 'react-dnd';
 import { getEmptyImage } from 'react-dnd-html5-backend';
 import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
@@ -180,7 +181,8 @@ interface OrderCardsPopupProps {
 
 export const OrderCardsPopupModal = ({ data }: OrderCardsPopupProps) => {
     const { sendGameMessage } = useGame();
-    const [isMinimized, setIsMinimized] = useState(false);
+    const { minimizedPopups, setPopupMinimized } = usePopup();
+
     const [cards, setCards] = useState<ICardData[]>(data.cards);
     const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
 
@@ -210,28 +212,10 @@ export const OrderCardsPopupModal = ({ data }: OrderCardsPopupProps) => {
 
     const handleMinimize = (e: MouseEvent<HTMLButtonElement>) => {
         e.stopPropagation();
-        setIsMinimized(!isMinimized);
+        setPopupMinimized(data.uuid, true);
     };
 
-    if (isMinimized) {
-        return (
-            <div className="flex flex-col gap-4 w-full min-w-0">
-                <header className="flex items-center justify-center gap-2 relative w-full shrink-0">
-                    <h2 className="text-base sm:text-lg font-medium text-center text-foreground flex-1 min-w-0 truncate px-8">
-                        {data.title}
-                    </h2>
-                    <button
-                        type="button"
-                        className="absolute right-0 top-1/2 -translate-y-1/2 p-1 rounded text-muted-foreground hover:text-foreground"
-                        aria-label="Expand"
-                        onClick={handleMinimize}
-                    >
-                        <BiPlus size={20} />
-                    </button>
-                </header>
-            </div>
-        );
-    }
+    if (minimizedPopups[data.uuid]) return null;
 
     return (
         <div className="flex flex-col gap-4 w-full min-w-0">
@@ -242,7 +226,7 @@ export const OrderCardsPopupModal = ({ data }: OrderCardsPopupProps) => {
                 <button
                     type="button"
                     className="absolute right-0 top-1/2 -translate-y-1/2 p-1 rounded text-muted-foreground hover:text-foreground"
-                    aria-label="Minimize"
+                    aria-label="Minimize popup"
                     onClick={handleMinimize}
                 >
                     <BiMinus size={20} />

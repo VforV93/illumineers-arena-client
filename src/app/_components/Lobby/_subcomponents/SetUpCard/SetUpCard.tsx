@@ -79,7 +79,8 @@ const SetUpCard: React.FC<ISetUpProps> = ({ readyStatus, owner, onViewDeck }) =>
                         count: card.count,
                         type: card.type,
                         variant_card_id: card.variant_card_id,
-                    }))
+                    })),
+                    ...(activeFavouriteDeck ? { deckID: activeFavouriteDeck } : {}),
                 };
             } else {
                 setDeckErrorSummary('Couldn\'t import. Deck is invalid or unsupported deckbuilder');

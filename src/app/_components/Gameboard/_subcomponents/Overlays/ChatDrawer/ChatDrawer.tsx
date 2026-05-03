@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Drawer, Box, Typography } from '@mui/material';
+import { Drawer } from '@mui/material';
 import Chat from '@/app/_components/_sharedcomponents/Chat/Chat';
 import { IChatDrawerProps } from '@/app/_components/Gameboard/GameboardTypes';
 import { useGame } from '@/app/_contexts/Game.context';
@@ -32,15 +32,7 @@ const ChatDrawer: React.FC<IChatDrawerProps> = ({ sidebarOpen, toggleSidebar, se
                 zIndex: 1,
             },
         },
-        headerBoxStyle: {
-            display: 'flex',
-            alignItems: 'center',
-            position: 'relative',
-            height: '2.5em',
-        }
     }
-
-    
 
     return (
         <Drawer
@@ -49,26 +41,13 @@ const ChatDrawer: React.FC<IChatDrawerProps> = ({ sidebarOpen, toggleSidebar, se
             variant="persistent"
             sx={styles.drawerStyle}
         >
-            <Box sx={styles.headerBoxStyle}>
-                <ChevronRightIcon onClick={toggleSidebar} style={{ cursor: 'pointer' }} />
-                <Typography sx={{
-                    fontWeight: 'bold',
-                    color: '#fff',
-                    fontSize: '1.5em',
-                    position: 'absolute',
-                    left: '50%',
-                    transform: 'translateX(-50%)',
-                    width: 'max-content',
-                }}>Chat</Typography>
-            </Box>
-
-            {/* Use the ChatComponent here */}
             <Chat
                 chatHistory={gameState.messages}
                 chatMessage={chatMessage}
                 setChatMessage={setChatMessage}
                 handleChatSubmit={handleGameChat}
                 setIsFocused={setIsFocused}
+                chatHeadingPrefix={<ChevronRightIcon onClick={toggleSidebar} sx={{ cursor: 'pointer', color: '#fff' }} fontSize="small" />}
             />
         </Drawer>
     );

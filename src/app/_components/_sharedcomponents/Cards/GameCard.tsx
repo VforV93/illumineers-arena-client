@@ -507,6 +507,7 @@ const GameCard: React.FC<IGameCardProps> = ({
     const [showActionPanel, setShowActionPanel] = React.useState(false);
 
     const cardInPlay = cardStyle === CardStyle.InPlay;
+    const showHoloFoilOverlay = isHolo && (cardInPlay || cardStyle === CardStyle.Prompt);
 
     // Global drag state: true if any card is currently being dragged
     const { isAnyCardDragging } = useDragLayer((monitor) => ({
@@ -803,7 +804,7 @@ const GameCard: React.FC<IGameCardProps> = ({
                     ...styles.card,
                     ...(isHit && styles.hitEffect),
                     ...(isShaking && styles.shakeEffect),
-                    ...(isHolo && cardInPlay && styles.cardHolo),
+                    ...(showHoloFoilOverlay && styles.cardHolo),
                 }}
                 onClick={handleClick}
                 className={`game-card ${isHit ? 'hit' : ''} ${isShaking ? 'shake' : ''} ${isFading ? 'fading' : ''}`}

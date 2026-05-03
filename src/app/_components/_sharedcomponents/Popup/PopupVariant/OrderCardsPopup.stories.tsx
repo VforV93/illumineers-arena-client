@@ -81,6 +81,8 @@ const mockGameValue = {
 
 const mockPopupValue = {
     popups: [],
+    minimizedPopups: {} as Record<string, true>,
+    setPopupMinimized: noop,
     openPopup: noop,
     togglePopup: noop,
     closePopup: noop,

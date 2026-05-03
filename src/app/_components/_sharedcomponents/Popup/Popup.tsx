@@ -12,8 +12,12 @@ import { PilePopupModal } from './PopupVariant/PilePopup';
 import { SelectCardsPopupModal } from './PopupVariant/SelectCardsPopup';
 import { DropdownPopupModal } from './PopupVariant/DropdownPopup';
 import { LeaveGamePopupModule } from './PopupVariant/LeaveGamePopup';
-import { ListOptionPopupModal } from './PopupVariant/ListOptionPopup';
 import { cn } from '@/lib/utils';
+import {
+    isMulliganSelectPopup,
+    MULLIGAN_POPUP_BODY_WRAPPER_CLASS,
+    MULLIGAN_POPUP_OVERLAY_LAYOUT_CLASS,
+} from './PopupVariant/mulliganSelectCards.constants';
 
 /** Padding that respects notches / home indicators on phones */
 const popupSafeAreaPadding =
@@ -33,8 +37,6 @@ function renderPopupContent(type: PopupType, data: PopupData) {
             return <ChooseModalPopupModal data={data as ChooseModalPopup} />;
         case 'diceRoll':
             return <DiceRollPopupModal data={data as DiceRollPopup} />;
-        case 'list':
-            return <ListOptionPopupModal data={data as DefaultPopup} />;
         case 'pile':
             return <PilePopupModal data={data as PilePopup} />;
         case 'select':
@@ -51,78 +53,80 @@ function renderPopupContent(type: PopupType, data: PopupData) {
 }
 
 const PopupShell: React.FC<IPopupShellProps> = ({ sidebarOpen = false }) => {
-    const { popups, focusPopup } = usePopup();
+    const { popups, focusPopup, minimizedPopups } = usePopup();
 
     if (popups.length === 0) return null;
 
-    const nonDefaultPopups = popups.filter((p) => p.type !== 'default' && p.type !== 'bag' && p.type !== 'list' && p.type !== 'chooseModal' && p.type !== 'diceRoll');
+    const nonDefaultPopups = popups.filter((p) => p.type !== 'default' && p.type !== 'bag' && p.type !== 'chooseModal' && p.type !== 'diceRoll');
     const defaultPopups = popups.filter((p) => p.type === 'default' || p.type === 'bag' || p.type === 'chooseModal' || p.type === 'diceRoll');
-    const listPopups = popups.filter((p) => p.type === 'list');
-
-    const hasDiscardPilePopupOpen = nonDefaultPopups.some(
-        (p): p is PilePopup => (p as PilePopup).isPlayableInside === true
-    );
-
-    const showOnlyList = listPopups.length > 0 && !hasDiscardPilePopupOpen;
-    const popupsToRender = showOnlyList
-        ? listPopups
-        : [...defaultPopups, ...nonDefaultPopups, ...listPopups];
+    const popupsToRender = [...defaultPopups, ...nonDefaultPopups];
 
     const hasLeaveGamePopup = popupsToRender.some((p) => p.type === 'leaveGame');
+
+    const hasVisibleFullscreenModal = popupsToRender.some(
+        (p) => !minimizedPopups[p.uuid] || isMulliganSelectPopup(p)
+    );
 
     const overlayClass = cn(
         'fixed inset-0 flex items-center justify-center',
         hasLeaveGamePopup ? 'z-[2001]' : 'z-50',
-        !showOnlyList && 'bg-black/60',
+        hasVisibleFullscreenModal && 'bg-black/60',
         sidebarOpen && 'md:pl-[266px]'
     );
 
-    const getModalCardClass = (type: PopupType) =>
+    const getModalCardClass = (type: PopupType, fullBleedSelectMulligan = false) =>
         cn(
-            'w-full max-w-full max-h-[100dvh] sm:max-h-[90dvh] min-h-0',
-            type === 'select' || type === 'pile' || type === 'orderCards' ? 'sm:max-w-4xl' : 'sm:max-w-lg',
-            'flex flex-col rounded-none border-0 bg-card text-card-foreground text-base shadow-none sm:rounded-xl sm:border sm:shadow-xl',
-            'overflow-hidden'
+            'w-full max-w-full max-h-[100dvh] min-h-0',
+            fullBleedSelectMulligan
+                ? 'h-[100dvh] max-h-[100dvh] min-h-[100dvh] sm:max-w-none rounded-none border-0 bg-transparent text-card-foreground shadow-none'
+                : cn(
+                      'sm:max-h-[90dvh]',
+                      type === 'select' || type === 'pile' || type === 'orderCards' ? 'sm:max-w-4xl' : 'sm:max-w-lg',
+                      'bg-card shadow-none sm:rounded-xl sm:border sm:shadow-xl'
+                  ),
+            'flex flex-col rounded-none border-0 text-base text-card-foreground overflow-hidden'
         );
 
     return (
         <div className={overlayClass} style={{ pointerEvents: 'none' }}>
-            {popupsToRender.map((popup, index) => (
-                <React.Fragment key={index}>
-                    {popup.type === 'list' ?
-                        renderPopupContent(popup.type, popup)
-                        :
+            {popupsToRender.map((popup, index) => {
+                const isMinimized =
+                    Boolean(minimizedPopups[popup.uuid]) && !isMulliganSelectPopup(popup);
+                return (
+                    <div
+                        key={popup.uuid}
+                        className={cn(
+                            'fixed inset-0 flex',
+                            isMinimized ? 'pointer-events-none hidden' : 'pointer-events-auto',
+                            isMulliganSelectPopup(popup)
+                                ? MULLIGAN_POPUP_OVERLAY_LAYOUT_CLASS
+                                : cn('items-center justify-center p-3 sm:p-4', popupSafeAreaPadding)
+                        )}
+                        style={{
+                            zIndex: 50 + index,
+                        }}
+                        onClick={() => focusPopup(popup.uuid)}
+                    >
                         <div
-                            key={popup.uuid}
-                            className={cn(
-                                'fixed inset-0 flex items-center justify-center p-3 sm:p-4',
-                                popupSafeAreaPadding
-                            )}
-                            style={{
-                                zIndex: 50 + index,
-                                pointerEvents: 'auto',
-                            }}
-                            onClick={() => focusPopup(popup.uuid)}
+                            className={getModalCardClass(popup.type, isMulliganSelectPopup(popup))}
+                            onClick={(e) => e.stopPropagation()}
                         >
                             <div
-                                className={getModalCardClass(popup.type)}
-                                onClick={(e) => e.stopPropagation()}
+                                className={cn(
+                                    'flex-1 min-h-0 overflow-x-hidden px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-6',
+                                    isMulliganSelectPopup(popup)
+                                        ? MULLIGAN_POPUP_BODY_WRAPPER_CLASS
+                                        : popup.type === 'select'
+                                          ? 'flex flex-col overflow-hidden'
+                                          : 'overflow-y-auto'
+                                )}
                             >
-                                <div
-                                    className={cn(
-                                        'flex-1 min-h-0 overflow-x-hidden px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-6',
-                                        popup.type === 'select'
-                                            ? 'flex flex-col overflow-hidden'
-                                            : 'overflow-y-auto'
-                                    )}
-                                >
-                                    {renderPopupContent(popup.type, popup)}
-                                </div>
+                                {renderPopupContent(popup.type, popup)}
                             </div>
                         </div>
-                    }
-                </React.Fragment>
-            ))}
+                    </div>
+                );
+            })}
         </div>
     );
 };

@@ -241,8 +241,8 @@ function InkwellZone({
             overflow: 'hidden',
         },
         /** Pile stile DeckPile: cardback unica con numero centrale */
-        pileContainer: {
-            width: `${pilePx}px`,
+        pileContainer: (pileWidthPx: number) => ({
+            width: `${pileWidthPx}px`,
             minWidth: 0,
             flexShrink: 1,
             flexGrow: 0,
@@ -251,31 +251,69 @@ function InkwellZone({
             alignItems: 'center',
             justifyContent: 'center',
             position: 'relative' as const,
-            transition: 'transform 0.2s ease',
-        },
-        pileCardBack: (cardbackUrl: string, exerted: boolean) => ({
-            width: `${cardPx}px`,
-            height: `${Math.round(cardPx * 1.4)}px`,
-            borderRadius: '0.375rem',
-            backgroundColor: '#1a1a2e',
-            border: '1px solid rgba(255, 255, 255, 0.2)',
-            backgroundImage: `url(${cardbackUrl})`,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-            backgroundRepeat: 'no-repeat',
-            filter: exerted ? 'grayscale(100%)' : 'none',
-            rotate: exerted ? '90deg' : '0deg',
-            margin: exerted ? ' 0 0.5rem' : '0',
-            transition: 'rotate 0.2s ease, filter 0.2s ease, margin 0.2s ease, box-shadow 0.2s ease',
+            transition: 'width 0.2s ease',
         }),
-        pileCount: {
+        /** Frame: landscape slot when exerted; face is centered then rotated */
+        pileCardBackOuter: (exerted: boolean) => {
+            const portraitW = cardPx;
+            const portraitH = Math.round(cardPx * 1.4);
+            return {
+                position: 'relative' as const,
+                width: exerted ? `${portraitH}px` : `${portraitW}px`,
+                height: exerted ? `${portraitW}px` : `${portraitH}px`,
+                borderRadius: '0.25rem',
+                backgroundColor: '#1a1a2e',
+                border: '1px solid rgba(255, 255, 255, 0.2)',
+                overflow: 'hidden',
+                margin: '0',
+                boxShadow: exerted ? 'inset 0 0 0 1px rgba(0,0,0,0.35)' : undefined,
+                transition:
+                    'width 0.2s ease, height 0.2s ease, margin 0.2s ease, box-shadow 0.2s ease',
+            };
+        },
+        pileCardBackFace: (cardbackUrl: string, exerted: boolean) => {
+            const portraitW = cardPx;
+            const portraitH = Math.round(cardPx * 1.4);
+            if (exerted) {
+                return {
+                    position: 'absolute' as const,
+                    left: '50%',
+                    top: '50%',
+                    width: `${portraitW}px`,
+                    height: `${portraitH}px`,
+                    margin: 0,
+                    backgroundImage: `url(${cardbackUrl})`,
+                    backgroundSize: 'cover',
+                    backgroundPosition: 'center',
+                    backgroundRepeat: 'no-repeat',
+                    transform: 'translate(-50%, -50%) rotate(90deg)',
+                    filter: 'grayscale(70%) brightness(0.92)',
+                    opacity: 0.88,
+                    transition: 'transform 0.2s ease, filter 0.2s ease, opacity 0.2s ease',
+                };
+            }
+            return {
+                width: '100%',
+                height: '100%',
+                display: 'block',
+                backgroundImage: `url(${cardbackUrl})`,
+                backgroundSize: 'cover',
+                backgroundPosition: 'center',
+                backgroundRepeat: 'no-repeat',
+                transform: 'none',
+                filter: 'none',
+                opacity: 1,
+                transition: 'filter 0.2s ease, opacity 0.2s ease',
+            };
+        },
+        pileCount: (countFontRem: number) => ({
             position: 'absolute' as const,
-            fontSize: '1.5rem',
+            fontSize: `${countFontRem}rem`,
             fontWeight: 'bold',
             color: 'white',
             textShadow: '0 0 8px rgba(0,0,0,0.9), 0 2px 4px rgba(0,0,0,0.8)',
-            transition: 'transform 0.2s ease',
-        },
+            transition: 'font-size 0.2s ease',
+        }),
         zonePlaceholder: {
             fontSize: '0.75rem',
             color: 'rgba(255, 255, 255, 0.3)',
@@ -285,6 +323,10 @@ function InkwellZone({
 
     const exertedTrueScale = 1 + Math.min(exertedTrue.length, 5) * 0.03;
     const exertedFalseScale = 1 + Math.min(exertedFalse.length, 5) * 0.03;
+    const pileWTrue = Math.round(pilePx * exertedTrueScale);
+    const pileWFalse = Math.round(pilePx * exertedFalseScale);
+    const pileCountRemTrue = +(1.5 * exertedTrueScale).toFixed(3);
+    const pileCountRemFalse = +(1.5 * exertedFalseScale).toFixed(3);
 
     return (
         <div
@@ -327,66 +369,48 @@ function InkwellZone({
                         {cards.length > 0 ? (
                             <>
                                 {exertedTrue.length > 0 && (
-                                    <div
-                                        style={{
-                                            ...styles.pileContainer,
-                                            transform: `scale(${exertedTrueScale})`,
-                                        }}
-                                    >
-                                        <div style={styles.pileCardBack(cardbackUrl, true)} />
-                                        <span
-                                            style={{
-                                                ...styles.pileCount,
-                                                transform: `scale(${exertedTrueScale})`,
-                                            }}
-                                        >
-                                            {exertedTrue.length}
-                                        </span>
+                                    <div style={styles.pileContainer(pileWTrue)}>
+                                        <div style={styles.pileCardBackOuter(true)}>
+                                            <div style={styles.pileCardBackFace(cardbackUrl, true)} />
+                                        </div>
+                                        <span style={styles.pileCount(pileCountRemTrue)}>{exertedTrue.length}</span>
                                     </div>
                                 )}
                                 {exertedFalse.length > 0 && (
-                                    <div
-                                        style={{
-                                            ...styles.pileContainer,
-                                            transform: `scale(${exertedFalseScale})`,
-                                        }}
-                                    >
-                                        <div style={styles.pileCardBack(cardbackUrl, false)} />
-                                        <span
-                                            style={{
-                                                ...styles.pileCount,
-                                                transform: `scale(${exertedFalseScale})`,
-                                            }}
-                                        >
-                                            {exertedFalse.length}
-                                        </span>
+                                    <div style={styles.pileContainer(pileWFalse)}>
+                                        <div style={styles.pileCardBackOuter(false)}>
+                                            <div style={styles.pileCardBackFace(cardbackUrl, false)} />
+                                        </div>
+                                        <span style={styles.pileCount(pileCountRemFalse)}>{exertedFalse.length}</span>
                                     </div>
                                 )}
                                 {visibleUngroupedExertedTrue.map((card: ICardData) => (
                                     <div
                                         key={card.uuid ?? card.id}
-                                        style={{
-                                            ...styles.pileCardBack(s3URLByCard(card, CardStyle.Plain), true),
-                                            cursor: 'pointer',
-                                        }}
+                                        style={{ ...styles.pileCardBackOuter(true), cursor: 'pointer' }}
                                         onMouseEnter={(e: React.MouseEvent<HTMLDivElement>) =>
                                             openPreviewForCard(e, card)
                                         }
                                         onMouseLeave={handlePreviewClose}
-                                    />
+                                    >
+                                        <div
+                                            style={styles.pileCardBackFace(s3URLByCard(card, CardStyle.Plain), true)}
+                                        />
+                                    </div>
                                 ))}
                                 {visibleUngroupedExertedFalse.map((card: ICardData) => (
                                     <div
                                         key={card.uuid ?? card.id}
-                                        style={{
-                                            ...styles.pileCardBack(s3URLByCard(card, CardStyle.Plain), false),
-                                            cursor: 'pointer',
-                                        }}
+                                        style={{ ...styles.pileCardBackOuter(false), cursor: 'pointer' }}
                                         onMouseEnter={(e: React.MouseEvent<HTMLDivElement>) =>
                                             openPreviewForCard(e, card)
                                         }
                                         onMouseLeave={handlePreviewClose}
-                                    />
+                                    >
+                                        <div
+                                            style={styles.pileCardBackFace(s3URLByCard(card, CardStyle.Plain), false)}
+                                        />
+                                    </div>
                                 ))}
                             </>
                         ) : (

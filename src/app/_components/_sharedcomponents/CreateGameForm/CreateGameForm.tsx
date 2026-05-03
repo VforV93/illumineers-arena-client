@@ -88,10 +88,12 @@ const CreateGameForm: React.FC<ICreateGameFormProps> = ({
     const handleCreateGameSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         let userDeck;
+        let selectedDeckId: string | undefined;
         if (favouriteDeck) {
             const selectedDeck = savedDecks.find(deck => deck.deckID === favouriteDeck);
             if (selectedDeck?.deckJSON && !deckList) {
                 userDeck = selectedDeck.deckJSON as unknown as DeckJSON;
+                selectedDeckId = selectedDeck.deckID;
             } else {
                 userDeck = deckList;
             }
@@ -111,7 +113,8 @@ const CreateGameForm: React.FC<ICreateGameFormProps> = ({
                         count: card.count,
                         type: card.type,
                         variant_card_id: card.variant_card_id,
-                    }))
+                    })),
+                    ...(selectedDeckId ? { deckID: selectedDeckId } : {}),
                 };
             } else {
                 setErrorTitle('Deck Validation Error');

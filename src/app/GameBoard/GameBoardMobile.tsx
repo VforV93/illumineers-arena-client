@@ -131,8 +131,8 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
     const { passConfirmDialog } = usePassConfirmation(sendGameMessage);
 
     const gridTemplateRows = !hideMenuTitle
-        ? '0.28fr 1fr 2.4fr auto 2.4fr 1fr 1fr'
-        : '0.32fr 1fr 2.55fr 2.55fr 1fr 1fr';
+        ? '0.38fr 1fr 2.9fr auto 2.9fr 1fr 1.2fr'
+        : '0.42fr 1fr 3fr 3fr 1fr 1.2fr';
 
     return (
         <Box sx={styles.container} onContextMenu={(e) => e.preventDefault()}>
