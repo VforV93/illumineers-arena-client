@@ -8,7 +8,6 @@ import { PerCardButton, SelectCardsPopup } from '../Popup.types';
 import { useGame } from '@/app/_contexts/Game.context';
 import { CardStyle } from '../../Cards/CardTypes';
 import GameCard from '../../Cards/GameCard';
-import { PlayerTimerBadge } from '@/app/_components/_sharedcomponents/PlayerTimer/PlayerTimerBadge';
 import { GamePromptButton } from '@/app/_components/Gameboard/_shared/GamePromptButton';
 import { MulliganSelectCardsPopupModal } from './MulliganSelectCardsPopup';
 import { MULLIGAN_SELECT_POPUP_TITLE } from './mulliganSelectCards.constants';
@@ -18,11 +17,8 @@ interface ButtonProps {
 }
 
 export const SelectCardsPopupModal = ({ data }: ButtonProps) => {
-    const { sendGameMessage, gameState, connectedPlayer } = useGame();
+    const { sendGameMessage } = useGame();
     const { minimizedPopups, setPopupMinimized } = usePopup();
-    const playerState = gameState?.players?.[connectedPlayer];
-    const timeRemaining = playerState?.timeRemaining as number | undefined;
-    const timeRemainingStatus = playerState?.timeRemainingStatus as string | undefined;
 
     const selectableCards = data.cards.filter((card) => card.selectionState !== 'invalid');
     const invalidCards = data.cards.filter((card) => card.selectionState === 'invalid');
@@ -70,21 +66,14 @@ export const SelectCardsPopupModal = ({ data }: ButtonProps) => {
                 <h2 className="text-xl font-medium text-center text-foreground flex-1 min-w-0 truncate px-10 sm:text-lg">
                     {data.title}
                 </h2>
-                {timeRemaining ?
-                    <PlayerTimerBadge
-                        timeRemaining={timeRemaining}
-                        timeRemainingStatus={timeRemainingStatus}
-                        className="absolute right-10 top-1/2 -translate-y-1/2 sm:right-8"
-                    />
-                :   <button
-                        type="button"
-                        className="absolute right-0 top-1/2 -translate-y-1/2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
-                        aria-label="Minimize popup"
-                        onClick={handleMinimize}
-                    >
-                        <BiMinus size={22} />
-                    </button>
-                }
+                <button
+                    type="button"
+                    className="absolute right-0 top-1/2 -translate-y-1/2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
+                    aria-label="Minimize popup"
+                    onClick={handleMinimize}
+                >
+                    <BiMinus size={22} />
+                </button>
             </header>
 
             {data.description && (
