@@ -35,7 +35,7 @@ export const LeaveGamePopupModule = ({ uuid }: LeaveGamePopupProps) => {
             <p className="text-center text-base leading-relaxed text-muted-foreground sm:text-sm">
                 {hasWinner
                     ? 'Leave the game and return to homescreen?'
-                    : 'Conceding the game will end the match.'}
+                    : 'Are you sure you want to concede this game?'}
             </p>
             <div className="flex flex-wrap gap-2 justify-center">
                 <AppButton variant="secondary" onClick={handleCancel}>
