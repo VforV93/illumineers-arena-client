@@ -7,6 +7,8 @@ import { useGame } from '@/app/_contexts/Game.context';
 import Bo3ScoreDisplay from './Bo3ScoreDisplay';
 import { GamesToWinMode, IBo3SetEndResult, RematchMode } from '@/app/_constants/constants';
 import { useRequeueAfterGame } from '@/app/_hooks/useRequeueAfterGame';
+import { useRankingQuery } from '@/app/_hooks/queries/useRankingQuery';
+import RankedProgressSummary from '@/app/_components/_sharedcomponents/RankedProgressSummary/RankedProgressSummary';
 
 function EndGameOptionsQuickMatch() {
     const router = useRouter();
@@ -17,8 +19,10 @@ function EndGameOptionsQuickMatch() {
         lobbyState,
         connectedPlayer,
         isSpectator,
+        rankingUpdate,
     } = useGame();
     const { requeuePending, handleRequeue, requeueErrorModal } = useRequeueAfterGame();
+    const { tierConfig } = useRankingQuery();
 
     const [confirmConcedeBo3, setConfirmConcedeBo3] = React.useState(false);
 
@@ -130,6 +134,10 @@ function EndGameOptionsQuickMatch() {
             : `Ready for Next Game${!isBo3SetComplete && countdownSeconds > 0 ? ` (${countdownSeconds}s)` : ''}`;
     const readyForNextGameDisabled = hasConfirmedNextGame;
 
+    const winners: string[] = lobbyState?.winners ?? [];
+    const isWin = winners.includes(connectedPlayer);
+    const isRanked = lobbyState?.gameType === 'Ranked' || lobbyState?.matchmakingType === 'Ranked';
+
     const sectionClass = 'mb-14';
     const descClass = 'ml-8 text-muted-foreground text-sm font-medium leading-tight';
 
@@ -144,6 +152,13 @@ function EndGameOptionsQuickMatch() {
 
     return (
         <>
+            {isRanked && rankingUpdate && (
+                <RankedProgressSummary
+                    snapshot={rankingUpdate}
+                    tierConfig={tierConfig}
+                    isWin={isWin}
+                />
+            )}
             {isBo3Mode && (
                 <section className={sectionClass}>
                     <Bo3ScoreDisplay

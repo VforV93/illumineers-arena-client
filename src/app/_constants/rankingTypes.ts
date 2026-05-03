@@ -34,6 +34,9 @@ export interface IRankingUpdateSnapshot {
     tierAfter?: { tier: RankTier; subTier: number | null };
     streakBefore?: number;
     streakAfter?: number;
+    isMasterIllumineer?: boolean;
+    masterRankBefore?: number;
+    masterRankAfter?: number;
 }
 
 /** Tier visual configuration for the frontend */

@@ -124,6 +124,15 @@ const TierInfo: React.FC<TierInfoProps> = ({ tier, subTier, points, winStreak, i
     }
     const progress = computeProgress(points, tierConfig.tierProgression);
 
+    // Lower bound: largest threshold <= current points
+    let currentThreshold = 0;
+    for (let i = tierConfig.tierProgression.length - 1; i >= 0; i--) {
+        if (tierConfig.tierProgression[i].pointsThreshold <= points) {
+            currentThreshold = tierConfig.tierProgression[i].pointsThreshold;
+            break;
+        }
+    }
+
     // Win streak — only relevant for streak-eligible tiers
     const hasStreakBonus = tierConfig.tierProgression.some((t) => t.tier === tier && t.hasStreakBonus);
     const effectiveStreak = winStreak ?? 0;
@@ -173,13 +182,25 @@ const TierInfo: React.FC<TierInfoProps> = ({ tier, subTier, points, winStreak, i
                                     style={{ width: `${progress}%`, backgroundColor: color }}
                                 />
                             </div>
-                            <div className="flex justify-between text-[10px] text-muted-foreground">
-                                <span>{points} pts</span>
-                                {nextThreshold !== null ? (
-                                    <span>{nextThreshold} pts</span>
-                                ) : (
-                                    <span>Master Illumineer</span>
-                                )}
+                            <div className="relative h-4 mt-0.5">
+                                {/* Left: tier lower bound */}
+                                <span className="absolute left-0 top-0 text-[10px] text-muted-foreground leading-none whitespace-nowrap">
+                                    {currentThreshold} pts
+                                </span>
+                                {/* Floating: current points at bar position */}
+                                <span
+                                    className="absolute top-0 text-[11px] font-semibold text-foreground leading-none whitespace-nowrap"
+                                    style={{
+                                        left: `clamp(15%, ${progress}%, 85%)`,
+                                        transform: "translateX(-50%)",
+                                    }}
+                                >
+                                    {points} pts
+                                </span>
+                                {/* Right: next threshold (tier upper bound) */}
+                                <span className="absolute right-0 top-0 text-[10px] text-muted-foreground leading-none whitespace-nowrap">
+                                    {nextThreshold !== null ? `${nextThreshold} pts` : "Master Illumineer"}
+                                </span>
                             </div>
                         </div>
                     )}
@@ -383,7 +404,7 @@ const HomePageStatsPanel: React.FC = () => {
         ? 1
         : rankingEntry.tier === RankTier.MasterIllumineer
             ? null
-            : rankingEntry.subTier;
+            : (rankingEntry.subTier ?? null);
 
     // Queue context
     const { isInBackgroundQueue, enterBackgroundQueue, declineCooldownRemaining } = useQueue();
