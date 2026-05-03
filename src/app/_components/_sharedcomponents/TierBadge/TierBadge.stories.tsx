@@ -21,6 +21,32 @@ export const LoreSeeker: Story = { args: { tier: RankTier.LoreSeeker, subTier: 2
 export const IlluminaryAdept: Story = { args: { tier: RankTier.IlluminaryAdept, subTier: 4 } };
 export const MasterIllumineer: Story = { args: { tier: RankTier.MasterIllumineer, subTier: null } };
 
+export const MasterIllumineerRanked: Story = {
+    args: { tier: RankTier.MasterIllumineer, subTier: null, rank: 1, size: 'lg' },
+};
+
+export const RankNumbers: Story = {
+    render: () => (
+        <div className="flex flex-col gap-4">
+            <div className="flex gap-3 items-center">
+                {[1, 100, 9999, 99999].map((rank) => (
+                    <TierBadge key={rank} tier={RankTier.MasterIllumineer} subTier={null} rank={rank} size="lg" />
+                ))}
+            </div>
+            <div className="flex gap-3 items-center">
+                {[1, 100, 9999, 99999].map((rank) => (
+                    <TierBadge key={rank} tier={RankTier.MasterIllumineer} subTier={null} rank={rank} size="md" />
+                ))}
+            </div>
+            <div className="flex gap-3 items-center">
+                {[1, 100, 9999, 99999].map((rank) => (
+                    <TierBadge key={rank} tier={RankTier.MasterIllumineer} subTier={null} rank={rank} size="sm" />
+                ))}
+            </div>
+        </div>
+    ),
+};
+
 export const AllTiers: Story = {
     render: () => (
         <div className="flex flex-wrap gap-3 items-center">

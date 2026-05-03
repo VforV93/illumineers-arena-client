@@ -7,6 +7,7 @@ interface TierBadgeProps {
     subTier: number | null;
     size?: 'sm' | 'md' | 'lg';
     className?: string;
+    rank?: number;
 }
 
 const TIER_BADGE_IMAGES: Record<RankTier, string> = {
@@ -31,13 +32,31 @@ const sizePx = {
     lg: 56,
 };
 
+function getRankTextClass(rank: number, size: 'sm' | 'md' | 'lg'): string {
+    const digits = String(rank).length;
+    if (size === 'sm') {
+        if (digits >= 5) return 'text-[6px]';
+        if (digits === 4) return 'text-[7px]';
+        return 'text-[9px]';
+    }
+    if (size === 'md') {
+        if (digits >= 5) return 'text-[9px]';
+        if (digits === 4) return 'text-[11px]';
+        return 'text-[13px]';
+    }
+    // lg
+    if (digits >= 5) return 'text-[11px]';
+    if (digits === 4) return 'text-[14px]';
+    return 'text-[18px]';
+}
+
 const textSizeClasses = {
     sm: 'text-[8px]',
     md: 'text-[11px]',
     lg: 'text-sm',
 };
 
-const TierBadge: React.FC<TierBadgeProps> = ({ tier, subTier, size = 'md', className = '' }) => {
+const TierBadge: React.FC<TierBadgeProps> = ({ tier, subTier, size = 'md', className = '', rank }) => {
     const imageSrc = TIER_BADGE_IMAGES[tier];
     const roman = subTierToRoman(subTier);
     const px = sizePx[size];
@@ -56,7 +75,15 @@ const TierBadge: React.FC<TierBadgeProps> = ({ tier, subTier, size = 'md', class
                 height={px}
                 className="object-contain"
             />
-            {roman && (
+            {rank != null && (
+                <span
+                    className={`absolute inset-0 flex items-center justify-center font-bold leading-none text-amber-300 ${getRankTextClass(rank, size)}`}
+                    style={{ textShadow: '-1px -1px 0 rgba(80,150,220,0.95), 1px -1px 0 rgba(80,150,220,0.95), -1px 1px 0 rgba(80,150,220,0.95), 1px 1px 0 rgba(80,150,220,0.95)' }}
+                >
+                    {rank}
+                </span>
+            )}
+            {roman && tier !== RankTier.MasterIllumineer && (
                 <span
                     className={`absolute bottom-0 right-0 font-bold leading-none text-white drop-shadow ${textSizeClasses[size]}`}
                 >

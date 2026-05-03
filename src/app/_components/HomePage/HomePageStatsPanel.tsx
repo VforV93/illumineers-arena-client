@@ -142,7 +142,7 @@ const TierInfo: React.FC<TierInfoProps> = ({ tier, subTier, points, winStreak, i
     return (
         <>
             <div className="flex items-center gap-3">
-                <TierBadge tier={tier} subTier={subTier} size="lg" />
+                <TierBadge tier={tier} subTier={subTier} size="lg" rank={isMasterIllumineer ? masterRank : undefined} />
                 <div className="flex flex-col flex-1 gap-1">
                     <div className="flex items-center gap-1.5">
                         <span className="text-sm font-semibold text-foreground">{label}</span>
@@ -377,7 +377,13 @@ const HomePageStatsPanel: React.FC = () => {
 
     const currentPoints = rankingEntry?.points ?? 0;
     const currentTier = rankingEntry?.tier ?? RankTier.InkInitiate;
-    const currentSubTier = rankingEntry?.subTier ?? 1;
+    // MI has no sub-tiers — guard against stale DB records that stored subTier: 1.
+    // Also use explicit null check (not ??) so a genuine null is preserved.
+    const currentSubTier = rankingEntry == null
+        ? 1
+        : rankingEntry.tier === RankTier.MasterIllumineer
+            ? null
+            : rankingEntry.subTier;
 
     // Queue context
     const { isInBackgroundQueue, enterBackgroundQueue, declineCooldownRemaining } = useQueue();
