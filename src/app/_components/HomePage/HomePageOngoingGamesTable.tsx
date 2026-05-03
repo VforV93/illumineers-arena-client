@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { AppCard, CardContent } from '@/app/_components/ui/AppCard/AppCard';
@@ -95,13 +96,16 @@ const inkShadowFilter: Record<string, string> = {
 const ALL_INKS = ['amber', 'amethyst', 'emerald', 'ruby', 'sapphire', 'steel'];
 
 function InkIcon({ ink }: { ink: string }) {
+    const label = ink === "unknown" ? "Ink colors not yet revealed" : ink;
     return (
-        <img
+        <Image
             src={`/lorcana/inks/${ink}.svg`}
-            alt={ink}
-            title={ink}
-            className="h-[18px] w-[18px] object-contain -ml-1 first:ml-0"
-            style={{ filter: inkShadowFilter[ink.toLowerCase()] }}
+            alt={label}
+            title={label}
+            width={18}
+            height={18}
+            className="object-contain -ml-1 first:ml-0"
+            style={ink === "unknown" ? undefined : { filter: inkShadowFilter[ink.toLowerCase()] }}
             aria-hidden
         />
     );
@@ -455,10 +459,12 @@ const HomePageOngoingGamesTable: React.FC<HomePageOngoingGamesTableProps> = ({
                                 aria-label={`Filter by ${ink}`}
                                 aria-pressed={selectedInks.has(ink)}
                             >
-                                <img
+                                <Image
                                     src={`/lorcana/inks/${ink}.svg`}
                                     alt={ink}
-                                    className="h-[18px] w-[18px] object-contain"
+                                    width={18}
+                                    height={18}
+                                    className="object-contain"
                                     style={{ filter: inkShadowFilter[ink] }}
                                     aria-hidden
                                 />
@@ -556,9 +562,12 @@ const HomePageOngoingGamesTable: React.FC<HomePageOngoingGamesTableProps> = ({
                                                             )}
                                                         </button>
                                                         <div className="flex items-center">
-                                                            {game.player1InkColors.map((ink) => (
-                                                                <InkIcon key={ink} ink={ink} />
-                                                            ))}
+                                                            {game.player1InkColors.length === 0
+                                                                ? <InkIcon ink="unknown" />
+                                                                : game.player1InkColors.map((ink) => (
+                                                                    <InkIcon key={ink} ink={ink} />
+                                                                ))
+                                                            }
                                                         </div>
                                                     </div>
                                                 </td>
@@ -566,10 +575,12 @@ const HomePageOngoingGamesTable: React.FC<HomePageOngoingGamesTableProps> = ({
                                                 {/* Score */}
                                                 <td className="px-2 py-2 text-center align-middle whitespace-nowrap">
                                                     <span className="inline-flex items-center gap-1">
-                                                        <img
+                                                        <Image
                                                             src="/lorcana/game/Lore.svg"
                                                             alt="lore"
-                                                            className="h-3.5 w-3.5 object-contain opacity-80 inline-block"
+                                                            width={14}
+                                                            height={14}
+                                                            className="object-contain opacity-80 inline-block"
                                                             aria-hidden
                                                         />
                                                         <span className={cn(
@@ -585,10 +596,12 @@ const HomePageOngoingGamesTable: React.FC<HomePageOngoingGamesTableProps> = ({
                                                         )}>
                                                             {game.player2Lore}
                                                         </span>
-                                                        <img
+                                                        <Image
                                                             src="/lorcana/game/Lore.svg"
                                                             alt="lore"
-                                                            className="h-3.5 w-3.5 object-contain opacity-80 inline-block"
+                                                            width={14}
+                                                            height={14}
+                                                            className="object-contain opacity-80 inline-block"
                                                             aria-hidden
                                                         />
                                                     </span>
@@ -598,9 +611,12 @@ const HomePageOngoingGamesTable: React.FC<HomePageOngoingGamesTableProps> = ({
                                                 <td className="px-1 py-2 align-middle">
                                                     <div className="flex items-center justify-start gap-1.5">
                                                         <div className="flex items-center">
-                                                            {game.player2InkColors.map((ink) => (
-                                                                <InkIcon key={ink} ink={ink} />
-                                                            ))}
+                                                            {game.player2InkColors.length === 0
+                                                                ? <InkIcon ink="unknown" />
+                                                                : game.player2InkColors.map((ink) => (
+                                                                    <InkIcon key={ink} ink={ink} />
+                                                                ))
+                                                            }
                                                         </div>
                                                         <button
                                                             type="button"
