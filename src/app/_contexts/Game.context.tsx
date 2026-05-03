@@ -284,10 +284,13 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
             handleGameStatePopups(gameState);
         });
 
-        newSocket.on('lobbystate', (lobbyState: any) => {
-            setLobbyState(lobbyState);
+        newSocket.on('lobbystate', (data: any) => {
+            setLobbyState(data);
+            if (data.rankingUpdate && !rankingUpdate) {
+                setRankingUpdate(data.rankingUpdate as IRankingUpdateSnapshot);
+            }
             if (process.env.NODE_ENV === 'development') {
-                console.log('Lobby state received:', lobbyState);
+                console.log('Lobby state received:', data);
             }
         })
 
