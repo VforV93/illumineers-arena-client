@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import {
     useUserQuery,
     useRuntimeSettings,
@@ -9,12 +8,15 @@ import {
     dateTimeLocalToIso,
 } from '@/app/_hooks/queries';
 import { useLorcanaSetsQuery } from '@/app/_hooks/queries/useLorcanaSetsQuery';
+import { useRankingQuery } from '@/app/_hooks/queries/useRankingQuery';
+import { useRankingConfigReloadMutation } from '@/app/_hooks/queries/useRankingConfigReloadMutation';
 import { isSuperModRole } from '@/app/_utils/roleUtils';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/app/_components/ui/card';
 import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
 import { AppInput } from '@/app/_components/ui/AppInput';
 import { DateTimePicker } from '@/app/_components/ui/date-time-picker';
 import { AppSelect } from '@/app/_components/ui/AppSelect';
+import { RankingConfigSection } from './RankingConfigSection';
 
 export default function ServerSettingsPage() {
     const { user, isLoading: isUserLoading } = useUserQuery();
@@ -41,6 +43,12 @@ export default function ServerSettingsPage() {
     const { data: lorcanaSets, isLoading: isSetsLoading } = useLorcanaSetsQuery(!!isSuperMod);
 
     const { mutate: saveSettings, isPending: isSavingSettings, error: saveSettingsError } = useRuntimeSettingsMutation();
+
+    const { tierConfig } = useRankingQuery();
+    const { mutateAsync: reloadRankingConfigMutation } = useRankingConfigReloadMutation();
+    const reloadRankingConfig = async (): Promise<void> => {
+        await reloadRankingConfigMutation();
+    };
 
     const setOptions = (lorcanaSets ?? []).map((s) => ({
         value: s.id,
@@ -235,6 +243,24 @@ export default function ServerSettingsPage() {
                         </CardFooter>
                     )}
                 </Card>
+
+                {/* Ranking Configuration — SuperMod only */}
+                {isSuperMod && (
+                    <Card className="w-full max-w-[560px] overflow-hidden rounded-xl border border-white/12 bg-[rgba(12,12,12,0.92)] text-white shadow-2xl backdrop-blur-sm">
+                        <CardContent className="pt-6">
+                            {tierConfig ? (
+                                <RankingConfigSection
+                                    tierProgression={tierConfig.tierProgression}
+                                    streakBonuses={tierConfig.streakBonuses}
+                                    version={tierConfig.version}
+                                    onReload={reloadRankingConfig}
+                                />
+                            ) : (
+                                <p className="text-xs text-white/50 py-2">Loading ranking configuration…</p>
+                            )}
+                        </CardContent>
+                    </Card>
+                )}
             </div>
         </div>
     );

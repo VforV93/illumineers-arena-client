@@ -2,7 +2,44 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SessionProvider } from 'next-auth/react';
 import HomePageStatsPanel from './HomePageStatsPanel';
-import { RankTier } from '@/app/_constants/rankingTypes';
+import { RankTier, type IRankingTierConfig } from '@/app/_constants/rankingTypes';
+
+// ---------------------------------------------------------------------------
+// Storybook-only mock tier config.
+// Storybook is offline and cannot call the backend, so the React Query cache
+// must be pre-seeded with fixture data or the panel shows a loading skeleton
+// forever. This object does NOT affect the production app — the real app
+// always receives tierConfig from GET /get-ranking.
+// ---------------------------------------------------------------------------
+
+const MOCK_TIER_CONFIG: IRankingTierConfig = {
+    version: 1,
+    tierProgression: [
+        { tier: RankTier.InkInitiate,     subTier: 1,    pointsThreshold: 0,    winPoints: 10, lossPoints: 0,   canDeRank: false, hasStreakBonus: true  },
+        { tier: RankTier.InkInitiate,     subTier: 2,    pointsThreshold: 30,   winPoints: 10, lossPoints: 0,   canDeRank: true,  hasStreakBonus: true  },
+        { tier: RankTier.InkInitiate,     subTier: 3,    pointsThreshold: 60,   winPoints: 10, lossPoints: 0,   canDeRank: true,  hasStreakBonus: true  },
+        { tier: RankTier.InkInitiate,     subTier: 4,    pointsThreshold: 110,  winPoints: 10, lossPoints: 0,   canDeRank: true,  hasStreakBonus: true  },
+        { tier: RankTier.GlimmerCaller,   subTier: 1,    pointsThreshold: 160,  winPoints: 10, lossPoints: -5,  canDeRank: false, hasStreakBonus: true  },
+        { tier: RankTier.GlimmerCaller,   subTier: 2,    pointsThreshold: 210,  winPoints: 10, lossPoints: -5,  canDeRank: true,  hasStreakBonus: true  },
+        { tier: RankTier.GlimmerCaller,   subTier: 3,    pointsThreshold: 260,  winPoints: 10, lossPoints: -5,  canDeRank: true,  hasStreakBonus: true  },
+        { tier: RankTier.GlimmerCaller,   subTier: 4,    pointsThreshold: 320,  winPoints: 10, lossPoints: -5,  canDeRank: true,  hasStreakBonus: true  },
+        { tier: RankTier.LoreSeeker,      subTier: 1,    pointsThreshold: 385,  winPoints: 10, lossPoints: -7,  canDeRank: true,  hasStreakBonus: true  },
+        { tier: RankTier.LoreSeeker,      subTier: 2,    pointsThreshold: 455,  winPoints: 10, lossPoints: -7,  canDeRank: true,  hasStreakBonus: true  },
+        { tier: RankTier.LoreSeeker,      subTier: 3,    pointsThreshold: 530,  winPoints: 10, lossPoints: -7,  canDeRank: true,  hasStreakBonus: true  },
+        { tier: RankTier.LoreSeeker,      subTier: 4,    pointsThreshold: 650,  winPoints: 10, lossPoints: -7,  canDeRank: true,  hasStreakBonus: true  },
+        { tier: RankTier.IlluminaryAdept, subTier: 1,    pointsThreshold: 770,  winPoints: 10, lossPoints: -10, canDeRank: true,  hasStreakBonus: false },
+        { tier: RankTier.IlluminaryAdept, subTier: 2,    pointsThreshold: 920,  winPoints: 10, lossPoints: -10, canDeRank: true,  hasStreakBonus: false },
+        { tier: RankTier.IlluminaryAdept, subTier: 3,    pointsThreshold: 1070, winPoints: 10, lossPoints: -10, canDeRank: true,  hasStreakBonus: false },
+        { tier: RankTier.IlluminaryAdept, subTier: 4,    pointsThreshold: 1300, winPoints: 10, lossPoints: -10, canDeRank: true,  hasStreakBonus: false },
+        { tier: RankTier.MasterIllumineer, subTier: null, pointsThreshold: 1550, winPoints: 0, lossPoints: 0,   canDeRank: false, hasStreakBonus: false },
+    ],
+    streakBonuses: [
+        { consecutiveWins: 2, bonusPoints: 3 },
+        { consecutiveWins: 3, bonusPoints: 6 },
+        { consecutiveWins: 4, bonusPoints: 9 },
+        { consecutiveWins: 5, bonusPoints: 12 },
+    ],
+};
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -12,8 +49,9 @@ function makeQueryClient(rankingData: Record<string, unknown> | null = null) {
     const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 
     // Pre-populate the ranking query cache so the component renders without
-    // firing a real network request.
-    qc.setQueryData(['ranking'], { success: true, ranking: rankingData });
+    // firing a real network request. Always include tierConfig so the panel
+    // renders fully instead of showing the loading skeleton.
+    qc.setQueryData(['ranking'], { success: true, ranking: rankingData, tierConfig: MOCK_TIER_CONFIG });
 
     // Pre-populate the decks query cache with an empty list.
     qc.setQueryData(['decks', 'list', undefined], []);
@@ -74,10 +112,29 @@ export const InkInitiateII: Story = {
         withProviders(
             makeQueryClient({
                 'Ranked:core:bestOfOne': {
-                    rating: 1450,
                     tier: RankTier.InkInitiate,
                     subTier: 2,
                     points: 45,
+                    winStreak: 0,
+                },
+            })
+        ),
+    ],
+    render: () => <HomePageStatsPanel />,
+};
+
+/**
+ * Player is in Ink Initiate III with a 3-win streak.
+ */
+export const InkInitiateIIIWithStreak: Story = {
+    decorators: [
+        withProviders(
+            makeQueryClient({
+                'Ranked:core:bestOfOne': {
+                    tier: RankTier.InkInitiate,
+                    subTier: 3,
+                    points: 78,
+                    winStreak: 3,
                 },
             })
         ),
@@ -93,10 +150,48 @@ export const GlimmerCallerIII: Story = {
         withProviders(
             makeQueryClient({
                 'Ranked:core:bestOfOne': {
-                    rating: 1530,
                     tier: RankTier.GlimmerCaller,
                     subTier: 3,
                     points: 270,
+                    winStreak: 1,
+                },
+            })
+        ),
+    ],
+    render: () => <HomePageStatsPanel />,
+};
+
+/**
+ * Player has reached Lore Seeker II.
+ */
+export const LoReSeekerII: Story = {
+    decorators: [
+        withProviders(
+            makeQueryClient({
+                'Ranked:core:bestOfOne': {
+                    tier: RankTier.LoreSeeker,
+                    subTier: 2,
+                    points: 470,
+                    winStreak: 0,
+                },
+            })
+        ),
+    ],
+    render: () => <HomePageStatsPanel />,
+};
+
+/**
+ * Player has reached Illuminary Adept III (no streak bonus at this tier).
+ */
+export const IlluminaryAdeptIII: Story = {
+    decorators: [
+        withProviders(
+            makeQueryClient({
+                'Ranked:core:bestOfOne': {
+                    tier: RankTier.IlluminaryAdept,
+                    subTier: 3,
+                    points: 1100,
+                    winStreak: 0,
                 },
             })
         ),
@@ -112,7 +207,6 @@ export const MasterIllumineer: Story = {
         withProviders(
             makeQueryClient({
                 'Ranked:core:bestOfOne': {
-                    rating: 1800,
                     tier: RankTier.MasterIllumineer,
                     subTier: null,
                     points: 1600,

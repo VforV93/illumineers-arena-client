@@ -89,6 +89,24 @@ export const ENABLED_LORCANA_GAME_FORMATS: LorcanaGameFormat[] = [
     // LorcanaGameFormat.Infinity, // TODO: Add back when we have a infinity format
 ];
 
+/**
+ * Formats shown in the Ranked matchmaking dropdown (visible, may be disabled).
+ * NextSetPreview is never ranked. Infinity is shown but grayed out until it goes live.
+ */
+export const RANKED_LORCANA_GAME_FORMATS: LorcanaGameFormat[] = [
+    LorcanaGameFormat.Core,
+    LorcanaGameFormat.Infinity,
+];
+
+/**
+ * Formats that are currently active/selectable for Ranked matchmaking.
+ * Must stay in sync with RANKED_ELIGIBLE_FORMATS on the backend (server/Settings.ts).
+ */
+export const RANKED_ACTIVE_FORMATS: LorcanaGameFormat[] = [
+    LorcanaGameFormat.Core,
+    // LorcanaGameFormat.Infinity, // TODO: enable when Infinity ranked is ready
+];
+
 export enum ZoneName {
     Base = 'base',
     Capture = 'capture',

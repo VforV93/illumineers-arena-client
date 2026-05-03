@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AppCard, CardContent } from '@/app/_components/ui/AppCard/AppCard';
 import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
@@ -17,14 +17,12 @@ import TierBadge from '@/app/_components/_sharedcomponents/TierBadge/TierBadge';
 import {
     RankTier,
     getTierLabel,
-    getNextTierThreshold,
     TIER_COLORS,
-    TIER_THRESHOLDS,
-    STREAK_BONUSES,
-    getStreakBonus,
     subTierToRoman,
+    type ITierDefinition,
+    type IRankingTierConfig,
 } from '@/app/_constants/rankingTypes';
-import { GamesToWinMode, LorcanaGameFormat } from '@/app/_constants/constants';
+import { GamesToWinMode, LorcanaGameFormat, RANKED_LORCANA_GAME_FORMATS } from '@/app/_constants/constants';
 import { getUserPayload } from '@/app/_utils/DeckStorageUtils';
 import { parseInputAsDeckData, DeckJSON } from '@/app/_utils/checkJson';
 import {
@@ -36,14 +34,19 @@ import {
 // Tier progress helpers
 // ---------------------------------------------------------------------------
 
-function computeProgress(currentPoints: number): number {
-    const nextThreshold = getNextTierThreshold(currentPoints);
+function computeProgress(currentPoints: number, tierProgression: ITierDefinition[]): number {
+    let nextThreshold: number | null = null;
+    for (const t of tierProgression) {
+        if (t.pointsThreshold > currentPoints) {
+            nextThreshold = t.pointsThreshold;
+            break;
+        }
+    }
     if (nextThreshold === null) return 100;
-    // Find the threshold of the current tier/sub-tier bracket
     let currentThreshold = 0;
-    for (let i = TIER_THRESHOLDS.length - 1; i >= 0; i--) {
-        if (TIER_THRESHOLDS[i].pointsThreshold <= currentPoints) {
-            currentThreshold = TIER_THRESHOLDS[i].pointsThreshold;
+    for (let i = tierProgression.length - 1; i >= 0; i--) {
+        if (tierProgression[i].pointsThreshold <= currentPoints) {
+            currentThreshold = tierProgression[i].pointsThreshold;
             break;
         }
     }
@@ -64,16 +67,17 @@ interface TierInfoProps {
     isMasterIllumineer?: boolean;
     masterRank?: number;
     masterTotal?: number;
+    tierConfig: IRankingTierConfig | null;
 }
 
 interface TierSubRow { subTier: number | null; from: number; to: number | null; winPoints: number; lossPoints: number; canDeRank: boolean }
 interface TierGroup { tier: RankTier; rows: TierSubRow[]; winPoints: number; lossPoints: number }
 
-/** Groups TIER_THRESHOLDS by tier, preserving order */
-function buildTierGroups(): TierGroup[] {
+/** Groups tier progression by tier, preserving order */
+function buildTierGroups(tierProgression: ITierDefinition[]): TierGroup[] {
     const map = new Map<RankTier, TierSubRow[]>();
-    TIER_THRESHOLDS.forEach((entry, i) => {
-        const next = TIER_THRESHOLDS[i + 1];
+    tierProgression.forEach((entry, i) => {
+        const next = tierProgression[i + 1];
         const row: TierSubRow = {
             subTier: entry.subTier,
             from: entry.pointsThreshold,
@@ -93,19 +97,43 @@ function buildTierGroups(): TierGroup[] {
     }));
 }
 
-const TIER_GROUPS = buildTierGroups();
-
-const TierInfo: React.FC<TierInfoProps> = ({ tier, subTier, points, winStreak, isMasterIllumineer, masterRank, masterTotal }) => {
-    const color = TIER_COLORS[tier] ?? '#8B8B8B';
-    const nextThreshold = getNextTierThreshold(points);
-    const progress = computeProgress(points);
-    const label = getTierLabel(tier, subTier);
+const TierInfo: React.FC<TierInfoProps> = ({ tier, subTier, points, winStreak, isMasterIllumineer, masterRank, masterTotal, tierConfig }) => {
     const [rankInfoOpen, setRankInfoOpen] = useState(false);
 
+    const tierGroups = useMemo(
+        () => (tierConfig ? buildTierGroups(tierConfig.tierProgression) : []),
+        [tierConfig]
+    );
+
+    if (!tierConfig) return null;
+
+    const color = TIER_COLORS[tier] ?? '#8B8B8B';
+    const label = getTierLabel(tier, subTier);
+
+    // Next threshold for progress bar
+    let nextThreshold: number | null = null;
+    for (const t of tierConfig.tierProgression) {
+        if (t.pointsThreshold > points) {
+            nextThreshold = t.pointsThreshold;
+            break;
+        }
+    }
+    const progress = computeProgress(points, tierConfig.tierProgression);
+
     // Win streak — only relevant for streak-eligible tiers
-    const hasStreakBonus = TIER_THRESHOLDS.some((t) => t.tier === tier && t.hasStreakBonus);
+    const hasStreakBonus = tierConfig.tierProgression.some((t) => t.tier === tier && t.hasStreakBonus);
     const effectiveStreak = winStreak ?? 0;
-    const nextWinBonus = getStreakBonus(effectiveStreak + 1);
+
+    // Inline streak bonus computation
+    let nextWinBonus = 0;
+    for (const entry of tierConfig.streakBonuses) {
+        if (effectiveStreak + 1 >= entry.consecutiveWins) {
+            nextWinBonus = entry.bonusPoints;
+        }
+    }
+
+    // Lowest streak bonus for the "Win 2 in a row" hint
+    const minStreakBonus = tierConfig.streakBonuses.length > 0 ? tierConfig.streakBonuses[0].bonusPoints : 3;
 
     return (
         <>
@@ -172,7 +200,7 @@ const TierInfo: React.FC<TierInfoProps> = ({ tier, subTier, points, winStreak, i
                             ) : (
                                 <span className="text-muted-foreground">
                                     Win 2 in a row for{' '}
-                                    <span className="font-semibold text-emerald-400">+3 bonus pts</span>
+                                    <span className="font-semibold text-emerald-400">+{minStreakBonus} bonus pts</span>
                                 </span>
                             )}
                         </div>
@@ -194,13 +222,13 @@ const TierInfo: React.FC<TierInfoProps> = ({ tier, subTier, points, winStreak, i
                         <span>Within the same tier you can always lose sub-ranks — defeats cost you points and can drop you from Rank IV back to Rank I.</span>
                     </div>
 
-                    {TIER_GROUPS.map(({ tier: groupTier, rows, winPoints, lossPoints }, groupIndex) => {
+                    {tierGroups.map(({ tier: groupTier, rows, winPoints, lossPoints }, groupIndex) => {
                         const tierColor = TIER_COLORS[groupTier];
                         const isTierActive = groupTier === tier;
-                        const nextGroup = TIER_GROUPS[groupIndex + 1];
+                        const nextGroup = tierGroups[groupIndex + 1];
                         // The inter-tier boundary rule is determined by whether Rank I of the next tier can de-rank
                         const boundaryProtected = nextGroup ? !nextGroup.rows[0].canDeRank : null;
-                        const groupHasStreakBonus = TIER_THRESHOLDS.some((t) => t.tier === groupTier && t.hasStreakBonus);
+                        const groupHasStreakBonus = tierConfig.tierProgression.some((t) => t.tier === groupTier && t.hasStreakBonus);
 
                         return (
                             <React.Fragment key={groupTier}>
@@ -295,7 +323,7 @@ const TierInfo: React.FC<TierInfoProps> = ({ tier, subTier, points, winStreak, i
                             <span className="text-[10px] text-muted-foreground ml-1">(resets on loss)</span>
                         </div>
                         <div className="grid grid-cols-2 gap-x-4 gap-y-1">
-                            {STREAK_BONUSES.map(({ consecutiveWins, bonusPoints }) => (
+                            {tierConfig.streakBonuses.map(({ consecutiveWins, bonusPoints }) => (
                                 <div key={consecutiveWins} className="flex items-center gap-1.5 text-xs">
                                     <span className="text-orange-300 font-semibold w-16 shrink-0">
                                         {consecutiveWins} wins in a row
@@ -327,14 +355,19 @@ const HomePageStatsPanel: React.FC = () => {
 
     // Match settings
     const {
-        format,
+        format: rawFormat,
         gamesToWinMode,
         setFormatAndPersist,
         setGamesToWinModeAndPersist,
     } = useMatchSettings();
 
+    // If the persisted format is not ranked-eligible, silently fall back to Core.
+    const format = RANKED_LORCANA_GAME_FORMATS.includes(rawFormat as LorcanaGameFormat)
+        ? (rawFormat as LorcanaGameFormat)
+        : LorcanaGameFormat.Core;
+
     // Ranking
-    const { ranking, masterRanks, isLoading: rankingLoading } = useRankingQuery();
+    const { ranking, masterRanks, tierConfig, isLoading: rankingLoading } = useRankingQuery();
     const rankingKey = `Ranked:${format}:${gamesToWinMode}`;
     const rankingEntry = ranking?.[rankingKey] ?? null;
 
@@ -344,6 +377,7 @@ const HomePageStatsPanel: React.FC = () => {
 
     // Queue state
     const [queueState, setQueueState] = useState(false);
+    const [keepExploring, setKeepExploring] = useState(false);
 
     // Error state
     const [errorModalOpen, setErrorModalOpen] = useState(false);
@@ -442,7 +476,9 @@ const HomePageStatsPanel: React.FC = () => {
 
             setDeckErrorDetails(undefined);
             setErrorTitle('Error');
-            router.push('/quickGame');
+            if (!keepExploring) {
+                router.push('/quickGame');
+            }
         } catch {
             setQueueState(false);
             setErrorTitle('Server error');
@@ -454,13 +490,16 @@ const HomePageStatsPanel: React.FC = () => {
     return (
         <AppCard className="h-full bg-black/60 backdrop-blur-[20px] p-0 border-border text-card-foreground">
             <CardContent className="p-6 space-y-4">
-                {/* Header */}
+                {/* Header — always full opacity */}
                 <h2 className="text-2xl font-semibold text-foreground">
                     Ranked Matches
                 </h2>
 
+                {/* Body — grayed out when inactive */}
+                <div className={!tierConfig?.isActive && !rankingLoading ? 'opacity-50' : undefined}>
+
                 {/* Ranking summary */}
-                {rankingLoading ? (
+                {rankingLoading || !tierConfig ? (
                     <div className="space-y-2 animate-pulse">
                         <div className="h-14 w-full rounded-md bg-white/10" />
                         <div className="h-3 w-full rounded-full bg-white/10" />
@@ -474,17 +513,18 @@ const HomePageStatsPanel: React.FC = () => {
                         isMasterIllumineer={rankingEntry?.isMasterIllumineer}
                         masterRank={masterRanks?.[rankingKey]?.rank}
                         masterTotal={masterRanks?.[rankingKey]?.total}
+                        tierConfig={tierConfig}
                     />
                 )}
 
                 {/* Ranked rules note */}
-                <p className="text-xs text-muted-foreground leading-snug">
+                <p className="text-xs text-muted-foreground leading-snug mt-4">
                     Ranked match against a random opponent of similar skill. Results{' '}
                     <b>affect your ranking</b> and season standings.
                 </p>
 
                 {/* Queue form */}
-                <form onSubmit={handleJoinRankedQueue} className="space-y-4">
+                <form onSubmit={handleJoinRankedQueue} className="space-y-4 mt-4">
                     <FavoriteDeckSelector
                         savedDecks={savedDecks}
                         favouriteDeck={favouriteDeck}
@@ -500,10 +540,27 @@ const HomePageStatsPanel: React.FC = () => {
                             matchmakingType="Ranked"
                         />
                     </div>
-                    <AppButton type="submit" disabled={queueState} className="block mx-auto">
-                        {queueState ? 'Joining queue...' : 'Join Ranked Queue'}
-                    </AppButton>
+                    <div className="flex items-center justify-center gap-4">
+                        <AppButton type="submit" disabled={queueState || !tierConfig?.isActive} className="">
+                            {queueState ? 'Joining queue...' : 'Join Ranked Queue'}
+                        </AppButton>
+                        <label className="flex items-center gap-2 cursor-pointer select-none">
+                            <button
+                                type="button"
+                                role="switch"
+                                aria-checked={keepExploring}
+                                onClick={() => setKeepExploring((v) => !v)}
+                                className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${keepExploring ? 'bg-primary' : 'bg-input'}`}
+                            >
+                                <span
+                                    className={`pointer-events-none inline-block h-4 w-4 rounded-full bg-white shadow-lg ring-0 transition-transform duration-200 ease-in-out ${keepExploring ? 'translate-x-4' : 'translate-x-0'}`}
+                                />
+                            </button>
+                            <span className="text-xs text-muted-foreground">Keep exploring</span>
+                        </label>
+                    </div>
                 </form>
+                </div>
             </CardContent>
 
             <ErrorModal

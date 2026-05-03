@@ -1,12 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { apiClient } from "@/app/_hooks/data/apiClient";
 import { RANKING_QUERY_KEYS } from "./queryKeys";
-import type { IRankingSummary } from "@/app/_constants/rankingTypes";
+import type { IRankingSummary, IRankingTierConfig } from "@/app/_constants/rankingTypes";
 
 interface RankingResponse {
     success: boolean;
     ranking: Record<string, IRankingSummary> | null;
     masterRanks?: Record<string, { rank: number; total: number }>;
+    tierConfig?: IRankingTierConfig;
 }
 
 async function fetchRanking(): Promise<RankingResponse> {
@@ -26,6 +27,7 @@ export function useRankingQuery() {
     return {
         ranking: query.data?.ranking ?? null,
         masterRanks: query.data?.masterRanks ?? null,
+        tierConfig: query.data?.tierConfig ?? null,
         isLoading: query.isLoading,
         error: query.error,
         refetch: query.refetch,

@@ -6,6 +6,8 @@ import {
     LorcanaGameFormat,
     ENABLED_LORCANA_GAME_FORMATS,
     LORCANA_GAME_FORMATS,
+    RANKED_LORCANA_GAME_FORMATS,
+    RANKED_ACTIVE_FORMATS,
 } from '@/app/_constants/constants';
 import { cn } from '@/lib/utils';
 import { Gamepad2, User } from 'lucide-react';
@@ -88,11 +90,15 @@ export const MatchSettingsGroup: React.FC<MatchSettingsGroupProps> = ({
                             </SelectValue>
                         </SelectTrigger>
                         <SelectContent>
-                            {LORCANA_GAME_FORMATS.map((fmt) => (
+                            {(matchmakingType === 'Ranked' ? RANKED_LORCANA_GAME_FORMATS : LORCANA_GAME_FORMATS).map((fmt) => (
                                 <SelectItem
                                     key={fmt}
                                     value={fmt}
-                                    disabled={!ENABLED_LORCANA_GAME_FORMATS.includes(fmt)}
+                                    disabled={
+                                        matchmakingType === 'Ranked'
+                                            ? !RANKED_ACTIVE_FORMATS.includes(fmt)
+                                            : !ENABLED_LORCANA_GAME_FORMATS.includes(fmt)
+                                    }
                                 >
                                     <FormatBadge
                                         format={fmt}
