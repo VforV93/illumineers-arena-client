@@ -4,6 +4,7 @@ import React, { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { AppCard, CardContent } from '@/app/_components/ui/AppCard/AppCard';
+import { AppDialog } from '@/app/_components/ui/AppDialog/AppDialog';
 import { Button } from '@/app/_components/ui/button';
 import { cn } from '@/lib/utils';
 import { useOngoingGamesQuery } from '@/app/_hooks/queries/useOngoingGamesQuery';
@@ -131,6 +132,7 @@ const HomePageOngoingGamesTable: React.FC<HomePageOngoingGamesTableProps> = ({
     const [formatFilter, setFormatFilter] = useState<FormatFilter>('all');
     const [modeFilter, setModeFilter] = useState<ModeFilter>('all');
     const [selectedInks, setSelectedInks] = useState<Set<string>>(new Set());
+    const [spectateErrorOpen, setSpectateErrorOpen] = useState(false);
 
     const toggleName = (id: string) =>
         setExpandedNames((prev) => {
@@ -246,10 +248,11 @@ const HomePageOngoingGamesTable: React.FC<HomePageOngoingGamesTableProps> = ({
             if (responseData.success) {
                 router.push(`/GameBoard?spectator=true&gameId=${gameId}`);
             } else {
-                console.error('Failed to join as spectator:', responseData.message);
+                setSpectateErrorOpen(true);
             }
         } catch (err) {
             console.error('Error joining as spectator:', err);
+            setSpectateErrorOpen(true);
         }
     };
 
@@ -264,6 +267,7 @@ const HomePageOngoingGamesTable: React.FC<HomePageOngoingGamesTableProps> = ({
         viewMode === 'ranked' ? 'ranked' : viewMode === 'casual' ? 'casual' : '';
 
     return (
+        <>
         <AppCard
             className={cn(
                 'h-full bg-black/60 backdrop-blur-[20px] p-0 border-border text-card-foreground',
@@ -690,6 +694,15 @@ const HomePageOngoingGamesTable: React.FC<HomePageOngoingGamesTableProps> = ({
                 </div>
             </CardContent>
         </AppCard>
+        <AppDialog
+            open={spectateErrorOpen}
+            onOpenChange={setSpectateErrorOpen}
+            title="Can't spectate this game"
+            description="You are one of the players in this game. Go back to your active game by clicking Continue Game in the top bar."
+        >
+            {null}
+        </AppDialog>
+        </>
     );
 };
 
