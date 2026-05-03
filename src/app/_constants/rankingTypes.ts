@@ -11,7 +11,13 @@ export interface IRankingSummary {
     tier?: RankTier;
     subTier?: number | null;
     points?: number;
+    winStreak?: number;
     isMasterIllumineer?: boolean;
+}
+
+export interface IStreakBonus {
+    consecutiveWins: number;
+    bonusPoints: number;
 }
 
 export interface IGlicko2Rating {
@@ -56,24 +62,25 @@ export const TIER_THRESHOLDS: {
     winPoints: number;
     lossPoints: number;
     canDeRank: boolean;
+    hasStreakBonus: boolean;
 }[] = [
-    { tier: RankTier.InkInitiate,      subTier: 1,    pointsThreshold: 0,    winPoints: 10, lossPoints: 0,   canDeRank: false },
-    { tier: RankTier.InkInitiate,      subTier: 2,    pointsThreshold: 30,   winPoints: 10, lossPoints: 0,   canDeRank: false },
-    { tier: RankTier.InkInitiate,      subTier: 3,    pointsThreshold: 60,   winPoints: 10, lossPoints: 0,   canDeRank: false },
-    { tier: RankTier.InkInitiate,      subTier: 4,    pointsThreshold: 110,  winPoints: 10, lossPoints: 0,   canDeRank: false },
-    { tier: RankTier.GlimmerCaller,    subTier: 1,    pointsThreshold: 160,  winPoints: 10, lossPoints: -5,  canDeRank: false },
-    { tier: RankTier.GlimmerCaller,    subTier: 2,    pointsThreshold: 210,  winPoints: 10, lossPoints: -5,  canDeRank: true  },
-    { tier: RankTier.GlimmerCaller,    subTier: 3,    pointsThreshold: 260,  winPoints: 10, lossPoints: -5,  canDeRank: true  },
-    { tier: RankTier.GlimmerCaller,    subTier: 4,    pointsThreshold: 320,  winPoints: 10, lossPoints: -5,  canDeRank: true  },
-    { tier: RankTier.LoreSeeker,       subTier: 1,    pointsThreshold: 385,  winPoints: 10, lossPoints: -5,  canDeRank: false },
-    { tier: RankTier.LoreSeeker,       subTier: 2,    pointsThreshold: 455,  winPoints: 10, lossPoints: -5,  canDeRank: true  },
-    { tier: RankTier.LoreSeeker,       subTier: 3,    pointsThreshold: 530,  winPoints: 10, lossPoints: -5,  canDeRank: true  },
-    { tier: RankTier.LoreSeeker,       subTier: 4,    pointsThreshold: 650,  winPoints: 10, lossPoints: -5,  canDeRank: true  },
-    { tier: RankTier.IlluminaryAdept,  subTier: 1,    pointsThreshold: 770,  winPoints: 10, lossPoints: -7, canDeRank: true  },
-    { tier: RankTier.IlluminaryAdept,  subTier: 2,    pointsThreshold: 920,  winPoints: 10, lossPoints: -7, canDeRank: true  },
-    { tier: RankTier.IlluminaryAdept,  subTier: 3,    pointsThreshold: 1070, winPoints: 10, lossPoints: -7, canDeRank: true  },
-    { tier: RankTier.IlluminaryAdept,  subTier: 4,    pointsThreshold: 1300, winPoints: 10, lossPoints: -7, canDeRank: true  },
-    { tier: RankTier.MasterIllumineer, subTier: null, pointsThreshold: 1550, winPoints: 10,  lossPoints: -10,   canDeRank: true },
+    { tier: RankTier.InkInitiate, subTier: 1, pointsThreshold: 0, winPoints: 10, lossPoints: 0, canDeRank: false, hasStreakBonus: true },
+    { tier: RankTier.InkInitiate, subTier: 2, pointsThreshold: 30, winPoints: 10, lossPoints: 0, canDeRank: false, hasStreakBonus: true },
+    { tier: RankTier.InkInitiate, subTier: 3, pointsThreshold: 60, winPoints: 10, lossPoints: 0, canDeRank: false, hasStreakBonus: true },
+    { tier: RankTier.InkInitiate, subTier: 4, pointsThreshold: 110, winPoints: 10, lossPoints: 0, canDeRank: false, hasStreakBonus: true },
+    { tier: RankTier.GlimmerCaller, subTier: 1, pointsThreshold: 160, winPoints: 10, lossPoints: -5, canDeRank: false, hasStreakBonus: true },
+    { tier: RankTier.GlimmerCaller, subTier: 2, pointsThreshold: 210, winPoints: 10, lossPoints: -5, canDeRank: true, hasStreakBonus: true },
+    { tier: RankTier.GlimmerCaller, subTier: 3, pointsThreshold: 260, winPoints: 10, lossPoints: -5, canDeRank: true, hasStreakBonus: true },
+    { tier: RankTier.GlimmerCaller, subTier: 4, pointsThreshold: 320, winPoints: 10, lossPoints: -5, canDeRank: true, hasStreakBonus: true },
+    { tier: RankTier.LoreSeeker, subTier: 1, pointsThreshold: 385, winPoints: 10, lossPoints: -7, canDeRank: true, hasStreakBonus: true },
+    { tier: RankTier.LoreSeeker, subTier: 2, pointsThreshold: 455, winPoints: 10, lossPoints: -7, canDeRank: true, hasStreakBonus: true },
+    { tier: RankTier.LoreSeeker, subTier: 3, pointsThreshold: 530, winPoints: 10, lossPoints: -7, canDeRank: true, hasStreakBonus: true },
+    { tier: RankTier.LoreSeeker, subTier: 4, pointsThreshold: 650, winPoints: 10, lossPoints: -7, canDeRank: true, hasStreakBonus: true },
+    { tier: RankTier.IlluminaryAdept, subTier: 1, pointsThreshold: 770, winPoints: 10, lossPoints: -10, canDeRank: true, hasStreakBonus: false },
+    { tier: RankTier.IlluminaryAdept, subTier: 2, pointsThreshold: 920, winPoints: 10, lossPoints: -10, canDeRank: true, hasStreakBonus: false },
+    { tier: RankTier.IlluminaryAdept, subTier: 3, pointsThreshold: 1070, winPoints: 10, lossPoints: -10, canDeRank: true, hasStreakBonus: false },
+    { tier: RankTier.IlluminaryAdept, subTier: 4, pointsThreshold: 1300, winPoints: 10, lossPoints: -10, canDeRank: true, hasStreakBonus: false },
+    { tier: RankTier.MasterIllumineer, subTier: null, pointsThreshold: 1550, winPoints: 0, lossPoints: 0, canDeRank: false, hasStreakBonus: false },
 ];
 
 /**
@@ -106,4 +113,26 @@ export function subTierToRoman(subTier: number | null): string {
     if (subTier == null) return '';
     const romanNumerals: Record<number, string> = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV' };
     return romanNumerals[subTier] ?? String(subTier);
+}
+
+/** Win streak bonus table (mirrors backend RankingTypes.ts) */
+export const STREAK_BONUSES: readonly IStreakBonus[] = [
+    { consecutiveWins: 2, bonusPoints: 3 },
+    { consecutiveWins: 3, bonusPoints: 6 },
+    { consecutiveWins: 4, bonusPoints: 9 },
+    { consecutiveWins: 5, bonusPoints: 12 },
+];
+
+/**
+ * Returns the streak bonus points that apply at a given number of consecutive wins.
+ * Returns 0 for streaks shorter than 2.
+ */
+export function getStreakBonus(consecutiveWins: number): number {
+    let bonus = 0;
+    for (const entry of STREAK_BONUSES) {
+        if (consecutiveWins >= entry.consecutiveWins) {
+            bonus = entry.bonusPoints;
+        }
+    }
+    return bonus;
 }

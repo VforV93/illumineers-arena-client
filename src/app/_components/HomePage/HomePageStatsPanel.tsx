@@ -20,6 +20,8 @@ import {
     getNextTierThreshold,
     TIER_COLORS,
     TIER_THRESHOLDS,
+    STREAK_BONUSES,
+    getStreakBonus,
     subTierToRoman,
 } from '@/app/_constants/rankingTypes';
 import { GamesToWinMode, LorcanaGameFormat } from '@/app/_constants/constants';
@@ -58,6 +60,7 @@ interface TierInfoProps {
     tier: RankTier;
     subTier: number | null;
     points: number;
+    winStreak?: number;
     isMasterIllumineer?: boolean;
     masterRank?: number;
     masterTotal?: number;
@@ -92,12 +95,17 @@ function buildTierGroups(): TierGroup[] {
 
 const TIER_GROUPS = buildTierGroups();
 
-const TierInfo: React.FC<TierInfoProps> = ({ tier, subTier, points, isMasterIllumineer, masterRank, masterTotal }) => {
+const TierInfo: React.FC<TierInfoProps> = ({ tier, subTier, points, winStreak, isMasterIllumineer, masterRank, masterTotal }) => {
     const color = TIER_COLORS[tier] ?? '#8B8B8B';
     const nextThreshold = getNextTierThreshold(points);
     const progress = computeProgress(points);
     const label = getTierLabel(tier, subTier);
     const [rankInfoOpen, setRankInfoOpen] = useState(false);
+
+    // Win streak — only relevant for streak-eligible tiers
+    const hasStreakBonus = TIER_THRESHOLDS.some((t) => t.tier === tier && t.hasStreakBonus);
+    const effectiveStreak = winStreak ?? 0;
+    const nextWinBonus = getStreakBonus(effectiveStreak + 1);
 
     return (
         <>
@@ -143,6 +151,32 @@ const TierInfo: React.FC<TierInfoProps> = ({ tier, subTier, points, isMasterIllu
                             </div>
                         </div>
                     )}
+
+                    {/* Win streak row — only for streak-eligible tiers */}
+                    {hasStreakBonus && !isMasterIllumineer && (
+                        <div className="flex items-center gap-1.5 text-[11px] mt-0.5">
+                            {effectiveStreak >= 1 ? (
+                                <>
+                                    <span title="Win streak">🔥</span>
+                                    <span className="font-semibold text-orange-300">
+                                        {effectiveStreak} Win Streak
+                                    </span>
+                                    <span className="text-muted-foreground">—</span>
+                                    <span className="text-muted-foreground">
+                                        next win:{' '}
+                                        <span className="font-semibold text-emerald-400">
+                                            +{nextWinBonus} bonus pts
+                                        </span>
+                                    </span>
+                                </>
+                            ) : (
+                                <span className="text-muted-foreground">
+                                    Win 2 in a row for{' '}
+                                    <span className="font-semibold text-emerald-400">+3 bonus pts</span>
+                                </span>
+                            )}
+                        </div>
+                    )}
                 </div>
             </div>
 
@@ -166,6 +200,7 @@ const TierInfo: React.FC<TierInfoProps> = ({ tier, subTier, points, isMasterIllu
                         const nextGroup = TIER_GROUPS[groupIndex + 1];
                         // The inter-tier boundary rule is determined by whether Rank I of the next tier can de-rank
                         const boundaryProtected = nextGroup ? !nextGroup.rows[0].canDeRank : null;
+                        const groupHasStreakBonus = TIER_THRESHOLDS.some((t) => t.tier === groupTier && t.hasStreakBonus);
 
                         return (
                             <React.Fragment key={groupTier}>
@@ -182,6 +217,15 @@ const TierInfo: React.FC<TierInfoProps> = ({ tier, subTier, points, isMasterIllu
                                         <span className="text-base font-bold" style={{ color: tierColor }}>
                                             {groupTier}
                                         </span>
+                                        {groupHasStreakBonus && (
+                                            <span
+                                                title="Win streak enabled"
+                                                className="text-sm cursor-default select-none"
+                                                aria-label="Win streak enabled"
+                                            >
+                                                🔥
+                                            </span>
+                                        )}
                                         <div className="ml-auto flex items-center gap-2">
                                             <span className="text-xs font-semibold text-emerald-400">
                                                 +{winPoints} Win
@@ -242,6 +286,26 @@ const TierInfo: React.FC<TierInfoProps> = ({ tier, subTier, points, isMasterIllu
                             </React.Fragment>
                         );
                     })}
+
+                    {/* Win streak bonus section */}
+                    <div className="rounded-md border border-orange-500/25 bg-orange-500/8 px-3 py-2.5 space-y-1.5">
+                        <div className="flex items-center gap-2">
+                            <span>🔥</span>
+                            <span className="text-sm font-semibold text-foreground">Win Streak Bonuses</span>
+                            <span className="text-[10px] text-muted-foreground ml-1">(resets on loss)</span>
+                        </div>
+                        <div className="grid grid-cols-2 gap-x-4 gap-y-1">
+                            {STREAK_BONUSES.map(({ consecutiveWins, bonusPoints }) => (
+                                <div key={consecutiveWins} className="flex items-center gap-1.5 text-xs">
+                                    <span className="text-orange-300 font-semibold w-16 shrink-0">
+                                        {consecutiveWins} wins in a row
+                                    </span>
+                                    <span className="text-muted-foreground">→</span>
+                                    <span className="text-emerald-400 font-semibold">+{bonusPoints} bonus pts</span>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
                 </div>
             </AppDialog>
         </>
@@ -406,6 +470,7 @@ const HomePageStatsPanel: React.FC = () => {
                         tier={currentTier}
                         subTier={currentSubTier}
                         points={currentPoints}
+                        winStreak={rankingEntry?.winStreak}
                         isMasterIllumineer={rankingEntry?.isMasterIllumineer}
                         masterRank={masterRanks?.[rankingKey]?.rank}
                         masterTotal={masterRanks?.[rankingKey]?.total}
