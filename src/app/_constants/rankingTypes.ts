@@ -41,32 +41,39 @@ export interface ITierVisual {
 
 /** Colors for each tier */
 export const TIER_COLORS: Record<RankTier, string> = {
-    [RankTier.InkInitiate]: '#8B8B8B',        // Gray
-    [RankTier.GlimmerCaller]: '#4CAF50',      // Green
-    [RankTier.LoreSeeker]: '#2196F3',         // Blue
-    [RankTier.IlluminaryAdept]: '#9C27B0',    // Purple
-    [RankTier.MasterIllumineer]: '#FFD700',   // Gold
+    [RankTier.InkInitiate]: '#BD6CA9',        // Mauve
+    [RankTier.GlimmerCaller]: '#B0641E',      // Bronze
+    [RankTier.LoreSeeker]: '#A0A0AF',         // Silver
+    [RankTier.IlluminaryAdept]: '#FFC81E',    // Gold
+    [RankTier.MasterIllumineer]: '#4C99F6',   // Platinum
 };
 
-/** Tier progression thresholds (mirrors backend) */
-export const TIER_THRESHOLDS: { tier: RankTier; subTier: number | null; pointsThreshold: number }[] = [
-    { tier: RankTier.InkInitiate, subTier: 1, pointsThreshold: 0 },
-    { tier: RankTier.InkInitiate, subTier: 2, pointsThreshold: 30 },
-    { tier: RankTier.InkInitiate, subTier: 3, pointsThreshold: 60 },
-    { tier: RankTier.InkInitiate, subTier: 4, pointsThreshold: 110 },
-    { tier: RankTier.GlimmerCaller, subTier: 1, pointsThreshold: 160 },
-    { tier: RankTier.GlimmerCaller, subTier: 2, pointsThreshold: 210 },
-    { tier: RankTier.GlimmerCaller, subTier: 3, pointsThreshold: 260 },
-    { tier: RankTier.GlimmerCaller, subTier: 4, pointsThreshold: 320 },
-    { tier: RankTier.LoreSeeker, subTier: 1, pointsThreshold: 385 },
-    { tier: RankTier.LoreSeeker, subTier: 2, pointsThreshold: 455 },
-    { tier: RankTier.LoreSeeker, subTier: 3, pointsThreshold: 530 },
-    { tier: RankTier.LoreSeeker, subTier: 4, pointsThreshold: 650 },
-    { tier: RankTier.IlluminaryAdept, subTier: 1, pointsThreshold: 770 },
-    { tier: RankTier.IlluminaryAdept, subTier: 2, pointsThreshold: 920 },
-    { tier: RankTier.IlluminaryAdept, subTier: 3, pointsThreshold: 1070 },
-    { tier: RankTier.IlluminaryAdept, subTier: 4, pointsThreshold: 1300 },
-    { tier: RankTier.MasterIllumineer, subTier: null, pointsThreshold: 1550 },
+/** Tier progression thresholds (mirrors backend RankingTypes.ts) */
+export const TIER_THRESHOLDS: {
+    tier: RankTier;
+    subTier: number | null;
+    pointsThreshold: number;
+    winPoints: number;
+    lossPoints: number;
+    canDeRank: boolean;
+}[] = [
+    { tier: RankTier.InkInitiate,      subTier: 1,    pointsThreshold: 0,    winPoints: 10, lossPoints: 0,   canDeRank: false },
+    { tier: RankTier.InkInitiate,      subTier: 2,    pointsThreshold: 30,   winPoints: 10, lossPoints: 0,   canDeRank: false },
+    { tier: RankTier.InkInitiate,      subTier: 3,    pointsThreshold: 60,   winPoints: 10, lossPoints: 0,   canDeRank: false },
+    { tier: RankTier.InkInitiate,      subTier: 4,    pointsThreshold: 110,  winPoints: 10, lossPoints: 0,   canDeRank: false },
+    { tier: RankTier.GlimmerCaller,    subTier: 1,    pointsThreshold: 160,  winPoints: 10, lossPoints: -5,  canDeRank: false },
+    { tier: RankTier.GlimmerCaller,    subTier: 2,    pointsThreshold: 210,  winPoints: 10, lossPoints: -5,  canDeRank: true  },
+    { tier: RankTier.GlimmerCaller,    subTier: 3,    pointsThreshold: 260,  winPoints: 10, lossPoints: -5,  canDeRank: true  },
+    { tier: RankTier.GlimmerCaller,    subTier: 4,    pointsThreshold: 320,  winPoints: 10, lossPoints: -5,  canDeRank: true  },
+    { tier: RankTier.LoreSeeker,       subTier: 1,    pointsThreshold: 385,  winPoints: 10, lossPoints: -5,  canDeRank: false },
+    { tier: RankTier.LoreSeeker,       subTier: 2,    pointsThreshold: 455,  winPoints: 10, lossPoints: -5,  canDeRank: true  },
+    { tier: RankTier.LoreSeeker,       subTier: 3,    pointsThreshold: 530,  winPoints: 10, lossPoints: -5,  canDeRank: true  },
+    { tier: RankTier.LoreSeeker,       subTier: 4,    pointsThreshold: 650,  winPoints: 10, lossPoints: -5,  canDeRank: true  },
+    { tier: RankTier.IlluminaryAdept,  subTier: 1,    pointsThreshold: 770,  winPoints: 10, lossPoints: -7, canDeRank: true  },
+    { tier: RankTier.IlluminaryAdept,  subTier: 2,    pointsThreshold: 920,  winPoints: 10, lossPoints: -7, canDeRank: true  },
+    { tier: RankTier.IlluminaryAdept,  subTier: 3,    pointsThreshold: 1070, winPoints: 10, lossPoints: -7, canDeRank: true  },
+    { tier: RankTier.IlluminaryAdept,  subTier: 4,    pointsThreshold: 1300, winPoints: 10, lossPoints: -7, canDeRank: true  },
+    { tier: RankTier.MasterIllumineer, subTier: null, pointsThreshold: 1550, winPoints: 10,  lossPoints: -10,   canDeRank: true },
 ];
 
 /**

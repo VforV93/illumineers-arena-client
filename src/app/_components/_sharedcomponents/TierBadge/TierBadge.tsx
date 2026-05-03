@@ -17,13 +17,12 @@ const TIER_BADGE_IMAGES: Record<RankTier, string> = {
     [RankTier.MasterIllumineer]: '/lorcana/badges/platinum.png',
 };
 
-/** Glow per tier using CSS filter drop-shadow(x y blur color) */
 const TIER_GLOW: Record<RankTier, string> = {
-    [RankTier.InkInitiate]: '0 0 6px rgba(189, 108, 169, 0.7)',
-    [RankTier.GlimmerCaller]: '0 0 7px rgba(176,100,30,0.8)',
-    [RankTier.LoreSeeker]: '0 0 7px rgba(160,160,175,0.8)',
-    [RankTier.IlluminaryAdept]: '0 0 8px rgba(255,200,30,0.85)',
-    [RankTier.MasterIllumineer]: '0 0 10px rgba(76, 153, 246, 0.9)',
+    [RankTier.InkInitiate]: '0 0 6px rgba(189, 108, 169, 0.7)',   // #BD6CA9
+    [RankTier.GlimmerCaller]: '0 0 7px rgba(176, 100, 30, 0.8)',  // #B0641E
+    [RankTier.LoreSeeker]: '0 0 7px rgba(160, 160, 175, 0.8)',    // #A0A0AF
+    [RankTier.IlluminaryAdept]: '0 0 8px rgba(255, 200, 30, 0.85)', // #FFC81E
+    [RankTier.MasterIllumineer]: '0 0 10px rgba(76, 153, 246, 0.9)', // #4C99F6
 };
 
 const sizePx = {

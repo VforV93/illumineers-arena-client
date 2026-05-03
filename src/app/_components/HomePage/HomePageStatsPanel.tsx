@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AppCard, CardContent } from '@/app/_components/ui/AppCard/AppCard';
 import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
+import { AppDialog } from '@/app/_components/ui/AppDialog/AppDialog';
 import { useUser } from '@/app/_contexts/User.context';
 import { useDecksQuery } from '@/app/_hooks/queries/deck/useDecksQuery';
 import { useRankingQuery } from '@/app/_hooks/queries/useRankingQuery';
@@ -19,11 +20,11 @@ import {
     getNextTierThreshold,
     TIER_COLORS,
     TIER_THRESHOLDS,
+    subTierToRoman,
 } from '@/app/_constants/rankingTypes';
 import { GamesToWinMode, LorcanaGameFormat } from '@/app/_constants/constants';
 import { getUserPayload } from '@/app/_utils/DeckStorageUtils';
 import { parseInputAsDeckData, DeckJSON } from '@/app/_utils/checkJson';
-import { TITLE_LOWER } from '@/app/_utils/commonStrings';
 import {
     DeckValidationFailureReason,
     IDeckValidationFailures,
@@ -62,49 +63,188 @@ interface TierInfoProps {
     masterTotal?: number;
 }
 
+interface TierSubRow { subTier: number | null; from: number; to: number | null; winPoints: number; lossPoints: number; canDeRank: boolean }
+interface TierGroup { tier: RankTier; rows: TierSubRow[]; winPoints: number; lossPoints: number }
+
+/** Groups TIER_THRESHOLDS by tier, preserving order */
+function buildTierGroups(): TierGroup[] {
+    const map = new Map<RankTier, TierSubRow[]>();
+    TIER_THRESHOLDS.forEach((entry, i) => {
+        const next = TIER_THRESHOLDS[i + 1];
+        const row: TierSubRow = {
+            subTier: entry.subTier,
+            from: entry.pointsThreshold,
+            to: next ? next.pointsThreshold - 1 : null,
+            winPoints: entry.winPoints,
+            lossPoints: entry.lossPoints,
+            canDeRank: entry.canDeRank,
+        };
+        if (!map.has(entry.tier)) map.set(entry.tier, []);
+        map.get(entry.tier)!.push(row);
+    });
+    return Array.from(map.entries()).map(([tier, rows]) => ({
+        tier,
+        rows,
+        winPoints: rows[0].winPoints,
+        lossPoints: rows[0].lossPoints,
+    }));
+}
+
+const TIER_GROUPS = buildTierGroups();
+
 const TierInfo: React.FC<TierInfoProps> = ({ tier, subTier, points, isMasterIllumineer, masterRank, masterTotal }) => {
     const color = TIER_COLORS[tier] ?? '#8B8B8B';
     const nextThreshold = getNextTierThreshold(points);
     const progress = computeProgress(points);
     const label = getTierLabel(tier, subTier);
+    const [rankInfoOpen, setRankInfoOpen] = useState(false);
 
     return (
-        <div className="flex items-center gap-3">
-            <TierBadge tier={tier} subTier={subTier} size="lg" />
-            <div className="flex flex-col flex-1 gap-1">
-                <div className="flex items-baseline justify-between">
-                    <span className="text-sm font-semibold text-foreground">{label}</span>
-                    {isMasterIllumineer && masterRank != null ? (
-                        <span className="text-xs text-muted-foreground">
-                            Rank <span className="font-semibold text-amber-300">#{masterRank}</span>
-                            {masterTotal != null && <span> of {masterTotal}</span>}
-                        </span>
-                    ) : null}
+        <>
+            <div className="flex items-center gap-3">
+                <TierBadge tier={tier} subTier={subTier} size="lg" />
+                <div className="flex flex-col flex-1 gap-1">
+                    <div className="flex items-center gap-1.5">
+                        <span className="text-sm font-semibold text-foreground">{label}</span>
+                        <button
+                            type="button"
+                            onClick={() => setRankInfoOpen(true)}
+                            className="w-[16px] h-[16px] min-w-[16px] p-0 text-[10px] font-bold rounded bg-white/10 text-primary cursor-pointer hover:bg-white/15 leading-none inline-flex items-center justify-center"
+                            aria-label="View all rank tiers and point ranges"
+                        >
+                            ?
+                        </button>
+                        {isMasterIllumineer && masterRank != null && (
+                            <span className="ml-auto text-xs text-muted-foreground">
+                                Rank <span className="font-semibold text-amber-300">#{masterRank}</span>
+                                {masterTotal != null && <span> of {masterTotal}</span>}
+                            </span>
+                        )}
+                    </div>
+                    {isMasterIllumineer ? (
+                        <div className="text-[10px] text-muted-foreground">
+                            Ranked by MMR among all Master Illumineers
+                        </div>
+                    ) : (
+                        <div className="space-y-0.5">
+                            <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+                                <div
+                                    className="h-full rounded-full transition-all duration-500"
+                                    style={{ width: `${progress}%`, backgroundColor: color }}
+                                />
+                            </div>
+                            <div className="flex justify-between text-[10px] text-muted-foreground">
+                                <span>{points} pts</span>
+                                {nextThreshold !== null ? (
+                                    <span>{nextThreshold} pts</span>
+                                ) : (
+                                    <span>Master Illumineer</span>
+                                )}
+                            </div>
+                        </div>
+                    )}
                 </div>
-                {isMasterIllumineer ? (
-                    <div className="text-[10px] text-muted-foreground">
-                        Ranked by MMR among all Master Illumineers
-                    </div>
-                ) : (
-                    <div className="space-y-0.5">
-                        <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
-                            <div
-                                className="h-full rounded-full transition-all duration-500"
-                                style={{ width: `${progress}%`, backgroundColor: color }}
-                            />
-                        </div>
-                        <div className="flex justify-between text-[10px] text-muted-foreground">
-                            <span>{points} pts</span>
-                            {nextThreshold !== null ? (
-                                <span>{nextThreshold} pts</span>
-                            ) : (
-                                <span>Master Illumineer</span>
-                            )}
-                        </div>
-                    </div>
-                )}
             </div>
-        </div>
+
+            <AppDialog
+                open={rankInfoOpen}
+                onOpenChange={setRankInfoOpen}
+                title="Rank Tiers"
+                description="Points required to reach each rank tier."
+                className="min-w-md"
+            >
+                <div className="space-y-3 max-h-[60vh] overflow-y-auto pr-1">
+                    {/* Global rule */}
+                    <div className="flex items-start gap-2 rounded-md bg-white/5 px-3 py-2 text-xs text-muted-foreground">
+                        <span className="mt-0.5 text-amber-400 shrink-0">★</span>
+                        <span>Within the same tier you can always lose sub-ranks — defeats cost you points and can drop you from Rank IV back to Rank I.</span>
+                    </div>
+
+                    {TIER_GROUPS.map(({ tier: groupTier, rows, winPoints, lossPoints }, groupIndex) => {
+                        const tierColor = TIER_COLORS[groupTier];
+                        const isTierActive = groupTier === tier;
+                        const nextGroup = TIER_GROUPS[groupIndex + 1];
+                        // The inter-tier boundary rule is determined by whether Rank I of the next tier can de-rank
+                        const boundaryProtected = nextGroup ? !nextGroup.rows[0].canDeRank : null;
+
+                        return (
+                            <React.Fragment key={groupTier}>
+                                <div
+                                    className="rounded-md px-3 py-2.5 space-y-2"
+                                    style={{
+                                        backgroundColor: isTierActive ? `${tierColor}15` : 'rgba(255,255,255,0.05)',
+                                        border: isTierActive ? `1px solid rgba(255,255,255,0.4)` : '1px solid transparent',
+                                    }}
+                                >
+                                    {/* Tier header */}
+                                    <div className="flex items-center gap-3">
+                                        <TierBadge tier={groupTier} subTier={null} size="md" />
+                                        <span className="text-base font-bold" style={{ color: tierColor }}>
+                                            {groupTier}
+                                        </span>
+                                        <div className="ml-auto flex items-center gap-2">
+                                            <span className="text-xs font-semibold text-emerald-400">
+                                                +{winPoints} Win
+                                            </span>
+                                            <span className="text-xs font-semibold text-rose-400">
+                                                {lossPoints === 0 ? '±0' : lossPoints} Loss
+                                            </span>
+                                            {isTierActive && (
+                                                <span className="text-[10px] font-semibold text-white/60 uppercase tracking-wide border border-white/20 rounded px-1">
+                                                    Current
+                                                </span>
+                                            )}
+                                        </div>
+                                    </div>
+                                    {/* Sub-tier rows */}
+                                    <div className="space-y-1">
+                                        {rows.map((row) => {
+                                            const roman = subTierToRoman(row.subTier);
+                                            const range = row.to !== null
+                                                ? `${row.from} – ${row.to} pts`
+                                                : `${row.from}+ pts`;
+                                            const isActiveRow = isTierActive && row.subTier === subTier;
+                                            return (
+                                                <div
+                                                    key={roman || groupTier}
+                                                    className="flex items-center gap-2 rounded px-1.5 py-1"
+                                                    style={isActiveRow ? { backgroundColor: `${tierColor}25` } : undefined}
+                                                >
+                                                    {roman && (
+                                                        <span
+                                                            className="text-xs font-semibold w-14 shrink-0"
+                                                            style={{ color: isActiveRow ? tierColor : 'var(--muted-foreground)' }}
+                                                        >
+                                                            Rank {roman}
+                                                        </span>
+                                                    )}
+                                                    <span className="text-xs text-muted-foreground tabular-nums">
+                                                        {range}
+                                                    </span>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+
+                                {/* Inter-tier boundary note */}
+                                {nextGroup && (
+                                    <div className="flex items-center gap-2 px-2">
+                                        <div className="flex-1 h-px bg-white/10" />
+                                        <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full ${boundaryProtected ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'}`}>
+                                            {boundaryProtected
+                                                ? `Reaching ${nextGroup.tier} protects you from dropping back`
+                                                : `Reaching ${nextGroup.tier} does not protect you — you can still drop back`}
+                                        </span>
+                                        <div className="flex-1 h-px bg-white/10" />
+                                    </div>
+                                )}
+                            </React.Fragment>
+                        );
+                    })}
+                </div>
+            </AppDialog>
+        </>
     );
 };
 
