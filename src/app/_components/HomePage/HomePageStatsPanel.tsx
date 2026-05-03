@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AppCard, CardContent } from '@/app/_components/ui/AppCard/AppCard';
 import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
@@ -34,6 +34,7 @@ import {
     DeckValidationFailureReason,
     IDeckValidationFailures,
 } from '@/app/_validators/DeckValidation/DeckValidationTypes';
+import { TrophyIcon } from 'lucide-react';
 
 // ---------------------------------------------------------------------------
 // Sub-component: Tier info section shown when the player has ranking data
@@ -107,6 +108,95 @@ const TierInfo: React.FC<TierInfoProps> = ({ tier, subTier, points, winStreak, i
 
     // Lowest streak bonus for the "Win 2 in a row" hint
     const minStreakBonus = tierConfig.streakBonuses.length > 0 ? tierConfig.streakBonuses[0].bonusPoints : 3;
+
+    const renderInterTierBoundary = (groupIndex: number) => {
+        const nextGroup = tierGroups[groupIndex + 1];
+        if (!nextGroup) return null;
+        const boundaryProtected = !nextGroup.rows[0].canDeRank;
+        return (
+            <div className="flex items-center gap-2 px-2">
+                <div className="flex-1 h-px bg-white/10" />
+                <span
+                    className={`text-[10px] font-medium px-2 py-0.5 rounded-full ${
+                        boundaryProtected ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'
+                    }`}
+                >
+                    {boundaryProtected
+                        ? `Reaching ${nextGroup.tier} protects you from dropping back`
+                        : `Reaching ${nextGroup.tier} does not protect you — you can still drop back`}
+                </span>
+                <div className="flex-1 h-px bg-white/10" />
+            </div>
+        );
+    };
+
+    const renderTierGroupCard = (groupIndex: number) => {
+        const { tier: groupTier, rows, winPoints, lossPoints } = tierGroups[groupIndex];
+        const tierColor = TIER_COLORS[groupTier];
+        const isTierActive = groupTier === tier;
+        const groupHasStreakBonus = tierConfig.tierProgression.some((t) => t.tier === groupTier && t.hasStreakBonus);
+        return (
+            <div
+                key={groupTier}
+                className="rounded-md px-3 py-2.5 space-y-2"
+                style={{
+                    backgroundColor: isTierActive ? `${tierColor}15` : 'rgba(255,255,255,0.05)',
+                    border: isTierActive ? `1px solid rgba(255,255,255,0.4)` : '1px solid transparent',
+                }}
+            >
+                <div className="flex items-center gap-3">
+                    <TierBadge tier={groupTier} subTier={null} size="md" />
+                    <span className="text-base font-bold" style={{ color: tierColor }}>
+                        {groupTier}
+                    </span>
+                    {groupHasStreakBonus && (
+                        <span
+                            title="Win streak enabled"
+                            className="text-sm cursor-default select-none"
+                            aria-label="Win streak enabled"
+                        >
+                            🔥
+                        </span>
+                    )}
+                    <div className="ml-auto flex items-center gap-2">
+                        <span className="text-xs font-semibold text-emerald-400">+{winPoints} Win</span>
+                        <span className="text-xs font-semibold text-rose-400">
+                            {lossPoints === 0 ? '±0' : lossPoints} Loss
+                        </span>
+                        {isTierActive && (
+                            <span className="text-[10px] font-semibold text-white/60 uppercase tracking-wide border border-white/20 rounded px-1">
+                                Current
+                            </span>
+                        )}
+                    </div>
+                </div>
+                <div className="space-y-1">
+                    {rows.map((row) => {
+                        const roman = subTierToRoman(row.subTier);
+                        const range = row.to !== null ? `${row.from} – ${row.to} pts` : `${row.from}+ pts`;
+                        const isActiveRow = isTierActive && row.subTier === subTier;
+                        return (
+                            <div
+                                key={roman != null ? `${groupTier}-r${roman}` : `${groupTier}-s${row.subTier}`}
+                                className="flex items-center gap-2 rounded px-1.5 py-1"
+                                style={isActiveRow ? { backgroundColor: `${tierColor}25` } : undefined}
+                            >
+                                {roman && (
+                                    <span
+                                        className="text-xs font-semibold w-14 shrink-0"
+                                        style={{ color: isActiveRow ? tierColor : 'var(--muted-foreground)' }}
+                                    >
+                                        Rank {roman}
+                                    </span>
+                                )}
+                                <span className="text-xs text-muted-foreground tabular-nums">{range}</span>
+                            </div>
+                        );
+                    })}
+                </div>
+            </div>
+        );
+    };
 
     return (
         <>
@@ -198,127 +288,67 @@ const TierInfo: React.FC<TierInfoProps> = ({ tier, subTier, points, winStreak, i
                 onOpenChange={setRankInfoOpen}
                 title="Rank Tiers"
                 description="Points required to reach each rank tier."
-                className="min-w-md"
+                className="w-[min(96vw,72rem)] max-w-6xl sm:w-[min(96vw,72rem)]"
             >
-                <div className="space-y-3 max-h-[60vh] overflow-y-auto pr-1">
-                    {/* Global rule */}
-                    <div className="flex items-start gap-2 rounded-md bg-white/5 px-3 py-2 text-xs text-muted-foreground">
-                        <span className="mt-0.5 text-amber-400 shrink-0">★</span>
-                        <span>Within the same tier you can always lose sub-ranks — defeats cost you points and can drop you from Rank IV back to Rank I.</span>
+                <div className="space-y-3 max-h-[min(75vh,800px)] overflow-y-auto pr-1">
+                    <div className="flex flex-col gap-3 md:flex-row md:items-stretch md:gap-4">
+                        {/* Global rule */}
+                        <div className="flex min-w-0 flex-1 items-start gap-2 rounded-md bg-white/5 px-3 py-2 text-xs text-muted-foreground">
+                            <span className="mt-0.5 text-amber-400 shrink-0">★</span>
+                            <span>Within the same tier you can always lose sub-ranks — defeats cost you points and can drop you from Rank IV back to Rank I.</span>
+                        </div>
+
+                        {/* Win streak bonus section */}
+                        <div className="min-w-0 flex-1 space-y-1.5 rounded-md border border-orange-500/25 bg-orange-500/8 px-3 py-2.5">
+                            <div className="flex items-center justify-center gap-2">
+                                <span>🔥</span>
+                                <span className="text-sm font-semibold text-foreground">Win Streak Bonuses</span>
+                                <span className="text-[10px] text-muted-foreground ml-1">(resets on loss)</span>
+                            </div>
+                            <div className="grid grid-cols-2 gap-x-4 gap-y-1">
+                                {tierConfig.streakBonuses.map(({ consecutiveWins, bonusPoints }) => (
+                                    <div key={consecutiveWins} className="flex items-center justify-center gap-1.5 text-xs">
+                                        <span className="text-orange-300 font-semibold">
+                                            {consecutiveWins} wins in a row
+                                        </span>
+                                        <span className="text-muted-foreground">→</span>
+                                        <span className="text-emerald-400 font-semibold">+{bonusPoints} bonus pts</span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
                     </div>
 
-                    {tierGroups.map(({ tier: groupTier, rows, winPoints, lossPoints }, groupIndex) => {
-                        const tierColor = TIER_COLORS[groupTier];
-                        const isTierActive = groupTier === tier;
-                        const nextGroup = tierGroups[groupIndex + 1];
-                        // The inter-tier boundary rule is determined by whether Rank I of the next tier can de-rank
-                        const boundaryProtected = nextGroup ? !nextGroup.rows[0].canDeRank : null;
-                        const groupHasStreakBonus = tierConfig.tierProgression.some((t) => t.tier === groupTier && t.hasStreakBonus);
-
+                    {Array.from({ length: Math.ceil(tierGroups.length / 2) }, (_, rowIndex) => {
+                        const i = rowIndex * 2;
+                        const hasPair = i + 1 < tierGroups.length;
                         return (
-                            <React.Fragment key={groupTier}>
+                            <div key={`tier-row-${i}`} className="space-y-2">
                                 <div
-                                    className="rounded-md px-3 py-2.5 space-y-2"
-                                    style={{
-                                        backgroundColor: isTierActive ? `${tierColor}15` : 'rgba(255,255,255,0.05)',
-                                        border: isTierActive ? `1px solid rgba(255,255,255,0.4)` : '1px solid transparent',
-                                    }}
+                                    className={
+                                        hasPair
+                                            ? 'grid grid-cols-1 gap-3 md:grid-cols-2'
+                                            : 'flex w-full justify-center'
+                                    }
                                 >
-                                    {/* Tier header */}
-                                    <div className="flex items-center gap-3">
-                                        <TierBadge tier={groupTier} subTier={null} size="md" />
-                                        <span className="text-base font-bold" style={{ color: tierColor }}>
-                                            {groupTier}
-                                        </span>
-                                        {groupHasStreakBonus && (
-                                            <span
-                                                title="Win streak enabled"
-                                                className="text-sm cursor-default select-none"
-                                                aria-label="Win streak enabled"
-                                            >
-                                                🔥
-                                            </span>
-                                        )}
-                                        <div className="ml-auto flex items-center gap-2">
-                                            <span className="text-xs font-semibold text-emerald-400">
-                                                +{winPoints} Win
-                                            </span>
-                                            <span className="text-xs font-semibold text-rose-400">
-                                                {lossPoints === 0 ? '±0' : lossPoints} Loss
-                                            </span>
-                                            {isTierActive && (
-                                                <span className="text-[10px] font-semibold text-white/60 uppercase tracking-wide border border-white/20 rounded px-1">
-                                                    Current
-                                                </span>
-                                            )}
+                                    {hasPair ? (
+                                        <>
+                                            {renderTierGroupCard(i)}
+                                            {renderTierGroupCard(i + 1)}
+                                        </>
+                                    ) : (
+                                        <div className="w-full max-w-full md:max-w-[calc((100%_-_0.75rem)/2)]">
+                                            {renderTierGroupCard(i)}
                                         </div>
-                                    </div>
-                                    {/* Sub-tier rows */}
-                                    <div className="space-y-1">
-                                        {rows.map((row) => {
-                                            const roman = subTierToRoman(row.subTier);
-                                            const range = row.to !== null
-                                                ? `${row.from} – ${row.to} pts`
-                                                : `${row.from}+ pts`;
-                                            const isActiveRow = isTierActive && row.subTier === subTier;
-                                            return (
-                                                <div
-                                                    key={roman || groupTier}
-                                                    className="flex items-center gap-2 rounded px-1.5 py-1"
-                                                    style={isActiveRow ? { backgroundColor: `${tierColor}25` } : undefined}
-                                                >
-                                                    {roman && (
-                                                        <span
-                                                            className="text-xs font-semibold w-14 shrink-0"
-                                                            style={{ color: isActiveRow ? tierColor : 'var(--muted-foreground)' }}
-                                                        >
-                                                            Rank {roman}
-                                                        </span>
-                                                    )}
-                                                    <span className="text-xs text-muted-foreground tabular-nums">
-                                                        {range}
-                                                    </span>
-                                                </div>
-                                            );
-                                        })}
-                                    </div>
+                                    )}
                                 </div>
-
-                                {/* Inter-tier boundary note */}
-                                {nextGroup && (
-                                    <div className="flex items-center gap-2 px-2">
-                                        <div className="flex-1 h-px bg-white/10" />
-                                        <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full ${boundaryProtected ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'}`}>
-                                            {boundaryProtected
-                                                ? `Reaching ${nextGroup.tier} protects you from dropping back`
-                                                : `Reaching ${nextGroup.tier} does not protect you — you can still drop back`}
-                                        </span>
-                                        <div className="flex-1 h-px bg-white/10" />
-                                    </div>
-                                )}
-                            </React.Fragment>
+                                <div className="space-y-2">
+                                    {renderInterTierBoundary(i)}
+                                    {i + 1 < tierGroups.length && renderInterTierBoundary(i + 1)}
+                                </div>
+                            </div>
                         );
                     })}
-
-                    {/* Win streak bonus section */}
-                    <div className="rounded-md border border-orange-500/25 bg-orange-500/8 px-3 py-2.5 space-y-1.5">
-                        <div className="flex items-center gap-2">
-                            <span>🔥</span>
-                            <span className="text-sm font-semibold text-foreground">Win Streak Bonuses</span>
-                            <span className="text-[10px] text-muted-foreground ml-1">(resets on loss)</span>
-                        </div>
-                        <div className="grid grid-cols-2 gap-x-4 gap-y-1">
-                            {tierConfig.streakBonuses.map(({ consecutiveWins, bonusPoints }) => (
-                                <div key={consecutiveWins} className="flex items-center gap-1.5 text-xs">
-                                    <span className="text-orange-300 font-semibold w-16 shrink-0">
-                                        {consecutiveWins} wins in a row
-                                    </span>
-                                    <span className="text-muted-foreground">→</span>
-                                    <span className="text-emerald-400 font-semibold">+{bonusPoints} bonus pts</span>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
                 </div>
             </AppDialog>
         </>
@@ -379,6 +409,31 @@ const HomePageStatsPanel: React.FC = () => {
     );
     const seasonFrom = tierConfig?.validFrom ? new Date(tierConfig.validFrom).toLocaleDateString('en-US', dateOptions) : null;
     const seasonTo = tierConfig?.validTo ? new Date(tierConfig.validTo).toLocaleDateString('en-US', dateOptions) : null;
+
+    const [seasonInfoOpen, setSeasonInfoOpen] = useState(false);
+    const seasonInfoLeaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const seasonInfoOpenedByPointerDown = useRef(false);
+    const clearSeasonInfoLeave = () => {
+        if (seasonInfoLeaveTimer.current) {
+            clearTimeout(seasonInfoLeaveTimer.current);
+            seasonInfoLeaveTimer.current = null;
+        }
+    };
+    const scheduleSeasonInfoClose = () => {
+        clearSeasonInfoLeave();
+        seasonInfoLeaveTimer.current = setTimeout(() => {
+            setSeasonInfoOpen(false);
+            seasonInfoLeaveTimer.current = null;
+        }, 200);
+    };
+    useEffect(() => () => clearSeasonInfoLeave(), []);
+    const handleSeasonInfoOpenChange = (open: boolean) => {
+        if (!open) {
+            clearSeasonInfoLeave();
+            seasonInfoOpenedByPointerDown.current = false;
+        }
+        setSeasonInfoOpen(open);
+    };
 
     // Queue state
     const [queueState, setQueueState] = useState(false);
@@ -499,35 +554,65 @@ const HomePageStatsPanel: React.FC = () => {
         <AppCard className="h-full bg-black/60 backdrop-blur-[20px] p-0 border-border text-card-foreground">
             <CardContent className="p-6 space-y-4">
                 {/* Header — always full opacity */}
-                <div className="flex items-center justify-center gap-2">
-                    <h2 className="text-2xl font-semibold text-foreground tracking-widest uppercase">
+                <div className="flex w-full min-h-[2rem] items-center justify-center gap-2 flex-wrap">
+                    <TrophyIcon className="w-6 h-6 text-yellow-500 shrink-0" />
+                    <h2 className="text-2xl font-semibold text-foreground tracking-widest uppercase text-center">
                         Ranked
-                    </h2>
-                    {tierConfig && (
-                        <Popover>
-                            <PopoverTrigger asChild>
-                                <button
-                                    type="button"
-                                    className="w-[18px] h-[18px] min-w-[18px] p-0 text-[10px] font-bold rounded bg-white/10 text-primary cursor-pointer hover:bg-white/15 leading-none inline-flex items-center justify-center"
-                                    aria-label="View season information"
+                        {tierConfig && (
+                            <Popover open={seasonInfoOpen} onOpenChange={handleSeasonInfoOpenChange} modal={false}>
+                                <PopoverTrigger asChild>
+                                    <span
+                                        role="button"
+                                        tabIndex={0}
+                                        className="ml-2 text-xs font-medium tracking-tight normal-case text-[#FF9800] cursor-help underline decoration-dotted decoration-[#FF9800] underline-offset-2 [text-decoration-skip-ink:none]"
+                                        aria-label="View season information"
+                                        onPointerDown={() => {
+                                            seasonInfoOpenedByPointerDown.current = true;
+                                        }}
+                                        onPointerEnter={() => {
+                                            clearSeasonInfoLeave();
+                                            setSeasonInfoOpen(true);
+                                        }}
+                                        onPointerLeave={() => {
+                                            if (seasonInfoOpenedByPointerDown.current) return;
+                                            scheduleSeasonInfoClose();
+                                        }}
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter' || e.key === ' ') {
+                                                e.preventDefault();
+                                                setSeasonInfoOpen((o) => !o);
+                                            }
+                                        }}
+                                    >
+                                        {seasonSetName || 'Season'}
+                                    </span>
+                                </PopoverTrigger>
+                                <PopoverContent
+                                    align="center"
+                                    className="max-w-[260px] text-sm"
+                                    onPointerEnter={clearSeasonInfoLeave}
+                                    onPointerLeave={scheduleSeasonInfoClose}
                                 >
-                                    ?
-                                </button>
-                            </PopoverTrigger>
-                            <PopoverContent align="center" className="max-w-[260px] text-sm">
-                                <p className="font-semibold text-foreground">
-                                    {seasonSetName ? `${seasonSetName} Season` : 'Ranked Season'}
-                                </p>
-                                <p className="text-muted-foreground mt-1">
-                                    {seasonFrom && seasonTo
-                                        ? `${seasonFrom} → ${seasonTo}`
-                                        : 'Season dates not configured.'}
-                                </p>
-                            </PopoverContent>
-                        </Popover>
+                                    <p className="font-semibold text-foreground">
+                                        {seasonSetName ? `${seasonSetName} Season` : 'Ranked Season'}
+                                    </p>
+                                    <p className="text-muted-foreground mt-1">
+                                        {seasonFrom && seasonTo
+                                            ? `${seasonFrom} → ${seasonTo}`
+                                            : 'Season dates not configured.'}
+                                    </p>
+                                </PopoverContent>
+                            </Popover>
+                        )}
+                    </h2>
+                    {!tierConfig?.isActive && !rankingLoading && (
+                        <div className="flex w-full basis-full justify-center">
+                            <span className="inline-flex items-center justify-center text-[10px] font-semibold tracking-wide text-amber-200/90 border border-amber-400/35 rounded-md px-2 py-0.5 shrink-0">
+                                starting soon
+                            </span>
+                        </div>
                     )}
                 </div>
-
                 {/* Body — grayed out when inactive */}
                 <div className={!tierConfig?.isActive && !rankingLoading ? 'opacity-50' : undefined}>
 

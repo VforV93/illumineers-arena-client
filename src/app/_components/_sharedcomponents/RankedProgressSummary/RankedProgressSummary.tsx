@@ -1,10 +1,16 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { animate, motion, useMotionValue, useTransform } from 'framer-motion';
 import TierBadge from '@/app/_components/_sharedcomponents/TierBadge/TierBadge';
 import type { IRankingUpdateSnapshot, IRankingTierConfig } from '@/app/_constants/rankingTypes';
 import { RankTier, TIER_COLORS, getTierLabel } from '@/app/_constants/rankingTypes';
 import { computeProgress, computeTierBounds } from '@/app/_utils/rankingUtils';
+
+/** Slower, smooth easing for ranked bar motion */
+const BAR_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+const BAR_DURATION_SINGLE = 1.9;
+const BAR_DURATION_TIER_LEG = 1.75;
 
 interface RankedProgressSummaryProps {
     snapshot: IRankingUpdateSnapshot;
@@ -35,19 +41,95 @@ function RankedProgressSummary({ snapshot, tierConfig }: RankedProgressSummaryPr
 
     const mmrDelta = snapshot.mmrAfter.rating - snapshot.mmrBefore.rating;
 
-    const progressBefore = tierConfig
+    const progressStart = tierConfig
         ? computeProgress(pointsBefore, tierConfig.tierProgression)
         : 0;
-    const progressAfter = tierConfig
+    const progressEnd = tierConfig
         ? computeProgress(pointsAfter, tierConfig.tierProgression)
         : 0;
 
+    const displayTier = tierAfter ?? tierBefore ?? { tier: RankTier.InkInitiate, subTier: null };
+
+    const pointsMotionKey = `${pointsBefore}-${pointsAfter}`;
+
+    const [promoPhase, setPromoPhase] = useState<1 | 2 | 3>(() => (tierChanged ? 1 : 2));
+
+    const scaleX = useMotionValue(progressStart / 100);
+
+    const labelLeft = useTransform(scaleX, (x) => {
+        const p = x * 100;
+        return `${Math.max(15, Math.min(85, p))}%`;
+    });
+
+    useEffect(() => {
+        if (!tierConfig || isMI) return;
+
+        scaleX.set(progressStart / 100);
+        setPromoPhase(tierChanged ? 1 : 2);
+
+        let active = true;
+        let playback: ReturnType<typeof animate> | null = null;
+
+        const stop = () => {
+            playback?.stop();
+            playback = null;
+        };
+
+        const animTo = (target: number, duration: number) =>
+            new Promise<void>((resolve) => {
+                stop();
+                playback = animate(scaleX, target, {
+                    duration,
+                    ease: BAR_EASE,
+                    onComplete: () => resolve(),
+                });
+            });
+
+        (async () => {
+            if (!tierChanged) {
+                await animTo(progressEnd / 100, BAR_DURATION_SINGLE);
+                return;
+            }
+
+            await animTo(wasPromotion ? 1 : 0, BAR_DURATION_TIER_LEG);
+            if (!active) return;
+            setPromoPhase(2);
+            scaleX.set(0);
+            await animTo(progressEnd / 100, BAR_DURATION_TIER_LEG);
+            if (!active) return;
+            setPromoPhase(3);
+        })();
+
+        return () => {
+            active = false;
+            stop();
+        };
+    }, [
+        tierConfig,
+        isMI,
+        tierChanged,
+        wasPromotion,
+        pointsMotionKey,
+        progressStart,
+        progressEnd,
+        scaleX,
+    ]);
+
+    const visualTier = tierChanged && promoPhase === 1 && tierBefore != null ? tierBefore : displayTier;
+    const barTierColor = TIER_COLORS[visualTier.tier];
+
+    const boundsSourcePoints = tierChanged && promoPhase === 1 ? pointsBefore : pointsAfter;
     const { lowerBound, upperBound } = tierConfig
-        ? computeTierBounds(pointsAfter, tierConfig.tierProgression)
+        ? computeTierBounds(boundsSourcePoints, tierConfig.tierProgression)
         : { lowerBound: 0, upperBound: null };
 
-    const displayTier = tierAfter ?? tierBefore ?? { tier: RankTier.InkInitiate, subTier: null };
-    const tierColor = TIER_COLORS[displayTier.tier];
+    const labelPoints = tierChanged && promoPhase === 1 ? pointsBefore : pointsAfter;
+
+    const ghostWidthPercent = useMemo(() => {
+        if (!tierChanged) return progressStart;
+        if (promoPhase === 1) return progressStart;
+        return 0;
+    }, [tierChanged, promoPhase, progressStart]);
 
     return (
         <section className="mb-8">
@@ -56,7 +138,7 @@ function RankedProgressSummary({ snapshot, tierConfig }: RankedProgressSummaryPr
                 <hr className="border-border" />
             </div>
 
-            {tierChanged && (
+            {tierChanged && promoPhase >= 2 && (
                 <div
                     className={`flex items-center gap-2 rounded-md px-3 py-2 mb-3 text-sm font-semibold ${
                         wasPromotion
@@ -73,10 +155,10 @@ function RankedProgressSummary({ snapshot, tierConfig }: RankedProgressSummaryPr
             )}
 
             <div className="flex items-center gap-3">
-                <TierBadge tier={displayTier.tier} subTier={displayTier.subTier} size="lg" />
+                <TierBadge tier={visualTier.tier} subTier={visualTier.subTier} size="lg" />
                 <div className="flex flex-col flex-1 gap-1">
                     <span className="text-sm font-semibold text-foreground">
-                        {getTierLabel(displayTier.tier, displayTier.subTier)}
+                        {getTierLabel(visualTier.tier, visualTier.subTier)}
                     </span>
 
                     {!isMI && tierConfig && (
@@ -84,29 +166,31 @@ function RankedProgressSummary({ snapshot, tierConfig }: RankedProgressSummaryPr
                             <div className="relative h-2 w-full rounded-full bg-white/10 overflow-hidden">
                                 <div
                                     className="absolute top-0 left-0 h-full rounded-full opacity-30"
-                                    style={{ width: `${progressBefore}%`, backgroundColor: tierColor }}
+                                    style={{ width: `${ghostWidthPercent}%`, backgroundColor: barTierColor }}
                                 />
-                                <div
-                                    className="absolute top-0 left-0 h-full rounded-full transition-all duration-700"
-                                    style={{ width: `${progressAfter}%`, backgroundColor: tierColor }}
+                                <motion.div
+                                    className="absolute top-0 left-0 h-full w-full rounded-full origin-left"
+                                    style={{ scaleX, backgroundColor: barTierColor }}
                                 />
                             </div>
                             <div className="relative h-4 mt-0.5">
-                                {/* Left: tier lower bound */}
                                 <span className="absolute left-0 top-0 text-[10px] text-muted-foreground leading-none whitespace-nowrap">
                                     {lowerBound} pts
                                 </span>
-                                {/* Floating: current (after) points at bar position */}
-                                <span
-                                    className="absolute top-0 text-[11px] font-semibold text-foreground leading-none whitespace-nowrap"
-                                    style={{
-                                        left: `clamp(15%, ${progressAfter}%, 85%)`,
-                                        transform: "translateX(-50%)",
-                                    }}
+                                <motion.span
+                                    className="absolute top-0 flex w-0 justify-center text-[11px] font-semibold text-foreground leading-none"
+                                    style={{ left: labelLeft }}
                                 >
-                                    {pointsAfter} pts
-                                </span>
-                                {/* Right: tier upper bound */}
+                                    <motion.span
+                                        key={`${promoPhase}-${labelPoints}`}
+                                        className="inline-block -translate-x-1/2 whitespace-nowrap"
+                                        initial={{ scale: 0.88, opacity: 0.65 }}
+                                        animate={{ scale: 1, opacity: 1 }}
+                                        transition={{ type: "spring", stiffness: 220, damping: 26 }}
+                                    >
+                                        {labelPoints} pts
+                                    </motion.span>
+                                </motion.span>
                                 <span className="absolute right-0 top-0 text-[10px] text-muted-foreground leading-none whitespace-nowrap">
                                     {upperBound !== null ? `${upperBound} pts` : "Master Illumineer"}
                                 </span>
@@ -140,7 +224,8 @@ function RankedProgressSummary({ snapshot, tierConfig }: RankedProgressSummaryPr
                 </div>
 
                 {!isMI && (
-                    <div
+                    <motion.div
+                        key={pointsMotionKey}
                         className={`text-xl font-bold tabular-nums ${
                             pointsDelta > 0
                                 ? "text-emerald-400"
@@ -148,9 +233,27 @@ function RankedProgressSummary({ snapshot, tierConfig }: RankedProgressSummaryPr
                                   ? "text-rose-400"
                                   : "text-muted-foreground"
                         }`}
+                        initial={{
+                            opacity: 0,
+                            y: pointsDelta > 0 ? 12 : pointsDelta < 0 ? -12 : 6,
+                            scale: 0.88,
+                        }}
+                        animate={
+                            pointsDelta !== 0
+                                ? { opacity: 1, y: 0, scale: [0.88, 1.06, 1] }
+                                : { opacity: 1, y: 0, scale: 1 }
+                        }
+                        transition={{
+                            opacity: { duration: 0.38 },
+                            y: { type: "spring", stiffness: 260, damping: 28 },
+                            scale:
+                                pointsDelta !== 0
+                                    ? { duration: 0.85, times: [0, 0.38, 1], ease: ["easeOut", "easeInOut"] }
+                                    : { type: "spring", stiffness: 260, damping: 28 },
+                        }}
                     >
                         {pointsDelta > 0 ? `+${pointsDelta}` : `${pointsDelta}`} pts
-                    </div>
+                    </motion.div>
                 )}
             </div>
 
