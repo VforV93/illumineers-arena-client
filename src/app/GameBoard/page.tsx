@@ -174,6 +174,20 @@ function GameBoardNewLayout() {
         }
     }, [currentGameNumber, isBo3Mode]);
 
+    // For spectators: close the end-game panel when the new Bo3 game starts.
+    // Spectators don't receive lobbyState, so currentGameNumber never changes for them.
+    // Instead, detect the new game by watching winners clear from truthy → falsy.
+    const prevWinnersRef = useRef(winners);
+    useEffect(() => {
+        const hadWinners = !!prevWinnersRef.current?.length;
+        const hasWinners = !!winners?.length;
+        if (isSpectator && hadWinners && !hasWinners) {
+            setPreferenceOpen(false);
+            setUserClosedWinScreen(false);
+        }
+        prevWinnersRef.current = winners;
+    }, [winners, isSpectator]);
+
 
     useEffect(() => {
         if (!gameState?.players || connectedPlayer == null) return;
