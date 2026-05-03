@@ -210,7 +210,7 @@ function EndGameOptionsQuickMatch() {
                             onClick={() => void handleRequeue()}
                             disabled={requeuePending}
                         >
-                            {requeuePending ? 'Queueing…' : 'New Quick Match'}
+                            {requeuePending ? 'Queueing…' : lobbyState?.gameType === 'Ranked' ? 'New Ranked Match' : 'New Quick Match'}
                         </AppButton>
                         <span className={descClass}>
                             Reenter the queue for a new opponent.

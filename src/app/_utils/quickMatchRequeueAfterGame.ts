@@ -33,6 +33,7 @@ export async function runQuickMatchRequeueAfterGame(options: {
     formatFallback: LorcanaGameFormat;
     gamesToWinFallback: GamesToWinMode;
     winHistoryGamesToWinMode?: GamesToWinMode;
+    matchmakingType?: string;
 }): Promise<QuickMatchRequeueResult> {
     const {
         lobbyState,
@@ -45,6 +46,7 @@ export async function runQuickMatchRequeueAfterGame(options: {
         formatFallback,
         gamesToWinFallback,
         winHistoryGamesToWinMode,
+        matchmakingType,
     } = options;
 
     const backgroundMode =
@@ -108,6 +110,7 @@ export async function runQuickMatchRequeueAfterGame(options: {
                 deck: deckBody,
                 format,
                 gamesToWinMode,
+                ...(matchmakingType !== undefined ? { matchmakingType } : {}),
             }),
             credentials: 'include',
         });

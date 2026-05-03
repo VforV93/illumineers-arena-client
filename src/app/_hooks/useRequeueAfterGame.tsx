@@ -41,6 +41,7 @@ export function useRequeueAfterGame() {
                 formatFallback,
                 gamesToWinFallback,
                 winHistoryGamesToWinMode: lobbyState?.winHistory?.gamesToWinMode,
+                matchmakingType: lobbyState?.gameType,
             });
             if (!result.ok && !('silent' in result && result.silent)) {
                 setRequeueErrorMessage(result.message);
