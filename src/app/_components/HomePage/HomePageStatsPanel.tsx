@@ -276,6 +276,7 @@ const HomePageStatsPanel: React.FC = () => {
                             gamesToWinMode={gamesToWinMode as GamesToWinMode}
                             onGamesToWinModeChange={handleChangeGamesToWinMode}
                             gamesNumberAvailable
+                            matchmakingType="Ranked"
                         />
                     </div>
                     <AppButton type="submit" disabled={queueState} className="block mx-auto">

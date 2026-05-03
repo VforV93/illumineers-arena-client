@@ -304,6 +304,7 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
                         gamesToWinMode={gamesToWinMode as GamesToWinMode}
                         onGamesToWinModeChange={handleChangeGamesToWinMode}
                         gamesNumberAvailable
+                        matchmakingType="Quick"
                     />
                 </div>
 

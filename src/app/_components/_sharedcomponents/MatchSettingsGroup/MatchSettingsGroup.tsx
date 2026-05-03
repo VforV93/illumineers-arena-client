@@ -31,6 +31,8 @@ interface MatchSettingsGroupProps {
     gamesToWinMode: GamesToWinMode;
     onGamesToWinModeChange: (mode: GamesToWinMode) => void;
     gamesNumberAvailable: boolean;
+    /** When provided, filters ongoing-games and queue counts to this matchmaking type */
+    matchmakingType?: string;
     className?: string;
 }
 
@@ -40,26 +42,24 @@ export const MatchSettingsGroup: React.FC<MatchSettingsGroupProps> = ({
     gamesToWinMode,
     onGamesToWinModeChange,
     gamesNumberAvailable,
+    matchmakingType,
     className,
 }) => {
     const { data: ongoingGamesData } = useOngoingGamesQuery({ enabled: gamesNumberAvailable });
 
     const { matchesInProgress, playersInQueue } = useMemo(() => {
-        const bucket = ongoingGamesData?.ongoingGames?.ongoingGames?.find(
-            (entry) =>
-                entry.format.LorcanaFormat === format &&
-                entry.format.gamesToWinMode === gamesToWinMode
-        );
-        const queueEntry = ongoingGamesData?.queueLengths?.find(
-            (q) =>
-                q.format.LorcanaFormat === format &&
-                q.format.gamesToWinMode === gamesToWinMode
-        );
+        const matchesFormat = (entry: { format: { LorcanaFormat: string; gamesToWinMode: string; matchmakingType?: string } }) =>
+            entry.format.LorcanaFormat === format &&
+            entry.format.gamesToWinMode === gamesToWinMode &&
+            (!matchmakingType || entry.format.matchmakingType === matchmakingType);
+
+        const bucket = ongoingGamesData?.ongoingGames?.ongoingGames?.find(matchesFormat);
+        const queueEntry = ongoingGamesData?.queueLengths?.find(matchesFormat);
         return {
             matchesInProgress: bucket?.numberOfOngoingGames ?? 0,
             playersInQueue: queueEntry?.length ?? 0,
         };
-    }, [ongoingGamesData, format, gamesToWinMode]);
+    }, [ongoingGamesData, format, gamesToWinMode, matchmakingType]);
 
     const gamesToWinSelectOptions = Object.values(GamesToWinMode).map((mode) => ({
         value: mode,
