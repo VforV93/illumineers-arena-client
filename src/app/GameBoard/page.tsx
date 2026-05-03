@@ -195,15 +195,7 @@ function GameBoardNewLayout() {
         setPreferenceOpen((open) => !open);
     };
 
-    const getWinnerDisplayName = (winnerName: string): string => {
-        if (isSpectator && gameState?.players) {
-            const p1 = gameState.players[connectedPlayer]?.user?.username;
-            const p2 = gameState.players[opponentPlayer]?.user?.username;
-            if (winnerName === p1) return 'Player 1';
-            if (winnerName === p2) return 'Player 2';
-        }
-        return winnerName;
-    };
+    const getWinnerDisplayName = (winnerName: string): string => winnerName;
 
     const isSingleWinner = winners && winners.length === 1;
     const isPlayerWinner = isSingleWinner && winners[0] === gameState?.players[connectedPlayer]?.name;
