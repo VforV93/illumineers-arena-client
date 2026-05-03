@@ -9,7 +9,7 @@ const pulseChat = keyframes`
   50%  { background: rgba(189,198,17,0.6); box-shadow: 0 0 16px rgba(172,220,0,0.7); color: white; }
   100% { background: transparent; color: white; }
 `;
-import { SettingsOutlined, Flag, BugReport, Fullscreen, FullscreenExit, ChatBubbleOutline } from '@mui/icons-material';
+import { SettingsOutlined, Flag, BugReport, Fullscreen, FullscreenExit, ChatBubbleOutline, Visibility } from '@mui/icons-material';
 import Snackbar from '@mui/material/Snackbar';
 import Chat from '@/app/_components/_sharedcomponents/Chat/Chat';
 import PlayerAvatar from '@/app/_components/_sharedcomponents/PlayerAvatar';
@@ -147,6 +147,8 @@ export default function GameSidebarMobile({
 
     const { isFullscreen, isSupported: fullscreenSupported, toggleFullscreen } = useFullscreen();
 
+    const spectatorCount = gameState?.spectators?.length ?? 0;
+
     const openNamePopover = (el: HTMLElement, name: string) => {
         setNameAnchorEl(el);
         setNamePopoverText(name);
@@ -175,9 +177,27 @@ export default function GameSidebarMobile({
             </IconButton>
             {showAllButtons && (
                 <IconButton size="small" onClick={handleExitButton} sx={controlButtonSx} aria-label="Exit">
-                <Flag fontSize="small" />
-            </IconButton>
-        )}
+                    <Flag fontSize="small" />
+                </IconButton>
+            )}
+            {showAllButtons && spectatorCount > 0 && (
+                <Box
+                    sx={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '2px',
+                        color: 'rgba(255,255,255,0.55)',
+                        fontSize: '0.65rem',
+                        fontWeight: 600,
+                        px: 0.5,
+                        lineHeight: 1,
+                    }}
+                    title={`${spectatorCount} spectator${spectatorCount !== 1 ? 's' : ''} watching`}
+                >
+                    <Visibility sx={{ fontSize: '1rem' }} />
+                    <span>{spectatorCount}</span>
+                </Box>
+            )}
         </>
     );
 
