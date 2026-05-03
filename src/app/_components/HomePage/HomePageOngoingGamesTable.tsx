@@ -171,7 +171,7 @@ const HomePageOngoingGamesTable: React.FC<HomePageOngoingGamesTableProps> = ({
             );
             const responseData = await response.json();
             if (responseData.success) {
-                router.push('/GameBoard?spectator=true');
+                router.push(`/GameBoard?spectator=true&gameId=${gameId}`);
             } else {
                 console.error('Failed to join as spectator:', responseData.message);
             }
