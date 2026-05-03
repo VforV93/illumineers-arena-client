@@ -6,7 +6,8 @@ import PlayerAvatar from "@/app/_components/_sharedcomponents/PlayerAvatar/Playe
 import { InkColorIcons } from "@/app/_components/DeckPage/DeckStats/InkColorIcons";
 import { GameHistoryRow } from "./GameHistoryRow";
 import { normalizeGameRecord, formatTimeAgo } from "./historyUtils";
-import { ResultBadge, scoreToResult, isBot } from "./shared";
+import { ResultBadge, OtpBadge, scoreToResult, isBot } from "./shared";
+import { RankChangeIndicator } from "./RankChangeIndicator";
 import { useMatchGamesQuery } from "@/app/_hooks/queries";
 import type { IMyGameRecord } from "@/app/_hooks/data/gameHistory.types";
 import type { Role } from "@/app/_utils/roleUtils";
@@ -30,7 +31,7 @@ export const MatchHistoryRow: React.FC<MatchHistoryRowProps> = ({ game, myUserId
     );
 
     const normalizedGames = matchGames
-        ? matchGames.map((g) => normalizeGameRecord(g, myUserId))
+        ? matchGames.map((g) => ({ ...normalizeGameRecord(g, myUserId), rankChange: undefined }))
         : [];
 
     const handleCopyMatchId = () => {
@@ -94,6 +95,10 @@ export const MatchHistoryRow: React.FC<MatchHistoryRowProps> = ({ game, myUserId
                         <Bot className="w-3.5 h-3.5 text-muted-foreground shrink-0" aria-label="Bot opponent" />
                     )}
                 </div>
+
+                <OtpBadge wasOtp={game.wasOtp} />
+
+                <RankChangeIndicator rankChange={game.rankChange} />
 
                 <span className="text-xs text-muted-foreground ml-auto">
                     {formatTimeAgo(game.endedAt)}

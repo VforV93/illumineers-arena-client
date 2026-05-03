@@ -83,3 +83,41 @@ export const ListOfMatches: Story = {
         </div>
     ),
 };
+
+export const RankedWin: Story = {
+    args: {
+        game: {
+            ...base,
+            matchmakingType: "Ranked",
+            rankChange: {
+                tierBefore: "Lore Seeker - 2",
+                tierAfter: "Lore Seeker - 2",
+                pointsBefore: 150,
+                pointsAfter: 165,
+                isMasterIllumineer: false,
+            },
+        },
+        myUserId: "me-001",
+        onViewLog: () => {},
+        onViewDeck: () => {},
+    },
+};
+
+export const RankedPromotion: Story = {
+    args: {
+        game: {
+            ...base,
+            matchmakingType: "Ranked",
+            rankChange: {
+                tierBefore: "Lore Seeker - 4",
+                tierAfter: "Illuminary Adept - 1",
+                pointsBefore: 295,
+                pointsAfter: 5,
+                isMasterIllumineer: false,
+            },
+        },
+        myUserId: "me-001",
+        onViewLog: () => {},
+        onViewDeck: () => {},
+    },
+};

@@ -37,6 +37,21 @@ export function ResultBadge({ result }: { result: GameResult }) {
     );
 }
 
+export function OtpBadge({ wasOtp }: { wasOtp: boolean }) {
+    if (wasOtp) {
+        return (
+            <span className="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-blue-500/15 text-blue-600 dark:text-blue-400 shrink-0">
+                OTP
+            </span>
+        );
+    }
+    return (
+        <span className="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-orange-500/15 text-orange-600 dark:text-orange-400 shrink-0">
+            OTD
+        </span>
+    );
+}
+
 /** Parses a Bo3 score string like "2-1" into a win/loss/draw result. */
 export function scoreToResult(score: string): GameResult {
     const parts = score.split("-");

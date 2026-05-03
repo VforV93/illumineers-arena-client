@@ -5,7 +5,8 @@ import { Clipboard, List, FileText, Bot } from "lucide-react";
 import PlayerAvatar from "@/app/_components/_sharedcomponents/PlayerAvatar/PlayerAvatar";
 import { InkColorIcons } from "@/app/_components/DeckPage/DeckStats/InkColorIcons";
 import { formatTimeAgo } from "./historyUtils";
-import { ResultBadge, isBot } from "./shared";
+import { ResultBadge, OtpBadge, isBot } from "./shared";
+import { RankChangeIndicator } from "./RankChangeIndicator";
 import type { IMyGameRecord } from "@/app/_hooks/data/gameHistory.types";
 import type { Role } from "@/app/_utils/roleUtils";
 
@@ -13,21 +14,6 @@ interface GameHistoryRowProps {
     game: IMyGameRecord;
     onViewLog: (gameId: string) => void;
     onViewDeck: (deckId: string, opponentName: string) => void;
-}
-
-function OtpBadge({ wasOtp }: { wasOtp: boolean }) {
-    if (wasOtp) {
-        return (
-            <span className="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-blue-500/15 text-blue-600 dark:text-blue-400 shrink-0">
-                OTP
-            </span>
-        );
-    }
-    return (
-        <span className="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-orange-500/15 text-orange-600 dark:text-orange-400 shrink-0">
-            OTD
-        </span>
-    );
 }
 
 function Dot() {
@@ -93,6 +79,7 @@ export const GameHistoryRow: React.FC<GameHistoryRowProps> = ({ game, onViewLog,
                 )}
                 <Dot />
                 <OtpBadge wasOtp={game.wasOtp} />
+                <RankChangeIndicator rankChange={game.rankChange} />
             </div>
 
             <span className="text-xs text-muted-foreground ml-auto">
