@@ -17,6 +17,7 @@ import { ILobbyUserProps } from '@/app/_components/Lobby/LobbyTypes';
 import MatchFoundOverlay from '@/app/_components/Queue/MatchFoundOverlay';
 import { useQueryClient } from '@tanstack/react-query';
 import { GAME_QUERY_KEYS } from '@/app/_hooks/queries/queryKeys';
+import { MATCHMAKING_ROUTES } from '@/app/_constants/matchmakingRoutes';
 
 const SESSION_KEY_IN_QUEUE = 'backgroundQueue';
 const SESSION_KEY_START_TIME = 'backgroundQueueStartTime';
@@ -27,7 +28,7 @@ const DECLINE_COOLDOWN_SECONDS = 15;
 const POST_ACCEPT_TIMEOUT_SECONDS = 30;
 
 // Pages where GameProvider manages the socket — queue socket must not compete
-const GAME_PROVIDER_PAGES = ['/GameBoard', '/lobby', '/quickGame'];
+const GAME_PROVIDER_PAGES = ['/GameBoard', '/lobby', ...MATCHMAKING_ROUTES];
 
 interface IQueueContextType {
     isInBackgroundQueue: boolean;

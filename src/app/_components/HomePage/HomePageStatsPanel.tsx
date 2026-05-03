@@ -514,7 +514,7 @@ const HomePageStatsPanel: React.FC = () => {
                 enterBackgroundQueue();
                 setQueueState(false);
             } else {
-                router.push('/quickGame');
+                router.push('/rankedGame');
             }
         } catch {
             setQueueState(false);

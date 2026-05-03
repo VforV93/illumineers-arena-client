@@ -29,7 +29,7 @@ const QuickGame: React.FC = () => {
         } else {
             // Avoid a redundant navigation to the same route (can trigger Next
             // route preloading and the "preloaded but not used" dev warnings).
-            if (pathname !== '/quickGame') router.replace('/quickGame');
+            if (pathname !== '/quickGame' && pathname !== '/rankedGame') router.replace(pathname);
         }
     }, [router, pathname, gameState, lobbyState]);
 

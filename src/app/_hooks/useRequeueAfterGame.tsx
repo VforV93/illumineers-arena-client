@@ -29,6 +29,7 @@ export function useRequeueAfterGame() {
         if (requeueRunningRef.current) return;
         requeueRunningRef.current = true;
         setRequeuePending(true);
+        const requeueRoute = lobbyState?.gameType === 'Ranked' ? '/rankedGame' : '/quickGame';
         try {
             const result = await runQuickMatchRequeueAfterGame({
                 lobbyState,
@@ -42,6 +43,7 @@ export function useRequeueAfterGame() {
                 gamesToWinFallback,
                 winHistoryGamesToWinMode: lobbyState?.winHistory?.gamesToWinMode,
                 matchmakingType: lobbyState?.gameType,
+                requeueRoute,
             });
             if (!result.ok && !('silent' in result && result.silent)) {
                 setRequeueErrorMessage(result.message);

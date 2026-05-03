@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Card } from '@/app/_components/ui/card';
 import { useGame } from '@/app/_contexts/Game.context';
 import { ILobbyUserProps } from '@/app/_components/Lobby/LobbyTypes';
-import { useRouter } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { useMatchFoundCountdown } from '@/app/_hooks/useMatchFoundCountdown';
 import PlayerAvatar from '@/app/_components/_sharedcomponents/PlayerAvatar';
 import { Role, roles_colors } from '@/app/_utils/roleUtils';
@@ -28,6 +28,7 @@ const FoundGame: React.FC<FoundGameProps> = ({ onDecline }) => {
 
     const titleOpponent = opponentUser ? opponentUser.username : null;
     const router = useRouter();
+    const pathname = usePathname();
     const [countdownText, setCountdownText] = useState('Connecting...');
     const [startAnimation, setStartAnimation] = useState(false);
     const [isPortrait, setIsPortrait] = useState(false);
@@ -70,9 +71,9 @@ const FoundGame: React.FC<FoundGameProps> = ({ onDecline }) => {
             router.push('/GameBoard');
         } else {
             setCountdownText(lobbyState.matchingCountdownText);
-            router.push('/quickGame');
+            router.push(pathname);
         }
-    }, [router, gameState, lobbyState]);
+    }, [router, pathname, gameState, lobbyState]);
 
     useEffect(() => {
         const timer = setTimeout(() => setStartAnimation(true), 50);

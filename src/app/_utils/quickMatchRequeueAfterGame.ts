@@ -31,6 +31,7 @@ export async function runQuickMatchRequeueAfterGame(options: {
     gamesToWinFallback: GamesToWinMode;
     winHistoryGamesToWinMode?: GamesToWinMode;
     matchmakingType?: string;
+    requeueRoute?: string;
 }): Promise<QuickMatchRequeueResult> {
     const {
         lobbyState,
@@ -44,6 +45,7 @@ export async function runQuickMatchRequeueAfterGame(options: {
         gamesToWinFallback,
         winHistoryGamesToWinMode,
         matchmakingType,
+        requeueRoute = '/quickGame',
     } = options;
 
     const backgroundMode =
@@ -52,7 +54,7 @@ export async function runQuickMatchRequeueAfterGame(options: {
     if (!backgroundMode) {
         sendMessage('requeue');
         resetStates();
-        router.push('/quickGame');
+        router.push(requeueRoute);
         return { ok: true };
     }
 
@@ -65,7 +67,7 @@ export async function runQuickMatchRequeueAfterGame(options: {
     if (!isDeckPayload(rawDeck) || !rawDeck.deck?.length) {
         sendMessage('requeue');
         resetStates();
-        router.push('/quickGame');
+        router.push(requeueRoute);
         return { ok: true };
     }
 
