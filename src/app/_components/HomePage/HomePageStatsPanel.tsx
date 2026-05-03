@@ -97,6 +97,15 @@ const TierInfo: React.FC<TierInfoProps> = ({ tier, subTier, points, winStreak, i
     const { lowerBound: currentThreshold, upperBound: nextThreshold } = computeTierBounds(points, tierConfig.tierProgression);
     const progress = computeProgress(points, tierConfig.tierProgression);
 
+    // Lower bound: largest threshold <= current points
+    let currentThreshold = 0;
+    for (let i = tierConfig.tierProgression.length - 1; i >= 0; i--) {
+        if (tierConfig.tierProgression[i].pointsThreshold <= points) {
+            currentThreshold = tierConfig.tierProgression[i].pointsThreshold;
+            break;
+        }
+    }
+
     // Win streak — only relevant for streak-eligible tiers
     const hasStreakBonus = tierConfig.tierProgression.some((t) => t.tier === tier && t.hasStreakBonus);
     const effectiveStreak = winStreak ?? 0;

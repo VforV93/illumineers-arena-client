@@ -134,6 +134,8 @@ function EndGameOptionsQuickMatch() {
             : `Ready for Next Game${!isBo3SetComplete && countdownSeconds > 0 ? ` (${countdownSeconds}s)` : ''}`;
     const readyForNextGameDisabled = hasConfirmedNextGame;
 
+    const winners: string[] = lobbyState?.winners ?? [];
+    const isWin = winners.includes(connectedPlayer);
     const isRanked = lobbyState?.gameType === 'Ranked' || lobbyState?.matchmakingType === 'Ranked';
 
     const sectionClass = 'mb-14';
@@ -154,6 +156,7 @@ function EndGameOptionsQuickMatch() {
                 <RankedProgressSummary
                     snapshot={rankingUpdate}
                     tierConfig={tierConfig}
+                    isWin={isWin}
                 />
             )}
             {isBo3Mode && (
