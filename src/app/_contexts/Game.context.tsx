@@ -53,7 +53,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     const [lobbyState, setLobbyState] = useState<any>(null);
     const [bugReportState, setBugReportState] = useState<any>(null);
     const [socket, setSocket] = useState<Socket | undefined>(undefined);
-    const [lastQueueHeartbeat, setLastQueueHeartbeat] = useState(Date.now());
+    const [lastQueueHeartbeat, setLastQueueHeartbeat] = useState(() => Date.now());
     const [connectedPlayer, setConnectedPlayer] = useState<string>('');
     const { openPopup, clearPopups, prunePromptStatePopups } = usePopup();
     const { user } = useUser();
@@ -70,6 +70,13 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
 
     // Extract lobbyId to track when it changes (triggers socket recreation)
     const lobbyId = useMemo(() => searchParams.get('lobbyId'), [searchParams]);
+
+    const resetStates = useCallback(() => {
+        setLobbyState(null);
+        setGameState(null);
+        setFreeChatRequestPending(false);
+        setFreeChatRequestSent(false);
+    }, []);
 
     const createNewSocket = () => {
         // Only proceed when session is loaded (either authenticated or unauthenticated)
@@ -193,15 +200,6 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
                         source: PopupSource.PromptState
                     });
                 }
-                else if (buttons.length > 0 && menuTitle && promptUuid && !selectCardMode) {
-                    // make an exception for
-                    return openPopup('list', {
-                        uuid: promptUuid,
-                        title: menuTitle,
-                        buttons,
-                        source: PopupSource.PromptState
-                    });
-                }
                 else if (dropdownListOptions.length > 0 && menuTitle && promptUuid && !selectCardMode) {
                     return openPopup('dropdown', {
                         uuid: promptUuid,
@@ -314,11 +312,19 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     };
 
     useEffect(() => {
-        // Only recreate socket when essential auth/user data changes, not during game
-        const newSocket = createNewSocket();
+        // Defer connecting so createNewSocket’s setStates run after commit (rules-of-hooks purity).
+        let socketForCleanup: ReturnType<typeof createNewSocket>;
+        let cancelled = false;
+        queueMicrotask(() => {
+            if (cancelled) {
+                return;
+            }
+            socketForCleanup = createNewSocket();
+        });
 
         return () => {
-            newSocket?.disconnect();
+            cancelled = true;
+            socketForCleanup?.disconnect();
         };
         // Only depend on values that should trigger socket recreation:
         // - user?.id: when user logs in/out
@@ -368,13 +374,6 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         const playerNames = Object.keys(gameState.players);
         return playerNames.find((name) => name !== player) || '';
     };
-
-    const resetStates = useCallback(() => {
-        setLobbyState(null);
-        setGameState(null);
-        setFreeChatRequestPending(false);
-        setFreeChatRequestSent(false);
-    }, []);
 
     const getConnectedPlayerPrompt = () => {
         if (!gameState) return '';

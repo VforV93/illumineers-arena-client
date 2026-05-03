@@ -1,5 +1,5 @@
 'use client';
-import React, { createContext, useContext, useCallback, useEffect, useState } from 'react';
+import React, { createContext, useContext, useCallback, useMemo, useState } from 'react';
 import {
     DefaultPopup,
     BagPopup,
@@ -10,7 +10,6 @@ import {
     PilePopup,
     SelectCardsPopup,
     PopupSource, LeaveGamePopup,
-    ListOptionPopup
 } from '../_components/_sharedcomponents/Popup/Popup.types';
 
 export type PopupData =
@@ -18,7 +17,6 @@ export type PopupData =
   | BagPopup
   | ChooseModalPopup
   | DiceRollPopup
-  | ListOptionPopup
   | SelectCardsPopup
   | PilePopup
   | DropdownPopup
@@ -67,21 +65,17 @@ export const PopupProvider: React.FC<{ children: React.ReactNode }> = ({
         });
     }, []);
 
-    useEffect(() => {
-        const valid = new Set(popups.map((p) => p.uuid));
-        setMinimizedPopups((prev) => {
-            const next: MinimizedPopupsMap = {};
-            for (const k of Object.keys(prev)) {
-                if (valid.has(k)) next[k] = true;
-            }
-            const prevKeys = Object.keys(prev);
-            const nextKeys = Object.keys(next);
-            if (prevKeys.length === nextKeys.length && nextKeys.every((k) => prev[k])) {
-                return prev;
-            }
-            return next;
-        });
-    }, [popups]);
+    const prunedMinimizedPopups = useMemo(() => {
+        const validIds = new Set(popups.map((p) => p.uuid));
+        if (!Object.keys(minimizedPopups).some((k) => !validIds.has(k))) {
+            return minimizedPopups;
+        }
+        const next: MinimizedPopupsMap = {};
+        for (const k of Object.keys(minimizedPopups)) {
+            if (validIds.has(k)) next[k] = true;
+        }
+        return next;
+    }, [popups, minimizedPopups]);
 
     const openPopup = useCallback(<T extends PopupType>(type: T, data: PopupDataMap[T]) => {
         setPopups((prev) => {
@@ -142,7 +136,7 @@ export const PopupProvider: React.FC<{ children: React.ReactNode }> = ({
                 clearPopups,
                 prunePromptStatePopups,
                 popups,
-                minimizedPopups,
+                minimizedPopups: prunedMinimizedPopups,
                 setPopupMinimized,
             }}
         >

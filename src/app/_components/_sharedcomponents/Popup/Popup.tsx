@@ -12,7 +12,6 @@ import { PilePopupModal } from './PopupVariant/PilePopup';
 import { SelectCardsPopupModal } from './PopupVariant/SelectCardsPopup';
 import { DropdownPopupModal } from './PopupVariant/DropdownPopup';
 import { LeaveGamePopupModule } from './PopupVariant/LeaveGamePopup';
-import { ListOptionPopupModal } from './PopupVariant/ListOptionPopup';
 import { cn } from '@/lib/utils';
 import {
     isMulliganSelectPopup,
@@ -38,8 +37,6 @@ function renderPopupContent(type: PopupType, data: PopupData) {
             return <ChooseModalPopupModal data={data as ChooseModalPopup} />;
         case 'diceRoll':
             return <DiceRollPopupModal data={data as DiceRollPopup} />;
-        case 'list':
-            return <ListOptionPopupModal data={data as DefaultPopup} />;
         case 'pile':
             return <PilePopupModal data={data as PilePopup} />;
         case 'select':
@@ -60,30 +57,20 @@ const PopupShell: React.FC<IPopupShellProps> = ({ sidebarOpen = false }) => {
 
     if (popups.length === 0) return null;
 
-    const nonDefaultPopups = popups.filter((p) => p.type !== 'default' && p.type !== 'bag' && p.type !== 'list' && p.type !== 'chooseModal' && p.type !== 'diceRoll');
+    const nonDefaultPopups = popups.filter((p) => p.type !== 'default' && p.type !== 'bag' && p.type !== 'chooseModal' && p.type !== 'diceRoll');
     const defaultPopups = popups.filter((p) => p.type === 'default' || p.type === 'bag' || p.type === 'chooseModal' || p.type === 'diceRoll');
-    const listPopups = popups.filter((p) => p.type === 'list');
-
-    const hasDiscardPilePopupOpen = nonDefaultPopups.some(
-        (p): p is PilePopup => (p as PilePopup).isPlayableInside === true
-    );
-
-    const showOnlyList = listPopups.length > 0 && !hasDiscardPilePopupOpen;
-    const popupsToRender = showOnlyList
-        ? listPopups
-        : [...defaultPopups, ...nonDefaultPopups, ...listPopups];
+    const popupsToRender = [...defaultPopups, ...nonDefaultPopups];
 
     const hasLeaveGamePopup = popupsToRender.some((p) => p.type === 'leaveGame');
 
     const hasVisibleFullscreenModal = popupsToRender.some(
-        (p) =>
-            p.type !== 'list' && (!minimizedPopups[p.uuid] || isMulliganSelectPopup(p))
+        (p) => !minimizedPopups[p.uuid] || isMulliganSelectPopup(p)
     );
 
     const overlayClass = cn(
         'fixed inset-0 flex items-center justify-center',
         hasLeaveGamePopup ? 'z-[2001]' : 'z-50',
-        !showOnlyList && hasVisibleFullscreenModal && 'bg-black/60',
+        hasVisibleFullscreenModal && 'bg-black/60',
         sidebarOpen && 'md:pl-[266px]'
     );
 
@@ -103,47 +90,41 @@ const PopupShell: React.FC<IPopupShellProps> = ({ sidebarOpen = false }) => {
     return (
         <div className={overlayClass} style={{ pointerEvents: 'none' }}>
             {popupsToRender.map((popup, index) => (
-                <React.Fragment key={index}>
-                    {popup.type === 'list' ?
-                        renderPopupContent(popup.type, popup)
-                        :
+                <div
+                    key={popup.uuid}
+                    className={cn(
+                        'fixed inset-0 flex',
+                        minimizedPopups[popup.uuid] &&
+                            !isMulliganSelectPopup(popup) &&
+                            'pointer-events-none hidden',
+                        isMulliganSelectPopup(popup)
+                            ? MULLIGAN_POPUP_OVERLAY_LAYOUT_CLASS
+                            : cn('items-center justify-center p-3 sm:p-4', popupSafeAreaPadding)
+                    )}
+                    style={{
+                        zIndex: 50 + index,
+                        pointerEvents: 'auto',
+                    }}
+                    onClick={() => focusPopup(popup.uuid)}
+                >
+                    <div
+                        className={getModalCardClass(popup.type, isMulliganSelectPopup(popup))}
+                        onClick={(e) => e.stopPropagation()}
+                    >
                         <div
-                            key={popup.uuid}
                             className={cn(
-                                'fixed inset-0 flex',
-                                minimizedPopups[popup.uuid] &&
-                                    !isMulliganSelectPopup(popup) &&
-                                    'pointer-events-none hidden',
+                                'flex-1 min-h-0 overflow-x-hidden px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-6',
                                 isMulliganSelectPopup(popup)
-                                    ? MULLIGAN_POPUP_OVERLAY_LAYOUT_CLASS
-                                    : cn('items-center justify-center p-3 sm:p-4', popupSafeAreaPadding)
+                                    ? MULLIGAN_POPUP_BODY_WRAPPER_CLASS
+                                    : popup.type === 'select'
+                                      ? 'flex flex-col overflow-hidden'
+                                      : 'overflow-y-auto'
                             )}
-                            style={{
-                                zIndex: 50 + index,
-                                pointerEvents: 'auto',
-                            }}
-                            onClick={() => focusPopup(popup.uuid)}
                         >
-                            <div
-                                className={getModalCardClass(popup.type, isMulliganSelectPopup(popup))}
-                                onClick={(e) => e.stopPropagation()}
-                            >
-                                <div
-                                    className={cn(
-                                        'flex-1 min-h-0 overflow-x-hidden px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-6',
-                                        isMulliganSelectPopup(popup)
-                                            ? MULLIGAN_POPUP_BODY_WRAPPER_CLASS
-                                            : popup.type === 'select'
-                                              ? 'flex flex-col overflow-hidden'
-                                              : 'overflow-y-auto'
-                                    )}
-                                >
-                                    {renderPopupContent(popup.type, popup)}
-                                </div>
-                            </div>
+                            {renderPopupContent(popup.type, popup)}
                         </div>
-                    }
-                </React.Fragment>
+                    </div>
+                </div>
             ))}
         </div>
     );

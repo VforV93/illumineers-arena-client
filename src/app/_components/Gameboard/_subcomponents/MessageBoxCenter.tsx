@@ -24,7 +24,7 @@ function MessageBoxCenterInner({ promptTitle, menuTitle }: IMessageBoxCenterProp
     const minimizedFullscreenPopups = useMemo(
         () =>
             popups.filter(
-                (p) => p.type !== 'list' && Boolean(minimizedPopups[p.uuid]) && !isMulliganSelectPopup(p)
+                (p) => Boolean(minimizedPopups[p.uuid]) && !isMulliganSelectPopup(p)
             ),
         [popups, minimizedPopups]
     );
