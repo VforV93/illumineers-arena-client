@@ -9,11 +9,11 @@ const pulseChat = keyframes`
   50%  { background: rgba(189,198,17,0.6); box-shadow: 0 0 16px rgba(172,220,0,0.7); color: white; }
   100% { background: transparent; color: white; }
 `;
-import { SettingsOutlined, Flag, BugReport, Fullscreen, FullscreenExit, ChatBubbleOutline, Visibility } from '@mui/icons-material';
+import { SettingsOutlined, Flag, BugReport, ExitToApp, Fullscreen, FullscreenExit, ChatBubbleOutline, Visibility } from '@mui/icons-material';
 import Snackbar from '@mui/material/Snackbar';
 import Chat from '@/app/_components/_sharedcomponents/Chat/Chat';
-import PlayerAvatar from '@/app/_components/_sharedcomponents/PlayerAvatar';
 import BugReportDialog from '@/app/_components/_sharedcomponents/Preferences/_subComponents/BugReportDialog';
+import PlayerAvatar from '@/app/_components/_sharedcomponents/PlayerAvatar';
 import { useGame } from '@/app/_contexts/Game.context';
 import { usePopup } from '@/app/_contexts/Popup.context';
 import { PopupSource } from '@/app/_components/_sharedcomponents/Popup/Popup.types';
@@ -160,10 +160,11 @@ export default function GameSidebarMobile({
 
     const controlsButtons = (showAllButtons: boolean) => (
         <>
-            {showAllButtons && (
+            {showAllButtons && !isSpectator && (
                 <IconButton size="small" onClick={handleOpenBugReport} sx={controlButtonSx} aria-label="Bug report">
-                <BugReport fontSize="small" />
-            </IconButton>)}
+                    <BugReport fontSize="small" />
+                </IconButton>
+            )}
             <IconButton size="small" onClick={() => preferenceToggle?.()} sx={controlButtonSx} aria-label="Preferences">
                 <SettingsOutlined fontSize="small" />
             </IconButton>
@@ -177,7 +178,7 @@ export default function GameSidebarMobile({
             </IconButton>
             {showAllButtons && (
                 <IconButton size="small" onClick={handleExitButton} sx={controlButtonSx} aria-label="Exit">
-                    <Flag fontSize="small" />
+                    {isSpectator ? <ExitToApp fontSize="small" /> : <Flag fontSize="small" />}
                 </IconButton>
             )}
             {showAllButtons && spectatorCount > 0 && (

@@ -37,6 +37,25 @@ type OngoingGame = {
 };
 
 type GameViewMode = 'all' | 'ranked' | 'casual';
+type FormatFilter = 'all' | 'core' | 'infinity' | 'nextSetPreview';
+type ModeFilter = 'all' | 'bestOfOne' | 'bestOfThree';
+
+const TIER_RANK: Record<string, number> = {
+    'Ink Initiate': 0,
+    'Glimmer Caller': 1,
+    'Lore Seeker': 2,
+    'Illuminary Adept': 3,
+    'Master Illumineer': 4,
+};
+
+function tierScore(rankTier: string | null | undefined, rankSubTier: number | null | undefined): number {
+    const parsed = parseTierString(rankTier ?? undefined);
+    if (!parsed) return -1;
+    const tierIndex = TIER_RANK[parsed.tier] ?? -1;
+    if (tierIndex === -1) return -1;
+    const subTier = parsed.subTier;
+    return tierIndex * 10 + (subTier === null ? 3 : 4 - subTier);
+}
 
 function buildFormatLabel(game: OngoingGame): string {
     const typeLabel = game.matchmakingType === 'Ranked' ? 'Ranked' : 'Casual';
@@ -69,6 +88,8 @@ const inkShadowFilter: Record<string, string> = {
     sapphire: 'drop-shadow(0 0 3px rgba(96,165,250,0.8))',
     steel: 'drop-shadow(0 0 3px rgba(148,163,184,0.8))',
 };
+
+const ALL_INKS = ['amber', 'amethyst', 'emerald', 'ruby', 'sapphire', 'steel'];
 
 function InkIcon({ ink }: { ink: string }) {
     return (
@@ -105,11 +126,21 @@ const HomePageOngoingGamesTable: React.FC<HomePageOngoingGamesTableProps> = ({
     const [visibleCount, setVisibleCount] = useState(15);
     const [viewMode, setViewMode] = useState<GameViewMode>('all');
     const [expandedNames, setExpandedNames] = useState<Set<string>>(new Set());
+    const [formatFilter, setFormatFilter] = useState<FormatFilter>('all');
+    const [modeFilter, setModeFilter] = useState<ModeFilter>('all');
+    const [selectedInks, setSelectedInks] = useState<Set<string>>(new Set());
 
     const toggleName = (id: string) =>
         setExpandedNames((prev) => {
             const next = new Set(prev);
             next.has(id) ? next.delete(id) : next.add(id);
+            return next;
+        });
+
+    const toggleInk = (ink: string) =>
+        setSelectedInks((prev) => {
+            const next = new Set(prev);
+            next.has(ink) ? next.delete(ink) : next.add(ink);
             return next;
         });
 
@@ -142,11 +173,43 @@ const HomePageOngoingGamesTable: React.FC<HomePageOngoingGamesTableProps> = ({
         );
     }, [data]);
 
+    const sortedGames = useMemo((): OngoingGame[] => {
+        const ranked = allGames.filter((g) => g.matchmakingType === 'Ranked');
+        const casual = allGames.filter((g) => g.matchmakingType !== 'Ranked');
+
+        const sortedRanked = [...ranked].sort((a, b) => {
+            const scoreA = Math.max(
+                tierScore(a.player1RankTier, a.player1RankSubTier),
+                tierScore(a.player2RankTier, a.player2RankSubTier)
+            );
+            const scoreB = Math.max(
+                tierScore(b.player1RankTier, b.player1RankSubTier),
+                tierScore(b.player2RankTier, b.player2RankSubTier)
+            );
+            return scoreB - scoreA;
+        });
+
+        return [...sortedRanked, ...casual];
+    }, [allGames]);
+
     const filteredGames = useMemo(() => {
-        if (viewMode === 'all') return allGames;
-        if (viewMode === 'ranked') return allGames.filter((g) => g.matchmakingType === 'Ranked');
-        return allGames.filter((g) => g.matchmakingType !== 'Ranked');
-    }, [allGames, viewMode]);
+        let games = sortedGames;
+        // matchmaking type
+        if (viewMode === 'ranked') games = games.filter((g) => g.matchmakingType === 'Ranked');
+        else if (viewMode === 'casual') games = games.filter((g) => g.matchmakingType !== 'Ranked');
+        // format
+        if (formatFilter !== 'all') games = games.filter((g) => g.lorcanaFormat === formatFilter);
+        // game mode
+        if (modeFilter !== 'all') games = games.filter((g) => g.gamesToWinMode === modeFilter);
+        // ink AND filter: all selected inks must appear in the combined colors of both players
+        if (selectedInks.size > 0) {
+            games = games.filter((g) => {
+                const allColors = new Set([...g.player1InkColors, ...g.player2InkColors]);
+                return [...selectedInks].every((ink) => allColors.has(ink));
+            });
+        }
+        return games;
+    }, [sortedGames, viewMode, formatFilter, modeFilter, selectedInks]);
 
     const visibleGames = useMemo(
         () => filteredGames.slice(0, visibleCount),
@@ -226,7 +289,13 @@ const HomePageOngoingGamesTable: React.FC<HomePageOngoingGamesTableProps> = ({
                                     ? 'bg-white/20 text-white'
                                     : 'text-muted-foreground hover:text-foreground'
                             )}
-                            onClick={() => { setViewMode('all'); setVisibleCount(15); }}
+                            onClick={() => {
+                                setViewMode('all');
+                                setFormatFilter('all');
+                                setModeFilter('all');
+                                setSelectedInks(new Set());
+                                setVisibleCount(15);
+                            }}
                         >
                             All
                         </button>
@@ -238,7 +307,13 @@ const HomePageOngoingGamesTable: React.FC<HomePageOngoingGamesTableProps> = ({
                                     ? 'bg-emerald-600/80 text-white'
                                     : 'text-muted-foreground hover:text-foreground'
                             )}
-                            onClick={() => { setViewMode('ranked'); setVisibleCount(15); }}
+                            onClick={() => {
+                                setViewMode('ranked');
+                                setFormatFilter('all');
+                                setModeFilter('all');
+                                setSelectedInks(new Set());
+                                setVisibleCount(15);
+                            }}
                         >
                             Ranked
                         </button>
@@ -250,10 +325,139 @@ const HomePageOngoingGamesTable: React.FC<HomePageOngoingGamesTableProps> = ({
                                     ? 'bg-sky-600/80 text-white'
                                     : 'text-muted-foreground hover:text-foreground'
                             )}
-                            onClick={() => { setViewMode('casual'); setVisibleCount(15); }}
+                            onClick={() => {
+                                setViewMode('casual');
+                                setFormatFilter('all');
+                                setModeFilter('all');
+                                setSelectedInks(new Set());
+                                setVisibleCount(15);
+                            }}
                         >
                             Casual
                         </button>
+                    </div>
+                </div>
+
+                {/* Secondary filters */}
+                <div className="flex flex-wrap gap-x-3 gap-y-2 items-center">
+                    {/* Format */}
+                    <div className="inline-flex items-center gap-1 rounded-full bg-black/40 p-0.5 border border-border/60">
+                        <button
+                            type="button"
+                            className={cn(
+                                'px-2 py-0.5 text-[0.65rem] font-medium rounded-full transition-colors',
+                                formatFilter === 'all'
+                                    ? 'bg-white/20 text-white'
+                                    : 'text-muted-foreground hover:text-foreground'
+                            )}
+                            onClick={() => { setFormatFilter('all'); setVisibleCount(15); }}
+                        >
+                            All
+                        </button>
+                        <button
+                            type="button"
+                            className={cn(
+                                'px-2 py-0.5 text-[0.65rem] font-medium rounded-full transition-colors',
+                                formatFilter === 'core'
+                                    ? 'bg-indigo-600/70 text-white'
+                                    : 'text-muted-foreground hover:text-foreground'
+                            )}
+                            onClick={() => { setFormatFilter('core'); setVisibleCount(15); }}
+                        >
+                            Core
+                        </button>
+                        <button
+                            type="button"
+                            className={cn(
+                                'px-2 py-0.5 text-[0.65rem] font-medium rounded-full transition-colors',
+                                formatFilter === 'infinity'
+                                    ? 'bg-teal-600/70 text-white'
+                                    : 'text-muted-foreground hover:text-foreground'
+                            )}
+                            onClick={() => { setFormatFilter('infinity'); setVisibleCount(15); }}
+                        >
+                            Infy
+                        </button>
+                        <button
+                            type="button"
+                            className={cn(
+                                'px-2 py-0.5 text-[0.65rem] font-medium rounded-full transition-colors',
+                                formatFilter === 'nextSetPreview'
+                                    ? 'bg-violet-600/70 text-white'
+                                    : 'text-muted-foreground hover:text-foreground'
+                            )}
+                            onClick={() => { setFormatFilter('nextSetPreview'); setVisibleCount(15); }}
+                        >
+                            Next Set
+                        </button>
+                    </div>
+
+                    {/* Mode */}
+                    <div className="inline-flex items-center gap-1 rounded-full bg-black/40 p-0.5 border border-border/60">
+                        <button
+                            type="button"
+                            className={cn(
+                                'px-2 py-0.5 text-[0.65rem] font-medium rounded-full transition-colors',
+                                modeFilter === 'all'
+                                    ? 'bg-white/20 text-white'
+                                    : 'text-muted-foreground hover:text-foreground'
+                            )}
+                            onClick={() => { setModeFilter('all'); setVisibleCount(15); }}
+                        >
+                            All
+                        </button>
+                        <button
+                            type="button"
+                            className={cn(
+                                'px-2 py-0.5 text-[0.65rem] font-medium rounded-full transition-colors',
+                                modeFilter === 'bestOfOne'
+                                    ? 'bg-orange-600/70 text-white'
+                                    : 'text-muted-foreground hover:text-foreground'
+                            )}
+                            onClick={() => { setModeFilter('bestOfOne'); setVisibleCount(15); }}
+                        >
+                            Bo1
+                        </button>
+                        <button
+                            type="button"
+                            className={cn(
+                                'px-2 py-0.5 text-[0.65rem] font-medium rounded-full transition-colors',
+                                modeFilter === 'bestOfThree'
+                                    ? 'bg-rose-600/70 text-white'
+                                    : 'text-muted-foreground hover:text-foreground'
+                            )}
+                            onClick={() => { setModeFilter('bestOfThree'); setVisibleCount(15); }}
+                        >
+                            Bo3
+                        </button>
+                    </div>
+
+                    {/* Inks */}
+                    <div className="inline-flex items-center gap-1 rounded-sm bg-black/40 p-1 border border-border/60">
+                        {ALL_INKS.map((ink) => (
+                            <button
+                                key={ink}
+                                type="button"
+                                className={cn(
+                                    'transition-all',
+                                    selectedInks.has(ink)
+                                        ? 'ring-2 ring-white/80 ring-offset-1 ring-offset-black/60 rounded-full'
+                                        : 'opacity-50'
+                                )}
+                                onClick={() => toggleInk(ink)}
+                                title={ink}
+                                aria-label={`Filter by ${ink}`}
+                                aria-pressed={selectedInks.has(ink)}
+                            >
+                                <img
+                                    src={`/lorcana/inks/${ink}.svg`}
+                                    alt={ink}
+                                    className="h-[18px] w-[18px] object-contain"
+                                    style={{ filter: inkShadowFilter[ink] }}
+                                    aria-hidden
+                                />
+                            </button>
+                        ))}
                     </div>
                 </div>
 
