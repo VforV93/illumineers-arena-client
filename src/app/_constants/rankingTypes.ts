@@ -12,6 +12,10 @@ export interface IRankingSummary {
     points?: number;
     winStreak?: number;
     isMasterIllumineer?: boolean;
+    // Season peak — highest rank reached this season (cleared at season reset)
+    peakPoints?: number;
+    peakTier?: RankTier;
+    peakSubTier?: number | null;
 }
 
 export interface IStreakBonus {
