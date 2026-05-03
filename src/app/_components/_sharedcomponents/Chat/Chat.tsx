@@ -249,7 +249,7 @@ const Chat: React.FC<IChatProps> = ({
             if (freeChatRequestSent) {
                 return (
                     <span
-                        className="text-xs text-right truncate max-w-[min(180px,50%)] shrink"
+                        className="text-xs text-right whitespace-nowrap shrink-0"
                         style={{ color: CHAT_COLORS.sendIconDisabled }}
                         title="Waiting for opponent to accept or decline..."
                     >
@@ -316,7 +316,7 @@ const Chat: React.FC<IChatProps> = ({
                             {chatHeadingText}
                         </span>
                     </div>
-                    <div className="flex min-w-0 items-center gap-2 justify-end">{renderFreeChatRequestControls('inline')}</div>
+                    <div className="flex min-w-min items-center gap-2 justify-end shrink-0">{renderFreeChatRequestControls('inline')}</div>
                 </div>
             )}
             <div
