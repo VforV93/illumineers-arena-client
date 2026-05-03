@@ -17,6 +17,8 @@ import { AppInput } from '@/app/_components/ui/AppInput';
 import { DateTimePicker } from '@/app/_components/ui/date-time-picker';
 import { AppSelect } from '@/app/_components/ui/AppSelect';
 import { RankingConfigSection } from './RankingConfigSection';
+import { WeeklyRewardConfigSection } from './WeeklyRewardConfigSection';
+import { SeasonConfigSection } from './SeasonConfigSection';
 
 export default function ServerSettingsPage() {
     const { user, isLoading: isUserLoading } = useUserQuery();
@@ -90,7 +92,7 @@ export default function ServerSettingsPage() {
 
     return (
         <div className="min-h-screen bg-cover bg-center flex flex-col">
-            <div className="flex justify-center items-center flex-1 px-4 py-8">
+            <div className="flex flex-wrap justify-center items-start flex-1 px-4 py-8 gap-6">
                 <Card className="w-full max-w-[560px] overflow-hidden rounded-xl border border-white/12 bg-[rgba(12,12,12,0.92)] text-white shadow-2xl backdrop-blur-sm">
                     <CardHeader className="space-y-1.5 pb-4 border-b border-white/10">
                         <CardTitle className="text-xl font-semibold tracking-tight text-white">
@@ -244,26 +246,54 @@ export default function ServerSettingsPage() {
                     )}
                 </Card>
 
-                {/* Ranking Configuration — SuperMod only */}
                 {isSuperMod && (
-                    <Card className="w-full max-w-[560px] overflow-hidden rounded-xl border border-white/12 bg-[rgba(12,12,12,0.92)] text-white shadow-2xl backdrop-blur-sm">
-                        <CardContent className="pt-6">
-                            {tierConfig ? (
-                                <RankingConfigSection
-                                    tierProgression={tierConfig.tierProgression}
-                                    streakBonuses={tierConfig.streakBonuses}
-                                    version={tierConfig.version}
-                                    isActive={tierConfig.isActive}
-                                    validFrom={tierConfig.validFrom}
-                                    validTo={tierConfig.validTo}
-                                    setId={tierConfig.setId}
-                                    onReload={reloadRankingConfig}
-                                />
-                            ) : (
-                                <p className="text-xs text-white/50 py-2">Loading ranking configuration…</p>
-                            )}
-                        </CardContent>
-                    </Card>
+                    <div className="flex flex-col gap-6 w-full max-w-[560px]">
+                        {/* Ranking Configuration */}
+                        <Card className="overflow-hidden rounded-xl border border-white/12 bg-[rgba(12,12,12,0.92)] text-white shadow-2xl backdrop-blur-sm">
+                            <CardContent className="pt-6">
+                                {tierConfig ? (
+                                    <RankingConfigSection
+                                        tierProgression={tierConfig.tierProgression}
+                                        streakBonuses={tierConfig.streakBonuses}
+                                        version={tierConfig.version}
+                                        isActive={tierConfig.isActive}
+                                        validFrom={tierConfig.validFrom}
+                                        validTo={tierConfig.validTo}
+                                        setId={tierConfig.setId}
+                                        onReload={reloadRankingConfig}
+                                    />
+                                ) : (
+                                    <p className="text-xs text-white/50 py-2">Loading ranking configuration…</p>
+                                )}
+                            </CardContent>
+                        </Card>
+
+                        {/* Weekly Reward Configuration */}
+                        <Card className="overflow-hidden rounded-xl border border-white/12 bg-[rgba(12,12,12,0.92)] text-white shadow-2xl backdrop-blur-sm">
+                            <CardContent className="pt-6">
+                                {tierConfig?.weeklyRewardConfig ? (
+                                    <WeeklyRewardConfigSection config={tierConfig.weeklyRewardConfig} />
+                                ) : (
+                                    <p className="text-xs text-white/50 py-2">
+                                        {tierConfig ? 'Weekly reward config not configured.' : 'Loading…'}
+                                    </p>
+                                )}
+                            </CardContent>
+                        </Card>
+
+                        {/* Season Configuration */}
+                        <Card className="overflow-hidden rounded-xl border border-white/12 bg-[rgba(12,12,12,0.92)] text-white shadow-2xl backdrop-blur-sm">
+                            <CardContent className="pt-6">
+                                {tierConfig?.seasonConfig ? (
+                                    <SeasonConfigSection config={tierConfig.seasonConfig} />
+                                ) : (
+                                    <p className="text-xs text-white/50 py-2">
+                                        {tierConfig ? 'Season config not configured.' : 'Loading…'}
+                                    </p>
+                                )}
+                            </CardContent>
+                        </Card>
+                    </div>
                 )}
             </div>
         </div>

@@ -58,6 +58,56 @@ export interface ITierDefinition {
     hasStreakBonus: boolean;
 }
 
+// ── Weekly Reward Config (mirrors backend MongoDBInterfaces) ──────────────
+
+export interface IWeeklyRewardThreshold {
+    minGames: number;
+    multiplier: number;
+}
+
+export interface ITierSubTierReward {
+    tier: number;        // numeric RankTier index: 0=InkInitiate … 4=MasterIllumineer
+    subTier: number | null;
+    tix: number;
+}
+
+export interface IWeeklyMiTopReward {
+    topPercent: number;  // 5 | 10 | 25 | 50
+    tix: number;
+}
+
+export interface IWeeklyRewardConfig {
+    enabled: boolean;
+    tixByTierAndSubTier: ITierSubTierReward[];
+    gamesThresholds: IWeeklyRewardThreshold[];
+    eligibleMatchmakingTypes: string[];
+    modeMultipliers?: Record<string, number>;
+    miTopRewards?: IWeeklyMiTopReward[];
+}
+
+// ── Season Config (mirrors backend MongoDBInterfaces) ─────────────────────
+
+export interface ISeasonEndRewardConfig {
+    enabled: boolean;
+    tixByTier: Record<string, number>;  // JSON keys are stringified numeric RankTier indices
+}
+
+export interface ISeasonConfig {
+    endReward: ISeasonEndRewardConfig;
+}
+
+/**
+ * Maps numeric RankTier backend indices (0–4) to frontend RankTier enum values.
+ * Used when rendering ITierSubTierReward and ISeasonEndRewardConfig rows.
+ */
+export const NUMERIC_TIER_TO_RANK_TIER: Record<number, RankTier> = {
+    0: RankTier.InkInitiate,
+    1: RankTier.GlimmerCaller,
+    2: RankTier.LoreSeeker,
+    3: RankTier.IlluminaryAdept,
+    4: RankTier.MasterIllumineer,
+};
+
 /** Full ranking tier config as returned by GET /get-ranking */
 export interface IRankingTierConfig {
     tierProgression: ITierDefinition[];
@@ -67,6 +117,8 @@ export interface IRankingTierConfig {
     validFrom: string;   // ISO date string — season start
     validTo: string;     // ISO date string — season end
     setId: string;       // references lorcanaSets collection
+    weeklyRewardConfig?: IWeeklyRewardConfig;
+    seasonConfig?: ISeasonConfig;
 }
 
 /** Colors for each tier */
