@@ -411,7 +411,10 @@ const HomePageStatsPanel: React.FC = () => {
 
     // Queue state
     const [queueState, setQueueState] = useState(false);
-    const [keepExploring, setKeepExploring] = useState(false);
+    const [keepExploring, setKeepExploring] = useState<boolean>(() => {
+        if (typeof window === 'undefined') return false;
+        return localStorage.getItem('backgroundQueueMode.ranked') === 'true';
+    });
 
     // Error state
     const [errorModalOpen, setErrorModalOpen] = useState(false);
@@ -644,12 +647,15 @@ const HomePageStatsPanel: React.FC = () => {
                         }
                         className=""
                     >
-                            {queueState ? 'Joining queue...' : 'Join Ranked Queue'}
+                            {queueState ? 'Joining queue...' : declineCooldownRemaining > 0 ? `Cooldown: ${declineCooldownRemaining}s…` : 'Join Ranked Queue'}
                         </AppButton>
                         <label className="flex items-center gap-2 cursor-pointer select-none">
                             <Switch
                                 checked={keepExploring}
-                                onCheckedChange={setKeepExploring}
+                                onCheckedChange={(newValue) => {
+                                    setKeepExploring(newValue);
+                                    localStorage.setItem('backgroundQueueMode.ranked', String(newValue));
+                                }}
                                 aria-label="Keep exploring after joining queue"
                             />
                             <span className="text-xs text-muted-foreground">Keep exploring</span>

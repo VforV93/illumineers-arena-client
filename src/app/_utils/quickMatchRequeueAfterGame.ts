@@ -48,8 +48,10 @@ export async function runQuickMatchRequeueAfterGame(options: {
         requeueRoute = '/quickGame',
     } = options;
 
+    const storageKey =
+        matchmakingType === 'Ranked' ? 'backgroundQueueMode.ranked' : 'backgroundQueueMode';
     const backgroundMode =
-        typeof window !== 'undefined' && localStorage.getItem('backgroundQueueMode') === 'true';
+        typeof window !== 'undefined' && localStorage.getItem(storageKey) === 'true';
 
     if (!backgroundMode) {
         sendMessage('requeue');
