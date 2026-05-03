@@ -1,7 +1,8 @@
 import { useGame } from '@/app/_contexts/Game.context';
 import { useUser } from '@/app/_contexts/User.context';
-import { MouseEvent, useMemo, useState } from 'react';
-import { BiMinus, BiPlus } from 'react-icons/bi';
+import { usePopup } from '@/app/_contexts/Popup.context';
+import { MouseEvent, useMemo } from 'react';
+import { BiMinus } from 'react-icons/bi';
 import { AppButtonPrompt } from '@/app/_components/ui/AppButton/AppButton';
 import { ChooseModalPopup as ChooseModalPopupType, PopupButton } from '../Popup.types';
 import FormattedText from '../../FormattedText';
@@ -28,13 +29,15 @@ function findCardInPlayerPiles(
 export const ChooseModalPopupModal = ({ data }: ChooseModalPopupModalProps) => {
     const { sendGameMessage, gameState, connectedPlayer, getOpponent } = useGame();
     const { user } = useUser();
-    const [isMinimized, setIsMinimized] = useState(false);
+    const { minimizedPopups, setPopupMinimized } = usePopup();
     const cardback = user?.preferences?.cardback ?? '1';
+
+    if (minimizedPopups[data.uuid]) return null;
 
     const playerState = gameState?.players?.[connectedPlayer];
     const timeRemaining = playerState?.timeRemaining as number | undefined;
     const timeRemainingStatus = playerState?.timeRemainingStatus as string | undefined;
-    const showSetupTimer = gameState?.phase === 'setup' && !isMinimized && timeRemaining !== undefined;
+    const showSetupTimer = gameState?.phase === 'setup' && timeRemaining !== undefined;
 
     const card = useMemo(() => {
         const opponent = getOpponent(connectedPlayer);
@@ -53,7 +56,7 @@ export const ChooseModalPopupModal = ({ data }: ChooseModalPopupModalProps) => {
 
     const handleMinimize = (e: MouseEvent<HTMLButtonElement>) => {
         e.stopPropagation();
-        setIsMinimized(!isMinimized);
+        setPopupMinimized(data.uuid, true);
     };
 
     return (
@@ -74,16 +77,15 @@ export const ChooseModalPopupModal = ({ data }: ChooseModalPopupModalProps) => {
                     <button
                         type="button"
                         className="absolute right-0 top-1/2 -translate-y-1/2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
-                        aria-label={isMinimized ? 'Expand' : 'Minimize'}
+                        aria-label="Minimize popup"
                         onClick={handleMinimize}
                     >
-                        {isMinimized ? <BiPlus size={22} /> : <BiMinus size={22} />}
+                        <BiMinus size={22} />
                     </button>
                 )}
             </header>
 
-            {!isMinimized && (
-                <div className="flex flex-col gap-4 w-full min-w-0 sm:flex-row sm:gap-4">
+            <div className="flex flex-col gap-4 w-full min-w-0 sm:flex-row sm:gap-4">
                     {card && (
                         <div
                             className={`shrink-0 mx-auto sm:mx-0 ${card.type === 'location' ? 'w-[min(100%,180px)] max-w-[200px] aspect-[748/376] sm:w-[180px] sm:max-w-none' : 'w-[120px] aspect-[367/376] sm:w-[112px]'}`}
@@ -118,7 +120,6 @@ export const ChooseModalPopupModal = ({ data }: ChooseModalPopupModalProps) => {
                         </div>
                     </div>
                 </div>
-            )}
         </div>
     );
 };

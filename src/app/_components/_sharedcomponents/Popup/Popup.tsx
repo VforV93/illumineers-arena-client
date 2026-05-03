@@ -56,7 +56,7 @@ function renderPopupContent(type: PopupType, data: PopupData) {
 }
 
 const PopupShell: React.FC<IPopupShellProps> = ({ sidebarOpen = false }) => {
-    const { popups, focusPopup } = usePopup();
+    const { popups, focusPopup, minimizedPopups } = usePopup();
 
     if (popups.length === 0) return null;
 
@@ -75,10 +75,15 @@ const PopupShell: React.FC<IPopupShellProps> = ({ sidebarOpen = false }) => {
 
     const hasLeaveGamePopup = popupsToRender.some((p) => p.type === 'leaveGame');
 
+    const hasVisibleFullscreenModal = popupsToRender.some(
+        (p) =>
+            p.type !== 'list' && (!minimizedPopups[p.uuid] || isMulliganSelectPopup(p))
+    );
+
     const overlayClass = cn(
         'fixed inset-0 flex items-center justify-center',
         hasLeaveGamePopup ? 'z-[2001]' : 'z-50',
-        !showOnlyList && 'bg-black/60',
+        !showOnlyList && hasVisibleFullscreenModal && 'bg-black/60',
         sidebarOpen && 'md:pl-[266px]'
     );
 
@@ -106,6 +111,9 @@ const PopupShell: React.FC<IPopupShellProps> = ({ sidebarOpen = false }) => {
                             key={popup.uuid}
                             className={cn(
                                 'fixed inset-0 flex',
+                                minimizedPopups[popup.uuid] &&
+                                    !isMulliganSelectPopup(popup) &&
+                                    'pointer-events-none hidden',
                                 isMulliganSelectPopup(popup)
                                     ? MULLIGAN_POPUP_OVERLAY_LAYOUT_CLASS
                                     : cn('items-center justify-center p-3 sm:p-4', popupSafeAreaPadding)

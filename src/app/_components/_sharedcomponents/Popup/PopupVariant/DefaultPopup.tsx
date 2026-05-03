@@ -1,6 +1,7 @@
+import { usePopup } from '@/app/_contexts/Popup.context';
 import { useGame } from '@/app/_contexts/Game.context';
-import { MouseEvent, useState } from 'react';
-import { BiMinus, BiPlus } from 'react-icons/bi';
+import { MouseEvent } from 'react';
+import { BiMinus } from 'react-icons/bi';
 import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
 import { DefaultPopup, PopupButton } from '../Popup.types';
 import FormattedText from '../../FormattedText';
@@ -11,13 +12,15 @@ interface ButtonProps {
 
 export const DefaultPopupModal = ({ data }: ButtonProps) => {
     const { sendGameMessage, gameState, connectedPlayer } = useGame();
-    const [isMinimized, setIsMinimized] = useState(false);
+    const { minimizedPopups, setPopupMinimized } = usePopup();
+
+    if (minimizedPopups[data.uuid]) return null;
 
     const triggerWindow = gameState?.players[connectedPlayer]?.promptState?.promptType === 'triggerWindow';
 
     const handleMinimize = (e: MouseEvent<HTMLButtonElement>) => {
         e.stopPropagation();
-        setIsMinimized(!isMinimized);
+        setPopupMinimized(data.uuid, true);
     };
 
     return (
@@ -29,40 +32,34 @@ export const DefaultPopupModal = ({ data }: ButtonProps) => {
                 <button
                     type="button"
                     className="absolute right-0 top-1/2 -translate-y-1/2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
-                    aria-label={isMinimized ? 'Expand' : 'Minimize'}
+                    aria-label="Minimize popup"
                     onClick={handleMinimize}
                 >
-                    {isMinimized ? <BiPlus size={22} /> : <BiMinus size={22} />}
+                    <BiMinus size={22} />
                 </button>
             </header>
 
-            {!isMinimized && (
-                <>
-                    {data.description && (
-                        <p className="text-base leading-relaxed text-muted-foreground break-words sm:text-sm">
-                            <FormattedText text={data.description} />
-                        </p>
-                    )}
-                    <div
-                        className={triggerWindow
-                            ? 'flex flex-col gap-2'
-                            : 'flex flex-wrap gap-2 justify-center'}
-                    >
-                        {data.buttons.map((button: PopupButton, index: number) => (
-                            <AppButton
-                                key={`${button.uuid}:${index}`}
-                                variant={button.selected ? 'secondary' : 'primary'}
-                                disabled={button.disabled}
-                                onClick={() => {
-                                    sendGameMessage([button.command, button.arg, button.uuid]);
-                                }}
-                            >
-                                <FormattedText text={button.text} />
-                            </AppButton>
-                        ))}
-                    </div>
-                </>
+            {data.description && (
+                <p className="text-base leading-relaxed text-muted-foreground break-words sm:text-sm">
+                    <FormattedText text={data.description} />
+                </p>
             )}
+            <div
+                className={triggerWindow ? 'flex flex-col gap-2' : 'flex flex-wrap gap-2 justify-center'}
+            >
+                    {data.buttons.map((button: PopupButton, index: number) => (
+                        <AppButton
+                            key={`${button.uuid}:${index}`}
+                            variant={button.selected ? 'secondary' : 'primary'}
+                            disabled={button.disabled}
+                            onClick={() => {
+                                sendGameMessage([button.command, button.arg, button.uuid]);
+                            }}
+                        >
+                            <FormattedText text={button.text} />
+                        </AppButton>
+                    ))}
+                </div>
         </div>
     );
 };

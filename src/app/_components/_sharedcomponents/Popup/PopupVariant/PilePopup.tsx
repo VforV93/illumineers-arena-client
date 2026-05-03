@@ -1,6 +1,6 @@
 import { usePopup } from '@/app/_contexts/Popup.context';
-import { useMemo, useState } from 'react';
-import { BiMinus, BiPlus } from 'react-icons/bi';
+import { useMemo } from 'react';
+import { BiMinus } from 'react-icons/bi';
 import GameCard from '../../Cards/GameCard';
 import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
 import { PilePopup, PopupButton } from '../Popup.types';
@@ -29,9 +29,10 @@ function getLivePileCardsIfApplicable(data: PilePopup, gameState: { players?: Re
 }
 
 export const PilePopupModal = ({ data }: ButtonProps) => {
-    const { closePopup } = usePopup();
+    const { closePopup, minimizedPopups, setPopupMinimized } = usePopup();
     const { sendGameMessage, gameState } = useGame();
-    const [isMinimized, setIsMinimized] = useState(false);
+
+    if (minimizedPopups[data.uuid]) return null;
 
     const displayCards = useMemo(
         () => getLivePileCardsIfApplicable(data, gameState),
@@ -40,7 +41,7 @@ export const PilePopupModal = ({ data }: ButtonProps) => {
 
     const handleMinimize = (e: React.MouseEvent<HTMLButtonElement>) => {
         e.stopPropagation();
-        setIsMinimized(!isMinimized);
+        setPopupMinimized(data.uuid, true);
     };
 
     return (
@@ -54,17 +55,15 @@ export const PilePopupModal = ({ data }: ButtonProps) => {
                     <button
                         type="button"
                         className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
-                        aria-label={isMinimized ? 'Expand' : 'Minimize'}
+                        aria-label="Minimize popup"
                         onClick={handleMinimize}
                     >
-                        {isMinimized ? <BiPlus size={22} /> : <BiMinus size={22} />}
+                        <BiMinus size={22} />
                     </button>
                 </div>
             </header>
 
-            {!isMinimized && (
-                <>
-                    <div className="flex-1 min-h-0 overflow-y-auto pt-2 space-y-2">
+            <div className="flex-1 min-h-0 space-y-2 overflow-y-auto pt-2">
                         {data.subtitle && (
                             <p className="text-base leading-relaxed text-muted-foreground break-words sm:text-sm">
                                 <FormattedText text={data.subtitle} />
@@ -91,30 +90,28 @@ export const PilePopupModal = ({ data }: ButtonProps) => {
                                 No cards to display
                             </p>
                         )}
-                    </div>
+            </div>
 
-                    <footer className="flex flex-wrap gap-2 justify-center pt-2 shrink-0">
-                        {data.buttons !== null ? (
-                            data.buttons.map((button: PopupButton, index: number) => (
-                                <AppButton
-                                    key={`${button.uuid}:${index}`}
-                                    variant={button.selected ? 'secondary' : 'primary'}
-                                    disabled={button.disabled}
-                                    onClick={() => {
-                                        sendGameMessage([button.command, button.arg, button.uuid]);
-                                    }}
-                                >
-                                    {button.text}
-                                </AppButton>
-                            ))
-                        ) : (
-                            <AppButton variant="secondary" onClick={() => closePopup(data.uuid)}>
-                                Close
-                            </AppButton>
-                        )}
-                    </footer>
-                </>
-            )}
+            <footer className="flex shrink-0 flex-wrap justify-center gap-2 pt-2">
+                {data.buttons !== null ? (
+                    data.buttons.map((button: PopupButton, index: number) => (
+                        <AppButton
+                            key={`${button.uuid}:${index}`}
+                            variant={button.selected ? 'secondary' : 'primary'}
+                            disabled={button.disabled}
+                            onClick={() => {
+                                sendGameMessage([button.command, button.arg, button.uuid]);
+                            }}
+                        >
+                            {button.text}
+                        </AppButton>
+                    ))
+                ) : (
+                    <AppButton variant="secondary" onClick={() => closePopup(data.uuid)}>
+                        Close
+                    </AppButton>
+                )}
+            </footer>
         </div>
     );
 };

@@ -1,7 +1,8 @@
 'use client';
 
-import { MouseEvent, useState } from 'react';
-import { BiMinus, BiPlus } from 'react-icons/bi';
+import { MouseEvent } from 'react';
+import { BiMinus } from 'react-icons/bi';
+import { usePopup } from '@/app/_contexts/Popup.context';
 import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
 import { PerCardButton, SelectCardsPopup } from '../Popup.types';
 import { useGame } from '@/app/_contexts/Game.context';
@@ -18,8 +19,7 @@ interface ButtonProps {
 
 export const SelectCardsPopupModal = ({ data }: ButtonProps) => {
     const { sendGameMessage, gameState, connectedPlayer } = useGame();
-    const [isMinimized, setIsMinimized] = useState(false);
-
+    const { minimizedPopups, setPopupMinimized } = usePopup();
     const playerState = gameState?.players?.[connectedPlayer];
     const timeRemaining = playerState?.timeRemaining as number | undefined;
     const timeRemainingStatus = playerState?.timeRemainingStatus as string | undefined;
@@ -37,7 +37,7 @@ export const SelectCardsPopupModal = ({ data }: ButtonProps) => {
 
     const handleMinimize = (e: MouseEvent<HTMLButtonElement>) => {
         e.stopPropagation();
-        setIsMinimized(!isMinimized);
+        setPopupMinimized(data.uuid, true);
     };
 
     const renderButtons = (cardUuid: string, buttons: PerCardButton[]) => (
@@ -58,29 +58,11 @@ export const SelectCardsPopupModal = ({ data }: ButtonProps) => {
 
     const isMulliganStep = data.title === MULLIGAN_SELECT_POPUP_TITLE;
 
-    if (isMinimized) {
-        return (
-            <div className="flex flex-col gap-4 w-full min-w-0">
-                <header className="flex items-center justify-center gap-2 relative w-full shrink-0">
-                    <h2 className="text-xl font-medium text-center text-foreground flex-1 min-w-0 truncate px-10 sm:text-lg">
-                        {data.title}
-                    </h2>
-                    <button
-                        type="button"
-                        className="absolute right-0 top-1/2 -translate-y-1/2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
-                        aria-label="Expand"
-                        onClick={handleMinimize}
-                    >
-                        <BiPlus size={22} />
-                    </button>
-                </header>
-            </div>
-        );
-    }
-
     if (isMulliganStep) {
         return <MulliganSelectCardsPopupModal data={data} />;
     }
+
+    if (minimizedPopups[data.uuid]) return null;
 
     return (
         <div className="flex flex-col gap-4 w-full min-w-0">
@@ -97,7 +79,7 @@ export const SelectCardsPopupModal = ({ data }: ButtonProps) => {
                 :   <button
                         type="button"
                         className="absolute right-0 top-1/2 -translate-y-1/2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
-                        aria-label="Minimize"
+                        aria-label="Minimize popup"
                         onClick={handleMinimize}
                     >
                         <BiMinus size={22} />

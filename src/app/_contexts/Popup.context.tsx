@@ -1,5 +1,5 @@
 'use client';
-import React, { createContext, useContext, useCallback, useState } from 'react';
+import React, { createContext, useContext, useCallback, useEffect, useState } from 'react';
 import {
     DefaultPopup,
     BagPopup,
@@ -31,8 +31,13 @@ export type PopupDataMap = {
     [P in PopupData as P['type']]: Omit<P, 'type'>;
 };
 
+/** Tracks modals minimized to the FAB; keyed by popup uuid. */
+export type MinimizedPopupsMap = Record<string, true>;
+
 interface PopupContextProps {
     popups: PopupData[];
+    minimizedPopups: MinimizedPopupsMap;
+    setPopupMinimized: (uuid: string, minimized: boolean) => void;
     openPopup: <T extends PopupType>(type: T, data: PopupDataMap[T]) => void;
     togglePopup: <T extends PopupType>(type: T, data: PopupDataMap[T]) => void;
     closePopup: (uuid: string) => void;
@@ -47,6 +52,36 @@ export const PopupProvider: React.FC<{ children: React.ReactNode }> = ({
     children,
 }) => {
     const [popups, setPopups] = useState<PopupData[]>([]);
+    const [minimizedPopups, setMinimizedPopups] = useState<MinimizedPopupsMap>({});
+
+    const setPopupMinimized = useCallback((uuid: string, minimized: boolean) => {
+        setMinimizedPopups((prev) => {
+            if (minimized) {
+                if (prev[uuid]) return prev;
+                return { ...prev, [uuid]: true };
+            }
+            if (!prev[uuid]) return prev;
+            const next = { ...prev };
+            delete next[uuid];
+            return next;
+        });
+    }, []);
+
+    useEffect(() => {
+        const valid = new Set(popups.map((p) => p.uuid));
+        setMinimizedPopups((prev) => {
+            const next: MinimizedPopupsMap = {};
+            for (const k of Object.keys(prev)) {
+                if (valid.has(k)) next[k] = true;
+            }
+            const prevKeys = Object.keys(prev);
+            const nextKeys = Object.keys(next);
+            if (prevKeys.length === nextKeys.length && nextKeys.every((k) => prev[k])) {
+                return prev;
+            }
+            return next;
+        });
+    }, [popups]);
 
     const openPopup = useCallback(<T extends PopupType>(type: T, data: PopupDataMap[T]) => {
         setPopups((prev) => {
@@ -94,11 +129,22 @@ export const PopupProvider: React.FC<{ children: React.ReactNode }> = ({
 
     const clearPopups = useCallback(() => {
         setPopups([]);
+        setMinimizedPopups({});
     }, []);
 
     return (
         <PopupContext.Provider
-            value={{ openPopup, closePopup, focusPopup, togglePopup, clearPopups, prunePromptStatePopups, popups }}
+            value={{
+                openPopup,
+                closePopup,
+                focusPopup,
+                togglePopup,
+                clearPopups,
+                prunePromptStatePopups,
+                popups,
+                minimizedPopups,
+                setPopupMinimized,
+            }}
         >
             {children}
         </PopupContext.Provider>

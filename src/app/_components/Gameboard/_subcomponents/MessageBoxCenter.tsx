@@ -1,11 +1,14 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { Box } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import RemoveIcon from '@mui/icons-material/Remove';
+import { BiPlus } from 'react-icons/bi';
 import { debugBorder } from '@/app/_utils/debug';
-import { useGame } from '@/app/_contexts/Game.context';
+import { usePopup } from '@/app/_contexts/Popup.context';
 import FormattedText from '../../_sharedcomponents/FormattedText';
 import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
+import { expandPromptAriaLabel } from '../../_sharedcomponents/Popup/expandPromptAriaLabel';
+import { isMulliganSelectPopup } from '../../_sharedcomponents/Popup/PopupVariant/mulliganSelectCards.constants';
 
 
 interface IMessageBoxCenterProps {
@@ -14,15 +17,21 @@ interface IMessageBoxCenterProps {
     menuTitle: string;
 }
 
-const MessageBoxCenter: React.FC<IMessageBoxCenterProps> = ({ isChatFocused, promptTitle, menuTitle }) => {
+/** Wrapped with `key={menuTitle}` so expand/collapse resets when the prompt text changes — avoids setState inside an effect on `menuTitle`. */
+function MessageBoxCenterInner({ promptTitle, menuTitle }: IMessageBoxCenterProps) {
+    const { popups, minimizedPopups, setPopupMinimized, focusPopup } = usePopup();
+
+    const minimizedFullscreenPopups = useMemo(
+        () =>
+            popups.filter(
+                (p) => p.type !== 'list' && Boolean(minimizedPopups[p.uuid]) && !isMulliganSelectPopup(p)
+            ),
+        [popups, minimizedPopups]
+    );
+
     const [isExpanded, setIsExpanded] = useState(false);
     const [hasOverflow, setHasOverflow] = useState(false);
     const textRef = useRef<HTMLSpanElement | null>(null);
-
-    useEffect(() => {
-        // Reset to collapsed when the menu title changes
-        setIsExpanded(false);
-    }, [menuTitle]);
 
     useEffect(() => {
         const checkOverflow = () => {
@@ -158,9 +167,47 @@ const MessageBoxCenter: React.FC<IMessageBoxCenterProps> = ({ isChatFocused, pro
                 </Box>
 
             </Box>
-            
+
+            {minimizedFullscreenPopups.length > 0 ? (
+                <Box
+                    sx={{
+                        width: 'min(6%, 128px)',
+                        flexShrink: 0,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '0.375rem',
+                        pointerEvents: 'auto',
+                    }}
+                >
+                    {minimizedFullscreenPopups.map((popup) => (
+                        <AppButton
+                            key={`minimized-expand-${popup.uuid}`}
+                            variant="ghost"
+                            size="icon"
+                            hideShortcut
+                            className="border border-white/80"
+                            aria-label={expandPromptAriaLabel(popup)}
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                focusPopup(popup.uuid);
+                                setPopupMinimized(popup.uuid, false);
+                            }}
+                        >
+                            <BiPlus size={18} aria-hidden />
+                        </AppButton>
+                    ))}
+                </Box>
+            ) : (
+                <Box sx={styles.spacerBox} />
+            )}
         </Box>
     );
-};
+}
+
+const MessageBoxCenter: React.FC<IMessageBoxCenterProps> = (props) => (
+    <MessageBoxCenterInner key={props.menuTitle} {...props} />
+);
 
 export default MessageBoxCenter;
