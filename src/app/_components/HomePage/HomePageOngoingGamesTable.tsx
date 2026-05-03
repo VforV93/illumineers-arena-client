@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
@@ -48,7 +50,7 @@ const TIER_RANK: Record<string, number> = {
     'Master Illumineer': 4,
 };
 
-function tierScore(rankTier: string | null | undefined, rankSubTier: number | null | undefined): number {
+function tierScore(rankTier: string | null | undefined): number {
     const parsed = parseTierString(rankTier ?? undefined);
     if (!parsed) return -1;
     const tierIndex = TIER_RANK[parsed.tier] ?? -1;
@@ -179,12 +181,12 @@ const HomePageOngoingGamesTable: React.FC<HomePageOngoingGamesTableProps> = ({
 
         const sortedRanked = [...ranked].sort((a, b) => {
             const scoreA = Math.max(
-                tierScore(a.player1RankTier, a.player1RankSubTier),
-                tierScore(a.player2RankTier, a.player2RankSubTier)
+                tierScore(a.player1RankTier),
+                tierScore(a.player2RankTier)
             );
             const scoreB = Math.max(
-                tierScore(b.player1RankTier, b.player1RankSubTier),
-                tierScore(b.player2RankTier, b.player2RankSubTier)
+                tierScore(b.player1RankTier),
+                tierScore(b.player2RankTier)
             );
             return scoreB - scoreA;
         });
@@ -476,7 +478,9 @@ const HomePageOngoingGamesTable: React.FC<HomePageOngoingGamesTableProps> = ({
                             <table className="w-full border-collapse text-xs">
                                 <thead>
                                     <tr className="border-b border-border/60 bg-black/40">
-                                        <th className="whitespace-nowrap w-px px-2 py-2" />
+                                        <th className="whitespace-nowrap w-px px-2 py-2" scope="col">
+                                            <span className="sr-only">Actions</span>
+                                        </th>
                                         <th className="whitespace-nowrap px-3 py-2 text-center font-semibold text-muted-foreground">
                                             Player 1
                                         </th>
@@ -528,8 +532,10 @@ const HomePageOngoingGamesTable: React.FC<HomePageOngoingGamesTableProps> = ({
                                                         <span className="hidden sm:inline truncate max-w-[7rem] md:max-w-[9rem] font-medium text-foreground">
                                                             {game.player1Username}
                                                         </span>
-                                                        <span
-                                                            className="cursor-pointer sm:cursor-default flex flex-col items-center"
+                                                        <button
+                                                            type="button"
+                                                            aria-label="Toggle player names"
+                                                            className="cursor-pointer sm:cursor-default flex flex-col items-center bg-transparent border-0 p-0"
                                                             onClick={() => toggleName(game.id)}
                                                         >
                                                             <PlayerAvatar
@@ -544,7 +550,7 @@ const HomePageOngoingGamesTable: React.FC<HomePageOngoingGamesTableProps> = ({
                                                                     {game.player1Username}
                                                                 </span>
                                                             )}
-                                                        </span>
+                                                        </button>
                                                         <div className="flex items-center">
                                                             {game.player1InkColors.map((ink) => (
                                                                 <InkIcon key={ink} ink={ink} />
@@ -592,8 +598,10 @@ const HomePageOngoingGamesTable: React.FC<HomePageOngoingGamesTableProps> = ({
                                                                 <InkIcon key={ink} ink={ink} />
                                                             ))}
                                                         </div>
-                                                        <span
-                                                            className="cursor-pointer sm:cursor-default flex flex-col items-center"
+                                                        <button
+                                                            type="button"
+                                                            aria-label="Toggle player names"
+                                                            className="cursor-pointer sm:cursor-default flex flex-col items-center bg-transparent border-0 p-0"
                                                             onClick={() => toggleName(game.id)}
                                                         >
                                                             <PlayerAvatar
@@ -608,7 +616,7 @@ const HomePageOngoingGamesTable: React.FC<HomePageOngoingGamesTableProps> = ({
                                                                     {game.player2Username}
                                                                 </span>
                                                             )}
-                                                        </span>
+                                                        </button>
                                                         <span className="hidden sm:inline truncate max-w-[7rem] md:max-w-[9rem] font-medium text-foreground">
                                                             {game.player2Username}
                                                         </span>

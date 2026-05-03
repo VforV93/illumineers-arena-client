@@ -9,7 +9,7 @@ const pulseChat = keyframes`
   50%  { background: rgba(189,198,17,0.6); box-shadow: 0 0 16px rgba(172,220,0,0.7); color: white; }
   100% { background: transparent; color: white; }
 `;
-import { SettingsOutlined, Flag, BugReport, ExitToApp, Fullscreen, FullscreenExit, ChatBubbleOutline, Visibility } from '@mui/icons-material';
+import { SettingsOutlined, Flag, BugReport, ExitToApp, Fullscreen, FullscreenExit, ChatBubbleOutline } from '@mui/icons-material';
 import Snackbar from '@mui/material/Snackbar';
 import Chat from '@/app/_components/_sharedcomponents/Chat/Chat';
 import BugReportDialog from '@/app/_components/_sharedcomponents/Preferences/_subComponents/BugReportDialog';
@@ -22,6 +22,7 @@ import { Role } from '@/app/_utils/roleUtils';
 import { v4 as uuidv4 } from 'uuid';
 import LoreCounter from '@/app/_components/Gameboard/LoreCounter';
 import { controlButtonSx, useGameSidebarData, GameSidebarFullOverlay } from './GameSidebarShared';
+import { SpectatorBadge } from './SpectatorBadge';
 import { useFullscreen } from '@/app/_hooks/useFullscreen';
 import CardActionTrayNew from '../_subcomponents/PlayerTray/CardActionTrayNew';
 import { formatTime } from '../../_sharedcomponents/PlayerTimer/PlayerTimerBadge';
@@ -181,24 +182,7 @@ export default function GameSidebarMobile({
                     {isSpectator ? <ExitToApp fontSize="small" /> : <Flag fontSize="small" />}
                 </IconButton>
             )}
-            {showAllButtons && spectatorCount > 0 && (
-                <Box
-                    sx={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '2px',
-                        color: 'rgba(255,255,255,0.55)',
-                        fontSize: '0.65rem',
-                        fontWeight: 600,
-                        px: 0.5,
-                        lineHeight: 1,
-                    }}
-                    title={`${spectatorCount} spectator${spectatorCount !== 1 ? 's' : ''} watching`}
-                >
-                    <Visibility sx={{ fontSize: '1rem' }} />
-                    <span>{spectatorCount}</span>
-                </Box>
-            )}
+            {showAllButtons && spectatorCount > 0 && <SpectatorBadge count={spectatorCount} />}
         </>
     );
 

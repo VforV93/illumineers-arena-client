@@ -39,9 +39,13 @@ function CurrentGameTab() {
     const handleShare = async () => {
         if (!lobbyId) return;
         const url = `${window.location.origin}/spectate/${lobbyId}`;
-        await navigator.clipboard.writeText(url);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2000);
+        try {
+            await navigator.clipboard.writeText(url);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 2000);
+        } catch (err) {
+            console.error('Failed to copy spectate link to clipboard:', err);
+        }
     };
 
     const sectionClass = 'mb-14';

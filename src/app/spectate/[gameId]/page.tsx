@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { useUser } from '@/app/_contexts/User.context';
@@ -16,6 +16,7 @@ function SpectatePage() {
     const { user } = useUser();
     const [status, setStatus] = useState<SpectateStatus>('loading');
     const [errorMessage, setErrorMessage] = useState<string>('');
+    const hasJoined = useRef<boolean>(false);
 
     const gameId = Array.isArray(params.gameId) ? params.gameId[0] : params.gameId;
 
@@ -27,6 +28,8 @@ function SpectatePage() {
         }
 
         const join = async () => {
+            if (hasJoined.current) return;
+            hasJoined.current = true;
             try {
                 const token = isAuthenticatedSession(session) ? session.jwtToken : undefined;
                 const response = await fetch(

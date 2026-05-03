@@ -33,7 +33,6 @@ function getGameEndTitleAndSubtitle(gameEndState: IPreferenceProps['gameEndState
         currentGameNumber,
         gameEndedTitleBase,
         isSpectator,
-        getWinnerDisplayName,
     } = gameEndState;
 
     if (winners.length > 1) {
@@ -49,10 +48,10 @@ function getGameEndTitleAndSubtitle(gameEndState: IPreferenceProps['gameEndState
             } else {
                 preferencesTitle = isPlayerWinner ? 'YOU WON! 🎉' : 'YOU LOST 😢';
             }
-            preferencesSubtitle = `Winner: ${getWinnerDisplayName(winners[0])}`;
+            preferencesSubtitle = `Winner: ${winners[0]}`;
         } else {
             preferencesTitle = gameEndedTitleBase;
-            preferencesSubtitle = `Winner is ${getWinnerDisplayName(winners[0])}`;
+            preferencesSubtitle = `Winner is ${winners[0]}`;
         }
     }
 
