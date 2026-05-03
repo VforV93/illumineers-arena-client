@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Box, Typography, IconButton, keyframes } from '@mui/material';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
-import { SettingsOutlined, Flag, BugReport, ChatBubbleOutline, Fullscreen, FullscreenExit } from '@mui/icons-material';
+import { SettingsOutlined, Flag, BugReport, ChatBubbleOutline, Fullscreen, FullscreenExit, Visibility } from '@mui/icons-material';
 import { useOpponentChatNotification } from '@/app/_hooks/useOpponentChatNotification';
 
 const pulseChat = keyframes`
@@ -176,6 +176,8 @@ export default function GameSidebarDesktop({
         },
     };
 
+    const spectatorCount = gameState?.spectators?.length ?? 0;
+
     const controlsButtons = (
         <>
             <IconButton size="small" onClick={handleOpenBugReport} sx={controlButtonSx} aria-label="Bug report">
@@ -195,6 +197,24 @@ export default function GameSidebarDesktop({
             <IconButton size="small" onClick={handleExitButton} sx={controlButtonSx} aria-label="Exit">
                 <Flag fontSize="small" />
             </IconButton>
+            {spectatorCount > 0 && (
+                <Box
+                    sx={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '2px',
+                        color: 'rgba(255,255,255,0.55)',
+                        fontSize: '0.65rem',
+                        fontWeight: 600,
+                        px: 0.5,
+                        lineHeight: 1,
+                    }}
+                    title={`${spectatorCount} spectator${spectatorCount !== 1 ? 's' : ''} watching`}
+                >
+                    <Visibility sx={{ fontSize: '1rem' }} />
+                    <span>{spectatorCount}</span>
+                </Box>
+            )}
         </>
     );
 
@@ -245,22 +265,24 @@ export default function GameSidebarDesktop({
             )}
             <Box sx={styles.sidebar}>
             {!compact && (
-                <Box sx={{ ...styles.sidebarHeader, justifyContent: 'space-between' }}>
-                    <Box sx={styles.controlsRow}>{controlsButtons}</Box>
-                    {onRequestClose ? (
-                        <IconButton size="small" onClick={onRequestClose} sx={{ color: 'rgba(255, 255, 255, 0.7)', '&:hover': { color: '#6366f1' } }} aria-label="Chiudi">
-                            <ChevronRightIcon />
-                        </IconButton>
-                    ) : (
-                        <IconButton
-                            size="small"
-                            onClick={() => setCompact(!compact)}
-                            sx={{ color: 'rgba(255, 255, 255, 0.7)', ml: 'auto', '&:hover': { color: '#6366f1' } }}
-                            aria-label="Compact sidebar"
-                        >
-                            <ChevronRightIcon />
-                        </IconButton>
-                    )}
+                <Box sx={styles.sidebarHeader}>
+                    <Box sx={styles.controlsRow}>
+                        {controlsButtons}
+                        {onRequestClose ? (
+                            <IconButton size="small" onClick={onRequestClose} sx={controlButtonSx} aria-label="Chiudi">
+                                <ChevronRightIcon />
+                            </IconButton>
+                        ) : (
+                            <IconButton
+                                size="small"
+                                onClick={() => setCompact(!compact)}
+                                sx={controlButtonSx}
+                                aria-label="Compact sidebar"
+                            >
+                                <ChevronRightIcon />
+                            </IconButton>
+                        )}
+                    </Box>
                 </Box>
             )}
 

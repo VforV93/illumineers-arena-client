@@ -8,12 +8,18 @@ interface LeaveGamePopupProps {
 }
 
 export const LeaveGamePopupModule = ({ uuid }: LeaveGamePopupProps) => {
-    const { sendMessage, gameState, sendGameMessage, connectedPlayer } = useGame();
+    const { sendMessage, gameState, sendGameMessage, connectedPlayer, isSpectator } = useGame();
     const { closePopup } = usePopup();
     const router = useRouter();
     const hasWinner = !!gameState?.winners?.length;
 
     const handleConfirm = () => {
+        if (isSpectator) {
+            sendMessage('manualDisconnect');
+            router.push('/');
+            closePopup(uuid);
+            return;
+        }
 
         if (hasWinner) {
             sendMessage('manualDisconnect');
@@ -31,9 +37,11 @@ export const LeaveGamePopupModule = ({ uuid }: LeaveGamePopupProps) => {
 
     return (
         <div className="flex flex-col gap-4 w-full min-w-0">
-            <h2 className="text-xl font-medium text-center text-foreground sm:text-lg">{hasWinner ? 'Leave Game' : 'Concede Game'}</h2>
+            <h2 className="text-xl font-medium text-center text-foreground sm:text-lg">
+                {isSpectator || hasWinner ? 'Leave Game' : 'Concede Game'}
+            </h2>
             <p className="text-center text-base leading-relaxed text-muted-foreground sm:text-sm">
-                {hasWinner
+                {isSpectator || hasWinner
                     ? 'Leave the game and return to homescreen?'
                     : 'Are you sure you want to concede this game?'}
             </p>
@@ -42,7 +50,7 @@ export const LeaveGamePopupModule = ({ uuid }: LeaveGamePopupProps) => {
                     Cancel
                 </AppButton>
                 <AppButton variant="danger" onClick={handleConfirm}>
-                    {hasWinner ? 'Leave game' : 'Concede game'}
+                    {isSpectator || hasWinner ? 'Leave game' : 'Concede game'}
                 </AppButton>
             </div>
         </div>
