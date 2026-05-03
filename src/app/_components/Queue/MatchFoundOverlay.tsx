@@ -70,7 +70,7 @@ const MatchFoundOverlay: React.FC<MatchFoundOverlayProps> = ({
                     <PlayerAvatar
                         avatar={opponentUser?.avatar}
                         size={96}
-                        role={(opponentUser?.role as Role) ?? Role.Common}
+                        role={opponentUser?.role ?? Role.Common}
                     />
                     <div className="flex items-center gap-2">
                         <span className="font-barlow font-semibold text-lg text-foreground">
@@ -85,7 +85,7 @@ const MatchFoundOverlay: React.FC<MatchFoundOverlayProps> = ({
                         <PlayerAvatar
                             avatar={connectedUser.avatar}
                             size={36}
-                            role={(connectedUser.role as Role) ?? Role.Common}
+                            role={connectedUser.role ?? Role.Common}
                             borderSize={2}
                         />
                         <span className="font-barlow text-sm text-foreground">

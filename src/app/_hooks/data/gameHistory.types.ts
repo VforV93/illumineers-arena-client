@@ -1,8 +1,10 @@
+import type { Role } from "@/app/_utils/roleUtils";
+
 /** Frontend-friendly representation of IPlayerSnapshot */
 export interface IPlayerSnapshotClient {
     userId: string;
     username: string;
-    role: string;
+    role: Role;
     avatar?: string;
     cardback?: string;
 }

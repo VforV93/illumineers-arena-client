@@ -201,7 +201,7 @@ export default function GameSidebarDesktop({
     const playersCardsContent = (
         <>
             <Box sx={styles.playerCard}>
-                <PlayerAvatarWithName name={playerName} avatar={playerAvatar} role={playerRole as Role} variant="extended" />
+                <PlayerAvatarWithName name={playerName} avatar={playerAvatar} role={playerRole} variant="extended" />
                 <Box sx={{ marginLeft: 'auto', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '2px' }}>
                     {isPlayerTurn && playerTimeRemaining !== undefined && (
                         <Typography sx={playerTimerSx}>{formatTime(playerCountdown)}</Typography>
@@ -209,7 +209,7 @@ export default function GameSidebarDesktop({
                 </Box>
             </Box>
             <Box sx={styles.opponentCard}>
-                <PlayerAvatarWithName name={opponentName} avatar={opponentAvatar} role={opponentRole as Role} variant="extended" />
+                <PlayerAvatarWithName name={opponentName} avatar={opponentAvatar} role={opponentRole} variant="extended" />
                 <Box sx={{ marginLeft: 'auto', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '2px' }}>
                     {!isPlayerTurn && opponentTimeRemaining !== undefined && (
                         <Typography sx={{ ...styles.timer, color: 'rgba(255, 255, 255, 0.5)' }}>
@@ -293,7 +293,7 @@ export default function GameSidebarDesktop({
                                     <PlayerAvatarWithName
                                         name={opponentName}
                                         avatar={opponentAvatar}
-                                        role={opponentRole as Role}
+                                        role={opponentRole}
                                         variant="compact"
                                         expanded={expandedCompactId === 'opponent'}
                                         compactAvatarSize="2.5rem"
@@ -313,7 +313,7 @@ export default function GameSidebarDesktop({
                                 <PlayerAvatarWithName
                                     name={playerName}
                                     avatar={playerAvatar}
-                                    role={playerRole as Role}
+                                    role={playerRole}
                                     variant="compact"
                                     expanded={expandedCompactId === 'player'}
                                     compactAvatarSize="2.5rem"

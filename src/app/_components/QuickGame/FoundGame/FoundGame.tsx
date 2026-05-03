@@ -178,10 +178,10 @@ const FoundGame: React.FC<FoundGameProps> = ({ onDecline }) => {
                             <PlayerAvatar
                                 avatar={connectedUser?.avatar}
                                 size={112}
-                                role={connectedUser?.role as Role}
+                                role={connectedUser?.role}
                             />
                         </div>
-                        {renderPlayerPlate(connectedUser?.username, 'left', 'left', true, connectedUser?.role as Role | undefined)}
+                        {renderPlayerPlate(connectedUser?.username, 'left', 'left', true, connectedUser?.role)}
                     </div>
                 </div>
 
@@ -211,10 +211,10 @@ const FoundGame: React.FC<FoundGameProps> = ({ onDecline }) => {
                             <PlayerAvatar
                                 avatar={opponentUser?.avatar}
                                 size={112}
-                                role={opponentUser?.role as Role}
+                                role={opponentUser?.role}
                             />
                         </div>
-                        {renderPlayerPlate(titleOpponent, 'right', 'right', false, opponentUser?.role as Role | undefined)}
+                        {renderPlayerPlate(titleOpponent, 'right', 'right', false, opponentUser?.role)}
                     </div>
                 </div>
 
@@ -276,14 +276,14 @@ const FoundGame: React.FC<FoundGameProps> = ({ onDecline }) => {
                             'center',
                             'center',
                             true,
-                            connectedUser?.role as Role | undefined,
+                            connectedUser?.role,
                             'mt-0 mb-0'
                         )}
                         <div className="shrink-0">
                             <PlayerAvatar
                                 avatar={connectedUser?.avatar}
                                 size={112}
-                                role={connectedUser?.role as Role}
+                                role={connectedUser?.role}
                             />
                         </div>
                     </div>
@@ -315,7 +315,7 @@ const FoundGame: React.FC<FoundGameProps> = ({ onDecline }) => {
                             <PlayerAvatar
                                 avatar={opponentUser?.avatar}
                                 size={112}
-                                role={opponentUser?.role as Role}
+                                role={opponentUser?.role}
                             />
                         </div>
                         {renderPlayerPlate(
@@ -323,7 +323,7 @@ const FoundGame: React.FC<FoundGameProps> = ({ onDecline }) => {
                             'center',
                             'center',
                             false,
-                            opponentUser?.role as Role | undefined,
+                            opponentUser?.role,
                             'mt-0 mb-0'
                         )}
                     </div>

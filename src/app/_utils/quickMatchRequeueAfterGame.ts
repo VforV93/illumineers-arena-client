@@ -3,9 +3,6 @@ import { GamesToWinMode, LorcanaGameFormat } from '@/app/_constants/constants';
 import { getUserPayload } from '@/app/_utils/DeckStorageUtils';
 import { TITLE_LOWER } from '@/app/_utils/commonStrings';
 
-/** Prevents overlapping HTTP requeue + duplicate `enterBackgroundQueue` if the UI fires twice. */
-let backgroundRequeueAfterGameInFlight = false;
-
 export type QuickMatchRequeueResult =
     | { ok: true }
     | { ok: false; message: string; silent?: boolean };
@@ -80,19 +77,9 @@ export async function runQuickMatchRequeueAfterGame(options: {
         deckBody.deckID = rawDeck.deckID;
     }
 
-    if (backgroundRequeueAfterGameInFlight) {
-        return {
-            ok: false,
-            message:
-                'A background requeue is already in progress. Please wait a moment and try again if you still need a new match.',
-        };
-    }
-
     let disconnectedBeforeQueueRequest = false;
 
     try {
-        backgroundRequeueAfterGameInFlight = true;
-
         sendMessage('manualDisconnect');
         disconnectedBeforeQueueRequest = true;
 
@@ -153,6 +140,6 @@ export async function runQuickMatchRequeueAfterGame(options: {
             message: `Could not re-enter the queue (network error). Please try again from Quick Match or report in the ${TITLE_LOWER} discord.`,
         };
     } finally {
-        backgroundRequeueAfterGameInFlight = false;
+        // intentionally empty — reentrance is guarded by requeueRunningRef in useRequeueAfterGame
     }
 }

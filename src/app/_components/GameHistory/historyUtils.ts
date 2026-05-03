@@ -1,6 +1,7 @@
 import type { IGameRecordClient, IMyGameRecord } from "@/app/_hooks/data/gameHistory.types";
 import type { IDeckCard } from "@/app/_hooks/data/cards";
 import { downloadCsvLines, formatCsvRow } from "@/app/_utils/csvExport";
+import { parseRole } from "@/app/_utils/roleUtils";
 import { scoreToResult } from "./shared";
 import type { GameResult } from "./shared";
 
@@ -76,7 +77,8 @@ export function normalizeGameRecord(
     const myDeckColors = isPlayer1 ? record.player1DeckColors : record.player2DeckColors;
     const opponentDeckId = isPlayer1 ? record.player2DeckId : record.player1DeckId;
     const opponentDeckColors = isPlayer1 ? record.player2DeckColors : record.player1DeckColors;
-    const opponentSnapshot = isPlayer1 ? record.player2Snapshot : record.player1Snapshot;
+    const rawOpponentSnapshot = isPlayer1 ? record.player2Snapshot : record.player1Snapshot;
+    const opponentSnapshot = { ...rawOpponentSnapshot, role: parseRole(rawOpponentSnapshot.role) };
 
     let result: "win" | "loss" | "draw";
     if (record.winnerId === "draw") {

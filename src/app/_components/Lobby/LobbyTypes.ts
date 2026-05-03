@@ -1,5 +1,6 @@
 import { IServerCardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import { GamesToWinMode, IBo3SetEndResult } from '@/app/_constants/constants';
+import type { Role } from '@/app/_utils/roleUtils';
 
 export interface IPlayersProps {
     isLobbyView?: boolean;
@@ -25,7 +26,7 @@ export interface ILobbyUserProps {
     avatar: string;
     state?: 'connected' | 'disconnected';
     reportedBugs?: number;
-    role: string;
+    role: Role;
 }
 
 export interface IWinHistory {

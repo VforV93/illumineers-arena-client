@@ -25,3 +25,11 @@ export const isCardVariantMapAvailable = (role: Role | undefined): boolean =>
 
 
 export const isSuperModRole = (role: Role | undefined): boolean => role ? role === Role.SuperMod : false;
+
+function isRole(value: string | null | undefined): value is Role {
+    return value != null && (Object.values(Role) as string[]).includes(value);
+}
+
+export function parseRole(raw: string | null | undefined): Role {
+    return isRole(raw) ? raw : Role.Common;
+}

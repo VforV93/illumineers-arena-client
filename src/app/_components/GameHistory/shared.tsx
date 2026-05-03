@@ -4,7 +4,6 @@ import React from "react";
 import { Bot } from "lucide-react";
 import PlayerAvatar from "@/app/_components/_sharedcomponents/PlayerAvatar/PlayerAvatar";
 import { InkColorIcons } from "@/app/_components/DeckPage/DeckStats/InkColorIcons";
-import type { Role } from "@/app/_utils/roleUtils";
 import type { IPlayerSnapshotClient } from "@/app/_hooks/data/gameHistory.types";
 
 export const BADGE_BASE =
@@ -103,7 +102,7 @@ export function OpponentInfo({ opponentSnapshot, matchmakingType }: OpponentInfo
         <div className="flex items-center gap-1.5 min-w-0">
             <PlayerAvatar
                 avatar={opponentSnapshot.avatar}
-                role={opponentSnapshot.role as Role}
+                role={opponentSnapshot.role}
                 size={28}
                 borderSize={2}
             />
