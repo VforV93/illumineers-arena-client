@@ -104,6 +104,14 @@ const HomePageOngoingGamesTable: React.FC<HomePageOngoingGamesTableProps> = ({
 
     const [visibleCount, setVisibleCount] = useState(15);
     const [viewMode, setViewMode] = useState<GameViewMode>('all');
+    const [expandedNames, setExpandedNames] = useState<Set<string>>(new Set());
+
+    const toggleName = (id: string) =>
+        setExpandedNames((prev) => {
+            const next = new Set(prev);
+            next.has(id) ? next.delete(id) : next.add(id);
+            return next;
+        });
 
     const allGames = useMemo((): OngoingGame[] => {
         if (!data) return [];
@@ -264,6 +272,7 @@ const HomePageOngoingGamesTable: React.FC<HomePageOngoingGamesTableProps> = ({
                             <table className="w-full border-collapse text-xs">
                                 <thead>
                                     <tr className="border-b border-border/60 bg-black/40">
+                                        <th className="whitespace-nowrap w-px px-2 py-2" />
                                         <th className="whitespace-nowrap px-3 py-2 text-center font-semibold text-muted-foreground">
                                             Player 1
                                         </th>
@@ -273,17 +282,14 @@ const HomePageOngoingGamesTable: React.FC<HomePageOngoingGamesTableProps> = ({
                                         <th className="whitespace-nowrap px-3 py-2 text-center font-semibold text-muted-foreground">
                                             Player 2
                                         </th>
-                                        <th className="whitespace-nowrap px-3 py-2 text-center font-semibold text-muted-foreground">
+                                        <th className="whitespace-nowrap px-1 py-2 w-20 text-center font-semibold text-muted-foreground">
                                             Turn
                                         </th>
                                         <th className="whitespace-nowrap px-3 py-2 text-center font-semibold text-muted-foreground">
                                             Format
                                         </th>
                                         <th className="whitespace-nowrap px-3 py-2 text-center font-semibold text-muted-foreground">
-                                            Spectators
-                                        </th>
-                                        <th className="whitespace-nowrap px-3 py-2 text-right font-semibold text-muted-foreground">
-                                            Actions
+                                            <span className="hidden sm:inline">Spectators</span>
                                         </th>
                                     </tr>
                                 </thead>
@@ -298,19 +304,43 @@ const HomePageOngoingGamesTable: React.FC<HomePageOngoingGamesTableProps> = ({
                                                 key={game.id}
                                                 className="border-b border-border/40 hover:bg-black/40 transition-colors"
                                             >
+                                                {/* Actions */}
+                                                <td className="w-px px-2 py-2 align-middle">
+                                                    <Button
+                                                        size="sm"
+                                                        variant="outline"
+                                                        className="text-xs"
+                                                        disabled={game.isPrivate}
+                                                        onClick={() => handleSpectate(game.id)}
+                                                    >
+                                                        Spectate
+                                                    </Button>
+                                                </td>
+
                                                 {/* P1 side */}
                                                 <td className="px-1 py-2 align-middle">
                                                     <div className="flex items-center justify-end gap-1.5">
                                                         <RankBadge rankTier={game.player1RankTier} isRanked={isRanked} />
-                                                        <span className="truncate max-w-[7rem] md:max-w-[9rem] font-medium text-foreground">
+                                                        <span className="hidden sm:inline truncate max-w-[7rem] md:max-w-[9rem] font-medium text-foreground">
                                                             {game.player1Username}
                                                         </span>
-                                                        <PlayerAvatar
-                                                            avatar={game.player1Avatar}
-                                                            role={(game.player1Role as Role) ?? Role.Common}
-                                                            size={28}
-                                                            borderSize={2}
-                                                        />
+                                                        <span
+                                                            className="cursor-pointer sm:cursor-default flex flex-col items-center"
+                                                            onClick={() => toggleName(game.id)}
+                                                        >
+                                                            <PlayerAvatar
+                                                                avatar={game.player1Avatar}
+                                                                role={(game.player1Role as Role) ?? Role.Common}
+                                                                size={28}
+                                                                borderSize={2}
+                                                            />
+                                                            {/* Mobile-only revealed name */}
+                                                            {expandedNames.has(game.id) && (
+                                                                <span className="sm:hidden truncate max-w-[5rem] font-medium text-foreground text-[0.65rem]">
+                                                                    {game.player1Username}
+                                                                </span>
+                                                            )}
+                                                        </span>
                                                         <div className="flex items-center">
                                                             {game.player1InkColors.map((ink) => (
                                                                 <InkIcon key={ink} ink={ink} />
@@ -358,13 +388,24 @@ const HomePageOngoingGamesTable: React.FC<HomePageOngoingGamesTableProps> = ({
                                                                 <InkIcon key={ink} ink={ink} />
                                                             ))}
                                                         </div>
-                                                        <PlayerAvatar
-                                                            avatar={game.player2Avatar}
-                                                            role={(game.player2Role as Role) ?? Role.Common}
-                                                            size={28}
-                                                            borderSize={2}
-                                                        />
-                                                        <span className="truncate max-w-[7rem] md:max-w-[9rem] font-medium text-foreground">
+                                                        <span
+                                                            className="cursor-pointer sm:cursor-default flex flex-col items-center"
+                                                            onClick={() => toggleName(game.id)}
+                                                        >
+                                                            <PlayerAvatar
+                                                                avatar={game.player2Avatar}
+                                                                role={(game.player2Role as Role) ?? Role.Common}
+                                                                size={28}
+                                                                borderSize={2}
+                                                            />
+                                                            {/* Mobile-only revealed name */}
+                                                            {expandedNames.has(game.id) && (
+                                                                <span className="sm:hidden truncate max-w-[5rem] font-medium text-foreground text-[0.65rem]">
+                                                                    {game.player2Username}
+                                                                </span>
+                                                            )}
+                                                        </span>
+                                                        <span className="hidden sm:inline truncate max-w-[7rem] md:max-w-[9rem] font-medium text-foreground">
                                                             {game.player2Username}
                                                         </span>
                                                         <RankBadge rankTier={game.player2RankTier} isRanked={isRanked} />
@@ -372,7 +413,7 @@ const HomePageOngoingGamesTable: React.FC<HomePageOngoingGamesTableProps> = ({
                                                 </td>
 
                                                 {/* Turn */}
-                                                <td className="px-3 py-2 text-center align-middle whitespace-nowrap">
+                                                <td className="px-1 py-2 text-center align-middle whitespace-nowrap">
                                                     <span className="inline-flex items-center justify-center rounded-full bg-zinc-800/80 px-2 py-0.5 text-[0.65rem] font-medium text-zinc-300 border border-zinc-700/60">
                                                         Turn {game.turnNumber}
                                                     </span>
@@ -401,19 +442,6 @@ const HomePageOngoingGamesTable: React.FC<HomePageOngoingGamesTableProps> = ({
                                                             {game.spectatorCount}
                                                         </span>
                                                     ) : null}
-                                                </td>
-
-                                                {/* Actions */}
-                                                <td className="px-3 py-2 text-right align-middle">
-                                                    <Button
-                                                        size="sm"
-                                                        variant="outline"
-                                                        className="text-xs"
-                                                        disabled={game.isPrivate}
-                                                        onClick={() => handleSpectate(game.id)}
-                                                    >
-                                                        Spectate
-                                                    </Button>
                                                 </td>
                                             </tr>
                                         );
