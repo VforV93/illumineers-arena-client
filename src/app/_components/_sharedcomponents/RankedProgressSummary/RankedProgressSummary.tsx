@@ -12,6 +12,64 @@ const BAR_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const BAR_DURATION_SINGLE = 1.9;
 const BAR_DURATION_TIER_LEG = 1.75;
 
+// ---------------------------------------------------------------------------
+// Master Illumineer rank transition animation
+// ---------------------------------------------------------------------------
+
+function MasterRankDisplay({ before, after }: { before: number; after: number }) {
+    const improved = after < before;
+    const worsened = after > before;
+    const afterColor = improved ? "text-amber-300" : worsened ? "text-rose-400" : "text-muted-foreground";
+
+    const count = useMotionValue(before);
+    const displayValue = useTransform(count, (v) => `#${Math.round(v)}`);
+
+    useEffect(() => {
+        const controls = animate(count, after, {
+            duration: 1.4,
+            ease: BAR_EASE,
+            delay: 0.45,
+        });
+        return () => controls.stop();
+    }, [before, after, count]);
+
+    return (
+        <div className="flex items-center gap-2 text-sm font-semibold">
+            <motion.span
+                className="text-muted-foreground"
+                initial={{ opacity: 1 }}
+                animate={{ opacity: 0.4 }}
+                transition={{ delay: 0.55, duration: 0.5 }}
+            >
+                #{before}
+            </motion.span>
+
+            <motion.span
+                className="text-muted-foreground"
+                initial={{ opacity: 0, scale: 0.7 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 0.3, type: "spring", stiffness: 260, damping: 22 }}
+            >
+                →
+            </motion.span>
+
+            <motion.span
+                className={afterColor}
+                initial={{ opacity: 0, y: improved ? 14 : worsened ? -14 : 0, scale: 0.75 }}
+                animate={{ opacity: 1, y: 0, scale: [0.75, 1.15, 1] }}
+                transition={{
+                    delay: 0.45,
+                    opacity: { duration: 0.3 },
+                    y: { type: "spring", stiffness: 300, damping: 22, delay: 0.45 },
+                    scale: { duration: 0.8, times: [0, 0.42, 1], ease: ["easeOut", "easeInOut"], delay: 0.45 },
+                }}
+            >
+                {displayValue}
+            </motion.span>
+        </div>
+    );
+}
+
 interface RankedProgressSummaryProps {
     snapshot: IRankingUpdateSnapshot;
     tierConfig: IRankingTierConfig | null;
@@ -201,19 +259,10 @@ function RankedProgressSummary({ snapshot, tierConfig }: RankedProgressSummaryPr
                     {isMI && (
                         <div className="flex items-center gap-2 text-sm font-semibold">
                             {snapshot.masterRankBefore != null && snapshot.masterRankAfter != null ? (
-                                <>
-                                    <span className="text-muted-foreground">#{snapshot.masterRankBefore}</span>
-                                    <span className="text-muted-foreground">→</span>
-                                    <span className={
-                                        snapshot.masterRankAfter === snapshot.masterRankBefore
-                                            ? "text-muted-foreground"
-                                            : snapshot.masterRankAfter < snapshot.masterRankBefore
-                                                ? "text-amber-300"
-                                                : "text-rose-400"
-                                    }>
-                                        #{snapshot.masterRankAfter}
-                                    </span>
-                                </>
+                                <MasterRankDisplay
+                                    before={snapshot.masterRankBefore}
+                                    after={snapshot.masterRankAfter}
+                                />
                             ) : (
                                 <span className={mmrDelta >= 0 ? "text-emerald-400" : "text-rose-400"}>
                                     {mmrDelta >= 0 ? "▲ Moved Up" : "▼ Moved Down"} in rankings

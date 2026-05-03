@@ -288,67 +288,41 @@ const TierInfo: React.FC<TierInfoProps> = ({ tier, subTier, points, winStreak, i
                 onOpenChange={setRankInfoOpen}
                 title="Rank Tiers"
                 description="Points required to reach each rank tier."
-                className="w-[min(96vw,72rem)] max-w-6xl sm:w-[min(96vw,72rem)]"
+                className="min-w-md"
             >
-                <div className="space-y-3 max-h-[min(75vh,800px)] overflow-y-auto pr-1">
-                    <div className="flex flex-col gap-3 md:flex-row md:items-stretch md:gap-4">
-                        {/* Global rule */}
-                        <div className="flex min-w-0 flex-1 items-start gap-2 rounded-md bg-white/5 px-3 py-2 text-xs text-muted-foreground">
-                            <span className="mt-0.5 text-amber-400 shrink-0">★</span>
-                            <span>Within the same tier you can always lose sub-ranks — defeats cost you points and can drop you from Rank IV back to Rank I.</span>
-                        </div>
-
-                        {/* Win streak bonus section */}
-                        <div className="min-w-0 flex-1 space-y-1.5 rounded-md border border-orange-500/25 bg-orange-500/8 px-3 py-2.5">
-                            <div className="flex items-center justify-center gap-2">
-                                <span>🔥</span>
-                                <span className="text-sm font-semibold text-foreground">Win Streak Bonuses</span>
-                                <span className="text-[10px] text-muted-foreground ml-1">(resets on loss)</span>
-                            </div>
-                            <div className="grid grid-cols-2 gap-x-4 gap-y-1">
-                                {tierConfig.streakBonuses.map(({ consecutiveWins, bonusPoints }) => (
-                                    <div key={consecutiveWins} className="flex items-center justify-center gap-1.5 text-xs">
-                                        <span className="text-orange-300 font-semibold">
-                                            {consecutiveWins} wins in a row
-                                        </span>
-                                        <span className="text-muted-foreground">→</span>
-                                        <span className="text-emerald-400 font-semibold">+{bonusPoints} bonus pts</span>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
+                <div className="space-y-3 max-h-[60vh] overflow-y-auto pr-1">
+                    {/* Global rule */}
+                    <div className="flex items-start gap-2 rounded-md bg-white/5 px-3 py-2 text-xs text-muted-foreground">
+                        <span className="mt-0.5 text-amber-400 shrink-0">★</span>
+                        <span>Within the same tier you can always lose sub-ranks — defeats cost you points and can drop you from Rank IV back to Rank I.</span>
                     </div>
 
-                    {Array.from({ length: Math.ceil(tierGroups.length / 2) }, (_, rowIndex) => {
-                        const i = rowIndex * 2;
-                        const hasPair = i + 1 < tierGroups.length;
-                        return (
-                            <div key={`tier-row-${i}`} className="space-y-2">
-                                <div
-                                    className={
-                                        hasPair
-                                            ? 'grid grid-cols-1 gap-3 md:grid-cols-2'
-                                            : 'flex w-full justify-center'
-                                    }
-                                >
-                                    {hasPair ? (
-                                        <>
-                                            {renderTierGroupCard(i)}
-                                            {renderTierGroupCard(i + 1)}
-                                        </>
-                                    ) : (
-                                        <div className="w-full max-w-full md:max-w-[calc((100%_-_0.75rem)/2)]">
-                                            {renderTierGroupCard(i)}
-                                        </div>
-                                    )}
+                    {tierGroups.map((_, groupIndex) => (
+                        <React.Fragment key={tierGroups[groupIndex].tier}>
+                            {renderTierGroupCard(groupIndex)}
+                            {renderInterTierBoundary(groupIndex)}
+                        </React.Fragment>
+                    ))}
+
+                    {/* Win streak bonus section */}
+                    <div className="rounded-md border border-orange-500/25 bg-orange-500/8 px-3 py-2.5 space-y-1.5">
+                        <div className="flex items-center gap-2">
+                            <span>🔥</span>
+                            <span className="text-sm font-semibold text-foreground">Win Streak Bonuses</span>
+                            <span className="text-[10px] text-muted-foreground ml-1">(resets on loss)</span>
+                        </div>
+                        <div className="grid grid-cols-2 gap-x-4 gap-y-1">
+                            {tierConfig.streakBonuses.map(({ consecutiveWins, bonusPoints }) => (
+                                <div key={consecutiveWins} className="flex items-center gap-1.5 text-xs">
+                                    <span className="text-orange-300 font-semibold w-16 shrink-0">
+                                        {consecutiveWins} wins in a row
+                                    </span>
+                                    <span className="text-muted-foreground">→</span>
+                                    <span className="text-emerald-400 font-semibold">+{bonusPoints} bonus pts</span>
                                 </div>
-                                <div className="space-y-2">
-                                    {renderInterTierBoundary(i)}
-                                    {i + 1 < tierGroups.length && renderInterTierBoundary(i + 1)}
-                                </div>
-                            </div>
-                        );
-                    })}
+                            ))}
+                        </div>
+                    </div>
                 </div>
             </AppDialog>
         </>
