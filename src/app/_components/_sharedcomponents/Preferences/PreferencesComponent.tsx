@@ -14,7 +14,7 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from '@/app/_components/ui/dropdown-menu';
-import { useGame } from '@/app/_contexts/Game.context';
+import { GameContext } from '@/app/_contexts/Game.context';
 import { useRankingQuery } from '@/app/_hooks/queries/useRankingQuery';
 import RankedProgressSummary from '@/app/_components/_sharedcomponents/RankedProgressSummary/RankedProgressSummary';
 import Confetti from 'react-confetti';
@@ -83,10 +83,9 @@ const PreferencesComponent: React.FC<IPreferenceProps> = ({
         firstTab,
     }));
 
-    const {
-        lobbyState,
-        rankingUpdate,
-    } = useGame();
+    const gameCtx = useContext(GameContext);
+    const lobbyState = gameCtx?.lobbyState;
+    const rankingUpdate = gameCtx?.rankingUpdate ?? null;
 
     if (
         isPreferenceOpen !== prefsSnapshot.open ||
