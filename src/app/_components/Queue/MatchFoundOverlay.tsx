@@ -5,11 +5,15 @@ import { ILobbyUserProps } from '@/app/_components/Lobby/LobbyTypes';
 import { Role } from '@/app/_utils/roleUtils';
 import { useMatchFoundCountdown } from '@/app/_hooks/useMatchFoundCountdown';
 import { useUser } from '@/app/_contexts/User.context';
+import TierBadge from '@/app/_components/_sharedcomponents/TierBadge/TierBadge';
+import { MatchmakingType } from '@/app/_constants/constants';
+import { RankTier } from '@/app/_constants/rankingTypes';
 
 interface MatchFoundOverlayProps {
     matchData: {
         users: ILobbyUserProps[];
         matchingCountdownText: string;
+        gameType?: string;
     };
     accepted?: boolean;
     onAccept: () => void;
@@ -67,16 +71,31 @@ const MatchFoundOverlay: React.FC<MatchFoundOverlayProps> = ({
 
                 {/* Opponent info */}
                 <div className="flex flex-col items-center gap-3">
-                    <PlayerAvatar
-                        avatar={opponentUser?.avatar}
-                        size={96}
-                        role={opponentUser?.role ?? Role.Common}
-                    />
-                    <div className="flex items-center gap-2">
-                        <span className="font-barlow font-semibold text-lg text-foreground">
-                            {opponentUser?.username ?? 'Opponent'}
-                        </span>
+                    <div className="relative inline-block">
+                        <PlayerAvatar
+                            avatar={opponentUser?.avatar}
+                            size={96}
+                            role={opponentUser?.role ?? Role.Common}
+                        />
+                        {matchData.gameType === MatchmakingType.Ranked && opponentUser?.rankedLobbySnapshot != null && (
+                            <div className="absolute -bottom-4 -right-3">
+                                <TierBadge
+                                    tier={opponentUser.rankedLobbySnapshot.tier}
+                                    subTier={opponentUser.rankedLobbySnapshot.subTier}
+                                    size="lg"
+                                    rank={
+                                        opponentUser.rankedLobbySnapshot.masterRank != null ||
+                                        opponentUser.rankedLobbySnapshot.tier === RankTier.MasterIllumineer
+                                            ? (opponentUser.rankedLobbySnapshot.masterRank ?? undefined)
+                                            : undefined
+                                    }
+                                />
+                            </div>
+                        )}
                     </div>
+                    <span className="font-barlow font-semibold text-lg text-foreground">
+                        {opponentUser?.username ?? 'Opponent'}
+                    </span>
                 </div>
 
                 {/* Your info (smaller) */}

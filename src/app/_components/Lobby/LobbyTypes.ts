@@ -1,6 +1,7 @@
 import { IServerCardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import { GamesToWinMode, IBo3SetEndResult } from '@/app/_constants/constants';
 import type { Role } from '@/app/_utils/roleUtils';
+import type { RankTier } from '@/app/_constants/rankingTypes';
 
 export interface IPlayersProps {
     isLobbyView?: boolean;
@@ -18,6 +19,12 @@ export interface ILobbyDeckData {
     sideboard: IServerCardData[];
 }
 
+export interface IRankedLobbyUserSnapshot {
+    tier: RankTier;
+    subTier: number | null;
+    masterRank?: number | null;
+}
+
 export interface ILobbyUserProps {
     id: string;
     username: string;
@@ -27,6 +34,7 @@ export interface ILobbyUserProps {
     state?: 'connected' | 'disconnected';
     reportedBugs?: number;
     role: Role;
+    rankedLobbySnapshot?: IRankedLobbyUserSnapshot;
 }
 
 export interface IWinHistory {

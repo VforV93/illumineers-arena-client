@@ -1,12 +1,15 @@
 'use client';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Card } from '@/app/_components/ui/card';
 import { useGame } from '@/app/_contexts/Game.context';
-import { ILobbyUserProps } from '@/app/_components/Lobby/LobbyTypes';
+import { ILobbyUserProps, IRankedLobbyUserSnapshot } from '@/app/_components/Lobby/LobbyTypes';
 import { usePathname, useRouter } from 'next/navigation'
 import { useMatchFoundCountdown } from '@/app/_hooks/useMatchFoundCountdown';
 import PlayerAvatar from '@/app/_components/_sharedcomponents/PlayerAvatar';
 import { Role, roles_colors } from '@/app/_utils/roleUtils';
+import TierBadge from '@/app/_components/_sharedcomponents/TierBadge/TierBadge';
+import { MatchmakingType } from '@/app/_constants/constants';
+import { RankTier } from '@/app/_constants/rankingTypes';
 
 
 const getRoleStyle = (role?: Role) => {
@@ -21,6 +24,22 @@ interface FoundGameProps {
     onDecline?: () => void;
 }
 
+const PORTRAIT_MEDIA_QUERY = '(orientation: portrait)';
+
+function subscribePortraitOrientation(onStoreChange: () => void): () => void {
+    const mq = window.matchMedia(PORTRAIT_MEDIA_QUERY);
+    mq.addEventListener('change', onStoreChange);
+    return () => mq.removeEventListener('change', onStoreChange);
+}
+
+function getPortraitOrientationSnapshot(): boolean {
+    return window.matchMedia(PORTRAIT_MEDIA_QUERY).matches;
+}
+
+function getPortraitOrientationServerSnapshot(): boolean {
+    return false;
+}
+
 const FoundGame: React.FC<FoundGameProps> = ({ onDecline }) => {
     const { lobbyState, connectedPlayer, gameState, sendMessage } = useGame();
     const connectedUser = lobbyState ? lobbyState.users.find((u: ILobbyUserProps) => u.id === connectedPlayer) : null;
@@ -29,10 +48,14 @@ const FoundGame: React.FC<FoundGameProps> = ({ onDecline }) => {
     const titleOpponent = opponentUser ? opponentUser.username : null;
     const router = useRouter();
     const pathname = usePathname();
-    const [countdownText, setCountdownText] = useState('Connecting...');
     const [startAnimation, setStartAnimation] = useState(false);
-    const [isPortrait, setIsPortrait] = useState(false);
     const [accepted, setAccepted] = useState(false);
+    const isPortrait = useSyncExternalStore(
+        subscribePortraitOrientation,
+        getPortraitOrientationSnapshot,
+        getPortraitOrientationServerSnapshot
+    );
+    const countdownText = lobbyState?.matchingCountdownText ?? 'Connecting...';
     const acceptSentRef = useRef(false);
 
     const acceptMatch = useCallback(() => {
@@ -48,29 +71,10 @@ const FoundGame: React.FC<FoundGameProps> = ({ onDecline }) => {
         onCountdownElapsed: acceptMatch,
     });
 
-    // Detect screen orientation (portrait vs landscape)
-    useEffect(() => {
-        if (typeof window === 'undefined') return;
-
-        const mediaQuery = window.matchMedia('(orientation: portrait)');
-
-        const handleChange = (event: MediaQueryListEvent) => {
-            setIsPortrait(event.matches);
-        };
-
-        setIsPortrait(mediaQuery.matches);
-        mediaQuery.addEventListener('change', handleChange);
-
-        return () => {
-            mediaQuery.removeEventListener('change', handleChange);
-        };
-    }, []);
-
     useEffect(() => {
         if (gameState) {
             router.push('/GameBoard');
         } else {
-            setCountdownText(lobbyState.matchingCountdownText);
             router.push(pathname);
         }
     }, [router, pathname, gameState, lobbyState]);
@@ -81,6 +85,24 @@ const FoundGame: React.FC<FoundGameProps> = ({ onDecline }) => {
     }, []);
 
     const handleAccept = acceptMatch;
+
+    const isRanked = lobbyState?.gameType === MatchmakingType.Ranked;
+
+    const renderTierBadge = (snapshot: IRankedLobbyUserSnapshot | undefined) => {
+        if (!isRanked || snapshot == null) return null;
+        return (
+            <TierBadge
+                tier={snapshot.tier}
+                subTier={snapshot.subTier}
+                size="lg"
+                rank={
+                    snapshot.masterRank != null || snapshot.tier === RankTier.MasterIllumineer
+                        ? (snapshot.masterRank ?? undefined)
+                        : undefined
+                }
+            />
+        );
+    };
 
     const renderPlayerPlate = (
         username: string | null | undefined,
@@ -176,11 +198,18 @@ const FoundGame: React.FC<FoundGameProps> = ({ onDecline }) => {
 
                     <div className="relative flex w-full flex-col items-start gap-2">
                         <div className="pl-4 md:pl-6">
-                            <PlayerAvatar
-                                avatar={connectedUser?.avatar}
-                                size={112}
-                                role={connectedUser?.role}
-                            />
+                            <div className="relative inline-block">
+                                <PlayerAvatar
+                                    avatar={connectedUser?.avatar}
+                                    size={112}
+                                    role={connectedUser?.role}
+                                />
+                                {connectedUser?.rankedLobbySnapshot && (
+                                    <div className="absolute -bottom-4 -right-3">
+                                        {renderTierBadge(connectedUser.rankedLobbySnapshot)}
+                                    </div>
+                                )}
+                            </div>
                         </div>
                         {renderPlayerPlate(connectedUser?.username, 'left', 'left', true, connectedUser?.role)}
                     </div>
@@ -209,11 +238,18 @@ const FoundGame: React.FC<FoundGameProps> = ({ onDecline }) => {
 
                     <div className="relative flex w-full flex-col items-end gap-2">
                         <div className="pr-4 md:pr-6">
-                            <PlayerAvatar
-                                avatar={opponentUser?.avatar}
-                                size={112}
-                                role={opponentUser?.role}
-                            />
+                            <div className="relative inline-block">
+                                <PlayerAvatar
+                                    avatar={opponentUser?.avatar}
+                                    size={112}
+                                    role={opponentUser?.role}
+                                />
+                                {opponentUser?.rankedLobbySnapshot && (
+                                    <div className="absolute -bottom-4 -right-3">
+                                        {renderTierBadge(opponentUser.rankedLobbySnapshot)}
+                                    </div>
+                                )}
+                            </div>
                         </div>
                         {renderPlayerPlate(titleOpponent, 'right', 'right', false, opponentUser?.role)}
                     </div>
@@ -280,12 +316,17 @@ const FoundGame: React.FC<FoundGameProps> = ({ onDecline }) => {
                             connectedUser?.role,
                             'mt-0 mb-0'
                         )}
-                        <div className="shrink-0">
+                        <div className="relative inline-block shrink-0">
                             <PlayerAvatar
                                 avatar={connectedUser?.avatar}
                                 size={112}
                                 role={connectedUser?.role}
                             />
+                            {connectedUser?.rankedLobbySnapshot && (
+                                <div className="absolute -bottom-2 -right-2">
+                                    {renderTierBadge(connectedUser.rankedLobbySnapshot)}
+                                </div>
+                            )}
                         </div>
                     </div>
                 </div>
@@ -312,12 +353,17 @@ const FoundGame: React.FC<FoundGameProps> = ({ onDecline }) => {
                         </>
                     )}
                     <div className="relative z-10 flex h-full w-full flex-col items-center justify-end gap-2 pt-2">
-                        <div className="shrink-0">
+                        <div className="relative inline-block shrink-0">
                             <PlayerAvatar
                                 avatar={opponentUser?.avatar}
                                 size={112}
                                 role={opponentUser?.role}
                             />
+                            {opponentUser?.rankedLobbySnapshot && (
+                                <div className="absolute -bottom-2 -right-2">
+                                    {renderTierBadge(opponentUser.rankedLobbySnapshot)}
+                                </div>
+                            )}
                         </div>
                         {renderPlayerPlate(
                             titleOpponent,
