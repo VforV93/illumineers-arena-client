@@ -22,7 +22,7 @@ import { MATCHMAKING_ROUTES } from '@/app/_constants/matchmakingRoutes';
 const SESSION_KEY_IN_QUEUE = 'backgroundQueue';
 const SESSION_KEY_START_TIME = 'backgroundQueueStartTime';
 const DECLINE_COOLDOWN_KEY = 'queueDeclineTime';
-const DECLINE_COOLDOWN_SECONDS = 15;
+const DECLINE_COOLDOWN_SECONDS = 45;
 /** Safety-net timeout: leave queue if no gamestate arrives within this many
  *  seconds after the player has accepted a match. */
 const POST_ACCEPT_TIMEOUT_SECONDS = 30;
@@ -47,7 +47,7 @@ const QueueContext = createContext<IQueueContextType | undefined>(undefined);
 export const QueueProvider = ({ children }: { children: ReactNode }) => {
     const [isInBackgroundQueue, setIsInBackgroundQueue] = useState(false);
     const [queueStartTime, setQueueStartTime] = useState<number | null>(null);
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+     
     const [matchData, setMatchData] = useState<any>(null);
     const [matchAccepted, setMatchAccepted] = useState(false);
     const [declineCooldownRemaining, setDeclineCooldownRemaining] = useState(0);
