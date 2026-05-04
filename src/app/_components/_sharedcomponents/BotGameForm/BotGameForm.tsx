@@ -19,6 +19,7 @@ import { useCreateBotGameMutation } from '@/app/_hooks/queries/useCreateBotGameM
 import { BotGameApiError } from '@/app/_hooks/data/games';
 import { useActiveGameQuery } from '@/app/_hooks/queries/useActiveGameQuery';
 import { useQueue } from '@/app/_contexts/Queue.context';
+import { IoLayersOutline } from 'react-icons/io5';
 
 const INK_ICON_URL = (color: string) => `/lorcana/inks/${color}.svg`;
 
@@ -173,6 +174,7 @@ const BotGameForm: React.FC<IBotGameFormProps> = ({
                         variant="secondary"
                         onClick={handleDeckManagement}
                     >
+                        <IoLayersOutline className="mr-1 h-4 w-4 shrink-0" />
                         Manage Decks
                     </AppButton>
                 </div>

@@ -1,5 +1,6 @@
 import type { IUser } from '@/app/_contexts/UserTypes';
 import { GamesToWinMode, LorcanaGameFormat } from '@/app/_constants/constants';
+import { getBackgroundQueueModeFromStorage } from '@/app/_utils/backgroundQueueModeStorage';
 import { getUserPayload } from '@/app/_utils/DeckStorageUtils';
 import { TITLE_LOWER } from '@/app/_utils/commonStrings';
 
@@ -48,10 +49,7 @@ export async function runQuickMatchRequeueAfterGame(options: {
         requeueRoute = '/quickGame',
     } = options;
 
-    const storageKey =
-        matchmakingType === 'Ranked' ? 'backgroundQueueMode.ranked' : 'backgroundQueueMode';
-    const backgroundMode =
-        typeof window !== 'undefined' && localStorage.getItem(storageKey) === 'true';
+    const backgroundMode = typeof window !== 'undefined' && getBackgroundQueueModeFromStorage();
 
     if (!backgroundMode) {
         sendMessage('requeue');

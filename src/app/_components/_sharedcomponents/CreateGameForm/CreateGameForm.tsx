@@ -21,6 +21,7 @@ import MatchRulesLabel from '@/app/_components/_sharedcomponents/MatchRulesLabel
 import { MatchSettingsGroup } from '@/app/_components/_sharedcomponents/MatchSettingsGroup/MatchSettingsGroup';
 import { useActiveGameQuery } from '@/app/_hooks/queries/useActiveGameQuery';
 import { useQueue } from '@/app/_contexts/Queue.context';
+import { IoLayersOutline } from 'react-icons/io5';
 
 interface ICreateGameFormProps {
     savedDecks?: StoredDeck[];
@@ -210,13 +211,14 @@ const CreateGameForm: React.FC<ICreateGameFormProps> = ({
                     favouriteDeck={favouriteDeck}
                     setFavouriteDeck={setFavouriteDeck}
                 />
-                <div className="flex justify-start w-full mb-8">
+                <div className="flex justify-start w-full mb-4">
                     <AppButton
                         type="button"
                         variant="secondary"
                         onClick={handleDeckManagement}
                     >
-                        Manage&nbsp;Decks
+                        <IoLayersOutline className="mr-1 h-4 w-4 shrink-0" />
+                        Manage Decks
                     </AppButton>
                 </div>
                 {/* Deck Link Input */}

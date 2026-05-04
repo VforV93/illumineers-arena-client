@@ -200,6 +200,9 @@ export const cardbacks = [
 /** localStorage key for user preference: which game board layout to use */
 export const GAME_BOARD_LAYOUT_KEY = 'illumineers-game-board-layout';
 
+/** localStorage key for "Keep exploring" (queue in background; stay on home / browse). Shared by Quick and Ranked. */
+export const BACKGROUND_QUEUE_MODE_STORAGE_KEY = 'backgroundQueueMode';
+
 export type GameBoardLayoutPreference = 'new' | 'old';
 
 /** Drag type for react-dnd: game card dragged onto zones */

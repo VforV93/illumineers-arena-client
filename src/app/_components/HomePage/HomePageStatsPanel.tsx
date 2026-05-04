@@ -5,7 +5,8 @@ import { useRouter } from 'next/navigation';
 import { AppCard, CardContent } from '@/app/_components/ui/AppCard/AppCard';
 import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
 import { AppDialog } from '@/app/_components/ui/AppDialog/AppDialog';
-import { Switch } from '@/app/_components/ui/switch';
+import KeepExploringSwitch from '@/app/_components/_sharedcomponents/KeepExploringSwitch/KeepExploringSwitch';
+import { useBackgroundQueueMode } from '@/app/_hooks/useBackgroundQueueMode';
 import { useUser } from '@/app/_contexts/User.context';
 import { useQueue } from '@/app/_contexts/Queue.context';
 import { useDecksQuery } from '@/app/_hooks/queries/deck/useDecksQuery';
@@ -442,10 +443,7 @@ const HomePageStatsPanel: React.FC = () => {
 
     // Queue state
     const [queueState, setQueueState] = useState(false);
-    const [keepExploring, setKeepExploring] = useState<boolean>(() => {
-        if (typeof window === 'undefined') return false;
-        return localStorage.getItem('backgroundQueueMode.ranked') === 'true';
-    });
+    const [keepExploring, setKeepExploring] = useBackgroundQueueMode();
 
     // Error state
     const [errorModalOpen, setErrorModalOpen] = useState(false);
@@ -562,17 +560,24 @@ const HomePageStatsPanel: React.FC = () => {
         <AppCard className="h-full bg-black/60 backdrop-blur-[20px] p-0 border-border text-card-foreground">
             <CardContent className="p-6 space-y-4">
                 {/* Header — always full opacity */}
-                <div className="flex w-full min-h-[2rem] items-center justify-center gap-2 flex-wrap">
-                    <TrophyIcon className="w-6 h-6 text-yellow-500 shrink-0" />
-                    <h2 className="text-2xl font-semibold text-foreground tracking-widest uppercase text-center">
-                        Ranked
-                        {tierConfig && (
+                <div className="flex w-full min-h-[2rem] flex-col items-center justify-center gap-1">
+                    <div className="flex min-h-[2rem] w-full items-center justify-center overflow-visible">
+                        <h2 className="relative inline-block text-2xl font-semibold text-foreground">
+                            <TrophyIcon
+                                aria-hidden
+                                className="absolute top-1/2 right-full mr-2 size-6 -translate-y-1/2 shrink-0 text-yellow-500"
+                            />
+                            Ranked
+                        </h2>
+                    </div>
+                    {tierConfig && (
+                        <div className="flex w-full justify-center">
                             <Popover open={seasonInfoOpen} onOpenChange={handleSeasonInfoOpenChange} modal={false}>
                                 <PopoverTrigger asChild>
                                     <span
                                         role="button"
                                         tabIndex={0}
-                                        className="ml-2 text-xs font-medium tracking-tight normal-case text-[#FF9800] cursor-help underline decoration-dotted decoration-[#FF9800] underline-offset-2 [text-decoration-skip-ink:none]"
+                                        className="text-xs font-medium tracking-tight normal-case text-[#FF9800] cursor-help underline decoration-dotted decoration-[#FF9800] underline-offset-2 [text-decoration-skip-ink:none]"
                                         aria-label="View season information"
                                         onPointerDown={() => {
                                             seasonInfoOpenedByPointerDown.current = true;
@@ -611,8 +616,8 @@ const HomePageStatsPanel: React.FC = () => {
                                     </p>
                                 </PopoverContent>
                             </Popover>
-                        )}
-                    </h2>
+                        </div>
+                    )}
                     {!tierConfig?.isActive && !rankingLoading && (
                         <div className="flex w-full basis-full justify-center">
                             <span className="inline-flex items-center justify-center text-[10px] font-semibold tracking-wide text-amber-200/90 border border-amber-400/35 rounded-md px-2 py-0.5 shrink-0">
@@ -683,17 +688,10 @@ const HomePageStatsPanel: React.FC = () => {
                     >
                             {queueState ? 'Joining queue...' : declineCooldownRemaining > 0 ? `Cooldown: ${declineCooldownRemaining}s…` : 'Join Ranked Queue'}
                         </AppButton>
-                        <label className="flex items-center gap-2 cursor-pointer select-none">
-                            <Switch
-                                checked={keepExploring}
-                                onCheckedChange={(newValue) => {
-                                    setKeepExploring(newValue);
-                                    localStorage.setItem('backgroundQueueMode.ranked', String(newValue));
-                                }}
-                                aria-label="Keep exploring after joining queue"
-                            />
-                            <span className="text-xs text-muted-foreground">Keep exploring</span>
-                        </label>
+                        <KeepExploringSwitch
+                            checked={keepExploring}
+                            onCheckedChange={setKeepExploring}
+                        />
                     </div>
                 </form>
                 </div>
