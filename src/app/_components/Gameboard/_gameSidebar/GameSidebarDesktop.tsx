@@ -120,7 +120,7 @@ export default function GameSidebarDesktop({
             borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'space-between',
+            justifyContent: 'flex-end',
             gap: '0.5rem',
         },
         controlsRow: {
@@ -128,7 +128,7 @@ export default function GameSidebarDesktop({
             flexDirection: 'row' as const,
             gap: '8px',
             alignItems: 'center',
-            padding: '0 1rem',
+            // padding: '0 1rem',
         },
         playerCard: {
             display: 'flex',

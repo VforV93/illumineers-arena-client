@@ -44,12 +44,24 @@ const badgeVariants = cva(
 
 export interface BadgeProps
     extends React.HTMLAttributes<HTMLDivElement>,
-        VariantProps<typeof badgeVariants> {}
+        VariantProps<typeof badgeVariants> {
+    /** When true (default), applies Tailwind uppercase + tracking-wide */
+    uppercase?: boolean;
+}
 
-function Badge({ className, variant, ...props }: BadgeProps) {
+function Badge({
+    className,
+    variant,
+    uppercase = true,
+    ...props
+}: BadgeProps) {
     return (
         <div
-            className={cn(badgeVariants({ variant }), className)}
+            className={cn(
+                badgeVariants({ variant }),
+                uppercase && 'uppercase tracking-wide',
+                className
+            )}
             {...props}
         />
     );
@@ -59,9 +71,11 @@ interface FormatBadgeProps {
     format: LorcanaGameFormat;
     fullLabel?: boolean;
     className?: string;
+    uppercase?: boolean;
 }
 
-const formatVariantClasses: Record<LorcanaGameFormat, string> = {
+/** Border/background/text classes for format chips (shared with FormatBadge and other UIs) */
+export const formatBadgeVariantClasses: Record<LorcanaGameFormat, string> = {
     [LorcanaGameFormat.Core]:
         'border-emerald-500/70 bg-[#082429] text-emerald-200',
     [LorcanaGameFormat.NextSetPreview]:
@@ -72,16 +86,21 @@ const formatVariantClasses: Record<LorcanaGameFormat, string> = {
         'border-red-500/70 bg-[#bb0707] text-red-200',
 };
 
-function FormatBadge({ format, fullLabel = false, className }: FormatBadgeProps) {
+function FormatBadge({
+    format,
+    fullLabel = false,
+    className,
+    uppercase = true,
+}: FormatBadgeProps) {
     const label = FormatLabels[format] ?? format;
     const tag = FormatTagByFormat[format];
-    const colorClasses = formatVariantClasses[format];
+    const colorClasses = formatBadgeVariantClasses[format];
 
     return (
         <Badge
             variant="outline"
+            uppercase={uppercase}
             className={cn(
-                'uppercase tracking-wide',
                 colorClasses,
                 className
             )}
