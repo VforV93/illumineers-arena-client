@@ -8,7 +8,7 @@ import {
     IDeckValidationFailures
 } from '@/app/_validators/DeckValidation/DeckValidationTypes';
 import { ErrorModal } from '@/app/_components/_sharedcomponents/Error/ErrorModal';
-import { FormatLabels, GamesToWinMode, LorcanaGameFormat } from '@/app/_constants/constants';
+import { GamesToWinMode, LorcanaGameFormat } from '@/app/_constants/constants';
 import { DeckJSON, parseInputAsDeckData } from '@/app/_utils/checkJson';
 import { StoredDeck } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import {

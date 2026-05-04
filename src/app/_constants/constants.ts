@@ -86,7 +86,7 @@ export const LORCANA_GAME_FORMATS: LorcanaGameFormat[] = [
 export const ENABLED_LORCANA_GAME_FORMATS: LorcanaGameFormat[] = [
     LorcanaGameFormat.Core,
     LorcanaGameFormat.NextSetPreview, // TODO: Add back when we have a next set preview format
-    // LorcanaGameFormat.Infinity, // TODO: Add back when we have a infinity format
+    LorcanaGameFormat.Infinity,
 ];
 
 /**
@@ -104,7 +104,7 @@ export const RANKED_LORCANA_GAME_FORMATS: LorcanaGameFormat[] = [
  */
 export const RANKED_ACTIVE_FORMATS: LorcanaGameFormat[] = [
     LorcanaGameFormat.Core,
-    // LorcanaGameFormat.Infinity, // TODO: enable when Infinity ranked is ready
+    LorcanaGameFormat.Infinity,
 ];
 
 export enum ZoneName {
