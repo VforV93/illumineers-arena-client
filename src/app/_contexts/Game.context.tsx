@@ -83,6 +83,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         setGameState(null);
         setFreeChatRequestPending(false);
         setFreeChatRequestSent(false);
+        setRankingUpdate(null);
     }, []);
 
     const createNewSocket = () => {
