@@ -18,7 +18,8 @@ export function useRequeueAfterGame() {
     const { lobbyState, connectedPlayer, sendMessage, resetStates } = useGame();
     const { user } = useUser();
     const { enterBackgroundQueue } = useQueue();
-    const { format: formatFallback, gamesToWinMode: gamesToWinFallback } = useMatchSettings();
+    const { format: casualFormat, gamesToWinMode: casualGamesToWin } = useMatchSettings('casual');
+    const { format: rankedFormat, gamesToWinMode: rankedGamesToWin } = useMatchSettings('ranked');
 
     const [requeuePending, setRequeuePending] = useState(false);
     const requeueRunningRef = useRef(false);
@@ -30,6 +31,9 @@ export function useRequeueAfterGame() {
         requeueRunningRef.current = true;
         setRequeuePending(true);
         const requeueRoute = lobbyState?.gameType === 'Ranked' ? '/rankedGame' : '/quickGame';
+        const isRanked = lobbyState?.gameType === 'Ranked';
+        const formatFallback = isRanked ? rankedFormat : casualFormat;
+        const gamesToWinFallback = isRanked ? rankedGamesToWin : casualGamesToWin;
         try {
             const result = await runQuickMatchRequeueAfterGame({
                 lobbyState,
@@ -61,8 +65,10 @@ export function useRequeueAfterGame() {
         router,
         enterBackgroundQueue,
         user,
-        formatFallback,
-        gamesToWinFallback,
+        rankedFormat,
+        rankedGamesToWin,
+        casualFormat,
+        casualGamesToWin,
     ]);
 
     const handleRequeueErrorClose = useCallback(() => {

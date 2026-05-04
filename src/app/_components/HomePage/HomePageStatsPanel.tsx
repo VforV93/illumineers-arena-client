@@ -44,7 +44,7 @@ const HomePageStatsPanel: React.FC = () => {
         gamesToWinMode,
         setFormatAndPersist,
         setGamesToWinModeAndPersist,
-    } = useMatchSettings();
+    } = useMatchSettings('ranked');
 
     // If the persisted format is not ranked-eligible, silently fall back to Core.
     const format = RANKED_LORCANA_GAME_FORMATS.includes(rawFormat as LorcanaGameFormat)

@@ -68,7 +68,7 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
         setGamesToWinModeAndPersist,
         formatOptions,
         gamesToWinOptions,
-    } = useMatchSettings();
+    } = useMatchSettings('casual');
 
     // error states
     const [errorModalOpen, setErrorModalOpen] = useState(false);

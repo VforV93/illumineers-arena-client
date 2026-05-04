@@ -63,7 +63,7 @@ const CreateGameForm: React.FC<ICreateGameFormProps> = ({
         setGamesToWinModeAndPersist,
         formatOptions,
         gamesToWinOptions,
-    } = useMatchSettings();
+    } = useMatchSettings('casual');
 
     // For the raw/technical error details
     const [deckErrorDetails, setDeckErrorDetails] = useState<IDeckValidationFailures | string | undefined>(undefined);
