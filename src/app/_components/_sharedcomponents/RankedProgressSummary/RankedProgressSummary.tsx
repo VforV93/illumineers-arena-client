@@ -123,7 +123,6 @@ function RankedProgressSummary({ snapshot, tierConfig }: RankedProgressSummaryPr
         if (!tierConfig || isMI) return;
 
         scaleX.set(progressStart / 100);
-        setPromoPhase(tierChanged ? 1 : 2);
 
         let active = true;
         let playback: ReturnType<typeof animate> | null = null;
@@ -143,23 +142,29 @@ function RankedProgressSummary({ snapshot, tierConfig }: RankedProgressSummaryPr
                 });
             });
 
-        (async () => {
-            if (!tierChanged) {
-                await animTo(progressEnd / 100, BAR_DURATION_SINGLE);
-                return;
-            }
+        // Deferred reset so setState isn't synchronous in this effect body (see DiceRollPopup).
+        const bootTimer = window.setTimeout(() => {
+            setPromoPhase(tierChanged ? 1 : 2);
 
-            await animTo(wasPromotion ? 1 : 0, BAR_DURATION_TIER_LEG);
-            if (!active) return;
-            setPromoPhase(2);
-            scaleX.set(0);
-            await animTo(progressEnd / 100, BAR_DURATION_TIER_LEG);
-            if (!active) return;
-            setPromoPhase(3);
-        })();
+            void (async () => {
+                if (!tierChanged) {
+                    await animTo(progressEnd / 100, BAR_DURATION_SINGLE);
+                    return;
+                }
+
+                await animTo(wasPromotion ? 1 : 0, BAR_DURATION_TIER_LEG);
+                if (!active) return;
+                setPromoPhase(2);
+                scaleX.set(0);
+                await animTo(progressEnd / 100, BAR_DURATION_TIER_LEG);
+                if (!active) return;
+                setPromoPhase(3);
+            })();
+        }, 0);
 
         return () => {
             active = false;
+            window.clearTimeout(bootTimer);
             stop();
         };
     }, [
@@ -220,7 +225,10 @@ function RankedProgressSummary({ snapshot, tierConfig }: RankedProgressSummaryPr
                     </span>
 
                     {!isMI && tierConfig && (
-                        <div className="space-y-0.5">
+                        <div
+                            className="group space-y-0.5 rounded-sm outline-none touch-manipulation focus-visible:ring-2 focus-visible:ring-ring/50"
+                            tabIndex={0}
+                        >
                             <div className="relative h-2 w-full rounded-full bg-white/10 overflow-hidden">
                                 <div
                                     className="absolute top-0 left-0 h-full rounded-full opacity-30"
@@ -241,14 +249,16 @@ function RankedProgressSummary({ snapshot, tierConfig }: RankedProgressSummaryPr
                                 >
                                     <motion.span
                                         key={`${promoPhase}-${labelPoints}`}
-                                        className="inline-block -translate-x-1/2 whitespace-nowrap"
-                                        initial={{ scale: 0.88, opacity: 0.65 }}
-                                        animate={{ scale: 1, opacity: 1 }}
+                                        aria-hidden
+                                        className="inline-block -translate-x-1/2 whitespace-nowrap opacity-0 transition-opacity duration-150 ease-out group-hover:opacity-100 group-active:opacity-100 group-focus-within:opacity-100"
+                                        initial={{ scale: 0.88 }}
+                                        animate={{ scale: 1 }}
                                         transition={{ type: "spring", stiffness: 220, damping: 26 }}
                                     >
                                         {labelPoints} pts
                                     </motion.span>
                                 </motion.span>
+                                <span className="sr-only">{`${labelPoints} rank points`}</span>
                                 <span className="absolute right-0 top-0 text-[10px] text-muted-foreground leading-none whitespace-nowrap">
                                     {upperBound !== null ? `${upperBound} pts` : "Master Illumineer"}
                                 </span>
