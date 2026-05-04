@@ -26,12 +26,25 @@ function EndGameOptionsQuickMatch() {
 
     const [confirmConcedeBo3, setConfirmConcedeBo3] = React.useState(false);
 
-    // Server-driven countdown: re-render every second so displayed value stays in sync
-    const [, setTick] = React.useState(0);
+    const proceedToNextGameCountdownEndsAt = lobbyState?.proceedToNextGameCountdownEndsAt as number | undefined;
+    const [countdownSeconds, setCountdownSeconds] = React.useState(0);
+
     React.useEffect(() => {
-        const interval = setInterval(() => setTick((t) => t + 1), 1000);
-        return () => clearInterval(interval);
-    }, []);
+        if (typeof proceedToNextGameCountdownEndsAt !== 'number') {
+            const resetId = setTimeout(() => setCountdownSeconds(0), 0);
+            return () => clearTimeout(resetId);
+        }
+        const endsAt = proceedToNextGameCountdownEndsAt;
+        const tick = () => {
+            setCountdownSeconds(Math.max(0, Math.ceil((endsAt - Date.now()) / 1000)));
+        };
+        const firstId = setTimeout(tick, 0);
+        const interval = setInterval(tick, 1000);
+        return () => {
+            clearTimeout(firstId);
+            clearInterval(interval);
+        };
+    }, [proceedToNextGameCountdownEndsAt]);
 
     // Bo3 state
     const winHistory = lobbyState?.winHistory || null;
@@ -64,13 +77,6 @@ function EndGameOptionsQuickMatch() {
     const handleProceedToNextGame = () => {
         sendLobbyMessage(['proceedToNextBo3Game']);
     };
-
-    // Countdown from server
-    const proceedToNextGameCountdownEndsAt = lobbyState?.proceedToNextGameCountdownEndsAt as number | undefined;
-    const countdownSeconds =
-        typeof proceedToNextGameCountdownEndsAt === 'number'
-            ? Math.max(0, Math.ceil((proceedToNextGameCountdownEndsAt - Date.now()) / 1000))
-            : 0;
 
     const handleConcedeBo3 = () => {
         if (!confirmConcedeBo3) {
@@ -154,6 +160,7 @@ function EndGameOptionsQuickMatch() {
                 <RankedProgressSummary
                     snapshot={rankingUpdate}
                     tierConfig={tierConfig}
+                    disableAnimation
                 />
             )}
             {isBo3Mode && (

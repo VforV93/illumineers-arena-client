@@ -16,48 +16,44 @@ const BAR_DURATION_TIER_LEG = 1.75;
 // Master Illumineer rank transition animation
 // ---------------------------------------------------------------------------
 
-function MasterRankDisplay({ before, after }: { before: number; after: number }) {
+function MasterRankDisplay({ before, after, disableAnimation }: { before: number; after: number; disableAnimation?: boolean }) {
     const improved = after < before;
     const worsened = after > before;
     const afterColor = improved ? "text-amber-300" : worsened ? "text-rose-400" : "text-muted-foreground";
 
-    const count = useMotionValue(before);
+    const count = useMotionValue(disableAnimation ? after : before);
     const displayValue = useTransform(count, (v) => `#${Math.round(v)}`);
 
     useEffect(() => {
-        const controls = animate(count, after, {
-            duration: 1.4,
-            ease: BAR_EASE,
-            delay: 0.45,
-        });
+        if (disableAnimation) { count.set(after); return; }
+        const controls = animate(count, after, { duration: 1.4, ease: BAR_EASE, delay: 0.45 });
         return () => controls.stop();
-    }, [before, after, count]);
+    }, [before, after, count, disableAnimation]);
 
+    const noAnim = { duration: 0 };
     return (
         <div className="flex items-center gap-2 text-sm font-semibold">
             <motion.span
                 className="text-muted-foreground"
-                initial={{ opacity: 1 }}
+                initial={{ opacity: disableAnimation ? 0.4 : 1 }}
                 animate={{ opacity: 0.4 }}
-                transition={{ delay: 0.55, duration: 0.5 }}
+                transition={disableAnimation ? noAnim : { delay: 0.55, duration: 0.5 }}
             >
                 #{before}
             </motion.span>
-
             <motion.span
                 className="text-muted-foreground"
-                initial={{ opacity: 0, scale: 0.7 }}
+                initial={{ opacity: disableAnimation ? 1 : 0, scale: disableAnimation ? 1 : 0.7 }}
                 animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: 0.3, type: "spring", stiffness: 260, damping: 22 }}
+                transition={disableAnimation ? noAnim : { delay: 0.3, type: "spring", stiffness: 260, damping: 22 }}
             >
                 →
             </motion.span>
-
             <motion.span
                 className={afterColor}
-                initial={{ opacity: 0, y: improved ? 14 : worsened ? -14 : 0, scale: 0.75 }}
-                animate={{ opacity: 1, y: 0, scale: [0.75, 1.15, 1] }}
-                transition={{
+                initial={{ opacity: disableAnimation ? 1 : 0, y: 0, scale: 1 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={disableAnimation ? noAnim : {
                     delay: 0.45,
                     opacity: { duration: 0.3 },
                     y: { type: "spring", stiffness: 300, damping: 22, delay: 0.45 },
@@ -73,9 +69,10 @@ function MasterRankDisplay({ before, after }: { before: number; after: number })
 interface RankedProgressSummaryProps {
     snapshot: IRankingUpdateSnapshot;
     tierConfig: IRankingTierConfig | null;
+    disableAnimation?: boolean;
 }
 
-function RankedProgressSummary({ snapshot, tierConfig }: RankedProgressSummaryProps) {
+function RankedProgressSummary({ snapshot, tierConfig, disableAnimation }: RankedProgressSummaryProps) {
     const isMI = snapshot.isMasterIllumineer === true;
     const pointsBefore = snapshot.pointsBefore ?? 0;
     const pointsAfter = snapshot.pointsAfter ?? 0;
@@ -110,9 +107,9 @@ function RankedProgressSummary({ snapshot, tierConfig }: RankedProgressSummaryPr
 
     const pointsMotionKey = `${pointsBefore}-${pointsAfter}`;
 
-    const [promoPhase, setPromoPhase] = useState<1 | 2 | 3>(() => (tierChanged ? 1 : 2));
+    const [promoPhase, setPromoPhase] = useState<1 | 2 | 3>(() => (disableAnimation || !tierChanged) ? 2 : 1);
 
-    const scaleX = useMotionValue(progressStart / 100);
+    const scaleX = useMotionValue(disableAnimation ? progressEnd / 100 : progressStart / 100);
 
     const labelLeft = useTransform(scaleX, (x) => {
         const p = x * 100;
@@ -121,6 +118,12 @@ function RankedProgressSummary({ snapshot, tierConfig }: RankedProgressSummaryPr
 
     useEffect(() => {
         if (!tierConfig || isMI) return;
+
+        if (disableAnimation) {
+            scaleX.set(progressEnd / 100);
+            const phaseId = window.setTimeout(() => setPromoPhase(tierChanged ? 3 : 2), 0);
+            return () => window.clearTimeout(phaseId);
+        }
 
         scaleX.set(progressStart / 100);
 
@@ -176,6 +179,7 @@ function RankedProgressSummary({ snapshot, tierConfig }: RankedProgressSummaryPr
         progressStart,
         progressEnd,
         scaleX,
+        disableAnimation,
     ]);
 
     const visualTier = tierChanged && promoPhase === 1 && tierBefore != null ? tierBefore : displayTier;
@@ -272,6 +276,7 @@ function RankedProgressSummary({ snapshot, tierConfig }: RankedProgressSummaryPr
                                 <MasterRankDisplay
                                     before={snapshot.masterRankBefore}
                                     after={snapshot.masterRankAfter}
+                                    disableAnimation={disableAnimation}
                                 />
                             ) : (
                                 <span className={mmrDelta >= 0 ? "text-emerald-400" : "text-rose-400"}>
@@ -292,23 +297,17 @@ function RankedProgressSummary({ snapshot, tierConfig }: RankedProgressSummaryPr
                                   ? "text-rose-400"
                                   : "text-muted-foreground"
                         }`}
-                        initial={{
-                            opacity: 0,
-                            y: pointsDelta > 0 ? 12 : pointsDelta < 0 ? -12 : 6,
-                            scale: 0.88,
-                        }}
-                        animate={
-                            pointsDelta !== 0
-                                ? { opacity: 1, y: 0, scale: [0.88, 1.06, 1] }
-                                : { opacity: 1, y: 0, scale: 1 }
+                        initial={disableAnimation
+                            ? { opacity: 1, y: 0, scale: 1 }
+                            : { opacity: 0, y: pointsDelta > 0 ? 12 : pointsDelta < 0 ? -12 : 6, scale: 0.88 }
                         }
-                        transition={{
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        transition={disableAnimation ? { duration: 0 } : {
                             opacity: { duration: 0.38 },
                             y: { type: "spring", stiffness: 260, damping: 28 },
-                            scale:
-                                pointsDelta !== 0
-                                    ? { duration: 0.85, times: [0, 0.38, 1], ease: ["easeOut", "easeInOut"] }
-                                    : { type: "spring", stiffness: 260, damping: 28 },
+                            scale: pointsDelta !== 0
+                                ? { duration: 0.85, times: [0, 0.38, 1], ease: ["easeOut", "easeInOut"] }
+                                : { type: "spring", stiffness: 260, damping: 28 },
                         }}
                     >
                         {pointsDelta > 0 ? `+${pointsDelta}` : `${pointsDelta}`} pts
