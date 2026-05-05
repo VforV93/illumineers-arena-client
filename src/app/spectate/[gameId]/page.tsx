@@ -12,7 +12,7 @@ type SpectateStatus = 'loading' | 'error';
 function SpectatePage() {
     const params = useParams();
     const router = useRouter();
-    const { data: session } = useSession();
+    const { data: session, status: sessionStatus } = useSession();
     const { user } = useUser();
     const [status, setStatus] = useState<SpectateStatus>('loading');
     const [errorMessage, setErrorMessage] = useState<string>('');
@@ -26,6 +26,8 @@ function SpectatePage() {
             setStatus('error');
             return;
         }
+
+        if (sessionStatus === 'loading') return;
 
         const join = async () => {
             if (hasJoined.current) return;
@@ -61,7 +63,7 @@ function SpectatePage() {
         };
 
         join();
-    }, [gameId, session, user, router]);
+    }, [gameId, session, sessionStatus, user, router]);
 
     if (status === 'loading') {
         return (

@@ -17,7 +17,6 @@ import PlayerAvatar from '@/app/_components/_sharedcomponents/PlayerAvatar';
 import { useGame } from '@/app/_contexts/Game.context';
 import { usePopup } from '@/app/_contexts/Popup.context';
 import { PopupSource } from '@/app/_components/_sharedcomponents/Popup/Popup.types';
-import { useRouter } from 'next/navigation';
 import { Role } from '@/app/_utils/roleUtils';
 import { v4 as uuidv4 } from 'uuid';
 import LoreCounter from '@/app/_components/Gameboard/LoreCounter';
@@ -129,13 +128,11 @@ export default function GameSidebarMobile({
     } = useGameSidebarData();
 
     const { openPopup } = usePopup();
-    const router = useRouter();
     const [bugReportOpen, setBugReportOpen] = useState(false);
     const [fullscreenSnackbarOpen, setFullscreenSnackbarOpen] = useState(false);
 
     const handleExitButton = () => {
-        if (isSpectator) router.push('/');
-        else openPopup('leaveGame', { uuid: uuidv4(), source: PopupSource.User });
+        openPopup('leaveGame', { uuid: uuidv4(), source: PopupSource.User });
     };
     const handleOpenBugReport = () => setBugReportOpen(true);
     const handleCloseBugReport = () => setBugReportOpen(false);
