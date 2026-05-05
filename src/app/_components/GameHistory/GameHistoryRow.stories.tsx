@@ -90,3 +90,77 @@ export const ListOfGames: Story = {
         </div>
     ),
 };
+
+export const RankedWin: Story = {
+    args: {
+        game: {
+            ...base,
+            matchmakingType: "Ranked",
+            rankChange: {
+                tierBefore: "Glimmer Caller - 2",
+                tierAfter: "Glimmer Caller - 2",
+                pointsBefore: 230,
+                pointsAfter: 240,
+                isMasterIllumineer: false,
+            },
+        },
+        onViewLog: () => {},
+        onViewDeck: () => {},
+    },
+};
+
+export const RankedPromotion: Story = {
+    args: {
+        game: {
+            ...base,
+            matchmakingType: "Ranked",
+            rankChange: {
+                tierBefore: "Glimmer Caller - 4",
+                tierAfter: "Lore Seeker - 1",
+                pointsBefore: 290,
+                pointsAfter: 10,
+                isMasterIllumineer: false,
+            },
+        },
+        onViewLog: () => {},
+        onViewDeck: () => {},
+    },
+};
+
+export const RankedDemotion: Story = {
+    args: {
+        game: {
+            ...base,
+            result: "loss",
+            myLore: 8,
+            opponentLore: 20,
+            matchmakingType: "Ranked",
+            rankChange: {
+                tierBefore: "Lore Seeker - 1",
+                tierAfter: "Glimmer Caller - 4",
+                pointsBefore: 10,
+                pointsAfter: 290,
+                isMasterIllumineer: false,
+            },
+        },
+        onViewLog: () => {},
+        onViewDeck: () => {},
+    },
+};
+
+export const RankedMasterIllumineer: Story = {
+    args: {
+        game: {
+            ...base,
+            matchmakingType: "Ranked",
+            rankChange: {
+                tierAfter: "Master Illumineer",
+                isMasterIllumineer: true,
+                masterRankBefore: 5,
+                masterRankAfter: 3,
+            },
+        },
+        onViewLog: () => {},
+        onViewDeck: () => {},
+    },
+};

@@ -75,7 +75,7 @@ const PlayerAvatar: React.FC<PlayerAvatarProps> = ({
 
     const sizeValue = typeof size === 'number' ? `${size}px` : size;
     const borderSizeValue = typeof borderSize === 'number' ? `${borderSize}px` : borderSize;
-    const borderColor = roles_colors[role as Role];
+    const borderColor = roles_colors[role];
 
     const style: React.CSSProperties = {
         width: sizeValue,

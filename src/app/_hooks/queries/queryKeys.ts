@@ -72,6 +72,16 @@ export const GLOBAL_STATS_QUERY_KEYS = {
   AVAILABLE_SETS: ['global-stats', 'available-sets'] as const,
 } as const;
 
+// Ranking query keys
+export const RANKING_QUERY_KEYS = {
+  ALL: ['ranking'] as const,
+} as const;
+
+// Wallet / Tix query keys
+export const WALLET_QUERY_KEYS = {
+  ALL: ['wallet'] as const,
+} as const;
+
 // Account / game history query keys
 function sortedJoin(arr?: string[]): string {
   return arr?.slice().sort().join(',') ?? '';

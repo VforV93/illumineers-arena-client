@@ -1,6 +1,10 @@
 "use client";
 
 import React from "react";
+import { Bot } from "lucide-react";
+import PlayerAvatar from "@/app/_components/_sharedcomponents/PlayerAvatar/PlayerAvatar";
+import { InkColorIcons } from "@/app/_components/DeckPage/DeckStats/InkColorIcons";
+import type { IPlayerSnapshotClient } from "@/app/_hooks/data/gameHistory.types";
 
 export const BADGE_BASE =
     "inline-flex items-center justify-center rounded-full w-12 py-0.5 text-xs font-semibold shrink-0";
@@ -37,6 +41,21 @@ export function ResultBadge({ result }: { result: GameResult }) {
     );
 }
 
+export function OtpBadge({ wasOtp }: { wasOtp: boolean }) {
+    if (wasOtp) {
+        return (
+            <span className="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-blue-500/15 text-blue-600 dark:text-blue-400 shrink-0">
+                OTP
+            </span>
+        );
+    }
+    return (
+        <span className="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-orange-500/15 text-orange-600 dark:text-orange-400 shrink-0">
+            OTD
+        </span>
+    );
+}
+
 /** Parses a Bo3 score string like "2-1" into a win/loss/draw result. */
 export function scoreToResult(score: string): GameResult {
     const parts = score.split("-");
@@ -45,4 +64,57 @@ export function scoreToResult(score: string): GameResult {
     if (myWins > oppWins) return "win";
     if (oppWins > myWins) return "loss";
     return "draw";
+}
+
+interface ColorMatchupProps {
+    myColors: string | undefined;
+    oppColors: string | undefined;
+}
+
+/** Renders the ink color icons for both players separated by "vs". */
+export function ColorMatchup({ myColors, oppColors }: ColorMatchupProps) {
+    return (
+        <div className="flex items-center gap-1 text-muted-foreground">
+            {myColors ? (
+                <InkColorIcons colors={myColors} size="md" />
+            ) : (
+                <span className="text-xs text-muted-foreground">?</span>
+            )}
+            <span className="text-xs text-muted-foreground">vs</span>
+            {oppColors ? (
+                <InkColorIcons colors={oppColors} size="md" />
+            ) : (
+                <span className="text-xs text-muted-foreground">?</span>
+            )}
+        </div>
+    );
+}
+
+interface OpponentInfoProps {
+    opponentSnapshot: IPlayerSnapshotClient;
+    matchmakingType: string | undefined;
+}
+
+/** Renders the opponent avatar, username, and bot indicator. */
+export function OpponentInfo({ opponentSnapshot, matchmakingType }: OpponentInfoProps) {
+    const opponentIsBot = isBot(matchmakingType);
+    return (
+        <div className="flex items-center gap-1.5 min-w-0">
+            <PlayerAvatar
+                avatar={opponentSnapshot.avatar}
+                role={opponentSnapshot.role}
+                size={28}
+                borderSize={2}
+            />
+            <span
+                className="text-sm text-foreground truncate max-w-[100px]"
+                title={opponentSnapshot.username}
+            >
+                {opponentSnapshot.username}
+            </span>
+            {opponentIsBot && (
+                <Bot className="w-3.5 h-3.5 text-muted-foreground shrink-0" aria-label="Bot opponent" />
+            )}
+        </div>
+    );
 }

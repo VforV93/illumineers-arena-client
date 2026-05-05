@@ -1,15 +1,13 @@
 "use client";
 
 import React, { useState } from "react";
-import { ChevronDown, ChevronUp, Bot, Clipboard } from "lucide-react";
-import PlayerAvatar from "@/app/_components/_sharedcomponents/PlayerAvatar/PlayerAvatar";
-import { InkColorIcons } from "@/app/_components/DeckPage/DeckStats/InkColorIcons";
+import { ChevronDown, ChevronUp, Clipboard } from "lucide-react";
 import { GameHistoryRow } from "./GameHistoryRow";
-import { normalizeGameRecord, formatTimeAgo } from "./historyUtils";
-import { ResultBadge, scoreToResult, isBot } from "./shared";
+import { normalizeGameRecord, formatTimeAgo, getMatchResult } from "./historyUtils";
+import { ResultBadge, OtpBadge, ColorMatchup, OpponentInfo } from "./shared";
+import { RankChangeIndicator } from "./RankChangeIndicator";
 import { useMatchGamesQuery } from "@/app/_hooks/queries";
 import type { IMyGameRecord } from "@/app/_hooks/data/gameHistory.types";
-import type { Role } from "@/app/_utils/roleUtils";
 
 interface MatchHistoryRowProps {
     game: IMyGameRecord;
@@ -20,17 +18,16 @@ interface MatchHistoryRowProps {
 
 export const MatchHistoryRow: React.FC<MatchHistoryRowProps> = ({ game, myUserId, onViewLog, onViewDeck }) => {
     const [isExpanded, setIsExpanded] = useState(false);
-    const myColors = game.myDeckColors ? game.myDeckColors.join("/") : null;
-    const oppColors = game.opponentDeckColors ? game.opponentDeckColors.join("/") : null;
+    const myColors = game.myDeckColors ? game.myDeckColors.join("/") : undefined;
+    const oppColors = game.opponentDeckColors ? game.opponentDeckColors.join("/") : undefined;
     const score = game.bo3Score ?? "0-0";
-    const opponentIsBot = isBot(game.matchmakingType);
 
     const { data: matchGames, isLoading: isLoadingGames } = useMatchGamesQuery(
         isExpanded ? game.matchId : undefined
     );
 
     const normalizedGames = matchGames
-        ? matchGames.map((g) => normalizeGameRecord(g, myUserId))
+        ? matchGames.map((g) => ({ ...normalizeGameRecord(g, myUserId), rankChange: undefined }))
         : [];
 
     const handleCopyMatchId = () => {
@@ -38,10 +35,7 @@ export const MatchHistoryRow: React.FC<MatchHistoryRowProps> = ({ game, myUserId
     };
 
     // Compute authoritative match-level result, overriding score-based result for mid-match forfeits
-    const forfeitingId = game.bo3SetEndResult?.concedingPlayerId ?? game.bo3SetEndResult?.timeoutPlayerId;
-    const matchResult = forfeitingId
-        ? (forfeitingId === myUserId ? "loss" as const : "win" as const)
-        : scoreToResult(score);
+    const matchResult = getMatchResult(game, myUserId);
 
     return (
         <div className="border-b border-border/50 last:border-b-0">
@@ -63,37 +57,13 @@ export const MatchHistoryRow: React.FC<MatchHistoryRowProps> = ({ game, myUserId
 
                 <span className="text-sm font-bold text-foreground shrink-0">{score}</span>
 
-                <div className="flex items-center gap-1 text-muted-foreground">
-                    {myColors ? (
-                        <InkColorIcons colors={myColors} size="md" />
-                    ) : (
-                        <span className="text-xs text-muted-foreground">?</span>
-                    )}
-                    <span className="text-xs text-muted-foreground">vs</span>
-                    {oppColors ? (
-                        <InkColorIcons colors={oppColors} size="md" />
-                    ) : (
-                        <span className="text-xs text-muted-foreground">?</span>
-                    )}
-                </div>
+                <ColorMatchup myColors={myColors} oppColors={oppColors} />
 
-                <div className="flex items-center gap-1.5 min-w-0">
-                    <PlayerAvatar
-                        avatar={game.opponentSnapshot.avatar}
-                        role={game.opponentSnapshot.role as Role}
-                        size={28}
-                        borderSize={2}
-                    />
-                    <span
-                        className="text-sm text-foreground truncate max-w-[100px]"
-                        title={game.opponentSnapshot.username}
-                    >
-                        {game.opponentSnapshot.username}
-                    </span>
-                    {opponentIsBot && (
-                        <Bot className="w-3.5 h-3.5 text-muted-foreground shrink-0" aria-label="Bot opponent" />
-                    )}
-                </div>
+                <OpponentInfo opponentSnapshot={game.opponentSnapshot} matchmakingType={game.matchmakingType} />
+
+                <OtpBadge wasOtp={game.wasOtp} />
+
+                <RankChangeIndicator rankChange={game.rankChange} />
 
                 <span className="text-xs text-muted-foreground ml-auto">
                     {formatTimeAgo(game.endedAt)}

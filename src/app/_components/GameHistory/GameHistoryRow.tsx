@@ -1,13 +1,11 @@
 "use client";
 
 import React from "react";
-import { Clipboard, List, FileText, Bot } from "lucide-react";
-import PlayerAvatar from "@/app/_components/_sharedcomponents/PlayerAvatar/PlayerAvatar";
-import { InkColorIcons } from "@/app/_components/DeckPage/DeckStats/InkColorIcons";
+import { Clipboard, List, FileText } from "lucide-react";
 import { formatTimeAgo } from "./historyUtils";
-import { ResultBadge, isBot } from "./shared";
+import { ResultBadge, OtpBadge, ColorMatchup, OpponentInfo } from "./shared";
+import { RankChangeIndicator } from "./RankChangeIndicator";
 import type { IMyGameRecord } from "@/app/_hooks/data/gameHistory.types";
-import type { Role } from "@/app/_utils/roleUtils";
 
 interface GameHistoryRowProps {
     game: IMyGameRecord;
@@ -15,29 +13,13 @@ interface GameHistoryRowProps {
     onViewDeck: (deckId: string, opponentName: string) => void;
 }
 
-function OtpBadge({ wasOtp }: { wasOtp: boolean }) {
-    if (wasOtp) {
-        return (
-            <span className="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-blue-500/15 text-blue-600 dark:text-blue-400 shrink-0">
-                OTP
-            </span>
-        );
-    }
-    return (
-        <span className="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-orange-500/15 text-orange-600 dark:text-orange-400 shrink-0">
-            OTD
-        </span>
-    );
-}
-
 function Dot() {
     return <span className="text-muted-foreground/50 text-xs select-none">&middot;</span>;
 }
 
 export const GameHistoryRow: React.FC<GameHistoryRowProps> = ({ game, onViewLog, onViewDeck }) => {
-    const myColors = game.myDeckColors ? game.myDeckColors.join("/") : null;
-    const oppColors = game.opponentDeckColors ? game.opponentDeckColors.join("/") : null;
-    const opponentIsBot = isBot(game.matchmakingType);
+    const myColors = game.myDeckColors ? game.myDeckColors.join("/") : undefined;
+    const oppColors = game.opponentDeckColors ? game.opponentDeckColors.join("/") : undefined;
 
     const handleCopyId = () => {
         navigator.clipboard.writeText(game.gameId).catch(() => {});
@@ -47,37 +29,9 @@ export const GameHistoryRow: React.FC<GameHistoryRowProps> = ({ game, onViewLog,
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 py-2 px-3 rounded-lg hover:bg-muted/40 transition-colors border-b border-border/50 last:border-b-0">
             <ResultBadge result={game.result} />
 
-            <div className="flex items-center gap-1 text-muted-foreground">
-                {myColors ? (
-                    <InkColorIcons colors={myColors} size="md" />
-                ) : (
-                    <span className="text-xs text-muted-foreground">?</span>
-                )}
-                <span className="text-xs text-muted-foreground">vs</span>
-                {oppColors ? (
-                    <InkColorIcons colors={oppColors} size="md" />
-                ) : (
-                    <span className="text-xs text-muted-foreground">?</span>
-                )}
-            </div>
+            <ColorMatchup myColors={myColors} oppColors={oppColors} />
 
-            <div className="flex items-center gap-1.5 min-w-0">
-                <PlayerAvatar
-                    avatar={game.opponentSnapshot.avatar}
-                    role={game.opponentSnapshot.role as Role}
-                    size={28}
-                    borderSize={2}
-                />
-                <span
-                    className="text-sm text-foreground truncate max-w-[100px]"
-                    title={game.opponentSnapshot.username}
-                >
-                    {game.opponentSnapshot.username}
-                </span>
-                {opponentIsBot && (
-                    <Bot className="w-3.5 h-3.5 text-muted-foreground shrink-0" aria-label="Bot opponent" />
-                )}
-            </div>
+            <OpponentInfo opponentSnapshot={game.opponentSnapshot} matchmakingType={game.matchmakingType} />
 
             <div className="flex items-center gap-1.5">
                 <div className="flex items-center gap-1 text-sm">
@@ -93,6 +47,7 @@ export const GameHistoryRow: React.FC<GameHistoryRowProps> = ({ game, onViewLog,
                 )}
                 <Dot />
                 <OtpBadge wasOtp={game.wasOtp} />
+                <RankChangeIndicator rankChange={game.rankChange} />
             </div>
 
             <span className="text-xs text-muted-foreground ml-auto">

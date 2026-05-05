@@ -36,6 +36,7 @@ export const MockGameProvider = ({ children }: { children: ReactNode }) => (
             freeChatRequestSent: false,
             setFreeChatRequestSent: () => {},
             freeChatEnabled: false,
+            rankingUpdate: null,
         }}
     >
         {children}

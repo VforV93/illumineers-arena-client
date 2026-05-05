@@ -1,21 +1,27 @@
 import { useState, useCallback, useEffect } from 'react';
 
-const LAST_SELECTED_DECK_STORAGE_KEY = 'last_selected_deck';
+/** Default localStorage key — used by Quick Match */
+export const LAST_SELECTED_DECK_STORAGE_KEY = 'last_selected_deck';
+/** Separate localStorage key for Ranked queue */
+export const LAST_SELECTED_DECK_RANKED_STORAGE_KEY = 'last_selected_deck_ranked';
 
 /**
- * Hook to manage favourite deck selection using localStorage
- * This is separate from the query hook since it's UI state, not server data
+ * Hook to manage favourite deck selection using localStorage.
+ * Pass a custom `storageKey` to keep separate selections per queue type.
  */
-export const useFavouriteDeck = (availableDecks?: { deckID: string }[]) => {
+export const useFavouriteDeck = (
+    availableDecks?: { deckID: string }[],
+    storageKey: string = LAST_SELECTED_DECK_STORAGE_KEY,
+) => {
     const getStoredFavouriteDeck = useCallback((): string => {
         if (typeof window === 'undefined') return '';
-        return localStorage.getItem(LAST_SELECTED_DECK_STORAGE_KEY) || '';
-    }, []);
+        return localStorage.getItem(storageKey) || '';
+    }, [storageKey]);
 
     const setStoredFavouriteDeck = useCallback((deckId: string): void => {
         if (typeof window === 'undefined') return;
-        localStorage.setItem(LAST_SELECTED_DECK_STORAGE_KEY, deckId);
-    }, []);
+        localStorage.setItem(storageKey, deckId);
+    }, [storageKey]);
 
     const [favouriteDeck, setFavouriteDeckState] = useState<string>(() => getStoredFavouriteDeck());
 
@@ -27,7 +33,7 @@ export const useFavouriteDeck = (availableDecks?: { deckID: string }[]) => {
             if (stored && !exists) {
                 // Clear invalid favourite deck
                 setFavouriteDeckState('');
-                localStorage.removeItem(LAST_SELECTED_DECK_STORAGE_KEY);
+                localStorage.removeItem(storageKey);
             } else if (stored && exists && favouriteDeck !== stored) {
                 // Sync state with localStorage if it's valid
                 setFavouriteDeckState(stored);

@@ -1,10 +1,25 @@
+import type { Role } from "@/app/_utils/roleUtils";
+
 /** Frontend-friendly representation of IPlayerSnapshot */
 export interface IPlayerSnapshotClient {
     userId: string;
     username: string;
-    role: string;
+    role: Role;
     avatar?: string;
     cardback?: string;
+}
+
+/** Rank snapshot as returned by the API (MMR stripped server-side) */
+export interface IPlayerRankSnapshotClient {
+    pointsBefore?: number;
+    pointsAfter?: number;
+    tierBefore?: string;    // pre-formatted, e.g. "Glimmer Caller - 2"
+    tierAfter?: string;
+    streakBefore?: number;
+    streakAfter?: number;
+    isMasterIllumineer?: boolean;
+    masterRankBefore?: number;
+    masterRankAfter?: number;
 }
 
 /** A game record as returned by the API (chatLog excluded) */
@@ -44,6 +59,8 @@ export interface IGameRecordClient {
     setId: string;
     player1Snapshot: IPlayerSnapshotClient;
     player2Snapshot: IPlayerSnapshotClient;
+    player1RankSnapshot?: IPlayerRankSnapshotClient;
+    player2RankSnapshot?: IPlayerRankSnapshotClient;
 }
 
 /** Normalized game record from the current user's perspective */
@@ -71,6 +88,15 @@ export interface IMyGameRecord {
     setId: string;
     bo3Score?: string;
     bo3SetEndResult?: { endedReason: string; concedingPlayerId?: string; timeoutPlayerId?: string };
+    rankChange?: {
+        tierBefore?: string;       // e.g. "Glimmer Caller - 2"
+        tierAfter?: string;
+        pointsBefore?: number;
+        pointsAfter?: number;
+        isMasterIllumineer?: boolean;
+        masterRankBefore?: number;
+        masterRankAfter?: number;
+    };
 }
 
 /** Page of game history results */

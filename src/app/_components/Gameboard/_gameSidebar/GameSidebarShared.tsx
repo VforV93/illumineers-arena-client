@@ -8,7 +8,7 @@ import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import PlayerAvatar from '@/app/_components/_sharedcomponents/PlayerAvatar';
 import { useGame } from '@/app/_contexts/Game.context';
 import { usePlayerTimer } from '@/app/_hooks/usePlayerTimer';
-import { Role } from '@/app/_utils/roleUtils';
+import { Role, parseRole } from '@/app/_utils/roleUtils';
 import { AppDialog } from '@/app/_components/ui/AppDialog/AppDialog';
 import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
 import { GamePromptButton } from '@/app/_components/Gameboard/_shared/GamePromptButton';
@@ -243,13 +243,13 @@ export function useGameSidebarData() {
         gameState?.players?.[connectedPlayer]?.user?.username ??
         'You';
     const playerAvatar = gameState?.players?.[connectedPlayer]?.avatar;
-    const playerRole = gameState?.players?.[connectedPlayer]?.role;
+    const playerRole = parseRole(gameState?.players?.[connectedPlayer]?.role);
     const opponentName =
         gameState?.players?.[opponentPlayer]?.name ??
         gameState?.players?.[opponentPlayer]?.user?.username ??
         'Opponent';
     const opponentAvatar = gameState?.players?.[opponentPlayer]?.avatar;
-    const opponentRole = gameState?.players?.[opponentPlayer]?.role;
+    const opponentRole = parseRole(gameState?.players?.[opponentPlayer]?.role);
 
     return {
         playerState,

@@ -66,7 +66,7 @@ const Home: React.FC = () => (
                 </p>
             </div>
             <section
-                className="flex flex-1 flex-col gap-4 md:flex-row min-w-0"
+                className="flex flex-1 flex-col-reverse gap-4 md:flex-row min-w-0"
                 aria-label="Play mode and stats"
             >
                 <div className="flex-1 min-w-0">

@@ -1,10 +1,8 @@
 import type { IUser } from '@/app/_contexts/UserTypes';
 import { GamesToWinMode, LorcanaGameFormat } from '@/app/_constants/constants';
+import { getBackgroundQueueModeFromStorage } from '@/app/_utils/backgroundQueueModeStorage';
 import { getUserPayload } from '@/app/_utils/DeckStorageUtils';
 import { TITLE_LOWER } from '@/app/_utils/commonStrings';
-
-/** Prevents overlapping HTTP requeue + duplicate `enterBackgroundQueue` if the UI fires twice. */
-let backgroundRequeueAfterGameInFlight = false;
 
 export type QuickMatchRequeueResult =
     | { ok: true }
@@ -33,6 +31,8 @@ export async function runQuickMatchRequeueAfterGame(options: {
     formatFallback: LorcanaGameFormat;
     gamesToWinFallback: GamesToWinMode;
     winHistoryGamesToWinMode?: GamesToWinMode;
+    matchmakingType?: string;
+    requeueRoute?: string;
 }): Promise<QuickMatchRequeueResult> {
     const {
         lobbyState,
@@ -45,15 +45,16 @@ export async function runQuickMatchRequeueAfterGame(options: {
         formatFallback,
         gamesToWinFallback,
         winHistoryGamesToWinMode,
+        matchmakingType,
+        requeueRoute = '/quickGame',
     } = options;
 
-    const backgroundMode =
-        typeof window !== 'undefined' && localStorage.getItem('backgroundQueueMode') === 'true';
+    const backgroundMode = typeof window !== 'undefined' && getBackgroundQueueModeFromStorage();
 
     if (!backgroundMode) {
         sendMessage('requeue');
         resetStates();
-        router.push('/quickGame');
+        router.push(requeueRoute);
         return { ok: true };
     }
 
@@ -66,7 +67,7 @@ export async function runQuickMatchRequeueAfterGame(options: {
     if (!isDeckPayload(rawDeck) || !rawDeck.deck?.length) {
         sendMessage('requeue');
         resetStates();
-        router.push('/quickGame');
+        router.push(requeueRoute);
         return { ok: true };
     }
 
@@ -78,19 +79,9 @@ export async function runQuickMatchRequeueAfterGame(options: {
         deckBody.deckID = rawDeck.deckID;
     }
 
-    if (backgroundRequeueAfterGameInFlight) {
-        return {
-            ok: false,
-            message:
-                'A background requeue is already in progress. Please wait a moment and try again if you still need a new match.',
-        };
-    }
-
     let disconnectedBeforeQueueRequest = false;
 
     try {
-        backgroundRequeueAfterGameInFlight = true;
-
         sendMessage('manualDisconnect');
         disconnectedBeforeQueueRequest = true;
 
@@ -108,6 +99,7 @@ export async function runQuickMatchRequeueAfterGame(options: {
                 deck: deckBody,
                 format,
                 gamesToWinMode,
+                ...(matchmakingType !== undefined ? { matchmakingType } : {}),
             }),
             credentials: 'include',
         });
@@ -150,6 +142,6 @@ export async function runQuickMatchRequeueAfterGame(options: {
             message: `Could not re-enter the queue (network error). Please try again from Quick Match or report in the ${TITLE_LOWER} discord.`,
         };
     } finally {
-        backgroundRequeueAfterGameInFlight = false;
+        // intentionally empty — reentrance is guarded by requeueRunningRef in useRequeueAfterGame
     }
 }

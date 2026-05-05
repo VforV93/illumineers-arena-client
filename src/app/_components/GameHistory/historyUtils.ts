@@ -1,8 +1,20 @@
 import type { IGameRecordClient, IMyGameRecord } from "@/app/_hooks/data/gameHistory.types";
 import type { IDeckCard } from "@/app/_hooks/data/cards";
 import { downloadCsvLines, formatCsvRow } from "@/app/_utils/csvExport";
+import { parseRole } from "@/app/_utils/roleUtils";
 import { scoreToResult } from "./shared";
 import type { GameResult } from "./shared";
+
+/**
+ * Computes the authoritative match-level result from the current user's perspective.
+ * A mid-match forfeit (concede or timeout) overrides the score-based result.
+ */
+export function getMatchResult(game: IMyGameRecord, myUserId: string): GameResult {
+    const forfeitingId = game.bo3SetEndResult?.concedingPlayerId ?? game.bo3SetEndResult?.timeoutPlayerId;
+    return forfeitingId
+        ? (forfeitingId === myUserId ? "loss" : "win")
+        : (game.bo3Score ? scoreToResult(game.bo3Score) : game.result);
+}
 
 // ---------------------------------------------------------------------------
 // Deck card type utilities
@@ -65,7 +77,8 @@ export function normalizeGameRecord(
     const myDeckColors = isPlayer1 ? record.player1DeckColors : record.player2DeckColors;
     const opponentDeckId = isPlayer1 ? record.player2DeckId : record.player1DeckId;
     const opponentDeckColors = isPlayer1 ? record.player2DeckColors : record.player1DeckColors;
-    const opponentSnapshot = isPlayer1 ? record.player2Snapshot : record.player1Snapshot;
+    const rawOpponentSnapshot = isPlayer1 ? record.player2Snapshot : record.player1Snapshot;
+    const opponentSnapshot = { ...rawOpponentSnapshot, role: parseRole(rawOpponentSnapshot.role) };
 
     let result: "win" | "loss" | "draw";
     if (record.winnerId === "draw") {
@@ -88,6 +101,21 @@ export function normalizeGameRecord(
             record.gameWinHistory.winnerIdsInOrder,
             myUserId
         );
+    }
+
+    // Extract rank snapshot from my perspective (flip based on isPlayer1)
+    let rankChange: IMyGameRecord['rankChange'];
+    const mySnapshot = isPlayer1 ? record.player1RankSnapshot : record.player2RankSnapshot;
+    if (mySnapshot) {
+        rankChange = {
+            tierBefore: mySnapshot.tierBefore,
+            tierAfter: mySnapshot.tierAfter,
+            pointsBefore: mySnapshot.pointsBefore,
+            pointsAfter: mySnapshot.pointsAfter,
+            isMasterIllumineer: mySnapshot.isMasterIllumineer,
+            masterRankBefore: mySnapshot.masterRankBefore,
+            masterRankAfter: mySnapshot.masterRankAfter,
+        };
     }
 
     return {
@@ -114,6 +142,7 @@ export function normalizeGameRecord(
         setId: record.setId,
         bo3Score,
         bo3SetEndResult: record.bo3SetEndResult,
+        rankChange,
     };
 }
 
@@ -269,10 +298,7 @@ export function exportMatchesToCsv(matches: IMyGameRecord[], filename: string, m
     const filterRows = filters ? buildFilterRows(filters) : [];
     const header = formatCsvRow(["Result", "Score", "My Deck", "Opponent Deck", "Opponent", "Date", "Match ID"]);
     const rows = matches.map((g) => {
-        const forfeitingId = g.bo3SetEndResult?.concedingPlayerId ?? g.bo3SetEndResult?.timeoutPlayerId;
-        const result: GameResult = forfeitingId
-            ? (forfeitingId === myUserId ? "loss" : "win")
-            : (g.bo3Score ? scoreToResult(g.bo3Score) : g.result);
+        const result = getMatchResult(g, myUserId);
         return formatCsvRow([
             result,
             g.bo3Score ?? "",
@@ -289,18 +315,35 @@ export function exportMatchesToCsv(matches: IMyGameRecord[], filename: string, m
 /**
  * Groups Bo3 game records by matchId and returns one summary per match
  * using the latest game (highest sequenceNumber) as the representative record.
+ * wasOtp is overridden from game 1 (lowest sequenceNumber) so OTP/OTD always
+ * reflects who went first in the match, not who went first in the final game.
  */
-export function groupBo3ByMatch(
-    records: IMyGameRecord[]
-): IMyGameRecord[] {
-    const matchMap = new Map<string, IMyGameRecord>();
+export function groupBo3ByMatch(records: IMyGameRecord[]): IMyGameRecord[] {
+    const matchMap = new Map<string, IMyGameRecord>();     // highest sequenceNumber
+    const firstGameMap = new Map<string, IMyGameRecord>(); // lowest sequenceNumber
+
     for (const record of records) {
+        // Track game 1 (lowest sequenceNumber) for OTP/OTD
+        const existingFirst = firstGameMap.get(record.matchId);
+        if (!existingFirst || record.sequenceNumber < existingFirst.sequenceNumber) {
+            firstGameMap.set(record.matchId, record);
+        }
+        // Track last game (highest sequenceNumber) as representative
         const existing = matchMap.get(record.matchId);
         if (!existing || record.sequenceNumber > existing.sequenceNumber) {
             matchMap.set(record.matchId, record);
         }
     }
+
     return Array.from(matchMap.values())
         .filter(isMatchComplete)
-        .sort((a, b) => new Date(b.endedAt).getTime() - new Date(a.endedAt).getTime());
+        .sort((a, b) => new Date(b.endedAt).getTime() - new Date(a.endedAt).getTime())
+        .map((representative) => {
+            const firstGame = firstGameMap.get(representative.matchId);
+            // Override wasOtp with game 1's value whenever it differs from the representative
+            if (firstGame && firstGame.sequenceNumber !== representative.sequenceNumber) {
+                return { ...representative, wasOtp: firstGame.wasOtp };
+            }
+            return representative;
+        });
 }

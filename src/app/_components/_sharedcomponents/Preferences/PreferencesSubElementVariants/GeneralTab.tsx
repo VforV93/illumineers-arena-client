@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { useUser } from '@/app/_contexts/User.context';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ErrorModal } from '@/app/_components/_sharedcomponents/Error/ErrorModal';
 import {
     useChangeAvatarMutation,
@@ -38,11 +38,12 @@ function GeneralTab() {
     const [username, setUsername] = useState('');
     const [errorModalOpen, setErrorModalOpen] = useState(false);
     const [errorTitle, setErrorTitle] = useState('Username error');
-    const [usernameChangeable, setUsernameChangeable] = useState(false);
     const [canSubmitClientSide, setCanSubmitClientSide] = useState(false);
-    const [messageColor, setMessageColor] = useState<string | null>(null);
+    const [usernamePolicyOverride, setUsernamePolicyOverride] = useState<{
+        messageColor: string;
+        userUsernameInfo: string;
+    } | null>(null);
     const [userErrorSummary, setUserErrorSummary] = useState<string | null>(null);
-    const [userUsernameInfo, setUserUsernameInfo] = useState<string | null>(null);
     const [successfulUsernameChange, setSuccesfulUsernameChange] = useState(false);
     const [deckErrorDetails, setDeckErrorDetails] = useState<string | undefined>();
     const [showCopiedFeedback, setShowCopiedFeedback] = useState(false);
@@ -66,6 +67,7 @@ function GeneralTab() {
         const newUsername = e.target.value;
         setUsername(newUsername);
         setSuccesfulUsernameChange(false);
+        setUsernamePolicyOverride(null);
         setDeckErrorDetails(undefined);
         const validationError = validateDiscordUsername(newUsername);
         setUserErrorSummary(validationError);
@@ -88,8 +90,10 @@ function GeneralTab() {
                 username: username.trim(),
             });
             setSuccesfulUsernameChange(true);
-            setUserUsernameInfo('Username successfully changed!');
-            setMessageColor('green');
+            setUsernamePolicyOverride({
+                messageColor: 'green',
+                userUsernameInfo: 'Username successfully changed!',
+            });
             setTimeout(() => setSuccesfulUsernameChange(false), 2000);
             updateUsername(newUsernameFromServer);
             await queryClient.invalidateQueries({
@@ -137,27 +141,41 @@ function GeneralTab() {
 
     useEffect(() => {
         const currentUsername = user?.username ?? '';
-        setUsername(currentUsername);
-        const validationError = validateDiscordUsername(currentUsername);
-        setUserErrorSummary(validationError);
-        setCanSubmitClientSide(
-            validationError === null && currentUsername.trim() !== ''
-        );
+        const syncId = window.setTimeout(() => {
+            setUsername(currentUsername);
+            const validationError = validateDiscordUsername(currentUsername);
+            setUserErrorSummary(validationError);
+            setCanSubmitClientSide(
+                validationError === null && currentUsername.trim() !== ''
+            );
+        }, 0);
+        return () => window.clearTimeout(syncId);
     }, [user]);
 
-    useEffect(() => {
-        if (usernameChangeInfoQuery.data) {
-            setUsernameChangeable(usernameChangeInfoQuery.data.canChange);
-            setMessageColor(usernameChangeInfoQuery.data.typeOfMessage);
-            setUserUsernameInfo(usernameChangeInfoQuery.data.message);
-        }
+    const usernameChangeable = usernameChangeInfoQuery.data?.canChange ?? false;
+
+    const queryUsernamePolicy = useMemo(() => {
         if (usernameChangeInfoQuery.error) {
-            setUserUsernameInfo(
-                'Could not retrieve username change policy at this time.'
-            );
-            setMessageColor('red');
+            return {
+                messageColor: 'red',
+                userUsernameInfo:
+                    'Could not retrieve username change policy at this time.',
+            };
         }
+        const d = usernameChangeInfoQuery.data;
+        if (!d) return null;
+        return {
+            messageColor: d.typeOfMessage,
+            userUsernameInfo: d.message,
+        };
     }, [usernameChangeInfoQuery.data, usernameChangeInfoQuery.error]);
+
+    const messageColor =
+        usernamePolicyOverride?.messageColor ?? queryUsernamePolicy?.messageColor ?? null;
+    const userUsernameInfo =
+        usernamePolicyOverride?.userUsernameInfo ??
+        queryUsernamePolicy?.userUsernameInfo ??
+        null;
 
     const isSubmitDisabled =
         !usernameChangeable ||

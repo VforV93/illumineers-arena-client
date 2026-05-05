@@ -15,7 +15,7 @@ import { GamesToWinMode, MatchType } from '../_constants/constants';
 import Confetti from 'react-confetti';
 import { useSoundHandler } from '../_hooks/useSoundHandler';
 import PlayerAvatar from '@/app/_components/_sharedcomponents/PlayerAvatar';
-import { Role } from '../_utils/roleUtils';
+import { Role, parseRole } from '../_utils/roleUtils';
 import ActionAnimation from '../_components/Gameboard/_subcomponents/Animation/ActionAnimation';
 
 
@@ -131,11 +131,11 @@ export default function GameBoardNewLayout() {
 
     const opponentName = gameState.players[opponentPlayer]?.name || 'Opponent';
     const opponentAvatar = gameState.players[opponentPlayer]?.avatar;
-    const opponentRole = gameState.players[opponentPlayer]?.role;
+    const opponentRole = parseRole(gameState.players[opponentPlayer]?.role);
 
     const playerName = gameState.players[connectedPlayer]?.name || 'Player';
     const playerAvatar = gameState.players[connectedPlayer]?.avatar;
-    const playerRole = gameState.players[connectedPlayer]?.role;
+    const playerRole = parseRole(gameState.players[connectedPlayer]?.role);
     const styles = {
         container: {
             display: 'flex',
@@ -242,8 +242,8 @@ export default function GameBoardNewLayout() {
                         )}
                         {/* Player Names */}
                         <Box sx={styles.playerNames}>
-                            <PlayerAvatarWithName name={opponentName} avatar={opponentAvatar} position="top" role={opponentRole as Role} />
-                            <PlayerAvatarWithName name={playerName} avatar={playerAvatar} position="bottom" role={playerRole as Role} />
+                            <PlayerAvatarWithName name={opponentName} avatar={opponentAvatar} position="top" role={opponentRole} />
+                            <PlayerAvatarWithName name={playerName} avatar={playerAvatar} position="bottom" role={playerRole} />
                         </Box>
                         <ActionAnimation />
                         <Board

@@ -1,5 +1,5 @@
 // contexts/GameContext.tsx
-/* eslint-disable @typescript-eslint/no-explicit-any */
+ 
 'use client';
 import React, {
     createContext,
@@ -19,8 +19,11 @@ import { PopupSource } from '@/app/_components/_sharedcomponents/Popup/Popup.typ
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { isAuthenticatedSession } from '@/lib/auth';
+import { useQueryClient } from '@tanstack/react-query';
 import { useDistributionPrompt, IDistributionPromptData } from '@/app/_hooks/useDistributionPrompt';
 import { useSoundHandler } from '../_hooks/useSoundHandler';
+import type { IRankingUpdateSnapshot } from '@/app/_constants/rankingTypes';
+import { RANKING_QUERY_KEYS, WALLET_QUERY_KEYS } from '@/app/_hooks/queries/queryKeys';
 
 interface IGameContextType {
     gameState: any;
@@ -43,6 +46,7 @@ interface IGameContextType {
     freeChatRequestSent: boolean;
     setFreeChatRequestSent: (sent: boolean) => void;
     freeChatEnabled: boolean;
+    rankingUpdate: IRankingUpdateSnapshot | null;
 }
 
 export const GameContext = createContext<IGameContextType | undefined>(undefined);
@@ -60,11 +64,14 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     const [isSpectator, setIsSpectator] = useState<boolean>(false);
     const [freeChatRequestPending, setFreeChatRequestPending] = useState<boolean>(false);
     const [freeChatRequestSent, setFreeChatRequestSent] = useState<boolean>(false);
+    const [rankingUpdate, setRankingUpdate] = useState<IRankingUpdateSnapshot | null>(null);
     const lastOpponentMsgDateRef = useRef<string | undefined>(undefined);
     const searchParams = useSearchParams();
     const router = useRouter();
     const { distributionPromptData, setDistributionPrompt, clearDistributionPrompt, initDistributionPrompt } = useDistributionPrompt();
     const { data: session, status } = useSession();
+
+    const queryClient = useQueryClient();
 
     const { playSound, playIncomingMessageSound, playYourTurnSound } = useSoundHandler();
 
@@ -76,6 +83,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         setGameState(null);
         setFreeChatRequestPending(false);
         setFreeChatRequestSent(false);
+        setRankingUpdate(null);
     }, []);
 
     const createNewSocket = () => {
@@ -277,10 +285,13 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
             handleGameStatePopups(gameState);
         });
 
-        newSocket.on('lobbystate', (lobbyState: any) => {
-            setLobbyState(lobbyState);
+        newSocket.on('lobbystate', (data: any) => {
+            setLobbyState(data);
+            if (data.rankingUpdate) {
+                setRankingUpdate((prev) => prev ?? (data.rankingUpdate as IRankingUpdateSnapshot));
+            }
             if (process.env.NODE_ENV === 'development') {
-                console.log('Lobby state received:', lobbyState);
+                console.log('Lobby state received:', data);
             }
         })
 
@@ -300,6 +311,12 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         newSocket.on('freeChatResponse', () => {
             setFreeChatRequestSent(false);
             setFreeChatRequestPending(false);
+        });
+
+        newSocket.on('rankingUpdate', (data: IRankingUpdateSnapshot) => {
+            setRankingUpdate(data);
+            queryClient.invalidateQueries({ queryKey: RANKING_QUERY_KEYS.ALL });
+            queryClient.invalidateQueries({ queryKey: WALLET_QUERY_KEYS.ALL });
         });
 
         if (socket) {
@@ -409,7 +426,8 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
                 setFreeChatRequestPending,
                 freeChatRequestSent,
                 setFreeChatRequestSent,
-                freeChatEnabled
+                freeChatEnabled,
+                rankingUpdate,
             }}
         >
             {children}

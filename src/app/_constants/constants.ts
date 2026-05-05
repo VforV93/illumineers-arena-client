@@ -9,6 +9,7 @@ export enum MatchmakingType {
     Custom = 'Custom',
     Private = 'Private',
     Quick = 'Quick',
+    Ranked = 'Ranked',
     Bot = 'Bot',
 }
 
@@ -85,7 +86,25 @@ export const LORCANA_GAME_FORMATS: LorcanaGameFormat[] = [
 export const ENABLED_LORCANA_GAME_FORMATS: LorcanaGameFormat[] = [
     LorcanaGameFormat.Core,
     LorcanaGameFormat.NextSetPreview, // TODO: Add back when we have a next set preview format
-    // LorcanaGameFormat.Infinity, // TODO: Add back when we have a infinity format
+    LorcanaGameFormat.Infinity,
+];
+
+/**
+ * Formats shown in the Ranked matchmaking dropdown (visible, may be disabled).
+ * NextSetPreview is never ranked. Infinity is shown but grayed out until it goes live.
+ */
+export const RANKED_LORCANA_GAME_FORMATS: LorcanaGameFormat[] = [
+    LorcanaGameFormat.Core,
+    LorcanaGameFormat.Infinity,
+];
+
+/**
+ * Formats that are currently active/selectable for Ranked matchmaking.
+ * Must stay in sync with RANKED_ELIGIBLE_FORMATS on the backend (server/Settings.ts).
+ */
+export const RANKED_ACTIVE_FORMATS: LorcanaGameFormat[] = [
+    LorcanaGameFormat.Core,
+    LorcanaGameFormat.Infinity,
 ];
 
 export enum ZoneName {
@@ -180,6 +199,9 @@ export const cardbacks = [
 
 /** localStorage key for user preference: which game board layout to use */
 export const GAME_BOARD_LAYOUT_KEY = 'illumineers-game-board-layout';
+
+/** localStorage key for "Keep exploring" (queue in background; stay on home / browse). Shared by Quick and Ranked. */
+export const BACKGROUND_QUEUE_MODE_STORAGE_KEY = 'backgroundQueueMode';
 
 export type GameBoardLayoutPreference = 'new' | 'old';
 

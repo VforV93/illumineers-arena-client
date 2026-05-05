@@ -21,6 +21,7 @@ import MatchRulesLabel from '@/app/_components/_sharedcomponents/MatchRulesLabel
 import { MatchSettingsGroup } from '@/app/_components/_sharedcomponents/MatchSettingsGroup/MatchSettingsGroup';
 import { useActiveGameQuery } from '@/app/_hooks/queries/useActiveGameQuery';
 import { useQueue } from '@/app/_contexts/Queue.context';
+import { IoLayersOutline } from 'react-icons/io5';
 
 interface ICreateGameFormProps {
     savedDecks?: StoredDeck[];
@@ -62,7 +63,7 @@ const CreateGameForm: React.FC<ICreateGameFormProps> = ({
         setGamesToWinModeAndPersist,
         formatOptions,
         gamesToWinOptions,
-    } = useMatchSettings();
+    } = useMatchSettings('casual');
 
     // For the raw/technical error details
     const [deckErrorDetails, setDeckErrorDetails] = useState<IDeckValidationFailures | string | undefined>(undefined);
@@ -196,55 +197,6 @@ const CreateGameForm: React.FC<ICreateGameFormProps> = ({
         }
     };
 
-    const styles = {
-        formControlStyle: {
-            mb: '1rem',
-        },
-        labelTextStyle: {
-            mb: '.5em',
-            color: 'white',
-        },
-        labelTextStyleSecondary: {
-            color: '#aaaaaa',
-            display: 'inline',
-        },
-        checkboxStyle: {
-            color: '#fff',
-            '&.Mui-checked': {
-                color: '#fff',
-            },
-        },
-        checkboxAndRadioGroupTextStyle: {
-            color: '#fff',
-            fontSize: '1em',
-        },
-        submitButtonStyle: {
-            display: 'block',
-            ml: 'auto',
-            mr: 'auto',
-        },
-        errorMessageStyle: {
-            color: 'var(--initiative-red);',
-            mt: '0.5rem'
-        },
-        errorMessageLink: {
-            cursor: 'pointer',
-            color: 'var(--selection-red);',
-            textDecorationColor: 'var(--initiative-red);',
-        },
-        manageDecks: {
-            mt: '1rem',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-        },
-        manageDecksContainer: {
-            display: 'flex',
-            justifyContent: 'start',
-            width: '100%',
-            mb: '1rem',
-        }
-    }
     return (
         <div className="space-y-4">
             <h2 className="text-2xl font-semibold text-foreground">
@@ -259,13 +211,14 @@ const CreateGameForm: React.FC<ICreateGameFormProps> = ({
                     favouriteDeck={favouriteDeck}
                     setFavouriteDeck={setFavouriteDeck}
                 />
-                <div className="flex justify-start w-full mb-8">
+                <div className="flex justify-start w-full mb-4">
                     <AppButton
                         type="button"
                         variant="secondary"
                         onClick={handleDeckManagement}
                     >
-                        Manage&nbsp;Decks
+                        <IoLayersOutline className="mr-1 h-4 w-4 shrink-0" />
+                        Manage Decks
                     </AppButton>
                 </div>
                 {/* Deck Link Input */}

@@ -7,6 +7,8 @@ import { useGame } from '@/app/_contexts/Game.context';
 import Bo3ScoreDisplay from './Bo3ScoreDisplay';
 import { GamesToWinMode, IBo3SetEndResult, RematchMode } from '@/app/_constants/constants';
 import { useRequeueAfterGame } from '@/app/_hooks/useRequeueAfterGame';
+import { useRankingQuery } from '@/app/_hooks/queries/useRankingQuery';
+import RankedProgressSummary from '@/app/_components/_sharedcomponents/RankedProgressSummary/RankedProgressSummary';
 
 function EndGameOptionsQuickMatch() {
     const router = useRouter();
@@ -17,17 +19,32 @@ function EndGameOptionsQuickMatch() {
         lobbyState,
         connectedPlayer,
         isSpectator,
+        rankingUpdate,
     } = useGame();
     const { requeuePending, handleRequeue, requeueErrorModal } = useRequeueAfterGame();
+    const { tierConfig } = useRankingQuery();
 
     const [confirmConcedeBo3, setConfirmConcedeBo3] = React.useState(false);
 
-    // Server-driven countdown: re-render every second so displayed value stays in sync
-    const [, setTick] = React.useState(0);
+    const proceedToNextGameCountdownEndsAt = lobbyState?.proceedToNextGameCountdownEndsAt as number | undefined;
+    const [countdownSeconds, setCountdownSeconds] = React.useState(0);
+
     React.useEffect(() => {
-        const interval = setInterval(() => setTick((t) => t + 1), 1000);
-        return () => clearInterval(interval);
-    }, []);
+        if (typeof proceedToNextGameCountdownEndsAt !== 'number') {
+            const resetId = setTimeout(() => setCountdownSeconds(0), 0);
+            return () => clearTimeout(resetId);
+        }
+        const endsAt = proceedToNextGameCountdownEndsAt;
+        const tick = () => {
+            setCountdownSeconds(Math.max(0, Math.ceil((endsAt - Date.now()) / 1000)));
+        };
+        const firstId = setTimeout(tick, 0);
+        const interval = setInterval(tick, 1000);
+        return () => {
+            clearTimeout(firstId);
+            clearInterval(interval);
+        };
+    }, [proceedToNextGameCountdownEndsAt]);
 
     // Bo3 state
     const winHistory = lobbyState?.winHistory || null;
@@ -60,13 +77,6 @@ function EndGameOptionsQuickMatch() {
     const handleProceedToNextGame = () => {
         sendLobbyMessage(['proceedToNextBo3Game']);
     };
-
-    // Countdown from server
-    const proceedToNextGameCountdownEndsAt = lobbyState?.proceedToNextGameCountdownEndsAt as number | undefined;
-    const countdownSeconds =
-        typeof proceedToNextGameCountdownEndsAt === 'number'
-            ? Math.max(0, Math.ceil((proceedToNextGameCountdownEndsAt - Date.now()) / 1000))
-            : 0;
 
     const handleConcedeBo3 = () => {
         if (!confirmConcedeBo3) {
@@ -130,6 +140,8 @@ function EndGameOptionsQuickMatch() {
             : `Ready for Next Game${!isBo3SetComplete && countdownSeconds > 0 ? ` (${countdownSeconds}s)` : ''}`;
     const readyForNextGameDisabled = hasConfirmedNextGame;
 
+    const isRanked = lobbyState?.gameType === 'Ranked' || lobbyState?.matchmakingType === 'Ranked';
+
     const sectionClass = 'mb-14';
     const descClass = 'ml-8 text-muted-foreground text-sm font-medium leading-tight';
 
@@ -144,6 +156,13 @@ function EndGameOptionsQuickMatch() {
 
     return (
         <>
+            {isRanked && rankingUpdate && (
+                <RankedProgressSummary
+                    snapshot={rankingUpdate}
+                    tierConfig={tierConfig}
+                    disableAnimation
+                />
+            )}
             {isBo3Mode && (
                 <section className={sectionClass}>
                     <Bo3ScoreDisplay
@@ -185,18 +204,34 @@ function EndGameOptionsQuickMatch() {
                         </div>
                     )}
                     {isBo3SetComplete && (
-                        <div className="flex flex-row items-center">
-                            <AppButton
-                                variant="primary"
-                                onClick={handleNewBo3RequestOrConfirm}
-                                disabled={newBo3ButtonDisabled || requeuePending}
-                            >
-                                {newBo3ButtonText}
-                            </AppButton>
-                            <span className={descClass}>
-                                Start another best-of-three with your opponent.
-                            </span>
-                        </div>
+                        <>
+                            <h3 className="mb-2 text-lg font-semibold">Rematch</h3>
+                            <hr className="mb-5 border-border" />
+                            <div className="flex flex-row items-center mb-5">
+                                <AppButton
+                                    variant="primary"
+                                    onClick={() => void handleRequeue()}
+                                    disabled={requeuePending}
+                                >
+                                    {requeuePending ? 'Queueing…' : isRanked ? 'New Ranked Match' : 'New Quick Match'}
+                                </AppButton>
+                                <span className={descClass}>
+                                    Reenter the queue for a new opponent.
+                                </span>
+                            </div>
+                            <div className="flex flex-row items-center">
+                                <AppButton
+                                    variant="primary"
+                                    onClick={handleNewBo3RequestOrConfirm}
+                                    disabled={newBo3ButtonDisabled || requeuePending}
+                                >
+                                    {newBo3ButtonText}
+                                </AppButton>
+                                <span className={descClass}>
+                                    Start another best-of-three with your opponent.
+                                </span>
+                            </div>
+                        </>
                     )}
                 </section>
             )}
@@ -210,7 +245,7 @@ function EndGameOptionsQuickMatch() {
                             onClick={() => void handleRequeue()}
                             disabled={requeuePending}
                         >
-                            {requeuePending ? 'Queueing…' : 'New Quick Match'}
+                            {requeuePending ? 'Queueing…' : isRanked ? 'New Ranked Game' : 'New Quick Game'}
                         </AppButton>
                         <span className={descClass}>
                             Reenter the queue for a new opponent.

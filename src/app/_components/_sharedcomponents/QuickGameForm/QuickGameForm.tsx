@@ -8,7 +8,7 @@ import {
     IDeckValidationFailures
 } from '@/app/_validators/DeckValidation/DeckValidationTypes';
 import { ErrorModal } from '@/app/_components/_sharedcomponents/Error/ErrorModal';
-import { FormatLabels, GamesToWinMode, LorcanaGameFormat } from '@/app/_constants/constants';
+import { GamesToWinMode, LorcanaGameFormat } from '@/app/_constants/constants';
 import { DeckJSON, parseInputAsDeckData } from '@/app/_utils/checkJson';
 import { StoredDeck } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import {
@@ -20,9 +20,12 @@ import { useMatchSettings } from '@/app/_hooks/useMatchSettings';
 import { useFavouriteDeckState } from '@/app/_hooks/useFavouriteDeckState';
 import MatchRulesLabel from '@/app/_components/_sharedcomponents/MatchRulesLabel/MatchRulesLabel';
 import { MatchSettingsGroup } from '@/app/_components/_sharedcomponents/MatchSettingsGroup/MatchSettingsGroup';
-import { Switch } from '@/app/_components/ui/switch';
+import KeepExploringSwitch from '@/app/_components/_sharedcomponents/KeepExploringSwitch/KeepExploringSwitch';
+import { useBackgroundQueueMode } from '@/app/_hooks/useBackgroundQueueMode';
 import { useQueue } from '@/app/_contexts/Queue.context';
 import { useActiveGameQuery } from '@/app/_hooks/queries/useActiveGameQuery';
+import { BiBookOpen } from 'react-icons/bi';
+import { IoLayersOutline } from 'react-icons/io5';
 
 interface IQuickGameFormProps {
     format?: string | null;
@@ -56,17 +59,7 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
     // Common State
     const [deckList] = useState<string>('');
     const [queueState, setQueueState] = useState<boolean>(false);
-    const [backgroundMode, setBackgroundMode] = useState<boolean>(() => {
-        if (typeof window !== 'undefined') {
-            return localStorage.getItem('backgroundQueueMode') === 'true';
-        }
-        return false;
-    });
-
-    const handleBackgroundModeChange = (checked: boolean) => {
-        setBackgroundMode(checked);
-        localStorage.setItem('backgroundQueueMode', String(checked));
-    };
+    const [keepExploring, setKeepExploring] = useBackgroundQueueMode();
 
     const {
         format,
@@ -75,7 +68,7 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
         setGamesToWinModeAndPersist,
         formatOptions,
         gamesToWinOptions,
-    } = useMatchSettings();
+    } = useMatchSettings('casual');
 
     // error states
     const [errorModalOpen, setErrorModalOpen] = useState(false);
@@ -222,7 +215,7 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
             setDeckErrorDetails(undefined);
             setErrorTitle('Deck Validation Error');
 
-            if (backgroundMode) {
+            if (keepExploring) {
                 enterBackgroundQueue();
                 setQueueState(false);
             } else {
@@ -249,12 +242,13 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
                     favouriteDeck={favouriteDeck}
                     setFavouriteDeck={setFavouriteDeck}
                 />
-                <div className="flex justify-start w-full mb-8">
+                <div className="flex justify-start w-full mb-4">
                     <AppButton
                         type="button"
                         variant="secondary"
                         onClick={handleDeckManagement}
                     >
+                        <IoLayersOutline className="mr-1 h-4 w-4 shrink-0" />
                         Manage Decks
                     </AppButton>
                 </div>
@@ -304,6 +298,7 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
                         gamesToWinMode={gamesToWinMode as GamesToWinMode}
                         onGamesToWinModeChange={handleChangeGamesToWinMode}
                         gamesNumberAvailable
+                        matchmakingType="Quick"
                     />
                 </div>
 
@@ -339,17 +334,11 @@ const QuickGameForm: React.FC<IQuickGameFormProps> = ({
                                         ? 'Queueing...'
                                         : 'Join Queue'}
                     </AppButton>
-                    <label className="flex items-center gap-2 cursor-pointer select-none">
-                        <Switch
-                            checked={backgroundMode}
-                            onCheckedChange={handleBackgroundModeChange}
-                            disabled={hasActiveGame || queueState || isInBackgroundQueue || declineCooldownRemaining > 0}
-                            className=""
-                        />
-                        <span className="text-sm text-muted-foreground whitespace-nowrap">
-                            Keep exploring
-                        </span>
-                    </label>
+                    <KeepExploringSwitch
+                        checked={keepExploring}
+                        onCheckedChange={setKeepExploring}
+                        disabled={hasActiveGame || queueState || isInBackgroundQueue || declineCooldownRemaining > 0}
+                    />
                 </div>
             </form>
             <ErrorModal

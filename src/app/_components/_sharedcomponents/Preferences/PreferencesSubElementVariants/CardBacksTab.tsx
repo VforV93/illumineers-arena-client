@@ -31,7 +31,7 @@ function CardBackTab() {
         }
     };
 
-    const cardBacksAvailable = isCardBacksAvailable(user?.role as Role | undefined);
+    const cardBacksAvailable = isCardBacksAvailable(user?.role);
 
     return (
         <>
