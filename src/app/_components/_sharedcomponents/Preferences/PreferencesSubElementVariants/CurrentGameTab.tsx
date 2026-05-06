@@ -7,7 +7,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import BugReport from '@/app/_components/_sharedcomponents/Preferences/_subComponents/BugReport';
 
 function CurrentGameTab() {
-    const { sendGameMessage, connectedPlayer, gameState, isSpectator, lobbyState } = useGame();
+    const { sendMessage, sendGameMessage, connectedPlayer, gameState, isSpectator, lobbyState } = useGame();
     const router = useRouter();
     const searchParams = useSearchParams();
     // lobbyState.id is present for players; spectators get the lobby ID via the URL gameId param
@@ -33,6 +33,7 @@ function CurrentGameTab() {
     };
 
     const handleLeaveSpectatorMode = () => {
+        sendMessage('manualDisconnect');
         router.push('/');
     };
 

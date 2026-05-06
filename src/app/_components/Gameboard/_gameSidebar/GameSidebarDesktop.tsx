@@ -122,7 +122,6 @@ export default function GameSidebarDesktop({
             flexDirection: 'row' as const,
             gap: '8px',
             alignItems: 'center',
-            // padding: '0 1rem',
         },
         playerCard: {
             display: 'flex',
