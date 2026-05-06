@@ -605,7 +605,7 @@ function FanCardInScroll({
                 height: cardHeight,
                 transformOrigin: 'bottom center',
                 zIndex: zIndex,
-                pointerEvents: 'auto', // only cards capture events; empty hand area passes through
+                pointerEvents: 'auto',  // only cards capture events; empty hand area passes through
                 // Single source of truth for touchAction on coarse-pointer hand cards.
                 // isArmed=true → 'none' lets react-dnd claim the gesture;
                 // isArmed=false → 'pan-x' lets the scroll container claim horizontal swipes.
