@@ -34,8 +34,8 @@ interface IGameCardProps {
     isFading?: boolean;
     cardback?: string;
     preservePopupsOnClick?: boolean;
-    /** Su pointer coarse: ref con UUID carta armata per drag (stesso tick del TouchBackend). */
-    handDragArmUuidRef?: React.MutableRefObject<string | null>;
+    /** Su pointer coarse: UUID carta armata per drag (da stato parent, commit sync con flushSync). */
+    handDragArmedUuid?: string | null;
 }
 
 // ---------------------------------------------------------------------------
@@ -464,7 +464,7 @@ const GameCard: React.FC<IGameCardProps> = ({
     isFading = false,
     cardback = '1',
     preservePopupsOnClick = false,
-    handDragArmUuidRef,
+    handDragArmedUuid,
 }) => {
     const { sendGameMessage, connectedPlayer, getConnectedPlayerPrompt, distributionPromptData, gameState } = useGame();
     const { clearPopups, togglePopup } = usePopup();
@@ -636,8 +636,8 @@ const GameCard: React.FC<IGameCardProps> = ({
         if (card.zone === 'hand') {
             const base = promptType === 'ink' || promptType === 'actionWindow';
             if (!base) return false;
-            if (handDragArmUuidRef) {
-                return handDragArmUuidRef.current === card.uuid;
+            if (handDragArmedUuid !== undefined) {
+                return handDragArmedUuid === card.uuid;
             }
             return true;
         }
@@ -784,7 +784,7 @@ const GameCard: React.FC<IGameCardProps> = ({
                 ...(isFading && styles.fadeOutEffect),
                 // FanCardInScroll owns touchAction for coarse-pointer hand cards;
                 // don't override it here so the single-level declaration stays authoritative.
-                ...(card.zone !== 'hand' || !handDragArmUuidRef
+                ...(card.zone !== 'hand' || handDragArmedUuid === undefined
                     ? {
                         touchAction: canDragForTouchAction()
                             ? card.zone === 'hand'

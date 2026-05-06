@@ -19,7 +19,7 @@ const mockGameValue = {
     distributionPromptData: null,
     isSpectator: false,
     lastQueueHeartbeat: Date.now(),
-    createNewSocket: () => undefined,
+    createNewSocket: async () => undefined,
 };
 
 const withMockGame = (Story: React.ComponentType) => (

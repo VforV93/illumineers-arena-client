@@ -37,7 +37,7 @@ const SearchingForGame: React.FC<{ leaveQueue: () => void }> = ({ leaveQueue }) 
 
             if (secondsSinceLastHeartbeat >= 5 && !reconnectingRef.current) {
                 reconnectingRef.current = true;
-                createNewSocket();
+                void createNewSocket();
 
                 setTimeout(() => {
                     reconnectingRef.current = false;

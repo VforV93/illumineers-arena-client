@@ -21,6 +21,7 @@ import { useSession } from 'next-auth/react';
 import { isAuthenticatedSession } from '@/lib/auth';
 import { useQueryClient } from '@tanstack/react-query';
 import { useDistributionPrompt, IDistributionPromptData } from '@/app/_hooks/useDistributionPrompt';
+import { useSpectateGameMutation } from '@/app/_hooks/queries/useSpectateGameMutation';
 import { useSoundHandler } from '../_hooks/useSoundHandler';
 import type { IRankingUpdateSnapshot } from '@/app/_constants/rankingTypes';
 import { RANKING_QUERY_KEYS, WALLET_QUERY_KEYS } from '@/app/_hooks/queries/queryKeys';
@@ -40,7 +41,7 @@ interface IGameContextType {
     distributionPromptData: IDistributionPromptData | null;
     isSpectator: boolean;
     lastQueueHeartbeat: number;
-    createNewSocket: () => Socket | undefined;
+    createNewSocket: (abortSignal?: AbortSignal) => Promise<Socket | undefined>;
     freeChatRequestPending: boolean;
     setFreeChatRequestPending: (pending: boolean) => void;
     freeChatRequestSent: boolean;
@@ -72,11 +73,13 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     const { data: session, status } = useSession();
 
     const queryClient = useQueryClient();
+    const { mutateAsync: registerSpectatorSession } = useSpectateGameMutation();
 
     const { playSound, playIncomingMessageSound, playYourTurnSound } = useSoundHandler();
 
     // Extract lobbyId to track when it changes (triggers socket recreation)
     const lobbyId = useMemo(() => searchParams.get('lobbyId'), [searchParams]);
+    const spectatorGameId = useMemo(() => searchParams.get('gameId'), [searchParams]);
 
     const resetStates = useCallback(() => {
         setLobbyState(null);
@@ -86,10 +89,10 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         setRankingUpdate(null);
     }, []);
 
-    const createNewSocket = () => {
+    const createNewSocket = async (abortSignal?: AbortSignal): Promise<Socket | undefined> => {
         // Only proceed when session is loaded (either authenticated or unauthenticated)
         if (status === 'loading') {
-            return;
+            return undefined;
         }
 
         // For production, wait for JWT token if user is authenticated
@@ -97,12 +100,14 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
             process.env.NODE_ENV !== 'development' &&
             (status === 'authenticated' || user?.authenticated) && !session?.jwtToken
         ) {
-            return;
+            return undefined;
         }
 
-        const lobbyId = searchParams.get('lobbyId');
+        const lobbyIdFromParams = searchParams.get('lobbyId');
+        const gameIdFromParams = searchParams.get('gameId');
+        const effectiveLobbyId = lobbyIdFromParams ?? gameIdFromParams;
         const connectedPlayerId = user?.id || '';
-        if (!connectedPlayerId) return;
+        if (!connectedPlayerId) return undefined;
 
         setConnectedPlayer(connectedPlayerId);
         clearPopups();
@@ -110,6 +115,31 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         const isSpectatorMode = spectatorParam === 'true';
         setIsSpectator(isSpectatorMode);
         const token = isAuthenticatedSession(session) ? session.jwtToken : undefined;
+
+        // Spectators are removed from the server lobby map on disconnect. Re-register over HTTP
+        // before opening the socket so refresh and reconnect work.
+        if (isSpectatorMode) {
+            if (!gameIdFromParams) {
+                console.warn('GameProvider: Spectator mode requires a gameId query parameter.');
+                return undefined;
+            }
+            try {
+                await registerSpectatorSession({
+                    gameId: gameIdFromParams,
+                    signal: abortSignal,
+                });
+                if (abortSignal?.aborted) {
+                    return undefined;
+                }
+            } catch (err) {
+                if (err instanceof Error && err.name === 'AbortError') {
+                    return undefined;
+                }
+                console.error('spectate-game request failed:', err);
+                router.push('/');
+                return undefined;
+            }
+        }
         // Build Socket.IO base URL and path to work with or without /game-api prefix
         // const baseUrl = process.env.NEXT_PUBLIC_ROOT_URL?.replace(/\/game-api$/, '') || '';
         // const socketPath = process.env.NEXT_PUBLIC_ROOT_URL?.includes('/game-api') ? '/game-api/ws' : '/ws';
@@ -117,7 +147,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
             path: '/ws',
             query: {
                 user: JSON.stringify(user),
-                lobby: JSON.stringify({ lobbyId: lobbyId ? lobbyId : null }),
+                lobby: JSON.stringify({ lobbyId: effectiveLobbyId ? effectiveLobbyId : null }),
                 spectator: isSpectatorMode ? 'true' : 'false'
             },
             auth: token ? { token } : undefined,
@@ -330,17 +360,26 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
 
     useEffect(() => {
         // Defer connecting so createNewSocket’s setStates run after commit (rules-of-hooks purity).
-        let socketForCleanup: ReturnType<typeof createNewSocket>;
+        let socketForCleanup: Socket | undefined;
         let cancelled = false;
+        const abortController = new AbortController();
         queueMicrotask(() => {
-            if (cancelled) {
-                return;
-            }
-            socketForCleanup = createNewSocket();
+            void (async () => {
+                if (cancelled) {
+                    return;
+                }
+                const socket = await createNewSocket(abortController.signal);
+                if (cancelled) {
+                    socket?.disconnect();
+                    return;
+                }
+                socketForCleanup = socket;
+            })();
         });
 
         return () => {
             cancelled = true;
+            abortController.abort();
             socketForCleanup?.disconnect();
         };
         // Only depend on values that should trigger socket recreation:
@@ -348,10 +387,12 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         // - status: when auth status changes
         // - session?.jwtToken: when auth token changes
         // - lobbyId: when joining a different lobby
+        // - spectatorGameId: when spectating a different game (gameId query param)
         // Note: popup functions (openPopup, clearPopups, prunePromptStatePopups) are stable
         // and don't need to be dependencies - they're used inside createNewSocket but don't
         // require socket recreation when they change
-    }, [user?.id, status, session?.jwtToken, lobbyId]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- socket setup mirrors prior pattern; listing createNewSocket would reconnect every render
+    }, [user?.id, status, session?.jwtToken, lobbyId, spectatorGameId]);
 
     const sendMessage = (message: string, args: any[] = []) => {
         socket?.emit(message, ...args);

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
@@ -10,21 +10,37 @@ function SpectatePage() {
     const params = useParams();
     const router = useRouter();
     const { status: sessionStatus } = useSession();
-    const { mutate: spectate } = useSpectateGameMutation();
+    const { mutateAsync: spectateAsync } = useSpectateGameMutation();
     const [mutationError, setMutationError] = useState<string | null>(null);
-    const hasJoined = useRef(false);
 
     const gameId = Array.isArray(params.gameId) ? params.gameId[0] : params.gameId;
     const errorMessage = !gameId ? 'No game ID provided.' : mutationError;
 
     useEffect(() => {
-        if (!gameId || sessionStatus === 'loading' || hasJoined.current) return;
-        hasJoined.current = true;
-        spectate(gameId, {
-            onSuccess: () => router.push(`/GameBoard?spectator=true&gameId=${gameId}`),
-            onError: (err) => setMutationError(err.message),
-        });
-    }, [gameId, sessionStatus, spectate, router]);
+        if (!gameId || sessionStatus === 'loading') {
+            return;
+        }
+
+        let cancelled = false;
+        setMutationError(null);
+
+        void (async () => {
+            try {
+                await spectateAsync({ gameId });
+                if (!cancelled) {
+                    router.push(`/GameBoard?spectator=true&gameId=${gameId}`);
+                }
+            } catch (err) {
+                if (!cancelled) {
+                    setMutationError(err instanceof Error ? err.message : 'Unable to join as spectator.');
+                }
+            }
+        })();
+
+        return () => {
+            cancelled = true;
+        };
+    }, [gameId, sessionStatus, spectateAsync, router]);
 
     if (errorMessage === null) {
         return (

@@ -8,6 +8,11 @@ interface SpectateGameResponse {
     message?: string;
 }
 
+export interface SpectateGameVariables {
+    gameId: string;
+    signal?: AbortSignal;
+}
+
 /**
  * Mutation hook that POSTs to /spectate-game.
  * Throws on non-success so callers can rely on onError / isError.
@@ -16,8 +21,8 @@ export const useSpectateGameMutation = () => {
     const { data: session } = useSession();
     const { user } = useUser();
 
-    return useMutation<SpectateGameResponse, Error, string>({
-        mutationFn: async (gameId: string) => {
+    return useMutation<SpectateGameResponse, Error, SpectateGameVariables>({
+        mutationFn: async ({ gameId, signal }) => {
             const token = isAuthenticatedSession(session) ? session.jwtToken : undefined;
             const response = await fetch(
                 `${process.env.NEXT_PUBLIC_ROOT_URL}/spectate-game`,
@@ -25,6 +30,7 @@ export const useSpectateGameMutation = () => {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     credentials: 'include',
+                    signal,
                     body: JSON.stringify({
                         gameId,
                         user: user ? { id: user.id, username: user.username } : undefined,
@@ -32,9 +38,11 @@ export const useSpectateGameMutation = () => {
                     }),
                 }
             );
-            const data: SpectateGameResponse = await response.json();
-            if (!data.success) {
-                throw new Error(data.message ?? 'Unable to join as spectator.');
+            const data = (await response.json().catch(() => ({
+                success: false as const,
+            }))) as SpectateGameResponse;
+            if (!response.ok || !data.success) {
+                throw new Error(data.message ?? `Unable to join as spectator (${response.status}).`);
             }
             return data;
         },

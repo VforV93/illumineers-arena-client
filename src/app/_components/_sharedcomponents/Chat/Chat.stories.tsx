@@ -19,7 +19,7 @@ const mockGameContext = {
     updateDistributionPrompt: () => {},
     distributionPromptData: null,
     lastQueueHeartbeat: 0,
-    createNewSocket: () => undefined,
+    createNewSocket: async () => undefined,
 };
 
 const withGameContext = (Story: React.ComponentType) => (
