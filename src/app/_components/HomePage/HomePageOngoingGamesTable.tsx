@@ -3,16 +3,12 @@
 import React, { useMemo, useState } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { useSession } from 'next-auth/react';
 import { AppCard, CardContent } from '@/app/_components/ui/AppCard/AppCard';
-import { AppDialog } from '@/app/_components/ui/AppDialog/AppDialog';
 import { formatBadgeVariantClasses } from '@/app/_components/ui/badge';
 import { Button } from '@/app/_components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/app/_components/ui/popover';
 import { cn } from '@/lib/utils';
 import { useOngoingGamesQuery } from '@/app/_hooks/queries/useOngoingGamesQuery';
-import { useUser } from '@/app/_contexts/User.context';
-import { isAuthenticatedSession } from '@/lib/auth';
 import { Role } from '@/app/_utils/roleUtils';
 import PlayerAvatar from '@/app/_components/_sharedcomponents/PlayerAvatar/PlayerAvatar';
 import TierBadge from '@/app/_components/_sharedcomponents/TierBadge/TierBadge';
@@ -193,8 +189,6 @@ const HomePageOngoingGamesTable: React.FC<HomePageOngoingGamesTableProps> = ({
     className,
 }) => {
     const router = useRouter();
-    const { data: session } = useSession();
-    const { user } = useUser();
     const { data, isLoading } = useOngoingGamesQuery();
 
     const [visibleCount, setVisibleCount] = useState(15);
@@ -202,7 +196,6 @@ const HomePageOngoingGamesTable: React.FC<HomePageOngoingGamesTableProps> = ({
     const [formatFilter, setFormatFilter] = useState<FormatFilter>('all');
     const [modeFilter, setModeFilter] = useState<ModeFilter>('all');
     const [selectedInks, setSelectedInks] = useState<Set<string>>(new Set());
-    const [spectateErrorOpen, setSpectateErrorOpen] = useState(false);
 
     const toggleInk = (ink: string) => {
         setSelectedInks((prev) => {
@@ -292,34 +285,8 @@ const HomePageOngoingGamesTable: React.FC<HomePageOngoingGamesTableProps> = ({
         setVisibleCount((prev) => Math.min(prev + 15, filteredGames.length));
     };
 
-    const handleSpectate = async (gameId: string) => {
-        try {
-            const token = isAuthenticatedSession(session) ? session.jwtToken : undefined;
-            const response = await fetch(
-                `${process.env.NEXT_PUBLIC_ROOT_URL}/spectate-game`,
-                {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    credentials: 'include',
-                    body: JSON.stringify({
-                        gameId,
-                        user: user
-                            ? { id: user.id, username: user.username }
-                            : undefined,
-                        ...(token ? { token } : {}),
-                    }),
-                }
-            );
-            const responseData = await response.json();
-            if (responseData.success) {
-                router.push(`/GameBoard?spectator=true&gameId=${gameId}`);
-            } else {
-                setSpectateErrorOpen(true);
-            }
-        } catch (err) {
-            console.error('Error joining as spectator:', err);
-            setSpectateErrorOpen(true);
-        }
+    const handleSpectate = (gameId: string) => {
+        router.push(`/spectate/${gameId}`);
     };
 
     const tabLabel =
@@ -737,14 +704,6 @@ const HomePageOngoingGamesTable: React.FC<HomePageOngoingGamesTableProps> = ({
                 </div>
             </CardContent>
         </AppCard>
-        <AppDialog
-            open={spectateErrorOpen}
-            onOpenChange={setSpectateErrorOpen}
-            title="Can't spectate this game"
-            description="You are one of the players in this game. Go back to your active game by clicking Continue Game in the top bar."
-        >
-            {null}
-        </AppDialog>
         </>
     );
 };

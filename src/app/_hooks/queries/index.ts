@@ -65,3 +65,5 @@ export { useRankingQuery, useRankingForQueue, RANKING_QUERY_KEY } from './useRan
 
 /* Wallet / Tix queries */
 export { useWalletQuery } from './useWalletQuery';
+
+export { useSpectateGameMutation } from './useSpectateGameMutation';
