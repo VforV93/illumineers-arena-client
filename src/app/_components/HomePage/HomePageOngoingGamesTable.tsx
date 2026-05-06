@@ -204,12 +204,14 @@ const HomePageOngoingGamesTable: React.FC<HomePageOngoingGamesTableProps> = ({
     const [selectedInks, setSelectedInks] = useState<Set<string>>(new Set());
     const [spectateErrorOpen, setSpectateErrorOpen] = useState(false);
 
-    const toggleInk = (ink: string) =>
+    const toggleInk = (ink: string) => {
         setSelectedInks((prev) => {
             const next = new Set(prev);
             next.has(ink) ? next.delete(ink) : next.add(ink);
             return next;
         });
+        setVisibleCount(15);
+    };
 
     const allGames = useMemo((): OngoingGame[] => {
         if (!data) return [];

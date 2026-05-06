@@ -7,11 +7,12 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import BugReport from '@/app/_components/_sharedcomponents/Preferences/_subComponents/BugReport';
 
 function CurrentGameTab() {
-    const { sendMessage, sendGameMessage, connectedPlayer, gameState, isSpectator, lobbyState } = useGame();
+    const { sendMessage, sendGameMessage, connectedPlayer, gameState, isSpectator } = useGame();
     const router = useRouter();
     const searchParams = useSearchParams();
-    // lobbyState.id is present for players; spectators get the lobby ID via the URL gameId param
-    const lobbyId = lobbyState?.id ?? searchParams.get('gameId');
+    // For players, gameState.id is the canonical game ID used by the spectate system.
+    // For spectators, the game ID is already in the URL via the gameId query param.
+    const gameId = gameState?.id ?? searchParams.get('gameId');
     const currentPlayerName = gameState.players[connectedPlayer]?.name;
     const [confirmConcede, setConfirmConcede] = useState(false);
     const [copied, setCopied] = useState(false);
@@ -38,8 +39,8 @@ function CurrentGameTab() {
     };
 
     const handleShare = async () => {
-        if (!lobbyId) return;
-        const url = `${window.location.origin}/spectate/${lobbyId}`;
+        if (!gameId) return;
+        const url = `${window.location.origin}/spectate/${gameId}`;
         try {
             await navigator.clipboard.writeText(url);
             setCopied(true);
