@@ -174,6 +174,20 @@ function GameBoardNewLayout() {
         }
     }, [currentGameNumber, isBo3Mode]);
 
+    // For spectators: close the end-game panel when the new Bo3 game starts.
+    // Spectators don't receive lobbyState, so currentGameNumber never changes for them.
+    // Instead, detect the new game by watching winners clear from truthy → falsy.
+    const prevWinnersRef = useRef(winners);
+    useEffect(() => {
+        const hadWinners = !!prevWinnersRef.current?.length;
+        const hasWinners = !!winners?.length;
+        if (isSpectator && hadWinners && !hasWinners) {
+            setPreferenceOpen(false);
+            setUserClosedWinScreen(false);
+        }
+        prevWinnersRef.current = winners;
+    }, [winners, isSpectator]);
+
 
     useEffect(() => {
         if (!gameState?.players || connectedPlayer == null) return;
@@ -195,16 +209,6 @@ function GameBoardNewLayout() {
         setPreferenceOpen((open) => !open);
     };
 
-    const getWinnerDisplayName = (winnerName: string): string => {
-        if (isSpectator && gameState?.players) {
-            const p1 = gameState.players[connectedPlayer]?.user?.username;
-            const p2 = gameState.players[opponentPlayer]?.user?.username;
-            if (winnerName === p1) return 'Player 1';
-            if (winnerName === p2) return 'Player 2';
-        }
-        return winnerName;
-    };
-
     const isSingleWinner = winners && winners.length === 1;
     const isPlayerWinner = isSingleWinner && winners[0] === gameState?.players[connectedPlayer]?.name;
     const gameEndState = winners
@@ -216,7 +220,6 @@ function GameBoardNewLayout() {
               currentGameNumber,
               gameEndedTitleBase,
               isSpectator,
-              getWinnerDisplayName,
           }
         : undefined;
 

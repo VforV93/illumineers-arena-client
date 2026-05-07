@@ -36,7 +36,6 @@ export interface IGameEndState {
     currentGameNumber: number;
     gameEndedTitleBase: string;
     isSpectator: boolean;
-    getWinnerDisplayName: (winnerName: string) => string;
 }
 
 export interface IPreferenceProps {

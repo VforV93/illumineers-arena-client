@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useRef, useState, useMemo, useEffect } from 'react';
+import React, { useRef, useState, useMemo, useEffect, useLayoutEffect, useCallback } from 'react';
+import { flushSync } from 'react-dom';
 import { Box, Typography, useMediaQuery } from '@mui/material';
 import { motion } from 'framer-motion';
 import { useDragLayer } from 'react-dnd';
@@ -49,8 +50,8 @@ function HandZoneFanScroll({
     const scrollRef = useRef<HTMLDivElement>(null);
     const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
     const [touchLiftIndex, setTouchLiftIndex] = useState<number | null>(null);
-    /** Solo per forzare re-render dopo arm (touchAction / canDrag); la verità è in handDragArmUuidRef. */
-    const [, setHandDragArmRenderTick] = useState(0);
+    /** UUID carta armata per drag su pointer coarse; commit valido per render (no ref durante render). */
+    const [handDragArmUuid, setHandDragArmUuid] = useState<string | null>(null);
     const [containerWidth, setContainerWidth] = useState(0);
     const coarsePointer = useMediaQuery('(pointer: coarse)');
     const breakpoint = useBreakpointName();
@@ -62,8 +63,6 @@ function HandZoneFanScroll({
     const lastTouchXRef = useRef<number | null>(null);
     const gestureAxisRef = useRef<'undecided' | 'horizontal' | 'vertical'>('undecided');
     const activeLiftIndexRef = useRef<number | null>(null);
-    /** Aggiornato in sync prima del TouchBackend su document, così canDrag è subito vero nello stesso touchmove. */
-    const handDragArmUuidRef = useRef<string | null>(null);
     const isDraggingRef = useRef(false);
     const wasDraggingForHandTouchRef = useRef(false);
     // Stable refs so the selector returns the same object when value unchanged (avoids extra re-renders).
@@ -75,15 +74,18 @@ function HandZoneFanScroll({
     const wasDraggingRef = useRef(false);
     const ignoreHoverUntilMouseMoveRef = useRef(false);
 
-    isDraggingRef.current = isAnyCardDragging;
+    useLayoutEffect(() => {
+        isDraggingRef.current = isAnyCardDragging;
+    }, [isAnyCardDragging]);
 
     useEffect(() => {
         if (wasDraggingForHandTouchRef.current && !isAnyCardDragging) {
-            handDragArmUuidRef.current = null;
-            setTouchLiftIndex(null);
-            gestureAxisRef.current = 'undecided';
-            activeLiftIndexRef.current = null;
-            setHandDragArmRenderTick((t) => t + 1);
+            queueMicrotask(() => {
+                setHandDragArmUuid(null);
+                setTouchLiftIndex(null);
+                gestureAxisRef.current = 'undecided';
+                activeLiftIndexRef.current = null;
+            });
         }
         wasDraggingForHandTouchRef.current = isAnyCardDragging;
     }, [isAnyCardDragging]);
@@ -93,11 +95,10 @@ function HandZoneFanScroll({
         const onTouchEnd = () => {
             queueMicrotask(() => {
                 if (!isDraggingRef.current) {
-                    handDragArmUuidRef.current = null;
+                    setHandDragArmUuid(null);
                     setTouchLiftIndex(null);
                     gestureAxisRef.current = 'undecided';
                     activeLiftIndexRef.current = null;
-                    setHandDragArmRenderTick((t) => t + 1);
                 }
             });
         };
@@ -121,6 +122,10 @@ function HandZoneFanScroll({
     }, [n]);
 
     const needsScroll = trackWidth > containerWidth && containerWidth > 0;
+
+    const onHandWheelScroll = useCallback((delta: number) => {
+        scrollRef.current?.scrollBy({ left: delta, behavior: 'auto' });
+    }, []);
 
     React.useEffect(() => {
         const updateWidth = () => {
@@ -328,11 +333,10 @@ function HandZoneFanScroll({
         const li = activeLiftIndexRef.current;
         if (li == null || li < 0 || li >= displayCards.length) return;
         const uuid = displayCards[li].uuid;
-        // Set ref synchronously so canDrag reads true in the same touchmove event cycle
-        // (react-dnd TouchBackend fires its document listener after this component handler).
-        // The re-render is async — only needed to propagate isArmed to FanCardInScroll.
-        handDragArmUuidRef.current = uuid;
-        setHandDragArmRenderTick((t) => t + 1);
+        // flushSync: TouchBackend su document legge canDrag nello stesso touchmove — serve stato aggiornato prima.
+        flushSync(() => {
+            setHandDragArmUuid(uuid);
+        });
     };
 
     const coarseHandTouchHandlers = (index: number) => {
@@ -346,7 +350,7 @@ function HandZoneFanScroll({
                 lastTouchXRef.current = t.clientX;
                 activeLiftIndexRef.current = index;
                 setTouchLiftIndex(index);
-                handDragArmUuidRef.current = null;
+                setHandDragArmUuid(null);
             },
             onTouchMove: (e: React.TouchEvent) => {
                 const start = touchStartPosRef.current;
@@ -453,56 +457,50 @@ function HandZoneFanScroll({
                         pointerEvents: 'none', // empty track area passes through to ItemsZone
                     }}
                 >
-                    {(() => {
-                        // Read the ref during render (after setHandDragArmRenderTick triggers re-render)
-                        // so FanCardInScroll owns touchAction at a single DOM level.
-                        const armedUuid = coarsePointer ? handDragArmUuidRef.current : null;
-                        return displayCards.map((card, index) => {
-                            const pos = getFanPosition(index, showFullIndex);
-                            const isHighlighted = showFullIndex && liftIndex === index;
-                            const distanceFromHovered =
-                                showFullIndex && liftIndex !== null ? Math.abs(index - liftIndex) : null;
-                            const extraShift =
-                                showFullIndex && liftIndex !== null && index > liftIndex
-                                    ? SHIFT_AFTER_SELECTED
-                                    : 0;
-                            return (
-                                <FanCardInScroll
-                                    key={card.uuid}
-                                    index={index}
-                                    cardWidth={CARD_WIDTH}
-                                    cardHeight={cardHeight}
-                                    translateX={pos.translateX + extraShift}
-                                    translateY={pos.translateY}
-                                    rotation={pos.rotation}
-                                    isHighlighted={isHighlighted}
-                                    isArmed={armedUuid === card.uuid}
-                                    distanceFromHovered={distanceFromHovered}
-                                    n={n}
-                                    onMouseEnter={() => {
-                                        if (!ignoreHoverUntilMouseMoveRef.current) {
-                                            setHoveredIndex(index);
-                                        }
-                                    }}
-                                    onMouseLeave={() => setHoveredIndex(null)}
-                                    needsHorizontalScroll={needsScroll}
-                                    onWheelScroll={(delta) =>
-                                        scrollRef.current?.scrollBy({ left: delta, behavior: 'auto' })
+                    {displayCards.map((card, index) => {
+                        const armedUuid = coarsePointer ? handDragArmUuid : null;
+                        const pos = getFanPosition(index, showFullIndex);
+                        const isHighlighted = showFullIndex && liftIndex === index;
+                        const distanceFromHovered =
+                            showFullIndex && liftIndex !== null ? Math.abs(index - liftIndex) : null;
+                        const extraShift =
+                            showFullIndex && liftIndex !== null && index > liftIndex
+                                ? SHIFT_AFTER_SELECTED
+                                : 0;
+                        return (
+                            <FanCardInScroll
+                                key={card.uuid + index.toString()}
+                                index={index}
+                                cardWidth={CARD_WIDTH}
+                                cardHeight={cardHeight}
+                                translateX={pos.translateX + extraShift}
+                                translateY={pos.translateY}
+                                rotation={pos.rotation}
+                                isHighlighted={isHighlighted}
+                                isArmed={armedUuid === card.uuid}
+                                distanceFromHovered={distanceFromHovered}
+                                n={n}
+                                onMouseEnter={() => {
+                                    if (!ignoreHoverUntilMouseMoveRef.current) {
+                                        setHoveredIndex(index);
                                     }
-                                    coarseHandTouch={coarseHandTouchHandlers(index)}
-                                >
-                                    <GameCard
-                                        card={card}
-                                        cardback={cardback}
-                                        disabled={clickDisabled}
-                                        handDragArmUuidRef={
-                                            coarsePointer ? handDragArmUuidRef : undefined
-                                        }
-                                    />
-                                </FanCardInScroll>
-                            );
-                        });
-                    })()}
+                                }}
+                                onMouseLeave={() => setHoveredIndex(null)}
+                                needsHorizontalScroll={needsScroll}
+                                onWheelScroll={onHandWheelScroll}
+                                coarseHandTouch={coarseHandTouchHandlers(index)}
+                            >
+                                <GameCard
+                                    card={card}
+                                    cardback={cardback}
+                                    disabled={clickDisabled}
+                                    handDragArmedUuid={
+                                        coarsePointer ? handDragArmUuid : undefined
+                                    }
+                                />
+                            </FanCardInScroll>
+                        );
+                    })}
                 </Box>
             </Box>
         </Box>
@@ -568,28 +566,25 @@ function FanCardInScroll({
     const baseZIndex = index + 1;
     const zIndex = isHighlighted ? 1000 + index : baseZIndex;
     const cardRef = useRef<HTMLDivElement>(null);
-    const wheelOptsRef = useRef({ onWheelScroll, needsHorizontalScroll });
-    wheelOptsRef.current = { onWheelScroll, needsHorizontalScroll };
 
-    React.useEffect(() => {
+    useEffect(() => {
         const el = cardRef.current;
         if (!el) return;
         const handler = (e: WheelEvent) => {
-            const { onWheelScroll: wh, needsHorizontalScroll: hs } = wheelOptsRef.current;
-            if (!wh) return;
+            if (!onWheelScroll) return;
             if (e.deltaX !== 0) {
                 e.preventDefault();
-                wh(e.deltaX);
+                onWheelScroll(e.deltaX);
                 return;
             }
-            if (hs && e.deltaY !== 0) {
+            if (needsHorizontalScroll && e.deltaY !== 0) {
                 e.preventDefault();
-                wh(e.deltaY);
+                onWheelScroll(e.deltaY);
             }
         };
         el.addEventListener('wheel', handler, { passive: false });
         return () => el.removeEventListener('wheel', handler);
-    }, []);
+    }, [onWheelScroll, needsHorizontalScroll]);
 
     return (
         <motion.div
@@ -610,7 +605,7 @@ function FanCardInScroll({
                 height: cardHeight,
                 transformOrigin: 'bottom center',
                 zIndex: zIndex,
-                pointerEvents: 'auto', // only cards capture events; empty hand area passes through
+                pointerEvents: 'auto',  // only cards capture events; empty hand area passes through
                 // Single source of truth for touchAction on coarse-pointer hand cards.
                 // isArmed=true → 'none' lets react-dnd claim the gesture;
                 // isArmed=false → 'pan-x' lets the scroll container claim horizontal swipes.

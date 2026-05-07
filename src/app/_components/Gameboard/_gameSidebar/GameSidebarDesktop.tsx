@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Box, Typography, IconButton, keyframes } from '@mui/material';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
-import { SettingsOutlined, Flag, BugReport, ChatBubbleOutline, Fullscreen, FullscreenExit } from '@mui/icons-material';
+import { SettingsOutlined, Flag, BugReport, ExitToApp, ChatBubbleOutline, Fullscreen, FullscreenExit } from '@mui/icons-material';
 import { useOpponentChatNotification } from '@/app/_hooks/useOpponentChatNotification';
 
 const pulseChat = keyframes`
@@ -16,7 +16,6 @@ import BugReportDialog from '@/app/_components/_sharedcomponents/Preferences/_su
 import { useGame } from '@/app/_contexts/Game.context';
 import { usePopup } from '@/app/_contexts/Popup.context';
 import { PopupSource } from '@/app/_components/_sharedcomponents/Popup/Popup.types';
-import { useRouter } from 'next/navigation';
 import { Role } from '@/app/_utils/roleUtils';
 import { v4 as uuidv4 } from 'uuid';
 import LoreCounter from '@/app/_components/Gameboard/LoreCounter';
@@ -29,6 +28,7 @@ import {
     useSidebarWidthFull,
     useSidebarWidthCompact,
 } from './GameSidebarShared';
+import { SpectatorBadge } from './SpectatorBadge';
 import { useFullscreen } from '@/app/_hooks/useFullscreen';
 import { formatTime } from '../../_sharedcomponents/PlayerTimer/PlayerTimerBadge';
 
@@ -79,14 +79,9 @@ export default function GameSidebarDesktop({
     const { passConfirmDialog } = usePassConfirmation(sendGameMessage);
 
     const { openPopup } = usePopup();
-    const router = useRouter();
 
     const handleExitButton = () => {
-        if (isSpectator) {
-            router.push('/');
-        } else {
-            openPopup('leaveGame', { uuid: uuidv4(), source: PopupSource.User });
-        }
+        openPopup('leaveGame', { uuid: uuidv4(), source: PopupSource.User });
     };
     const handleOpenBugReport = () => setBugReportOpen(true);
     const handleCloseBugReport = () => setBugReportOpen(false);
@@ -119,7 +114,7 @@ export default function GameSidebarDesktop({
             borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'space-between',
+            justifyContent: 'flex-end',
             gap: '0.5rem',
         },
         controlsRow: {
@@ -127,7 +122,6 @@ export default function GameSidebarDesktop({
             flexDirection: 'row' as const,
             gap: '8px',
             alignItems: 'center',
-            padding: '0 1rem',
         },
         playerCard: {
             display: 'flex',
@@ -176,11 +170,15 @@ export default function GameSidebarDesktop({
         },
     };
 
+    const spectatorCount = gameState?.spectators?.length ?? 0;
+
     const controlsButtons = (
         <>
-            <IconButton size="small" onClick={handleOpenBugReport} sx={controlButtonSx} aria-label="Bug report">
-                <BugReport fontSize="small" />
-            </IconButton>
+            {!isSpectator && (
+                <IconButton size="small" onClick={handleOpenBugReport} sx={controlButtonSx} aria-label="Bug report">
+                    <BugReport fontSize="small" />
+                </IconButton>
+            )}
             <IconButton size="small" onClick={() => preferenceToggle?.()} sx={controlButtonSx} aria-label="Preferences">
                 <SettingsOutlined fontSize="small" />
             </IconButton>
@@ -193,8 +191,9 @@ export default function GameSidebarDesktop({
                 {isFullscreen ? <FullscreenExit fontSize="small" /> : <Fullscreen fontSize="small" />}
             </IconButton>
             <IconButton size="small" onClick={handleExitButton} sx={controlButtonSx} aria-label="Exit">
-                <Flag fontSize="small" />
+                {isSpectator ? <ExitToApp fontSize="small" /> : <Flag fontSize="small" />}
             </IconButton>
+            {spectatorCount > 0 && <SpectatorBadge count={spectatorCount} />}
         </>
     );
 
@@ -245,22 +244,24 @@ export default function GameSidebarDesktop({
             )}
             <Box sx={styles.sidebar}>
             {!compact && (
-                <Box sx={{ ...styles.sidebarHeader, justifyContent: 'space-between' }}>
-                    <Box sx={styles.controlsRow}>{controlsButtons}</Box>
-                    {onRequestClose ? (
-                        <IconButton size="small" onClick={onRequestClose} sx={{ color: 'rgba(255, 255, 255, 0.7)', '&:hover': { color: '#6366f1' } }} aria-label="Chiudi">
-                            <ChevronRightIcon />
-                        </IconButton>
-                    ) : (
-                        <IconButton
-                            size="small"
-                            onClick={() => setCompact(!compact)}
-                            sx={{ color: 'rgba(255, 255, 255, 0.7)', ml: 'auto', '&:hover': { color: '#6366f1' } }}
-                            aria-label="Compact sidebar"
-                        >
-                            <ChevronRightIcon />
-                        </IconButton>
-                    )}
+                <Box sx={styles.sidebarHeader}>
+                    <Box sx={styles.controlsRow}>
+                        {controlsButtons}
+                        {onRequestClose ? (
+                            <IconButton size="small" onClick={onRequestClose} sx={controlButtonSx} aria-label="Chiudi">
+                                <ChevronRightIcon />
+                            </IconButton>
+                        ) : (
+                            <IconButton
+                                size="small"
+                                onClick={() => setCompact(!compact)}
+                                sx={controlButtonSx}
+                                aria-label="Compact sidebar"
+                            >
+                                <ChevronRightIcon />
+                            </IconButton>
+                        )}
+                    </Box>
                 </Box>
             )}
 

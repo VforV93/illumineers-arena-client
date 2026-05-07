@@ -4,6 +4,7 @@ import React from 'react';
 import LorcanaBanner from './_components/_sharedcomponents/Banner/Banner';
 import HomePagePlayMode from './_components/HomePage/HomePagePlayMode';
 import HomePageStatsPanel from './_components/HomePage/HomePageStatsPanel';
+import HomePageOngoingGamesTable from './_components/HomePage/HomePageOngoingGamesTable';
 import LatestNewsSection from './_components/HomePage/News/LatestNewsSection';
 import { useOngoingGamesQuery } from './_hooks/queries/useOngoingGamesQuery';
 import { TITLE, SUBTITLE } from './_utils/commonStrings';
@@ -75,6 +76,12 @@ const Home: React.FC = () => (
                 <div className="flex-1 min-w-0">
                     <HomePageStatsPanel />
                 </div>
+            </section>
+            <section
+                className="mt-4 md:mt-6"
+                aria-label="Current games progress"
+            >
+                <HomePageOngoingGamesTable />
             </section>
         </div>
     </div>

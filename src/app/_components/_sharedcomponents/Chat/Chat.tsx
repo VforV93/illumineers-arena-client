@@ -31,15 +31,6 @@ const SELECT_OPTIONS = PREDEFINED_MESSAGES.map((message) => ({
     label: message,
 }));
 
-const getSpectatorDisplayName = (
-    playerId: string,
-    connectedPlayer: string,
-    getOpponent: (player: string) => string
-): string => {
-    if (playerId === connectedPlayer) return 'Player 1';
-    if (playerId === getOpponent(connectedPlayer)) return 'Player 2';
-    return 'Unknown Player';
-};
 
 /** Colori allineati alla vecchia implementazione MUI (blu/rosso come in theme --initiative-*) */
 const CHAT_COLORS = {
@@ -118,22 +109,27 @@ const Chat: React.FC<IChatProps> = ({
                     </span>
                 );
             }
+            if (item.type === ChatObjectType.Spectator) {
+                return (
+                    <span
+                        key={`spectator-${itemIndex}`}
+                        style={{ color: '#9ca3af' }}
+                    >
+                        {item.name}
+                    </span>
+                );
+            }
             if (item.type === ChatObjectType.Player) {
-                const displayName = isSpectator && item.id
-                    ? getSpectatorDisplayName(item.id, connectedPlayer, getOpponent)
-                    : item.name;
                 return (
                     <span
                         key={`player-${itemIndex}`}
                         style={{ color: getPlayerColor(item.id, connectedPlayer) }}
                     >
-                        {displayName}
+                        {item.name}
                     </span>
                 );
             }
-            const displayName = isSpectator && item.id
-                ? getSpectatorDisplayName(item.id, connectedPlayer, getOpponent)
-                : item.name;
+            const displayName = item.name;
             return (
                 <span key={`unknown-${itemIndex}`} style={{ color: CHAT_COLORS.messageText }}>
                     {displayName}
@@ -171,9 +167,7 @@ const Chat: React.FC<IChatProps> = ({
 
     const formatPlayerChatMessage = (message: IPlayerChatMessageArray, index: number) => {
         const [playerMessage, ...messageContent] = message;
-        const displayName = isSpectator
-            ? getSpectatorDisplayName(playerMessage.id, connectedPlayer, getOpponent)
-            : playerMessage.name;
+        const displayName = playerMessage.name;
         const playerColor = getPlayerColor(playerMessage.id, connectedPlayer);
 
         return (

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 export enum ChatObjectType {
     Player = 'player',
     Card = 'card',
+    Spectator = 'spectator',
 }
 
 export interface IChatObject {

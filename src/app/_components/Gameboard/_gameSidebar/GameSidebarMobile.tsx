@@ -9,19 +9,19 @@ const pulseChat = keyframes`
   50%  { background: rgba(189,198,17,0.6); box-shadow: 0 0 16px rgba(172,220,0,0.7); color: white; }
   100% { background: transparent; color: white; }
 `;
-import { SettingsOutlined, Flag, BugReport, Fullscreen, FullscreenExit, ChatBubbleOutline } from '@mui/icons-material';
+import { SettingsOutlined, Flag, BugReport, ExitToApp, Fullscreen, FullscreenExit, ChatBubbleOutline } from '@mui/icons-material';
 import Snackbar from '@mui/material/Snackbar';
 import Chat from '@/app/_components/_sharedcomponents/Chat/Chat';
-import PlayerAvatar from '@/app/_components/_sharedcomponents/PlayerAvatar';
 import BugReportDialog from '@/app/_components/_sharedcomponents/Preferences/_subComponents/BugReportDialog';
+import PlayerAvatar from '@/app/_components/_sharedcomponents/PlayerAvatar';
 import { useGame } from '@/app/_contexts/Game.context';
 import { usePopup } from '@/app/_contexts/Popup.context';
 import { PopupSource } from '@/app/_components/_sharedcomponents/Popup/Popup.types';
-import { useRouter } from 'next/navigation';
 import { Role } from '@/app/_utils/roleUtils';
 import { v4 as uuidv4 } from 'uuid';
 import LoreCounter from '@/app/_components/Gameboard/LoreCounter';
 import { controlButtonSx, useGameSidebarData, GameSidebarFullOverlay } from './GameSidebarShared';
+import { SpectatorBadge } from './SpectatorBadge';
 import { useFullscreen } from '@/app/_hooks/useFullscreen';
 import CardActionTrayNew from '../_subcomponents/PlayerTray/CardActionTrayNew';
 import { formatTime } from '../../_sharedcomponents/PlayerTimer/PlayerTimerBadge';
@@ -128,13 +128,11 @@ export default function GameSidebarMobile({
     } = useGameSidebarData();
 
     const { openPopup } = usePopup();
-    const router = useRouter();
     const [bugReportOpen, setBugReportOpen] = useState(false);
     const [fullscreenSnackbarOpen, setFullscreenSnackbarOpen] = useState(false);
 
     const handleExitButton = () => {
-        if (isSpectator) router.push('/');
-        else openPopup('leaveGame', { uuid: uuidv4(), source: PopupSource.User });
+        openPopup('leaveGame', { uuid: uuidv4(), source: PopupSource.User });
     };
     const handleOpenBugReport = () => setBugReportOpen(true);
     const handleCloseBugReport = () => setBugReportOpen(false);
@@ -147,6 +145,8 @@ export default function GameSidebarMobile({
 
     const { isFullscreen, isSupported: fullscreenSupported, toggleFullscreen } = useFullscreen();
 
+    const spectatorCount = gameState?.spectators?.length ?? 0;
+
     const openNamePopover = (el: HTMLElement, name: string) => {
         setNameAnchorEl(el);
         setNamePopoverText(name);
@@ -158,10 +158,11 @@ export default function GameSidebarMobile({
 
     const controlsButtons = (showAllButtons: boolean) => (
         <>
-            {showAllButtons && (
+            {showAllButtons && !isSpectator && (
                 <IconButton size="small" onClick={handleOpenBugReport} sx={controlButtonSx} aria-label="Bug report">
-                <BugReport fontSize="small" />
-            </IconButton>)}
+                    <BugReport fontSize="small" />
+                </IconButton>
+            )}
             <IconButton size="small" onClick={() => preferenceToggle?.()} sx={controlButtonSx} aria-label="Preferences">
                 <SettingsOutlined fontSize="small" />
             </IconButton>
@@ -175,9 +176,10 @@ export default function GameSidebarMobile({
             </IconButton>
             {showAllButtons && (
                 <IconButton size="small" onClick={handleExitButton} sx={controlButtonSx} aria-label="Exit">
-                <Flag fontSize="small" />
-            </IconButton>
-        )}
+                    {isSpectator ? <ExitToApp fontSize="small" /> : <Flag fontSize="small" />}
+                </IconButton>
+            )}
+            {showAllButtons && spectatorCount > 0 && <SpectatorBadge count={spectatorCount} />}
         </>
     );
 
