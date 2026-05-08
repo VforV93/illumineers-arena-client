@@ -71,7 +71,7 @@ export const MatchSettingsGroup: React.FC<MatchSettingsGroupProps> = ({
     return (
         <div
             className={cn(
-                'flex w-full flex-col rounded-md border border-white/50 bg-background text-sm text-foreground shadow-sm ring-offset-background focus-within:outline-none focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2',
+                'flex w-full flex-col rounded-md border border-white/50 bg-background text-sm text-foreground shadow-sm',
                 className
             )}
             aria-label="Match settings"
