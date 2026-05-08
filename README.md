@@ -99,6 +99,20 @@ The project includes a deployment script for DigitalOcean:
    ```bash
    doctl auth init --context buzzo-token
    ```
+   When prompted, paste a [personal access token](https://docs.digitalocean.com/reference/api/create-personal-access-token/) from [DigitalOcean → API → Tokens/Keys](https://cloud.digitalocean.com/account/api/tokens).
+
+   **Changing or renewing the token** (expired/revoked token, rotation, `401`): create a new token in the same Tokens/Keys page, then run `doctl auth init --context buzzo-token` again—this replaces the credential stored for that context. Confirm it works:
+
+   ```bash
+   doctl account get --context buzzo-token
+   ```
+   **Cleanup:** Drop contexts you no longer use on this machine:
+   ```bash
+   doctl auth list
+   doctl auth remove --context <context-name>
+   ```
+   After rotating tokens, revoke the old personal access token in [Tokens/Keys](https://cloud.digitalocean.com/account/api/tokens) so it cannot be reused.
+
 3. Create a `.env.production` file with your production environment variables
 4. Run the deployment script:
    ```bash
