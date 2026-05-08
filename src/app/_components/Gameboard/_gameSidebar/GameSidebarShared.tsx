@@ -244,12 +244,14 @@ export function useGameSidebarData() {
         'You';
     const playerAvatar = gameState?.players?.[connectedPlayer]?.avatar;
     const playerRole = parseRole(gameState?.players?.[connectedPlayer]?.role);
+    const playerBanner = gameState?.players?.[connectedPlayer]?.banner ?? '1';
     const opponentName =
         gameState?.players?.[opponentPlayer]?.name ??
         gameState?.players?.[opponentPlayer]?.user?.username ??
         'Opponent';
     const opponentAvatar = gameState?.players?.[opponentPlayer]?.avatar;
     const opponentRole = parseRole(gameState?.players?.[opponentPlayer]?.role);
+    const opponentBanner = gameState?.players?.[opponentPlayer]?.banner ?? '1';
 
     return {
         playerState,
@@ -257,9 +259,11 @@ export function useGameSidebarData() {
         playerName,
         playerAvatar,
         playerRole,
+        playerBanner,
         opponentName,
         opponentAvatar,
         opponentRole,
+        opponentBanner,
         playerTimeRemaining,
         opponentTimeRemaining,
         playerCountdown: playerCountdown ?? 0,

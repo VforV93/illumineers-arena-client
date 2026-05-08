@@ -115,9 +115,11 @@ export default function GameSidebarMobile({
         playerName,
         playerAvatar,
         playerRole,
+        playerBanner,
         opponentName,
         opponentAvatar,
         opponentRole,
+        opponentBanner,
         playerTimeRemaining,
         opponentTimeRemaining,
         playerCountdown,
@@ -185,18 +187,18 @@ export default function GameSidebarMobile({
 
     const playersSectionContent = (
         <Box sx={{ padding: '1rem', borderBottom: '1px solid rgba(255, 255, 255, 0.1)' }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.5rem', marginBottom: '0.5rem', backgroundColor: 'rgba(99, 102, 241, 0.15)' }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.5rem', marginBottom: '0.5rem', backgroundImage: `linear-gradient(rgba(0,0,0,0.35), rgba(0,0,0,0.35)), url(/lorcana/banners/banner-${playerBanner}.png)`, backgroundSize: 'cover', backgroundPosition: 'center', borderRadius: '4px' }}>
                 <PlayerAvatar avatar={playerAvatar} size="3rem" role={playerRole} />
-                <Typography sx={{ flex: 1, fontWeight: 500, fontSize: '0.875rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{playerName}</Typography>
+                <Typography sx={{ flex: 1, fontWeight: 500, fontSize: '0.875rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', textShadow: '0 1px 3px rgba(0,0,0,0.8)' }}>{playerName}</Typography>
                 <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '2px' }}>
                     {isPlayerTurn && playerTimeRemaining !== undefined && (
                         <Typography sx={playerTimerSx}>{formatTime(playerCountdown)}</Typography>
                     )}
                 </Box>
             </Box>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.5rem', marginBottom: '0.5rem', backgroundColor: 'rgba(255, 255, 255, 0.05)' }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.5rem', marginBottom: '0.5rem', backgroundImage: `linear-gradient(rgba(0,0,0,0.35), rgba(0,0,0,0.35)), url(/lorcana/banners/banner-${opponentBanner}.png)`, backgroundSize: 'cover', backgroundPosition: 'center', borderRadius: '4px' }}>
                 <PlayerAvatar avatar={opponentAvatar} size="3rem" role={opponentRole} />
-                <Typography sx={{ flex: 1, fontWeight: 500, fontSize: '0.875rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{opponentName}</Typography>
+                <Typography sx={{ flex: 1, fontWeight: 500, fontSize: '0.875rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', textShadow: '0 1px 3px rgba(0,0,0,0.8)' }}>{opponentName}</Typography>
                 <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '2px' }}>
                     {!isPlayerTurn && opponentTimeRemaining !== undefined && (
                         <Typography sx={{ fontFamily: 'monospace', fontWeight: 'bold', color: 'rgba(255, 255, 255, 0.5)', marginBottom: 0 }}>{formatTime(opponentCountdown)}</Typography>

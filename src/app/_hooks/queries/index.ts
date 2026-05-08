@@ -28,6 +28,7 @@ export { useWelcomeMessageMutation } from './useUserQuery';
 
 export { useChangeAvatarMutation } from './useUserQuery';
 export { useChangeCardbackMutation } from './useUserQuery';
+export { useChangeBannerMutation } from './useUserQuery';
 export { useUsernameChangeInfoQuery } from './useUserQuery';
 
 export {

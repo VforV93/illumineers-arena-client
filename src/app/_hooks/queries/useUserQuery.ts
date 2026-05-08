@@ -5,6 +5,7 @@ import {
     getUserFromServer,
     getUsernameChangeInfoFromServer,
     setAvatarOnServer,
+    setBannerOnServer,
     setCardbackOnServer,
     setUsernameOnServer,
     setWelcomeUpdateMessage,
@@ -134,6 +135,16 @@ export const useChangeCardbackMutation = () => {
         }: {
             cardback: string;
         }) => setCardbackOnServer(cardback),
+    });
+};
+
+export const useChangeBannerMutation = () => {
+    return useMutation({
+        mutationFn: ({
+            banner,
+        }: {
+            banner: string;
+        }) => setBannerOnServer(banner),
     });
 };
 

@@ -18,6 +18,9 @@ export const roles_colors: Record<Role, string> = {
 export const isCardBacksAvailable = (role: Role | undefined): boolean =>
     role ? (role === Role.SuperMod || role === Role.Iconic || role === Role.Enchanted || role === Role.Legendary || role === Role.Bot) : false;
 
+export const isBannersAvailable = (role: Role | undefined): boolean =>
+    role ? (role === Role.SuperMod || role === Role.Iconic || role === Role.Enchanted || role === Role.Legendary || role === Role.Bot) : false;
+
 
 
 export const isCardVariantMapAvailable = (role: Role | undefined): boolean =>

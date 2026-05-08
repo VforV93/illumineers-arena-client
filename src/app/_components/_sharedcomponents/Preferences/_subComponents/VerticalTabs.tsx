@@ -14,6 +14,7 @@ import BlockListTab from '@/app/_components/_sharedcomponents/Preferences/Prefer
 import GeneralTab from '@/app/_components/_sharedcomponents/Preferences/PreferencesSubElementVariants/GeneralTab';
 import SoundOptionsTab from '../PreferencesSubElementVariants/SoundOptionsTab';
 import CardBacksTab from '../PreferencesSubElementVariants/CardBacksTab';
+import BannersTab from '../PreferencesSubElementVariants/BannersTab';
 import KofiTab from '../PreferencesSubElementVariants/KofiTab';
 
 export function getTabLabel(type: string): string | null {
@@ -26,6 +27,8 @@ export function getTabLabel(type: string): string | null {
             return 'Sound';
         case 'cardBacks':
             return 'Cardbacks';
+        case 'banners':
+            return 'Banners';
         case 'gameOptions':
             return 'Game Options';
         case 'endGame':
@@ -53,6 +56,8 @@ function renderTabContent(type: string, setHasUnsavedChanges: (v: boolean) => vo
             return <SoundOptionsTab setHasNewChanges={setHasUnsavedChanges} />;
         case 'cardBacks':
             return <CardBacksTab />;
+        case 'banners':
+            return <BannersTab />;
         case 'gameOptions':
             return <GameOptionsTab />;
         case 'endGame':

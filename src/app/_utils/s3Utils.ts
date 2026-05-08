@@ -64,6 +64,9 @@ export const s3SimpleCardImageURL = (set: string, number: string, cardStyle: Car
 };
 
 
+export const bannerURL = (banner: string): string =>
+    `/lorcana/banners/banner-${banner}.png`;
+
 export const s3TokenImageURL = (token_name: string) => {
     return `/lorcana/game/${token_name}.png`;
     // return s3ImageURL(`game/${token_name}.webp`);

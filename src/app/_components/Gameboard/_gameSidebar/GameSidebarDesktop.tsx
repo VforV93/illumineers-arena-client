@@ -65,9 +65,11 @@ export default function GameSidebarDesktop({
         playerName,
         playerAvatar,
         playerRole,
+        playerBanner,
         opponentName,
         opponentAvatar,
         opponentRole,
+        opponentBanner,
         playerTimeRemaining,
         opponentTimeRemaining,
         playerCountdown,
@@ -199,7 +201,7 @@ export default function GameSidebarDesktop({
 
     const playersCardsContent = (
         <>
-            <Box sx={styles.playerCard}>
+            <Box sx={{ ...styles.playerCard, backgroundImage: `linear-gradient(rgba(0,0,0,0.35), rgba(0,0,0,0.35)), url(/lorcana/banners/banner-${playerBanner}.png)`, backgroundSize: 'cover', backgroundPosition: 'center', borderRadius: '4px' }}>
                 <PlayerAvatarWithName name={playerName} avatar={playerAvatar} role={playerRole} variant="extended" />
                 <Box sx={{ marginLeft: 'auto', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '2px' }}>
                     {isPlayerTurn && playerTimeRemaining !== undefined && (
@@ -207,7 +209,7 @@ export default function GameSidebarDesktop({
                     )}
                 </Box>
             </Box>
-            <Box sx={styles.opponentCard}>
+            <Box sx={{ ...styles.opponentCard, backgroundImage: `linear-gradient(rgba(0,0,0,0.35), rgba(0,0,0,0.35)), url(/lorcana/banners/banner-${opponentBanner}.png)`, backgroundSize: 'cover', backgroundPosition: 'center', borderRadius: '4px' }}>
                 <PlayerAvatarWithName name={opponentName} avatar={opponentAvatar} role={opponentRole} variant="extended" />
                 <Box sx={{ marginLeft: 'auto', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '2px' }}>
                     {!isPlayerTurn && opponentTimeRemaining !== undefined && (

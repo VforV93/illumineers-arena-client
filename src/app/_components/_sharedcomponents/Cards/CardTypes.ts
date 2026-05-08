@@ -333,6 +333,7 @@ export interface IGameState {
             availableInk: number;
             avatar: string;
             cardback: string;
+            banner: string;
             role: string;
             cardPiles: {
                 play: ICardData[];

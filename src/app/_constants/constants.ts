@@ -198,6 +198,15 @@ export const cardbacks = [
     { id: '8', source: 'Wilds Unknown' },
 ];
 
+export const banners = [
+    { id: '1', source: 'Amber' },
+    { id: '2', source: 'Amethyst' },
+    { id: '3', source: 'Emerald' },
+    { id: '4', source: 'Ruby' },
+    { id: '5', source: 'Sapphire' },
+    { id: '6', source: 'Steel' },
+];
+
 /** localStorage key for user preference: which game board layout to use */
 export const GAME_BOARD_LAYOUT_KEY = 'illumineers-game-board-layout';
 

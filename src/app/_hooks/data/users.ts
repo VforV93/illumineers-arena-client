@@ -89,6 +89,20 @@ export const setCardbackOnServer = async (cardback: string): Promise<string> => 
     }
 };
 
+export const setBannerOnServer = async (banner: string): Promise<string> => {
+    try {
+        const payload = {
+            newBanner: banner,
+        };
+
+        const result = await apiClient.post<{ banner: string }>('/change-banner', payload);
+        return result.banner;
+    } catch (error) {
+        console.error(error);
+        throw error;
+    }
+};
+
 export const setWelcomeUpdateMessage = async (): Promise<boolean> => {
     try {
 
