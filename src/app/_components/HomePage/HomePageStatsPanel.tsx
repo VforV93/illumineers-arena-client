@@ -83,6 +83,14 @@ const HomePageStatsPanel: React.FC = () => {
     const [seasonInfoOpen, setSeasonInfoOpen] = useState(false);
     const seasonInfoLeaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
     const seasonInfoOpenedByPointerDown = useRef(false);
+    const [seasonInfoHoverUI, setSeasonInfoHoverUI] = useState(false);
+    useEffect(() => {
+        const mq = window.matchMedia('(hover: hover)');
+        const sync = () => setSeasonInfoHoverUI(mq.matches);
+        sync();
+        mq.addEventListener('change', sync);
+        return () => mq.removeEventListener('change', sync);
+    }, []);
     const clearSeasonInfoLeave = () => {
         if (seasonInfoLeaveTimer.current) {
             clearTimeout(seasonInfoLeaveTimer.current);
@@ -241,19 +249,27 @@ const HomePageStatsPanel: React.FC = () => {
                                     <span
                                         role="button"
                                         tabIndex={0}
-                                        className="text-xs font-medium tracking-tight normal-case text-[#FF9800] cursor-help underline decoration-dotted decoration-[#FF9800] underline-offset-2 [text-decoration-skip-ink:none]"
+                                        className={`text-xs font-medium tracking-tight normal-case text-[#FF9800] underline decoration-dotted decoration-[#FF9800] underline-offset-2 [text-decoration-skip-ink:none] ${seasonInfoHoverUI ? 'cursor-help' : 'cursor-pointer'}`}
                                         aria-label="View season information"
                                         onPointerDown={() => {
                                             seasonInfoOpenedByPointerDown.current = true;
                                         }}
-                                        onPointerEnter={() => {
-                                            clearSeasonInfoLeave();
-                                            setSeasonInfoOpen(true);
-                                        }}
-                                        onPointerLeave={() => {
-                                            if (seasonInfoOpenedByPointerDown.current) return;
-                                            scheduleSeasonInfoClose();
-                                        }}
+                                        {...(seasonInfoHoverUI
+                                            ? {
+                                                  onPointerEnter: () => {
+                                                      clearSeasonInfoLeave();
+                                                      setSeasonInfoOpen(true);
+                                                  },
+                                                  onPointerLeave: () => {
+                                                      if (seasonInfoOpenedByPointerDown.current) return;
+                                                      scheduleSeasonInfoClose();
+                                                  },
+                                              }
+                                            : {
+                                                  onPointerUp: () => {
+                                                      seasonInfoOpenedByPointerDown.current = false;
+                                                  },
+                                              })}
                                         onKeyDown={(e) => {
                                             if (e.key === 'Enter' || e.key === ' ') {
                                                 e.preventDefault();
@@ -267,8 +283,12 @@ const HomePageStatsPanel: React.FC = () => {
                                 <PopoverContent
                                     align="center"
                                     className="max-w-[260px] text-sm"
-                                    onPointerEnter={clearSeasonInfoLeave}
-                                    onPointerLeave={scheduleSeasonInfoClose}
+                                    {...(seasonInfoHoverUI
+                                        ? {
+                                              onPointerEnter: clearSeasonInfoLeave,
+                                              onPointerLeave: scheduleSeasonInfoClose,
+                                          }
+                                        : {})}
                                 >
                                     <p className="font-semibold text-foreground">
                                         {seasonSetName ? `${seasonSetName} Season` : 'Ranked Season'}
