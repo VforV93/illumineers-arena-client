@@ -192,7 +192,7 @@ export default function GameSidebarMobile({
                 <Typography sx={{ flex: 1, fontWeight: 500, fontSize: '0.875rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', textShadow: '0 1px 3px rgba(0,0,0,0.8)' }}>{playerName}</Typography>
                 <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '2px' }}>
                     {isPlayerTurn && playerTimeRemaining !== undefined && (
-                        <Typography sx={playerTimerSx}>{formatTime(playerCountdown)}</Typography>
+                        <Typography sx={{ ...playerTimerSx, backgroundColor: 'rgba(0,0,0,0.55)', borderRadius: '4px', padding: '1px 5px' }}>{formatTime(playerCountdown)}</Typography>
                     )}
                 </Box>
             </Box>
@@ -201,7 +201,7 @@ export default function GameSidebarMobile({
                 <Typography sx={{ flex: 1, fontWeight: 500, fontSize: '0.875rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', textShadow: '0 1px 3px rgba(0,0,0,0.8)' }}>{opponentName}</Typography>
                 <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '2px' }}>
                     {!isPlayerTurn && opponentTimeRemaining !== undefined && (
-                        <Typography sx={{ fontFamily: 'monospace', fontWeight: 'bold', color: 'rgba(255, 255, 255, 0.5)', marginBottom: 0 }}>{formatTime(opponentCountdown)}</Typography>
+                        <Typography sx={{ fontFamily: 'monospace', fontWeight: 'bold', color: 'rgba(255, 255, 255, 0.5)', marginBottom: 0, backgroundColor: 'rgba(0,0,0,0.55)', borderRadius: '4px', padding: '1px 5px' }}>{formatTime(opponentCountdown)}</Typography>
                     )}
                 </Box>
             </Box>

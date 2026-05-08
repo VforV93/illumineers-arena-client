@@ -205,7 +205,7 @@ export default function GameSidebarDesktop({
                 <PlayerAvatarWithName name={playerName} avatar={playerAvatar} role={playerRole} variant="extended" />
                 <Box sx={{ marginLeft: 'auto', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '2px' }}>
                     {isPlayerTurn && playerTimeRemaining !== undefined && (
-                        <Typography sx={playerTimerSx}>{formatTime(playerCountdown)}</Typography>
+                        <Typography sx={{ ...playerTimerSx, backgroundColor: 'rgba(0,0,0,0.55)', borderRadius: '4px', padding: '1px 5px' }}>{formatTime(playerCountdown)}</Typography>
                     )}
                 </Box>
             </Box>
@@ -213,7 +213,7 @@ export default function GameSidebarDesktop({
                 <PlayerAvatarWithName name={opponentName} avatar={opponentAvatar} role={opponentRole} variant="extended" />
                 <Box sx={{ marginLeft: 'auto', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '2px' }}>
                     {!isPlayerTurn && opponentTimeRemaining !== undefined && (
-                        <Typography sx={{ ...styles.timer, color: 'rgba(255, 255, 255, 0.5)' }}>
+                        <Typography sx={{ ...styles.timer, color: 'rgba(255, 255, 255, 0.5)', backgroundColor: 'rgba(0,0,0,0.55)', borderRadius: '4px', padding: '1px 5px' }}>
                             {formatTime(opponentCountdown)}
                         </Typography>
                     )}
