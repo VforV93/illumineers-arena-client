@@ -8,7 +8,7 @@ const NewsItem: React.FC<INewsItemProps> = ({ article, titleId }) => (
             <img
                 src={article.image}
                 alt={article.imageAlt ?? ''}
-                className="rounded-lg max-h-64 w-full object-cover"
+                className="rounded-lg h-auto w-full max-h-64 object-contain"
             />
         )}
         <div className={article.image ? 'mt-4' : ''}>

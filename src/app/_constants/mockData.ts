@@ -47,6 +47,38 @@ export const roleBenefits: Record<string, IRoleBenefits> = {
 
 export const articles: IArticle[] = [
     {
+        title: 'Wilds Unknown is here!',
+        content: `
+            <p>Pack your bags and prepare for an extraordinary expedition! We're thrilled to announce that <strong>Wilds Unknown</strong>, the 12th set of Disney Lorcana, is now <strong>fully implemented and playable</strong> on Illumineers Arena!</p>
+            
+            <p style="font-size: 1.2rem; color: #fff; margin-top: 1rem; margin-bottom: 0.5rem;"><strong>🌿 What's New in Wilds Unknown</strong></p>
+            <ul style="padding-left: 16px; margin-top: 4px; color: #B4DCEB;">
+                <li style="margin-bottom: 6px;"><strong>200+ New Cards</strong> – Brave treacherous terrains with an expansive new card collection featuring beloved Disney and Pixar characters.</li>
+                <li style="margin-bottom: 6px;"><strong>Pixar Glimmers Debut</strong> – For the first time ever, Pixar glimmers arrive in the realm! Toy Story's Woody, Buzz Lightyear, Bo Peep, and Bullseye lead the charge alongside more Pixar favorites.</li>
+                <li style="margin-bottom: 6px;"><strong>Brave Characters</strong> – Merida, Elinor, Fergus, Hamish, Hubert, and Harris from the Scottish highlands join the adventure, ready to take aim at victory.</li>
+                <li style="margin-bottom: 6px;"><strong>Lore Nouveau Enchanted Cards</strong> – Enchanted cards in this set feature a stunning illustrated art style blending adventure and gorgeous design.</li>
+                <li style="margin-bottom: 6px;"><strong>Stick Together</strong> – A brand new gameplay theme where glimmers of all shapes must traverse together through dangerous biomes to get back home.</li>
+            </ul>
+            
+            <p style="font-size: 1.2rem; color: #fff; margin-top: 1rem; margin-bottom: 0.5rem;"><strong>🎮 How to Play</strong></p>
+            <ul style="padding-left: 16px; margin-top: 4px; color: #B4DCEB;">
+                <li style="margin-bottom: 6px;">All Wilds Unknown cards are available to all players immediately.</li>
+                <li style="margin-bottom: 6px;">Use the <strong>"Set Preview"</strong> format mode when starting a new match to explore and test Wilds Unknown cards.</li>
+                <li style="margin-bottom: 6px;">Build new decks with Wilds Unknown cards in the Deck Builder.</li>
+            </ul>
+            
+            <p style="font-size: 1.2rem; color: #fff; margin-top: 1rem; margin-bottom: 0.5rem;"><strong>⚠️ Important Notice</strong></p>
+            <p style="color: #B4DCEB;">Since these cards are brand new to the platform, we appreciate your <strong>patience</strong> as we work through any issues. If you encounter any bugs or unexpected behavior while playing with Wilds Unknown cards, please use the <strong>"Report Bug"</strong> button in the top corner during your match. Your reports help us tremendously in improving the game experience for everyone!</p>
+
+            <p style="color: #B4DCEB;">Although Wilds Unknown is almost complete, we're well aware that many cards are still missing. If you're eager to try new decks with cards that aren't available yet, you can use the <a target="_blank" href="${REQUEST_CARD_LINK}" style="color:lightblue;">#request-card</a> channel on our Discord to help us decide which card to implement first. We'll do our best to release it as soon as possible.</p>
+
+            <p style="margin-bottom:0;"><a target="_blank" href="${DISCORD_LINK}" style="color:lightblue;">Join our Discord for discussions, deck building tips, and community events</a>!</p>
+        `,
+        date: '04/05/2026',
+        image: s3ImageURL('lorcana/ui/wild_unknown.webp'),
+        imageAlt: 'Wilds Unknown - The 12th Set of Disney Lorcana',
+    },
+    {
         title: 'A Fresh Look: Illumineers Arena Gets a Complete Visual Overhaul!',
         content: `
             <p>We're excited to announce a <strong>full graphic restyling</strong> of Illumineers Arena! The entire interface has been rethought from the ground up to deliver a <strong>more modern</strong>, cleaner experience that <strong>adapts better</strong> to how you play.</p>
