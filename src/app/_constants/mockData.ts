@@ -63,7 +63,6 @@ export const articles: IArticle[] = [
             <p style="font-size: 1.2rem; color: #fff; margin-top: 1rem; margin-bottom: 0.5rem;"><strong>🎮 How to Play</strong></p>
             <ul style="padding-left: 16px; margin-top: 4px; color: #B4DCEB;">
                 <li style="margin-bottom: 6px;">All Wilds Unknown cards are available to all players immediately.</li>
-                <li style="margin-bottom: 6px;">Use the <strong>"Set Preview"</strong> format mode when starting a new match to explore and test Wilds Unknown cards.</li>
                 <li style="margin-bottom: 6px;">Build new decks with Wilds Unknown cards in the Deck Builder.</li>
             </ul>
             
@@ -74,7 +73,7 @@ export const articles: IArticle[] = [
 
             <p style="margin-bottom:0;"><a target="_blank" href="${DISCORD_LINK}" style="color:lightblue;">Join our Discord for discussions, deck building tips, and community events</a>!</p>
         `,
-        date: '04/05/2026',
+        date: '08/05/2026',
         image: s3ImageURL('lorcana/ui/wild_unknown.webp'),
         imageAlt: 'Wilds Unknown - The 12th Set of Disney Lorcana',
     },

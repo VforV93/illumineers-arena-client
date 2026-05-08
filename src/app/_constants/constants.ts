@@ -78,14 +78,14 @@ export const ModeLabels: Record<string, string> = {
 
 export const LORCANA_GAME_FORMATS: LorcanaGameFormat[] = [
     LorcanaGameFormat.Core,
-    LorcanaGameFormat.NextSetPreview,  // TODO: Add back when we have a next set preview format
+    // LorcanaGameFormat.NextSetPreview,  // TODO: Add back when we have a next set preview format
     LorcanaGameFormat.Infinity,
 ];
 
 /** Central place to control which formats are currently enabled/selectable in the UI */
 export const ENABLED_LORCANA_GAME_FORMATS: LorcanaGameFormat[] = [
     LorcanaGameFormat.Core,
-    LorcanaGameFormat.NextSetPreview, // TODO: Add back when we have a next set preview format
+    // LorcanaGameFormat.NextSetPreview, // TODO: Add back when we have a next set preview format
     LorcanaGameFormat.Infinity,
 ];
 
