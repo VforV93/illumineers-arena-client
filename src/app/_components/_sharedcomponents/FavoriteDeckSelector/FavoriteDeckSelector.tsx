@@ -140,7 +140,7 @@ const FavoriteDeckSelector: React.FC<IFavoriteDeckSelectorProps> = ({
                         type="button"
                         disabled={savedDecks.length === 0}
                         aria-label="Choose favorite deck"
-                        className="flex h-9 w-full items-center justify-between rounded-md border border-white/50 bg-background px-3 py-2 text-sm text-foreground shadow-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 [&>span]:flex [&>span]:w-full [&>span]:items-center [&>span]:line-clamp-1"
+                        className="flex h-9 w-full items-center justify-between rounded-md border border-white/50 bg-background px-3 py-2 text-sm text-foreground shadow-sm placeholder:text-muted-foreground focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 [&>span]:flex [&>span]:w-full [&>span]:items-center [&>span]:line-clamp-1"
                         onPointerDown={(event) => {
                             const target = event.currentTarget;
                             if (target.hasPointerCapture(event.pointerId)) {
