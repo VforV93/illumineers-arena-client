@@ -20,11 +20,17 @@ import { useGamePromptTrayShortcuts } from '@/app/_components/Gameboard/_shared/
 interface ICardActionTrayProps {
     isChatFocused: boolean;
     isMobile?: boolean;
+    /** When false, Space/Enter/Esc/Shift+questAll tray shortcuts are disabled (e.g. compact chat overlay open). */
+    promptShortcutsEnabled?: boolean;
 }
 
 const SING_TOGETHER_TRAY_ID = 'card-action-tray-sing-together';
 
-const CardActionTrayNew: React.FC<ICardActionTrayProps> = ({ isChatFocused, isMobile = false }) => {
+const CardActionTrayNew: React.FC<ICardActionTrayProps> = ({
+    isChatFocused,
+    isMobile = false,
+    promptShortcutsEnabled = true,
+}) => {
     const { sendGameMessage, gameState, connectedPlayer } = useGame();
     const playerState = gameState.players[connectedPlayer];
     const dropHighlight = useDropHighlight();
@@ -92,7 +98,7 @@ const CardActionTrayNew: React.FC<ICardActionTrayProps> = ({ isChatFocused, isMo
     }, []);
 
     useGamePromptTrayShortcuts({
-        enabled: showTrayButtons(),
+        enabled: showTrayButtons() && promptShortcutsEnabled,
         isChatFocused,
         buttons: playerState.promptState.buttons,
         sendGameMessage,

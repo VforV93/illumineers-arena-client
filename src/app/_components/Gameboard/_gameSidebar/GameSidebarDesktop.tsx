@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Box, Typography, IconButton, keyframes } from '@mui/material';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import { SettingsOutlined, Flag, BugReport, ExitToApp, ChatBubbleOutline, Fullscreen, FullscreenExit } from '@mui/icons-material';
@@ -41,6 +41,8 @@ export interface GameSidebarDesktopProps {
     opponentLore?: number;
     /** When true, sidebar starts in compact (narrow) mode. Used when rendering as tablet compact variant. */
     initialCompact?: boolean;
+    /** Fired when the full-screen compact chat overlay opens or closes (tablet compact layout). */
+    onCompactChatOverlayOpenChange?: (open: boolean) => void;
 }
 
 export default function GameSidebarDesktop({
@@ -51,13 +53,14 @@ export default function GameSidebarDesktop({
     playerLore = 0,
     opponentLore = 0,
     initialCompact = false,
+    onCompactChatOverlayOpenChange,
 }: GameSidebarDesktopProps) {
     const [compact, setCompact] = useState(initialCompact);
     const [overlayOpen, setOverlayOpen] = useState(false);
-    const { shouldAnimate: chatShouldAnimate } = useOpponentChatNotification(!compact);
     const [expandedCompactId, setExpandedCompactId] = useState<'opponent' | 'player' | null>(null);
     const [bugReportOpen, setBugReportOpen] = useState(false);
     const [chatMessage, setChatMessage] = useState('');
+    const { shouldAnimate: chatShouldAnimate } = useOpponentChatNotification(!compact);
 
     const { sendGameMessage, isSpectator } = useGame();
     const { isFullscreen, toggleFullscreen } = useFullscreen();
@@ -79,6 +82,11 @@ export default function GameSidebarDesktop({
     const { passConfirmDialog } = usePassConfirmation(sendGameMessage);
 
     const { openPopup } = usePopup();
+
+    useEffect(() => {
+        if (!initialCompact) return;
+        onCompactChatOverlayOpenChange?.(overlayOpen);
+    }, [initialCompact, overlayOpen, onCompactChatOverlayOpenChange]);
 
     const handleExitButton = () => {
         openPopup('leaveGame', { uuid: uuidv4(), source: PopupSource.User });
