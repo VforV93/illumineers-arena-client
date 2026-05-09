@@ -64,6 +64,7 @@ interface UseGameCardStylesInput {
     borderColor: string | null;
     card: ICardData;
     cardInPlay: boolean;
+    cardStyle: CardStyle;
     distributeHealing: boolean;
     moveDamage: boolean;
     distributeInk: boolean;
@@ -77,6 +78,7 @@ function useGameCardStyles({
     borderColor,
     card,
     cardInPlay,
+    cardStyle,
     distributeHealing,
     moveDamage,
     distributeInk,
@@ -128,7 +130,7 @@ function useGameCardStyles({
             },
         },
         cardHolo: isHolo
-            ? cardHoloStyle((card as ICardData).variant?.variantCardId || card.id || '', card.variant!.rarity as Rarity, card.variant?.effect)
+            ? cardHoloStyle((card as ICardData).variant?.variantCardId || card.id || '', card.variant!.rarity as Rarity, card.variant?.effect, cardStyle)
             : {},
         cardOverlay: {
             borderRadius: '0.5rem',
@@ -448,7 +450,7 @@ function useGameCardStyles({
             animation: 'fadeOut 500ms ease forwards',
             pointerEvents: 'none',
         },
-    }), [borderColor, card, cardInPlay, distributeHealing, moveDamage, distributeInk, isOpponentEffect, isAnyCardDragging, isHolo, clickDisabled]);
+    }), [borderColor, card, cardInPlay, cardStyle, distributeHealing, moveDamage, distributeInk, isOpponentEffect, isAnyCardDragging, isHolo, clickDisabled]);
 }
 
 // ---------------------------------------------------------------------------
@@ -750,6 +752,7 @@ const GameCard: React.FC<IGameCardProps> = ({
         borderColor,
         card,
         cardInPlay,
+        cardStyle,
         distributeHealing,
         moveDamage,
         distributeInk,

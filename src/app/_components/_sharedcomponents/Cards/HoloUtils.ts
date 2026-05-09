@@ -529,9 +529,14 @@ const foilTopShine = (maskUrl: string) => ({
 });
 
 
-export const cardHoloStyle = (id: string, effect: Rarity, variantEffect?: string) => {
+export const cardHoloStyle = (
+  id: string,
+  effect: Rarity,
+  variantEffect?: string,
+  cardStyle: CardStyle = CardStyle.Plain,
+) => {
 
-  const maskUrl = HoloMaskCardImageURL(id, effect, CardStyle.InPlay, variantEffect);
+  const maskUrl = HoloMaskCardImageURL(id, effect, cardStyle, variantEffect);
   const effectConfig = variantEffect ? HOLO_EFFECT_CONFIGS[variantEffect] : undefined;
 
   if (effectConfig) {
