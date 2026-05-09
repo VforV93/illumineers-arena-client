@@ -105,6 +105,13 @@ const holoTempestAnimation = keyframes`
     100% { background-position: center, 200% 50%, center, 200% 50%; }
 `;
 
+// Combined iconic — drives 5 layers: classic vertwavec + satin + rainbow, plus lore pinned + vertwavec scroll
+// Layer order: [vertwavec(classic), satin, rainbow-gradient, lore.jpg, vertwavec(scroll)]
+const holoCombinedLoreAnimation = keyframes`
+    0%   { background-position: 0% 0%,   50% 50%, 0% 50%,   center, 0% 50%;   animation-timing-function: linear; }
+    100% { background-position: 220% 0%, 50% 50%, 340% 50%, center, 200% 50%; }
+`;
+
 
 // ─── Effect config system ─────────────────────────────────────────────────────
 
@@ -217,8 +224,8 @@ const HOLO_EFFECT_CONFIGS: Record<string, HoloEffectConfig> = {
     afterDuration: '6s',
   },
 
-  // Mirrors current iconic style exactly
-  lore: {
+  // Original iconic style (kept for reference / A-B testing)
+  'lore-classic': {
     beforeBg: `
           url('/lorcana/holo/vertwavec.jpg'),
           url('/lorcana/holo/lore.jpg'),
@@ -266,6 +273,51 @@ const HOLO_EFFECT_CONFIGS: Record<string, HoloEffectConfig> = {
     afterRepeat: 'no-repeat, no-repeat',
     afterBlend: 'soft-light',
     afterOpacity: 0.60,
+    afterAnimation: holoIconicGlareAnimation,
+    afterDuration: '6s',
+  },
+
+  // Iconic — classic rainbow shimmer + Lorcana lore-shine scroll, both active at once.
+  // ::before stacks 5 layers: classic vertwavec+satin+rainbow, plus lore.jpg pinned + vertwavec horizontal scroll.
+  // ::after stacks lore.jpg soft-light overlay + wandering radial glare.
+  lore: {
+    beforeBg: `
+          url('/lorcana/holo/vertwavec.jpg'),
+          url('/lorcana/holo/satin.jpg'),
+          repeating-linear-gradient(
+            var(--angle),
+            rgba(246, 0, 87, 0.32),
+            rgba(255, 154, 0, 0.32),
+            rgba(255, 240, 0, 0.30),
+            rgba(0, 200, 120, 0.32),
+            rgba(0, 180, 255, 0.30),
+            rgba(140, 84, 255, 0.32),
+            rgba(246, 0, 87, 0.32) var(--d)
+          ),
+          url('/lorcana/holo/lore.jpg'),
+          url('/lorcana/holo/vertwavec.jpg')
+        `,
+    beforeSize: '220% 120%, 80% 80%, 340% 220%, cover, 150% 150%',
+    beforeRepeat: 'repeat, repeat, repeat, no-repeat, repeat',
+    beforeBgBlend: 'normal, normal, normal, color-dodge, normal',
+    beforeAnimation: holoCombinedLoreAnimation,
+    beforeDuration: '8s',
+    beforeBlend: 'hard-light',
+    beforeOpacity: 0.55,
+    beforeFilter: 'brightness(0.55) contrast(3.2) saturate(.4)',
+    afterBg: `
+          url('/lorcana/holo/lore.jpg'),
+          radial-gradient(
+            farthest-corner circle at 35% 60%,
+            rgba(255, 255, 255, 0.85) 8%,
+            rgba(255, 255, 255, 0.45) 18%,
+            rgba(0, 0, 0, 0.55) 90%
+          )
+        `,
+    afterSize: 'cover, 140% 140%',
+    afterRepeat: 'no-repeat, no-repeat',
+    afterBlend: 'soft-light',
+    afterOpacity: 0.95,
     afterAnimation: holoIconicGlareAnimation,
     afterDuration: '6s',
   },
