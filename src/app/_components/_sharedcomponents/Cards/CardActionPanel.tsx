@@ -75,6 +75,47 @@ const abilityTypeLabelMap: Record<string, string> = {
     printedText: '',
 };
 
+/** One chip per keyword name; sums `number` across duplicates. Shared abilityUuid only if all entries agree. */
+function aggregateKeywordsByName(keywords: Keyword[]): Keyword[] {
+    const order: Keyword['name'][] = [];
+    const groups = new Map<string, Keyword[]>();
+    for (const kw of keywords) {
+        const nameKey = String(kw.name);
+        if (!groups.has(nameKey)) {
+            order.push(kw.name);
+            groups.set(nameKey, []);
+        }
+        groups.get(nameKey)!.push(kw);
+    }
+    return order.map((name) => {
+        const nameKey = String(name);
+        const group = groups.get(nameKey)!;
+        let sum = 0;
+        let anyNumber = false;
+        for (const kw of group) {
+            if (kw.number !== undefined) {
+                sum += kw.number;
+                anyNumber = true;
+            }
+        }
+        const uuids = group.map((k) => k.abilityUuid);
+        const defined = uuids.filter((u): u is string => u !== undefined);
+        let abilityUuid: string | undefined;
+        if (defined.length === 0) {
+            abilityUuid = undefined;
+        } else if (defined.every((u) => u === defined[0])) {
+            abilityUuid = defined[0];
+        } else {
+            abilityUuid = undefined;
+        }
+        return {
+            name,
+            number: anyNumber ? sum : undefined,
+            abilityUuid,
+        };
+    });
+}
+
 const PANEL_WIDTH = 280;
 const PANEL_ANCHOR_GAP = 8;
 const PANEL_VIEW_MARGIN = 8;
@@ -378,6 +419,11 @@ const CardActionPanel: React.FC<CardActionPanelProps> = ({
         [card.legalActions],
     );
 
+    const displayKeywords = useMemo(
+        () => aggregateKeywordsByName(card.keywords ?? []),
+        [card.keywords],
+    );
+
     // Smart position from anchor: prefer above, else below, else nudge. Re-sync on scroll, resize,
     // panel resize, and every frame while open (hand cards move via transforms, not scroll).
     useLayoutEffect(() => {
@@ -521,7 +567,7 @@ const CardActionPanel: React.FC<CardActionPanelProps> = ({
                     style={{ backgroundColor: `${colors.secondary}20` }}
                 >
                     <div className="flex flex-wrap gap-1 flex-1 min-w-0 items-center">
-                        {(card.keywords ?? []).map((kw: Keyword, i: number) => {
+                        {displayKeywords.map((kw: Keyword) => {
                             const plus = (kw.name === KeywordName.Shift || kw.name === KeywordName.Boost || kw.name === KeywordName.UniversalShift || kw.name === KeywordName.PuppyShift) ? ' ' : '+';
                             const label = `${String(kw.name)}${kw.number !== undefined ? `${plus}${kw.number}` : ''}`;
                             const kwStyle = {
@@ -534,11 +580,15 @@ const CardActionPanel: React.FC<CardActionPanelProps> = ({
                                     (ab) => ab.abilityUuid === kw.abilityUuid
                                 )
                                 : undefined;
+                            const key =
+                                kw.abilityUuid !== undefined
+                                    ? `${String(kw.name)}-${kw.abilityUuid}`
+                                    : String(kw.name);
 
                             if (legalActivated) {
                                 return (
                                     <button
-                                        key={i}
+                                        key={key}
                                         onClick={(e) => {
                                             e.stopPropagation();
                                             onAction(CardActionType.ActivatedAbility, legalActivated.abilityUuid);
@@ -557,7 +607,7 @@ const CardActionPanel: React.FC<CardActionPanelProps> = ({
 
                             return (
                                 <span
-                                    key={i}
+                                    key={key}
                                     className="text-[10px] font-semibold rounded px-1.5 py-0.5 uppercase tracking-wider"
                                     style={kwStyle}
                                 >
