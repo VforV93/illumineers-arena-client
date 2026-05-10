@@ -87,6 +87,7 @@ function aggregateKeywordsByName(keywords: Keyword[]): Keyword[] {
         }
         groups.get(nameKey)!.push(kw);
     }
+    
     return order.map((name) => {
         const nameKey = String(name);
         const group = groups.get(nameKey)!;
