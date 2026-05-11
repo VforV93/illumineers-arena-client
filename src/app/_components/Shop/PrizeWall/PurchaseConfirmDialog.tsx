@@ -36,7 +36,6 @@ export function PurchaseConfirmDialog({ open, itemKey, itemLabel, priceTix, curr
         >
             <div className="space-y-2 text-sm">
                 <div><span className="text-muted-foreground">Item:</span> <span className="font-medium">{itemLabel}</span></div>
-                <div className="font-mono text-xs text-muted-foreground">{itemKey}</div>
                 <div className="pt-2 border-t border-border">
                     <div>Current balance: <span className="font-mono">{currentBalance} Tix</span></div>
                     <div>Price: <span className="font-mono">{priceTix} Tix</span></div>
