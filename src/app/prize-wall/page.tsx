@@ -6,7 +6,7 @@ import { PageContainer } from '@/app/_components/_sharedcomponents/PageContainer
 import { Card, CardContent, CardHeader, CardTitle } from '@/app/_components/ui/card';
 import { PrizeWall } from '@/app/_components/Shop/PrizeWall/PrizeWall';
 
-export default function ShopPage(): React.ReactElement {
+export default function PrizeWallPage(): React.ReactElement {
     return (
         <PageContainer>
             <Card className="w-full flex flex-col">

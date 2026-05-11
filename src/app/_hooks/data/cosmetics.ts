@@ -117,7 +117,7 @@ export const getCatalog = async (slot?: Slot): Promise<{ items: ICatalogItem[] }
 };
 
 export const getShopRotation = async (): Promise<IShopRotationView> => {
-    return apiClient.get<IShopRotationView>('/shop/rotation');
+    return apiClient.get<IShopRotationView>('/prize-wall/rotation');
 };
 
 export interface IPurchaseResponse {
@@ -129,7 +129,7 @@ export interface IPurchaseResponse {
 }
 
 export const purchaseShopItem = async (itemKey: string, expectedPriceTix: number, rotationVersion: number): Promise<IPurchaseResponse> => {
-    return apiClient.post<IPurchaseResponse>('/shop/purchase', { itemKey, expectedPriceTix, rotationVersion });
+    return apiClient.post<IPurchaseResponse>('/prize-wall/purchase', { itemKey, expectedPriceTix, rotationVersion });
 };
 
 export const refreshCatalog = async (): Promise<{ success: boolean; count: number }> => {

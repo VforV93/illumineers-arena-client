@@ -95,7 +95,7 @@ export function CosmeticPicker({
         if (onShopAction) {
             onShopAction(entry);
         } else {
-            window.location.href = '/shop';
+            window.location.href = '/prize-wall';
         }
     };
 
