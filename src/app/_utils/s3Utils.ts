@@ -17,12 +17,22 @@ import {
     DEFAULT_CARDBACK_STORAGE_KEY,
 } from '@/app/_constants/defaultCardback';
 
+const LEGACY_BOARD_BACKGROUND_PATH = `/lorcana/backgrounds/default.webp`;
+
 export const s3ImageURL = (path: string) => {
     return path;
 };
 
 const CDN_ENDPOINT = 'https://illumineers-arena-cards.ams3.digitaloceanspaces.com';
 export const CDN_ENDPOINT_CATALOG = `${CDN_ENDPOINT}/catalog`;
+
+export function resolveBoardBackgroundUrl(background: string | undefined): string {
+    const trimmed = (background ?? '').trim();
+    if (trimmed === '' || trimmed.startsWith('<') || trimmed.includes('PUT-HERE')) {
+        return LEGACY_BOARD_BACKGROUND_PATH;
+    }
+    return `${CDN_ENDPOINT_CATALOG}/${trimmed}`;
+}
 
 export const s3URLByServerCardData = (card: IServerCardData) => {
     const id = card.variant_card_id ? card.variant_card_id : card.id;

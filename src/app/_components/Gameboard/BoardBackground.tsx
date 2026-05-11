@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { backgroundUrl } from '@/app/_constants/constants';
+import { resolveBoardBackgroundUrl } from '@/app/_utils/s3Utils';
 
 const bgStyle: React.CSSProperties = {
     position: 'absolute',
@@ -31,7 +31,7 @@ function BoardBackground({ activeBackground }: BoardBackgroundProps) {
             <div
                 style={{
                     ...bgStyle,
-                    backgroundImage: `url(${backgroundUrl(baseBackground)})`,
+                    backgroundImage: `url(${resolveBoardBackgroundUrl(baseBackground)})`,
                 }}
             />
             <AnimatePresence>
@@ -40,7 +40,7 @@ function BoardBackground({ activeBackground }: BoardBackgroundProps) {
                         key={overlay.key}
                         style={{
                             ...bgStyle,
-                            backgroundImage: `url(${backgroundUrl(overlay.bg)})`,
+                            backgroundImage: `url(${resolveBoardBackgroundUrl(overlay.bg)})`,
                         }}
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}

@@ -8,6 +8,7 @@ import { CDN_ENDPOINT_CATALOG } from '@/app/_utils/s3Utils';
 import { cn } from '@/lib/utils';
 import PlayerAvatar from '@/app/_components/_sharedcomponents/PlayerAvatar';
 import CardBack from '@/app/_components/_sharedcomponents/Preferences/_subComponents/CardBack';
+import GameBackground from '@/app/_components/_sharedcomponents/Preferences/_subComponents/GameBackground';
 import { Role, roles_colors } from '@/app/_utils/roleUtils';
 
 
@@ -107,10 +108,11 @@ export function CosmeticPicker({
 
     const tileGridClass = cn(
         'flex flex-row flex-wrap gap-3',
-        slot === 'cardback' && 'justify-center gap-x-2.5 gap-y-3.5'
+        (slot === 'cardback' || slot === 'background') &&
+            'justify-center gap-x-2.5 gap-y-3.5'
     );
 
-    if (slot === 'avatar' || slot === 'cardback') {
+    if (slot === 'avatar' || slot === 'cardback' || slot === 'background') {
         const buckets = new Map<Group, ICosmeticPickerEntry[]>();
         for (const entry of view.items) {
             const group = deriveAvatarGroup(entry.catalog.roleGrants);
@@ -211,6 +213,19 @@ function PickerTile({ entry, slot, onEquip, onShopAction, onRoleAction, hideRole
         return (
             <div className="relative">
                 <CardBack
+                    image={cdnUrl ?? ''}
+                    source={tileLabel}
+                    selected={equipped}
+                    disabled={!isOwned}
+                    onClick={handleClick}
+                />
+            </div>
+        );
+    }
+    if (slot === 'background') {
+        return (
+            <div className="relative">
+                <GameBackground
                     image={cdnUrl ?? ''}
                     source={tileLabel}
                     selected={equipped}

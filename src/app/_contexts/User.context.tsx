@@ -20,6 +20,7 @@ const UserContext = createContext<IUserContextType>({
     updateWelcomeMessage: () => {},
     updateAvatar: () => {},
     updateCardback: () => {},
+    updateBackground: () => {},
 });
 
 export const UserProvider: React.FC<{ children: ReactNode }> = ({

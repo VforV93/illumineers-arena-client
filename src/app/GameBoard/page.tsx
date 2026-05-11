@@ -99,7 +99,7 @@ function GameBoardNewLayout() {
     } = useHandleCards({ gameState, connectedPlayer: connectedPlayer ?? '', opponentPlayer });
 
     const winners = gameState?.winners?.length ? gameState.winners : undefined;
-    const preferenceTabs = winners ? ['endGame', 'soundOptions'] : ['currentGame', 'soundOptions', 'cardBacks', 'backgrounds'];
+    const preferenceTabs = winners ? ['endGame', 'soundOptions'] : ['currentGame', 'soundOptions'];
 
     const winHistory = lobbyState?.winHistory;
     const isBo3Mode = winHistory?.gamesToWinMode === GamesToWinMode.BestOfThree;

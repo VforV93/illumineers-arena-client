@@ -301,11 +301,7 @@ function ProfileTab() {
                         <SectionTrigger value="username" label="Username" />
                         <SectionTrigger value="cardback" label="Cardback" />
                         <SectionTrigger value="banner" label="Banner" soon />
-                        <SectionTrigger
-                            value="background"
-                            label="Background"
-                            soon
-                        />
+                        <SectionTrigger value="background" label="Background" />
                         <SectionTrigger value="dice" label="Dice" soon />
                     </TabsList>
 
@@ -387,11 +383,7 @@ function ProfileTab() {
                     </TabsContent>
 
                     <TabsContent value="background" className="mt-4">
-                        <ComingSoonSection
-                            title="Game Background"
-                            description="Choose the playmat / background that decorates your side of the table during a match. Themed backgrounds are on the way."
-                            icon="🖼️"
-                        />
+                        <CosmeticPicker slot="background" role={user.role} />
                     </TabsContent>
 
                     <TabsContent value="dice" className="mt-4">

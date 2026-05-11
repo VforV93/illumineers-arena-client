@@ -25,7 +25,7 @@ function GameBackground({
             disabled={disabled}
             className={cn(
                 'flex flex-col items-center justify-between w-[16rem] rounded-lg border border-border/50 transition-colors overflow-hidden',
-                selected && 'bg-primary/20',
+                selected && 'bg-primary/20 border-primary',
                 !disabled && 'hover:bg-primary/20',
                 disabled && 'bg-muted cursor-not-allowed opacity-50'
             )}
