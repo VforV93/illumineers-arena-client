@@ -77,8 +77,11 @@ const TierBadge: React.FC<TierBadgeProps> = ({ tier, subTier, size = 'md', class
             />
             {rank != null && (
                 <span
-                    className={`absolute inset-0 flex items-center justify-center font-bold leading-none text-amber-300 ${getRankTextClass(rank, size)}`}
-                    style={{ textShadow: '-1px -1px 0 rgba(80,150,220,0.95), 1px -1px 0 rgba(80,150,220,0.95), -1px 1px 0 rgba(80,150,220,0.95), 1px 1px 0 rgba(80,150,220,0.95)' }}
+                    className={`absolute inset-0 flex items-end justify-center pb-0.5 font-bold leading-none text-amber-300 ${getRankTextClass(rank, size)}`}
+                    style={{
+                        textShadow:
+                            '-1px -1px 0 rgb(12 36 76), 1px -1px 0 rgb(12 36 76), -1px 1px 0 rgb(12 36 76), 1px 1px 0 rgb(12 36 76)',
+                    }}
                 >
                     {rank}
                 </span>

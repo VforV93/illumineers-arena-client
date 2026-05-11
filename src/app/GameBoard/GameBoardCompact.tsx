@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { Box, useMediaQuery } from '@mui/material';
 import GameSidebar from '../_components/Gameboard/GameSidebar';
 import InkwellZone from '../_components/Gameboard/InkwellZone';
@@ -148,9 +149,13 @@ export default function GameBoardCompact(props: GameBoardLayoutProps) {
         opponentDeckCount,
     } = props;
 
+    const [compactChatOverlayOpen, setCompactChatOverlayOpen] = useState(false);
+
     const isPortrait = useMediaQuery('(orientation: portrait)');
     const isXlUp = useMediaQuery('(min-height: 1020px)');
     const isLargePortrait = isPortrait && isXlUp;
+
+    const promptShortcutsEnabled = !compactChatOverlayOpen;
 
     const hasOpponentItems = displayOpponentItems.length > 0;
     const hasPlayerItems = displayPlayerItems.length > 0;
@@ -279,7 +284,7 @@ export default function GameBoardCompact(props: GameBoardLayoutProps) {
                                         justifySelf: 'end',
                                     }}
                                 >
-                                    <CardActionTrayNew isChatFocused={false} />
+                                    <CardActionTrayNew isChatFocused={false} promptShortcutsEnabled={promptShortcutsEnabled} />
                                 </Box>
                             </Box>
                         </>
@@ -308,7 +313,7 @@ export default function GameBoardCompact(props: GameBoardLayoutProps) {
                                     justifySelf: 'end',
                                 }}
                             >
-                                <CardActionTrayNew isChatFocused={false} />
+                                <CardActionTrayNew isChatFocused={false} promptShortcutsEnabled={promptShortcutsEnabled} />
                             </Box>
                         </Box>
                     )}
@@ -332,6 +337,7 @@ export default function GameBoardCompact(props: GameBoardLayoutProps) {
                 isCompact
                 playerLore={playerLore}
                 opponentLore={opponentLore}
+                onCompactChatOverlayOpenChange={setCompactChatOverlayOpen}
             />
             <PreferencesComponent
                 sidebarOpen={sidebarOpen}

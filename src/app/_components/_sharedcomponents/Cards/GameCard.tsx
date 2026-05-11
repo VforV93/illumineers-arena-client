@@ -64,6 +64,7 @@ interface UseGameCardStylesInput {
     borderColor: string | null;
     card: ICardData;
     cardInPlay: boolean;
+    cardStyle: CardStyle;
     distributeHealing: boolean;
     moveDamage: boolean;
     distributeInk: boolean;
@@ -77,6 +78,7 @@ function useGameCardStyles({
     borderColor,
     card,
     cardInPlay,
+    cardStyle,
     distributeHealing,
     moveDamage,
     distributeInk,
@@ -128,7 +130,7 @@ function useGameCardStyles({
             },
         },
         cardHolo: isHolo
-            ? cardHoloStyle((card as ICardData).variant?.variantCardId || card.id || '', card.variant!.rarity as Rarity, card.variant?.effect)
+            ? cardHoloStyle((card as ICardData).variant?.variantCardId || card.id || '', card.variant!.rarity as Rarity, card.variant?.effect, cardStyle)
             : {},
         cardOverlay: {
             borderRadius: '0.5rem',
@@ -413,12 +415,12 @@ function useGameCardStyles({
         zoomIcon: {
             position: 'absolute',
             display: 'flex',
-            bottom: card.zone === 'location' ? '2px' : 'auto',
-            left: card.zone === 'location' ? '20%' : '50%',
-            transform: card.zone === 'location' ? 'none' : 'translate(-50%, 0)',
+            bottom: 'auto',
+            left: '50%',
+            transform: 'translate(-50%, 0)',
             height: '1.5rem',
             aspectRatio: '1',
-            background: `linear-gradient(${card.zone === 'location' ? '0deg' : '180deg'}, rgb(0 0 0), rgb(0 0 0 / 0%))`,
+            background: 'linear-gradient(180deg, rgb(0 0 0), rgb(0 0 0 / 0%))',
             cursor: 'pointer',
             zIndex: 3,
             opacity: 0.8,
@@ -448,7 +450,7 @@ function useGameCardStyles({
             animation: 'fadeOut 500ms ease forwards',
             pointerEvents: 'none',
         },
-    }), [borderColor, card, cardInPlay, distributeHealing, moveDamage, distributeInk, isOpponentEffect, isAnyCardDragging, isHolo, clickDisabled]);
+    }), [borderColor, card, cardInPlay, cardStyle, distributeHealing, moveDamage, distributeInk, isOpponentEffect, isAnyCardDragging, isHolo, clickDisabled]);
 }
 
 // ---------------------------------------------------------------------------
@@ -750,6 +752,7 @@ const GameCard: React.FC<IGameCardProps> = ({
         borderColor,
         card,
         cardInPlay,
+        cardStyle,
         distributeHealing,
         moveDamage,
         distributeInk,

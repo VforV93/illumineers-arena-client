@@ -9,7 +9,6 @@ import LatestNewsSection from './_components/HomePage/News/LatestNewsSection';
 import { useOngoingGamesQuery } from './_hooks/queries/useOngoingGamesQuery';
 import { TITLE, SUBTITLE } from './_utils/commonStrings';
 import BetaTag from './_components/_sharedcomponents/BetaTag/BetaTag';
-import { GameBoardLayoutToggle } from './_components/HomePage/GameBoardLayoutToggle';
 
 const GamesInProgressLabel: React.FC = () => {
     const { data } = useOngoingGamesQuery();
@@ -61,7 +60,6 @@ const Home: React.FC = () => (
         </div>
         <div className="mx-auto w-full max-w-6xl px-4 pb-12 pt-2 md:px-6 md:pb-16 md:pt-4">
             <div className="flex flex-col items-center gap-4 mb-4">
-                {/* <GameBoardLayoutToggle /> */}
                 <p className="text-center text-white" aria-label="Public games count">
                     <GamesInProgressLabel />
                 </p>

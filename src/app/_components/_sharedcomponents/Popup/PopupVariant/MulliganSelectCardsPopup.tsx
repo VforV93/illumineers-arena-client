@@ -157,49 +157,51 @@ export function MulliganSelectCardsPopupModal({ data }: MulliganSelectCardsPopup
                 </p>
             )}
 
-            <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-8 overflow-y-auto py-6 xl:gap-10">
-                <div className="hidden w-full max-w-[min(96rem,100%)] xl:flex xl:justify-center xl:px-4">
-                    <MulliganFanRow
-                        cards={selectableCards}
-                        clickDisabled={clickDisabled}
-                        perCardButtons={data.perCardButtons}
-                        onCardClick={handleCardClick}
-                        renderButtons={renderButtons}
-                    />
-                </div>
-
-                <div className="flex w-full max-w-[min(96rem,100%)] flex-col items-center gap-10 px-2 xl:hidden">
-                    <MulliganFanRow
-                        cards={mulliganRowSplit.first}
-                        clickDisabled={clickDisabled}
-                        perCardButtons={data.perCardButtons}
-                        onCardClick={handleCardClick}
-                        renderButtons={renderButtons}
-                    />
-                    {mulliganRowSplit.second.length > 0 && (
+            <div className="min-h-0 flex-1 overflow-y-auto">
+                <div className="flex min-h-full flex-col items-center justify-center gap-8 py-6 xl:gap-10">
+                    <div className="hidden w-full max-w-[min(96rem,100%)] xl:flex xl:justify-center xl:px-4">
                         <MulliganFanRow
-                            cards={mulliganRowSplit.second}
+                            cards={selectableCards}
                             clickDisabled={clickDisabled}
                             perCardButtons={data.perCardButtons}
                             onCardClick={handleCardClick}
                             renderButtons={renderButtons}
                         />
+                    </div>
+
+                    <div className="flex w-full max-w-[min(96rem,100%)] flex-col items-center gap-10 px-2 xl:hidden">
+                        <MulliganFanRow
+                            cards={mulliganRowSplit.first}
+                            clickDisabled={clickDisabled}
+                            perCardButtons={data.perCardButtons}
+                            onCardClick={handleCardClick}
+                            renderButtons={renderButtons}
+                        />
+                        {mulliganRowSplit.second.length > 0 && (
+                            <MulliganFanRow
+                                cards={mulliganRowSplit.second}
+                                clickDisabled={clickDisabled}
+                                perCardButtons={data.perCardButtons}
+                                onCardClick={handleCardClick}
+                                renderButtons={renderButtons}
+                            />
+                        )}
+                    </div>
+
+                    {invalidCards.length > 0 && (
+                        <div className="flex flex-wrap justify-center gap-3 opacity-50">
+                            {invalidCards.map((card) => (
+                                <div key={card.uuid} className="w-24 shrink-0 sm:w-28">
+                                    <GameCard
+                                        disabled
+                                        cardStyle={CardStyle.Prompt}
+                                        card={{ ...card, selectable: false, selected: false }}
+                                    />
+                                </div>
+                            ))}
+                        </div>
                     )}
                 </div>
-
-                {invalidCards.length > 0 && (
-                    <div className="flex flex-wrap justify-center gap-3 opacity-50">
-                        {invalidCards.map((card) => (
-                            <div key={card.uuid} className="w-24 shrink-0 sm:w-28">
-                                <GameCard
-                                    disabled
-                                    cardStyle={CardStyle.Prompt}
-                                    card={{ ...card, selectable: false, selected: false }}
-                                />
-                            </div>
-                        ))}
-                    </div>
-                )}
             </div>
 
             <footer className="flex shrink-0 flex-wrap justify-center gap-3 border-t border-white/15 bg-black/25 px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-md supports-[backdrop-filter]:bg-black/20">

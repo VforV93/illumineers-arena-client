@@ -24,6 +24,8 @@ export interface GameSidebarProps {
     onRequestClose?: () => void;
     /** Mobile: hide player names in the compact bars; tap avatar to open a popover with the name */
     hideMobilePlayerNames?: boolean;
+    /** Tablet compact: full-screen chat overlay visibility — used to gate tray keyboard shortcuts. */
+    onCompactChatOverlayOpenChange?: (open: boolean) => void;
 }
 
 export default function GameSidebar({
@@ -38,6 +40,7 @@ export default function GameSidebar({
     isCompact = false,
     onRequestClose,
     hideMobilePlayerNames = false,
+    onCompactChatOverlayOpenChange,
 }: GameSidebarProps) {
     if (isMobile) {
         return (
@@ -63,6 +66,7 @@ export default function GameSidebar({
             playerLore={playerLore}
             opponentLore={opponentLore}
             initialCompact={isCompact}
+            onCompactChatOverlayOpenChange={onCompactChatOverlayOpenChange}
         />
     );
 }

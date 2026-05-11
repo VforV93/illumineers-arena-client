@@ -217,17 +217,18 @@ export function useGameSidebarData() {
     const playerState = gameState?.players?.[connectedPlayer];
     const opponentPlayer = connectedPlayer ? getOpponent(connectedPlayer) : '';
 
-    const isPlayerTurn = gameState.players[connectedPlayer].isActivePlayer;
-
     const playerTimeRemaining = playerState?.timeRemaining;
     const opponentTimeRemaining = gameState?.players?.[opponentPlayer]?.timeRemaining;
+    const playerTimerPaused = playerState?.timeRemainingPaused;
+    const opponentTimerPaused = gameState?.players?.[opponentPlayer]?.timeRemainingPaused;
 
 
     const { countdown: playerCountdown, isWarning: timerWarning, isDanger: timerDanger } = usePlayerTimer(
         playerTimeRemaining ?? 0,
-        playerState?.timeRemainingStatus
+        playerState?.timeRemainingStatus,
+        playerTimerPaused
     );
-    const { countdown: opponentCountdown } = usePlayerTimer(opponentTimeRemaining ?? 0);
+    const { countdown: opponentCountdown } = usePlayerTimer(opponentTimeRemaining ?? 0, undefined, opponentTimerPaused);
 
     const playerTimerSx = useMemo(
         () => ({
@@ -265,8 +266,7 @@ export function useGameSidebarData() {
         playerCountdown: playerCountdown ?? 0,
         opponentCountdown: opponentCountdown ?? 0,
         playerTimerSx,
-        gameState,
-        isPlayerTurn
+        gameState
     };
 }
 
