@@ -6,6 +6,13 @@ const meta: Meta<typeof PrizeWall> = {
     title: 'Shop/PrizeWall/PrizeWall',
     component: PrizeWall,
     parameters: { layout: 'fullscreen' },
+    decorators: [
+        (Story) => (
+            <div className="mx-auto max-w-6xl p-6">
+                <Story />
+            </div>
+        ),
+    ],
 };
 export default meta;
 type Story = StoryObj<typeof PrizeWall>;

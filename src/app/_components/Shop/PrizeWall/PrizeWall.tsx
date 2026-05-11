@@ -1,7 +1,9 @@
 'use client';
 
 import * as React from 'react';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
+import { Clock, Ticket } from 'lucide-react';
+import { cn } from '@/lib/utils';
 import { useShopRotationQuery, useInventoryQuery, usePurchaseItemMutation, useCatalogQuery } from '@/app/_hooks/queries';
 import { useWalletQuery } from '@/app/_hooks/queries/useWalletQuery';
 import { PrizeWallItemCard } from './PrizeWallItemCard';
@@ -32,50 +34,37 @@ export function PrizeWall({ rotationOverride, walletBalanceOverride }: PrizeWall
     const rotation = rotationOverride ?? rotationQuery.data;
     const walletBalance = walletBalanceOverride ?? wallet.tixBalance;
 
+    const orderedOffers = useMemo(() => {
+        if (rotation === undefined) {
+            return [] as IShopOffer[];
+        }
+        const keysInOrder = [
+            ...rotation.segments.featured,
+            ...rotation.segments.standard,
+            ...rotation.segments.premium,
+        ];
+        return keysInOrder
+            .map((k) => rotation.items.find((o) => o.itemKey === k))
+            .filter((o): o is IShopOffer => o !== undefined);
+    }, [rotation]);
+
     if (rotationOverride === undefined && rotationQuery.isLoading) {
-        return <div className="p-8 text-center text-muted-foreground">Loading Prize Wall…</div>;
+        return <div className="py-12 text-center text-muted-foreground">Loading Prize Wall…</div>;
     }
     if (rotation === undefined) {
-        return <div className="p-8 text-center text-muted-foreground">No active rotation right now. Check back later.</div>;
+        return (
+            <div className="py-12 text-center text-muted-foreground">
+                No active rotation right now. Check back later.
+            </div>
+        );
+    }
+
+    if (orderedOffers.length === 0) {
+        return <div className="py-12 text-center text-muted-foreground">No offers in this rotation.</div>;
     }
 
     const ownedKeys = new Set((inventoryQuery.data?.items ?? []).map((i) => i.itemKey));
     const catalogByKey = new Map((catalogQuery.data?.items ?? []).map((c) => [c.key, c]));
-
-    const renderSegment = (title: string, itemKeys: string[]) => {
-        const offers = itemKeys
-            .map((k) => rotation.items.find((o) => o.itemKey === k))
-            .filter((o): o is IShopOffer => o !== undefined);
-        if (offers.length === 0) {
-            return null;
-        }
-        return (
-            <section key={title}>
-                <h2 className="text-lg font-semibold mb-3">{title}</h2>
-                <div className="flex flex-wrap gap-4">
-                    {offers.map((offer) => {
-                        const catalogItem = catalogByKey.get(offer.itemKey);
-                        const label = catalogItem?.assets.label ?? offer.itemKey;
-                        const storageKey = catalogItem?.assets.storageKey;
-                        return (
-                            <PrizeWallItemCard
-                                key={offer.itemKey}
-                                itemKey={offer.itemKey}
-                                label={label}
-                                storageKey={storageKey}
-                                priceTix={offer.priceTix}
-                                affordability={offer.affordability}
-                                perUserRemaining={offer.perUserRemaining}
-                                isPurchasing={purchaseMutation.isPending && pending?.itemKey === offer.itemKey}
-                                owned={ownedKeys.has(offer.itemKey)}
-                                onBuy={() => setPending({ itemKey: offer.itemKey, label, priceTix: offer.priceTix })}
-                            />
-                        );
-                    })}
-                </div>
-            </section>
-        );
-    };
 
     const handleConfirm = async () => {
         if (pending === null) {
@@ -95,22 +84,70 @@ export function PrizeWall({ rotationOverride, walletBalanceOverride }: PrizeWall
     };
 
     return (
-        <div className="container mx-auto p-6 space-y-6">
-            <header className="flex items-center justify-between flex-wrap gap-3">
-                <div>
-                    <h1 className="text-2xl font-bold">Prize Wall</h1>
-                    <div className="text-sm text-muted-foreground font-mono">{rotation.rotationId}</div>
-                </div>
-                <div className="flex items-center gap-4">
-                    <RotationCountdown endsAt={rotation.endsAt} />
-                    <div className="px-3 py-1.5 rounded-md bg-card border border-border text-sm">
-                        Balance: <span className="font-mono font-semibold">{walletBalance} Tix</span>
+        <div className="w-full space-y-6">
+            <header
+                className={cn(
+                    'sticky top-11 z-30 -mx-6 mb-6 flex flex-col gap-3 px-6 py-3',
+                    'sm:flex-row sm:items-center sm:justify-end sm:gap-4'
+                )}
+                aria-label="Prize wall countdown and balance"
+            >
+                <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3">
+                    <div
+                        className={cn(
+                            'flex h-10 shrink-0 items-center gap-2 rounded-xl border border-border/80 px-3',
+                            'bg-card/85 shadow-md backdrop-blur-md supports-[backdrop-filter]:bg-card/70',
+                            'ring-1 ring-border/40'
+                        )}
+                    >
+                        <Clock className="size-3 shrink-0 text-muted-foreground sm:size-3.5" aria-hidden />
+                        <RotationCountdown
+                            endsAt={rotation.endsAt}
+                            className="min-h-3 text-xs sm:min-h-3.5 sm:text-sm"
+                        />
+                    </div>
+                    <div
+                        className={cn(
+                            'flex h-10 shrink-0 items-center gap-2 rounded-xl border border-primary/30 px-3',
+                            'bg-card/85 shadow-md backdrop-blur-md supports-[backdrop-filter]:bg-card/70',
+                            'ring-1 ring-primary/15'
+                        )}
+                    >
+                        <Ticket className="size-3 shrink-0 text-primary sm:size-3.5" aria-hidden />
+                        <div className="inline-flex items-center gap-x-2 leading-none">
+                            <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:text-sm">
+                                Balance
+                            </span>
+                            <span className="font-mono text-sm font-semibold tabular-nums text-[#14d929] sm:text-base">
+                                {walletBalance}
+                            </span>
+                            <span className="text-xs font-normal text-muted-foreground sm:text-sm">Tix</span>
+                        </div>
                     </div>
                 </div>
             </header>
-            {renderSegment('Featured', rotation.segments.featured)}
-            {renderSegment('Standard', rotation.segments.standard)}
-            {renderSegment('Premium', rotation.segments.premium)}
+            <section className="scroll-mt-28" aria-label="Shop offers">
+                <div className="flex flex-wrap gap-4">
+                    {orderedOffers.map((offer) => {
+                        const catalogItem = catalogByKey.get(offer.itemKey);
+                        const label = catalogItem?.assets.label ?? offer.itemKey;
+                        const storageKey = catalogItem?.assets.storageKey;
+                        return (
+                            <PrizeWallItemCard
+                                key={offer.itemKey}
+                                label={label}
+                                storageKey={storageKey}
+                                priceTix={offer.priceTix}
+                                affordability={offer.affordability}
+                                perUserRemaining={offer.perUserRemaining}
+                                isPurchasing={purchaseMutation.isPending && pending?.itemKey === offer.itemKey}
+                                owned={ownedKeys.has(offer.itemKey)}
+                                onBuy={() => setPending({ itemKey: offer.itemKey, label, priceTix: offer.priceTix })}
+                            />
+                        );
+                    })}
+                </div>
+            </section>
             <PurchaseConfirmDialog
                 open={pending !== null}
                 itemKey={pending?.itemKey ?? ''}

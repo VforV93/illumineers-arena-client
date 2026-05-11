@@ -2,9 +2,11 @@
 
 import * as React from 'react';
 import { useEffect, useState } from 'react';
+import { cn } from '@/lib/utils';
 
 export interface RotationCountdownProps {
     endsAt: string;
+    className?: string;
 }
 
 function formatRemaining(ms: number): string {
@@ -25,7 +27,7 @@ function formatRemaining(ms: number): string {
     return `${minutes}m ${seconds}s`;
 }
 
-export function RotationCountdown({ endsAt }: RotationCountdownProps): React.ReactElement {
+export function RotationCountdown({ endsAt, className }: RotationCountdownProps): React.ReactElement {
     const [now, setNow] = useState<number>(() => Date.now());
 
     useEffect(() => {
@@ -37,9 +39,9 @@ export function RotationCountdown({ endsAt }: RotationCountdownProps): React.Rea
     const remaining = endTime - now;
 
     return (
-        <div className="text-sm font-medium text-muted-foreground">
-            <span>Ends in </span>
-            <span className="font-mono text-foreground">{formatRemaining(remaining)}</span>
+        <div className={cn('inline-flex items-center gap-x-1 text-sm font-medium leading-none tracking-tight text-muted-foreground', className)}>
+            <span className="leading-none">Ends in </span>
+            <span className="font-mono tabular-nums leading-none text-foreground">{formatRemaining(remaining)}</span>
         </div>
     );
 }
