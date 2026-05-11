@@ -3,6 +3,7 @@ import { CosmeticPicker } from './CosmeticPicker';
 import type { ICosmeticPickerView } from '@/app/_hooks/data/cosmetics';
 import { Role } from '@/app/_utils/roleUtils';
 
+
 const meta: Meta<typeof CosmeticPicker> = {
     title: 'SharedComponents/CosmeticPicker',
     component: CosmeticPicker,
@@ -39,10 +40,22 @@ const avatarFixture: ICosmeticPickerView = {
             catalog: { key: 'avatar.weekly.tier3', slot: 'avatar', rarity: 'rare', tags: [], assets: { storageKey: 'avatar/weekly/tier3.webp', label: 'Weekly Tier 3' }, enabled: true, displayOrder: 70, createdAt: '2026-01-01' },
             status: 'lockedByReward', equipped: false, rewardSource: 'weeklyReward',
         },
+        {
+            catalog: { key: 'avatar.enchanted.001', slot: 'avatar', rarity: 'mythic', tags: [], assets: { storageKey: 'avatar/enchanted/profile-1.webp', label: 'Enchanted 1' }, enabled: true, roleGrants: [Role.Enchanted, Role.Iconic, Role.SuperMod], displayOrder: 100, createdAt: '2026-01-01' },
+            status: 'lockedByRole', equipped: false, requiredRole: Role.Enchanted,
+        },
     ],
 };
 
 export const AvatarSlot: Story = { args: { slot: 'avatar', viewOverride: avatarFixture } };
+
+export const AvatarSlotGrouped: Story = {
+    args: {
+        slot: 'avatar',
+        viewOverride: avatarFixture,
+        grouping: 'roleTier',
+    },
+};
 
 export const CardbackSlot: Story = {
     args: {

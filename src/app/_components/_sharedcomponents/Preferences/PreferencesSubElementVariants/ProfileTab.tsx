@@ -312,7 +312,7 @@ function ProfileTab() {
                     {/* Avatar */}
                     <TabsContent value="avatar" className="mt-4">
                         <h3 className="text-base font-semibold mb-3">Avatar</h3>
-                        <CosmeticPicker slot="avatar" />
+                        <CosmeticPicker slot="avatar" grouping="roleTier" />
                     </TabsContent>
 
                     {/* Username */}

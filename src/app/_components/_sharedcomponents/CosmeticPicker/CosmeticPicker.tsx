@@ -8,6 +8,50 @@ import { CDN_ENDPOINT_CATALOG } from '@/app/_utils/s3Utils';
 import { cn } from '@/lib/utils';
 import PlayerAvatar from '@/app/_components/_sharedcomponents/PlayerAvatar';
 import CardBack from '@/app/_components/_sharedcomponents/Preferences/_subComponents/CardBack';
+import { Role } from '@/app/_utils/roleUtils';
+
+export type PickerGrouping = 'none' | 'roleTier';
+
+type RoleTierBucket = 'Standard' | 'Legendary' | 'Enchanted' | 'Iconic' | 'Special';
+
+const ROLE_TIER_ORDER: RoleTierBucket[] = ['Standard', 'Legendary', 'Enchanted', 'Iconic', 'Special'];
+
+const ROLE_TIER_LABELS: Record<RoleTierBucket, string> = {
+    Standard: 'Standard',
+    Legendary: 'Legendary',
+    Enchanted: 'Enchanted',
+    Iconic: 'Iconic',
+    Special: 'Special',
+};
+
+/**
+ * Derives the section bucket for grouping. Walks the catalog item's roleGrants
+ * from lowest tier (Common = Standard) up; returns the first match. Items
+ * with no roleGrants (or only role-restricted to high tiers) fall through to
+ * 'Special'.
+ */
+function deriveRoleTier(roleGrants: Role[] | undefined): RoleTierBucket {
+    if (roleGrants !== undefined && roleGrants.length > 0) {
+        if (roleGrants.includes(Role.Common)) {
+            return 'Standard';
+        }
+        if (roleGrants.includes(Role.Legendary)) {
+            return 'Legendary';
+        }
+        if (roleGrants.includes(Role.Enchanted)) {
+            return 'Enchanted';
+        }
+        if (roleGrants.includes(Role.Iconic)) {
+            return 'Iconic';
+        }
+    }
+    return 'Special';
+}
+
+function slotPlural(slot: Slot): string {
+    const titled = slot.charAt(0).toUpperCase() + slot.slice(1);
+    return `${titled}s`;
+}
 
 export interface CosmeticPickerProps {
     slot: Slot;
@@ -15,6 +59,8 @@ export interface CosmeticPickerProps {
     onEquipped?: (itemKey: string) => void;
     onShopAction?: (entry: ICosmeticPickerEntry) => void;
     onRoleAction?: (entry: ICosmeticPickerEntry) => void;
+    /** Default 'none' (flat grid). 'roleTier' splits entries into Standard / Legendary / Enchanted / Iconic / Special sections. */
+    grouping?: PickerGrouping;
 }
 
 const STATUS_CTA: Record<ICosmeticPickerEntry['status'], string> = {
@@ -31,6 +77,7 @@ export function CosmeticPicker({
     onEquipped,
     onShopAction,
     onRoleAction,
+    grouping = 'none',
 }: CosmeticPickerProps): React.JSX.Element {
     const query = useCosmeticPickerQuery(slot);
     const equip = useEquipItemMutation();
@@ -68,15 +115,53 @@ export function CosmeticPicker({
         }
     };
 
+    const tileGridClass = cn(
+        'flex flex-row flex-wrap gap-3',
+        slot === 'cardback' && 'justify-center gap-x-2.5 gap-y-3.5'
+    );
+
+    if (grouping === 'roleTier') {
+        const buckets = new Map<RoleTierBucket, ICosmeticPickerEntry[]>();
+        for (const entry of view.items) {
+            const tier = deriveRoleTier(entry.catalog.roleGrants);
+            const list = buckets.get(tier) ?? [];
+            list.push(entry);
+            buckets.set(tier, list);
+        }
+
+        return (
+            <div className="flex flex-col gap-6">
+                {ROLE_TIER_ORDER.map((tier) => {
+                    const items = buckets.get(tier) ?? [];
+                    if (items.length === 0) {
+                        return null;
+                    }
+                    return (
+                        <div key={tier}>
+                            <h3 className="text-base font-semibold mb-3">
+                                {ROLE_TIER_LABELS[tier]} {slotPlural(slot)}
+                            </h3>
+                            <div className={tileGridClass} role="grid" aria-label={`${tier} ${slot} picker`}>
+                                {items.map((entry) => (
+                                    <PickerTile
+                                        key={entry.catalog.key}
+                                        entry={entry}
+                                        slot={slot}
+                                        onEquip={handleEquip}
+                                        onShopAction={handleShopAction}
+                                        onRoleAction={handleRoleAction}
+                                    />
+                                ))}
+                            </div>
+                        </div>
+                    );
+                })}
+            </div>
+        );
+    }
+
     return (
-        <div
-            className={cn(
-                'flex flex-row flex-wrap gap-3',
-                slot === 'cardback' && 'justify-center gap-x-2.5 gap-y-3.5'
-            )}
-            role="grid"
-            aria-label={`${slot} picker`}
-        >
+        <div className={tileGridClass} role="grid" aria-label={`${slot} picker`}>
             {view.items.map((entry) => (
                 <PickerTile
                     key={entry.catalog.key}
