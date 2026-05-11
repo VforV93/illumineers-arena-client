@@ -280,17 +280,8 @@ function StatusBadge({
     entry: ICosmeticPickerEntry;
     hideRoleBadge?: boolean;
 }): React.JSX.Element | null {
-    const { status, equipped, requiredRole, shopOffer } = entry;
+    const { status, requiredRole, shopOffer } = entry;
 
-    // Equipped wins regardless of status — covers both owned+equipped and
-    // demoted-but-still-equipped (status='lockedByRole', equipped=true).
-    if (equipped) {
-        return (
-            <span className="absolute -top-1 -right-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-primary text-primary-foreground">
-                Equipped
-            </span>
-        );
-    }
     if (status === 'lockedByRole' && requiredRole !== undefined && !hideRoleBadge) {
         return (
             <span className="absolute -top-1 -right-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-600 text-white">

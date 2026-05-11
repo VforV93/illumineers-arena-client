@@ -311,13 +311,11 @@ function ProfileTab() {
 
                     {/* Avatar */}
                     <TabsContent value="avatar" className="mt-4">
-                        <h3 className="text-base font-semibold mb-3">Avatar</h3>
                         <CosmeticPicker slot="avatar" grouping="roleTier" />
                     </TabsContent>
 
                     {/* Username */}
                     <TabsContent value="username" className="mt-4">
-                        <h3 className="text-base font-semibold">Username</h3>
                         <div className="flex mt-4 gap-0.5">
                             <AppInput
                                 placeholder={
@@ -377,9 +375,6 @@ function ProfileTab() {
 
                     {/* Cardback */}
                     <TabsContent value="cardback" className="mt-4">
-                        <h3 className="text-base font-semibold mb-3">
-                            Cardbacks
-                        </h3>
                         {user.role === Role.Common && (
                             <div className="mb-6 p-4 rounded-lg bg-muted/80 flex justify-between items-center gap-4 flex-wrap">
                                 <p className="text-sm text-foreground max-w-[28rem]">
