@@ -1,5 +1,6 @@
 import { apiClient } from './apiClient';
 import { Role } from '@/app/_utils/roleUtils';
+import type { DiceCustomization } from '@/app/_constants/diceCustomization';
 
 export type Slot = 'avatar' | 'cardback' | 'title' | 'banner' | 'background' | 'dice';
 export type Rarity = 'common' | 'rare' | 'epic' | 'legendary' | 'mythic';
@@ -17,7 +18,7 @@ export interface ICatalogItem {
     slot: Slot;
     rarity: Rarity;
     tags: string[];
-    assets: { storageKey?: string; label?: string };
+    assets: { storageKey?: string; label?: string; dice?: DiceCustomization };
     enabled: boolean;
     roleGrants?: Role[];
     displayOrder?: number;

@@ -9,6 +9,11 @@ import { cn } from '@/lib/utils';
 import PlayerAvatar from '@/app/_components/_sharedcomponents/PlayerAvatar';
 import CardBack from '@/app/_components/_sharedcomponents/Preferences/_subComponents/CardBack';
 import GameBackground from '@/app/_components/_sharedcomponents/Preferences/_subComponents/GameBackground';
+import Dice from '@/app/_components/ui/Dice';
+import {
+    diceCustomizationFromCatalogRef,
+    diceCustomizationToDiceProps,
+} from '@/app/_constants/diceCustomization';
 import { Role, roles_colors } from '@/app/_utils/roleUtils';
 
 
@@ -41,6 +46,7 @@ function deriveAvatarGroup(roleGrants: Role[] | undefined): Group {
 }
 
 function slotPlural(slot: Slot): string {
+    if (slot === 'dice') return 'Dice';
     const titled = slot.charAt(0).toUpperCase() + slot.slice(1);
     return `${titled}s`;
 }
@@ -108,11 +114,11 @@ export function CosmeticPicker({
 
     const tileGridClass = cn(
         'flex flex-row flex-wrap gap-3',
-        (slot === 'cardback' || slot === 'background') &&
+        (slot === 'cardback' || slot === 'background' || slot === 'dice') &&
             'justify-center gap-x-2.5 gap-y-3.5'
     );
 
-    if (slot === 'avatar' || slot === 'cardback' || slot === 'background') {
+    if (slot === 'avatar' || slot === 'cardback' || slot === 'background' || slot === 'dice') {
         const buckets = new Map<Group, ICosmeticPickerEntry[]>();
         for (const entry of view.items) {
             const group = deriveAvatarGroup(entry.catalog.roleGrants);
@@ -232,6 +238,46 @@ function PickerTile({ entry, slot, onEquip, onShopAction, onRoleAction, hideRole
                     disabled={!isOwned}
                     onClick={handleClick}
                 />
+            </div>
+        );
+    }
+    if (slot === 'dice') {
+        const preset = catalog.assets.dice ?? diceCustomizationFromCatalogRef(catalog.key, catalog.tags);
+        const thumbProps = preset !== null ? diceCustomizationToDiceProps(preset) : {};
+        return (
+            <div className="relative">
+                <button
+                    type="button"
+                    disabled={!isOwned}
+                    onClick={handleClick}
+                    className={cn(
+                        'flex flex-col items-center justify-between gap-1.5 p-5 w-36 min-h-36 rounded-xl border-2 transition-colors overflow-visible',
+                        equipped ? 'border-primary bg-primary/5' : 'border-border bg-muted/30',
+                        !isOwned && 'opacity-50 cursor-not-allowed',
+                        isOwned && !equipped && 'hover:border-primary/60 cursor-pointer',
+                        isOwned && equipped && 'cursor-default'
+                    )}
+                >
+                    {preset !== null ? (
+                        <Dice
+                            size={52}
+                            defaultValue={6}
+                            triggers={[]}
+                            presentation="showcase"
+                            numberFontSize="2rem"
+                            {...thumbProps}
+                        />
+                    ) : cdnUrl !== undefined ? (
+                        <Image src={cdnUrl} alt={tileLabel} width={52} height={52} className="object-contain" />
+                    ) : (
+                        <div className="h-[52px] flex items-center text-xs text-muted-foreground text-center px-1">
+                            {tileLabel}
+                        </div>
+                    )}
+                    <span className="text-xs font-medium text-foreground max-w-[5.5rem] text-center leading-tight pt-2">
+                        {tileLabel}
+                    </span>
+                </button>
             </div>
         );
     }

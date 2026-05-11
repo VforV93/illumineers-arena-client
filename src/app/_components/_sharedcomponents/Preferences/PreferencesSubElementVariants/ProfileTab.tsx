@@ -302,7 +302,7 @@ function ProfileTab() {
                         <SectionTrigger value="cardback" label="Cardback" />
                         <SectionTrigger value="banner" label="Banner" soon />
                         <SectionTrigger value="background" label="Background" />
-                        <SectionTrigger value="dice" label="Dice" soon />
+                        <SectionTrigger value="dice" label="Dice" />
                     </TabsList>
 
                     {/* Avatar */}
@@ -395,11 +395,11 @@ function ProfileTab() {
                     </TabsContent>
 
                     <TabsContent value="dice" className="mt-4">
-                        <ComingSoonSection
-                            title="Dice Skins"
-                            description="Pick custom dice skins for in-game rolls. Stylish dice are coming with a future drop."
-                            icon="🎲"
-                        />
+                        <p className="mb-4 text-xs italic">
+                            Pick a die skin for initiative rolls. Opponents see your
+                            skin when you roll.
+                        </p>
+                        <CosmeticPicker slot="dice" role={user.role} />
                     </TabsContent>
                 </Tabs>
             </section>

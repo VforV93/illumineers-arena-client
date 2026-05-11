@@ -133,3 +133,41 @@ export const DICE_STYLE_OPTIONS: { label: string; dice: DiceCustomization }[] = 
         },
     },
 ];
+
+function slugifyDicePresetLabel(label: string): string {
+    return label
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+}
+
+/** Slug (e.g. from `dice.azurite-sea` or tag `dice-preset:azurite-sea`) → preset. */
+export const DICE_PRESET_BY_SLUG: Record<string, DiceCustomization> = (() => {
+    const map: Record<string, DiceCustomization> = {};
+    for (const opt of DICE_STYLE_OPTIONS) {
+        map[slugifyDicePresetLabel(opt.label)] = opt.dice;
+    }
+    map.default = DICE_STYLE_OPTIONS[0].dice;
+    return map;
+})();
+
+/**
+ * Maps cosmetics catalog entries for slot `dice` to 3D dice props data.
+ * Uses tag `dice-preset:<slug>` or key prefix `dice.<slug>` when present.
+ */
+export function diceCustomizationFromCatalogRef(catalogKey: string, tags: string[]): DiceCustomization | null {
+    for (const tag of tags) {
+        const m = /^dice-preset:([a-z0-9-]+)$/i.exec(tag.trim());
+        if (m) {
+            const preset = DICE_PRESET_BY_SLUG[m[1].toLowerCase()];
+            if (preset) return preset;
+        }
+    }
+    const keyMatch = /^dice\.(.+)$/i.exec(catalogKey);
+    if (keyMatch) {
+        const slug = keyMatch[1].toLowerCase();
+        return DICE_PRESET_BY_SLUG[slug] ?? null;
+    }
+    return null;
+}
