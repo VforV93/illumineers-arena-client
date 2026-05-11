@@ -55,8 +55,7 @@ function DiceTabContent({ savedDice }: DiceTabContentProps) {
         }
     };
 
-    const handlePickStyle = (option: DiceCustomization, index: number) => {
-        if (index > 0 && !diceStylesAvailable) return;
+    const handlePickStyle = (option: DiceCustomization) => {
         void applyDiceStyle(option);
     };
 
@@ -93,14 +92,14 @@ function DiceTabContent({ savedDice }: DiceTabContentProps) {
             <div className="flex flex-wrap justify-center gap-x-3 gap-y-4 mb-6">
                 {DICE_STYLE_OPTIONS.map((opt, index) => {
                     const selected = diceEqual(savedDice, opt.dice);
-                    const disabled = index > 0 && !diceStylesAvailable;
+                    const disabled = index > 1 && !diceStylesAvailable;
                     const thumbProps = diceCustomizationToDiceProps(opt.dice);
                     return (
                         <button
                             key={opt.label}
                             type="button"
                             disabled={disabled}
-                            onClick={() => handlePickStyle(opt.dice, index)}
+                            onClick={() => !selected && handlePickStyle(opt.dice, index)}
                             className={`
                                 flex flex-col items-center gap-1.5 p-5 w-36 h-36 rounded-xl border-2 transition-colors overflow-visible
                                 ${selected ? 'border-primary bg-primary/5' : 'border-border bg-muted/30'}
