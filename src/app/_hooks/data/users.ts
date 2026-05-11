@@ -89,6 +89,43 @@ export const setCardbackOnServer = async (cardback: string): Promise<string> => 
     }
 };
 
+export type AssetType = 'profile' | 'cardback';
+
+export interface AssetCatalogEntry {
+    id: string;
+    type: AssetType;
+    order: number;
+    storageKey: string;
+    label?: string;
+    allowedRoles: Role[];
+    redeemable: boolean;
+    priceTix?: number;
+    enabled: boolean;
+}
+
+export interface AssetCatalogBucket {
+    /** Equippable now: enabled, non-redeemable, role allowed. */
+    available: AssetCatalogEntry[];
+    /** Exists in the catalog but the caller's role can't equip it — render disabled. */
+    roleLocked: AssetCatalogEntry[];
+    /** Redeemable-only — reserved for the future redeem flow. */
+    locked: AssetCatalogEntry[];
+}
+
+export interface AssetCatalogResponse {
+    profile: AssetCatalogBucket;
+    cardback: AssetCatalogBucket;
+}
+
+export const getAssetsCatalog = async (): Promise<AssetCatalogResponse> => {
+    try {
+        return await apiClient.get<AssetCatalogResponse>('/assets/catalog');
+    } catch (error) {
+        console.error(error);
+        throw error;
+    }
+};
+
 export const setWelcomeUpdateMessage = async (): Promise<boolean> => {
     try {
 

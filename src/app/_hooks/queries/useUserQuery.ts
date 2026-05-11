@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useSession, signOut } from 'next-auth/react';
 import {
+    getAssetsCatalog,
     getUserFromServer,
     getUsernameChangeInfoFromServer,
     setAvatarOnServer,
@@ -141,6 +142,14 @@ export const useWelcomeMessageMutation = () => {
     return useMutation({
         mutationFn: () =>
             setWelcomeUpdateMessage(),
+    });
+};
+
+export const useAssetsCatalogQuery = () => {
+    return useQuery({
+        queryKey: ['assets-catalog'],
+        queryFn: () => getAssetsCatalog(),
+        staleTime: 5 * 60 * 1000,
     });
 };
 

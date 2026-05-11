@@ -3,11 +3,10 @@
 import React from 'react';
 import CardBack from '@/app/_components/_sharedcomponents/Preferences/_subComponents/CardBack';
 import { useUser } from '@/app/_contexts/User.context';
-import { useChangeCardbackMutation } from '@/app/_hooks/queries';
+import { useAssetsCatalogQuery, useChangeCardbackMutation } from '@/app/_hooks/queries';
 import { useQueryClient } from '@tanstack/react-query';
 import { USER_QUERY_KEYS } from '@/app/_hooks/queries/queryKeys';
-import { isCardBacksAvailable, Role } from '@/app/_utils/roleUtils';
-import { cardbacks } from '@/app/_constants/constants';
+import { Role } from '@/app/_utils/roleUtils';
 import UpgradeButton from '@/app/_components/_sharedcomponents/UpgradeButton';
 
 const CARDBACK_PREFIX = '/lorcana/cardbacks/card-back';
@@ -16,11 +15,12 @@ function CardBackTab() {
     const { user, updateCardback } = useUser();
     const queryClient = useQueryClient();
     const { mutateAsync: changeCardback } = useChangeCardbackMutation();
+    const assetsCatalogQuery = useAssetsCatalogQuery();
 
-    const handleChangeCardback = async (cardbackPath: string) => {
+    const handleChangeCardback = async (cardbackId: string) => {
         try {
             const newCardbackFromServer = await changeCardback({
-                cardback: cardbackPath,
+                cardback: cardbackId,
             });
             updateCardback(newCardbackFromServer);
             await queryClient.invalidateQueries({
@@ -31,7 +31,13 @@ function CardBackTab() {
         }
     };
 
-    const cardBacksAvailable = isCardBacksAvailable(user?.role);
+    const catalog = assetsCatalogQuery.data?.cardback;
+    const equippableIds = new Set(catalog?.available.map((a) => a.id) ?? []);
+    const visible = [
+        ...(catalog?.available ?? []),
+        ...(catalog?.roleLocked ?? []),
+    ].sort((a, b) => a.order - b.order);
+    const locked = catalog?.locked ?? [];
 
     return (
         <>
@@ -48,24 +54,38 @@ function CardBackTab() {
                 </div>
             )}
             <div className="flex flex-wrap justify-center gap-x-2.5 gap-y-3.5 mb-6">
-                {cardbacks.map((cardback, index) => {
-                    const isSelected =
-                        user?.preferences?.cardback === cardback.id;
+                {visible.map((cardback) => {
+                    const isSelected = user?.preferences?.cardback === cardback.id;
+                    const disabled = !equippableIds.has(cardback.id);
                     return (
                         <CardBack
-                            disabled={index > 0 && !cardBacksAvailable}
+                            disabled={disabled}
                             key={cardback.id}
-                            image={`${CARDBACK_PREFIX}-${cardback.id}.webp`}
-                            source={cardback.source}
+                            image={`${CARDBACK_PREFIX}-${cardback.storageKey}.webp`}
+                            source={cardback.label ?? cardback.id}
                             selected={isSelected}
-                            onClick={() =>
-                                cardBacksAvailable &&
-                                handleChangeCardback(cardback.id)
-                            }
+                            onClick={() => !disabled && handleChangeCardback(cardback.id)}
                         />
                     );
                 })}
             </div>
+            {locked.length > 0 && (
+                <>
+                    <h3 className="text-base font-semibold mb-3">Redeemable Cardbacks</h3>
+                    <div className="flex flex-wrap justify-center gap-x-2.5 gap-y-3.5 mb-6">
+                        {locked.map((cardback) => (
+                            <CardBack
+                                disabled
+                                key={cardback.id}
+                                image={`${CARDBACK_PREFIX}-${cardback.storageKey}.webp`}
+                                source={cardback.label ?? cardback.id}
+                                selected={false}
+                                onClick={() => undefined}
+                            />
+                        ))}
+                    </div>
+                </>
+            )}
         </>
     );
 }

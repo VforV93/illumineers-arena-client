@@ -5,10 +5,12 @@ import { useUser } from '@/app/_contexts/User.context';
 import { useEffect, useMemo, useState } from 'react';
 import { ErrorModal } from '@/app/_components/_sharedcomponents/Error/ErrorModal';
 import {
+    useAssetsCatalogQuery,
     useChangeAvatarMutation,
     useChangeUsernameMutation,
     useUsernameChangeInfoQuery,
 } from '@/app/_hooks/queries';
+import type { AssetCatalogEntry } from '@/app/_hooks/data/users';
 import { validateDiscordUsername } from '@/app/_validators/UsernameValidation/UserValidation';
 import PlayerAvatar from '@/app/_components/_sharedcomponents/PlayerAvatar';
 import { roleBenefits } from '@/app/_constants/mockData';
@@ -34,6 +36,7 @@ function GeneralTab() {
     const { mutateAsync: changeUsername } = useChangeUsernameMutation();
     const { mutateAsync: changeAvatar } = useChangeAvatarMutation();
     const usernameChangeInfoQuery = useUsernameChangeInfoQuery();
+    const assetsCatalogQuery = useAssetsCatalogQuery();
 
     const [username, setUsername] = useState('');
     const [errorModalOpen, setErrorModalOpen] = useState(false);
@@ -237,83 +240,46 @@ function GeneralTab() {
                                     <UpgradeButton />
                                 )}
                             </div>
-                            <h3 className="text-base font-semibold">
-                                Standard Avatar
-                            </h3>
-                            <div className="mt-4 flex flex-row flex-wrap gap-3 pb-6">
-                                {Array.from(
-                                    { length: 12 },
-                                    (_, index) => index + 1
-                                ).map((index) => {
-                                    const isSelected =
-                                        user.preferences?.avatar ===
-                                        `common/profile-${index}`;
+                            {(() => {
+                                const profile = assetsCatalogQuery.data?.profile;
+                                const equippableIds = new Set(
+                                    profile?.available.map((a) => a.id) ?? []
+                                );
+                                // Standard tier = avatars Common can equip.
+                                // Legendary tier = anything else (paid roles only).
+                                const standard: AssetCatalogEntry[] = [];
+                                const legendary: AssetCatalogEntry[] = [];
+                                for (const a of [
+                                    ...(profile?.available ?? []),
+                                    ...(profile?.roleLocked ?? []),
+                                ]) {
+                                    if (a.allowedRoles.includes(Role.Common)) {
+                                        standard.push(a);
+                                    } else {
+                                        legendary.push(a);
+                                    }
+                                }
+                                standard.sort((a, b) => a.order - b.order);
+                                legendary.sort((a, b) => a.order - b.order);
+                                const locked = profile?.locked ?? [];
+
+                                const renderTile = (asset: AssetCatalogEntry, opts: { disabled?: boolean; lockedRedeem?: boolean }) => {
+                                    const isSelected = user.preferences?.avatar === asset.id;
+                                    const disabled = !!opts.disabled || !equippableIds.has(asset.id);
                                     return (
                                         <button
-                                            key={index}
+                                            key={asset.id}
                                             type="button"
-                                            onClick={() =>
-                                                handleChangeAvatar(
-                                                    `common/profile-${index}`
-                                                )
-                                            }
-                                            className="flex items-center justify-center rounded-lg p-1.5 transition hover:scale-[1.03] hover:bg-white/10"
-                                        >
-                                            <PlayerAvatar
-                                                avatar={`common/profile-${index}`}
-                                                size={72}
-                                                borderClassName={
-                                                    isSelected
-                                                        ? 'border-[3px] border-primary'
-                                                        : 'border-2 border-white/30'
-                                                }
-                                            />
-                                        </button>
-                                    );
-                                })}
-                            </div>
-                            <div className="flex items-start gap-1">
-                                <h3 className="text-base font-semibold">
-                                    Legendary Avatar
-                                </h3>
-                                {user.role === Role.Common && (
-                                    <span
-                                        title="Upgrade to Legendary to access more avatar profile images"
-                                        className="inline-flex items-center justify-center w-[18px] h-[18px] min-w-[18px] text-xs font-bold rounded bg-white/10 text-primary cursor-help leading-none"
-                                        aria-label="Upgrade to Legendary to access more avatar profile images"
-                                    >
-                                        ?
-                                    </span>
-                                )}
-                            </div>
-                            <div className="mt-4 flex flex-row flex-wrap gap-3 pb-6">
-                                {Array.from(
-                                    { length: 28 },
-                                    (_, index) => index + 1
-                                ).map((index) => {
-                                    const isSelected =
-                                        user.preferences?.avatar ===
-                                        `legendary/profile-${index}`;
-                                    const disabled = user.role === Role.Common;
-                                    return (
-                                        <button
-                                            key={index}
-                                            type="button"
-                                            onClick={() =>
-                                                !disabled &&
-                                                handleChangeAvatar(
-                                                    `legendary/profile-${index}`
-                                                )
-                                            }
+                                            onClick={() => !disabled && handleChangeAvatar(asset.id)}
                                             disabled={disabled}
+                                            title={opts.lockedRedeem ? 'Redeemable — coming soon' : undefined}
                                             className={cn(
                                                 'flex items-center justify-center rounded-lg p-1.5 transition hover:scale-[1.03] hover:bg-white/10',
-                                                disabled &&
-                                                    'cursor-not-allowed opacity-50'
+                                                disabled && 'cursor-not-allowed opacity-50'
                                             )}
                                         >
                                             <PlayerAvatar
-                                                avatar={`legendary/profile-${index}`}
+                                                avatar={asset.storageKey}
                                                 size={72}
                                                 borderClassName={
                                                     isSelected
@@ -323,8 +289,40 @@ function GeneralTab() {
                                             />
                                         </button>
                                     );
-                                })}
-                            </div>
+                                };
+
+                                return (
+                                    <>
+                                        <h3 className="text-base font-semibold">Standard Avatar</h3>
+                                        <div className="mt-4 flex flex-row flex-wrap gap-3 pb-6">
+                                            {standard.map((a) => renderTile(a, {}))}
+                                        </div>
+                                        <div className="flex items-start gap-1">
+                                            <h3 className="text-base font-semibold">Legendary Avatar</h3>
+                                            {user.role === Role.Common && (
+                                                <span
+                                                    title="Upgrade to Legendary to access more avatar profile images"
+                                                    className="inline-flex items-center justify-center w-[18px] h-[18px] min-w-[18px] text-xs font-bold rounded bg-white/10 text-primary cursor-help leading-none"
+                                                    aria-label="Upgrade to Legendary to access more avatar profile images"
+                                                >
+                                                    ?
+                                                </span>
+                                            )}
+                                        </div>
+                                        <div className="mt-4 flex flex-row flex-wrap gap-3 pb-6">
+                                            {legendary.map((a) => renderTile(a, {}))}
+                                        </div>
+                                        {locked.length > 0 && (
+                                            <>
+                                                <h3 className="text-base font-semibold">Redeemable Avatars</h3>
+                                                <div className="mt-4 flex flex-row flex-wrap gap-3 pb-6">
+                                                    {locked.map((a) => renderTile(a, { disabled: true, lockedRedeem: true }))}
+                                                </div>
+                                            </>
+                                        )}
+                                    </>
+                                );
+                            })()}
                         </div>
                     )}
                     {user && (
