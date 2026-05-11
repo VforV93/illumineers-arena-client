@@ -326,7 +326,7 @@ function ProfileTab() {
             <button
                 key={asset.id}
                 type="button"
-                onClick={() => !disabled && handleChangeAvatar(asset.id)}
+                onClick={() => !disabled && !isSelected && handleChangeAvatar(asset.id)}
                 disabled={disabled}
                 title={opts.lockedRedeem ? 'Redeemable — coming soon' : undefined}
                 className={cn(
@@ -569,8 +569,8 @@ function ProfileTab() {
                                         source={cardback.label ?? cardback.id}
                                         selected={isSelected}
                                         onClick={() =>
-                                            !disabled &&
-                                            handleChangeCardback(cardback.id)
+                                            !disabled && !isSelected
+                                            && handleChangeCardback(cardback.id)
                                         }
                                     />
                                 );
