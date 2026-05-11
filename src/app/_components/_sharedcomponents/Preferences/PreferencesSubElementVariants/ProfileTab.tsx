@@ -6,21 +6,16 @@ import Image from 'next/image';
 import { useQueryClient } from '@tanstack/react-query';
 import { useUser } from '@/app/_contexts/User.context';
 import {
-    useAssetsCatalogQuery,
-    useChangeAvatarMutation,
-    useChangeCardbackMutation,
     useChangeUsernameMutation,
     useUsernameChangeInfoQuery,
 } from '@/app/_hooks/queries';
 import { USER_QUERY_KEYS } from '@/app/_hooks/queries/queryKeys';
-import type { AssetCatalogEntry } from '@/app/_hooks/data/users';
 import { validateDiscordUsername } from '@/app/_validators/UsernameValidation/UserValidation';
 import { Role, roles_colors } from '@/app/_utils/roleUtils';
-import { CDN_ENDPOINT_CATALOG } from '@/app/_utils/s3Utils';
 import { cn } from '@/lib/utils';
 
 import PlayerAvatar from '@/app/_components/_sharedcomponents/PlayerAvatar';
-import CardBack from '@/app/_components/_sharedcomponents/Preferences/_subComponents/CardBack';
+import { CosmeticPicker } from '@/app/_components/_sharedcomponents/CosmeticPicker/CosmeticPicker';
 import UpgradeButton from '@/app/_components/_sharedcomponents/UpgradeButton';
 import { ErrorModal } from '@/app/_components/_sharedcomponents/Error/ErrorModal';
 import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
@@ -93,14 +88,11 @@ function SectionTrigger({
 }
 
 function ProfileTab() {
-    const { user, updateUsername, updateAvatar, updateCardback } = useUser();
+    const { user, updateUsername } = useUser();
     const queryClient = useQueryClient();
 
     const { mutateAsync: changeUsername } = useChangeUsernameMutation();
-    const { mutateAsync: changeAvatar } = useChangeAvatarMutation();
-    const { mutateAsync: changeCardback } = useChangeCardbackMutation();
     const usernameChangeInfoQuery = useUsernameChangeInfoQuery();
-    const assetsCatalogQuery = useAssetsCatalogQuery();
 
     const [section, setSection] = useState<ProfileSection>('avatar');
     const [benefitsDialogOpen, setBenefitsDialogOpen] = useState(false);
@@ -227,125 +219,9 @@ function ProfileTab() {
                 ? 'text-destructive'
                 : 'text-muted-foreground';
 
-    // ---- Avatar handlers ----
-    const handleChangeAvatar = async (avatarId: string) => {
-        try {
-            const newAvatarFromServer = await changeAvatar({ avatar: avatarId });
-            updateAvatar(newAvatarFromServer);
-            await queryClient.invalidateQueries({
-                queryKey: USER_QUERY_KEYS.DETAIL,
-            });
-        } catch (error) {
-            console.error('Error changing avatar:', error);
-        }
-    };
-
-    const handleChangeCardback = async (cardbackId: string) => {
-        try {
-            const newCardbackFromServer = await changeCardback({
-                cardback: cardbackId,
-            });
-            updateCardback(newCardbackFromServer);
-            await queryClient.invalidateQueries({
-                queryKey: USER_QUERY_KEYS.DETAIL,
-            });
-        } catch (error) {
-            console.error('Error changing cardback:', error);
-        }
-    };
-
-    // ---- Catalog buckets ----
-    const profileCatalog = assetsCatalogQuery.data?.profile;
-    const cardbackCatalog = assetsCatalogQuery.data?.cardback;
-
-    const profileEquippableIds = useMemo(
-        () => new Set(profileCatalog?.available.map((a) => a.id) ?? []),
-        [profileCatalog]
-    );
-
-    const { standardAvatars, legendaryAvatars, lockedAvatars } = useMemo(() => {
-        const standard: AssetCatalogEntry[] = [];
-        const legendary: AssetCatalogEntry[] = [];
-        for (const a of [
-            ...(profileCatalog?.available ?? []),
-            ...(profileCatalog?.roleLocked ?? []),
-        ]) {
-            if (a.allowedRoles.includes(Role.Common)) {
-                standard.push(a);
-            } else {
-                legendary.push(a);
-            }
-        }
-        standard.sort((a, b) => a.order - b.order);
-        legendary.sort((a, b) => a.order - b.order);
-        return {
-            standardAvatars: standard,
-            legendaryAvatars: legendary,
-            lockedAvatars: profileCatalog?.locked ?? [],
-        };
-    }, [profileCatalog]);
-
-    const cardbackEquippableIds = useMemo(
-        () => new Set(cardbackCatalog?.available.map((a) => a.id) ?? []),
-        [cardbackCatalog]
-    );
-
-    const visibleCardbacks = useMemo(
-        () =>
-            [
-                ...(cardbackCatalog?.available ?? []),
-                ...(cardbackCatalog?.roleLocked ?? []),
-            ].sort((a, b) => a.order - b.order),
-        [cardbackCatalog]
-    );
-    const lockedCardbacks = cardbackCatalog?.locked ?? [];
-
-    // Header preview avatar: lookup storageKey from catalog by current id
-    const currentAvatarStorageKey = useMemo(() => {
-        const id = user?.preferences?.avatar;
-        if (!id || !profileCatalog) return undefined;
-        const all = [
-            ...profileCatalog.available,
-            ...profileCatalog.roleLocked,
-            ...profileCatalog.locked,
-        ];
-        return all.find((a) => a.id === id)?.storageKey;
-    }, [user, profileCatalog]);
-
     if (!user) return null;
 
     const headerRoleRarityIcon = RARITY_ICON_BY_ROLE[user.role];
-
-    const renderAvatarTile = (
-        asset: AssetCatalogEntry,
-        opts: { lockedRedeem?: boolean }
-    ) => {
-        const isSelected = user.preferences?.avatar === asset.id;
-        const disabled = !profileEquippableIds.has(asset.id);
-        return (
-            <button
-                key={asset.id}
-                type="button"
-                onClick={() => !disabled && !isSelected && handleChangeAvatar(asset.id)}
-                disabled={disabled}
-                title={opts.lockedRedeem ? 'Redeemable — coming soon' : undefined}
-                className={cn(
-                    'flex items-center justify-center rounded-lg p-1.5 transition hover:scale-[1.03] hover:bg-white/10',
-                    disabled && 'cursor-not-allowed opacity-50'
-                )}
-            >
-                <PlayerAvatar
-                    avatar={asset.storageKey}
-                    size={72}
-                    borderClassName={
-                        isSelected
-                            ? 'border-[3px] border-primary'
-                            : 'border-2 border-white/30'
-                    }
-                />
-            </button>
-        );
-    };
 
     return (
         <>
@@ -363,7 +239,7 @@ function ProfileTab() {
                     }}
                 >
                     <PlayerAvatar
-                        avatar={currentAvatarStorageKey}
+                        avatar={user.preferences?.avatar}
                         size={88}
                         role={user.role}
                     />
@@ -409,7 +285,7 @@ function ProfileTab() {
                             aria-hidden
                         >
                             <span className="text-[11px] uppercase tracking-wider text-muted-foreground">
-                                Banner — coming soon
+                                Banner &mdash; coming soon
                             </span>
                         </div>
                     </div>
@@ -435,47 +311,8 @@ function ProfileTab() {
 
                     {/* Avatar */}
                     <TabsContent value="avatar" className="mt-4">
-                        <h3 className="text-base font-semibold">
-                            Standard Avatars
-                        </h3>
-                        <div className="mt-3 flex flex-row flex-wrap gap-3 pb-6">
-                            {standardAvatars.map((a) =>
-                                renderAvatarTile(a, {})
-                            )}
-                        </div>
-                        <div className="flex items-center gap-2">
-                            <h3 className="text-base font-semibold">
-                                Legendary Avatars
-                            </h3>
-                            {user.role === Role.Common && (
-                                <span
-                                    title="Upgrade to Legendary to access more avatar profile images"
-                                    className="inline-flex items-center justify-center w-[18px] h-[18px] min-w-[18px] text-xs font-bold rounded bg-white/10 text-primary cursor-help leading-none"
-                                    aria-label="Upgrade to Legendary to access more avatar profile images"
-                                >
-                                    ?
-                                </span>
-                            )}
-                        </div>
-                        <div className="mt-3 flex flex-row flex-wrap gap-3 pb-6">
-                            {legendaryAvatars.map((a) =>
-                                renderAvatarTile(a, {})
-                            )}
-                        </div>
-                        {lockedAvatars.length > 0 && (
-                            <>
-                                <h3 className="text-base font-semibold">
-                                    Redeemable Avatars
-                                </h3>
-                                <div className="mt-3 flex flex-row flex-wrap gap-3 pb-6">
-                                    {lockedAvatars.map((a) =>
-                                        renderAvatarTile(a, {
-                                            lockedRedeem: true,
-                                        })
-                                    )}
-                                </div>
-                            </>
-                        )}
+                        <h3 className="text-base font-semibold mb-3">Avatar</h3>
+                        <CosmeticPicker slot="avatar" />
                     </TabsContent>
 
                     {/* Username */}
@@ -548,55 +385,13 @@ function ProfileTab() {
                                 <p className="text-sm text-foreground max-w-[28rem]">
                                     Card back customization is available for{' '}
                                     <strong>Legendary</strong> and higher
-                                    roles. Upgrade to unlock all card backs and
+                                    roles. Upgrade to unlock more card backs and
                                     support the project.
                                 </p>
                                 <UpgradeButton />
                             </div>
                         )}
-                        <div className="flex flex-wrap justify-center gap-x-2.5 gap-y-3.5 mb-6">
-                            {visibleCardbacks.map((cardback) => {
-                                const isSelected =
-                                    user.preferences?.cardback === cardback.id;
-                                const disabled = !cardbackEquippableIds.has(
-                                    cardback.id
-                                );
-                                return (
-                                    <CardBack
-                                        disabled={disabled}
-                                        key={cardback.id}
-                                        image={`${CDN_ENDPOINT_CATALOG}/${cardback.storageKey}`}
-                                        source={cardback.label ?? cardback.id}
-                                        selected={isSelected}
-                                        onClick={() =>
-                                            !disabled && !isSelected
-                                            && handleChangeCardback(cardback.id)
-                                        }
-                                    />
-                                );
-                            })}
-                        </div>
-                        {lockedCardbacks.length > 0 && (
-                            <>
-                                <h3 className="text-base font-semibold mb-3">
-                                    Redeemable Cardbacks
-                                </h3>
-                                <div className="flex flex-wrap justify-center gap-x-2.5 gap-y-3.5 mb-6">
-                                    {lockedCardbacks.map((cardback) => (
-                                        <CardBack
-                                            disabled
-                                            key={cardback.id}
-                                            image={`${CDN_ENDPOINT_CATALOG}/${cardback.storageKey}`}
-                                            source={
-                                                cardback.label ?? cardback.id
-                                            }
-                                            selected={false}
-                                            onClick={() => undefined}
-                                        />
-                                    ))}
-                                </div>
-                            </>
-                        )}
+                        <CosmeticPicker slot="cardback" />
                     </TabsContent>
 
                     <TabsContent value="banner" className="mt-4">
@@ -715,7 +510,7 @@ function ProfileTab() {
                                                 {description && (
                                                     <span>
                                                         {' '}
-                                                        — {description}
+                                                        &mdash; {description}
                                                     </span>
                                                 )}
                                             </li>

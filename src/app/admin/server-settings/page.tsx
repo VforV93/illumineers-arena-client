@@ -10,7 +10,7 @@ import {
 import { useLorcanaSetsQuery } from '@/app/_hooks/queries/useLorcanaSetsQuery';
 import { useRankingQuery } from '@/app/_hooks/queries/useRankingQuery';
 import { useRankingConfigReloadMutation } from '@/app/_hooks/queries/useRankingConfigReloadMutation';
-import { useAssetsCatalogSeedMutation } from '@/app/_hooks/queries/useAssetsCatalogSeedMutation';
+import { useCatalogRefreshMutation } from '@/app/_hooks/queries';
 import { isSuperModRole } from '@/app/_utils/roleUtils';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/app/_components/ui/card';
 import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
@@ -54,11 +54,11 @@ export default function ServerSettingsPage() {
     };
 
     const {
-        mutate: seedAssetsCatalog,
-        isPending: isSeedingAssets,
-        error: seedAssetsError,
-        data: seedAssetsResult,
-    } = useAssetsCatalogSeedMutation();
+        mutate: refreshCatalog,
+        isPending: isRefreshingCatalog,
+        error: refreshCatalogError,
+        data: refreshCatalogResult,
+    } = useCatalogRefreshMutation();
 
     const setOptions = (lorcanaSets ?? []).map((s) => ({
         value: s.id,
@@ -242,24 +242,24 @@ export default function ServerSettingsPage() {
                                 {isSavingSettings ? 'Saving…' : 'Save'}
                             </AppButton>
                             <AppButton
-                                onClick={() => seedAssetsCatalog()}
-                                disabled={isSeedingAssets}
+                                onClick={() => refreshCatalog()}
+                                disabled={isRefreshingCatalog}
                                 className="min-w-[160px]"
-                                title="Re-applies the canonical default profile/cardback catalog (idempotent)."
+                                title="Refreshes the cosmetics catalog from canonical definitions (idempotent)."
                             >
-                                {isSeedingAssets ? 'Updating…' : 'Update assets catalog'}
+                                {isRefreshingCatalog ? 'Refreshing…' : 'Refresh cosmetics catalog'}
                             </AppButton>
                             {info ? (
                                 <span className="text-xs text-emerald-400">
                                     {info}
                                 </span>
-                            ) : seedAssetsError ? (
+                            ) : refreshCatalogError ? (
                                 <span className="text-xs text-red-300">
-                                    Failed to update assets: {(seedAssetsError as Error).message}
+                                    Failed to refresh catalog: {(refreshCatalogError as Error).message}
                                 </span>
-                            ) : seedAssetsResult ? (
+                            ) : refreshCatalogResult ? (
                                 <span className="text-xs text-emerald-400">
-                                    Upserted {seedAssetsResult.count} assets.
+                                    Refreshed {refreshCatalogResult.count} cosmetic items.
                                 </span>
                             ) : (
                                 <span className="text-xs text-white/40">

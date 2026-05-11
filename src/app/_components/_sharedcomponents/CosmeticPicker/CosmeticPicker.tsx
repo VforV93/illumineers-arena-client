@@ -1,0 +1,209 @@
+'use client';
+
+import * as React from 'react';
+import Image from 'next/image';
+import { useCosmeticPickerQuery, useEquipItemMutation } from '@/app/_hooks/queries';
+import type { ICosmeticPickerEntry, ICosmeticPickerView, Slot } from '@/app/_hooks/data/cosmetics';
+import { CDN_ENDPOINT_CATALOG } from '@/app/_utils/s3Utils';
+import { cn } from '@/lib/utils';
+import PlayerAvatar from '@/app/_components/_sharedcomponents/PlayerAvatar';
+import CardBack from '@/app/_components/_sharedcomponents/Preferences/_subComponents/CardBack';
+
+export interface CosmeticPickerProps {
+    slot: Slot;
+    viewOverride?: ICosmeticPickerView;
+    onEquipped?: (itemKey: string) => void;
+    onShopAction?: (entry: ICosmeticPickerEntry) => void;
+    onRoleAction?: (entry: ICosmeticPickerEntry) => void;
+}
+
+const STATUS_CTA: Record<ICosmeticPickerEntry['status'], string> = {
+    owned: 'Equip',
+    lockedByRole: 'Unlock with role',
+    lockedByShop: 'Buy in shop',
+    lockedByAchievement: 'Earn achievement',
+    lockedByReward: 'Earn through ranked',
+};
+
+export function CosmeticPicker({
+    slot,
+    viewOverride,
+    onEquipped,
+    onShopAction,
+    onRoleAction,
+}: CosmeticPickerProps): React.JSX.Element {
+    const query = useCosmeticPickerQuery(slot);
+    const equip = useEquipItemMutation();
+    const view = viewOverride ?? query.data;
+
+    if (!viewOverride && query.isLoading) {
+        return <div className="text-sm text-muted-foreground p-4">Loading {slot}&hellip;</div>;
+    }
+    if (!view) {
+        return <div className="text-sm text-muted-foreground p-4">No {slot} catalog available.</div>;
+    }
+
+    const handleEquip = async (itemKey: string) => {
+        try {
+            await equip.mutateAsync({ slot, itemKey });
+            if (onEquipped) {
+                onEquipped(itemKey);
+            }
+        } catch (err) {
+            console.error('Equip failed:', err);
+        }
+    };
+
+    const handleShopAction = (entry: ICosmeticPickerEntry) => {
+        if (onShopAction) {
+            onShopAction(entry);
+        } else {
+            window.location.href = '/shop';
+        }
+    };
+
+    const handleRoleAction = (entry: ICosmeticPickerEntry) => {
+        if (onRoleAction) {
+            onRoleAction(entry);
+        }
+    };
+
+    return (
+        <div
+            className={cn(
+                'flex flex-row flex-wrap gap-3',
+                slot === 'cardback' && 'justify-center gap-x-2.5 gap-y-3.5'
+            )}
+            role="grid"
+            aria-label={`${slot} picker`}
+        >
+            {view.items.map((entry) => (
+                <PickerTile
+                    key={entry.catalog.key}
+                    entry={entry}
+                    slot={slot}
+                    onEquip={handleEquip}
+                    onShopAction={handleShopAction}
+                    onRoleAction={handleRoleAction}
+                />
+            ))}
+        </div>
+    );
+}
+
+interface PickerTileProps {
+    entry: ICosmeticPickerEntry;
+    slot: Slot;
+    onEquip: (itemKey: string) => void;
+    onShopAction: (entry: ICosmeticPickerEntry) => void;
+    onRoleAction: (entry: ICosmeticPickerEntry) => void;
+}
+
+function PickerTile({ entry, slot, onEquip, onShopAction, onRoleAction }: PickerTileProps): React.JSX.Element {
+    const { catalog, status, equipped } = entry;
+    const storageKey = catalog.assets.storageKey;
+    const cdnUrl = storageKey !== undefined ? `${CDN_ENDPOINT_CATALOG}/${storageKey}` : undefined;
+    const cta = STATUS_CTA[status];
+    const isOwned = status === 'owned';
+    const isShop = status === 'lockedByShop';
+    const isRoleLocked = status === 'lockedByRole';
+    const tileLabel = catalog.assets.label ?? catalog.key;
+
+    const handleClick = () => {
+        if (isOwned && !equipped) {
+            onEquip(catalog.key);
+        } else if (isShop) {
+            onShopAction(entry);
+        } else if (isRoleLocked) {
+            onRoleAction(entry);
+        }
+    };
+
+    if (slot === 'cardback') {
+        return (
+            <div className="relative">
+                <CardBack
+                    image={cdnUrl ?? ''}
+                    source={tileLabel}
+                    selected={equipped}
+                    disabled={!isOwned}
+                    onClick={handleClick}
+                />
+                <StatusBadge entry={entry} />
+            </div>
+        );
+    }
+    if (slot === 'avatar') {
+        return (
+            <div className="relative flex flex-col items-center">
+                <button
+                    type="button"
+                    onClick={handleClick}
+                    disabled={isOwned && equipped}
+                    className={cn(
+                        'flex items-center justify-center rounded-lg p-1.5 transition hover:scale-[1.03] hover:bg-white/10',
+                        !isOwned && 'cursor-pointer opacity-70',
+                        isOwned && equipped && 'cursor-default'
+                    )}
+                    aria-label={`${tileLabel} (${status})`}
+                >
+                    <PlayerAvatar
+                        avatar={storageKey}
+                        size={72}
+                        borderClassName={equipped ? 'border-[3px] border-primary' : 'border-2 border-white/30'}
+                    />
+                </button>
+                <StatusBadge entry={entry} />
+            </div>
+        );
+    }
+
+    return (
+        <div className="relative flex flex-col items-center w-32 p-2 rounded-lg border border-white/15 bg-white/5">
+            {cdnUrl !== undefined ? (
+                <Image src={cdnUrl} alt={tileLabel} width={120} height={80} className="object-contain" />
+            ) : (
+                <div className="h-20 w-full flex items-center justify-center text-xs text-muted-foreground">
+                    {tileLabel}
+                </div>
+            )}
+            <button
+                type="button"
+                onClick={handleClick}
+                disabled={isOwned && equipped}
+                className={cn(
+                    'mt-2 text-xs px-2 py-1 rounded',
+                    isOwned && !equipped && 'bg-primary text-primary-foreground hover:bg-primary/90',
+                    isOwned && equipped && 'bg-muted text-muted-foreground',
+                    !isOwned && 'bg-white/10 text-foreground hover:bg-white/15'
+                )}
+            >
+                {equipped ? 'Equipped' : cta}
+            </button>
+            <StatusBadge entry={entry} />
+        </div>
+    );
+}
+
+function StatusBadge({ entry }: { entry: ICosmeticPickerEntry }): React.JSX.Element | null {
+    const { status, equipped, requiredRole, shopOffer } = entry;
+    if (status === 'owned' && equipped) {
+        return <span className="absolute -top-1 -right-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-primary text-primary-foreground">Equipped</span>;
+    }
+    if (status === 'lockedByRole' && requiredRole !== undefined) {
+        return <span className="absolute -top-1 -right-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-600 text-white">{requiredRole}</span>;
+    }
+    if (status === 'lockedByShop' && shopOffer) {
+        const tone = shopOffer.affordability === 'affordable' ? 'bg-emerald-600' : shopOffer.affordability === 'almostThere' ? 'bg-yellow-600' : 'bg-red-700';
+        return <span className={cn('absolute -top-1 -right-1 px-1.5 py-0.5 rounded text-[10px] font-semibold text-white', tone)}>{shopOffer.priceTix} Tix</span>;
+    }
+    if (status === 'lockedByAchievement') {
+        return <span className="absolute -top-1 -right-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-purple-700 text-white">Achievement</span>;
+    }
+    if (status === 'lockedByReward') {
+        return <span className="absolute -top-1 -right-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-blue-700 text-white">Earn</span>;
+    }
+    return null;
+}
+
+export default CosmeticPicker;
