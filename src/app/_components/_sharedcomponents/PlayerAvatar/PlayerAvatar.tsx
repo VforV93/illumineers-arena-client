@@ -70,7 +70,7 @@ const PlayerAvatar: React.FC<PlayerAvatarProps> = ({
     sx,
     ...rest
 }) => {
-    const avatarPath = avatar ? role === Role.Bot ? `/lorcana/avatar/${avatar}` :  `${CDN_ENDPOINT_CATALOG}/${avatar}` : FALLBACK_AVATAR;
+    const avatarPath = avatar ? `${CDN_ENDPOINT_CATALOG}/${avatar}` : FALLBACK_AVATAR;
     const sizeValue = typeof size === 'number' ? `${size}px` : size;
     const borderSizeValue = typeof borderSize === 'number' ? `${borderSize}px` : borderSize;
     const borderColor = roles_colors[role];
