@@ -12,14 +12,17 @@ import {
     parseSetId
 } from '@/app/_components/_sharedcomponents/Cards/cardUtils';
 import { Rarity } from '../_components/_sharedcomponents/Cards/CardTypes';
+import {
+    DEFAULT_CARDBACK_PUBLIC_PATH,
+    DEFAULT_CARDBACK_STORAGE_KEY,
+} from '@/app/_constants/defaultCardback';
 
 export const s3ImageURL = (path: string) => {
     return path;
 };
 
 const CDN_ENDPOINT = 'https://illumineers-arena-cards.ams3.digitaloceanspaces.com';
-export const CDN_ENDPOINT_CATALOG = 'https://illumineers-arena-cards.ams3.digitaloceanspaces.com/catalog';
-
+export const CDN_ENDPOINT_CATALOG = `${CDN_ENDPOINT}/catalog`;
 
 export const s3URLByServerCardData = (card: IServerCardData) => {
     const id = card.variant_card_id ? card.variant_card_id : card.id;
@@ -28,7 +31,7 @@ export const s3URLByServerCardData = (card: IServerCardData) => {
 
 export const s3URLByCard = (
     card: ICardData | ISetCode | IPreviewCard | IServerCardData,
-    cardStyle: CardStyle = CardStyle.Plain, cardback: string = 'cardback/default/lorcana.webp') => {
+    cardStyle: CardStyle = CardStyle.Plain, cardback: string = DEFAULT_CARDBACK_STORAGE_KEY) => {
     // Check for both camelCase (ICardData) and snake_case (IServerCardData)
     const variantId = (card as ICardData).variant?.variantCardId ?? (card as IServerCardData).variant_card_id;
     const id = variantId || (card as ICardData).id;
@@ -49,7 +52,7 @@ export const s3URLByCardId = (id: string, cardStyle: CardStyle = CardStyle.Plain
 }
 
 export const s3CardImageURL = (card: ICardData | IServerCardData | ISetCode | IPreviewCard, cardStyle: CardStyle = CardStyle.Plain) => {
-    if (((isGameCard(card) || isSetCodeCard(card) || isPreviewCard(card)) && !card?.setId) && !card?.id) return s3ImageURL('/lorcana/cardback/default/lorcana.webp');
+    if (((isGameCard(card) || isSetCodeCard(card) || isPreviewCard(card)) && !card?.setId) && !card?.id) return s3ImageURL(DEFAULT_CARDBACK_PUBLIC_PATH);
 
     // we check which type it is
     const isGameOrSetCard = isGameCard(card) || isSetCodeCard(card) || isPreviewCard(card);

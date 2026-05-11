@@ -9,6 +9,7 @@ import FormattedText from '../../FormattedText';
 import GameCard from '../../Cards/GameCard';
 import { CardStyle, ICardData } from '../../Cards/CardTypes';
 import { PlayerTimerBadge } from '@/app/_components/_sharedcomponents/PlayerTimer/PlayerTimerBadge';
+import { DEFAULT_CARDBACK_STORAGE_KEY } from '@/app/_constants/defaultCardback';
 
 interface ChooseModalPopupModalProps {
     data: ChooseModalPopupType;
@@ -30,7 +31,7 @@ export const ChooseModalPopupModal = ({ data }: ChooseModalPopupModalProps) => {
     const { sendGameMessage, gameState, connectedPlayer, getOpponent } = useGame();
     const { user } = useUser();
     const { minimizedPopups, setPopupMinimized } = usePopup();
-    const cardback = user?.preferences?.cardback ?? 'cardback/default/lorcana.webp';
+    const cardback = user?.preferences?.cardback ?? DEFAULT_CARDBACK_STORAGE_KEY;
     const playerState = gameState?.players?.[connectedPlayer];
     const timeRemaining = playerState?.timeRemaining as number | undefined;
     const timeRemainingStatus = playerState?.timeRemainingStatus as string | undefined;

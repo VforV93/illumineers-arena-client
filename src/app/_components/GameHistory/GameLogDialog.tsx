@@ -19,6 +19,7 @@ import type {
 import { ChatObjectType } from "@/app/_components/_sharedcomponents/Chat/ChatTypes";
 import { useCardPreview } from "@/app/_hooks/useCardPreview";
 import CardPreviewPopover from "@/app/_components/_sharedcomponents/Cards/CardPreviewPopover";
+import { DEFAULT_CARDBACK_PUBLIC_PATH } from "@/app/_constants/defaultCardback";
 import { s3SimpleCardImageURL } from "@/app/_utils/s3Utils";
 
 interface GameLogDialogProps {
@@ -76,7 +77,7 @@ function cardImageUrlFromChatObject(item: IChatObject): string {
             String(item.setId.number)
         );
     }
-    return "/lorcana/cardback/default/lorcana.webp";
+    return DEFAULT_CARDBACK_PUBLIC_PATH;
 }
 
 export const GameLogDialog: React.FC<GameLogDialogProps> = ({

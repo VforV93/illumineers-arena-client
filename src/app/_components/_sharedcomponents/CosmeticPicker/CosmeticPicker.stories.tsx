@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { DEFAULT_CARDBACK_STORAGE_KEY } from '@/app/_constants/defaultCardback';
 import { CosmeticPicker } from './CosmeticPicker';
 import type { ICosmeticPickerView } from '@/app/_hooks/data/cosmetics';
 import { Role } from '@/app/_utils/roleUtils';
@@ -64,7 +65,7 @@ export const CardbackSlot: Story = {
             slot: 'cardback',
             items: [
                 {
-                    catalog: { key: 'cardback.default', slot: 'cardback', rarity: 'common', tags: [], assets: { storageKey: 'cardback/default/lorcana.webp', label: 'Default' }, enabled: true, roleGrants: [Role.Common, Role.Legendary], displayOrder: 1, createdAt: '2026-01-01' },
+                    catalog: { key: 'cardback.default', slot: 'cardback', rarity: 'common', tags: [], assets: { storageKey: DEFAULT_CARDBACK_STORAGE_KEY, label: 'Default' }, enabled: true, roleGrants: [Role.Common, Role.Legendary], displayOrder: 1, createdAt: '2026-01-01' },
                     status: 'owned', equipped: true,
                 },
                 {

@@ -13,6 +13,7 @@ import useHandleCards from '../_components/Gameboard/_subcomponents/useHandleCar
 import { useGame } from '../_contexts/Game.context';
 import { useRouter } from 'next/navigation';
 import { MatchType } from '../_constants/constants';
+import { DEFAULT_CARDBACK_STORAGE_KEY } from '../_constants/defaultCardback';
 
 import { useSoundHandler } from '../_hooks/useSoundHandler';
 import { GamesToWinMode } from '../_constants/constants';
@@ -195,8 +196,8 @@ function GameBoardNewLayout() {
 
     const playerLore = gameState.players[connectedPlayer]?.lore || 0;
     const opponentLore = gameState.players[opponentPlayer]?.lore || 0;
-    const playerCardback = gameState?.players[connectedPlayer]?.user?.settings?.cardback || 'cardback/default/lorcana.webp';
-    const opponentCardback = gameState?.players[opponentPlayer]?.user?.settings?.cardback || 'cardback/default/lorcana.webp';
+    const playerCardback = gameState?.players[connectedPlayer]?.user?.settings?.cardback || DEFAULT_CARDBACK_STORAGE_KEY;
+    const opponentCardback = gameState?.players[opponentPlayer]?.user?.settings?.cardback || DEFAULT_CARDBACK_STORAGE_KEY;
     const playerHand = gameState.players[connectedPlayer]?.cardPiles?.hand || [];
     const opponentHand = gameState.players[opponentPlayer]?.cardPiles?.hand || [];
     const playerInkwell = gameState.players[connectedPlayer]?.cardPiles?.inkwell || [];
