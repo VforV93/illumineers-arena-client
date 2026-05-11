@@ -19,6 +19,7 @@ type Story = StoryObj<typeof PrizeWall>;
 
 const fixture: IShopRotationView = {
     rotationId: 'dev:default',
+    version: 1,
     startsAt: new Date(Date.now() - 3600_000).toISOString(),
     endsAt: new Date(Date.now() + 7 * 86400_000).toISOString(),
     segments: {

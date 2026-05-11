@@ -72,7 +72,7 @@ export function PrizeWall({ rotationOverride, walletBalanceOverride }: PrizeWall
         }
         setErrorMessage(undefined);
         try {
-            const result = await purchaseMutation.mutateAsync({ itemKey: pending.itemKey, expectedPriceTix: pending.priceTix });
+            const result = await purchaseMutation.mutateAsync({ itemKey: pending.itemKey, expectedPriceTix: pending.priceTix, rotationVersion: rotation.version });
             if (result.success) {
                 setPending(null);
             } else {

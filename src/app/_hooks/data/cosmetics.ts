@@ -83,6 +83,7 @@ export interface IShopOffer {
 
 export interface IShopRotationView {
     rotationId: string;
+    version: number;
     startsAt: string;
     endsAt: string;
     segments: { featured: string[]; standard: string[]; premium: string[] };
@@ -127,8 +128,8 @@ export interface IPurchaseResponse {
     message?: string;
 }
 
-export const purchaseShopItem = async (itemKey: string, expectedPriceTix: number): Promise<IPurchaseResponse> => {
-    return apiClient.post<IPurchaseResponse>('/shop/purchase', { itemKey, expectedPriceTix });
+export const purchaseShopItem = async (itemKey: string, expectedPriceTix: number, rotationVersion: number): Promise<IPurchaseResponse> => {
+    return apiClient.post<IPurchaseResponse>('/shop/purchase', { itemKey, expectedPriceTix, rotationVersion });
 };
 
 export const refreshCatalog = async (): Promise<{ success: boolean; count: number }> => {
