@@ -28,11 +28,12 @@ export function getPlayerTimerDisplayStyle(isWarning: boolean, isDanger: boolean
 interface PlayerTimerBadgeProps {
     timeRemaining: number | undefined;
     timeRemainingStatus?: string;
+    isPaused?: boolean;
     className?: string;
 }
 
-export function PlayerTimerBadge({ timeRemaining, timeRemainingStatus, className }: PlayerTimerBadgeProps) {
-    const { countdown, isWarning, isDanger } = usePlayerTimer(timeRemaining ?? 0, timeRemainingStatus);
+export function PlayerTimerBadge({ timeRemaining, timeRemainingStatus, isPaused, className }: PlayerTimerBadgeProps) {
+    const { countdown, isWarning, isDanger } = usePlayerTimer(timeRemaining ?? 0, timeRemainingStatus, isPaused);
 
     if (countdown === undefined) return null;
 
