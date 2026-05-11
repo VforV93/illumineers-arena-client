@@ -195,8 +195,8 @@ function GameBoardNewLayout() {
 
     const playerLore = gameState.players[connectedPlayer]?.lore || 0;
     const opponentLore = gameState.players[opponentPlayer]?.lore || 0;
-    const playerCardback = gameState?.players[connectedPlayer]?.user?.settings?.cardback || 'cardbacks/card-back-1.webp';
-    const opponentCardback = gameState?.players[opponentPlayer]?.user?.settings?.cardback || 'cardbacks/card-back-1.webp';
+    const playerCardback = gameState?.players[connectedPlayer]?.user?.settings?.cardback || 'cardback/default/lorcana.webp';
+    const opponentCardback = gameState?.players[opponentPlayer]?.user?.settings?.cardback || 'cardback/default/lorcana.webp';
     const playerHand = gameState.players[connectedPlayer]?.cardPiles?.hand || [];
     const opponentHand = gameState.players[opponentPlayer]?.cardPiles?.hand || [];
     const playerInkwell = gameState.players[connectedPlayer]?.cardPiles?.inkwell || [];

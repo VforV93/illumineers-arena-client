@@ -11,7 +11,7 @@ export default meta;
 
 type Story = StoryObj<typeof CardBack>;
 
-const defaultImage = '/lorcana/cardbacks/card-back-1.webp';
+const defaultImage = '/lorcana/cardback/default/lorcana.webp';
 
 export const Default: Story = {
     args: {

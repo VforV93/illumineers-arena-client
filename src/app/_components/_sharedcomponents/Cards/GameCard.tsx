@@ -43,7 +43,7 @@ interface IGameCardProps {
 // ---------------------------------------------------------------------------
 
 const ImageWithFallback = (props: ImageProps) => {
-    const fallbackSrc = '/lorcana/cardbacks/card-back-1.webp';
+    const fallbackSrc = '/lorcana/cardback/default/lorcana.webp';
     const [error, setError] = useState(false);
 
     return (
@@ -464,7 +464,7 @@ const GameCard: React.FC<IGameCardProps> = ({
     subcards: _subcards = [],
     disabled = false,
     isFading = false,
-    cardback = 'cardbacks/card-back-1.webp',
+    cardback = 'cardback/default/lorcana.webp',
     preservePopupsOnClick = false,
     handDragArmedUuid,
 }) => {

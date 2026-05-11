@@ -12,7 +12,7 @@ type Story = StoryObj<typeof PrizeWallItemCard>;
 const baseArgs = {
     itemKey: 'cardback.azurite-sea',
     label: 'Azurite Sea',
-    storageKey: 'cardbacks/card-back-4.webp',
+    storageKey: 'cardback/set/azs.webp',
     priceTix: 100,
     perUserRemaining: 1,
     isPurchasing: false,

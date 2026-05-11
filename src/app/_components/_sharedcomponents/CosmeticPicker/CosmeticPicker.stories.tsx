@@ -16,11 +16,11 @@ const avatarFixture: ICosmeticPickerView = {
     slot: 'avatar',
     items: [
         {
-            catalog: { key: 'avatar.common.001', slot: 'avatar', rarity: 'common', tags: [], assets: { storageKey: 'avatar/common/profile-1.webp', label: 'Common 1' }, enabled: true, roleGrants: [Role.Common, Role.Legendary], displayOrder: 1, createdAt: '2026-01-01' },
+            catalog: { key: 'avatar.common.001', slot: 'avatar', rarity: 'common', tags: [], assets: { storageKey: 'avatar/common/115_tfc/avatar.webp', label: 'Common 1' }, enabled: true, roleGrants: [Role.Common, Role.Legendary], displayOrder: 1, createdAt: '2026-01-01' },
             status: 'owned', equipped: true,
         },
         {
-            catalog: { key: 'avatar.common.002', slot: 'avatar', rarity: 'common', tags: [], assets: { storageKey: 'avatar/common/profile-2.webp', label: 'Common 2' }, enabled: true, roleGrants: [Role.Common, Role.Legendary], displayOrder: 2, createdAt: '2026-01-01' },
+            catalog: { key: 'avatar.common.002', slot: 'avatar', rarity: 'common', tags: [], assets: { storageKey: 'avatar/common/190_tfc/avatar.webp', label: 'Common 2' }, enabled: true, roleGrants: [Role.Common, Role.Legendary], displayOrder: 2, createdAt: '2026-01-01' },
             status: 'owned', equipped: false,
         },
         {
@@ -64,11 +64,11 @@ export const CardbackSlot: Story = {
             slot: 'cardback',
             items: [
                 {
-                    catalog: { key: 'cardback.default', slot: 'cardback', rarity: 'common', tags: [], assets: { storageKey: 'cardbacks/card-back-1.webp', label: 'Default' }, enabled: true, roleGrants: [Role.Common, Role.Legendary], displayOrder: 1, createdAt: '2026-01-01' },
+                    catalog: { key: 'cardback.default', slot: 'cardback', rarity: 'common', tags: [], assets: { storageKey: 'cardback/default/lorcana.webp', label: 'Default' }, enabled: true, roleGrants: [Role.Common, Role.Legendary], displayOrder: 1, createdAt: '2026-01-01' },
                     status: 'owned', equipped: true,
                 },
                 {
-                    catalog: { key: 'cardback.azurite-sea', slot: 'cardback', rarity: 'legendary', tags: [], assets: { storageKey: 'cardbacks/card-back-4.webp', label: 'Azurite Sea' }, enabled: true, roleGrants: [Role.Legendary], displayOrder: 4, createdAt: '2026-01-01' },
+                    catalog: { key: 'cardback.azurite-sea', slot: 'cardback', rarity: 'legendary', tags: [], assets: { storageKey: 'cardback/set/azs.webp', label: 'Azurite Sea' }, enabled: true, roleGrants: [Role.Legendary], displayOrder: 4, createdAt: '2026-01-01' },
                     status: 'lockedByShop', equipped: false,
                     shopOffer: { rotationId: 'dev:default', priceTix: 100, affordability: 'affordable', perUserRemaining: 1 },
                 },

@@ -76,7 +76,7 @@ function cardImageUrlFromChatObject(item: IChatObject): string {
             String(item.setId.number)
         );
     }
-    return "/lorcana/cardbacks/card-back-1.webp";
+    return "/lorcana/cardback/default/lorcana.webp";
 }
 
 export const GameLogDialog: React.FC<GameLogDialogProps> = ({

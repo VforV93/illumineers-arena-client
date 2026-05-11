@@ -13,7 +13,7 @@ const mockLobbyUsers: ILobbyUserProps[] = [
         username: 'Player One',
         ready: false,
         deck: { leader: [], base: [], deckCards: [], sideboard: [] },
-        avatar: 'http://localhost:3000/lorcana/avatar/common/profile-1.webp',
+        avatar: 'http://localhost:3000/lorcana/avatar/common/115_tfc/avatar.webp',
         role: Role.Legendary,
     },
     {
@@ -21,7 +21,7 @@ const mockLobbyUsers: ILobbyUserProps[] = [
         username: 'Player Two',
         ready: false,
         deck: { leader: [], base: [], deckCards: [], sideboard: [] },
-        avatar: 'http://localhost:3000/lorcana/avatar/common/profile-2.webp',
+        avatar: 'http://localhost:3000/lorcana/avatar/common/190_tfc/avatar.webp',
         role: Role.Common,
     },
 ];
