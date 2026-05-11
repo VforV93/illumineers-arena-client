@@ -41,12 +41,8 @@ export interface IUserContextType {
     login: (provider: 'google' | 'discord', callbackUrl?: string) => void;
     devLogin: (user: 'Order66' | 'ThisIsTheWay', callbackUrl?: string) => void;
     logout: () => void;
-    updateUsername: (username: string) => void
-    updateWelcomeMessage: () => void
-    updateAvatar: (avatarPath: string) => void
-    updateCardback: (cardbackPath: string) => void
-    updateDice: (dice: DiceCustomization) => void
-    updateBackground: (backgroundId: string) => void
+    updateUsername: (username: string) => void;
+    updateWelcomeMessage: () => void;
 }
 
 // NextAuth module augmentation lives in src/next-auth.d.ts. Do not declare

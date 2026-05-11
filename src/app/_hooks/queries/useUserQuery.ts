@@ -1,4 +1,12 @@
-import { useEffect, useState } from 'react';
+import {
+    useCallback,
+    useEffect,
+    useMemo,
+    useRef,
+    useState,
+    type Dispatch,
+    type SetStateAction,
+} from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useSession, signOut } from 'next-auth/react';
 import {
@@ -7,7 +15,7 @@ import {
     setUsernameOnServer,
     setWelcomeUpdateMessage,
 } from '@/app/_hooks/data/users';
-import { IUser, IUserContextType, Preferences } from '@/app/_contexts/UserTypes';
+import { IUserContextType, Preferences } from '@/app/_contexts/UserTypes';
 import { USER_QUERY_KEYS } from './queryKeys';
 import { Role } from '@/app/_utils/roleUtils';
 
@@ -25,7 +33,9 @@ interface UserData {
  */
 export const useUserQuery = () => {
     const { data: session, status, update } = useSession();
-    const [user, setUser] = useState<IUserContextType['user']>(null);
+    /** Local full user while optimistically ahead of the last React Query payload */
+    const [localOverride, setLocalOverride] =
+        useState<IUserContextType['user']>(null);
 
     const query = useQuery<UserData>({
         queryKey: USER_QUERY_KEYS.DETAIL,
@@ -39,10 +49,71 @@ export const useUserQuery = () => {
         staleTime: 60 * 1000, // 1 minute - user data doesn't change often
     });
 
+    const serverUser = useMemo((): IUserContextType['user'] => {
+        if (status !== 'authenticated' || !session?.user || !query.data) {
+            return null;
+        }
+        return {
+            id: query.data.id,
+            username: query.data.username,
+            email: session.user.email || null,
+            provider: session.user.provider || null,
+            showWelcomeMessage: query.data.showWelcomeMessage,
+            createdAt: query.data.createdAt,
+            authenticated: true,
+            preferences: query.data.preferences,
+            role: query.data.role,
+        };
+    }, [status, session?.user, query.data]);
+
+    const prevQueryDataRef = useRef(query.data);
+
+    // Drop optimistic user when the React Query payload changes; defer setState
+    // (see DiceRollPopup). Ref + effect avoids "refs during render" and
+    // redundant clears when deps are unchanged by reference.
     useEffect(() => {
-        // Only run when authenticated to avoid race conditions during login/logout
+        if (prevQueryDataRef.current === query.data) {
+            return;
+        }
+        prevQueryDataRef.current = query.data;
+        const t = setTimeout(() => {
+            setLocalOverride(null);
+        }, 0);
+        return () => clearTimeout(t);
+    }, [query.data]);
+
+    useEffect(() => {
+        if (status === 'authenticated') {
+            return;
+        }
+        const t = setTimeout(() => {
+            setLocalOverride(null);
+        }, 0);
+        return () => clearTimeout(t);
+    }, [status]);
+
+    const user = useMemo((): IUserContextType['user'] => {
         if (status !== 'authenticated') {
-            setUser(null);
+            return null;
+        }
+        return localOverride ?? serverUser;
+    }, [status, localOverride, serverUser]);
+
+    const setUser: Dispatch<SetStateAction<IUserContextType['user']>> =
+        useCallback(
+            (updateFn) => {
+                setLocalOverride((prevOverride) => {
+                    const base = prevOverride ?? serverUser;
+                    return typeof updateFn === 'function'
+                        ? updateFn(base)
+                        : updateFn;
+                });
+            },
+            [serverUser],
+        );
+
+    useEffect(() => {
+        if (status !== 'authenticated') {
             return;
         }
 
@@ -51,8 +122,7 @@ export const useUserQuery = () => {
         if (query.error) {
             const message =
                 (query.error as Error).message ||
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                ((query.error as any)?.message ?? '');
+                ((query.error as { message?: string })?.message ?? '');
             if (message && message.includes('Authentication failed')) {
                 console.log(
                     'Server returned 401 - token expired, logging out user (useUserQuery)',
@@ -68,23 +138,8 @@ export const useUserQuery = () => {
             }
         }
 
-        // Sync userId into the NextAuth session and local user state when data is available
-        if (session?.user && query.data) {
-            if (session.user.userId !== query.data.id) {
-                update({ userId: query.data.id });
-            }
-
-            setUser({
-                id: query.data.id,
-                username: query.data.username,
-                email: session.user.email || null,
-                provider: session.user.provider || null,
-                showWelcomeMessage: query.data.showWelcomeMessage,
-                createdAt: query.data.createdAt,
-                authenticated: true,
-                preferences: query.data.preferences,
-                role: query.data.role,
-            });
+        if (session?.user && query.data && session.user.userId !== query.data.id) {
+            update({ userId: query.data.id });
         }
 
         if (needsLogout) {
