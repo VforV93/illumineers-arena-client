@@ -11,11 +11,11 @@ import CardBack from '@/app/_components/_sharedcomponents/Preferences/_subCompon
 import { Role, roles_colors } from '@/app/_utils/roleUtils';
 
 
-type AvatarGroup = 'Redeemed' | 'Standard' | 'Legendary';
+type Group = 'Redeemed' | 'Standard' | 'Legendary';
 
-const AVATAR_GROUPS: AvatarGroup[] = ['Redeemed', 'Standard', 'Legendary'];
+const GROUPS: Group[] = ['Redeemed', 'Standard', 'Legendary'];
 
-const AVATAR_GROUP_LABELS: Record<AvatarGroup, string> = {
+const GROUP_LABELS: Record<Group, string> = {
     Redeemed: 'Redeemed',
     Standard: 'Standard',
     Legendary: 'Legendary',
@@ -27,7 +27,7 @@ const AVATAR_GROUP_LABELS: Record<AvatarGroup, string> = {
  * with no roleGrants (or only role-restricted to high tiers) fall through to
  * 'Special'.
  */
-function deriveAvatarGroup(roleGrants: Role[] | undefined): AvatarGroup {
+function deriveAvatarGroup(roleGrants: Role[] | undefined): Group {
     if (roleGrants !== undefined && roleGrants.length > 0) {
         if (roleGrants.includes(Role.Common)) {
             return 'Standard';
@@ -111,7 +111,7 @@ export function CosmeticPicker({
     );
 
     if (slot === 'avatar' || slot === 'cardback') {
-        const buckets = new Map<AvatarGroup, ICosmeticPickerEntry[]>();
+        const buckets = new Map<Group, ICosmeticPickerEntry[]>();
         for (const entry of view.items) {
             const group = deriveAvatarGroup(entry.catalog.roleGrants);
             const list = buckets.get(group) ?? [];
@@ -121,7 +121,7 @@ export function CosmeticPicker({
 
         return (
             <div className="flex flex-col gap-6">
-                {AVATAR_GROUPS.map((tier) => {
+                {GROUPS.map((tier) => {
                     const items = buckets.get(tier) ?? [];
                     if (items.length === 0) {
                         return null;
@@ -130,7 +130,7 @@ export function CosmeticPicker({
                         <div key={tier}>
                             <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 mb-3">
                                 <h3 className="text-base font-semibold">
-                                    {AVATAR_GROUP_LABELS[tier]} {slotPlural(slot)}
+                                    {GROUP_LABELS[tier]} {slotPlural(slot)}
                                 </h3>
                                 {tier === 'Legendary' && role === Role.Common && (
                                     <span
@@ -217,7 +217,6 @@ function PickerTile({ entry, slot, onEquip, onShopAction, onRoleAction, hideRole
                     disabled={!isOwned}
                     onClick={handleClick}
                 />
-                <StatusBadge entry={entry} hideRoleBadge={hideRoleBadge} />
             </div>
         );
     }
@@ -240,7 +239,6 @@ function PickerTile({ entry, slot, onEquip, onShopAction, onRoleAction, hideRole
                         borderClassName={equipped ? 'border-[3px] border-primary' : 'border-2 border-white/30'}
                     />
                 </button>
-                <StatusBadge entry={entry} hideRoleBadge={hideRoleBadge} />
             </div>
         );
     }
@@ -267,55 +265,8 @@ function PickerTile({ entry, slot, onEquip, onShopAction, onRoleAction, hideRole
             >
                 {equipped ? 'Equipped' : cta}
             </button>
-            <StatusBadge entry={entry} hideRoleBadge={hideRoleBadge} />
         </div>
     );
-}
-
-function StatusBadge({
-    entry,
-    hideRoleBadge = false,
-}: {
-    entry: ICosmeticPickerEntry;
-    hideRoleBadge?: boolean;
-}): React.JSX.Element | null {
-    const { status, requiredRole, shopOffer } = entry;
-
-    if (status === 'lockedByRole' && requiredRole !== undefined && !hideRoleBadge) {
-        return (
-            <span className="absolute -top-1 -right-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-600 text-white">
-                {requiredRole}
-            </span>
-        );
-    }
-    if (status === 'lockedByShop' && shopOffer) {
-        const tone =
-            shopOffer.affordability === 'affordable'
-                ? 'bg-emerald-600'
-                : shopOffer.affordability === 'almostThere'
-                    ? 'bg-yellow-600'
-                    : 'bg-red-700';
-        return (
-            <span className={cn('absolute -top-1 -right-1 px-1.5 py-0.5 rounded text-[10px] font-semibold text-white', tone)}>
-                {shopOffer.priceTix} Tix
-            </span>
-        );
-    }
-    if (status === 'lockedByAchievement') {
-        return (
-            <span className="absolute -top-1 -right-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-purple-700 text-white">
-                Achievement
-            </span>
-        );
-    }
-    if (status === 'lockedByReward') {
-        return (
-            <span className="absolute -top-1 -right-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-blue-700 text-white">
-                Earn
-            </span>
-        );
-    }
-    return null;
 }
 
 export default CosmeticPicker;

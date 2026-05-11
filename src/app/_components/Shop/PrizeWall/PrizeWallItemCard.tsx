@@ -48,7 +48,7 @@ export function PrizeWallItemCard({ label, storageKey, priceTix, affordability, 
                 ) : (
                     <div className="absolute inset-0 flex items-center justify-center text-xs text-muted-foreground">{label}</div>
                 )}
-                {!owned && (
+                {!owned && affordability !== 'premium' && (
                     <span className={cn('absolute top-1 right-1 px-1.5 py-0.5 rounded text-[10px] font-semibold text-white', AFFORDABILITY_TONE[affordability])}>
                         {AFFORDABILITY_LABEL[affordability]}
                     </span>
