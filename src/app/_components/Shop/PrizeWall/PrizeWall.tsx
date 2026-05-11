@@ -118,7 +118,7 @@ export function PrizeWall({ rotationOverride, walletBalanceOverride }: PrizeWall
                             <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:text-sm">
                                 Balance
                             </span>
-                            <span className="font-mono text-sm font-semibold tabular-nums text-[#14d929] sm:text-base">
+                            <span className="font-mono text-sm font-semibold tabular-nums text-[#00ffc8] sm:text-base">
                                 {walletBalance}
                             </span>
                             <span className="text-xs font-normal text-muted-foreground sm:text-sm">Tix</span>
