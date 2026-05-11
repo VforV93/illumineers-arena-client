@@ -35,7 +35,7 @@ export const HomePageVariant: Story = {
     args: {
         isPreferenceOpen: true,
         sidebarOpen: false,
-        tabs: ['general', 'soundOptions', 'cardBacks', 'gameOptions', 'blockList', 'keyboardShortcuts', 'logout'],
+        tabs: ['profile', 'general', 'soundOptions', 'gameOptions', 'blockList', 'keyboardShortcuts', 'logout'],
         variant: 'homePage',
         title: 'Preferences',
         subtitle: 'Manage your account and game settings',
@@ -46,7 +46,7 @@ export const GameBoardVariant: Story = {
     args: {
         isPreferenceOpen: true,
         sidebarOpen: true,
-        tabs: ['currentGame', 'general', 'soundOptions', 'cardBacks', 'gameOptions', 'blockList', 'keyboardShortcuts', 'logout'],
+        tabs: ['currentGame', 'profile', 'general', 'soundOptions', 'gameOptions', 'blockList', 'keyboardShortcuts', 'logout'],
         variant: 'gameBoard',
         preferenceToggle: () => {},
     },

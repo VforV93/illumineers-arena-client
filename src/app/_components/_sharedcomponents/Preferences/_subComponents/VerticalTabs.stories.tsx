@@ -32,9 +32,9 @@ type Story = StoryObj<typeof VerticalTabs>;
 export const Default: Story = {
     args: {
         tabs: [
+            'profile',
             'general',
             'soundOptions',
-            'cardBacks',
             'gameOptions',
             'blockList',
             'keyboardShortcuts',
@@ -51,7 +51,7 @@ export const Default: Story = {
 
 export const HomePageTabs: Story = {
     args: {
-        tabs: ['general', 'soundOptions', 'cardBacks', 'logout'],
+        tabs: ['profile', 'general', 'soundOptions', 'logout'],
         variant: 'homePage',
     },
     render: (args) => (
