@@ -210,7 +210,7 @@ export default function GameSidebarDesktop({
             <Box sx={styles.playerCard}>
                 <PlayerAvatarWithName name={playerName} avatar={playerAvatar} role={playerRole} variant="extended" />
                 <Box sx={{ marginLeft: 'auto', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '2px' }}>
-                    {!!playerTimeRemaining && (
+                    {playerTimeRemaining !== undefined && (
                         <Typography sx={playerTimerSx}>{formatTime(playerCountdown)}</Typography>
                     )}
                 </Box>
@@ -329,7 +329,7 @@ export default function GameSidebarDesktop({
                                     nameOnLeft
                                 />
                             </Box>
-                            {!!playerTimeRemaining && (
+                            {playerTimeRemaining !== undefined && (
                                 <Typography sx={{ ...playerTimerSx, fontSize: '0.75rem', textAlign: 'center', marginLeft: 0 }}>{formatTime(playerCountdown)}</Typography>
                             )}
                             {initialCompact && <LoreCounter count={playerLore} isCompact />}

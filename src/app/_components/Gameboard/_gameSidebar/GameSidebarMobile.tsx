@@ -189,7 +189,7 @@ export default function GameSidebarMobile({
                 <PlayerAvatar avatar={playerAvatar} size="3rem" role={playerRole} />
                 <Typography sx={{ flex: 1, fontWeight: 500, fontSize: '0.875rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{playerName}</Typography>
                 <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '2px' }}>
-                    {!!playerTimeRemaining && (
+                    {playerTimeRemaining !== undefined && (
                         <Typography sx={playerTimerSx}>{formatTime(playerCountdown)}</Typography>
                     )}
                 </Box>
@@ -359,7 +359,7 @@ export default function GameSidebarMobile({
                         </>
                     ) : (
                         <>
-                            {!!playerTimeRemaining && (
+                            {playerTimeRemaining !== undefined && (
                                 <Typography sx={{ ...playerTimerSx, fontSize: '0.9rem', marginRight: '0.75rem' }}>{formatTime(playerCountdown)}</Typography>
                             )}
                             <Box sx={{ flexShrink: 1, minWidth: 0 }}>
