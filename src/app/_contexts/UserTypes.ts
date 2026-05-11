@@ -1,4 +1,7 @@
 import { Role } from "../_utils/roleUtils";
+import type { DiceCustomization } from "@/app/_constants/diceCustomization";
+
+export type { DiceCustomization };
 
 export interface IUser {
     id?: string;
@@ -25,6 +28,7 @@ export interface Preferences {
     cardback?: string;
     background?: string;
     avatar: string;
+    dice?: DiceCustomization;
 }
 
 export interface LocalStoragePreferences {
@@ -41,6 +45,7 @@ export interface IUserContextType {
     updateWelcomeMessage: () => void
     updateAvatar: (avatarPath: string) => void
     updateCardback: (cardbackPath: string) => void
+    updateDice: (dice: DiceCustomization) => void
     updateBackground: (backgroundId: string) => void
 }
 

@@ -21,6 +21,9 @@ export type DiceFaceVariant =
     /** Large numeric character centred on the face. */
     | 'number';
 
+/** Resting orientation: `play` shows one face head‑on (game UI); `showcase` is an isometric 3‑face view (e.g. style picker). */
+export type DicePresentation = 'play' | 'showcase';
+
 export interface DiceProps extends React.CSSProperties {
     /** Rolling animation duration in milliseconds. Default: 1000 */
     rollingTime?: number;
@@ -58,8 +61,14 @@ export interface DiceProps extends React.CSSProperties {
     faceVariant?: DiceFaceVariant;
     /** Font size for the number variant as a CSS value. Default: '45%' */
     numberFontSize?: string;
-    /** Text colour for the number variant. Default: '#000' */
+    /** Text / pip colour for dots and number variant. Default: '#000' */
     numberColor?: string;
+    /** Optional face-6 content (resolved glyph); when set, replaces dots/digit on face 6 only */
+    customSixGlyph?: React.ReactNode;
+    /**
+     * `play` — one face toward the camera (default). `showcase` — fixed isometric view so three faces read as a solid cube.
+     */
+    presentation?: DicePresentation;
 }
 
 export type DiceRef = {
@@ -103,14 +112,34 @@ const DEFAULT_FACE_GRID: Record<DiceValue, number[]> = {
 
 const FACE_VALUES: DiceValue[] = [1, 2, 3, 4, 5, 6];
 
-function buildDotsChildren(value: DiceValue, bgColor?: string): React.ReactNode {
+/** Stable empty default for `faces` so effect deps do not churn each render */
+const NO_FACE_IMAGES: string[] = [];
+
+function buildDotsChildren(value: DiceValue, bgColor: string | undefined, dotColor: string): React.ReactNode {
     return (
         <div className={styles.defaultFace} style={{ backgroundColor: bgColor }}>
             {Array.from({ length: 25 }, (_, idx) => (
                 <div key={idx}>
-                    {DEFAULT_FACE_GRID[value].includes(idx) && <span />}
+                    {DEFAULT_FACE_GRID[value].includes(idx) && (
+                        <span
+                            style={{
+                                backgroundColor: dotColor,
+                                boxShadow: `0 0 6px ${dotColor}`,
+                            }}
+                        />
+                    )}
                 </div>
             ))}
+        </div>
+    );
+}
+
+function buildCustomSixChildren(numberColor: string, bgColor: string | undefined, glyph: React.ReactNode): React.ReactNode {
+    return (
+        <div className={styles.facePlain} style={{ backgroundColor: bgColor }}>
+            <div className={styles.customSixWrap} style={{ color: numberColor }}>
+                {glyph}
+            </div>
         </div>
     );
 }
@@ -143,24 +172,33 @@ function buildFaceArray(
     faceVariant: DiceFaceVariant,
     numberFontSize: string,
     numberColor: string,
-    faceBg?: string,
-    bgColor?: string,
+    faceBg: string | undefined,
+    bgColor: string | undefined,
+    customSixGlyph: React.ReactNode | undefined,
 ): SingleFace[] {
-    return FACE_VALUES.map((value) => ({
-        className: `${styles.face3d}`,
-        children: !faces[value - 1]
-            ? faceVariant === 'number'
-                ? buildNumberChildren(value, numberFontSize, numberColor, bgColor)
-                : buildDotsChildren(value, bgColor)
-            : null,
-        style: {
-            ...FACE_TRANSFORM[value](size / 2),
-            width: size,
-            height: size,
-            ...(faceBg && { backgroundColor: faceBg }),
-            ...(faces[value - 1] && { backgroundImage: `url(${faces[value - 1]})` }),
-        },
-    }));
+    return FACE_VALUES.map((value) => {
+        let children: React.ReactNode = null;
+        if (!faces[value - 1]) {
+            if (value === 6 && customSixGlyph) {
+                children = buildCustomSixChildren(numberColor, bgColor, customSixGlyph);
+            } else if (faceVariant === 'number') {
+                children = buildNumberChildren(value, numberFontSize, numberColor, bgColor);
+            } else {
+                children = buildDotsChildren(value, bgColor, numberColor);
+            }
+        }
+        return {
+            className: `${styles.face3d}`,
+            children,
+            style: {
+                ...FACE_TRANSFORM[value](size / 2),
+                width: size,
+                height: size,
+                ...(faceBg && { backgroundColor: faceBg }),
+                ...(faces[value - 1] && { backgroundImage: `url(${faces[value - 1]})` }),
+            },
+        };
+    });
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -172,7 +210,7 @@ const Dice = React.forwardRef<DiceRef, DiceProps>(function Dice(props, ref) {
         defaultValue = 6,
         size = 250,
         faceBg,
-        faces = [],
+        faces = NO_FACE_IMAGES,
         disabled,
         cheatValue,
         placement,
@@ -182,6 +220,8 @@ const Dice = React.forwardRef<DiceRef, DiceProps>(function Dice(props, ref) {
         numberFontSize = '1rem',
         numberColor = '#000',
         bgColor = '#fff',
+        customSixGlyph,
+        presentation = 'play',
         // Remaining CSSProperties passed as button inline style
         ...rest
     } = props;
@@ -226,8 +266,19 @@ const Dice = React.forwardRef<DiceRef, DiceProps>(function Dice(props, ref) {
 
     // Recompute faces when appearance props change
     React.useEffect(() => {
-        setFaceArray(buildFaceArray(size, faces, faceVariant, numberFontSize, numberColor, faceBg, bgColor));
-    }, [size, faces.length, faceVariant, numberFontSize, numberColor, faceBg, bgColor]);
+        setFaceArray(
+            buildFaceArray(
+                size,
+                faces,
+                faceVariant,
+                numberFontSize,
+                numberColor,
+                faceBg,
+                bgColor,
+                customSixGlyph,
+            ),
+        );
+    }, [size, faces, faceVariant, numberFontSize, numberColor, faceBg, bgColor, customSixGlyph]);
 
     // Placement (absolute positioning shorthand)
     React.useEffect(() => {
@@ -257,6 +308,11 @@ const Dice = React.forwardRef<DiceRef, DiceProps>(function Dice(props, ref) {
     const valueClass = VALUE_CLASS[value];
     const rollingClass = rolling ? styles.rolling : '';
 
+    const modeClasses =
+        presentation === 'showcase'
+            ? `${styles.showcase}${rollingClass ? ` ${rollingClass}` : ''}`
+            : `${valueClass} ${rollingClass}`.trim();
+
     const clickHandler = () => {
         if (!triggers?.length || !triggers.includes('click')) return;
         handleDiceRoll();
@@ -265,7 +321,7 @@ const Dice = React.forwardRef<DiceRef, DiceProps>(function Dice(props, ref) {
     return (
         <button
             type="button"
-            className={`${styles.space3d} ${valueClass} ${rollingClass}`}
+            className={`${styles.space3d} ${modeClasses}`.trim()}
             style={buttonStyles}
             onClick={clickHandler}
         >

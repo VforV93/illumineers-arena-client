@@ -8,7 +8,7 @@ import React, {
 } from 'react';
 import { useSession, signIn, signOut } from 'next-auth/react';
 import { usePathname } from 'next/navigation';
-import { IUserContextType } from './UserTypes';
+import { IUserContextType, type DiceCustomization } from './UserTypes';
 import { useUserQuery } from '@/app/_hooks/queries';
 
 const UserContext = createContext<IUserContextType>({
@@ -20,6 +20,7 @@ const UserContext = createContext<IUserContextType>({
     updateWelcomeMessage: () => {},
     updateAvatar: () => {},
     updateCardback: () => {},
+    updateDice: () => {},
     updateBackground: () => {},
 });
 
@@ -96,6 +97,19 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({
         });
     };
 
+    const updateDice = (diceCustomization: DiceCustomization) => {
+        setUser((prevUser) => {
+            if (!prevUser) return null;
+            return {
+                ...prevUser,
+                preferences: {
+                    ...prevUser.preferences,
+                    dice: diceCustomization,
+                },
+            };
+        });
+    };
+
     const updateBackground = (backgroundId: string) => {
         setUser((prevUser) => {
             if (!prevUser) return null;
@@ -124,7 +138,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({
     };
 
     return (
-        <UserContext.Provider value={{ user, login, devLogin, logout, updateUsername, updateWelcomeMessage, updateAvatar, updateCardback, updateBackground }}>
+        <UserContext.Provider value={{ user, login, devLogin, logout, updateUsername, updateWelcomeMessage, updateAvatar, updateCardback, updateDice, updateBackground }}>
             {children}
         </UserContext.Provider>
     );
