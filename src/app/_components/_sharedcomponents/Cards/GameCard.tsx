@@ -464,7 +464,7 @@ const GameCard: React.FC<IGameCardProps> = ({
     subcards: _subcards = [],
     disabled = false,
     isFading = false,
-    cardback = '1',
+    cardback = 'cardbacks/card-back-1.webp',
     preservePopupsOnClick = false,
     handDragArmedUuid,
 }) => {

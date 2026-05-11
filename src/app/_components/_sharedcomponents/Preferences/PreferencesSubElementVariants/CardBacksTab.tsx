@@ -8,8 +8,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { USER_QUERY_KEYS } from '@/app/_hooks/queries/queryKeys';
 import { Role } from '@/app/_utils/roleUtils';
 import UpgradeButton from '@/app/_components/_sharedcomponents/UpgradeButton';
-
-const CARDBACK_PREFIX = '/lorcana/cardbacks/card-back';
+import { CDN_ENDPOINT_CATALOG } from '@/app/_utils/s3Utils';
 
 function CardBackTab() {
     const { user, updateCardback } = useUser();
@@ -61,7 +60,7 @@ function CardBackTab() {
                         <CardBack
                             disabled={disabled}
                             key={cardback.id}
-                            image={`${CARDBACK_PREFIX}-${cardback.storageKey}.webp`}
+                            image={`${CDN_ENDPOINT_CATALOG}/${cardback.storageKey}`}
                             source={cardback.label ?? cardback.id}
                             selected={isSelected}
                             onClick={() => !disabled && handleChangeCardback(cardback.id)}
@@ -77,7 +76,7 @@ function CardBackTab() {
                             <CardBack
                                 disabled
                                 key={cardback.id}
-                                image={`${CARDBACK_PREFIX}-${cardback.storageKey}.webp`}
+                                image={`${CDN_ENDPOINT_CATALOG}/${cardback.storageKey}`}
                                 source={cardback.label ?? cardback.id}
                                 selected={false}
                                 onClick={() => undefined}

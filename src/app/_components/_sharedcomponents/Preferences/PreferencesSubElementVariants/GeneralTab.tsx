@@ -21,7 +21,6 @@ import UpgradeButton from '@/app/_components/_sharedcomponents/UpgradeButton';
 import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
 import { AppInput } from '@/app/_components/ui/AppInput';
 import { AppDialog } from '@/app/_components/ui/AppDialog/AppDialog';
-import { X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const RARITY_ICON_BY_ROLE: Partial<Record<string, string>> = {

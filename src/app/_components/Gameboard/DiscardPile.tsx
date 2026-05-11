@@ -33,7 +33,7 @@ export default function DiscardPile({ trayPlayer, compactSize = false, sx }: Dis
         const playerName = connectedPlayer !== trayPlayer ? "Your Opponent's" : 'Your';
         const existingPopup = popups.find((popup) => popup.uuid === `${trayPlayer}-discard`);
         const playerCardback =
-            gameState?.players[trayPlayer]?.user?.settings?.cardback || '1';
+            gameState?.players[trayPlayer]?.user?.settings?.cardback || 'cardbacks/card-back-1.webp';
 
         if (existingPopup && existingPopup.source === PopupSource.PromptState) {
             // TODO: allow game prompt to be toggled

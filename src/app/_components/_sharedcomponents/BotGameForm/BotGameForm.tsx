@@ -35,7 +35,7 @@ const BOT_OPPONENTS: IBotOpponent[] = [
     {
         value: 'Ursula',
         name: 'Ursula',
-        avatar: 'legendary/profile-18',
+        avatar: 'bot/ursula.webp',
         colors: ['amber','amethyst'],
         description: 'Questing midrange. Builds a wide board and races to 20 lore with Pocahontas.',
     },
@@ -43,7 +43,7 @@ const BOT_OPPONENTS: IBotOpponent[] = [
     {
         value: 'Scar',
         name: 'Scar',
-        avatar: 'legendary/profile-3',
+        avatar: 'bot/scar.webp',
         colors: ['amber', 'ruby'],
         description: 'Control midrange. Removes threats with big characters like Maleficent and the Headless Horseman.',
     },
@@ -200,7 +200,7 @@ const BotGameForm: React.FC<IBotGameFormProps> = ({
                                     {/* Avatar */}
                                     <div className="flex-shrink-0 overflow-hidden rounded-full border-2 w-10 h-10" style={{ borderColor: roles_colors[Role.Bot] }}>
                                         <img
-                                            src={`/lorcana/avatar/${opp.avatar}.webp`}
+                                            src={`/lorcana/avatar/${opp.avatar}`}
                                             alt={opp.name}
                                             className="w-full h-full object-cover"
                                         />

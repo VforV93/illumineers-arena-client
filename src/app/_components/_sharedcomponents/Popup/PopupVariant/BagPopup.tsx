@@ -30,7 +30,7 @@ export const BagPopupModal = ({ data }: ButtonProps) => {
     const { user } = useUser();
     const { minimizedPopups, setPopupMinimized } = usePopup();
 
-    const cardback = user?.preferences?.cardback ?? '1';
+    const cardback = user?.preferences?.cardback ?? 'cardbacks/card-back-1.webp';
 
     const buttonsWithCards = useMemo(() => {
         if (!gameState?.players?.[connectedPlayer]?.cardPiles) return [];

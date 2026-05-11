@@ -18,6 +18,8 @@ export const s3ImageURL = (path: string) => {
 };
 
 const CDN_ENDPOINT = 'https://illumineers-arena-cards.ams3.digitaloceanspaces.com';
+export const CDN_ENDPOINT_CATALOG = 'https://illumineers-arena-cards.ams3.digitaloceanspaces.com/catalog';
+
 
 export const s3URLByServerCardData = (card: IServerCardData) => {
     const id = card.variant_card_id ? card.variant_card_id : card.id;
@@ -26,7 +28,7 @@ export const s3URLByServerCardData = (card: IServerCardData) => {
 
 export const s3URLByCard = (
     card: ICardData | ISetCode | IPreviewCard | IServerCardData,
-    cardStyle: CardStyle = CardStyle.Plain, cardback: string = '1') => {
+    cardStyle: CardStyle = CardStyle.Plain, cardback: string = 'cardbacks/card-back-1.webp') => {
     // Check for both camelCase (ICardData) and snake_case (IServerCardData)
     const variantId = (card as ICardData).variant?.variantCardId ?? (card as IServerCardData).variant_card_id;
     const id = variantId || (card as ICardData).id;
@@ -38,7 +40,7 @@ export const s3URLByCard = (
     if (isSetCodeCard(card)) {
         return s3SimpleCardImageURL(card.setId.set, card.setId.number, cardStyle);
     }
-    return s3ImageURL(`/lorcana/cardbacks/card-back-${cardback}.webp`);
+    return s3ImageURL(`${CDN_ENDPOINT_CATALOG}/${cardback}`);
 };
 
 export const s3URLByCardId = (id: string, cardStyle: CardStyle = CardStyle.Plain) => {

@@ -30,7 +30,7 @@ export const ChooseModalPopupModal = ({ data }: ChooseModalPopupModalProps) => {
     const { sendGameMessage, gameState, connectedPlayer, getOpponent } = useGame();
     const { user } = useUser();
     const { minimizedPopups, setPopupMinimized } = usePopup();
-    const cardback = user?.preferences?.cardback ?? '1';
+    const cardback = user?.preferences?.cardback ?? 'cardbacks/card-back-1.webp';
     const playerState = gameState?.players?.[connectedPlayer];
     const timeRemaining = playerState?.timeRemaining as number | undefined;
     const timeRemainingStatus = playerState?.timeRemainingStatus as string | undefined;

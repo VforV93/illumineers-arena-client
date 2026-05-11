@@ -5,7 +5,7 @@ import { useCardPreview } from '@/app/_hooks/useCardPreview';
 import { Box, SxProps, Typography } from '@mui/material';
 import { ICardData, CardStyle } from '../_sharedcomponents/Cards/CardTypes';
 import CardPreviewPopover from '../_sharedcomponents/Cards/CardPreviewPopover';
-import { s3URLByCard } from '@/app/_utils/s3Utils';
+import { CDN_ENDPOINT_CATALOG, s3URLByCard } from '@/app/_utils/s3Utils';
 
 interface DeckPileProps {
     cardback: string;
@@ -20,7 +20,7 @@ export default function DeckPile({ cardback, cardCount, trayPlayer, compactSize 
 
     const { gameState } = useGame();
     const topCardOfDeck: ICardData | undefined = gameState.players[trayPlayer]?.topCardOfDeck;
-    const cardbackUrl = `/lorcana/cardbacks/card-back-${cardback}.webp`;
+    const cardbackUrl = `${CDN_ENDPOINT_CATALOG}/${cardback}`;
     const countFontSize = compactSize ? '2rem' : '1.5rem';
 
     const topCardUrl = topCardOfDeck ? s3URLByCard(topCardOfDeck, CardStyle.Plain, cardback) : null;

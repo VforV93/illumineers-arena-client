@@ -271,7 +271,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
                             cards: gameState?.players[connectedPlayerId]?.cardPiles['discard'],
                             source: PopupSource.PromptState,
                             buttons: buttons,
-                            cardback: user?.preferences?.cardback || '1'
+                            cardback: user?.preferences?.cardback || 'cardbacks/card-back-1.webp'
                         });
                         break;
                 }

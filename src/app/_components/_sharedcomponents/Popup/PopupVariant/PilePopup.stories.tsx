@@ -16,7 +16,7 @@ const mockPileData: PilePopupType = {
     uuid: 'pile-story-uuid',
     title: 'Discard Pile',
     subtitle: 'Choose a card to play.',
-    cardback: '/lorcana/default-background.webp',
+    cardback: 'cardbacks/card-back-1.webp',
     cards: mockCards,
     source: PopupSource.PromptState,
     buttons: [
