@@ -190,8 +190,13 @@ export const SetCodeMap: Record<string, ISetCodeMap> = {
 export const backgrounds = [
     { id: '1', source: 'Default' },
     { id: '2', source: 'Light' },
-    { id: '3', source: 'Torchlight Peaks' },
-    { id: '4', source: 'Wilderknot' },
+    { id: '3', source: 'Azurite Sea' },
+    { id: '4', source: 'Reign of the Jaffar' },
+    { id: '5', source: 'Ursula returns' },
+    { id: '6', source: 'Whispers in the Well' },
+    // { id: '7', source: 'Rise of Floodborn' },
+    // { id: '8', source: 'Into The Inklands' },
+    // { id: '9', source: 'Ursulas Return' },
 ];
 
 export const backgroundUrl = (id: string) => `/lorcana/backgrounds/background-${id}.webp`;
