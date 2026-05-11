@@ -383,6 +383,14 @@ function ProfileTab() {
                     </TabsContent>
 
                     <TabsContent value="background" className="mt-4">
+                        <p className="mb-4 text-xs italic">
+                            Personalize the backdrop behind the play area. During a
+                            match it follows the{' '}
+                            <strong>active player</strong>: on your turn,
+                            you and your opponent see your background; on your
+                            opponent&apos;s turn, you both see your
+                            opponent&apos;s background.
+                        </p>
                         <CosmeticPicker slot="background" role={user.role} />
                     </TabsContent>
 
