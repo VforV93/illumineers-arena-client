@@ -85,7 +85,7 @@ export const WithAvatar: Story = {
     args: {
         user: {
             ...baseUser,
-            preferences: { avatar: '/lorcana/default-background.webp' },
+            preferences: { avatar: '/lorcana/backgrounds/default.webp' },
         },
     },
 };

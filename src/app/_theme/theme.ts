@@ -158,12 +158,7 @@ export const theme: Theme = createTheme({
                     '100%': { opacity: 0, transform: 'scale(0.3) rotate(10deg)' },
                 },
                 body: {
-                    //backgroundSize: 'cover',
                     backgroundColor: '#272e64',
-                    //backgroundPosition: 'center',
-                    //backgroundImage: 'url(/lorcana/default-background.webp)',
-                    //width: '100vw',
-                    //height: '100vh',
                     margin: '0',
                 },
                 b: {

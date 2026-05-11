@@ -2,7 +2,7 @@
 body,
 #storybook-root {
   font-family: 'Barlow', var(--font-barlow), sans-serif;
-  background-image: url('/lorcana/default-background.webp');
+  background-image: url('/lorcana/backgrounds/default.webp');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
