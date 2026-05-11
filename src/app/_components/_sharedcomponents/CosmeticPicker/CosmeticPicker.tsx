@@ -150,6 +150,7 @@ export function CosmeticPicker({
                                         onEquip={handleEquip}
                                         onShopAction={handleShopAction}
                                         onRoleAction={handleRoleAction}
+                                        hideRoleBadge={grouping === 'roleTier'}
                                     />
                                 ))}
                             </div>
@@ -170,6 +171,7 @@ export function CosmeticPicker({
                     onEquip={handleEquip}
                     onShopAction={handleShopAction}
                     onRoleAction={handleRoleAction}
+                    hideRoleBadge={false}
                 />
             ))}
         </div>
@@ -182,9 +184,10 @@ interface PickerTileProps {
     onEquip: (itemKey: string) => void;
     onShopAction: (entry: ICosmeticPickerEntry) => void;
     onRoleAction: (entry: ICosmeticPickerEntry) => void;
+    hideRoleBadge?: boolean;
 }
 
-function PickerTile({ entry, slot, onEquip, onShopAction, onRoleAction }: PickerTileProps): React.JSX.Element {
+function PickerTile({ entry, slot, onEquip, onShopAction, onRoleAction, hideRoleBadge }: PickerTileProps): React.JSX.Element {
     const { catalog, status, equipped } = entry;
     const storageKey = catalog.assets.storageKey;
     const cdnUrl = storageKey !== undefined ? `${CDN_ENDPOINT_CATALOG}/${storageKey}` : undefined;
@@ -214,7 +217,7 @@ function PickerTile({ entry, slot, onEquip, onShopAction, onRoleAction }: Picker
                     disabled={!isOwned}
                     onClick={handleClick}
                 />
-                <StatusBadge entry={entry} />
+                <StatusBadge entry={entry} hideRoleBadge={hideRoleBadge} />
             </div>
         );
     }
@@ -238,7 +241,7 @@ function PickerTile({ entry, slot, onEquip, onShopAction, onRoleAction }: Picker
                         borderClassName={equipped ? 'border-[3px] border-primary' : 'border-2 border-white/30'}
                     />
                 </button>
-                <StatusBadge entry={entry} />
+                <StatusBadge entry={entry} hideRoleBadge={hideRoleBadge} />
             </div>
         );
     }
@@ -265,28 +268,62 @@ function PickerTile({ entry, slot, onEquip, onShopAction, onRoleAction }: Picker
             >
                 {equipped ? 'Equipped' : cta}
             </button>
-            <StatusBadge entry={entry} />
+            <StatusBadge entry={entry} hideRoleBadge={hideRoleBadge} />
         </div>
     );
 }
 
-function StatusBadge({ entry }: { entry: ICosmeticPickerEntry }): React.JSX.Element | null {
+function StatusBadge({
+    entry,
+    hideRoleBadge = false,
+}: {
+    entry: ICosmeticPickerEntry;
+    hideRoleBadge?: boolean;
+}): React.JSX.Element | null {
     const { status, equipped, requiredRole, shopOffer } = entry;
-    if (status === 'owned' && equipped) {
-        return <span className="absolute -top-1 -right-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-primary text-primary-foreground">Equipped</span>;
+
+    // Equipped wins regardless of status — covers both owned+equipped and
+    // demoted-but-still-equipped (status='lockedByRole', equipped=true).
+    if (equipped) {
+        return (
+            <span className="absolute -top-1 -right-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-primary text-primary-foreground">
+                Equipped
+            </span>
+        );
     }
-    if (status === 'lockedByRole' && requiredRole !== undefined) {
-        return <span className="absolute -top-1 -right-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-600 text-white">{requiredRole}</span>;
+    if (status === 'lockedByRole' && requiredRole !== undefined && !hideRoleBadge) {
+        return (
+            <span className="absolute -top-1 -right-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-600 text-white">
+                {requiredRole}
+            </span>
+        );
     }
     if (status === 'lockedByShop' && shopOffer) {
-        const tone = shopOffer.affordability === 'affordable' ? 'bg-emerald-600' : shopOffer.affordability === 'almostThere' ? 'bg-yellow-600' : 'bg-red-700';
-        return <span className={cn('absolute -top-1 -right-1 px-1.5 py-0.5 rounded text-[10px] font-semibold text-white', tone)}>{shopOffer.priceTix} Tix</span>;
+        const tone =
+            shopOffer.affordability === 'affordable'
+                ? 'bg-emerald-600'
+                : shopOffer.affordability === 'almostThere'
+                    ? 'bg-yellow-600'
+                    : 'bg-red-700';
+        return (
+            <span className={cn('absolute -top-1 -right-1 px-1.5 py-0.5 rounded text-[10px] font-semibold text-white', tone)}>
+                {shopOffer.priceTix} Tix
+            </span>
+        );
     }
     if (status === 'lockedByAchievement') {
-        return <span className="absolute -top-1 -right-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-purple-700 text-white">Achievement</span>;
+        return (
+            <span className="absolute -top-1 -right-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-purple-700 text-white">
+                Achievement
+            </span>
+        );
     }
     if (status === 'lockedByReward') {
-        return <span className="absolute -top-1 -right-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-blue-700 text-white">Earn</span>;
+        return (
+            <span className="absolute -top-1 -right-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-blue-700 text-white">
+                Earn
+            </span>
+        );
     }
     return null;
 }
