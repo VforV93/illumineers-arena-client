@@ -66,7 +66,7 @@ const styles = {
         width: '100%',
         minWidth: 0,
         gap: '0.25rem',
-        padding: '0 0.75rem',
+        padding: '0 0.25rem',
         position: 'relative' as const,
     },
     opponentHandRow: {
