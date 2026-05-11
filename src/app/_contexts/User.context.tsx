@@ -95,6 +95,19 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({
         });
     };
 
+    const updateBackground = (backgroundId: string) => {
+        setUser((prevUser) => {
+            if (!prevUser) return null;
+            return {
+                ...prevUser,
+                preferences: {
+                    ...prevUser.preferences,
+                    background: backgroundId,
+                },
+            };
+        });
+    };
+
     const devLogin = (devUser: 'Order66' | 'ThisIsTheWay', callbackUrl: string = '/') => {
         const url = `/api/dev-login?user=${encodeURIComponent(devUser)}&callbackUrl=${encodeURIComponent(callbackUrl)}`;
         // Using location to ensure cookie is set by server and navigation occurs
@@ -110,7 +123,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({
     };
 
     return (
-        <UserContext.Provider value={{ user, login, devLogin, logout, updateUsername, updateWelcomeMessage, updateAvatar, updateCardback }}>
+        <UserContext.Provider value={{ user, login, devLogin, logout, updateUsername, updateWelcomeMessage, updateAvatar, updateCardback, updateBackground }}>
             {children}
         </UserContext.Provider>
     );

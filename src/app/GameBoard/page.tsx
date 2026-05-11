@@ -99,7 +99,7 @@ function GameBoardNewLayout() {
     } = useHandleCards({ gameState, connectedPlayer: connectedPlayer ?? '', opponentPlayer });
 
     const winners = gameState?.winners?.length ? gameState.winners : undefined;
-    const preferenceTabs = winners ? ['endGame', 'soundOptions'] : ['currentGame', 'soundOptions'];
+    const preferenceTabs = winners ? ['endGame', 'soundOptions'] : ['currentGame', 'soundOptions', 'cardBacks', 'backgrounds'];
 
     const winHistory = lobbyState?.winHistory;
     const isBo3Mode = winHistory?.gamesToWinMode === GamesToWinMode.BestOfThree;
@@ -198,6 +198,8 @@ function GameBoardNewLayout() {
     const opponentLore = gameState.players[opponentPlayer]?.lore || 0;
     const playerCardback = gameState?.players[connectedPlayer]?.user?.settings?.cardback || DEFAULT_CARDBACK_STORAGE_KEY;
     const opponentCardback = gameState?.players[opponentPlayer]?.user?.settings?.cardback || DEFAULT_CARDBACK_STORAGE_KEY;
+    const playerBackground = gameState?.players[connectedPlayer]?.user?.settings?.background || '1';
+    const opponentBackground = gameState?.players[opponentPlayer]?.user?.settings?.background || '1';
     const playerHand = gameState.players[connectedPlayer]?.cardPiles?.hand || [];
     const opponentHand = gameState.players[opponentPlayer]?.cardPiles?.hand || [];
     const playerInkwell = gameState.players[connectedPlayer]?.cardPiles?.inkwell || [];
@@ -216,6 +218,7 @@ function GameBoardNewLayout() {
 
 
     const isActivePlayer = gameState.players[connectedPlayer].isActivePlayer;
+    const activeBackground = isActivePlayer ? playerBackground : opponentBackground;
     const phase = gameState.phase;
     const isSetupOrRegroup = phase === 'regroup' || phase === 'setup';
 
@@ -247,6 +250,7 @@ function GameBoardNewLayout() {
         opponentLore,
         playerCardback,
         opponentCardback,
+        activeBackground,
         playerHand,
         opponentHand,
         playerInkwell,

@@ -187,6 +187,13 @@ export const SetCodeMap: Record<string, ISetCodeMap> = {
     },
 }
 
+export const backgrounds = [
+    { id: '1', source: 'Default' },
+    { id: '2', source: 'Starfield' },
+];
+
+export const backgroundUrl = (id: string) => `/lorcana/backgrounds/background-${id}.webp`;
+
 /** localStorage key for user preference: which game board layout to use */
 export const GAME_BOARD_LAYOUT_KEY = 'illumineers-game-board-layout';
 

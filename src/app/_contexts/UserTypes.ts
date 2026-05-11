@@ -23,6 +23,7 @@ export interface ISoundPreferences {
 
 export interface Preferences {
     cardback?: string;
+    background?: string;
     avatar: string;
 }
 
@@ -40,6 +41,7 @@ export interface IUserContextType {
     updateWelcomeMessage: () => void
     updateAvatar: (avatarPath: string) => void
     updateCardback: (cardbackPath: string) => void
+    updateBackground: (backgroundId: string) => void
 }
 
 // NextAuth module augmentation lives in src/next-auth.d.ts. Do not declare

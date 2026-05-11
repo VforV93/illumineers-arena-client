@@ -18,6 +18,7 @@ export interface GameBoardLayoutProps {
     opponentLore: number;
     playerCardback: string;
     opponentCardback: string;
+    activeBackground: string;
     playerHand: ICardData[];
     opponentHand: ICardData[];
     playerInkwell: ICardData[];

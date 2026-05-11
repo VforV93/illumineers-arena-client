@@ -15,6 +15,7 @@ import CardActionTrayNew from '../_components/Gameboard/_subcomponents/PlayerTra
 import HandZoneFanScroll from '../_components/Gameboard/HandZoneFanScroll';
 import ActionAnimation from '../_components/Gameboard/_subcomponents/Animation/ActionAnimation';
 import type { GameBoardLayoutProps } from './GameBoard.types';
+import BoardBackground from '../_components/Gameboard/BoardBackground';
 
 const styles = {
     container: {
@@ -125,6 +126,7 @@ export default function GameBoardCompact(props: GameBoardLayoutProps) {
         opponentLore,
         playerCardback,
         opponentCardback,
+        activeBackground,
         playerHand,
         opponentHand,
         playerInkwell,
@@ -182,6 +184,7 @@ export default function GameBoardCompact(props: GameBoardLayoutProps) {
 
     return (
         <Box sx={styles.container} onContextMenu={(e) => e.preventDefault()}>
+            <BoardBackground activeBackground={activeBackground} />
             <Box sx={styles.mainContent}>
                 <Box sx={{ ...styles.opponentTurnAura, boxShadow: opponentAuraBoxShadow }} />
                 <Box sx={{ ...styles.playerTurnAura, boxShadow: playerAuraBoxShadow }} />
