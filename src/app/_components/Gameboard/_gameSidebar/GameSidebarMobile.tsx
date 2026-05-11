@@ -124,7 +124,6 @@ export default function GameSidebarMobile({
         opponentCountdown,
         playerTimerSx,
         gameState,
-        isPlayerTurn,
     } = useGameSidebarData();
 
     const { openPopup } = usePopup();

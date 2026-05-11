@@ -77,7 +77,6 @@ export default function GameSidebarDesktop({
         opponentCountdown,
         playerTimerSx,
         gameState,
-        isPlayerTurn,
     } = useGameSidebarData();
     const { passConfirmDialog } = usePassConfirmation(sendGameMessage);
 
