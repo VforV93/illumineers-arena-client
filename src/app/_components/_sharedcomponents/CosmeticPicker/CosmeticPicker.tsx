@@ -8,20 +8,17 @@ import { CDN_ENDPOINT_CATALOG } from '@/app/_utils/s3Utils';
 import { cn } from '@/lib/utils';
 import PlayerAvatar from '@/app/_components/_sharedcomponents/PlayerAvatar';
 import CardBack from '@/app/_components/_sharedcomponents/Preferences/_subComponents/CardBack';
-import { Role } from '@/app/_utils/roleUtils';
+import { Role, roles_colors } from '@/app/_utils/roleUtils';
 
-export type PickerGrouping = 'none' | 'roleTier';
 
-type RoleTierBucket = 'Standard' | 'Legendary' | 'Enchanted' | 'Iconic' | 'Special';
+type AvatarGroup = 'Redeemed' | 'Standard' | 'Legendary';
 
-const ROLE_TIER_ORDER: RoleTierBucket[] = ['Standard', 'Legendary', 'Enchanted', 'Iconic', 'Special'];
+const AVATAR_GROUPS: AvatarGroup[] = ['Redeemed', 'Standard', 'Legendary'];
 
-const ROLE_TIER_LABELS: Record<RoleTierBucket, string> = {
+const AVATAR_GROUP_LABELS: Record<AvatarGroup, string> = {
+    Redeemed: 'Redeemed',
     Standard: 'Standard',
     Legendary: 'Legendary',
-    Enchanted: 'Enchanted',
-    Iconic: 'Iconic',
-    Special: 'Special',
 };
 
 /**
@@ -30,7 +27,7 @@ const ROLE_TIER_LABELS: Record<RoleTierBucket, string> = {
  * with no roleGrants (or only role-restricted to high tiers) fall through to
  * 'Special'.
  */
-function deriveRoleTier(roleGrants: Role[] | undefined): RoleTierBucket {
+function deriveAvatarGroup(roleGrants: Role[] | undefined): AvatarGroup {
     if (roleGrants !== undefined && roleGrants.length > 0) {
         if (roleGrants.includes(Role.Common)) {
             return 'Standard';
@@ -38,14 +35,8 @@ function deriveRoleTier(roleGrants: Role[] | undefined): RoleTierBucket {
         if (roleGrants.includes(Role.Legendary)) {
             return 'Legendary';
         }
-        if (roleGrants.includes(Role.Enchanted)) {
-            return 'Enchanted';
-        }
-        if (roleGrants.includes(Role.Iconic)) {
-            return 'Iconic';
-        }
     }
-    return 'Special';
+    return 'Redeemed';
 }
 
 function slotPlural(slot: Slot): string {
@@ -55,12 +46,11 @@ function slotPlural(slot: Slot): string {
 
 export interface CosmeticPickerProps {
     slot: Slot;
+    role: Role;
     viewOverride?: ICosmeticPickerView;
     onEquipped?: (itemKey: string) => void;
     onShopAction?: (entry: ICosmeticPickerEntry) => void;
     onRoleAction?: (entry: ICosmeticPickerEntry) => void;
-    /** Default 'none' (flat grid). 'roleTier' splits entries into Standard / Legendary / Enchanted / Iconic / Special sections. */
-    grouping?: PickerGrouping;
 }
 
 const STATUS_CTA: Record<ICosmeticPickerEntry['status'], string> = {
@@ -73,11 +63,11 @@ const STATUS_CTA: Record<ICosmeticPickerEntry['status'], string> = {
 
 export function CosmeticPicker({
     slot,
+    role,
     viewOverride,
     onEquipped,
     onShopAction,
     onRoleAction,
-    grouping = 'none',
 }: CosmeticPickerProps): React.JSX.Element {
     const query = useCosmeticPickerQuery(slot);
     const equip = useEquipItemMutation();
@@ -120,27 +110,37 @@ export function CosmeticPicker({
         slot === 'cardback' && 'justify-center gap-x-2.5 gap-y-3.5'
     );
 
-    if (grouping === 'roleTier') {
-        const buckets = new Map<RoleTierBucket, ICosmeticPickerEntry[]>();
+    if (slot === 'avatar' || slot === 'cardback') {
+        const buckets = new Map<AvatarGroup, ICosmeticPickerEntry[]>();
         for (const entry of view.items) {
-            const tier = deriveRoleTier(entry.catalog.roleGrants);
-            const list = buckets.get(tier) ?? [];
+            const group = deriveAvatarGroup(entry.catalog.roleGrants);
+            const list = buckets.get(group) ?? [];
             list.push(entry);
-            buckets.set(tier, list);
+            buckets.set(group, list);
         }
 
         return (
             <div className="flex flex-col gap-6">
-                {ROLE_TIER_ORDER.map((tier) => {
+                {AVATAR_GROUPS.map((tier) => {
                     const items = buckets.get(tier) ?? [];
                     if (items.length === 0) {
                         return null;
                     }
                     return (
                         <div key={tier}>
-                            <h3 className="text-base font-semibold mb-3">
-                                {ROLE_TIER_LABELS[tier]} {slotPlural(slot)}
-                            </h3>
+                            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 mb-3">
+                                <h3 className="text-base font-semibold">
+                                    {AVATAR_GROUP_LABELS[tier]} {slotPlural(slot)}
+                                </h3>
+                                {tier === 'Legendary' && role === Role.Common && (
+                                    <span
+                                        className="text-xs italic"
+                                    >
+                                        - available from{' '}
+                                        <span style={{ color: roles_colors[Role.Legendary] }}>Legendary</span> role or above.
+                                    </span>
+                                )}
+                            </div>
                             <div className={tileGridClass} role="grid" aria-label={`${tier} ${slot} picker`}>
                                 {items.map((entry) => (
                                     <PickerTile
@@ -150,7 +150,7 @@ export function CosmeticPicker({
                                         onEquip={handleEquip}
                                         onShopAction={handleShopAction}
                                         onRoleAction={handleRoleAction}
-                                        hideRoleBadge={grouping === 'roleTier'}
+                                        hideRoleBadge
                                     />
                                 ))}
                             </div>
@@ -229,9 +229,8 @@ function PickerTile({ entry, slot, onEquip, onShopAction, onRoleAction, hideRole
                     onClick={handleClick}
                     disabled={isOwned && equipped}
                     className={cn(
-                        'flex items-center justify-center rounded-lg p-1.5 transition hover:scale-[1.03] hover:bg-white/10',
-                        !isOwned && 'cursor-pointer opacity-70',
-                        isOwned && equipped && 'cursor-default'
+                        'flex items-center justify-center rounded-lg p-1.5 transition hover:scale-[1.03] hover:bg-white/10 cursor-pointer',
+                        !isOwned && 'cursor-not-allowed opacity-40'
                     )}
                     aria-label={`${tileLabel} (${status})`}
                 >

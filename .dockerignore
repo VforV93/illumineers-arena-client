@@ -63,5 +63,9 @@ deploy-frontend.sh
 OLD_README.md
 API_CLIENT_MIGRATION.md
 
-# Exclude card images (served from S3)
+# Exclude images (served from S3)
 public/cards
+public/lorcana/cardbacks
+public/lorcana/avatar/common
+public/lorcana/avatar/legendary
+

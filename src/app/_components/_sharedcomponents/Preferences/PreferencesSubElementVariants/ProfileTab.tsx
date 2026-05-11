@@ -311,7 +311,7 @@ function ProfileTab() {
 
                     {/* Avatar */}
                     <TabsContent value="avatar" className="mt-4">
-                        <CosmeticPicker slot="avatar" grouping="roleTier" />
+                        <CosmeticPicker slot="avatar" role={user.role} />
                     </TabsContent>
 
                     {/* Username */}
@@ -375,18 +375,7 @@ function ProfileTab() {
 
                     {/* Cardback */}
                     <TabsContent value="cardback" className="mt-4">
-                        {user.role === Role.Common && (
-                            <div className="mb-6 p-4 rounded-lg bg-muted/80 flex justify-between items-center gap-4 flex-wrap">
-                                <p className="text-sm text-foreground max-w-[28rem]">
-                                    Card back customization is available for{' '}
-                                    <strong>Legendary</strong> and higher
-                                    roles. Upgrade to unlock more card backs and
-                                    support the project.
-                                </p>
-                                <UpgradeButton />
-                            </div>
-                        )}
-                        <CosmeticPicker slot="cardback" />
+                        <CosmeticPicker slot="cardback" role={user.role} />
                     </TabsContent>
 
                     <TabsContent value="banner" className="mt-4">
