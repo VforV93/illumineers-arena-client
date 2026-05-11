@@ -16,6 +16,11 @@
     border-radius: 0;
 }
 
+/* Showcase sits inside clickable tiles; inherit their cursor instead of resetting to default over the dice. */
+.space3d.showcase {
+    cursor: inherit;
+}
+
 .box3d {
     display: inline-block;
     transition: all 0.85s cubic-bezier(0.175, 0.885, 0.32, 1.275);

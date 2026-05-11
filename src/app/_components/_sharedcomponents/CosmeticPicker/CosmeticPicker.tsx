@@ -98,19 +98,6 @@ export function CosmeticPicker({
         }
     };
 
-    const handleShopAction = (entry: ICosmeticPickerEntry) => {
-        if (onShopAction) {
-            onShopAction(entry);
-        } else {
-            window.location.href = '/prize-wall';
-        }
-    };
-
-    const handleRoleAction = (entry: ICosmeticPickerEntry) => {
-        if (onRoleAction) {
-            onRoleAction(entry);
-        }
-    };
 
     const tileGridClass = cn(
         'flex flex-row flex-wrap gap-3',
@@ -156,9 +143,6 @@ export function CosmeticPicker({
                                         entry={entry}
                                         slot={slot}
                                         onEquip={handleEquip}
-                                        onShopAction={handleShopAction}
-                                        onRoleAction={handleRoleAction}
-                                        hideRoleBadge
                                     />
                                 ))}
                             </div>
@@ -177,9 +161,6 @@ export function CosmeticPicker({
                     entry={entry}
                     slot={slot}
                     onEquip={handleEquip}
-                    onShopAction={handleShopAction}
-                    onRoleAction={handleRoleAction}
-                    hideRoleBadge={false}
                 />
             ))}
         </div>
@@ -190,28 +171,19 @@ interface PickerTileProps {
     entry: ICosmeticPickerEntry;
     slot: Slot;
     onEquip: (itemKey: string) => void;
-    onShopAction: (entry: ICosmeticPickerEntry) => void;
-    onRoleAction: (entry: ICosmeticPickerEntry) => void;
-    hideRoleBadge?: boolean;
 }
 
-function PickerTile({ entry, slot, onEquip, onShopAction, onRoleAction, hideRoleBadge }: PickerTileProps): React.JSX.Element {
+function PickerTile({ entry, slot, onEquip }: PickerTileProps): React.JSX.Element {
     const { catalog, status, equipped } = entry;
     const storageKey = catalog.assets.storageKey;
     const cdnUrl = storageKey !== undefined ? `${CDN_ENDPOINT_CATALOG}/${storageKey}` : undefined;
     const cta = STATUS_CTA[status];
     const isOwned = status === 'owned';
-    const isShop = status === 'lockedByShop';
-    const isRoleLocked = status === 'lockedByRole';
     const tileLabel = catalog.assets.label ?? catalog.key;
 
     const handleClick = () => {
         if (isOwned && !equipped) {
             onEquip(catalog.key);
-        } else if (isShop) {
-            onShopAction(entry);
-        } else if (isRoleLocked) {
-            onRoleAction(entry);
         }
     };
 
@@ -254,8 +226,8 @@ function PickerTile({ entry, slot, onEquip, onShopAction, onRoleAction, hideRole
                         'flex flex-col items-center justify-between gap-1.5 p-5 w-36 min-h-36 rounded-xl border-2 transition-colors overflow-visible',
                         equipped ? 'border-primary bg-primary/5' : 'border-border bg-muted/30',
                         !isOwned && 'opacity-50 cursor-not-allowed',
-                        isOwned && !equipped && 'hover:border-primary/60 cursor-pointer',
-                        isOwned && equipped && 'cursor-default'
+                        isOwned && 'cursor-pointer',
+                        isOwned && !equipped && 'hover:border-primary/60'
                     )}
                 >
                     {preset !== null ? (

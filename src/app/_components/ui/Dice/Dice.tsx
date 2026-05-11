@@ -249,9 +249,11 @@ const Dice = React.forwardRef<DiceRef, DiceProps>(function Dice(props, ref) {
         bgColor = DEFAULT_BG_COLORS,
         customSixGlyph,
         presentation = 'play',
-        // Remaining CSSProperties passed as button inline style
+        // Remaining CSSProperties passed as wrapper inline style
         ...rest
     } = props;
+
+    const isShowcase = presentation === 'showcase';
 
     const [value, setValue] = React.useState<DiceValue>(defaultValue);
     const [rolling, setRolling] = React.useState(false);
@@ -287,15 +289,15 @@ const Dice = React.forwardRef<DiceRef, DiceProps>(function Dice(props, ref) {
 
     React.useImperativeHandle(ref, () => ({ rollDice: handleDiceRoll }), [handleDiceRoll]);
 
-    // Keyboard triggers
+    // Keyboard triggers (not used in showcase — preview is non-interactive)
     React.useEffect(() => {
-        if (typeof window === 'undefined' || !triggers?.length) return;
+        if (typeof window === 'undefined' || !triggers?.length || isShowcase) return;
         const keyPressHandler = (event: KeyboardEvent) => {
             if (triggers.includes(event.key)) handleDiceRoll();
         };
         window.addEventListener('keypress', keyPressHandler);
         return () => window.removeEventListener('keypress', keyPressHandler);
-    }, [triggers, handleDiceRoll]);
+    }, [triggers, handleDiceRoll, isShowcase]);
 
     // Recompute faces when appearance props change
     React.useEffect(() => {
@@ -359,17 +361,14 @@ const Dice = React.forwardRef<DiceRef, DiceProps>(function Dice(props, ref) {
             : `${valueClass} ${rollingClass}`.trim();
 
     const clickHandler = () => {
-        if (!triggers?.length || !triggers.includes('click')) return;
+        if (isShowcase || !triggers?.length || !triggers.includes('click')) return;
         handleDiceRoll();
     };
 
-    return (
-        <button
-            type="button"
-            className={`${styles.space3d} ${modeClasses}`.trim()}
-            style={buttonStyles}
-            onClick={clickHandler}
-        >
+    const wrapperClassName = `${styles.space3d} ${modeClasses}`.trim();
+
+    const cube = (
+        <>
             {showGlyphInsetFilter ? (
                 <svg className={styles.diceNumberInsetFilterSvg} aria-hidden width={0} height={0}>
                     <defs>
@@ -398,6 +397,20 @@ const Dice = React.forwardRef<DiceRef, DiceProps>(function Dice(props, ref) {
                     </div>
                 ))}
             </div>
+        </>
+    );
+
+    if (isShowcase) {
+        return (
+            <div className={wrapperClassName} style={buttonStyles} aria-hidden>
+                {cube}
+            </div>
+        );
+    }
+
+    return (
+        <button type="button" className={wrapperClassName} style={buttonStyles} onClick={clickHandler}>
+            {cube}
         </button>
     );
 });
