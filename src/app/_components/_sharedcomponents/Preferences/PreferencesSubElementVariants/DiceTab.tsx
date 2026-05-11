@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import Dice from '@/app/_components/ui/Dice';
 import { useUser } from '@/app/_contexts/User.context';
 import { useChangeDiceMutation } from '@/app/_hooks/queries';
@@ -10,33 +10,37 @@ import { isCardBacksAvailable, Role } from '@/app/_utils/roleUtils';
 import UpgradeButton from '@/app/_components/_sharedcomponents/UpgradeButton';
 import {
     DICE_STYLE_OPTIONS,
-    DEFAULT_DICE_CUSTOMIZATION,
     diceCustomizationToDiceProps,
+    normalizeDiceCustomization,
     type DiceCustomization,
 } from '@/app/_constants/diceCustomization';
+
+function diceBackgroundKey(bg: string[]): string {
+    return bg.join('|');
+}
 
 function diceEqual(a: DiceCustomization | undefined, b: DiceCustomization): boolean {
     if (!a) return false;
     return (
         a.number === b.number &&
         a.colorNumber === b.colorNumber &&
-        a.colorBackground === b.colorBackground &&
+        a.colorBackground.length === b.colorBackground.length &&
+        a.colorBackground.every((c, i) => c === b.colorBackground[i]) &&
         (a.customSix ?? '') === (b.customSix ?? '')
     );
 }
 
-function DiceTab() {
+type DiceTabContentProps = {
+    savedDice: DiceCustomization;
+};
+
+function DiceTabContent({ savedDice }: DiceTabContentProps) {
     const { user, updateDice } = useUser();
     const queryClient = useQueryClient();
     const { mutateAsync: changeDice } = useChangeDiceMutation();
-    const savedDice = user?.preferences?.dice ?? DEFAULT_DICE_CUSTOMIZATION;
-    const [previewDice, setPreviewDice] = useState<DiceCustomization>(() => ({ ...savedDice }));
+    const [previewDice, setPreviewDice] = useState<DiceCustomization>(() => normalizeDiceCustomization(savedDice));
 
     const previewProps = useMemo(() => diceCustomizationToDiceProps(previewDice), [previewDice]);
-
-    useEffect(() => {
-        setPreviewDice({ ...savedDice });
-    }, [savedDice.number, savedDice.colorNumber, savedDice.colorBackground, savedDice.customSix]);
 
     const diceStylesAvailable = isCardBacksAvailable(user?.role);
 
@@ -75,11 +79,11 @@ function DiceTab() {
                     <p className="text-sm text-muted-foreground mb-2">Preview — click the die to roll</p>
                     <div className="flex flex-col items-center pt-4 h-40">
                         <Dice
-                            key={`${previewDice.number}-${previewDice.colorNumber}-${previewDice.colorBackground}-${previewDice.customSix ?? ''}`}
+                            key={`${previewDice.number}-${previewDice.colorNumber}-${diceBackgroundKey(previewDice.colorBackground)}-${previewDice.customSix ?? ''}`}
                             size={140}
                             defaultValue={6}
                             rollingTime={900}
-                            numberFontSize="2.5rem"
+                            // numberFontSize="2.5rem"
                             {...previewProps}
                         />
                     </div>
@@ -108,7 +112,7 @@ function DiceTab() {
                                 defaultValue={6}
                                 triggers={[]}
                                 presentation="showcase"
-                                numberFontSize="0.82rem"
+                                numberFontSize="2rem"
                                 {...thumbProps}
                             />
                             <span className="text-xs font-medium text-foreground max-w-[5.5rem] text-center leading-tight pt-4">
@@ -120,6 +124,13 @@ function DiceTab() {
             </div>
         </>
     );
+}
+
+function DiceTab() {
+    const { user } = useUser();
+    const savedDice = normalizeDiceCustomization(user?.preferences?.dice);
+    const savedSyncKey = `${savedDice.number}-${savedDice.colorNumber}-${diceBackgroundKey(savedDice.colorBackground)}-${savedDice.customSix ?? ''}`;
+    return <DiceTabContent key={savedSyncKey} savedDice={savedDice} />;
 }
 
 export default DiceTab;

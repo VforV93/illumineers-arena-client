@@ -1,31 +1,73 @@
 import type { DiceProps } from '@/app/_components/ui/Dice';
 import { CUSTOM_SIX_GLYPHS, isCustomSixKey } from '@/app/_constants/diceCustomSixMap';
 
+/** Max background colours stored / sent per dice style (matches server). */
+export const MAX_DICE_BG_COLORS = 12;
+
 export interface DiceCustomization {
     number: boolean;
     colorNumber: string;
-    colorBackground: string;
+    /** Face background gradient stops (order preserved). */
+    colorBackground: string[];
     customSix?: string;
 }
 
 export const DEFAULT_DICE_CUSTOMIZATION: DiceCustomization = {
     number: false,
     colorNumber: '#000',
-    colorBackground: '#fff',
+    colorBackground: ['#ffffff', '#f0f0f0'],
 };
+
+/** Normalizes API / legacy payloads: plain string becomes a one-element array. */
+export function normalizeColorBackground(raw: unknown): string[] {
+    if (Array.isArray(raw)) {
+        const out = raw
+            .filter((x): x is string => typeof x === 'string')
+            .map((s) => s.trim())
+            .filter((s) => s.length > 0);
+        if (out.length > 0) return out.slice(0, MAX_DICE_BG_COLORS);
+    }
+    if (typeof raw === 'string' && raw.trim().length > 0) return [raw.trim()];
+    return [...DEFAULT_DICE_CUSTOMIZATION.colorBackground];
+}
+
+export function normalizeDiceCustomization(raw: Partial<DiceCustomization> | undefined | null): DiceCustomization {
+    if (!raw || typeof raw !== 'object') {
+        return { ...DEFAULT_DICE_CUSTOMIZATION };
+    }
+    const number = typeof raw.number === 'boolean' ? raw.number : DEFAULT_DICE_CUSTOMIZATION.number;
+    const colorNumber =
+        typeof raw.colorNumber === 'string' && raw.colorNumber.trim().length > 0
+            ? raw.colorNumber.trim()
+            : DEFAULT_DICE_CUSTOMIZATION.colorNumber;
+    const colorBackground = normalizeColorBackground(raw.colorBackground);
+    const customSix =
+        raw.customSix !== undefined && raw.customSix !== null && typeof raw.customSix === 'string'
+            ? raw.customSix.trim() || undefined
+            : undefined;
+    return {
+        number,
+        colorNumber,
+        colorBackground,
+        ...(customSix ? { customSix } : {}),
+    };
+}
 
 export function diceCustomizationToDiceProps(d: DiceCustomization): Pick<
     DiceProps,
     'faceVariant' | 'bgColor' | 'numberColor' | 'customSixGlyph'
 > {
+    const normalized = normalizeDiceCustomization(d);
     const customSixGlyph =
-        d.customSix != null && d.customSix !== '' && isCustomSixKey(d.customSix)
-            ? CUSTOM_SIX_GLYPHS[d.customSix]
+        normalized.customSix != null &&
+        normalized.customSix !== '' &&
+        isCustomSixKey(normalized.customSix)
+            ? CUSTOM_SIX_GLYPHS[normalized.customSix]
             : undefined;
     return {
-        faceVariant: d.number ? 'number' : 'dots',
-        bgColor: d.colorBackground,
-        numberColor: d.colorNumber,
+        faceVariant: normalized.number ? 'number' : 'dots',
+        bgColor: normalized.colorBackground,
+        numberColor: normalized.colorNumber,
         ...(customSixGlyph ? { customSixGlyph } : {}),
     };
 }
@@ -37,41 +79,57 @@ export const DICE_STYLE_OPTIONS: { label: string; dice: DiceCustomization }[] = 
         dice: {
             number: false,
             colorNumber: '#f5f5f5',
-            colorBackground: '#1a1a1a',
+            colorBackground: ['#1a1a1a', '#2d2d2d'],
         },
     },
     {
-        label: 'Amber numbers',
+        label: 'Reign of Jaffar',
         dice: {
             number: true,
-            colorNumber: '#b45309',
-            colorBackground: '#fffbeb',
+            colorNumber: 'rgb(194, 0, 0)',
+            colorBackground: ['rgb(240, 149, 89)', 'rgb(219, 88, 36)'],
         },
     },
     {
-        label: 'Sapphire numbers',
+        label: 'Azurite Sea',
         dice: {
             number: true,
-            colorNumber: '#1e3a5f',
-            colorBackground: '#e0f2fe',
-        },
-    },
-    {
-        label: 'Star six',
-        dice: {
-            number: false,
-            colorNumber: '#1d4ed8',
-            colorBackground: '#eff6ff',
+            colorNumber: 'rgb(223, 255, 237)',
+            colorBackground: ['rgb(50, 100, 72)', 'rgb(116, 185, 154)'],
             customSix: 'star',
         },
     },
     {
-        label: 'Crown six',
+        label: 'Ursula Returns',
         dice: {
             number: true,
-            colorNumber: '#7c3aed',
-            colorBackground: '#faf5ff',
-            customSix: 'crown',
+            colorNumber: 'rgb(208, 123, 37)',
+            colorBackground: ['rgb(118, 60, 193)', ' #523677'],
+        },
+    },
+    {
+        label: 'Whispers In The Well',
+        dice: {
+            number: true,
+            colorNumber: 'rgb(62, 62, 62)',
+            colorBackground: ['rgb(79, 255, 135)', 'rgb(25, 186, 116)'],
+        },
+    },
+    {
+        label: 'Winterspell',
+        dice: {
+            number: true,
+            colorNumber: 'rgb(38, 175, 249)',
+            colorBackground: ['rgb(182, 238, 255)', 'rgb(232, 247, 248)'],
+        },
+    },
+    {
+        label: 'Wild unknown',
+        dice: {
+            number: true,
+            colorNumber: '#98eb22',
+            colorBackground: ['#ff7b01', '#fb4818'],
+            customSix: 'lorcana',
         },
     },
 ];

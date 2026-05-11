@@ -24,7 +24,7 @@ export type DiceFaceVariant =
 /** Resting orientation: `play` shows one face head‑on (game UI); `showcase` is an isometric 3‑face view (e.g. style picker). */
 export type DicePresentation = 'play' | 'showcase';
 
-export interface DiceProps extends React.CSSProperties {
+export interface DiceProps extends Omit<React.CSSProperties, 'bgColor'> {
     /** Rolling animation duration in milliseconds. Default: 1000 */
     rollingTime?: number;
     /** Called with the landed value after the animation finishes */
@@ -41,8 +41,8 @@ export interface DiceProps extends React.CSSProperties {
     cheatValue?: DiceValue;
     /** Custom background colour for the face */
     faceBg?: string;
-    /** Custom background colour for the dice */
-    bgColor?: string;
+    /** Face background gradient stops (order preserved). */
+    bgColor?: string[];
     /** Absolute placement shorthand, e.g. "top-left" */
     placement?: string;
     /** URL for a sound played on roll */
@@ -115,9 +115,23 @@ const FACE_VALUES: DiceValue[] = [1, 2, 3, 4, 5, 6];
 /** Stable empty default for `faces` so effect deps do not churn each render */
 const NO_FACE_IMAGES: string[] = [];
 
-function buildDotsChildren(value: DiceValue, bgColor: string | undefined, dotColor: string): React.ReactNode {
+const DEFAULT_BG_COLORS: string[] = ['#fff'];
+
+function buildDiceFaceBackground(bgColors: string[]): string {
+    const bgs = bgColors.length > 0 ? bgColors : DEFAULT_BG_COLORS;
+    const stops =
+        bgs.length === 1 ? `${bgs[0]} 0%, ${bgs[0]} 100%` : bgs.map((c, i) => `${c} ${(i / (bgs.length - 1)) * 100}%`).join(', ');
+    return `linear-gradient(45deg in oklch, ${stops})`;
+}
+
+function diceFaceSurfaceStyle(bgColor: string[] | undefined): React.CSSProperties {
+    const list = bgColor != null && bgColor.length > 0 ? bgColor : DEFAULT_BG_COLORS;
+    return { background: buildDiceFaceBackground(list) };
+}
+
+function buildDotsChildren(value: DiceValue, bgColor: string[] | undefined, dotColor: string): React.ReactNode {
     return (
-        <div className={styles.defaultFace} style={{ backgroundColor: bgColor }}>
+        <div className={styles.defaultFace} style={diceFaceSurfaceStyle(bgColor)}>
             {Array.from({ length: 25 }, (_, idx) => (
                 <div key={idx}>
                     {DEFAULT_FACE_GRID[value].includes(idx) && (
@@ -134,11 +148,21 @@ function buildDotsChildren(value: DiceValue, bgColor: string | undefined, dotCol
     );
 }
 
-function buildCustomSixChildren(numberColor: string, bgColor: string | undefined, glyph: React.ReactNode): React.ReactNode {
+function buildCustomSixChildren(
+    numberColor: string,
+    bgColor: string[] | undefined,
+    glyph: React.ReactNode,
+    glyphInsetFilterId: string,
+): React.ReactNode {
     return (
-        <div className={styles.facePlain} style={{ backgroundColor: bgColor }}>
+        <div className={styles.facePlain} style={diceFaceSurfaceStyle(bgColor)}>
             <div className={styles.customSixWrap} style={{ color: numberColor }}>
-                {glyph}
+                <span
+                    className={styles.customSixGlyphInset}
+                    style={{ filter: `url(#${glyphInsetFilterId})` }}
+                >
+                    {glyph}
+                </span>
             </div>
         </div>
     );
@@ -148,16 +172,18 @@ function buildNumberChildren(
     value: DiceValue,
     fontSize: string,
     color: string,
-    bgColor?: string,
+    bgColor: string[] | undefined,
+    glyphInsetFilterId: string,
 ): React.ReactNode {
     return (
-        <div className={styles.defaultFace} style={{ backgroundColor: bgColor }}>
+        <div className={styles.defaultFace} style={diceFaceSurfaceStyle(bgColor)}>
             <span
                 className={styles.numberFace}
                 style={{
                     fontSize,
                     color,
                     fontFamily: lorcanaNumberFont.style.fontFamily,
+                    filter: `url(#${glyphInsetFilterId})`,
                 }}
             >
                 {value}
@@ -173,16 +199,17 @@ function buildFaceArray(
     numberFontSize: string,
     numberColor: string,
     faceBg: string | undefined,
-    bgColor: string | undefined,
+    bgColor: string[] | undefined,
     customSixGlyph: React.ReactNode | undefined,
+    glyphInsetFilterId: string,
 ): SingleFace[] {
     return FACE_VALUES.map((value) => {
         let children: React.ReactNode = null;
         if (!faces[value - 1]) {
             if (value === 6 && customSixGlyph) {
-                children = buildCustomSixChildren(numberColor, bgColor, customSixGlyph);
+                children = buildCustomSixChildren(numberColor, bgColor, customSixGlyph, glyphInsetFilterId);
             } else if (faceVariant === 'number') {
-                children = buildNumberChildren(value, numberFontSize, numberColor, bgColor);
+                children = buildNumberChildren(value, numberFontSize, numberColor, bgColor, glyphInsetFilterId);
             } else {
                 children = buildDotsChildren(value, bgColor, numberColor);
             }
@@ -217,9 +244,9 @@ const Dice = React.forwardRef<DiceRef, DiceProps>(function Dice(props, ref) {
         sound,
         triggers = ['click'],
         faceVariant = 'dots',
-        numberFontSize = '1rem',
+        numberFontSize = '5rem',
         numberColor = '#000',
-        bgColor = '#fff',
+        bgColor = DEFAULT_BG_COLORS,
         customSixGlyph,
         presentation = 'play',
         // Remaining CSSProperties passed as button inline style
@@ -231,6 +258,12 @@ const Dice = React.forwardRef<DiceRef, DiceProps>(function Dice(props, ref) {
     const [faceArray, setFaceArray] = React.useState<SingleFace[]>([]);
     const [placementStyles, setPlacementStyles] = React.useState<React.CSSProperties>({});
     const [buttonStyles, setButtonStyles] = React.useState<React.CSSProperties>({});
+
+    const bgColorKey = bgColor.join('\0');
+
+    const showGlyphInsetFilter = faceVariant === 'number' || customSixGlyph != null;
+
+    const glyphInsetFilterId = `dice-glyph-is-${React.useId().replace(/\W/g, '')}`;
 
     const handleDiceRoll = React.useCallback((landValue?: DiceValue) => {
         let diceAudio: HTMLAudioElement | undefined;
@@ -276,9 +309,21 @@ const Dice = React.forwardRef<DiceRef, DiceProps>(function Dice(props, ref) {
                 faceBg,
                 bgColor,
                 customSixGlyph,
+                glyphInsetFilterId,
             ),
         );
-    }, [size, faces, faceVariant, numberFontSize, numberColor, faceBg, bgColor, customSixGlyph]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- bgColorKey serializes bgColor stops
+    }, [
+        size,
+        faces,
+        faceVariant,
+        numberFontSize,
+        numberColor,
+        faceBg,
+        bgColorKey,
+        customSixGlyph,
+        glyphInsetFilterId,
+    ]);
 
     // Placement (absolute positioning shorthand)
     React.useEffect(() => {
@@ -325,6 +370,27 @@ const Dice = React.forwardRef<DiceRef, DiceProps>(function Dice(props, ref) {
             style={buttonStyles}
             onClick={clickHandler}
         >
+            {showGlyphInsetFilter ? (
+                <svg className={styles.diceNumberInsetFilterSvg} aria-hidden width={0} height={0}>
+                    <defs>
+                        <filter
+                            id={glyphInsetFilterId}
+                            colorInterpolationFilters="sRGB"
+                            x="-50%"
+                            y="-50%"
+                            width="200%"
+                            height="200%"
+                        >
+                            <feGaussianBlur in="SourceAlpha" stdDeviation="1.25" result="blur" />
+                            <feOffset in="blur" dx="1.5" dy="1.5" result="offsetBlur" />
+                            <feComposite in="SourceAlpha" in2="offsetBlur" operator="out" result="inverse" />
+                            <feFlood floodColor="#000000" floodOpacity="0.28" result="shadowColor" />
+                            <feComposite in="shadowColor" in2="inverse" operator="in" result="innerShadow" />
+                            <feComposite in="innerShadow" in2="SourceGraphic" operator="over" />
+                        </filter>
+                    </defs>
+                </svg>
+            ) : null}
             <div className={styles.box3d}>
                 {faceArray.map((face, idx) => (
                     <div key={idx} className={face.className} style={face.style}>

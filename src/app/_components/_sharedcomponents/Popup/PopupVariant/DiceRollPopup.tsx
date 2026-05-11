@@ -6,6 +6,7 @@ import FormattedText from '../../FormattedText';
 import {
     DEFAULT_DICE_CUSTOMIZATION,
     diceCustomizationToDiceProps,
+    normalizeDiceCustomization,
     type DiceCustomization,
 } from '@/app/_constants/diceCustomization';
 
@@ -33,19 +34,23 @@ export const DiceRollPopupModal = ({ data }: DiceRollPopupModalProps) => {
     }, [gameState, connectedPlayer]);
 
     const myDiceCustomization: DiceCustomization = useMemo(() => {
-        const raw = gameState?.players?.[connectedPlayer]?.user?.settings?.dice as DiceCustomization | undefined;
-        return raw && typeof raw === 'object' ? { ...DEFAULT_DICE_CUSTOMIZATION, ...raw } : DEFAULT_DICE_CUSTOMIZATION;
+        const raw = gameState?.players?.[connectedPlayer]?.user?.settings?.dice;
+        return normalizeDiceCustomization(
+            raw && typeof raw === 'object' ? { ...DEFAULT_DICE_CUSTOMIZATION, ...raw } : undefined,
+        );
     }, [gameState, connectedPlayer]);
 
     const opponentDiceCustomization: DiceCustomization = useMemo(() => {
         const raw = opponentId
             ? (gameState?.players?.[opponentId]?.user?.settings?.dice as DiceCustomization | undefined)
             : undefined;
-        return raw && typeof raw === 'object' ? { ...DEFAULT_DICE_CUSTOMIZATION, ...raw } : DEFAULT_DICE_CUSTOMIZATION;
+        return normalizeDiceCustomization(
+            raw && typeof raw === 'object' ? { ...DEFAULT_DICE_CUSTOMIZATION, ...raw } : undefined,
+        );
     }, [gameState, opponentId]);
 
-    const myAppearanceKey = `${myDiceCustomization.number}-${myDiceCustomization.colorNumber}-${myDiceCustomization.colorBackground}-${myDiceCustomization.customSix ?? ''}`;
-    const opponentAppearanceKey = `${opponentDiceCustomization.number}-${opponentDiceCustomization.colorNumber}-${opponentDiceCustomization.colorBackground}-${opponentDiceCustomization.customSix ?? ''}`;
+    const myAppearanceKey = `${myDiceCustomization.number}-${myDiceCustomization.colorNumber}-${myDiceCustomization.colorBackground.join('|')}-${myDiceCustomization.customSix ?? ''}`;
+    const opponentAppearanceKey = `${opponentDiceCustomization.number}-${opponentDiceCustomization.colorNumber}-${opponentDiceCustomization.colorBackground.join('|')}-${opponentDiceCustomization.customSix ?? ''}`;
 
     const myDiceProps = useMemo(() => diceCustomizationToDiceProps(myDiceCustomization), [myDiceCustomization]);
     const opponentDiceProps = useMemo(() => diceCustomizationToDiceProps(opponentDiceCustomization), [opponentDiceCustomization]);
@@ -182,7 +187,7 @@ export const DiceRollPopupModal = ({ data }: DiceRollPopupModalProps) => {
                         triggers={NO_TRIGGERS}
                         defaultValue={1}
                         rollingTime={1500}
-                        numberFontSize="1.35rem"
+                        numberFontSize="3rem"
                         onRoll={(value) => setLandedMyRoll(value)}
                         {...myDiceProps}
                     />
@@ -202,7 +207,7 @@ export const DiceRollPopupModal = ({ data }: DiceRollPopupModalProps) => {
                         triggers={NO_TRIGGERS}
                         defaultValue={1}
                         rollingTime={1500}
-                        numberFontSize="1.35rem"
+                        numberFontSize="3rem"
                         onRoll={(value) => setLandedOpponentRoll(value)}
                         {...opponentDiceProps}
                     />
