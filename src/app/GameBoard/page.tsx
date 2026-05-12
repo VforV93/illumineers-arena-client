@@ -17,7 +17,7 @@ import { MatchType } from '../_constants/constants';
 import { useSoundHandler } from '../_hooks/useSoundHandler';
 import { GamesToWinMode } from '../_constants/constants';
 import type { GameBoardLayoutProps } from './GameBoard.types';
-import { useActiveGameQuery } from '../_hooks/queries/useActiveGameQuery';
+import { useActiveGameQuery } from '@/app/_hooks/queries/useActiveGameQuery';
 import { ConnectionStatusBanner } from '../_components/_sharedcomponents/ConnectionStatusBanner/ConnectionStatusBanner';
 import { ReconnectingOverlay } from '../_components/_sharedcomponents/ReconnectingOverlay/ReconnectingOverlay';
 import GameBoardDesktop from './GameBoardDesktop';
@@ -117,7 +117,7 @@ function GameBoardNewLayout() {
             !gameState &&
             activeGameData?.hasActiveGame === false
         ) {
-            router.replace('/');
+            router.push('/');
         }
     }, [readyToRedirect, activeGameFetched, lobbyId, gameId, gameState, activeGameData, router]);
     const opponentPlayer = connectedPlayer ? getOpponent(connectedPlayer) : '';
