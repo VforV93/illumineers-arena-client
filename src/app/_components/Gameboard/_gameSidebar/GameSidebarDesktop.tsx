@@ -71,10 +71,8 @@ export default function GameSidebarDesktop({
         opponentName,
         opponentAvatar,
         opponentRole,
-        playerTimeRemaining,
-        opponentTimeRemaining,
-        playerCountdown,
-        opponentCountdown,
+        playerTimer,
+        opponentTimer,
         playerTimerSx,
         gameState,
     } = useGameSidebarData();
@@ -209,17 +207,17 @@ export default function GameSidebarDesktop({
             <Box sx={styles.playerCard}>
                 <PlayerAvatarWithName name={playerName} avatar={playerAvatar} role={playerRole} variant="extended" />
                 <Box sx={{ marginLeft: 'auto', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '2px' }}>
-                    {playerTimeRemaining !== undefined && (
-                        <Typography sx={playerTimerSx}>{formatTime(playerCountdown)}</Typography>
+                    {playerTimer.remaining !== undefined && !playerTimer.paused &&  (
+                        <Typography sx={playerTimerSx}>{formatTime(playerTimer.countdown)}</Typography>
                     )}
                 </Box>
             </Box>
             <Box sx={styles.opponentCard}>
                 <PlayerAvatarWithName name={opponentName} avatar={opponentAvatar} role={opponentRole} variant="extended" />
                 <Box sx={{ marginLeft: 'auto', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '2px' }}>
-                    {!!opponentTimeRemaining && (
+                    {opponentTimer.remaining !== undefined && !opponentTimer.paused && (
                         <Typography sx={{ ...styles.timer, color: 'rgba(255, 255, 255, 0.5)' }}>
-                            {formatTime(opponentCountdown)}
+                            {formatTime(opponentTimer.countdown)}
                         </Typography>
                     )}
                 </Box>
@@ -291,8 +289,8 @@ export default function GameSidebarDesktop({
                         <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: '4px', overflow: 'visible', width: '100%' }}>
                             <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
                                 {initialCompact && <LoreCounter count={opponentLore} isCompact isOpponent />}
-                                {!!opponentTimeRemaining && (
-                                    <Typography sx={{ fontFamily: 'monospace', fontWeight: 'bold', fontSize: '0.7rem', color: 'rgba(255, 255, 255, 0.5)', marginBottom: 0 }}>{formatTime(opponentCountdown)}</Typography>
+                                {opponentTimer.remaining !== undefined && !opponentTimer.paused && (
+                                    <Typography sx={{ fontFamily: 'monospace', fontWeight: 'bold', fontSize: '0.7rem', color: 'rgba(255, 255, 255, 0.5)', marginBottom: 0 }}>{formatTime(opponentTimer.countdown)}</Typography>
                                 )}
                                 <Box
                                     onClick={() => setExpandedCompactId((id) => (id === 'opponent' ? null : 'opponent'))}
@@ -328,8 +326,8 @@ export default function GameSidebarDesktop({
                                     nameOnLeft
                                 />
                             </Box>
-                            {playerTimeRemaining !== undefined && (
-                                <Typography sx={{ ...playerTimerSx, fontSize: '0.75rem', textAlign: 'center', marginLeft: 0 }}>{formatTime(playerCountdown)}</Typography>
+                            {playerTimer.remaining !== undefined && !playerTimer.paused && (
+                                <Typography sx={{ ...playerTimerSx, fontSize: '0.75rem', textAlign: 'center', marginLeft: 0 }}>{formatTime(playerTimer.countdown)}</Typography>
                             )}
                             {initialCompact && <LoreCounter count={playerLore} isCompact />}
                         </Box>
