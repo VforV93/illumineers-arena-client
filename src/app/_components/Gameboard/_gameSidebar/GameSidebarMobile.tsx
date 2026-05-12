@@ -118,10 +118,8 @@ export default function GameSidebarMobile({
         opponentName,
         opponentAvatar,
         opponentRole,
-        playerTimeRemaining,
-        opponentTimeRemaining,
-        playerCountdown,
-        opponentCountdown,
+        playerTimer,
+        opponentTimer,
         playerTimerSx,
         gameState,
     } = useGameSidebarData();
@@ -188,8 +186,8 @@ export default function GameSidebarMobile({
                 <PlayerAvatar avatar={playerAvatar} size="3rem" role={playerRole} />
                 <Typography sx={{ flex: 1, fontWeight: 500, fontSize: '0.875rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{playerName}</Typography>
                 <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '2px' }}>
-                    {playerTimeRemaining !== undefined && (
-                        <Typography sx={playerTimerSx}>{formatTime(playerCountdown)}</Typography>
+                    {playerTimer.remaining !== undefined && !playerTimer.paused && (
+                        <Typography sx={playerTimerSx}>{formatTime(playerTimer.countdown)}</Typography>
                     )}
                 </Box>
             </Box>
@@ -197,8 +195,8 @@ export default function GameSidebarMobile({
                 <PlayerAvatar avatar={opponentAvatar} size="3rem" role={opponentRole} />
                 <Typography sx={{ flex: 1, fontWeight: 500, fontSize: '0.875rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{opponentName}</Typography>
                 <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '2px' }}>
-                    {!!opponentTimeRemaining && (
-                        <Typography sx={{ fontFamily: 'monospace', fontWeight: 'bold', color: 'rgba(255, 255, 255, 0.5)', marginBottom: 0 }}>{formatTime(opponentCountdown)}</Typography>
+                    {opponentTimer.remaining !== undefined && !opponentTimer.paused && (
+                        <Typography sx={{ fontFamily: 'monospace', fontWeight: 'bold', color: 'rgba(255, 255, 255, 0.5)', marginBottom: 0 }}>{formatTime(opponentTimer.countdown)}</Typography>
                     )}
                 </Box>
             </Box>
@@ -339,8 +337,8 @@ export default function GameSidebarMobile({
                 <Box sx={mobileBarStyles.barRight}>
                     {isTopBar ? (
                         <>
-                            {!!opponentTimeRemaining && (
-                                <Typography sx={{ fontFamily: 'monospace', fontWeight: 'bold', fontSize: '0.9rem', color: 'rgba(255, 255, 255, 0.6)', marginBottom: 0 }}>{formatTime(opponentCountdown)}</Typography>
+                            {opponentTimer.remaining !== undefined && !opponentTimer.paused && (
+                                <Typography sx={{ fontFamily: 'monospace', fontWeight: 'bold', fontSize: '0.9rem', color: 'rgba(255, 255, 255, 0.6)', marginBottom: 0 }}>{formatTime(opponentTimer.countdown)}</Typography>
                             )}
                             {controlsButtons(false)}
                             <Box
@@ -358,8 +356,8 @@ export default function GameSidebarMobile({
                         </>
                     ) : (
                         <>
-                            {playerTimeRemaining !== undefined && (
-                                <Typography sx={{ ...playerTimerSx, fontSize: '0.9rem', marginRight: '0.75rem' }}>{formatTime(playerCountdown)}</Typography>
+                            {playerTimer.remaining !== undefined && !playerTimer.paused && (
+                                <Typography sx={{ ...playerTimerSx, fontSize: '0.9rem', marginRight: '0.75rem' }}>{formatTime(playerTimer.countdown)}</Typography>
                             )}
                             <Box sx={{ flexShrink: 1, minWidth: 0 }}>
                                 <CardActionTrayNew isChatFocused={false} isMobile />

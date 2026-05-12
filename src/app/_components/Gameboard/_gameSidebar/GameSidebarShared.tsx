@@ -261,10 +261,16 @@ export function useGameSidebarData() {
         opponentName,
         opponentAvatar,
         opponentRole,
-        playerTimeRemaining,
-        opponentTimeRemaining,
-        playerCountdown: playerCountdown ?? 0,
-        opponentCountdown: opponentCountdown ?? 0,
+        playerTimer: {
+            remaining: playerTimeRemaining,
+            paused: playerTimerPaused,
+            countdown: playerCountdown ?? 0,
+        },
+        opponentTimer: {
+            remaining: opponentTimeRemaining,
+            paused: opponentTimerPaused,
+            countdown: opponentCountdown ?? 0,
+        },
         playerTimerSx,
         gameState
     };
