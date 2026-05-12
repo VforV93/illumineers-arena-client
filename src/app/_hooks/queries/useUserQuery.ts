@@ -58,20 +58,30 @@ export const useUserQuery = () => {
                 (query.error as Error).message ||
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 ((query.error as any)?.message ?? '');
-            if (message && message.includes('Authentication failed')) {
-                console.log(
-                    'Server returned 401 - token expired, logging out user (useUserQuery)',
-                );
+            const isAuthError = message.includes('Authentication failed');
+            // React Query preserves the last successful data even while in an
+            // error state, so query.data is truthy only after at least one
+            // successful fetch in this session.
+            const hasExistingUserData = !!query.data;
+
+            if (isAuthError) {
+                // Real 401 — token expired or revoked.
+                console.log('Server returned 401 - token expired, logging out user (useUserQuery)');
+                needsLogout = true;
+            } else if (!hasExistingUserData) {
+                // First-load failure: backend unreachable and we have no cached
+                // user to fall back on. The app cannot render meaningfully without
+                // user data, so redirect to login and let the user try again once
+                // the backend is up.
+                console.error('Failed to load user on initial fetch; redirecting to login:', query.error);
                 needsLogout = true;
             } else {
-                // Non-auth errors (network timeouts, 5xx, etc.) are transient.
-                // Log and do nothing — the next periodic refetch will heal it.
-                // Real 401 revocations from other API calls are handled by
+                // Background-refresh failure while cached user data still exists
+                // (e.g. mid-game tab-switch with a temporarily slow/dead backend).
+                // Keep the cached data and recover silently on the next refetch.
+                // Real 401 revocations from other API calls are caught by
                 // apiClient.ts via __handleAuthError.
-                console.error(
-                    'Error fetching user with useUserQuery (will retry on next poll):',
-                    query.error,
-                );
+                console.error('Error refreshing user (transient; keeping cached data):', query.error);
             }
         }
 
