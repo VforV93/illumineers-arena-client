@@ -26,6 +26,8 @@ import { useSoundHandler } from '../_hooks/useSoundHandler';
 import type { IRankingUpdateSnapshot } from '@/app/_constants/rankingTypes';
 import { RANKING_QUERY_KEYS, WALLET_QUERY_KEYS } from '@/app/_hooks/queries/queryKeys';
 
+export type ConnectionStatus = 'connected' | 'reconnecting' | 'disconnected';
+
 interface IGameContextType {
     gameState: any;
     lobbyState: any;
@@ -48,6 +50,8 @@ interface IGameContextType {
     setFreeChatRequestSent: (sent: boolean) => void;
     freeChatEnabled: boolean;
     rankingUpdate: IRankingUpdateSnapshot | null;
+    connectionStatus: ConnectionStatus;
+    latencyMs: number | null;
 }
 
 export const GameContext = createContext<IGameContextType | undefined>(undefined);
@@ -67,6 +71,12 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     const [freeChatRequestSent, setFreeChatRequestSent] = useState<boolean>(false);
     const [rankingUpdate, setRankingUpdate] = useState<IRankingUpdateSnapshot | null>(null);
     const lastOpponentMsgDateRef = useRef<string | undefined>(undefined);
+    const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus>('connected');
+    const [latencyMs, setLatencyMs] = useState<number | null>(null);
+    // Tracks whether a gamestate has ever been delivered on the current socket.
+    // Used to decide whether a connection_error should navigate home (pre-game)
+    // or flip to 'reconnecting' (mid-game).
+    const hasReceivedGameStateRef = useRef<boolean>(false);
     const searchParams = useSearchParams();
     const router = useRouter();
     const { distributionPromptData, setDistributionPrompt, clearDistributionPrompt, initDistributionPrompt } = useDistributionPrompt();
@@ -143,6 +153,8 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         // Build Socket.IO base URL and path to work with or without /game-api prefix
         // const baseUrl = process.env.NEXT_PUBLIC_ROOT_URL?.replace(/\/game-api$/, '') || '';
         // const socketPath = process.env.NEXT_PUBLIC_ROOT_URL?.includes('/game-api') ? '/game-api/ws' : '/ws';
+        setConnectionStatus('reconnecting');
+        setLatencyMs(null);
         const newSocket = io(`${process.env.NEXT_PUBLIC_ROOT_URL}`, {
             path: '/ws',
             query: {
@@ -151,6 +163,45 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
                 spectator: isSpectatorMode ? 'true' : 'false'
             },
             auth: token ? { token } : undefined,
+        });
+
+        // ── Connection lifecycle tracking ────────────────────────────────────
+        // Reset the gamestate-received flag for this new socket instance.
+        hasReceivedGameStateRef.current = false;
+
+        newSocket.on('connect', () => {
+            setConnectionStatus('connected');
+        });
+
+        newSocket.on('disconnect', (reason: string) => {
+            if (reason === 'io client disconnect' || reason === 'io server disconnect') {
+                // Intentional disconnect or server-killed — Socket.IO will NOT auto-retry.
+                setConnectionStatus('disconnected');
+            } else {
+                // Transport-level disconnect ('transport close', 'transport error', etc.)
+                // Socket.IO WILL auto-retry in these cases.
+                setConnectionStatus('reconnecting');
+            }
+        });
+
+        newSocket.io.on('reconnect_attempt', () => {
+            setConnectionStatus('reconnecting');
+        });
+
+        newSocket.io.on('reconnect', () => {
+            setConnectionStatus('connected');
+        });
+
+        // Latency measurement via engine.io ping/pong (no backend change needed).
+        let pingTime: number | null = null;
+        newSocket.io.engine.on('ping', () => {
+            pingTime = Date.now();
+        });
+        newSocket.io.engine.on('pong', () => {
+            if (pingTime !== null) {
+                setLatencyMs(Date.now() - pingTime);
+                pingTime = null;
+            }
         });
 
         const cardSelectableZones = (gamestate: any) => {
@@ -278,9 +329,16 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
             }
         };
 
-        newSocket.on('connection_error', (error: any) => {
+        newSocket.on('connection_error', (error: unknown) => {
             console.error('Error joining lobby:', error);
-            router.push('/');
+            // If a gamestate has already been received, the user is mid-game.
+            // Flip to reconnecting rather than navigating away — Socket.IO will
+            // attempt automatic reconnection.
+            if (hasReceivedGameStateRef.current) {
+                setConnectionStatus('reconnecting');
+            } else {
+                router.push('/');
+            }
         });
 
         newSocket.on('matchmakingFailed', (reason: string) => {
@@ -300,6 +358,10 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         });
 
         newSocket.on('gamestate', (gameState: any) => {
+            // Mark that we've received a gamestate on this socket — used by
+            // connection_error handling to decide between navigate-home and
+            // show-reconnecting.
+            hasReceivedGameStateRef.current = true;
             if (isSpectatorMode) {
                 setConnectedPlayer(Object.keys(gameState.players)[0])
             }
@@ -469,6 +531,8 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
                 setFreeChatRequestSent,
                 freeChatEnabled,
                 rankingUpdate,
+                connectionStatus,
+                latencyMs,
             }}
         >
             {children}

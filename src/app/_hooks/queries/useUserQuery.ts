@@ -39,6 +39,9 @@ export const useUserQuery = () => {
         // session once we have data, so we can't depend on it being present yet.
         enabled: status === 'authenticated',
         staleTime: 60 * 1000, // 1 minute - user data doesn't change often
+        // Prevent tab-switching from triggering a re-fetch that could cause
+        // a spurious error during a mid-game tab switch (e.g. slow/dead backend).
+        refetchOnWindowFocus: false,
     });
 
     useEffect(() => {
@@ -61,12 +64,14 @@ export const useUserQuery = () => {
                 );
                 needsLogout = true;
             } else {
+                // Non-auth errors (network timeouts, 5xx, etc.) are transient.
+                // Log and do nothing — the next periodic refetch will heal it.
+                // Real 401 revocations from other API calls are handled by
+                // apiClient.ts via __handleAuthError.
                 console.error(
-                    'Error fetching user with useUserQuery:',
+                    'Error fetching user with useUserQuery (will retry on next poll):',
                     query.error,
                 );
-                // we need to logout the user when an error with getting the user happens
-                needsLogout = true;
             }
         }
 
