@@ -778,6 +778,7 @@ const GameCard: React.FC<IGameCardProps> = ({
     return (
         <Box
             ref={combinedRef}
+            data-card-uuid={card.uuid}
             onTouchStart={handleTouchStart}
             onTouchMove={handleTouchMove}
             onTouchEnd={handleTouchEnd}

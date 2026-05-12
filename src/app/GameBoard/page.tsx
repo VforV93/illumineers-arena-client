@@ -7,6 +7,7 @@ import { HTML5Backend } from 'react-dnd-html5-backend';
 import { TouchBackend } from 'react-dnd-touch-backend';
 import Confetti from 'react-confetti';
 import DragPreviewLayer from '../_components/Gameboard/DragPreviewLayer';
+import BroadcastChallengeArrowLayer from '../_components/Gameboard/BroadcastChallengeArrowLayer';
 import { DragArrowProvider } from '../_contexts/DragArrow.context';
 import { DropHighlightProvider } from '../_contexts/DropHighlight.context';
 import useHandleCards from '../_components/Gameboard/_subcomponents/useHandleCards';
@@ -62,6 +63,7 @@ export default function GameBoard() {
                 <DropHighlightProvider>
                     <GameBoardNewLayout />
                     <DragPreviewLayer />
+                    <BroadcastChallengeArrowLayer />
                 </DropHighlightProvider>
             </DragArrowProvider>
         </DndProvider>

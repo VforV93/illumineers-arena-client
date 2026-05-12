@@ -26,6 +26,12 @@ import { useSoundHandler } from '../_hooks/useSoundHandler';
 import type { IRankingUpdateSnapshot } from '@/app/_constants/rankingTypes';
 import { RANKING_QUERY_KEYS, WALLET_QUERY_KEYS } from '@/app/_hooks/queries/queryKeys';
 
+export interface ChallengeArrowCue {
+    sourceCardUuid: string;
+    targetCardUuid: string;
+    seq: number;
+}
+
 interface IGameContextType {
     gameState: any;
     lobbyState: any;
@@ -48,6 +54,7 @@ interface IGameContextType {
     setFreeChatRequestSent: (sent: boolean) => void;
     freeChatEnabled: boolean;
     rankingUpdate: IRankingUpdateSnapshot | null;
+    challengeArrowCue: ChallengeArrowCue | null;
 }
 
 export const GameContext = createContext<IGameContextType | undefined>(undefined);
@@ -66,6 +73,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     const [freeChatRequestPending, setFreeChatRequestPending] = useState<boolean>(false);
     const [freeChatRequestSent, setFreeChatRequestSent] = useState<boolean>(false);
     const [rankingUpdate, setRankingUpdate] = useState<IRankingUpdateSnapshot | null>(null);
+    const [challengeArrowCue, setChallengeArrowCue] = useState<ChallengeArrowCue | null>(null);
     const lastOpponentMsgDateRef = useRef<string | undefined>(undefined);
     const searchParams = useSearchParams();
     const router = useRouter();
@@ -87,6 +95,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         setFreeChatRequestPending(false);
         setFreeChatRequestSent(false);
         setRankingUpdate(null);
+        setChallengeArrowCue(null);
     }, []);
 
     const createNewSocket = async (abortSignal?: AbortSignal): Promise<Socket | undefined> => {
@@ -299,6 +308,17 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
             console.warn('Your turn timer has expired. The opponent may claim victory.');
         });
 
+        newSocket.on('challengeArrow', (payload: { sourceCardUuid?: string; targetCardUuid?: string }) => {
+            if (!payload?.sourceCardUuid || !payload?.targetCardUuid) {
+                return;
+            }
+            setChallengeArrowCue({
+                sourceCardUuid: payload.sourceCardUuid,
+                targetCardUuid: payload.targetCardUuid,
+                seq: Date.now(),
+            });
+        });
+
         newSocket.on('gamestate', (gameState: any) => {
             if (isSpectatorMode) {
                 setConnectedPlayer(Object.keys(gameState.players)[0])
@@ -469,6 +489,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
                 setFreeChatRequestSent,
                 freeChatEnabled,
                 rankingUpdate,
+                challengeArrowCue,
             }}
         >
             {children}
