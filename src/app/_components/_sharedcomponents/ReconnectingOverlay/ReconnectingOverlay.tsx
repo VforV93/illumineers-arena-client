@@ -10,7 +10,8 @@ interface ReconnectingOverlayProps {
 }
 
 const SHOW_AFTER_MS = 3_000;
-const HARD_TIMEOUT_S = 30;
+/** Total seconds after `reconnecting` before `onTimeout` fires (countdown shows time *remaining*). */
+const HARD_TIMEOUT_S = 60;
 
 export function ReconnectingOverlay({ connectionStatus, onTimeout }: ReconnectingOverlayProps) {
     const [elapsedSeconds, setElapsedSeconds] = useState(0);
@@ -19,7 +20,10 @@ export function ReconnectingOverlay({ connectionStatus, onTimeout }: Reconnectin
     const reconnectingStartRef = useRef<number | null>(null);
     const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
     const onTimeoutRef = useRef(onTimeout);
-    onTimeoutRef.current = onTimeout;
+
+    useEffect(() => {
+        onTimeoutRef.current = onTimeout;
+    }, [onTimeout]);
 
     useEffect(() => {
         if (connectionStatus === 'reconnecting') {
