@@ -26,9 +26,16 @@ export {
 export { useChangeUsernameMutation } from './useUserQuery';
 export { useWelcomeMessageMutation } from './useUserQuery';
 
-export { useChangeAvatarMutation } from './useUserQuery';
-export { useChangeCardbackMutation } from './useUserQuery';
 export { useUsernameChangeInfoQuery } from './useUserQuery';
+
+/* Cosmetics queries (PR8) */
+export { useCosmeticPickerQuery } from './useCosmeticPickerQuery';
+export { useInventoryQuery } from './useInventoryQuery';
+export { useCatalogQuery } from './useCatalogQuery';
+export { useShopRotationQuery } from './useShopRotationQuery';
+export { useEquipItemMutation } from './useEquipItemMutation';
+export { usePurchaseItemMutation } from './usePurchaseItemMutation';
+export { useCatalogRefreshMutation } from './useCatalogRefreshMutation';
 
 export {
     useLorcanaSetsQuery,

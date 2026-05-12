@@ -187,16 +187,8 @@ export const SetCodeMap: Record<string, ISetCodeMap> = {
     },
 }
 
-export const cardbacks = [
-    { id: '1', source: 'Default' },
-    { id: '2', source: 'Reverse' },
-    { id: '3', source: 'Reign of the Jaffar' },
-    { id: '4', source: 'Azurite Sea' },
-    { id: '5', source: 'Ursula returns' },
-    { id: '6', source: 'Whispers in the Well' },
-    { id: '7', source: 'Winterspell' },
-    { id: '8', source: 'Wilds Unknown' },
-];
+/** localStorage key for user preference: which game board layout to use */
+export const GAME_BOARD_LAYOUT_KEY = 'illumineers-game-board-layout';
 
 /** localStorage key for "Keep exploring" (queue in background; stay on home / browse). Shared by Quick and Ranked. */
 export const BACKGROUND_QUEUE_MODE_STORAGE_KEY = 'backgroundQueueMode';

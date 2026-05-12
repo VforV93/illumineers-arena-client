@@ -10,6 +10,7 @@ import { Role, roles_colors } from '@/app/_utils/roleUtils';
 import TierBadge from '@/app/_components/_sharedcomponents/TierBadge/TierBadge';
 import { MatchmakingType } from '@/app/_constants/constants';
 import { RankTier } from '@/app/_constants/rankingTypes';
+import { CDN_ENDPOINT_CATALOG } from '@/app/_utils/s3Utils';
 
 
 const getRoleStyle = (role?: Role) => {
@@ -162,8 +163,7 @@ const FoundGame: React.FC<FoundGameProps> = ({ onDecline }) => {
 
     const buildAvatarPath = (avatar?: string) => {
         if (!avatar) return undefined;
-        return avatar.startsWith('http') ? avatar : `/lorcana/avatar/${avatar}.webp`;
-        // return `/lorcana/avatar/${avatar}.webp`;
+        return `${CDN_ENDPOINT_CATALOG}/${avatar}`;
     };
 
     const renderLandscapeLayout = () => {

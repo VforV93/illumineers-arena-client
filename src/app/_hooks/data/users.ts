@@ -1,6 +1,6 @@
 // User-related API helpers, grouped under the data layer
 
-import { IUser, Preferences } from '@/app/_contexts/UserTypes';
+import { Preferences } from '@/app/_contexts/UserTypes';
 import { apiClient } from './apiClient';
 import { Role } from '@/app/_utils/roleUtils';
 
@@ -55,34 +55,6 @@ export const setUsernameOnServer = async (username: string): Promise<string> => 
 
         const result = await apiClient.post<{ username: string }>('/change-username', payload);
         return result.username;
-    } catch (error) {
-        console.error(error);
-        throw error;
-    }
-};
-
-export const setAvatarOnServer = async (avatar: string): Promise<string> => {
-    try {
-        const payload = {
-            newAvatar: avatar,
-        };
-
-        const result = await apiClient.post<{ avatar: string }>('/change-avatar', payload);
-        return result.avatar;
-    } catch (error) {
-        console.error(error);
-        throw error;
-    }
-};
-
-export const setCardbackOnServer = async (cardback: string): Promise<string> => {
-    try {
-        const payload = {
-            newCardback: cardback,
-        };
-
-        const result = await apiClient.post<{ cardback: string }>('/change-cardback', payload);
-        return result.cardback;
     } catch (error) {
         console.error(error);
         throw error;

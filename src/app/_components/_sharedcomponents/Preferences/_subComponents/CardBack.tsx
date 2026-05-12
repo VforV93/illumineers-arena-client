@@ -26,8 +26,9 @@ function CardBack({
             className={cn(
                 'flex flex-col items-center justify-between h-[13.5rem] w-[10.5rem] rounded-lg border border-border/50 transition-colors overflow-hidden',
                 selected && 'bg-primary/20',
-                !disabled && 'hover:bg-primary/20',
-                disabled && 'bg-muted cursor-not-allowed opacity-50'
+                !disabled && 'cursor-pointer hover:bg-primary/20',
+                disabled && 'bg-muted cursor-not-allowed opacity-50',
+                selected && 'border-primary'
             )}
         >
             <div

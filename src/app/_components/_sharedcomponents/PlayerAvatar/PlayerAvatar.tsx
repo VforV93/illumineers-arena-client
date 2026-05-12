@@ -3,6 +3,7 @@
 import React from 'react';
 import { Role, roles_colors } from '@/app/_utils/roleUtils';
 import { cn } from '@/lib/utils';
+import { CDN_ENDPOINT_CATALOG } from '@/app/_utils/s3Utils';
 
 const FALLBACK_AVATAR = '/lorcana/avatar/profile-empty.webp';
 
@@ -69,10 +70,7 @@ const PlayerAvatar: React.FC<PlayerAvatarProps> = ({
     sx,
     ...rest
 }) => {
-    const avatarPath = avatar
-        ? `/lorcana/avatar/${avatar}.webp`
-        : FALLBACK_AVATAR;
-
+    const avatarPath = avatar ? `${CDN_ENDPOINT_CATALOG}/${avatar}` : FALLBACK_AVATAR;
     const sizeValue = typeof size === 'number' ? `${size}px` : size;
     const borderSizeValue = typeof borderSize === 'number' ? `${borderSize}px` : borderSize;
     const borderColor = roles_colors[role];

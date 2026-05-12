@@ -15,6 +15,7 @@ import MessageBoxCenter from '../_components/Gameboard/_subcomponents/MessageBox
 import HandZoneFanScroll from '../_components/Gameboard/HandZoneFanScroll';
 import ActionAnimation from '../_components/Gameboard/_subcomponents/Animation/ActionAnimation';
 import type { GameBoardLayoutProps } from './GameBoard.types';
+import BoardBackground from '../_components/Gameboard/BoardBackground';
 
 const styles = {
     container: {
@@ -103,6 +104,7 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
         opponentLore,
         playerCardback,
         opponentCardback,
+        activeBackground,
         playerHand,
         opponentHand,
         playerInkwell,
@@ -136,6 +138,7 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
 
     return (
         <Box sx={styles.container} onContextMenu={(e) => e.preventDefault()}>
+            <BoardBackground activeBackground={activeBackground} />
             {/* Mobile: barra opponent in alto */}
             <GameSidebar
                 open={compactSidebarExpanded}

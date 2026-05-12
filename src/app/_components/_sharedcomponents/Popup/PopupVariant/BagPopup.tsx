@@ -8,6 +8,7 @@ import { BagPopup } from '../Popup.types';
 import FormattedText from '../../FormattedText';
 import GameCard from '../../Cards/GameCard';
 import { CardStyle, ICardData } from '../../Cards/CardTypes';
+import { DEFAULT_CARDBACK_STORAGE_KEY } from '@/app/_constants/defaultCardback';
 
 interface ButtonProps {
     data: BagPopup;
@@ -30,7 +31,7 @@ export const BagPopupModal = ({ data }: ButtonProps) => {
     const { user } = useUser();
     const { minimizedPopups, setPopupMinimized } = usePopup();
 
-    const cardback = user?.preferences?.cardback ?? '1';
+    const cardback = user?.preferences?.cardback ?? DEFAULT_CARDBACK_STORAGE_KEY;
 
     const buttonsWithCards = useMemo(() => {
         if (!gameState?.players?.[connectedPlayer]?.cardPiles) return [];

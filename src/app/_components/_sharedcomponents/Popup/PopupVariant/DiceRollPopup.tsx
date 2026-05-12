@@ -1,8 +1,14 @@
 import { useGame } from '@/app/_contexts/Game.context';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Dice, { type DiceRef, type DiceValue } from '@/app/_components/ui/Dice';
 import { DiceRollPopup as DiceRollPopupType } from '../Popup.types';
 import FormattedText from '../../FormattedText';
+import {
+    DEFAULT_DICE_CUSTOMIZATION,
+    diceCustomizationToDiceProps,
+    normalizeDiceCustomization,
+    type DiceCustomization,
+} from '@/app/_constants/diceCustomization';
 
 interface DiceRollPopupModalProps {
     data: DiceRollPopupType;
@@ -20,7 +26,34 @@ const clampDie = (value: number | null): DiceValue | null => {
 };
 
 export const DiceRollPopupModal = ({ data }: DiceRollPopupModalProps) => {
-    const { sendGameMessage } = useGame();
+    const { sendGameMessage, gameState, connectedPlayer } = useGame();
+
+    const opponentId = useMemo(() => {
+        if (!gameState?.players) return '';
+        return Object.keys(gameState.players).find((id) => id !== connectedPlayer) ?? '';
+    }, [gameState, connectedPlayer]);
+
+    const myDiceCustomization: DiceCustomization = useMemo(() => {
+        const raw = gameState?.players?.[connectedPlayer]?.user?.settings?.dice;
+        return normalizeDiceCustomization(
+            raw && typeof raw === 'object' ? { ...DEFAULT_DICE_CUSTOMIZATION, ...raw } : undefined,
+        );
+    }, [gameState, connectedPlayer]);
+
+    const opponentDiceCustomization: DiceCustomization = useMemo(() => {
+        const raw = opponentId
+            ? (gameState?.players?.[opponentId]?.user?.settings?.dice as DiceCustomization | undefined)
+            : undefined;
+        return normalizeDiceCustomization(
+            raw && typeof raw === 'object' ? { ...DEFAULT_DICE_CUSTOMIZATION, ...raw } : undefined,
+        );
+    }, [gameState, opponentId]);
+
+    const myAppearanceKey = `${myDiceCustomization.number}-${myDiceCustomization.colorNumber}-${myDiceCustomization.colorBackground.join('|')}-${myDiceCustomization.customSix ?? ''}`;
+    const opponentAppearanceKey = `${opponentDiceCustomization.number}-${opponentDiceCustomization.colorNumber}-${opponentDiceCustomization.colorBackground.join('|')}-${opponentDiceCustomization.customSix ?? ''}`;
+
+    const myDiceProps = useMemo(() => diceCustomizationToDiceProps(myDiceCustomization), [myDiceCustomization]);
+    const opponentDiceProps = useMemo(() => diceCustomizationToDiceProps(opponentDiceCustomization), [opponentDiceCustomization]);
 
     const myRoll = clampDie(data.myRoll);
     const opponentRoll = clampDie(data.opponentRoll);
@@ -148,12 +181,15 @@ export const DiceRollPopupModal = ({ data }: DiceRollPopupModalProps) => {
                 <div className="flex flex-col items-center gap-3">
                     <span className="text-sm font-semibold text-muted-foreground">You</span>
                     <Dice
+                        key={myAppearanceKey}
                         ref={myDiceRef}
                         size={85}
                         triggers={NO_TRIGGERS}
                         defaultValue={1}
                         rollingTime={1500}
+                        numberFontSize="3rem"
                         onRoll={(value) => setLandedMyRoll(value)}
+                        {...myDiceProps}
                     />
                     <span className="text-lg font-bold text-foreground min-h-[1.75rem]">
                         {displayedMyRoll ?? ''}
@@ -165,12 +201,15 @@ export const DiceRollPopupModal = ({ data }: DiceRollPopupModalProps) => {
                 <div className="flex flex-col items-center gap-3">
                     <span className="text-sm font-semibold text-muted-foreground">Opponent</span>
                     <Dice
+                        key={opponentAppearanceKey}
                         ref={opponentDiceRef}
                         size={85}
                         triggers={NO_TRIGGERS}
                         defaultValue={1}
                         rollingTime={1500}
+                        numberFontSize="3rem"
                         onRoll={(value) => setLandedOpponentRoll(value)}
+                        {...opponentDiceProps}
                     />
                     <span className="text-lg font-bold text-foreground min-h-[1.75rem]">
                         {displayedOpponentRoll ?? ''}

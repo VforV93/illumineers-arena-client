@@ -25,6 +25,7 @@ import { useSpectateGameMutation } from '@/app/_hooks/queries/useSpectateGameMut
 import { useSoundHandler } from '../_hooks/useSoundHandler';
 import type { IRankingUpdateSnapshot } from '@/app/_constants/rankingTypes';
 import { RANKING_QUERY_KEYS, WALLET_QUERY_KEYS } from '@/app/_hooks/queries/queryKeys';
+import { DEFAULT_CARDBACK_STORAGE_KEY } from '@/app/_constants/defaultCardback';
 
 interface IGameContextType {
     gameState: any;
@@ -271,7 +272,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
                             cards: gameState?.players[connectedPlayerId]?.cardPiles['discard'],
                             source: PopupSource.PromptState,
                             buttons: buttons,
-                            cardback: user?.preferences?.cardback || '1'
+                            cardback: user?.preferences?.cardback || DEFAULT_CARDBACK_STORAGE_KEY
                         });
                         break;
                 }

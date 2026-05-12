@@ -3,6 +3,7 @@
 import { Box, SxProps, Typography } from '@mui/material';
 import { useGame } from '@/app/_contexts/Game.context';
 import { usePopup } from '@/app/_contexts/Popup.context';
+import { DEFAULT_CARDBACK_STORAGE_KEY } from '@/app/_constants/defaultCardback';
 import { s3URLByCard } from '@/app/_utils/s3Utils';
 import { PopupSource } from '@/app/_components/_sharedcomponents/Popup/Popup.types';
 
@@ -33,7 +34,7 @@ export default function DiscardPile({ trayPlayer, compactSize = false, sx }: Dis
         const playerName = connectedPlayer !== trayPlayer ? "Your Opponent's" : 'Your';
         const existingPopup = popups.find((popup) => popup.uuid === `${trayPlayer}-discard`);
         const playerCardback =
-            gameState?.players[trayPlayer]?.user?.settings?.cardback || '1';
+            gameState?.players[trayPlayer]?.user?.settings?.cardback || DEFAULT_CARDBACK_STORAGE_KEY;
 
         if (existingPopup && existingPopup.source === PopupSource.PromptState) {
             // TODO: allow game prompt to be toggled

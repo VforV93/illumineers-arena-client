@@ -12,8 +12,8 @@ import { IVerticalTabsProps } from '@/app/_components/_sharedcomponents/Preferen
 import EndGameTab from '@/app/_components/_sharedcomponents/Preferences/PreferencesSubElementVariants/EndGameTab';
 import BlockListTab from '@/app/_components/_sharedcomponents/Preferences/PreferencesSubElementVariants/BlockListTab';
 import GeneralTab from '@/app/_components/_sharedcomponents/Preferences/PreferencesSubElementVariants/GeneralTab';
+import ProfileTab from '@/app/_components/_sharedcomponents/Preferences/PreferencesSubElementVariants/ProfileTab';
 import SoundOptionsTab from '../PreferencesSubElementVariants/SoundOptionsTab';
-import CardBacksTab from '../PreferencesSubElementVariants/CardBacksTab';
 import KofiTab from '../PreferencesSubElementVariants/KofiTab';
 
 export function getTabLabel(type: string): string | null {
@@ -24,8 +24,6 @@ export function getTabLabel(type: string): string | null {
             return 'Keyboard Shortcuts';
         case 'soundOptions':
             return 'Sound';
-        case 'cardBacks':
-            return 'Cardbacks';
         case 'gameOptions':
             return 'Game Options';
         case 'endGame':
@@ -36,6 +34,8 @@ export function getTabLabel(type: string): string | null {
             return 'Log Out';
         case 'general':
             return 'General';
+        case 'profile':
+            return 'Profile';
         case 'kofi':
             return 'Ko-fi';
         default:
@@ -51,8 +51,6 @@ function renderTabContent(type: string, setHasUnsavedChanges: (v: boolean) => vo
             return <KeyboardShortcutsTab />;
         case 'soundOptions':
             return <SoundOptionsTab setHasNewChanges={setHasUnsavedChanges} />;
-        case 'cardBacks':
-            return <CardBacksTab />;
         case 'gameOptions':
             return <GameOptionsTab />;
         case 'endGame':
@@ -61,6 +59,8 @@ function renderTabContent(type: string, setHasUnsavedChanges: (v: boolean) => vo
             return <BlockListTab />;
         case 'general':
             return <GeneralTab />;
+        case 'profile':
+            return <ProfileTab />;
         case 'kofi':
             return <KofiTab />;
         default:

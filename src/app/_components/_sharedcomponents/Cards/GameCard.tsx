@@ -7,6 +7,7 @@ import { CardActionType, CardStyle, ICardData, Keyword, KeywordName } from './Ca
 import { GAME_CARD_DRAG_TYPE, IN_PLAY_EXERTED_CHARACTER_ROTATE_DEG } from '@/app/_constants/constants';
 import { useGame } from '@/app/_contexts/Game.context';
 import { usePopup } from '@/app/_contexts/Popup.context';
+import { DEFAULT_CARDBACK_PUBLIC_PATH, DEFAULT_CARDBACK_STORAGE_KEY } from '@/app/_constants/defaultCardback';
 import { s3URLByCard } from '@/app/_utils/s3Utils';
 import { getBorderColor, getAdditionalStrength, hasLegalAction } from './cardUtils';
 import { DistributionEntry } from '@/app/_hooks/useDistributionPrompt';
@@ -43,7 +44,7 @@ interface IGameCardProps {
 // ---------------------------------------------------------------------------
 
 const ImageWithFallback = (props: ImageProps) => {
-    const fallbackSrc = '/lorcana/cardbacks/card-back-1.webp';
+    const fallbackSrc = DEFAULT_CARDBACK_PUBLIC_PATH;
     const [error, setError] = useState(false);
 
     return (
@@ -464,7 +465,7 @@ const GameCard: React.FC<IGameCardProps> = ({
     subcards: _subcards = [],
     disabled = false,
     isFading = false,
-    cardback = '1',
+    cardback = DEFAULT_CARDBACK_STORAGE_KEY,
     preservePopupsOnClick = false,
     handDragArmedUuid,
 }) => {

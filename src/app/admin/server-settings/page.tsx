@@ -10,6 +10,7 @@ import {
 import { useLorcanaSetsQuery } from '@/app/_hooks/queries/useLorcanaSetsQuery';
 import { useRankingQuery } from '@/app/_hooks/queries/useRankingQuery';
 import { useRankingConfigReloadMutation } from '@/app/_hooks/queries/useRankingConfigReloadMutation';
+import { useCatalogRefreshMutation } from '@/app/_hooks/queries';
 import { isSuperModRole } from '@/app/_utils/roleUtils';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/app/_components/ui/card';
 import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
@@ -51,6 +52,13 @@ export default function ServerSettingsPage() {
     const reloadRankingConfig = async (): Promise<void> => {
         await reloadRankingConfigMutation();
     };
+
+    const {
+        mutate: refreshCatalog,
+        isPending: isRefreshingCatalog,
+        error: refreshCatalogError,
+        data: refreshCatalogResult,
+    } = useCatalogRefreshMutation();
 
     const setOptions = (lorcanaSets ?? []).map((s) => ({
         value: s.id,
@@ -233,9 +241,25 @@ export default function ServerSettingsPage() {
                             >
                                 {isSavingSettings ? 'Saving…' : 'Save'}
                             </AppButton>
+                            <AppButton
+                                onClick={() => refreshCatalog()}
+                                disabled={isRefreshingCatalog}
+                                className="min-w-[160px]"
+                                title="Refreshes the cosmetics catalog from canonical definitions (idempotent)."
+                            >
+                                {isRefreshingCatalog ? 'Refreshing…' : 'Refresh cosmetics catalog'}
+                            </AppButton>
                             {info ? (
                                 <span className="text-xs text-emerald-400">
                                     {info}
+                                </span>
+                            ) : refreshCatalogError ? (
+                                <span className="text-xs text-red-300">
+                                    Failed to refresh catalog: {(refreshCatalogError as Error).message}
+                                </span>
+                            ) : refreshCatalogResult ? (
+                                <span className="text-xs text-emerald-400">
+                                    Refreshed {refreshCatalogResult.count} cosmetic items.
                                 </span>
                             ) : (
                                 <span className="text-xs text-white/40">

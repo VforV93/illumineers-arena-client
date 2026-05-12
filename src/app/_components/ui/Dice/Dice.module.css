@@ -9,8 +9,16 @@
     border: unset;
     background-color: transparent;
     outline: unset;
-    box-shadow: unset;
     cursor: default;
+    position: relative;
+    isolation: isolate;
+    overflow: visible;
+    border-radius: 0;
+}
+
+/* Showcase sits inside clickable tiles; inherit their cursor instead of resetting to default over the dice. */
+.space3d.showcase {
+    cursor: inherit;
 }
 
 .box3d {
@@ -18,6 +26,7 @@
     transition: all 0.85s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     text-align: center;
     position: relative;
+    z-index: 1;
     width: 100%;
     height: 100%;
     transform-style: preserve-3d;
@@ -25,7 +34,7 @@
 }
 
 .face3d {
-    overflow: hidden;
+    overflow: visible;
     position: absolute;
     opacity: 1;
     background-size: auto 100%;
@@ -33,6 +42,23 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    border-radius: 20%;
+    box-shadow: none;
+}
+
+/* Outer glow: every face while rolling; at rest only the front face (play) or 1st face (showcase). */
+.rolling .face3d,
+.one:not(.rolling):not(.showcase) .face3d:nth-child(1),
+.two:not(.rolling):not(.showcase) .face3d:nth-child(2),
+.three:not(.rolling):not(.showcase) .face3d:nth-child(3),
+.four:not(.rolling):not(.showcase) .face3d:nth-child(4),
+.five:not(.rolling):not(.showcase) .face3d:nth-child(5),
+.showcase:not(.rolling) .face3d:nth-child(1),
+.space3d:not(.showcase):not(.one):not(.two):not(.three):not(.four):not(.five):not(.rolling) .face3d:nth-child(6) {
+    box-shadow:
+        0 0 8px rgba(255, 255, 255, 0.65),
+        0 0 18px rgba(255, 255, 255, 0.35),
+        0 0 32px rgba(255, 255, 255, 0.14);
 }
 
 .defaultFace {
@@ -43,8 +69,8 @@
     bottom: 0;
     display: grid;
     grid-template-columns: repeat(5, 1fr);
-    border-radius: 12px;
-    box-shadow: inset 0 0 6px #000000;
+    border-radius: 20%;
+    box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.22);
 }
 
 .defaultFace div {
@@ -53,16 +79,78 @@
     justify-content: center;
 }
 
+.facePlain {
+    position: absolute;
+    inset: 0;
+    border-radius: 20%;
+    box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.22);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.customSixWrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    user-select: none;
+    -webkit-user-select: none;
+    pointer-events: none;
+}
+
+/* Wrapper for filtered custom-6 glyph (sizes the inset like former direct children) */
+.customSixGlyphInset {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 75%;
+    height: 75%;
+    flex-shrink: 0;
+}
+
+.customSixGlyphInset svg {
+    width: 100%;
+    height: 100%;
+    flex-shrink: 0;
+    object-fit: contain;
+}
+
+.customSixGlyphInset img {
+    width: 100%;
+    height: 100%;
+    flex-shrink: 0;
+    object-fit: contain;
+}
+
+/* Lorcana logo: pip colour via currentColor, masked to SVG (no gradient on the glyph) */
+.lorcanaLogoMask {
+    display: block;
+    width: 100%;
+    height: 100%;
+    flex-shrink: 0;
+    background-color: currentColor;
+    -webkit-mask-image: url('/lorcana/dice/Logo.svg');
+    mask-image: url('/lorcana/dice/Logo.svg');
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+}
+
 /* Dot variant */
 .defaultFace span:not(.numberFace) {
     width: 60%;
     height: 60%;
-    box-shadow: 0 0 6px #000000;
+    box-shadow: 0 0 5px rgba(0, 0, 0, 0.35);
     border-radius: 50%;
     background-color: #000;
 }
 
-/* Number variant – single large digit centred on the face */
+/* Number variant – single large digit centred on the face (inner shadow via SVG filter on glyph) */
 .numberFace {
     position: absolute;
     inset: 0;
@@ -75,7 +163,17 @@
     user-select: none;
 }
 
-/* ─── Face rotations (resting positions by value) ────────────────────────── */
+.diceNumberInsetFilterSvg {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+.showcase:not(.rolling) .box3d {
+    transform: rotateX(-26deg) rotateY(38deg) rotateZ(2deg);
+}
+
 .one .box3d {
     transform: rotateX(90deg) rotateY(0deg) rotateZ(0deg);
 }
@@ -97,12 +195,12 @@
 /* The CSS `scale` property composes with the inline `transform` on .face3d  */
 /* without overriding it, so each face keeps its 3D position.               */
 /* Faces are rendered in order 1–6 → nth-child(1)–nth-child(6).             */
-.one:not(.rolling)   .face3d:nth-child(1),
-.two:not(.rolling)   .face3d:nth-child(2),
-.three:not(.rolling) .face3d:nth-child(3),
-.four:not(.rolling)  .face3d:nth-child(4),
-.five:not(.rolling)  .face3d:nth-child(5),
-.space3d:not(.one):not(.two):not(.three):not(.four):not(.five):not(.rolling) .face3d:nth-child(6) {
+.one:not(.rolling):not(.showcase)   .face3d:nth-child(1),
+.two:not(.rolling):not(.showcase)   .face3d:nth-child(2),
+.three:not(.rolling):not(.showcase) .face3d:nth-child(3),
+.four:not(.rolling):not(.showcase)  .face3d:nth-child(4),
+.five:not(.rolling):not(.showcase)  .face3d:nth-child(5),
+.space3d:not(.showcase):not(.one):not(.two):not(.three):not(.four):not(.five):not(.rolling) .face3d:nth-child(6) {
     scale: 1.10 1.10 1.10;
 }
 
@@ -113,11 +211,11 @@
 }
 
 @keyframes spin {
-    0%   { transform: translateZ(-100px) rotateX(0deg)   rotateY(0deg)   rotateZ(0deg); }
-    16%  { transform: translateZ(-100px) rotateX(180deg) rotateY(180deg) rotateZ(0deg); }
-    33%  { transform: translateZ(-100px) rotateX(360deg) rotateY(90deg)  rotateZ(180deg); }
-    50%  { transform: translateZ(-100px) rotateX(360deg) rotateY(360deg) rotateZ(360deg); }
-    66%  { transform: translateZ(-100px) rotateX(180deg) rotateY(360deg) rotateZ(270deg); }
-    83%  { transform: translateZ(-100px) rotateX(270deg) rotateY(180deg) rotateZ(180deg); }
-    100% { transform: translateZ(-100px) rotateX(360deg) rotateY(360deg) rotateZ(360deg); }
+    0%   { transform: translateZ(-36px) rotateX(0deg)   rotateY(0deg)   rotateZ(0deg); }
+    16%  { transform: translateZ(-36px) rotateX(180deg) rotateY(180deg) rotateZ(0deg); }
+    33%  { transform: translateZ(-36px) rotateX(360deg) rotateY(90deg)  rotateZ(180deg); }
+    50%  { transform: translateZ(-36px) rotateX(360deg) rotateY(360deg) rotateZ(360deg); }
+    66%  { transform: translateZ(-36px) rotateX(180deg) rotateY(360deg) rotateZ(270deg); }
+    83%  { transform: translateZ(-36px) rotateX(270deg) rotateY(180deg) rotateZ(180deg); }
+    100% { transform: translateZ(-36px) rotateX(360deg) rotateY(360deg) rotateZ(360deg); }
 }

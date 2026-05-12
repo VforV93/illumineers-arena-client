@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { useDrop } from 'react-dnd';
-import { s3TokenImageURL, s3URLByCard } from '@/app/_utils/s3Utils';
+import { CDN_ENDPOINT_CATALOG, s3TokenImageURL, s3URLByCard } from '@/app/_utils/s3Utils';
 import { CardStyle, CardActionType } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import type { ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import { useCardPreview } from '@/app/_hooks/useCardPreview';
@@ -141,7 +141,7 @@ function InkwellZone({
     const exertedTrue = cards.filter((c) => !c?.id && c.exerted === true);
     const exertedFalse = cards.filter((c) => !c?.id && c.exerted === false);
 
-    const cardbackUrl = `/lorcana/cardbacks/card-back-${cardback}.webp`;
+    const cardbackUrl = `${CDN_ENDPOINT_CATALOG}/${cardback}`;
 
     const openPreviewForCard = (event: React.MouseEvent<HTMLElement>, card: ICardData) => {
         setPreviewCardType(card.type ?? 'character');

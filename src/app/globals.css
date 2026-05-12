@@ -298,7 +298,7 @@ body {
   body {
     @apply text-foreground;
     background-color: #272e64;
-    background-image: url(/lorcana/default-background.webp);
+    background-image: url(/lorcana/backgrounds/default.webp);
     background-size: cover;
     background-position: center;
     background-attachment: fixed;

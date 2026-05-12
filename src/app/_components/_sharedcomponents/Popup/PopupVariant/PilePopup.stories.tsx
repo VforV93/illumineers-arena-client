@@ -3,6 +3,7 @@ import React from 'react';
 import { GameContext } from '@/app/_contexts/Game.context';
 import { PopupContext } from '@/app/_contexts/Popup.context';
 import { PilePopupModal } from './PilePopup';
+import { DEFAULT_CARDBACK_STORAGE_KEY } from '@/app/_constants/defaultCardback';
 import { PilePopup as PilePopupType, PopupSource } from '../Popup.types';
 import type { ICardData } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 
@@ -16,7 +17,7 @@ const mockPileData: PilePopupType = {
     uuid: 'pile-story-uuid',
     title: 'Discard Pile',
     subtitle: 'Choose a card to play.',
-    cardback: '/lorcana/default-background.webp',
+    cardback: DEFAULT_CARDBACK_STORAGE_KEY,
     cards: mockCards,
     source: PopupSource.PromptState,
     buttons: [

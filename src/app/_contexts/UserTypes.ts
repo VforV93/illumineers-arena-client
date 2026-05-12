@@ -1,4 +1,7 @@
 import { Role } from "../_utils/roleUtils";
+import type { DiceCustomization } from "@/app/_constants/diceCustomization";
+
+export type { DiceCustomization };
 
 export interface IUser {
     id?: string;
@@ -23,7 +26,9 @@ export interface ISoundPreferences {
 
 export interface Preferences {
     cardback?: string;
+    background?: string;
     avatar: string;
+    dice?: DiceCustomization;
 }
 
 export interface LocalStoragePreferences {
@@ -36,10 +41,8 @@ export interface IUserContextType {
     login: (provider: 'google' | 'discord', callbackUrl?: string) => void;
     devLogin: (user: 'Order66' | 'ThisIsTheWay', callbackUrl?: string) => void;
     logout: () => void;
-    updateUsername: (username: string) => void
-    updateWelcomeMessage: () => void
-    updateAvatar: (avatarPath: string) => void
-    updateCardback: (cardbackPath: string) => void
+    updateUsername: (username: string) => void;
+    updateWelcomeMessage: () => void;
 }
 
 // NextAuth module augmentation lives in src/next-auth.d.ts. Do not declare

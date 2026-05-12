@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { DEFAULT_CARDBACK_PUBLIC_PATH } from '@/app/_constants/defaultCardback';
 import CardBack from './CardBack';
 
 const meta: Meta<typeof CardBack> = {
@@ -11,7 +12,7 @@ export default meta;
 
 type Story = StoryObj<typeof CardBack>;
 
-const defaultImage = '/lorcana/cardbacks/card-back-1.webp';
+const defaultImage = DEFAULT_CARDBACK_PUBLIC_PATH;
 
 export const Default: Story = {
     args: {

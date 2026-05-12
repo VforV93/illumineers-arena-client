@@ -82,6 +82,23 @@ export const WALLET_QUERY_KEYS = {
   ALL: ['wallet'] as const,
 } as const;
 
+// Cosmetics (catalog + inventory + picker)
+export const COSMETIC_QUERY_KEYS = {
+    ALL: ['cosmetics'] as const,
+    PICKER: (slot: string) => ['cosmetics', 'picker', slot] as const,
+    CATALOG: (slot: string | undefined) => ['cosmetics', 'catalog', slot ?? 'all'] as const,
+} as const;
+
+export const INVENTORY_QUERY_KEYS = {
+    ALL: ['inventory'] as const,
+    DETAIL: ['inventory', 'detail'] as const,
+} as const;
+
+export const SHOP_QUERY_KEYS = {
+    ALL: ['shop'] as const,
+    ROTATION: ['shop', 'rotation'] as const,
+} as const;
+
 // Account / game history query keys
 function sortedJoin(arr?: string[]): string {
   return arr?.slice().sort().join(',') ?? '';
