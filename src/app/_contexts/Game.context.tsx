@@ -25,6 +25,7 @@ import { useSpectateGameMutation } from '@/app/_hooks/queries/useSpectateGameMut
 import { useSoundHandler } from '../_hooks/useSoundHandler';
 import type { IRankingUpdateSnapshot } from '@/app/_constants/rankingTypes';
 import { RANKING_QUERY_KEYS, WALLET_QUERY_KEYS } from '@/app/_hooks/queries/queryKeys';
+import type { ISnapshotData } from '@/app/_constants/undoTypes';
 
 export type ConnectionStatus = 'connected' | 'reconnecting' | 'disconnected';
 
@@ -52,6 +53,10 @@ interface IGameContextType {
     rankingUpdate: IRankingUpdateSnapshot | null;
     connectionStatus: ConnectionStatus;
     latencyMs: number | null;
+    /** Whether the game server has undo enabled for this game. */
+    undoEnabled: boolean;
+    /** Snapshot availability data for the connected player; null when undo is disabled. */
+    snapshotData: ISnapshotData | null;
 }
 
 export const GameContext = createContext<IGameContextType | undefined>(undefined);
@@ -510,6 +515,10 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
 
     const freeChatEnabled = lobbyState?.freeChatEnabled ?? false;
 
+    const undoEnabled: boolean = gameState?.undoEnabled ?? false;
+    const snapshotData: ISnapshotData | null =
+        gameState?.players?.[connectedPlayer]?.snapshotData ?? null;
+
     return (
         <GameContext.Provider
             value={{
@@ -536,6 +545,8 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
                 rankingUpdate,
                 connectionStatus,
                 latencyMs,
+                undoEnabled,
+                snapshotData,
             }}
         >
             {children}

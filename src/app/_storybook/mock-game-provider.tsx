@@ -39,6 +39,8 @@ export const MockGameProvider = ({ children }: { children: ReactNode }) => (
             rankingUpdate: null,
             connectionStatus: 'connected',
             latencyMs: null,
+            undoEnabled: false,
+            snapshotData: null,
         }}
     >
         {children}
