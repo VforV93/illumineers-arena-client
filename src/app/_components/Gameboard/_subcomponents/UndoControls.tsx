@@ -4,7 +4,7 @@ import React from 'react';
 import { Box, Button, Tooltip } from '@mui/material';
 import UndoIcon from '@mui/icons-material/Undo';
 import BookmarkAddIcon from '@mui/icons-material/BookmarkAdd';
-import { QuickUndoAvailableState, type ISnapshotData } from '@/app/_constants/undoTypes';
+import { QuickUndoAvailableState, SnapshotType, type ISnapshotData } from '@/app/_constants/undoTypes';
 
 export interface UndoControlsProps {
     undoEnabled: boolean;
@@ -12,6 +12,7 @@ export interface UndoControlsProps {
     winners: string[];
     sendGameMessage: (args: unknown[]) => void;
     isSpectator: boolean;
+    playerId: string;
 }
 
 /**
@@ -34,6 +35,7 @@ const UndoControls: React.FC<UndoControlsProps> = ({
     winners,
     sendGameMessage,
     isSpectator,
+    playerId,
 }) => {
     // Hard constraint: hide entirely after game ends.
     if (winners.length > 0) return null;
@@ -43,7 +45,7 @@ const UndoControls: React.FC<UndoControlsProps> = ({
     const quickState = snapshotData?.quickSnapshotAvailable ?? QuickUndoAvailableState.NoSnapshotAvailable;
 
     const handleUndo = () => {
-        sendGameMessage(['rollbackToSnapshot', { type: 'Quick' }]);
+        sendGameMessage(['rollbackToSnapshot', { type: SnapshotType.Quick, playerId }]);
     };
 
     const handleBookmark = () => {
