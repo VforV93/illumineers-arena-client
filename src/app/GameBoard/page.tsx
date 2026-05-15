@@ -1,7 +1,7 @@
 'use client';
 
 import { Box, Typography, useMediaQuery } from '@mui/material';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { TouchBackend } from 'react-dnd-touch-backend';
@@ -11,13 +11,16 @@ import { DragArrowProvider } from '../_contexts/DragArrow.context';
 import { DropHighlightProvider } from '../_contexts/DropHighlight.context';
 import useHandleCards from '../_components/Gameboard/_subcomponents/useHandleCards';
 import { useGame } from '../_contexts/Game.context';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { MatchType } from '../_constants/constants';
 import { DEFAULT_BACKGROUND_STORAGE_KEY, DEFAULT_CARDBACK_STORAGE_KEY } from '../_constants/defaultCardback';
 
 import { useSoundHandler } from '../_hooks/useSoundHandler';
 import { GamesToWinMode } from '../_constants/constants';
 import type { GameBoardLayoutProps } from './GameBoard.types';
+import { useActiveGameQuery } from '../_hooks/queries/useActiveGameQuery';
+import { ConnectionStatusBanner } from '../_components/_sharedcomponents/ConnectionStatusBanner/ConnectionStatusBanner';
+import { ReconnectingOverlay } from '../_components/_sharedcomponents/ReconnectingOverlay/ReconnectingOverlay';
 import GameBoardDesktop from './GameBoardDesktop';
 import GameBoardCompact from './GameBoardCompact';
 import GameBoardMobile from './GameBoardMobile';
@@ -84,7 +87,40 @@ function GameBoardNewLayout() {
     const isCompact = useMediaQuery('(max-width: 1040px)') || isPortrait;
     const isMobile = useMediaQuery('(max-width: 640px)');
 
-    const { gameState, connectedPlayer, getOpponent, isSpectator, lobbyState } = useGame();
+    const searchParams = useSearchParams();
+    const lobbyId = searchParams.get('lobbyId');
+    const gameId = searchParams.get('gameId');
+
+    const { data: activeGameData, isFetched: activeGameFetched } = useActiveGameQuery();
+
+    const [readyToRedirect, setReadyToRedirect] = useState(false);
+    useEffect(() => {
+        const timer = setTimeout(() => setReadyToRedirect(true), 5_000);
+        return () => clearTimeout(timer);
+    }, []);
+
+    const { gameState, connectedPlayer, getOpponent, isSpectator, lobbyState, connectionStatus, latencyMs } = useGame();
+
+    const handleConnectionTimeout = useCallback(() => {
+        router.replace('/');
+    }, [router]);
+
+    // Redirect to home when there is clearly no game to display.
+    // A 5-second grace period is applied so Socket.IO has time to deliver the
+    // first gamestate event and the backend has time to finish creating the lobby
+    // before the HTTP probe is treated as definitive.
+    useEffect(() => {
+        if (
+            readyToRedirect &&
+            activeGameFetched &&
+            !lobbyId &&
+            !gameId &&
+            !gameState &&
+            activeGameData?.hasActiveGame === false
+        ) {
+            router.replace('/');
+        }
+    }, [readyToRedirect, activeGameFetched, lobbyId, gameId, gameState, activeGameData, router]);
     const opponentPlayer = connectedPlayer ? getOpponent(connectedPlayer) : '';
     const {
         displayPlayerCharacters,
@@ -280,6 +316,8 @@ function GameBoardNewLayout() {
     const LayoutComponent = isMobile ? GameBoardMobile : isCompact ? GameBoardCompact : GameBoardDesktop;
     return (
         <>
+            <ConnectionStatusBanner latencyMs={latencyMs} connectionStatus={connectionStatus} />
+            <ReconnectingOverlay connectionStatus={connectionStatus} onTimeout={handleConnectionTimeout} />
             {showConfetti && (
                 <Confetti
                     style={{ zIndex: 9999 }}
