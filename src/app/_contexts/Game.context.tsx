@@ -172,6 +172,21 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
 
         newSocket.on('connect', () => {
             setConnectionStatus('connected');
+
+            const engine = newSocket.io.engine;
+            if (!engine) {
+                return;
+            }
+            let pingTime: number | null = null;
+            engine.on('ping', () => {
+                pingTime = Date.now();
+            });
+            engine.on('pong', () => {
+                if (pingTime !== null) {
+                    setLatencyMs(Date.now() - pingTime);
+                    pingTime = null;
+                }
+            });
         });
 
         newSocket.on('disconnect', (reason: string) => {
@@ -191,18 +206,6 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
 
         newSocket.io.on('reconnect', () => {
             setConnectionStatus('connected');
-        });
-
-        // Latency measurement via engine.io ping/pong (no backend change needed).
-        let pingTime: number | null = null;
-        newSocket.io.engine.on('ping', () => {
-            pingTime = Date.now();
-        });
-        newSocket.io.engine.on('pong', () => {
-            if (pingTime !== null) {
-                setLatencyMs(Date.now() - pingTime);
-                pingTime = null;
-            }
         });
 
         const cardSelectableZones = (gamestate: any) => {
