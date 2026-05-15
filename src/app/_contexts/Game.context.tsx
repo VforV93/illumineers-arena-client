@@ -87,6 +87,9 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     // ('io client disconnect'), which would otherwise overwrite the 'reconnecting'
     // status set for the new connection attempt.
     const suppressIoClientDisconnectStatusRef = useRef(false);
+    // `io()` reuses the Manager per URL; `newSocket.io.on(...)` must be paired with
+    // `off` on each socket recreation and on provider teardown.
+    const managerReconnectionListenersCleanupRef = useRef<(() => void) | null>(null);
     const searchParams = useSearchParams();
     const router = useRouter();
     const { distributionPromptData, setDistributionPrompt, clearDistributionPrompt, initDistributionPrompt } = useDistributionPrompt();
@@ -221,13 +224,24 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
             }
         });
 
-        newSocket.io.on('reconnect_attempt', () => {
-            setConnectionStatus('reconnecting');
-        });
+        // Manager is shared across `io()` calls for the same URL — remove the previous
+        // generation's handlers before registering ours.
+        managerReconnectionListenersCleanupRef.current?.();
+        managerReconnectionListenersCleanupRef.current = null;
 
-        newSocket.io.on('reconnect', () => {
+        const onManagerReconnectAttempt = () => {
+            setConnectionStatus('reconnecting');
+        };
+        const onManagerReconnect = () => {
             setConnectionStatus('connected');
-        });
+        };
+        newSocket.io.on('reconnect_attempt', onManagerReconnectAttempt);
+        newSocket.io.on('reconnect', onManagerReconnect);
+
+        managerReconnectionListenersCleanupRef.current = () => {
+            newSocket.io.off('reconnect_attempt', onManagerReconnectAttempt);
+            newSocket.io.off('reconnect', onManagerReconnect);
+        };
 
         const cardSelectableZones = (gamestate: any) => {
             const playerState = gamestate.players[connectedPlayerId];
@@ -472,6 +486,8 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         return () => {
             cancelled = true;
             abortController.abort();
+            managerReconnectionListenersCleanupRef.current?.();
+            managerReconnectionListenersCleanupRef.current = null;
             socketForCleanup?.disconnect();
         };
         // Only depend on values that should trigger socket recreation:
