@@ -77,7 +77,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     const [freeChatRequestSent, setFreeChatRequestSent] = useState<boolean>(false);
     const [rankingUpdate, setRankingUpdate] = useState<IRankingUpdateSnapshot | null>(null);
     const lastOpponentMsgDateRef = useRef<string | undefined>(undefined);
-    const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus>('connected');
+    const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus>('disconnected');
     const [latencyMs, setLatencyMs] = useState<number | null>(null);
     // Tracks whether a gamestate has ever been delivered on the current socket.
     // Used to decide whether a connection_error should navigate home (pre-game)

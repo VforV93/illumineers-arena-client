@@ -222,11 +222,21 @@ function GameBoardNewLayout() {
           }
         : undefined;
 
+    const connectionChrome = (
+        <>
+            <ConnectionStatusBanner latencyMs={latencyMs} connectionStatus={connectionStatus} />
+            <ReconnectingOverlay connectionStatus={connectionStatus} onTimeout={handleConnectionTimeout} />
+        </>
+    );
+
     if (!gameState || !connectedPlayer || !(connectedPlayer in gameState.players)) {
         return (
-            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100dvh' }}>
-                <Typography variant="h5">Loading game...</Typography>
-            </Box>
+            <>
+                {connectionChrome}
+                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100dvh' }}>
+                    <Typography variant="h5">Loading game...</Typography>
+                </Box>
+            </>
         );
     }
 
@@ -316,8 +326,7 @@ function GameBoardNewLayout() {
     const LayoutComponent = isMobile ? GameBoardMobile : isCompact ? GameBoardCompact : GameBoardDesktop;
     return (
         <>
-            <ConnectionStatusBanner latencyMs={latencyMs} connectionStatus={connectionStatus} />
-            <ReconnectingOverlay connectionStatus={connectionStatus} onTimeout={handleConnectionTimeout} />
+            {connectionChrome}
             {showConfetti && (
                 <Confetti
                     style={{ zIndex: 9999 }}
