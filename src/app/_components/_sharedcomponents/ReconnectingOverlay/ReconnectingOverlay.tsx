@@ -43,6 +43,8 @@ export function ReconnectingOverlay({ connectionStatus, onTimeout }: Reconnectin
                 }
 
                 if (elapsed >= HARD_TIMEOUT_S) {
+                    clearInterval(intervalRef.current!);
+                    intervalRef.current = null;
                     onTimeoutRef.current();
                 }
             }, 1_000);
