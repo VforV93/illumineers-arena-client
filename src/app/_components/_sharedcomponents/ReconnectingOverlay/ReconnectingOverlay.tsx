@@ -30,7 +30,22 @@ export function ReconnectingOverlay({ connectionStatus, onTimeout }: Reconnectin
 
     useEffect(() => {
         if (connectionStatus === 'reconnecting') {
-            
+            // Each reconnecting session must start from a clean slate. If we left
+            // `reconnecting` briefly, the previous effect's deferred reset can be
+            // cancelled by cleanup (`clearTimeout`) before it runs — leaving stale
+            // `visible` / `elapsedSeconds` and skipping SHOW_AFTER_MS on the next drop.
+            // queueMicrotask: not cancellable by that cleanup, and avoids sync setState
+            // in the effect body (eslint react-compiler / cascading-render rules).
+            queueMicrotask(() => {
+                setVisible(false);
+                setElapsedSeconds(0);
+            });
+
+            if (intervalRef.current !== null) {
+                clearInterval(intervalRef.current);
+                intervalRef.current = null;
+            }
+
             if (reconnectingStartRef.current === null) {
                 reconnectingStartRef.current = Date.now();
             }
@@ -64,15 +79,10 @@ export function ReconnectingOverlay({ connectionStatus, onTimeout }: Reconnectin
             intervalRef.current = null;
         }
         reconnectingStartRef.current = null;
-        // Deferred so setState isn't synchronous in this effect body (see DiceRollPopup).
-        const resetTimer = setTimeout(() => {
+        queueMicrotask(() => {
             setElapsedSeconds(0);
             setVisible(false);
-        }, 0);
-
-        return () => {
-            clearTimeout(resetTimer);
-        };
+        });
     }, [connectionStatus]);
 
     if (!visible) {
