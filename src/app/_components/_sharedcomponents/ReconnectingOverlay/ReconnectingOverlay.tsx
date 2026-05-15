@@ -30,6 +30,7 @@ export function ReconnectingOverlay({ connectionStatus, onTimeout }: Reconnectin
 
     useEffect(() => {
         if (connectionStatus === 'reconnecting') {
+            
             if (reconnectingStartRef.current === null) {
                 reconnectingStartRef.current = Date.now();
             }

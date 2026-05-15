@@ -27,6 +27,11 @@ import type { IRankingUpdateSnapshot } from '@/app/_constants/rankingTypes';
 import { RANKING_QUERY_KEYS, WALLET_QUERY_KEYS } from '@/app/_hooks/queries/queryKeys';
 import { DEFAULT_CARDBACK_STORAGE_KEY } from '@/app/_constants/defaultCardback';
 
+/** Application-level RTT probe (paired with GameServer `clientLatencyPing` ack). */
+const CLIENT_LATENCY_PING_EVENT = 'clientLatencyPing';
+const LATENCY_PROBE_INTERVAL_MS = 5_000;
+const LATENCY_ACK_TIMEOUT_MS = 5_000;
+
 export type ConnectionStatus = 'connected' | 'reconnecting' | 'disconnected';
 
 interface IGameContextType {
@@ -78,6 +83,10 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     // Used to decide whether a connection_error should navigate home (pre-game)
     // or flip to 'reconnecting' (mid-game).
     const hasReceivedGameStateRef = useRef<boolean>(false);
+    // Replacing the socket calls disconnect on the previous instance synchronously
+    // ('io client disconnect'), which would otherwise overwrite the 'reconnecting'
+    // status set for the new connection attempt.
+    const suppressIoClientDisconnectStatusRef = useRef(false);
     const searchParams = useSearchParams();
     const router = useRouter();
     const { distributionPromptData, setDistributionPrompt, clearDistributionPrompt, initDistributionPrompt } = useDistributionPrompt();
@@ -173,23 +182,35 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         newSocket.on('connect', () => {
             setConnectionStatus('connected');
 
-            const engine = newSocket.io.engine;
-            if (!engine) {
-                return;
-            }
-            let pingTime: number | null = null;
-            engine.on('ping', () => {
-                pingTime = Date.now();
-            });
-            engine.on('pong', () => {
-                if (pingTime !== null) {
-                    setLatencyMs(Date.now() - pingTime);
-                    pingTime = null;
+            const probe = () => {
+                if (!newSocket.connected) {
+                    return;
                 }
+                const start = Date.now();
+                newSocket
+                    .timeout(LATENCY_ACK_TIMEOUT_MS)
+                    .emit(CLIENT_LATENCY_PING_EVENT, (err: Error | null) => {
+                        if (err) {
+                            return;
+                        }
+                        setLatencyMs(Date.now() - start);
+                    });
+            };
+
+            probe();
+            const intervalId = globalThis.setInterval(probe, LATENCY_PROBE_INTERVAL_MS);
+            newSocket.once('disconnect', () => {
+                globalThis.clearInterval(intervalId);
             });
         });
 
         newSocket.on('disconnect', (reason: string) => {
+            if (
+                reason === 'io client disconnect' &&
+                suppressIoClientDisconnectStatusRef.current
+            ) {
+                return;
+            }
             if (reason === 'io client disconnect' || reason === 'io server disconnect') {
                 // Intentional disconnect or server-killed — Socket.IO will NOT auto-retry.
                 setConnectionStatus('disconnected');
@@ -416,7 +437,12 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         });
 
         if (socket) {
-            socket.disconnect();
+            suppressIoClientDisconnectStatusRef.current = true;
+            try {
+                socket.disconnect();
+            } finally {
+                suppressIoClientDisconnectStatusRef.current = false;
+            }
         }
 
         setSocket(newSocket);
