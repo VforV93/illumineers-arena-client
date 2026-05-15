@@ -1,8 +1,9 @@
 'use client';
 
-import { Box, CircularProgress, Typography } from '@mui/material';
+import { Loader2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { ConnectionStatus } from '@/app/_contexts/Game.context';
+import { cn } from '@/lib/utils';
 
 interface ReconnectingOverlayProps {
     connectionStatus: ConnectionStatus;
@@ -12,6 +13,8 @@ interface ReconnectingOverlayProps {
 const SHOW_AFTER_MS = 3_000;
 /** Total seconds after `reconnecting` before `onTimeout` fires (countdown shows time *remaining*). */
 const HARD_TIMEOUT_S = 60;
+/** Above PreferencesComponent (`z-[2000]`) and sidebar popovers (~2100). */
+const OVERLAY_Z_INDEX = 3000;
 
 export function ReconnectingOverlay({ connectionStatus, onTimeout }: ReconnectingOverlayProps) {
     const [elapsedSeconds, setElapsedSeconds] = useState(0);
@@ -43,22 +46,29 @@ export function ReconnectingOverlay({ connectionStatus, onTimeout }: Reconnectin
                     onTimeoutRef.current();
                 }
             }, 1_000);
-        } else {
-            // Connection restored or intentionally disconnected — reset everything.
-            if (intervalRef.current !== null) {
-                clearInterval(intervalRef.current);
-                intervalRef.current = null;
-            }
-            reconnectingStartRef.current = null;
-            setElapsedSeconds(0);
-            setVisible(false);
+
+            return () => {
+                if (intervalRef.current !== null) {
+                    clearInterval(intervalRef.current);
+                    intervalRef.current = null;
+                }
+            };
         }
 
+        // Connection restored or intentionally disconnected — reset everything.
+        if (intervalRef.current !== null) {
+            clearInterval(intervalRef.current);
+            intervalRef.current = null;
+        }
+        reconnectingStartRef.current = null;
+        // Deferred so setState isn't synchronous in this effect body (see DiceRollPopup).
+        const resetTimer = setTimeout(() => {
+            setElapsedSeconds(0);
+            setVisible(false);
+        }, 0);
+
         return () => {
-            if (intervalRef.current !== null) {
-                clearInterval(intervalRef.current);
-                intervalRef.current = null;
-            }
+            clearTimeout(resetTimer);
         };
     }, [connectionStatus]);
 
@@ -68,71 +78,36 @@ export function ReconnectingOverlay({ connectionStatus, onTimeout }: Reconnectin
 
     const countdown = Math.max(0, HARD_TIMEOUT_S - elapsedSeconds);
 
-    const content = (
-        <>
-            <CircularProgress sx={{ color: '#f59e0b', mb: 2 }} size={48} />
-            <Typography variant="h6" sx={{ color: '#fff', fontWeight: 700, mb: 0.5 }}>
-                Trying to reconnect…
-            </Typography>
-            <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.75)', mb: 1.5 }}>
-                please wait
-            </Typography>
-            <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.5)' }}>
-                Leaving in {countdown}s
-            </Typography>
-        </>
-    );
-
     return (
-        <>
-            {/* Desktop: full-screen centred card */}
-            <Box
-                sx={{
-                    display: { xs: 'none', sm: 'flex' },
-                    position: 'fixed',
-                    inset: 0,
-                    zIndex: 1500,
-                    bgcolor: 'rgba(0,0,0,0.75)',
-                    backdropFilter: 'blur(4px)',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                }}
+        <div
+            className={cn(
+                'fixed inset-0 flex min-h-[100dvh] w-full items-center justify-center',
+                'bg-black/70 backdrop-blur-sm',
+                'p-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))]',
+                'pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))]',
+                'sm:p-4'
+            )}
+            style={{ zIndex: OVERLAY_Z_INDEX }}
+        >
+            <div
+                className={cn(
+                    'mx-4 flex w-full max-w-md flex-col items-center gap-4 rounded-xl',
+                    'border border-border bg-card px-6 py-8 text-center text-card-foreground shadow-xl',
+                    'sm:px-10'
+                )}
             >
-                <Box
-                    sx={{
-                        display: 'flex',
-                        flexDirection: 'column',
-                        alignItems: 'center',
-                        bgcolor: 'rgba(28,25,23,0.9)',
-                        borderRadius: 2,
-                        px: 5,
-                        py: 4,
-                        minWidth: 280,
-                    }}
-                >
-                    {content}
-                </Box>
-            </Box>
-
-            {/* Mobile: slides in from top, occupies top 50% */}
-            <Box
-                sx={{
-                    display: { xs: 'flex', sm: 'none' },
-                    position: 'fixed',
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    height: '50vh',
-                    zIndex: 1500,
-                    bgcolor: 'rgba(0,0,0,0.75)',
-                    backdropFilter: 'blur(4px)',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                }}
-            >
-                {content}
-            </Box>
-        </>
+                <Loader2
+                    className="h-12 w-12 shrink-0 animate-spin text-amber-500"
+                    aria-hidden
+                />
+                <div className="flex flex-col gap-1">
+                    <p className="text-lg font-semibold tracking-tight text-foreground">
+                        Trying to reconnect…
+                    </p>
+                    <p className="text-sm text-muted-foreground">please wait</p>
+                </div>
+                <p className="text-xs text-muted-foreground/80">Leaving in {countdown}s</p>
+            </div>
+        </div>
     );
 }
