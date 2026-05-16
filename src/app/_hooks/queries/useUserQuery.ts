@@ -47,6 +47,9 @@ export const useUserQuery = () => {
         // session once we have data, so we can't depend on it being present yet.
         enabled: status === 'authenticated',
         staleTime: 60 * 1000, // 1 minute - user data doesn't change often
+        // Prevent tab-switching from triggering a re-fetch that could cause
+        // a spurious error during a mid-game tab switch (e.g. slow/dead backend).
+        refetchOnWindowFocus: false,
     });
 
     const serverUser = useMemo((): IUserContextType['user'] => {
@@ -120,21 +123,31 @@ export const useUserQuery = () => {
         let needsLogout = false;
 
         if (query.error) {
-            const message =
-                (query.error as Error).message ||
-                ((query.error as { message?: string })?.message ?? '');
-            if (message && message.includes('Authentication failed')) {
-                console.log(
-                    'Server returned 401 - token expired, logging out user (useUserQuery)',
-                );
+            const message = (query.error as Error)?.message ?? '';
+            const isAuthError = message.includes('Authentication failed');
+            // React Query preserves the last successful data even while in an
+            // error state, so query.data is truthy only after at least one
+            // successful fetch in this session.
+            const hasExistingUserData = !!query.data;
+
+            if (isAuthError) {
+                // Real 401 — token expired or revoked.
+                console.log('Server returned 401 - token expired, logging out user (useUserQuery)');
+                needsLogout = true;
+            } else if (!hasExistingUserData) {
+                // First-load failure: backend unreachable and we have no cached
+                // user to fall back on. The app cannot render meaningfully without
+                // user data, so redirect to login and let the user try again once
+                // the backend is up.
+                console.error('Failed to load user on initial fetch; redirecting to login:', query.error);
                 needsLogout = true;
             } else {
-                console.error(
-                    'Error fetching user with useUserQuery:',
-                    query.error,
-                );
-                // we need to logout the user when an error with getting the user happens
-                needsLogout = true;
+                // Background-refresh failure while cached user data still exists
+                // (e.g. mid-game tab-switch with a temporarily slow/dead backend).
+                // Keep the cached data and recover silently on the next refetch.
+                // Real 401 revocations from other API calls are caught by
+                // apiClient.ts via __handleAuthError.
+                console.error('Error refreshing user (transient; keeping cached data):', query.error);
             }
         }
 
@@ -178,11 +191,11 @@ export const useWelcomeMessageMutation = () => {
 };
 
 export const useUsernameChangeInfoQuery = () => {
+    const { status } = useSession();
     return useQuery({
-        queryKey: ['username-change-info'],
-        queryFn: () => {
-            return getUsernameChangeInfoFromServer();
-        },
+        queryKey: USER_QUERY_KEYS.USERNAME_CHANGE_INFO,
+        queryFn: () => getUsernameChangeInfoFromServer(),
+        enabled: status === 'authenticated',
         staleTime: 60 * 1000,
     });
 };

@@ -27,6 +27,14 @@ import type { IRankingUpdateSnapshot } from '@/app/_constants/rankingTypes';
 import { RANKING_QUERY_KEYS, WALLET_QUERY_KEYS } from '@/app/_hooks/queries/queryKeys';
 import { DEFAULT_CARDBACK_STORAGE_KEY } from '@/app/_constants/defaultCardback';
 
+/** Application-level RTT probe (paired with GameServer `clientLatencyPing` ack). */
+const CLIENT_LATENCY_PING_EVENT = 'clientLatencyPing';
+const LATENCY_PROBE_INTERVAL_MS = 5_000;
+const LATENCY_ACK_TIMEOUT_MS = 5_000;
+
+/** `connecting` = opening a new Socket.IO client (first load or intentional replace). Not transport auto-reconnect. */
+export type ConnectionStatus = 'connected' | 'connecting' | 'reconnecting' | 'disconnected';
+
 interface IGameContextType {
     gameState: any;
     lobbyState: any;
@@ -49,6 +57,8 @@ interface IGameContextType {
     setFreeChatRequestSent: (sent: boolean) => void;
     freeChatEnabled: boolean;
     rankingUpdate: IRankingUpdateSnapshot | null;
+    connectionStatus: ConnectionStatus;
+    latencyMs: number | null;
 }
 
 export const GameContext = createContext<IGameContextType | undefined>(undefined);
@@ -68,6 +78,19 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     const [freeChatRequestSent, setFreeChatRequestSent] = useState<boolean>(false);
     const [rankingUpdate, setRankingUpdate] = useState<IRankingUpdateSnapshot | null>(null);
     const lastOpponentMsgDateRef = useRef<string | undefined>(undefined);
+    const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus>('disconnected');
+    const [latencyMs, setLatencyMs] = useState<number | null>(null);
+    // Tracks whether a gamestate has ever been delivered on the current socket.
+    // Used to decide whether a connection_error should navigate home (pre-game)
+    // or flip to 'reconnecting' (mid-game).
+    const hasReceivedGameStateRef = useRef<boolean>(false);
+    // Replacing the socket calls disconnect on the previous instance synchronously
+    // ('io client disconnect'), which would otherwise overwrite the 'reconnecting'
+    // status set for the new connection attempt.
+    const suppressIoClientDisconnectStatusRef = useRef(false);
+    // `io()` reuses the Manager per URL; `newSocket.io.on(...)` must be paired with
+    // `off` on each socket recreation and on provider teardown.
+    const managerReconnectionListenersCleanupRef = useRef<(() => void) | null>(null);
     const searchParams = useSearchParams();
     const router = useRouter();
     const { distributionPromptData, setDistributionPrompt, clearDistributionPrompt, initDistributionPrompt } = useDistributionPrompt();
@@ -144,6 +167,8 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         // Build Socket.IO base URL and path to work with or without /game-api prefix
         // const baseUrl = process.env.NEXT_PUBLIC_ROOT_URL?.replace(/\/game-api$/, '') || '';
         // const socketPath = process.env.NEXT_PUBLIC_ROOT_URL?.includes('/game-api') ? '/game-api/ws' : '/ws';
+        setConnectionStatus('connecting');
+        setLatencyMs(null);
         const newSocket = io(`${process.env.NEXT_PUBLIC_ROOT_URL}`, {
             path: '/ws',
             query: {
@@ -153,6 +178,71 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
             },
             auth: token ? { token } : undefined,
         });
+
+        // ── Connection lifecycle tracking ────────────────────────────────────
+        // Reset the gamestate-received flag for this new socket instance.
+        hasReceivedGameStateRef.current = false;
+
+        newSocket.on('connect', () => {
+            setConnectionStatus('connected');
+
+            const probe = () => {
+                if (!newSocket.connected) {
+                    return;
+                }
+                const start = Date.now();
+                newSocket
+                    .timeout(LATENCY_ACK_TIMEOUT_MS)
+                    .emit(CLIENT_LATENCY_PING_EVENT, (err: Error | null) => {
+                        if (err) {
+                            return;
+                        }
+                        setLatencyMs(Date.now() - start);
+                    });
+            };
+
+            probe();
+            const intervalId = globalThis.setInterval(probe, LATENCY_PROBE_INTERVAL_MS);
+            newSocket.once('disconnect', () => {
+                globalThis.clearInterval(intervalId);
+            });
+        });
+
+        newSocket.on('disconnect', (reason: string) => {
+            if (
+                reason === 'io client disconnect' &&
+                suppressIoClientDisconnectStatusRef.current
+            ) {
+                return;
+            }
+            if (reason === 'io client disconnect' || reason === 'io server disconnect') {
+                // Intentional disconnect or server-killed — Socket.IO will NOT auto-retry.
+                setConnectionStatus('disconnected');
+            } else {
+                // Transport-level disconnect ('transport close', 'transport error', etc.)
+                // Socket.IO WILL auto-retry in these cases.
+                setConnectionStatus('reconnecting');
+            }
+        });
+
+        // Manager is shared across `io()` calls for the same URL — remove the previous
+        // generation's handlers before registering ours.
+        managerReconnectionListenersCleanupRef.current?.();
+        managerReconnectionListenersCleanupRef.current = null;
+
+        const onManagerReconnectAttempt = () => {
+            setConnectionStatus('reconnecting');
+        };
+        const onManagerReconnect = () => {
+            setConnectionStatus('connected');
+        };
+        newSocket.io.on('reconnect_attempt', onManagerReconnectAttempt);
+        newSocket.io.on('reconnect', onManagerReconnect);
+
+        managerReconnectionListenersCleanupRef.current = () => {
+            newSocket.io.off('reconnect_attempt', onManagerReconnectAttempt);
+            newSocket.io.off('reconnect', onManagerReconnect);
+        };
 
         const cardSelectableZones = (gamestate: any) => {
             const playerState = gamestate.players[connectedPlayerId];
@@ -279,9 +369,16 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
             }
         };
 
-        newSocket.on('connection_error', (error: any) => {
+        newSocket.on('connection_error', (error: unknown) => {
             console.error('Error joining lobby:', error);
-            router.push('/');
+            // If a gamestate has already been received, the user is mid-game.
+            // Flip to reconnecting rather than navigating away — Socket.IO will
+            // attempt automatic reconnection.
+            if (hasReceivedGameStateRef.current) {
+                setConnectionStatus('reconnecting');
+            } else {
+                router.push('/');
+            }
         });
 
         newSocket.on('matchmakingFailed', (reason: string) => {
@@ -301,6 +398,10 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         });
 
         newSocket.on('gamestate', (gameState: any) => {
+            // Mark that we've received a gamestate on this socket — used by
+            // connection_error handling to decide between navigate-home and
+            // show-reconnecting.
+            hasReceivedGameStateRef.current = true;
             if (isSpectatorMode) {
                 setConnectedPlayer(Object.keys(gameState.players)[0])
             }
@@ -351,7 +452,12 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         });
 
         if (socket) {
-            socket.disconnect();
+            suppressIoClientDisconnectStatusRef.current = true;
+            try {
+                socket.disconnect();
+            } finally {
+                suppressIoClientDisconnectStatusRef.current = false;
+            }
         }
 
         setSocket(newSocket);
@@ -381,6 +487,8 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         return () => {
             cancelled = true;
             abortController.abort();
+            managerReconnectionListenersCleanupRef.current?.();
+            managerReconnectionListenersCleanupRef.current = null;
             socketForCleanup?.disconnect();
         };
         // Only depend on values that should trigger socket recreation:
@@ -470,6 +578,8 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
                 setFreeChatRequestSent,
                 freeChatEnabled,
                 rankingUpdate,
+                connectionStatus,
+                latencyMs,
             }}
         >
             {children}
