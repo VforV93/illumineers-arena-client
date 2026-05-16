@@ -589,11 +589,11 @@ const GameCard: React.FC<IGameCardProps> = ({
         const prompt = getConnectedPlayerPrompt();
         const isActionWindow = prompt?.promptType === 'actionWindow';
         const isMyTurn = gameState?.players[connectedPlayer]?.isActivePlayer === true;
-
+        const IsNewlyActive = gameState?.players[connectedPlayer]?.promptState.playerIsNewlyActive === true;
         // Open the card panel for any identified (visible) card during action window —
         // no legal-action requirement; the panel works as a card inspector too.
         // Hidden/face-down cards have no card.id so they naturally fall through.
-        if ((isActionWindow || (!isMyTurn && !prompt?.isOpponentEffect)) && card.id && !showValueAdjuster() && !disabled) {
+        if ((isActionWindow || (!isMyTurn && !prompt?.isOpponentEffect && !IsNewlyActive)) && card.id && !showValueAdjuster() && !disabled) {
             setShowActionPanel(true);
             return;
         }
