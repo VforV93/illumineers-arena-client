@@ -32,7 +32,8 @@ const CLIENT_LATENCY_PING_EVENT = 'clientLatencyPing';
 const LATENCY_PROBE_INTERVAL_MS = 5_000;
 const LATENCY_ACK_TIMEOUT_MS = 5_000;
 
-export type ConnectionStatus = 'connected' | 'reconnecting' | 'disconnected';
+/** `connecting` = opening a new Socket.IO client (first load or intentional replace). Not transport auto-reconnect. */
+export type ConnectionStatus = 'connected' | 'connecting' | 'reconnecting' | 'disconnected';
 
 interface IGameContextType {
     gameState: any;
@@ -166,7 +167,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         // Build Socket.IO base URL and path to work with or without /game-api prefix
         // const baseUrl = process.env.NEXT_PUBLIC_ROOT_URL?.replace(/\/game-api$/, '') || '';
         // const socketPath = process.env.NEXT_PUBLIC_ROOT_URL?.includes('/game-api') ? '/game-api/ws' : '/ws';
-        setConnectionStatus('reconnecting');
+        setConnectionStatus('connecting');
         setLatencyMs(null);
         const newSocket = io(`${process.env.NEXT_PUBLIC_ROOT_URL}`, {
             path: '/ws',
