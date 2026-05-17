@@ -34,11 +34,16 @@ export class AnimationTaskFactory {
     build(event: AnimationEvent): IAnimationTask[] {
         switch (event.type) {
             case 'PLAY_CARD':
+                // Use the hand-zone rect as the animation source.
+                // The per-card pre-leave position can be null when the registry was cleared
+                // (HMR in dev) or when getBoundingClientRect() returned zeros on first mount
+                // inside Framer Motion's motion.div.  The hand-zone is always registered by
+                // HandZoneFanScroll and gives a reliable "card flew from hand" visual.
                 return [new MoveCardTask({
                     cardId: event.payload.cardId,
                     sourceEventId: event.id,
                     isCritical: true,
-                    source: { type: 'card' },
+                    source: { type: 'zone', zone: 'hand', playerId: event.payload.playerId },
                     durationMs: 320,
                     easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
                 })];

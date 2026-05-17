@@ -37,7 +37,14 @@ export function registerCard(uuid: string, el: HTMLElement): void {
  */
 export function updateCardRect(uuid: string, el: HTMLElement): void {
     const entry = registry.get(uuid);
-    if (!entry?.el) return; // Only update if card is registered as live
+    // No entry at all means the registry was cleared (e.g. HMR module reset) while
+    // the component stayed mounted. Re-register so cachedRect is populated again.
+    if (!entry) {
+        registerCard(uuid, el);
+        return;
+    }
+    // entry.el === null means this card is in the "pre-leave" state — don't touch it.
+    if (!entry.el) return;
     const rect = el.getBoundingClientRect();
     if (rect.width > 0 || rect.height > 0) {
         registry.set(uuid, { ...entry, cachedRect: rect });

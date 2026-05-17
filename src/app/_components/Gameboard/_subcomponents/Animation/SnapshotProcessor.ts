@@ -2,8 +2,6 @@ import type { AnimationEvent } from './animationEvents';
 import type { AnimationQueue } from './AnimationQueue';
 import type { AnimationTaskFactory } from './AnimationTaskFactory';
 
-const isDev = process.env.NODE_ENV === 'development';
-
 export class SnapshotProcessor {
     private readonly processedIds = new Set<string>();
     private isFirstSnapshot = true;
@@ -34,12 +32,6 @@ export class SnapshotProcessor {
 
             const tasks = this.factory.build(event);
             tasks.forEach((task) => this.queue.enqueue(task));
-
-            if (isDev) {
-                console.debug(
-                    `[AnimationQueue] enqueue: ${event.type} seq=${event.sequence} id=${event.id}`,
-                );
-            }
         }
     }
 
