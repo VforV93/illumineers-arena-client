@@ -158,7 +158,7 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
                     {/* Row 1: Opponent Hand - solo HandZone */}
                     <Box sx={styles.opponentHandRow}>
                         <Box sx={{ flex: 1, minWidth: 0, zIndex: 25, position: 'relative' }}>
-                            <HandZoneFanScroll isOpponent cardback={opponentCardback} cards={opponentHand} compactSize />
+                            <HandZoneFanScroll isOpponent playerId={opponentPlayer} cardback={opponentCardback} cards={opponentHand} compactSize />
                         </Box>
                     </Box>
 
@@ -297,7 +297,7 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
                     {/* Row 6: Player Hand - solo HandZone */}
                     <Box sx={styles.playerHandRow}>
                         <Box sx={{ flex: 1, minWidth: 0, zIndex: 25, position: 'relative' }}>
-                            <HandZoneFanScroll cardback={playerCardback} cards={playerHand} />
+                            <HandZoneFanScroll playerId={connectedPlayer} cardback={playerCardback} cards={playerHand} />
                         </Box>
                     </Box>
                     <ActionAnimation />
