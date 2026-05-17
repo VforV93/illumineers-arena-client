@@ -31,10 +31,10 @@ export function AnimationProvider({ children }: { children: React.ReactNode }) {
 
     // Factory is recreated when connectedPlayer or cardbackUrl changes
     const factoryRef = useRef<AnimationTaskFactory>(
-        new AnimationTaskFactory({ connectedPlayer, cardbackUrl, cdnCatalogEndpoint: CDN_ENDPOINT_CATALOG }),
+        new AnimationTaskFactory({ connectedPlayer, cardbackUrl }),
     );
     useEffect(() => {
-        factoryRef.current = new AnimationTaskFactory({ connectedPlayer, cardbackUrl, cdnCatalogEndpoint: CDN_ENDPOINT_CATALOG });
+        factoryRef.current = new AnimationTaskFactory({ connectedPlayer, cardbackUrl });
     }, [connectedPlayer, cardbackUrl]);
 
     // Processor is lazily initialised outside render — null initial value avoids

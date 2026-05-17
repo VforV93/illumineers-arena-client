@@ -157,10 +157,7 @@ export class BanishToDiscardTask extends BaseAnimationTask {
         }
         this.ghostEl = null;
         this.liveAnimation = null;
-
-        if (this.hiddenEl) {
-            this.hiddenEl.style.opacity = '';
-            this.hiddenEl = null;
-        }
+        // Do not restore opacity — fading layer will remove the element naturally
+        this.hiddenEl = null;
     }
 }
