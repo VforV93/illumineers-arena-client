@@ -31,7 +31,6 @@ export abstract class BaseAnimationTask implements IAnimationTask {
         this.status = 'completed';
     }
 
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     speedUp(_factor: number): void {
         // subclasses override when they have a live animation handle
     }

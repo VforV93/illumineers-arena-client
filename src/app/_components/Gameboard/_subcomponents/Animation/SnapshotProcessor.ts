@@ -1,15 +1,17 @@
 import type { AnimationEvent } from './animationEvents';
 import type { AnimationQueue } from './AnimationQueue';
-import { AnimationTaskFactory } from './AnimationTaskFactory';
+import type { AnimationTaskFactory } from './AnimationTaskFactory';
 
 const isDev = process.env.NODE_ENV === 'development';
 
 export class SnapshotProcessor {
     private readonly processedIds = new Set<string>();
-    private readonly factory = new AnimationTaskFactory();
     private isFirstSnapshot = true;
 
-    constructor(private readonly queue: AnimationQueue) {}
+    constructor(
+        private readonly queue: AnimationQueue,
+        private readonly factory: AnimationTaskFactory,
+    ) {}
 
     /**
      * Call this whenever a new gamestate snapshot arrives.

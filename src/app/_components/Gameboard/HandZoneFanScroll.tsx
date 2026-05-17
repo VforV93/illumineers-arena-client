@@ -11,6 +11,7 @@ import { CardStyle } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
 import { s3URLByCard } from '@/app/_utils/s3Utils';
 import { useBreakpointName } from '@/app/_components/Gameboard/_subcomponents/useBreakpointName';
 import { useHandCardWidth } from '@/app/_utils/useHandCardWidth';
+import { registerZone, unregisterZone, zoneKey } from './_subcomponents/Animation/zoneRegistry';
 
 interface HandZoneProps {
     cards?: ICardData[];
@@ -18,6 +19,8 @@ interface HandZoneProps {
     clickDisabled?: boolean;
     cardback: string;
     compactSize?: boolean; // For mobile: smaller cards for opponent
+    /** Player ID for zone registration — required for animation. */
+    playerId?: string;
 }
 
 const CARD_ASPECT = 1 / 1.4;
@@ -45,9 +48,18 @@ function HandZoneFanScroll({
     clickDisabled = false,
     cardback,
     compactSize = false,
+    playerId,
 }: HandZoneProps) {
     const containerRef = useRef<HTMLDivElement>(null);
     const scrollRef = useRef<HTMLDivElement>(null);
+
+    useLayoutEffect(() => {
+        const el = containerRef.current;
+        if (!el || !playerId) return;
+        const key = zoneKey('hand', playerId);
+        registerZone(key, el);
+        return () => unregisterZone(key);
+    }, [playerId]);
     const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
     const [touchLiftIndex, setTouchLiftIndex] = useState<number | null>(null);
     /** UUID carta armata per drag su pointer coarse; commit valido per render (no ref durante render). */
@@ -469,7 +481,7 @@ function HandZoneFanScroll({
                                 : 0;
                         return (
                             <FanCardInScroll
-                                key={card.uuid + index.toString()}
+                                key={card.uuid}
                                 index={index}
                                 cardWidth={CARD_WIDTH}
                                 cardHeight={cardHeight}
