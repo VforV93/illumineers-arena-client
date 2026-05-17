@@ -731,11 +731,10 @@ const GameCard: React.FC<IGameCardProps> = ({
         const el = cardElementRef.current;
         if (!el || !card.uuid) return;
         registerCard(card.uuid, el);
-        return () => {
-            if (cardElementRef.current) {
-                unregisterCard(card.uuid, cardElementRef.current);
-            }
-        };
+        // Use the captured `el` rather than cardElementRef.current: React nulls
+        // callback refs during the mutation phase, before useLayoutEffect cleanups
+        // run, so cardElementRef.current may be null by the time the cleanup fires.
+        return () => unregisterCard(card.uuid, el);
     }, [card.uuid]);
 
     // Keep cachedRect up-to-date on every render so BanishToDiscardTask has an accurate
