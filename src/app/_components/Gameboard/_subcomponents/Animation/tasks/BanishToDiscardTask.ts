@@ -1,24 +1,22 @@
 import { BaseAnimationTask } from '../AnimationTask';
-import { getCardElement, consumePreLeaveRect } from '../cardFlipRegistry';
+import { getCardElement } from '../cardFlipRegistry';
 import { getZoneRect, zoneKey } from '../zoneRegistry';
 
 interface BanishToDiscardTaskOptions {
     sourceEventId: string;
     isCritical: boolean;
     cardId: string;
-    cardFaceUrl: string;
     controllerId: string;
     durationMs?: number;
 }
 
 /**
  * Animates a banished card flying from its current position to the discard pile.
- * Prefers the live card element as the source; falls back to the pre-leave rect.
- * Hides the live element during the animation, then restores it in finalState.
+ * Clones the live card DOM element so the animation reflects the actual card face.
+ * Hides the original element during the animation; cleans up in finalState.
  */
 export class BanishToDiscardTask extends BaseAnimationTask {
     private readonly cardId: string;
-    private readonly cardFaceUrl: string;
     private readonly controllerId: string;
     private readonly durationMs: number;
     private liveAnimation: Animation | null = null;
@@ -28,7 +26,6 @@ export class BanishToDiscardTask extends BaseAnimationTask {
     constructor(opts: BanishToDiscardTaskOptions) {
         super('banish-to-discard', opts.isCritical, opts.sourceEventId);
         this.cardId = opts.cardId;
-        this.cardFaceUrl = opts.cardFaceUrl;
         this.controllerId = opts.controllerId;
         this.durationMs = opts.durationMs ?? 600;
     }
@@ -36,20 +33,21 @@ export class BanishToDiscardTask extends BaseAnimationTask {
     async play(speedFactor = 1.0): Promise<void> {
         this.status = 'playing';
 
-        // Resolve source rect — prefer the live element
-        let sourceRect: DOMRect | null = null;
         const liveEl = getCardElement(this.cardId);
-        if (liveEl) {
-            sourceRect = liveEl.getBoundingClientRect();
-            liveEl.style.opacity = '0';
-            this.hiddenEl = liveEl;
-        } else {
-            sourceRect = consumePreLeaveRect(this.cardId);
+
+        if (!liveEl) {
+            // Card element is already gone — nothing to animate
+            this.status = 'completed';
+            return;
         }
+
+        const sourceRect = liveEl.getBoundingClientRect();
+        liveEl.style.opacity = '0';
+        this.hiddenEl = liveEl;
 
         const discardRect = getZoneRect(zoneKey('discard', this.controllerId));
 
-        if (!sourceRect || !discardRect) {
+        if (!discardRect) {
             this.finalState();
             this.status = 'completed';
             return;
@@ -62,53 +60,57 @@ export class BanishToDiscardTask extends BaseAnimationTask {
             return;
         }
 
-        // Standard TCG card dimensions — match source card proportions
-        const cardH = sourceRect.height;
-        const cardW = sourceRect.width;
-
-        const fromX = sourceRect.left;
-        const fromY = sourceRect.top;
-
-        // Scale ghost to fit inside the discard zone
+        // Scale wrapper to fit inside the discard zone
+        const discardCardH = discardRect.height;
+        const discardCardW = discardCardH / 1.4;
         const scale = Math.min(
-            (discardRect.height / 1.4) / cardW,
-            discardRect.height / cardH,
+            discardCardW / sourceRect.width,
+            discardCardH / sourceRect.height,
             1,
         );
 
-        // Target: center of discard zone, accounting for scaled ghost size
-        const scaledW = cardW * scale;
-        const scaledH = cardH * scale;
-        const targetCenterX = discardRect.left + discardRect.width / 2;
-        const targetCenterY = discardRect.top + discardRect.height / 2;
-        const toX = targetCenterX - scaledW / 2 - fromX;
-        const toY = targetCenterY - scaledH / 2 - fromY;
+        // Translation from source position to discard zone center
+        const toX =
+            discardRect.left +
+            discardRect.width / 2 -
+            (sourceRect.width * scale) / 2 -
+            sourceRect.left;
+        const toY =
+            discardRect.top +
+            discardRect.height / 2 -
+            (sourceRect.height * scale) / 2 -
+            sourceRect.top;
 
-        // Build ghost element
-        const ghost = document.createElement('div');
-        ghost.style.cssText = [
+        // Clone the live card element so we animate the real card face
+        const clone = liveEl.cloneNode(true) as HTMLElement;
+        clone.style.pointerEvents = 'none';
+
+        // Wrapper is positioned at the exact screen coords of the source card
+        const wrapper = document.createElement('div');
+        wrapper.style.cssText = [
             'position:fixed',
-            `width:${cardW}px`,
-            `height:${cardH}px`,
-            'border-radius:6px',
-            `background-image:url(${this.cardFaceUrl})`,
-            'background-size:cover',
-            'background-position:center',
+            `left:${sourceRect.left}px`,
+            `top:${sourceRect.top}px`,
+            `width:${sourceRect.width}px`,
+            `height:${sourceRect.height}px`,
             'pointer-events:none',
             'will-change:transform,opacity',
-            `left:${fromX}px`,
-            `top:${fromY}px`,
+            'overflow:visible',
         ].join(';');
 
-        overlay.appendChild(ghost);
-        this.ghostEl = ghost;
+        wrapper.appendChild(clone);
+        overlay.appendChild(wrapper);
+        this.ghostEl = wrapper;
 
         const duration = speedFactor === Infinity ? 0 : this.durationMs / speedFactor;
 
-        this.liveAnimation = ghost.animate(
+        this.liveAnimation = wrapper.animate(
             [
                 { transform: 'translate(0,0) rotate(0deg) scale(1)', opacity: '1' },
-                { transform: `translate(${toX}px, ${toY}px) rotate(15deg) scale(${scale})`, opacity: '0' },
+                {
+                    transform: `translate(${toX}px, ${toY}px) rotate(15deg) scale(${scale})`,
+                    opacity: '0',
+                },
             ],
             {
                 duration,

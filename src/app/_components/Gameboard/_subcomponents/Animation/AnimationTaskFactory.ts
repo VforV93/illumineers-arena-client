@@ -5,7 +5,6 @@ import { MoveCardTask } from './tasks/MoveCardTask';
 import { GhostMoveTask } from './tasks/GhostMoveTask';
 import { DamageFlashTask } from './tasks/DamageFlashTask';
 import { BanishToDiscardTask } from './tasks/BanishToDiscardTask';
-import { s3URLByCardId } from '@/app/_utils/s3Utils';
 
 export interface AnimationTaskFactoryOptions {
     /** The player ID of the local connected user (used to identify opponent events). */
@@ -100,7 +99,6 @@ export class AnimationTaskFactory {
             case 'BANISH_CARD':
                 return [new BanishToDiscardTask({
                     cardId: event.payload.cardId,
-                    cardFaceUrl: s3URLByCardId(event.payload.cardDefinitionId),
                     controllerId: event.payload.controllerId,
                     sourceEventId: event.id,
                     isCritical: false,
