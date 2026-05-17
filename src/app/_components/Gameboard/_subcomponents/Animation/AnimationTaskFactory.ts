@@ -4,12 +4,15 @@ import type { IAnimationTask } from './AnimationTask';
 import { MoveCardTask } from './tasks/MoveCardTask';
 import { GhostMoveTask } from './tasks/GhostMoveTask';
 import { DamageFlashTask } from './tasks/DamageFlashTask';
+import { BanishToDiscardTask } from './tasks/BanishToDiscardTask';
 
 export interface AnimationTaskFactoryOptions {
     /** The player ID of the local connected user (used to identify opponent events). */
     connectedPlayer: string;
     /** Full URL for the card-back image (used by ghost animations). */
     cardbackUrl: string;
+    /** Base CDN URL for card face images. */
+    cdnCatalogEndpoint: string;
 }
 
 /**
@@ -24,10 +27,12 @@ export interface AnimationTaskFactoryOptions {
 export class AnimationTaskFactory {
     private readonly connectedPlayer: string;
     private readonly cardbackUrl: string;
+    private readonly cdnCatalogEndpoint: string;
 
     constructor(opts: AnimationTaskFactoryOptions) {
         this.connectedPlayer = opts.connectedPlayer;
         this.cardbackUrl = opts.cardbackUrl;
+        this.cdnCatalogEndpoint = opts.cdnCatalogEndpoint;
     }
 
     build(event: AnimationEvent): IAnimationTask[] {
@@ -93,6 +98,16 @@ export class AnimationTaskFactory {
                     challengerId: event.payload.challengerId,
                     challengedId: event.payload.challengedId,
                     durationMs: 400,
+                })];
+
+            case 'BANISH_CARD':
+                return [new BanishToDiscardTask({
+                    cardId: event.payload.cardId,
+                    cardFaceUrl: `${this.cdnCatalogEndpoint}/${event.payload.cardDefinitionId}`,
+                    controllerId: event.payload.controllerId,
+                    sourceEventId: event.id,
+                    isCritical: false,
+                    durationMs: 600,
                 })];
 
             default:

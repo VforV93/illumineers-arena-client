@@ -90,11 +90,21 @@ export interface InkCardAnimationEvent extends AnimationEventBase {
     };
 }
 
+export interface BanishCardAnimationEvent extends AnimationEventBase {
+    type: 'BANISH_CARD';
+    payload: {
+        cardId: string;
+        cardDefinitionId: string;
+        controllerId: string;
+    };
+}
+
 // Stub payloads for declared-but-not-yet-instrumented types
 export interface StubAnimationEvent extends AnimationEventBase {
     type: Exclude<AnimationEventType,
         | 'PLAY_CARD' | 'PLAY_ACTION' | 'DRAW_CARD'
-        | 'CHALLENGE_DAMAGE' | 'GAIN_LORE' | 'INK_CARD'>;
+        | 'CHALLENGE_DAMAGE' | 'GAIN_LORE' | 'INK_CARD'
+        | 'BANISH_CARD'>;
     payload: Record<string, unknown>;
 }
 
@@ -105,4 +115,5 @@ export type AnimationEvent =
     | ChallengeDamageAnimationEvent
     | GainLoreAnimationEvent
     | InkCardAnimationEvent
+    | BanishCardAnimationEvent
     | StubAnimationEvent;

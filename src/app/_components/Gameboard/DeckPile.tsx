@@ -1,11 +1,13 @@
 'use client';
 
+import React, { useLayoutEffect, useRef } from 'react';
 import { useGame } from '@/app/_contexts/Game.context';
 import { useCardPreview } from '@/app/_hooks/useCardPreview';
 import { Box, SxProps, Typography } from '@mui/material';
 import { ICardData, CardStyle } from '../_sharedcomponents/Cards/CardTypes';
 import CardPreviewPopover from '../_sharedcomponents/Cards/CardPreviewPopover';
 import { CDN_ENDPOINT_CATALOG, s3URLByCard } from '@/app/_utils/s3Utils';
+import { registerZone, unregisterZone, zoneKey } from './_subcomponents/Animation/zoneRegistry';
 
 interface DeckPileProps {
     cardback: string;
@@ -22,6 +24,16 @@ export default function DeckPile({ cardback, cardCount, trayPlayer, compactSize 
     const topCardOfDeck: ICardData | undefined = gameState.players[trayPlayer]?.topCardOfDeck;
     const cardbackUrl = `${CDN_ENDPOINT_CATALOG}/${cardback}`;
     const countFontSize = compactSize ? '2rem' : '1.5rem';
+
+    const deckZoneRef = useRef<HTMLDivElement | null>(null);
+
+    useLayoutEffect(() => {
+        const el = deckZoneRef.current;
+        if (!el || !trayPlayer) return;
+        const key = zoneKey('deck', trayPlayer);
+        registerZone(key, el);
+        return () => unregisterZone(key);
+    }, [trayPlayer]);
 
     const topCardUrl = topCardOfDeck ? s3URLByCard(topCardOfDeck, CardStyle.Plain, cardback) : null;
 
@@ -82,6 +94,7 @@ export default function DeckPile({ cardback, cardCount, trayPlayer, compactSize 
     return (
         <>
             <Box
+                ref={deckZoneRef}
                 sx={{ ...styles.deckPile, ...sx } as SxProps}
                 onMouseEnter={topCardUrl ? handleMouseEnter : undefined}
                 onMouseLeave={topCardUrl ? handlePreviewClose : undefined}

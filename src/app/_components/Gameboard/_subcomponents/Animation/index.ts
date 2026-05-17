@@ -6,6 +6,7 @@ export type { IAnimationTask, TaskStatus } from './AnimationTask';
 export { MoveCardTask } from './tasks/MoveCardTask';
 export { GhostMoveTask } from './tasks/GhostMoveTask';
 export { DamageFlashTask } from './tasks/DamageFlashTask';
+export { BanishToDiscardTask } from './tasks/BanishToDiscardTask';
 export { AnimationTaskFactory } from './AnimationTaskFactory';
 export type { AnimationTaskFactoryOptions } from './AnimationTaskFactory';
 export { registerCard, unregisterCard, getCardElement, consumePreLeaveRect, clearRegistry } from './cardFlipRegistry';

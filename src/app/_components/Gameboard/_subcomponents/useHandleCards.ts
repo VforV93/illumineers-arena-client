@@ -98,32 +98,32 @@ export default function useHandleCards({ gameState, connectedPlayer, opponentPla
     const { fadingCards: playerCharactersFadingCards } = useFadingLayer({
         currentCards: playerCharacters,
         shouldFade: shouldFade,
-        fadeDurationMs: 500,
+        fadeDurationMs: 1500,
     });
     const { fadingCards: playerItemsFadingCards } = useFadingLayer({
         currentCards: playerItems,
         shouldFade: shouldFade,
-        fadeDurationMs: 500,
+        fadeDurationMs: 1500,
     });
     const { fadingCards: playerLocationsFadingCards } = useFadingLayer({
         currentCards: playerLocations,
         shouldFade: shouldFade,
-        fadeDurationMs: 500,
+        fadeDurationMs: 1500,
     });
     const { fadingCards: opponentCharactersFadingCards } = useFadingLayer({
         currentCards: opponentCharacters,
         shouldFade: shouldFade,
-        fadeDurationMs: 500,
+        fadeDurationMs: 1500,
     });
     const { fadingCards: opponentItemsFadingCards } = useFadingLayer({
         currentCards: opponentItems,
         shouldFade: shouldFade,
-        fadeDurationMs: 500,
+        fadeDurationMs: 1500,
     });
     const { fadingCards: opponentLocationsFadingCards } = useFadingLayer({
         currentCards: opponentLocations,
         shouldFade: shouldFade,
-        fadeDurationMs: 500,
+        fadeDurationMs: 1500,
     });
 
     const displayPlayerCharacters: ICardDataWithFade[] = useMemo(() => {

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useLayoutEffect } from 'react';
 import { Box, PopoverOrigin, Typography } from '@mui/material';
 import Image, { ImageProps } from 'next/image';
 import { useDrag, useDragLayer } from 'react-dnd';
@@ -25,6 +25,7 @@ import { cardHoloStyle, isHolo as isHoloChecker } from './HoloUtils';
 import { useUnderCards } from '@/app/_hooks/useUnderCards';
 import { Rarity } from './CardTypes';
 import CardActionPanel from './CardActionPanel';
+import { registerCard, unregisterCard } from '../../Gameboard/_subcomponents/Animation/cardFlipRegistry';
 
 interface IGameCardProps {
     card: ICardData;
@@ -430,27 +431,6 @@ function useGameCardStyles({
             alignItems: 'center',
             justifyContent: 'center',
         },
-        hitEffect: {
-            animation: 'hit-flash 220ms ease forwards',
-            zIndex: 5,
-            '&::after': {
-                content: '""',
-                position: 'absolute',
-                inset: 0,
-                borderRadius: '12px',
-                background: 'rgba(188, 4, 4, 0.97)',
-                mixBlendMode: 'screen',
-                pointerEvents: 'none',
-                animation: 'flashFade 260ms ease',
-            },
-        },
-        shakeEffect: {
-            animation: 'shake 300ms cubic-bezier(.4,.2,.8,.9)',
-        },
-        fadeOutEffect: {
-            animation: 'fadeOut 500ms ease forwards',
-            pointerEvents: 'none',
-        },
     }), [borderColor, card, cardInPlay, cardStyle, distributeHealing, moveDamage, distributeInk, isOpponentEffect, isAnyCardDragging, isHolo, clickDisabled]);
 }
 
@@ -505,8 +485,6 @@ const GameCard: React.FC<IGameCardProps> = ({
             ? { vertical: 'bottom', horizontal: 'center' }
             : { vertical: 'center', horizontal: 'right' },
     });
-    const [isHit, setIsHit] = React.useState<boolean>(false);
-    const [isShaking, setIsShaking] = React.useState<boolean>(false);
     const [showActionPanel, setShowActionPanel] = React.useState(false);
 
     const cardInPlay = cardStyle === CardStyle.InPlay;
@@ -516,33 +494,6 @@ const GameCard: React.FC<IGameCardProps> = ({
     const { isAnyCardDragging } = useDragLayer((monitor) => ({
         isAnyCardDragging: monitor.isDragging(),
     }));
-
-    // Track damage changes to trigger hit effect
-    const prevDamageRef = React.useRef<number | undefined>(undefined);
-    React.useEffect(() => {
-        const currentDamage = card.damage || 0;
-        const prevDamage = prevDamageRef.current;
-
-        // Trigger effect when damage increases from any value (including 0)
-        if ((prevDamage !== undefined) && (currentDamage > prevDamage) && (currentDamage > 0)) {
-            setIsHit(true);
-            setIsShaking(true);
-
-            // Reset hit effect after animation
-            const hitTimer = setTimeout(() => setIsHit(false), 220);
-            const shakeTimer = setTimeout(() => setIsShaking(false), 300);
-
-            return () => {
-                prevDamageRef.current = currentDamage;
-                clearTimeout(hitTimer);
-                clearTimeout(shakeTimer);
-            };
-        }
-
-        // Update previous damage reference
-        prevDamageRef.current = currentDamage;
-    }, [card.damage]);
-
 
     const guardedHandlePreviewOpen = (event: React.MouseEvent<HTMLElement>) => {
         if (cardInOpponentsHand) return;
@@ -776,6 +727,17 @@ const GameCard: React.FC<IGameCardProps> = ({
         [dragRef],
     );
 
+    useLayoutEffect(() => {
+        const el = cardElementRef.current;
+        if (!el || !card.uuid) return;
+        registerCard(card.uuid, el);
+        return () => {
+            if (cardElementRef.current) {
+                unregisterCard(card.uuid, cardElementRef.current);
+            }
+        };
+    }, [card.uuid]);
+
     return (
         <Box
             ref={combinedRef}
@@ -785,7 +747,7 @@ const GameCard: React.FC<IGameCardProps> = ({
             onTouchCancel={handleTouchEnd}
             sx={{
                 ...styles.cardContainer,
-                ...(isFading && styles.fadeOutEffect),
+                ...(isFading && { pointerEvents: 'none' as const }),
                 // FanCardInScroll owns touchAction for coarse-pointer hand cards;
                 // don't override it here so the single-level declaration stays authoritative.
                 ...(card.zone !== 'hand' || handDragArmedUuid === undefined
@@ -806,12 +768,10 @@ const GameCard: React.FC<IGameCardProps> = ({
             <Box
                 sx={{
                     ...styles.card,
-                    ...(isHit && styles.hitEffect),
-                    ...(isShaking && styles.shakeEffect),
                     ...(showHoloFoilOverlay && styles.cardHolo),
                 }}
                 onClick={handleClick}
-                className={`game-card ${isHit ? 'hit' : ''} ${isShaking ? 'shake' : ''} ${isFading ? 'fading' : ''}`}
+                className={`game-card ${isFading ? 'fading' : ''}`}
 
                 data-card-type={card.printedType}
                 data-card-id={card.setId ? card.setId.set + '_' + card.setId.number : card.id}

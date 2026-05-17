@@ -1,11 +1,13 @@
 'use client';
 
+import React, { useRef, useLayoutEffect } from 'react';
 import { Box, SxProps, Typography } from '@mui/material';
 import { useGame } from '@/app/_contexts/Game.context';
 import { usePopup } from '@/app/_contexts/Popup.context';
 import { DEFAULT_CARDBACK_STORAGE_KEY } from '@/app/_constants/defaultCardback';
 import { s3URLByCard } from '@/app/_utils/s3Utils';
 import { PopupSource } from '@/app/_components/_sharedcomponents/Popup/Popup.types';
+import { registerZone, unregisterZone, zoneKey } from './_subcomponents/Animation/zoneRegistry';
 
 interface DiscardPileProps {
     /** When provided, shows top card and enables click/hover (pile popup + card preview). */
@@ -54,6 +56,14 @@ export default function DiscardPile({ trayPlayer, compactSize = false, sx }: Dis
     const hasCardLogic = Boolean(trayPlayer && gameState?.players[trayPlayer]);
     const discardCount = hasCardLogic && Array.isArray(discardPile) ? discardPile.length : 0;
 
+    const zoneElRef = useRef<HTMLDivElement | null>(null);
+
+    useLayoutEffect(() => {
+        const el = zoneElRef.current;
+        if (!el || !trayPlayer) return;
+        registerZone(zoneKey('discard', trayPlayer), el);
+        return () => unregisterZone(zoneKey('discard', trayPlayer));
+    }, [trayPlayer]);
 
     const countFontSize = compactSize ? '2rem' : '1.5rem';
 
@@ -106,6 +116,7 @@ export default function DiscardPile({ trayPlayer, compactSize = false, sx }: Dis
 
     return (
         <Box
+            ref={zoneElRef as React.Ref<HTMLDivElement>}
             sx={{ ...styles.discardPile, ...sx }}
             onClick={hasCardLogic ? handleDiscardToggle : undefined}
         >
