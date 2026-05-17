@@ -24,6 +24,7 @@ import { ReconnectingOverlay } from '../_components/_sharedcomponents/Reconnecti
 import GameBoardDesktop from './GameBoardDesktop';
 import GameBoardCompact from './GameBoardCompact';
 import GameBoardMobile from './GameBoardMobile';
+import GameBoardDeepTrouble from './GameBoardDeepTrouble';
 
 export default function GameBoard() {
     useEffect(() => {
@@ -121,7 +122,19 @@ function GameBoardNewLayout() {
             router.push('/');
         }
     }, [readyToRedirect, activeGameFetched, lobbyId, gameId, gameState, activeGameData, router]);
-    const opponentPlayer = connectedPlayer ? getOpponent(connectedPlayer) : '';
+    // DeepTrouble: every human should always see Ursula across the top of the board,
+    // regardless of their seat. Override the default getOpponent() (next-seat) mapping
+    // by looking up Ursula's seat name from gameState.players.
+    const isDeepTroubleMode = (gameState as any)?.gameMode === 'deep-trouble';
+    let opponentPlayer = connectedPlayer ? getOpponent(connectedPlayer) : '';
+    if (isDeepTroubleMode && gameState?.players) {
+        const ursulaEntry = Object.entries(gameState.players).find(
+            ([, p]: [string, any]) => p?.user?.id === 'ursula_deep_trouble'
+        );
+        if (ursulaEntry) {
+            opponentPlayer = ursulaEntry[0];
+        }
+    }
     const {
         displayPlayerCharacters,
         displayPlayerItems,
@@ -323,7 +336,10 @@ function GameBoardNewLayout() {
 
     const showConfetti = winners && winners.length === 1 && winners[0] === gameState.players[connectedPlayer]?.name;
 
-    const LayoutComponent = isMobile ? GameBoardMobile : isCompact ? GameBoardCompact : GameBoardDesktop;
+    const isDeepTrouble = (gameState as any)?.gameMode === 'deep-trouble';
+    const LayoutComponent = isDeepTrouble
+        ? GameBoardDeepTrouble
+        : isMobile ? GameBoardMobile : isCompact ? GameBoardCompact : GameBoardDesktop;
     return (
         <>
             {connectionChrome}

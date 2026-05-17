@@ -4,6 +4,7 @@ import CreateGameForm from '../_sharedcomponents/CreateGameForm/CreateGameForm';
 import { useUser } from '@/app/_contexts/User.context';
 import QuickGameForm from '@/app/_components/_sharedcomponents/QuickGameForm/QuickGameForm';
 import BotGameForm from '@/app/_components/_sharedcomponents/BotGameForm/BotGameForm';
+import DeepTroubleGameForm from '@/app/_components/_sharedcomponents/DeepTroubleGameForm/DeepTroubleGameForm';
 import WelcomePopup from '@/app/_components/_sharedcomponents/HomescreenWelcome/WelcomePopup';
 import UpdatePopup from '@/app/_components/_sharedcomponents/HomescreenWelcome/UpdatePopup';
 import { TITLE_LOWER } from '@/app/_utils/commonStrings';
@@ -16,6 +17,7 @@ import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
 const TAB_QUICK = 'quick';
 const TAB_CREATE = 'create';
 const TAB_BOT = 'bot';
+const TAB_COOP = 'coop';
 const TAB_TEST = 'test';
 
 const oneHourMs = 60 * 60 * 1000;
@@ -149,6 +151,17 @@ const HomePagePlayMode: React.FC = () => {
             label: 'Play vs Bot',
             content: (
                 <BotGameForm
+                    savedDecks={savedDecks}
+                    favouriteDeck={favouriteDeck}
+                    setFavouriteDeck={setFavouriteDeck}
+                />
+            ),
+        });
+        items.push({
+            value: TAB_COOP,
+            label: 'Deep Trouble (Co-op)',
+            content: (
+                <DeepTroubleGameForm
                     savedDecks={savedDecks}
                     favouriteDeck={favouriteDeck}
                     setFavouriteDeck={setFavouriteDeck}

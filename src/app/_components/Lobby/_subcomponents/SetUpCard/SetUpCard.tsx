@@ -20,7 +20,12 @@ const SetUpCard: React.FC<ISetUpProps> = ({ readyStatus, owner, onViewDeck }) =>
     const [showTooltip, setShowTooltip] = useState(false);
     const [showLink, setshowLink] = useState(false)
     const [deckImportErrorsSeen, setDeckImportErrorsSeen] = useState(false);
-    const opponentUser = lobbyState ? lobbyState.users.find((u: ILobbyUserProps) => u.id !== connectedPlayer) : null;
+    // In DeepTrouble co-op, Ursula occupies a seat from creation; skip her so the lobby
+    // still treats it as "waiting for a human opponent" and surfaces the invite link.
+    const ursulaUserId = lobbyState?.ursulaUserId ?? null;
+    const opponentUser = lobbyState
+        ? lobbyState.users.find((u: ILobbyUserProps) => u.id !== connectedPlayer && u.id !== ursulaUserId)
+        : null;
     const connectedUser = lobbyState ? lobbyState.users.find((u: ILobbyUserProps) => u.id === connectedPlayer) : null;
     const lobbyFormat = lobbyState ? lobbyState.gameFormat : null;
 
