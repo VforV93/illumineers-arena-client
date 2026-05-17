@@ -24,6 +24,7 @@ import { ReconnectingOverlay } from '../_components/_sharedcomponents/Reconnecti
 import GameBoardDesktop from './GameBoardDesktop';
 import GameBoardCompact from './GameBoardCompact';
 import GameBoardMobile from './GameBoardMobile';
+import { AnimationProvider } from '../_components/Gameboard/_subcomponents/Animation';
 
 export default function GameBoard() {
     useEffect(() => {
@@ -64,8 +65,10 @@ export default function GameBoard() {
         <DndProvider backend={backend} options={dndOptions}>
             <DragArrowProvider>
                 <DropHighlightProvider>
-                    <GameBoardNewLayout />
-                    <DragPreviewLayer />
+                    <AnimationProvider>
+                        <GameBoardNewLayout />
+                        <DragPreviewLayer />
+                    </AnimationProvider>
                 </DropHighlightProvider>
             </DragArrowProvider>
         </DndProvider>
