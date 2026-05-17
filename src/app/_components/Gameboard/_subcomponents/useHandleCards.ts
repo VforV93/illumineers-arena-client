@@ -92,8 +92,7 @@ export default function useHandleCards({ gameState, connectedPlayer, opponentPla
     const opponentLocations: ICardData[] = useMemo(() => opponentLocationsCards, [opponentLocationsCards]);
 
 
-    const shouldFade = (removedCard: ICardData) =>
-        allDiscardedCards.some((discardedCard: ICardData) => discardedCard.uuid === removedCard.uuid);
+    const shouldFade = (_removedCard: ICardData) => false;
 
     const { fadingCards: playerCharactersFadingCards } = useFadingLayer({
         currentCards: playerCharacters,

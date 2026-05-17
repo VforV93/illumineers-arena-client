@@ -60,10 +60,7 @@ export function AnimationProvider({ children }: { children: React.ReactNode }) {
             clearRegistry();
         }
 
-        const rafId = requestAnimationFrame(() => {
-            processorRef.current?.process(gameState);
-        });
-        return () => cancelAnimationFrame(rafId);
+        processorRef.current?.process(gameState);
     }, [gameState, queue]);
 
     const value: AnimationContextValue = useMemo(() => ({ queue }), [queue]);

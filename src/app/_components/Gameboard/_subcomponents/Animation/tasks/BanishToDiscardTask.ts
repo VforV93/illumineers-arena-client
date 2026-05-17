@@ -1,5 +1,5 @@
 import { BaseAnimationTask } from '../AnimationTask';
-import { getCardElement } from '../cardFlipRegistry';
+import { consumePreLeaveClone } from '../cardFlipRegistry';
 import { getZoneRect, zoneKey } from '../zoneRegistry';
 
 interface BanishToDiscardTaskOptions {
@@ -11,9 +11,9 @@ interface BanishToDiscardTaskOptions {
 }
 
 /**
- * Animates a banished card flying from its current position to the discard pile.
- * Clones the live card DOM element so the animation reflects the actual card face.
- * Hides the original element during the animation; cleans up in finalState.
+ * Animates a banished card flying from its last known position to the discard pile.
+ * Uses a DOM clone captured at unmount time — no fading layer required, so the board
+ * layout adjusts immediately when the card is removed from play.
  */
 export class BanishToDiscardTask extends BaseAnimationTask {
     private readonly cardId: string;
@@ -21,7 +21,6 @@ export class BanishToDiscardTask extends BaseAnimationTask {
     private readonly durationMs: number;
     private liveAnimation: Animation | null = null;
     private ghostEl: HTMLElement | null = null;
-    private hiddenEl: HTMLElement | null = null;
 
     constructor(opts: BanishToDiscardTaskOptions) {
         super('banish-to-discard', opts.isCritical, opts.sourceEventId);
@@ -33,68 +32,28 @@ export class BanishToDiscardTask extends BaseAnimationTask {
     async play(speedFactor = 1.0): Promise<void> {
         this.status = 'playing';
 
-        const liveEl = getCardElement(this.cardId);
-
-        if (!liveEl) {
-            // Card element is already gone — nothing to animate
+        const preLeave = consumePreLeaveClone(this.cardId);
+        if (!preLeave) {
             this.status = 'completed';
             return;
         }
 
-        const sourceRect = liveEl.getBoundingClientRect();
-        liveEl.style.opacity = '0';
-        // Collapse out of layout flow immediately — the clone in the overlay provides the visual.
-        // The fading layer will remove the element from the DOM after its own timeout.
-        liveEl.style.transition = 'none';
-        liveEl.style.width = '0';
-        liveEl.style.minWidth = '0';
-        liveEl.style.flex = '0 0 0';
-        liveEl.style.overflow = 'hidden';
-        liveEl.style.padding = '0';
-        liveEl.style.margin = '0';
-        this.hiddenEl = liveEl;
+        const { rect: sourceRect, clone } = preLeave;
+        clone.style.pointerEvents = 'none';
 
         const discardRect = getZoneRect(zoneKey('discard', this.controllerId));
-
         if (!discardRect) {
-            this.finalState();
             this.status = 'completed';
             return;
         }
 
         const overlay = document.getElementById('anim-overlay');
         if (!overlay) {
-            this.finalState();
             this.status = 'completed';
             return;
         }
 
-        // Scale wrapper to fit inside the discard zone
-        const discardCardH = discardRect.height;
-        const discardCardW = discardCardH / 1.4;
-        const scale = Math.min(
-            discardCardW / sourceRect.width,
-            discardCardH / sourceRect.height,
-            1,
-        );
-
-        // Translation from source position to discard zone center
-        const toX =
-            discardRect.left +
-            discardRect.width / 2 -
-            (sourceRect.width * scale) / 2 -
-            sourceRect.left;
-        const toY =
-            discardRect.top +
-            discardRect.height / 2 -
-            (sourceRect.height * scale) / 2 -
-            sourceRect.top;
-
-        // Clone the live card element so we animate the real card face
-        const clone = liveEl.cloneNode(true) as HTMLElement;
-        clone.style.pointerEvents = 'none';
-
-        // Wrapper is positioned at the exact screen coords of the source card
+        // Wrapper positioned at the card's last known screen coordinates
         const wrapper = document.createElement('div');
         wrapper.style.cssText = [
             'position:fixed',
@@ -111,15 +70,19 @@ export class BanishToDiscardTask extends BaseAnimationTask {
         overlay.appendChild(wrapper);
         this.ghostEl = wrapper;
 
+        // Scale to fit discard zone
+        const discardCardH = discardRect.height;
+        const discardCardW = discardCardH / 1.4;
+        const scale = Math.min(discardCardW / sourceRect.width, discardCardH / sourceRect.height, 1);
+        const toX = discardRect.left + discardRect.width / 2 - (sourceRect.width * scale) / 2 - sourceRect.left;
+        const toY = discardRect.top + discardRect.height / 2 - (sourceRect.height * scale) / 2 - sourceRect.top;
+
         const duration = speedFactor === Infinity ? 0 : this.durationMs / speedFactor;
 
         this.liveAnimation = wrapper.animate(
             [
-                { transform: 'translate(0,0) rotate(0deg) scale(1)', opacity: '1' },
-                {
-                    transform: `translate(${toX}px, ${toY}px) rotate(15deg) scale(${scale})`,
-                    opacity: '0',
-                },
+                { transform: 'translate(0,0) rotate(0deg) scale(1)', opacity: '1', offset: 0 },
+                { transform: `translate(${toX}px,${toY}px) rotate(15deg) scale(${scale})`, opacity: '0', offset: 1 },
             ],
             {
                 duration,
@@ -131,7 +94,7 @@ export class BanishToDiscardTask extends BaseAnimationTask {
         try {
             await this.liveAnimation.finished;
         } catch {
-            // Animation was cancelled — that's fine
+            // cancelled — fine
         }
 
         this.finalState();
@@ -168,7 +131,5 @@ export class BanishToDiscardTask extends BaseAnimationTask {
         }
         this.ghostEl = null;
         this.liveAnimation = null;
-        // Do not restore opacity — fading layer will remove the element naturally
-        this.hiddenEl = null;
     }
 }

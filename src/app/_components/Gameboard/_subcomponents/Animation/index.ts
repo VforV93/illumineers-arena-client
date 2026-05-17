@@ -9,5 +9,5 @@ export { DamageFlashTask } from './tasks/DamageFlashTask';
 export { BanishToDiscardTask } from './tasks/BanishToDiscardTask';
 export { AnimationTaskFactory } from './AnimationTaskFactory';
 export type { AnimationTaskFactoryOptions } from './AnimationTaskFactory';
-export { registerCard, unregisterCard, getCardElement, consumePreLeaveRect, clearRegistry } from './cardFlipRegistry';
+export { registerCard, unregisterCard, updateCardRect, getCardElement, consumePreLeaveRect, consumePreLeaveClone, clearRegistry } from './cardFlipRegistry';
 export { registerZone, unregisterZone, getZoneRect, zoneKey } from './zoneRegistry';

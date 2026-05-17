@@ -25,7 +25,7 @@ import { cardHoloStyle, isHolo as isHoloChecker } from './HoloUtils';
 import { useUnderCards } from '@/app/_hooks/useUnderCards';
 import { Rarity } from './CardTypes';
 import CardActionPanel from './CardActionPanel';
-import { registerCard, unregisterCard } from '../../Gameboard/_subcomponents/Animation/cardFlipRegistry';
+import { registerCard, unregisterCard, updateCardRect } from '../../Gameboard/_subcomponents/Animation/cardFlipRegistry';
 
 interface IGameCardProps {
     card: ICardData;
@@ -737,6 +737,14 @@ const GameCard: React.FC<IGameCardProps> = ({
             }
         };
     }, [card.uuid]);
+
+    // Keep cachedRect up-to-date on every render so BanishToDiscardTask has an accurate
+    // source position even if the card shifted due to neighbours being added/removed.
+    useLayoutEffect(() => {
+        const el = cardElementRef.current;
+        if (!el || !card.uuid) return;
+        updateCardRect(card.uuid, el);
+    });
 
     return (
         <Box
