@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useCallback, useRef } from 'react';
 import Image from 'next/image';
 import { useDrop } from 'react-dnd';
 import { CDN_ENDPOINT_CATALOG, s3TokenImageURL, s3URLByCard } from '@/app/_utils/s3Utils';
@@ -16,6 +16,7 @@ import { useDropHighlight, DROP_HIGHLIGHT_PRIORITY } from '@/app/_contexts/DropH
 import { DROP_HIGHLIGHT_INSET_INNER_GLOW_GREEN } from '@/app/_contexts/dropHighlightStyles';
 import { hasLegalAction } from '../_sharedcomponents/Cards/cardUtils';
 import { useBreakpointName } from '@/app/_components/Gameboard/_subcomponents/useBreakpointName';
+import { registerZone, unregisterZone, zoneKey } from './_subcomponents/Animation/zoneRegistry';
 
 const INKWELL_ZONE_ID = 'inkwell-zone-player';
 
@@ -34,6 +35,8 @@ interface InkwellZoneProps {
     cardback: string;
     /** Se fornito, in versione compatta la zona è cliccabile e apre il popup con la lista (come DiscardPile) */
     trayPlayer?: string;
+    /** Player ID for animation zone registration. */
+    playerId?: string;
 }
 
 function InkwellZone({
@@ -45,6 +48,7 @@ function InkwellZone({
     isOpponent = false,
     cardback,
     trayPlayer,
+    playerId,
 }: InkwellZoneProps) {
     const breakpoint = useBreakpointName();
     const cardPx   = breakpoint === 'xxxl' ? 80  : breakpoint === 'xxl' ? 70  : breakpoint === 'xl' ? 60  : 48;
@@ -86,6 +90,23 @@ function InkwellZone({
         },
         collect: (monitor) => ({ canDrop: monitor.canDrop(), isOver: monitor.isOver() }),
     });
+
+    const zoneElRef = useRef<HTMLDivElement | null>(null);
+    const composedRef = useCallback(
+        (el: HTMLDivElement | null) => {
+            zoneElRef.current = el;
+            (dropRef as unknown as (el: HTMLDivElement | null) => void)(el);
+        },
+        [dropRef],
+    );
+
+    useLayoutEffect(() => {
+        const el = zoneElRef.current;
+        if (!el || !playerId) return;
+        const key = zoneKey('inkwell', playerId);
+        registerZone(key, el);
+        return () => unregisterZone(key);
+    }, [playerId]);
 
     const dropHighlight = useDropHighlight();
     useEffect(() => {
@@ -330,7 +351,7 @@ function InkwellZone({
 
     return (
         <div
-            ref={dropRef as unknown as React.Ref<HTMLDivElement>}
+            ref={composedRef}
             style={{
                 ...styles.inkwellZone,
                 ...(showDropHighlight && {

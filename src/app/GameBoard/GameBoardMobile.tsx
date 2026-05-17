@@ -182,6 +182,7 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
                                 isOpponent
                                 cardback={opponentCardback}
                                 trayPlayer={opponentPlayer}
+                                playerId={opponentPlayer}
                             />
                         </Box>
                         <DeckPile trayPlayer={opponentPlayer} cardback={opponentCardback} cardCount={opponentDeckCount} compactSize sx={{ flexShrink: 0 }} />
@@ -287,6 +288,7 @@ export default function GameBoardMobile(props: GameBoardLayoutProps) {
                                 selectableInk={playerSelectableInk}
                                 cardback={playerCardback}
                                 trayPlayer={connectedPlayer}
+                                playerId={connectedPlayer}
                             />
                         </Box>
                         <DeckPile trayPlayer={connectedPlayer} cardback={playerCardback} cardCount={playerDeckCount} compactSize sx={{ flexShrink: 0 }} />

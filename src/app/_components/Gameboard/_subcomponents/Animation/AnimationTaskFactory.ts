@@ -3,6 +3,7 @@ import { NoOpAnimationTask } from './AnimationTask';
 import type { IAnimationTask } from './AnimationTask';
 import { MoveCardTask } from './tasks/MoveCardTask';
 import { GhostMoveTask } from './tasks/GhostMoveTask';
+import { DamageFlashTask } from './tasks/DamageFlashTask';
 
 export interface AnimationTaskFactoryOptions {
     /** The player ID of the local connected user (used to identify opponent events). */
@@ -13,9 +14,12 @@ export interface AnimationTaskFactoryOptions {
 
 /**
  * Maps an AnimationEvent to one or more AnimationTasks.
+ *
  * Phase 2: PLAY_CARD, PLAY_ACTION → MoveCardTask (FLIP from pre-leave rect).
  *          DRAW_CARD (own) → MoveCardTask from deck zone.
  *          DRAW_CARD (opponent) → GhostMoveTask (card-back overlay from deck → hand).
+ * Phase 3: INK_CARD → MoveCardTask (FLIP from hand → inkwell zone).
+ *          CHALLENGE_DAMAGE → DamageFlashTask (shake + red flash on both cards).
  */
 export class AnimationTaskFactory {
     private readonly connectedPlayer: string;
@@ -70,6 +74,26 @@ export class AnimationTaskFactory {
                     easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
                 })];
             }
+
+            case 'INK_CARD':
+                // Card FLIP: captured pre-leave rect in hand → flies to inkwell zone
+                return [new MoveCardTask({
+                    cardId: event.payload.cardId,
+                    sourceEventId: event.id,
+                    isCritical: true,
+                    source: { type: 'card' },
+                    durationMs: 380,
+                    easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                })];
+
+            case 'CHALLENGE_DAMAGE':
+                return [new DamageFlashTask({
+                    sourceEventId: event.id,
+                    isCritical: false,
+                    challengerId: event.payload.challengerId,
+                    challengedId: event.payload.challengedId,
+                    durationMs: 400,
+                })];
 
             default:
                 return [new NoOpAnimationTask(event.type, event.id)];

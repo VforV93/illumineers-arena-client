@@ -188,6 +188,7 @@ export default function GameBoardDesktop(props: GameBoardLayoutProps) {
                             selectableInk={opponentSelectableInk}
                             isOpponent
                             cardback={opponentCardback}
+                            playerId={opponentPlayer}
                         />
                         <ItemsZone items={displayOpponentItems} isOpponent />
                     </Box>
@@ -225,6 +226,7 @@ export default function GameBoardDesktop(props: GameBoardLayoutProps) {
                             cards={playerInkwell}
                             selectableInk={playerSelectableInk}
                             cardback={playerCardback}
+                            playerId={connectedPlayer}
                         />
                         <ItemsZone items={displayPlayerItems} />
                         <Box sx={{ display: 'flex', alignItems: 'stretch', justifyContent: 'flex-end' }}>

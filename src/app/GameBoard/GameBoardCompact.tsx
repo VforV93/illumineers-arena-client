@@ -209,6 +209,7 @@ export default function GameBoardCompact(props: GameBoardLayoutProps) {
                                     selectableInk={opponentSelectableInk}
                                     isOpponent
                                     cardback={opponentCardback}
+                                    playerId={opponentPlayer}
                                 />
                             </Box>
                             {hasOpponentItems && (
@@ -227,6 +228,7 @@ export default function GameBoardCompact(props: GameBoardLayoutProps) {
                                     selectableInk={opponentSelectableInk}
                                     isOpponent
                                     cardback={opponentCardback}
+                                    playerId={opponentPlayer}
                                 />
                             </Box>
                             <Box sx={{ minWidth: 0, minHeight: 0, overflow: 'hidden' }}>
@@ -274,6 +276,7 @@ export default function GameBoardCompact(props: GameBoardLayoutProps) {
                                         cards={playerInkwell}
                                         selectableInk={playerSelectableInk}
                                         cardback={playerCardback}
+                                        playerId={connectedPlayer}
                                     />
                                 </Box>
                                 <Box
@@ -300,6 +303,7 @@ export default function GameBoardCompact(props: GameBoardLayoutProps) {
                                     cards={playerInkwell}
                                     selectableInk={playerSelectableInk}
                                     cardback={playerCardback}
+                                    playerId={connectedPlayer}
                                 />
                             </Box>
                             <Box sx={{ minWidth: 0, minHeight: 0, overflow: 'hidden' }}>
