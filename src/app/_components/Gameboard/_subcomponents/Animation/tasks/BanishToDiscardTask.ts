@@ -43,6 +43,15 @@ export class BanishToDiscardTask extends BaseAnimationTask {
 
         const sourceRect = liveEl.getBoundingClientRect();
         liveEl.style.opacity = '0';
+        // Collapse out of layout flow immediately — the clone in the overlay provides the visual.
+        // The fading layer will remove the element from the DOM after its own timeout.
+        liveEl.style.transition = 'none';
+        liveEl.style.width = '0';
+        liveEl.style.minWidth = '0';
+        liveEl.style.flex = '0 0 0';
+        liveEl.style.overflow = 'hidden';
+        liveEl.style.padding = '0';
+        liveEl.style.margin = '0';
         this.hiddenEl = liveEl;
 
         const discardRect = getZoneRect(zoneKey('discard', this.controllerId));
