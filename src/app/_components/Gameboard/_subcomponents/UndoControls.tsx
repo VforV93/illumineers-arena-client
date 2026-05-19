@@ -3,7 +3,6 @@
 import React from 'react';
 import { Box, Button, Tooltip } from '@mui/material';
 import UndoIcon from '@mui/icons-material/Undo';
-import BookmarkAddIcon from '@mui/icons-material/BookmarkAdd';
 import { QuickUndoAvailableState, SnapshotType, type ISnapshotData } from '@/app/_constants/undoTypes';
 
 export interface UndoControlsProps {
@@ -16,7 +15,7 @@ export interface UndoControlsProps {
 }
 
 /**
- * Renders the undo button set inside the Gameboard sidebar.
+ * Renders the undo button inside the Gameboard sidebar.
  *
  * State machine driven by snapshotData.quickSnapshotAvailable:
  * - FreeUndoAvailable       → enabled "Undo" button
@@ -25,9 +24,8 @@ export interface UndoControlsProps {
  * - NoSnapshotAvailable     → hidden
  * - UndoRequestsBlocked     → hidden
  *
- * A secondary "Bookmark" button is always shown while undoEnabled and game active.
- *
- * Returns null when the game has ended or undo is disabled.
+ * Returns null when the game has ended, undo is disabled, or there's no snapshot to roll
+ * back to. Mirrors the surface area of forceteki-client's ChatDrawer undo button.
  */
 const UndoControls: React.FC<UndoControlsProps> = ({
     undoEnabled,
@@ -46,10 +44,6 @@ const UndoControls: React.FC<UndoControlsProps> = ({
 
     const handleUndo = () => {
         sendGameMessage(['rollbackToSnapshot', { type: SnapshotType.Quick, playerId }]);
-    };
-
-    const handleBookmark = () => {
-        sendGameMessage(['takeManualSnapshot']);
     };
 
     const renderUndoButton = () => {
@@ -109,27 +103,9 @@ const UndoControls: React.FC<UndoControlsProps> = ({
     };
 
     const undoButton = renderUndoButton();
-
-    // If no undo button and no bookmark reason to show, hide the whole control.
     if (!undoButton) return null;
 
-    return (
-        <Box sx={containerSx}>
-            {undoButton}
-            <Tooltip title="Save a bookmark to return to later">
-                <Button
-                    size="small"
-                    variant="text"
-                    startIcon={<BookmarkAddIcon fontSize="small" />}
-                    onClick={handleBookmark}
-                    sx={bookmarkSx}
-                    aria-label="Bookmark"
-                >
-                    Bookmark
-                </Button>
-            </Tooltip>
-        </Box>
-    );
+    return <Box sx={containerSx}>{undoButton}</Box>;
 };
 
 const containerSx = {
@@ -147,16 +123,6 @@ const buttonSx = {
     textTransform: 'none' as const,
     '&:hover': {
         borderColor: 'rgba(255, 255, 255, 0.6)',
-        backgroundColor: 'rgba(255, 255, 255, 0.05)',
-    },
-};
-
-const bookmarkSx = {
-    color: 'rgba(255, 255, 255, 0.5)',
-    fontSize: '0.7rem',
-    textTransform: 'none' as const,
-    '&:hover': {
-        color: 'rgba(255, 255, 255, 0.8)',
         backgroundColor: 'rgba(255, 255, 255, 0.05)',
     },
 };
