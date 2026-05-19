@@ -524,11 +524,13 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
             return;
         }
 
-        // Drop gameplay commands while the socket isn't connected. Socket.IO's offline buffer
-        // would otherwise send them after reconnect with their original prompt UUID — by then
-        // the server-side prompt may have rotated, causing the command to be rejected with a
-        // Contract assertion and the client UI to stay stuck on a stale prompt.
-        if (connectionStatus !== 'connected') {
+        // Drop gameplay commands while the transport isn't up. Use socket.connected, not
+        // connectionStatus: after a transport drop the socket is disconnected immediately but
+        // React state may still read 'connected' until the disconnect handler runs. Socket.IO's
+        // offline buffer would otherwise send buffered emits after reconnect with their original
+        // prompt UUID — by then the server-side prompt may have rotated, causing a Contract
+        // assertion and the client UI to stay stuck on a stale prompt.
+        if (!socket?.connected) {
             return;
         }
 
