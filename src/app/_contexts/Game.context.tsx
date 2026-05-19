@@ -186,6 +186,14 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         newSocket.on('connect', () => {
             setConnectionStatus('connected');
 
+            // Ask the server for a fresh gamestate on every connect. Covers both the initial
+            // connection (idempotent — server also pushes on connect) and Manager auto-reconnect
+            // after a transport drop, where any push the client missed mid-drop would otherwise
+            // leave the UI on a stale prompt.
+            if (hasReceivedGameStateRef.current) {
+                newSocket.emit('game', 'requestGameState');
+            }
+
             const probe = () => {
                 if (!newSocket.connected) {
                     return;
@@ -513,6 +521,16 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         // also rejects these, but blocking here avoids spurious optimistic
         // sounds and matches what the user sees on the closed popup.
         if (gameState?.winners?.length) {
+            return;
+        }
+
+        // Drop gameplay commands while the transport isn't up. Use socket.connected, not
+        // connectionStatus: after a transport drop the socket is disconnected immediately but
+        // React state may still read 'connected' until the disconnect handler runs. Socket.IO's
+        // offline buffer would otherwise send buffered emits after reconnect with their original
+        // prompt UUID — by then the server-side prompt may have rotated, causing a Contract
+        // assertion and the client UI to stay stuck on a stale prompt.
+        if (!socket?.connected) {
             return;
         }
 
