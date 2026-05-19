@@ -22,6 +22,7 @@ const meta: Meta<typeof UndoControls> = {
         winners: [],
         sendGameMessage: (args) => console.log('sendGameMessage', args),
         isSpectator: false,
+        playerId: 'storybook-player',
     },
 };
 

@@ -63,7 +63,7 @@ export default function GameSidebarDesktop({
     const [chatMessage, setChatMessage] = useState('');
     const { shouldAnimate: chatShouldAnimate } = useOpponentChatNotification(!compact);
 
-    const { sendGameMessage, isSpectator, undoEnabled, snapshotData } = useGame();
+    const { sendGameMessage, isSpectator, undoEnabled, snapshotData, connectedPlayer } = useGame();
     const { isFullscreen, toggleFullscreen } = useFullscreen();
     const {
         playerName,
@@ -368,6 +368,7 @@ export default function GameSidebarDesktop({
                         winners={gameState?.winners ?? []}
                         sendGameMessage={sendGameMessage}
                         isSpectator={isSpectator}
+                        playerId={connectedPlayer}
                     />
                     {chatSectionContent}
                 </>

@@ -318,7 +318,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
                         source: PopupSource.PromptState
                     });
                 }
-                else if (promptType === 'chooseModal') {
+                else if (promptType === 'chooseModal' || promptType === 'UndoConfirmation') {
                     return openPopup('chooseModal', {
                         uuid: promptUuid,
                         title: menuTitle,
