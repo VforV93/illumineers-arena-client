@@ -5,6 +5,8 @@ import { MoveCardTask } from './tasks/MoveCardTask';
 import { GhostMoveTask } from './tasks/GhostMoveTask';
 import { DamageFlashTask } from './tasks/DamageFlashTask';
 import { BanishToDiscardTask } from './tasks/BanishToDiscardTask';
+import { InkCardTask } from './tasks/InkCardTask';
+import { RevealCardTask } from './tasks/RevealCardTask';
 
 export interface AnimationTaskFactoryOptions {
     /** The player ID of the local connected user (used to identify opponent events). */
@@ -19,7 +21,7 @@ export interface AnimationTaskFactoryOptions {
  * Phase 2: PLAY_CARD, PLAY_ACTION → MoveCardTask (FLIP from pre-leave rect).
  *          DRAW_CARD (own) → MoveCardTask from deck zone.
  *          DRAW_CARD (opponent) → GhostMoveTask (card-back overlay from deck → hand).
- * Phase 3: INK_CARD → MoveCardTask (FLIP from hand → inkwell zone).
+ * Phase 3: INK_CARD → InkCardTask (pre-leave clone flies hand → inkwell zone).
  *          CHALLENGE_DAMAGE → DamageFlashTask (shake + red flash on both cards).
  */
 export class AnimationTaskFactory {
@@ -44,8 +46,11 @@ export class AnimationTaskFactory {
                     sourceEventId: event.id,
                     isCritical: true,
                     source: { type: 'zone', zone: 'hand', playerId: event.payload.playerId },
-                    durationMs: 320,
+                    durationMs: 520,
                     easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                    withFlip: true,
+                    cardDefinitionId: event.payload.cardDefinitionId,
+                    cardbackUrl: this.cardbackUrl,
                 })];
 
             case 'PLAY_ACTION':
@@ -54,7 +59,7 @@ export class AnimationTaskFactory {
                     sourceEventId: event.id,
                     isCritical: true,
                     source: { type: 'card' },
-                    durationMs: 280,
+                    durationMs: 480,
                     easing: 'ease-in',
                 })];
 
@@ -82,14 +87,13 @@ export class AnimationTaskFactory {
             }
 
             case 'INK_CARD':
-                // Card FLIP: captured pre-leave rect in hand → flies to inkwell zone
-                return [new MoveCardTask({
+                return [new InkCardTask({
                     cardId: event.payload.cardId,
+                    playerId: event.payload.playerId,
                     sourceEventId: event.id,
                     isCritical: true,
-                    source: { type: 'card' },
-                    durationMs: 380,
-                    easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                    cardbackUrl: this.cardbackUrl,
+                    durationMs: 420,
                 })];
 
             case 'CHALLENGE_DAMAGE':
@@ -108,6 +112,17 @@ export class AnimationTaskFactory {
                     sourceEventId: event.id,
                     isCritical: false,
                     durationMs: 600,
+                })];
+
+            case 'REVEAL_CARD':
+                return [new RevealCardTask({
+                    cardDefinitionId: event.payload.cardDefinitionId,
+                    controllerId: event.payload.controllerId,
+                    revealedFromZone: event.payload.revealedFromZone,
+                    sourceCardName: event.payload.sourceCardName,
+                    sourceEventId: event.id,
+                    isCritical: false,
+                    durationMs: 2500,
                 })];
 
             default:

@@ -1,4 +1,4 @@
-import type { AnimationEvent } from './animationEvents';
+import type { AnimationEvent, RevealCardAnimationEvent } from './animationEvents';
 import type { AnimationQueue } from './AnimationQueue';
 import type { AnimationTaskFactory } from './AnimationTaskFactory';
 
@@ -26,9 +26,19 @@ export class SnapshotProcessor {
             return;
         }
 
+        const seenRevealedCardIds = new Set<string>();
         for (const event of events) {
             if (this.processedIds.has(event.id)) continue;
             this.processedIds.add(event.id);
+
+            // Skip duplicate REVEAL_CARD for the same card in the same snapshot batch.
+            // Cards like DaisyDuck emit two REVEAL_CARD events for the same card UUID
+            // (one per player prompt); only the first should animate.
+            if (event.type === 'REVEAL_CARD') {
+                const cardId = (event as RevealCardAnimationEvent).payload.cardId;
+                if (seenRevealedCardIds.has(cardId)) continue;
+                seenRevealedCardIds.add(cardId);
+            }
 
             const tasks = this.factory.build(event);
             tasks.forEach((task) => this.queue.enqueue(task));

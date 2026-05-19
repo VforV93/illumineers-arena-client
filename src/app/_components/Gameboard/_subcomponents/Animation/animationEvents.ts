@@ -99,12 +99,23 @@ export interface BanishCardAnimationEvent extends AnimationEventBase {
     };
 }
 
+export interface RevealCardAnimationEvent extends AnimationEventBase {
+    type: 'REVEAL_CARD';
+    payload: {
+        cardId: string;
+        cardDefinitionId: string;
+        controllerId: string;
+        revealedFromZone: string; // 'deck' | 'hand' | 'discard' | 'inkwell'
+        sourceCardName: string | null;
+    };
+}
+
 // Stub payloads for declared-but-not-yet-instrumented types
 export interface StubAnimationEvent extends AnimationEventBase {
     type: Exclude<AnimationEventType,
         | 'PLAY_CARD' | 'PLAY_ACTION' | 'DRAW_CARD'
         | 'CHALLENGE_DAMAGE' | 'GAIN_LORE' | 'INK_CARD'
-        | 'BANISH_CARD'>;
+        | 'BANISH_CARD' | 'REVEAL_CARD'>;
     payload: Record<string, unknown>;
 }
 
@@ -116,4 +127,5 @@ export type AnimationEvent =
     | GainLoreAnimationEvent
     | InkCardAnimationEvent
     | BanishCardAnimationEvent
+    | RevealCardAnimationEvent
     | StubAnimationEvent;
