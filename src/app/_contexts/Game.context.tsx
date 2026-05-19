@@ -59,6 +59,10 @@ interface IGameContextType {
     rankingUpdate: IRankingUpdateSnapshot | null;
     connectionStatus: ConnectionStatus;
     latencyMs: number | null;
+    /** Whether the game server has undo enabled for this game. */
+    undoEnabled: boolean;
+    /** Snapshot availability data for the connected player; null when undo is disabled. */
+    snapshotData: ISnapshotData | null;
 }
 
 export const GameContext = createContext<IGameContextType | undefined>(undefined);
@@ -572,6 +576,10 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
 
     const freeChatEnabled = lobbyState?.freeChatEnabled ?? false;
 
+    const undoEnabled: boolean = gameState?.undoEnabled ?? false;
+    const snapshotData: ISnapshotData | null =
+        gameState?.players?.[connectedPlayer]?.snapshotData ?? null;
+
     return (
         <GameContext.Provider
             value={{
@@ -598,6 +606,8 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
                 rankingUpdate,
                 connectionStatus,
                 latencyMs,
+                undoEnabled,
+                snapshotData,
             }}
         >
             {children}
