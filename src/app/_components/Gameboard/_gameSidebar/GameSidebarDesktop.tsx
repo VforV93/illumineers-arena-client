@@ -310,6 +310,15 @@ export default function GameSidebarDesktop({
                             </Box>
                             <Box sx={styles.controlsColumn}>
                                 {controlsButtons}
+                                <UndoControls
+                                    undoEnabled={undoEnabled}
+                                    snapshotData={snapshotData}
+                                    winners={gameState?.winners ?? []}
+                                    sendGameMessage={sendGameMessage}
+                                    isSpectator={isSpectator}
+                                    playerId={connectedPlayer}
+                                    variant="icon"
+                                />
                             </Box>
                         </Box>
                         <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>

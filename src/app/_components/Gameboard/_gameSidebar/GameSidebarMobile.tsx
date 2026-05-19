@@ -25,6 +25,7 @@ import { SpectatorBadge } from './SpectatorBadge';
 import { useFullscreen } from '@/app/_hooks/useFullscreen';
 import CardActionTrayNew from '../_subcomponents/PlayerTray/CardActionTrayNew';
 import { formatTime } from '../../_sharedcomponents/PlayerTimer/PlayerTimerBadge';
+import UndoControls from '@/app/_components/Gameboard/_subcomponents/UndoControls';
 
 export interface GameSidebarMobileProps {
     /** open = overlay visible (from top bar expand) */
@@ -109,7 +110,7 @@ export default function GameSidebarMobile({
     const [chatMessage, setChatMessage] = useState('');
     const [nameAnchorEl, setNameAnchorEl] = useState<HTMLElement | null>(null);
     const [namePopoverText, setNamePopoverText] = useState('');
-    const { sendGameMessage, isSpectator } = useGame();
+    const { sendGameMessage, isSpectator, undoEnabled, snapshotData, connectedPlayer } = useGame();
     const { shouldAnimate: chatShouldAnimate } = useOpponentChatNotification(open);
     const {
         playerName,
@@ -340,6 +341,15 @@ export default function GameSidebarMobile({
                             {opponentTimer.remaining !== undefined && !opponentTimer.paused && (
                                 <Typography sx={{ fontFamily: 'monospace', fontWeight: 'bold', fontSize: '0.9rem', color: 'rgba(255, 255, 255, 0.6)', marginBottom: 0 }}>{formatTime(opponentTimer.countdown)}</Typography>
                             )}
+                            <UndoControls
+                                undoEnabled={undoEnabled}
+                                snapshotData={snapshotData}
+                                winners={gameState?.winners ?? []}
+                                sendGameMessage={sendGameMessage}
+                                isSpectator={isSpectator}
+                                playerId={connectedPlayer}
+                                variant="icon"
+                            />
                             {controlsButtons(false)}
                             <Box
                                 sx={{
