@@ -26,6 +26,7 @@ import { useSoundHandler } from '../_hooks/useSoundHandler';
 import type { IRankingUpdateSnapshot } from '@/app/_constants/rankingTypes';
 import { RANKING_QUERY_KEYS, WALLET_QUERY_KEYS } from '@/app/_hooks/queries/queryKeys';
 import { DEFAULT_CARDBACK_STORAGE_KEY } from '@/app/_constants/defaultCardback';
+import type { ISnapshotData } from '@/app/_constants/undoTypes';
 
 /** Application-level RTT probe (paired with GameServer `clientLatencyPing` ack). */
 const CLIENT_LATENCY_PING_EVENT = 'clientLatencyPing';
