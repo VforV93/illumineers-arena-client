@@ -21,16 +21,17 @@ export interface IPromptState {
 
 export interface UndoConfirmationModalProps {
     promptState: IPromptState | null | undefined;
-    sendGameMessage: (args: unknown[]) => void;
+    sendGameMessage: (args: any[]) => void;
 }
 
 /**
- * Overlay modal rendered when the connected player has an UndoConfirmation prompt active.
- * Mounts inside PlayBoard when promptState.promptType === 'UndoConfirmation'.
+ * Optional MUI overlay for an UndoConfirmation prompt (e.g. Storybook).
  *
- * Buttons come directly from promptState.buttons (server-driven: Allow / Deny /
- * optionally "Deny and Block Requests"). Click handler matches the existing
- * menuButton call shape: sendGameMessage(['menuButton', button.arg, promptUuid]).
+ * In the live app, `Game.context` maps `UndoConfirmation` to the shared
+ * `chooseModal` popup (`ChooseModalPopup.tsx`) and sends
+ * `sendGameMessage([button.command, button.arg, button.uuid])`. This component
+ * uses the same wire shape; if `command` / `uuid` are omitted on a button, it
+ * falls back to `menuButton` and `promptUuid` so minimal fixtures still work.
  */
 const UndoConfirmationModal: React.FC<UndoConfirmationModalProps> = ({
     promptState,
@@ -41,7 +42,10 @@ const UndoConfirmationModal: React.FC<UndoConfirmationModalProps> = ({
     const { promptUuid, menuTitle, buttons = [] } = promptState;
 
     const handleButton = (button: IPromptButton) => {
-        sendGameMessage(['menuButton', button.arg, promptUuid]);
+        const command = button.command ?? 'menuButton';
+        const buttonUuid = button.uuid ?? promptUuid;
+        if (buttonUuid == null || buttonUuid === '') return;
+        sendGameMessage([command, button.arg, buttonUuid]);
     };
 
     return (

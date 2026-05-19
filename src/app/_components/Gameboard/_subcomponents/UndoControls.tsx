@@ -9,7 +9,7 @@ export interface UndoControlsProps {
     undoEnabled: boolean;
     snapshotData: ISnapshotData | null;
     winners: string[];
-    sendGameMessage: (args: unknown[]) => void;
+    sendGameMessage: (args: any[]) => void;
     isSpectator: boolean;
     playerId: string;
 }

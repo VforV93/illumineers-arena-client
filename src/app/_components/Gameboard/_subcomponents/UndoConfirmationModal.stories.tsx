@@ -32,8 +32,8 @@ export const PendingRequest: Story = {
             promptUuid: 'undo-uuid-1',
             menuTitle: 'Your opponent would like to undo their previous action',
             buttons: [
-                { text: 'Allow', arg: 0 },
-                { text: 'Deny', arg: 1 },
+                { text: 'Allow', arg: 0, command: 'menuButton', uuid: 'undo-uuid-1' },
+                { text: 'Deny', arg: 1, command: 'menuButton', uuid: 'undo-uuid-1' },
             ],
         },
     },
@@ -47,9 +47,9 @@ export const WithBlockOption: Story = {
             promptUuid: 'undo-uuid-2',
             menuTitle: 'Your opponent would like to undo their previous action',
             buttons: [
-                { text: 'Allow', arg: 0 },
-                { text: 'Deny', arg: 1 },
-                { text: 'Deny and Block Requests', arg: 2 },
+                { text: 'Allow', arg: 0, command: 'menuButton', uuid: 'undo-uuid-2' },
+                { text: 'Deny', arg: 1, command: 'menuButton', uuid: 'undo-uuid-2' },
+                { text: 'Deny and Block Requests', arg: 2, command: 'menuButton', uuid: 'undo-uuid-2' },
             ],
         },
     },
