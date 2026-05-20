@@ -5,6 +5,7 @@ import { Bot } from "lucide-react";
 import PlayerAvatar from "@/app/_components/_sharedcomponents/PlayerAvatar/PlayerAvatar";
 import { InkColorIcons } from "@/app/_components/DeckPage/DeckStats/InkColorIcons";
 import type { IPlayerSnapshotClient } from "@/app/_hooks/data/gameHistory.types";
+import { Role } from "@/app/_utils/roleUtils";
 
 export const BADGE_BASE =
     "inline-flex items-center justify-center rounded-full w-12 py-0.5 text-xs font-semibold shrink-0";
@@ -98,11 +99,14 @@ interface OpponentInfoProps {
 /** Renders the opponent avatar, username, and bot indicator. */
 export function OpponentInfo({ opponentSnapshot, matchmakingType }: OpponentInfoProps) {
     const opponentIsBot = isBot(matchmakingType);
+    const avatarRole =
+        opponentIsBot || opponentSnapshot.role === Role.Bot ? Role.Bot : opponentSnapshot.role;
     return (
         <div className="flex items-center gap-1.5 min-w-0">
             <PlayerAvatar
                 avatar={opponentSnapshot.avatar}
-                role={opponentSnapshot.role}
+                displayName={opponentSnapshot.username}
+                role={avatarRole}
                 size={28}
                 borderSize={2}
             />

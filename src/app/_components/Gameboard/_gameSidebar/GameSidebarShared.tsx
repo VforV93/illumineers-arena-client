@@ -140,7 +140,13 @@ export function PlayerAvatarWithName({
                         pointerEvents: 'auto' as const,
                     }}
                 >
-                    <PlayerAvatar avatar={avatar} size={size} sx={{ width: size, height: size }} role={role} />
+                    <PlayerAvatar
+                        avatar={avatar}
+                        displayName={name}
+                        size={size}
+                        sx={{ width: size, height: size }}
+                        role={role}
+                    />
                 </Box>
             </Box>
         );
@@ -187,7 +193,7 @@ export function PlayerAvatarWithName({
     };
     return (
         <Box sx={containerSx}>
-            <PlayerAvatar avatar={avatar} size={size} sx={styles.avatar} role={role} />
+            <PlayerAvatar avatar={avatar} displayName={name} size={size} sx={styles.avatar} role={role} />
             <Box className="player-name-content" sx={styles.nameContainer}>
                 <Typography sx={styles.name}>{name}</Typography>
             </Box>

@@ -184,7 +184,12 @@ export default function GameSidebarMobile({
     const playersSectionContent = (
         <Box sx={{ padding: '1rem', borderBottom: '1px solid rgba(255, 255, 255, 0.1)' }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.5rem', marginBottom: '0.5rem', backgroundColor: 'rgba(99, 102, 241, 0.15)' }}>
-                <PlayerAvatar avatar={playerAvatar} size="3rem" role={playerRole} />
+                <PlayerAvatar
+                    avatar={playerAvatar}
+                    displayName={playerName}
+                    size="3rem"
+                    role={playerRole}
+                />
                 <Typography sx={{ flex: 1, fontWeight: 500, fontSize: '0.875rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{playerName}</Typography>
                 <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '2px' }}>
                     {playerTimer.remaining !== undefined && !playerTimer.paused && (
@@ -193,7 +198,12 @@ export default function GameSidebarMobile({
                 </Box>
             </Box>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.5rem', marginBottom: '0.5rem', backgroundColor: 'rgba(255, 255, 255, 0.05)' }}>
-                <PlayerAvatar avatar={opponentAvatar} size="3rem" role={opponentRole} />
+                <PlayerAvatar
+                    avatar={opponentAvatar}
+                    displayName={opponentName}
+                    size="3rem"
+                    role={opponentRole}
+                />
                 <Typography sx={{ flex: 1, fontWeight: 500, fontSize: '0.875rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{opponentName}</Typography>
                 <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '2px' }}>
                     {opponentTimer.remaining !== undefined && !opponentTimer.paused && (
@@ -295,7 +305,12 @@ export default function GameSidebarMobile({
                                 }
                                 aria-label={hidePlayerNames ? `Show ${opponentName}` : undefined}
                             >
-                                <PlayerAvatar avatar={opponentAvatar} size="3rem" role={opponentRole} />
+                                <PlayerAvatar
+                                    avatar={opponentAvatar}
+                                    displayName={opponentName}
+                                    size="3rem"
+                                    role={opponentRole}
+                                />
                             </Box>
                             {!hidePlayerNames && <Typography sx={mobileBarStyles.barName}>{opponentName}</Typography>}
                         </>
@@ -329,7 +344,12 @@ export default function GameSidebarMobile({
                                 }
                                 aria-label={hidePlayerNames ? `Show ${playerName}` : undefined}
                             >
-                                <PlayerAvatar avatar={playerAvatar} size="3rem" role={playerRole} />
+                                <PlayerAvatar
+                                    avatar={playerAvatar}
+                                    displayName={playerName}
+                                    size="3rem"
+                                    role={playerRole}
+                                />
                             </Box>
                             {!hidePlayerNames && <Typography sx={mobileBarStyles.barName}>{playerName}</Typography>}
                         </>

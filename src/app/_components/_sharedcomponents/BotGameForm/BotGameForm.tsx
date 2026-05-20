@@ -20,13 +20,14 @@ import { BotGameApiError } from '@/app/_hooks/data/games';
 import { useActiveGameQuery } from '@/app/_hooks/queries/useActiveGameQuery';
 import { useQueue } from '@/app/_contexts/Queue.context';
 import { IoLayersOutline } from 'react-icons/io5';
+import { getBotLocalAvatarPublicHref } from '@/app/_utils/botLocalAvatar';
+import { Popover, PopoverAnchor, PopoverContent } from '@/app/_components/ui/popover';
 
 const INK_ICON_URL = (color: string) => `/lorcana/inks/${color}.svg`;
 
 interface IBotOpponent {
     value: string;
     name: string;
-    avatar: string;
     colors: string[];
     description: string;
 }
@@ -35,7 +36,6 @@ const BOT_OPPONENTS: IBotOpponent[] = [
     {
         value: 'Ursula',
         name: 'Ursula',
-        avatar: 'bot/ursula.webp',
         colors: ['amber','amethyst'],
         description: 'Questing midrange. Builds a wide board and races to 20 lore with Pocahontas.',
     },
@@ -43,9 +43,15 @@ const BOT_OPPONENTS: IBotOpponent[] = [
     {
         value: 'Scar',
         name: 'Scar',
-        avatar: 'bot/scar.webp',
         colors: ['amber', 'ruby'],
         description: 'Control midrange. Removes threats with big characters like Maleficent and the Headless Horseman.',
+    },
+
+    {
+        value: 'The Queen',
+        name: 'The Queen',
+        colors: ['amber', 'emerald'],
+        description: 'Amber–emerald midrange. Lady and Tramp curve into Webby and The Queen for lore pressure.',
     },
 ];
 
@@ -77,6 +83,8 @@ const BotGameForm: React.FC<IBotGameFormProps> = ({
     });
 
     const [botOpponent, setBotOpponent] = useState('Ursula');
+    /** Which opponent chip has the description popover open (toggle on repeat click). */
+    const [detailsOpenFor, setDetailsOpenFor] = useState<string | null>(null);
     const [submitting, setSubmitting] = useState(false);
     const [errorModalOpen, setErrorModalOpen] = useState(false);
     const [deckErrorDetails, setDeckErrorDetails] = useState<IDeckValidationFailures | string | undefined>(undefined);
@@ -179,55 +187,82 @@ const BotGameForm: React.FC<IBotGameFormProps> = ({
                     </AppButton>
                 </div>
 
-                {/* Opponent selector */}
+                {/* Opponent selector — one row; deck summary in popover */}
                 <div className="space-y-2">
-                    <label className="text-sm font-medium text-foreground">Choose Opponent</label>
-                    <div className="flex flex-col gap-2 mt-2">
+                    <label className="text-sm font-medium text-foreground">Choose opponent</label>
+                    <div className="mt-2 flex w-full flex-nowrap justify-center gap-3 overflow-x-auto pb-2 pt-0.5 [scrollbar-width:thin]">
                         {BOT_OPPONENTS.map((opp) => {
                             const selected = botOpponent === opp.value;
+                            const avatarSrc =
+                                getBotLocalAvatarPublicHref(opp.value) ?? '/lorcana/avatar/profile-empty.webp';
                             return (
-                                <button
+                                <Popover
                                     key={opp.value}
-                                    type="button"
-                                    onClick={() => setBotOpponent(opp.value)}
-                                    className={[
-                                        'flex items-start gap-3 w-full rounded-md border px-3 py-2 text-left transition-colors',
-                                        selected
-                                            ? 'border-primary bg-primary/10'
-                                            : 'border-border bg-background/30 hover:bg-background/50',
-                                    ].join(' ')}
+                                    open={detailsOpenFor === opp.value}
+                                    onOpenChange={(open) => {
+                                        if (!open) {
+                                            setDetailsOpenFor(null);
+                                        }
+                                    }}
                                 >
-                                    {/* Avatar */}
-                                    <div className="flex-shrink-0 overflow-hidden rounded-full border-2 w-10 h-10" style={{ borderColor: roles_colors[Role.Bot] }}>
-                                        <img
-                                            src={`/lorcana/avatar/${opp.avatar}`}
-                                            alt={opp.name}
-                                            className="w-full h-full object-cover"
-                                        />
-                                    </div>
-                                    <div className="flex-1 min-w-0">
-                                        {/* Ink colors + name row */}
-                                        <div className="flex items-center gap-2 flex-wrap">
-                                            <div className="flex items-center gap-0.5">
+                                    <PopoverAnchor asChild>
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setBotOpponent(opp.value);
+                                                setDetailsOpenFor((prev) =>
+                                                    prev === opp.value ? null : opp.value
+                                                );
+                                            }}
+                                            aria-expanded={detailsOpenFor === opp.value}
+                                            aria-label={`${selected ? 'Selected: ' : ''}${opp.name}. Click for deck summary.`}
+                                            className={[
+                                                'flex w-[5.75rem] shrink-0 flex-col items-center gap-1.5 rounded-lg border px-2 py-2 text-center transition-colors',
+                                                selected ? 'bg-primary/10 border-primary' : 'hover:bg-background/50',
+                                            ].join(' ')}
+                                        >
+                                            <span
+                                                className="relative block h-[3.25rem] w-[3.25rem] overflow-hidden rounded-full border-2 shrink-0"
+                                                style={{ borderColor: roles_colors[Role.Bot] }}
+                                            >
+                                                <Image
+                                                    src={avatarSrc}
+                                                    alt=""
+                                                    width={52}
+                                                    height={52}
+                                                    className="h-full w-full object-cover"
+                                                />
+                                            </span>
+                                            <span className="flex items-center justify-center gap-0.5">
                                                 {opp.colors.map((color) => (
                                                     <Image
                                                         key={color}
                                                         src={INK_ICON_URL(color)}
                                                         alt={color}
                                                         title={color.charAt(0).toUpperCase() + color.slice(1)}
-                                                        width={20}
-                                                        height={20}
+                                                        width={16}
+                                                        height={16}
                                                     />
                                                 ))}
-                                            </div>
-                                            <span className="text-sm font-semibold text-foreground">{opp.name}</span>
-                                        </div>
-                                        {/* Description */}
-                                        <p className="text-xs text-muted-foreground leading-snug mt-0.5">
+                                            </span>
+                                            <span className="line-clamp-2 min-h-[2lh] px-0.5 text-xs font-semibold leading-tight text-foreground">
+                                                {opp.name}
+                                            </span>
+                                        </button>
+                                    </PopoverAnchor>
+                                    <PopoverContent
+                                        align="center"
+                                        side="bottom"
+                                        collisionPadding={12}
+                                        className="max-w-[min(20rem,calc(100vw-2rem))] border-border shadow-lg"
+                                        onOpenAutoFocus={(event) => event.preventDefault()}
+                                    >
+                                        <p className="text-sm font-semibold text-foreground">{opp.name}</p>
+                                        <p className="mt-2 text-xs leading-snug text-muted-foreground">
                                             {opp.description}
                                         </p>
-                                    </div>
-                                </button>
+                                    </PopoverContent>
+                                </Popover>
                             );
                         })}
                     </div>

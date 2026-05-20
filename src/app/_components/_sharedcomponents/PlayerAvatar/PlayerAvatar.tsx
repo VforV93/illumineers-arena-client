@@ -4,6 +4,7 @@ import React from 'react';
 import { Role, roles_colors } from '@/app/_utils/roleUtils';
 import { cn } from '@/lib/utils';
 import { CDN_ENDPOINT_CATALOG } from '@/app/_utils/s3Utils';
+import { getBotLocalAvatarPublicHref } from '@/app/_utils/botLocalAvatar';
 
 const FALLBACK_AVATAR = '/lorcana/avatar/profile-empty.webp';
 
@@ -15,6 +16,10 @@ export interface PlayerAvatarProps {
      * Avatar path (e.g., '/common/1') or undefined for empty image avatar
      */
     avatar?: string;
+    /**
+     * Display name — with {@link Role.Bot}, selects a bundled portrait under `/lorcana/avatar/bot/`.
+     */
+    displayName?: string;
     /**
      * Size of the avatar in pixels or CSS string (e.g., '3rem', '80px')
      * Defaults to 80px if not specified
@@ -62,6 +67,7 @@ function flattenSx(sx: PlayerAvatarSx): React.CSSProperties {
 
 const PlayerAvatar: React.FC<PlayerAvatarProps> = ({
     avatar,
+    displayName,
     size = 80,
     borderSize = 4,
     role = Role.Common,
@@ -70,7 +76,10 @@ const PlayerAvatar: React.FC<PlayerAvatarProps> = ({
     sx,
     ...rest
 }) => {
-    const avatarPath = avatar ? `${CDN_ENDPOINT_CATALOG}/${avatar}` : FALLBACK_AVATAR;
+    const catalogHref = avatar ? `${CDN_ENDPOINT_CATALOG}/${avatar}` : undefined;
+    const botLocalHref =
+        role === Role.Bot ? getBotLocalAvatarPublicHref(displayName ?? undefined) : undefined;
+    const avatarPath = botLocalHref ?? catalogHref ?? FALLBACK_AVATAR;
     const sizeValue = typeof size === 'number' ? `${size}px` : size;
     const borderSizeValue = typeof borderSize === 'number' ? `${borderSize}px` : borderSize;
     const borderColor = roles_colors[role];
@@ -97,6 +106,15 @@ const PlayerAvatar: React.FC<PlayerAvatarProps> = ({
                 className="w-full h-full object-cover text-transparent"
                 onError={(e) => {
                     const img = e.currentTarget;
+                    if (
+                        catalogHref !== undefined &&
+                        img.src.includes('/lorcana/avatar/bot') &&
+                        !img.dataset.fallbackCatalog
+                    ) {
+                        img.dataset.fallbackCatalog = '1';
+                        img.src = catalogHref;
+                        return;
+                    }
                     if (!img.src.includes('profile-empty.webp')) {
                         img.src = FALLBACK_AVATAR;
                     }

@@ -37,7 +37,12 @@ const Players: React.FC<IPlayersProps> = ({ isLobbyView }) => {
             <div className="flex w-full items-center justify-between gap-3">
                 {/* Connected player */}
                 <div className="flex flex-1 items-center gap-2 justify-start">
-                    <PlayerAvatar avatar={connectedUser?.avatar} size={64} role={connectedUser?.role} />
+                    <PlayerAvatar
+                        avatar={connectedUser?.avatar}
+                        size={64}
+                        role={connectedUser?.role}
+                        displayName={connectedUser?.username}
+                    />
                     <p
                         className={cn(
                             'text-center font-barlow text-base font-semibold sm:text-left sm:text-lg md:text-xl',
@@ -53,7 +58,12 @@ const Players: React.FC<IPlayersProps> = ({ isLobbyView }) => {
 
                 {/* Opponent */}
                 <div className="flex flex-1 items-center gap-2 justify-end">
-                    <PlayerAvatar avatar={opponentUser?.avatar} size={64} role={opponentUser?.role} />
+                    <PlayerAvatar
+                        avatar={opponentUser?.avatar}
+                        size={64}
+                        role={opponentUser?.role}
+                        displayName={opponentUser?.username}
+                    />
                     <p
                         className={cn('text-center font-barlow text-base font-semibold sm:text-right sm:text-lg md:text-xl',
                             opponentUser?.ready ? 'text-green-400' : 'text-foreground'
