@@ -1,6 +1,7 @@
-import React, { FormEvent, useState } from 'react';
+import React, { FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
+import { ChevronDown } from 'lucide-react';
 import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
 import { useUser } from '@/app/_contexts/User.context';
 import {
@@ -21,7 +22,6 @@ import { useActiveGameQuery } from '@/app/_hooks/queries/useActiveGameQuery';
 import { useQueue } from '@/app/_contexts/Queue.context';
 import { IoLayersOutline } from 'react-icons/io5';
 import { getBotLocalAvatarPublicHref } from '@/app/_utils/botLocalAvatar';
-import { Popover, PopoverAnchor, PopoverContent } from '@/app/_components/ui/popover';
 
 const INK_ICON_URL = (color: string) => `/lorcana/inks/${color}.svg`;
 
@@ -83,14 +83,47 @@ const BotGameForm: React.FC<IBotGameFormProps> = ({
     });
 
     const [botOpponent, setBotOpponent] = useState('Ursula');
-    /** Which opponent chip has the description popover open (toggle on repeat click). */
-    const [detailsOpenFor, setDetailsOpenFor] = useState<string | null>(null);
+    const opponentListRef = useRef<HTMLDivElement>(null);
+    const [opponentListScroll, setOpponentListScroll] = useState({
+        canScrollUp: false,
+        canScrollDown: false,
+    });
     const [submitting, setSubmitting] = useState(false);
     const [errorModalOpen, setErrorModalOpen] = useState(false);
     const [deckErrorDetails, setDeckErrorDetails] = useState<IDeckValidationFailures | string | undefined>(undefined);
     const [errorTitle, setErrorTitle] = useState<string>('Deck Validation Error');
 
     const { mutate: createBotGame } = useCreateBotGameMutation();
+
+    const updateOpponentListScroll = useCallback(() => {
+        const el = opponentListRef.current;
+        if (!el) {
+            return;
+        }
+        const { scrollTop, scrollHeight, clientHeight } = el;
+        setOpponentListScroll({
+            canScrollUp: scrollTop > 4,
+            canScrollDown: scrollTop + clientHeight < scrollHeight - 4,
+        });
+    }, []);
+
+    useEffect(() => {
+        const el = opponentListRef.current;
+        if (!el) {
+            return;
+        }
+
+        updateOpponentListScroll();
+        el.addEventListener('scroll', updateOpponentListScroll, { passive: true });
+
+        const resizeObserver = new ResizeObserver(updateOpponentListScroll);
+        resizeObserver.observe(el);
+
+        return () => {
+            el.removeEventListener('scroll', updateOpponentListScroll);
+            resizeObserver.disconnect();
+        };
+    }, [updateOpponentListScroll]);
 
     const handleDeckManagement = () => {
         router.push('/DeckPage');
@@ -187,84 +220,95 @@ const BotGameForm: React.FC<IBotGameFormProps> = ({
                     </AppButton>
                 </div>
 
-                {/* Opponent selector — one row; deck summary in popover */}
+                {/* Opponent selector — scrollable list with peek + fade when more are below */}
                 <div className="space-y-2">
-                    <label className="text-sm font-medium text-foreground">Choose opponent</label>
-                    <div className="mt-2 flex w-full flex-nowrap justify-center gap-3 overflow-x-auto pb-2 pt-0.5 [scrollbar-width:thin]">
-                        {BOT_OPPONENTS.map((opp) => {
-                            const selected = botOpponent === opp.value;
-                            const avatarSrc =
-                                getBotLocalAvatarPublicHref(opp.value) ?? '/lorcana/avatar/profile-empty.webp';
-                            return (
-                                <Popover
-                                    key={opp.value}
-                                    open={detailsOpenFor === opp.value}
-                                    onOpenChange={(open) => {
-                                        if (!open) {
-                                            setDetailsOpenFor(null);
-                                        }
-                                    }}
-                                >
-                                    <PopoverAnchor asChild>
-                                        <button
-                                            type="button"
-                                            onClick={() => {
-                                                setBotOpponent(opp.value);
-                                                setDetailsOpenFor((prev) =>
-                                                    prev === opp.value ? null : opp.value
-                                                );
-                                            }}
-                                            aria-expanded={detailsOpenFor === opp.value}
-                                            aria-label={`${selected ? 'Selected: ' : ''}${opp.name}. Click for deck summary.`}
-                                            className={[
-                                                'flex w-[5.75rem] shrink-0 flex-col items-center gap-1.5 rounded-lg border px-2 py-2 text-center transition-colors',
-                                                selected ? 'bg-primary/10 border-primary' : 'hover:bg-background/50',
-                                            ].join(' ')}
-                                        >
-                                            <span
-                                                className="relative block h-[3.25rem] w-[3.25rem] overflow-hidden rounded-full border-2 shrink-0"
-                                                style={{ borderColor: roles_colors[Role.Bot] }}
-                                            >
-                                                <Image
-                                                    src={avatarSrc}
-                                                    alt=""
-                                                    width={52}
-                                                    height={52}
-                                                    className="h-full w-full object-cover"
-                                                />
-                                            </span>
-                                            <span className="flex items-center justify-center gap-0.5">
-                                                {opp.colors.map((color) => (
-                                                    <Image
-                                                        key={color}
-                                                        src={INK_ICON_URL(color)}
-                                                        alt={color}
-                                                        title={color.charAt(0).toUpperCase() + color.slice(1)}
-                                                        width={16}
-                                                        height={16}
-                                                    />
-                                                ))}
-                                            </span>
-                                            <span className="line-clamp-2 min-h-[2lh] px-0.5 text-xs font-semibold leading-tight text-foreground">
-                                                {opp.name}
-                                            </span>
-                                        </button>
-                                    </PopoverAnchor>
-                                    <PopoverContent
-                                        align="center"
-                                        side="bottom"
-                                        collisionPadding={12}
-                                        className="max-w-[min(20rem,calc(100vw-2rem))] border-border shadow-lg"
-                                        onOpenAutoFocus={(event) => event.preventDefault()}
+                    <div className="flex items-baseline justify-between gap-2">
+                        <label className="text-sm font-medium text-foreground">Choose Opponent</label>
+                        {opponentListScroll.canScrollDown && (
+                            <span className="text-[11px] font-medium text-muted-foreground">
+                                {BOT_OPPONENTS.length} opponents — scroll for more
+                            </span>
+                        )}
+                    </div>
+                    <div className="relative mt-2">
+                        {opponentListScroll.canScrollUp && (
+                            <div
+                                className="pointer-events-none absolute inset-x-0 top-0 z-10 h-5 bg-gradient-to-b from-background/95 to-transparent"
+                                aria-hidden
+                            />
+                        )}
+                        <div
+                            ref={opponentListRef}
+                            className="flex max-h-[10.75rem] flex-col gap-2 overflow-y-auto pr-1 scroll-smooth [scrollbar-width:thin] [scrollbar-color:hsl(var(--border))_transparent]"
+                            aria-label="Bot opponents"
+                        >
+                            {BOT_OPPONENTS.map((opp) => {
+                                const selected = botOpponent === opp.value;
+                                const avatarSrc =
+                                    getBotLocalAvatarPublicHref(opp.value) ?? '/lorcana/avatar/profile-empty.webp';
+                                return (
+                                    <button
+                                        key={opp.value}
+                                        type="button"
+                                        onClick={() => setBotOpponent(opp.value)}
+                                        className={[
+                                            'flex w-full shrink-0 items-start gap-3 rounded-md border px-3 py-2 text-left transition-colors',
+                                            selected
+                                                ? 'border-primary bg-primary/10'
+                                                : 'border-border bg-background/30 hover:bg-background/50',
+                                        ].join(' ')}
                                     >
-                                        <p className="text-sm font-semibold text-foreground">{opp.name}</p>
-                                        <p className="mt-2 text-xs leading-snug text-muted-foreground">
-                                            {opp.description}
-                                        </p>
-                                    </PopoverContent>
-                                </Popover>
-                            );
-                        })}
+                                        <div
+                                            className="h-10 w-10 shrink-0 overflow-hidden rounded-full border-2"
+                                            style={{ borderColor: roles_colors[Role.Bot] }}
+                                        >
+                                            <Image
+                                                src={avatarSrc}
+                                                alt={opp.name}
+                                                width={40}
+                                                height={40}
+                                                className="h-full w-full object-cover"
+                                            />
+                                        </div>
+                                        <div className="min-w-0 flex-1">
+                                            <div className="flex flex-wrap items-center gap-2">
+                                                <div className="flex items-center gap-0.5">
+                                                    {opp.colors.map((color) => (
+                                                        <Image
+                                                            key={color}
+                                                            src={INK_ICON_URL(color)}
+                                                            alt={color}
+                                                            title={color.charAt(0).toUpperCase() + color.slice(1)}
+                                                            width={20}
+                                                            height={20}
+                                                        />
+                                                    ))}
+                                                </div>
+                                                <span className="text-sm font-semibold text-foreground">{opp.name}</span>
+                                            </div>
+                                            <p className="mt-0.5 text-xs leading-snug text-muted-foreground">
+                                                {opp.description}
+                                            </p>
+                                        </div>
+                                    </button>
+                                );
+                            })}
+                        </div>
+                        {opponentListScroll.canScrollDown && (
+                            <>
+                                <div
+                                    className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-12 bg-gradient-to-t from-background via-background/85 to-transparent"
+                                    aria-hidden
+                                />
+                                <div
+                                    className="pointer-events-none absolute inset-x-0 bottom-1.5 z-10 flex items-center justify-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground"
+                                    aria-hidden
+                                >
+                                    <ChevronDown className="h-3.5 w-3.5 animate-bounce" />
+                                    More opponents below
+                                </div>
+                            </>
+                        )}
                     </div>
                 </div>
 
