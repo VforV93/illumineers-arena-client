@@ -1,11 +1,13 @@
 'use client';
 
 import React from 'react';
-import { Badge, Box, Button, IconButton, Tooltip } from '@mui/material';
+import { Badge, Box, IconButton } from '@mui/material';
 import UndoIcon from '@mui/icons-material/Undo';
 import HourglassEmptyIcon from '@mui/icons-material/HourglassEmpty';
 import { QuickUndoAvailableState, SnapshotType, type ISnapshotData } from '@/app/_constants/undoTypes';
 import { controlButtonSx } from '@/app/_components/Gameboard/_gameSidebar/GameSidebarShared';
+import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
+import { BlackTooltip } from '@/app/_components/_sharedcomponents/Cards/BlackTooltip';
 
 export interface UndoControlsProps {
     undoEnabled: boolean;
@@ -16,10 +18,20 @@ export interface UndoControlsProps {
     playerId: string;
     /**
      * Visual variant:
-     * - "full" (default): outlined Button with label, used in the expanded desktop sidebar
+     * - "full" (default): AppButton with label, used in the expanded desktop sidebar
      * - "icon": IconButton-only, used in the compact desktop sidebar and the mobile top bar
      */
     variant?: 'full' | 'icon';
+}
+
+type UndoIconVariant = 'undo' | 'undoWithBadge' | 'waiting';
+
+interface IUndoButtonConfig {
+    tooltip: string;
+    label: string;
+    ariaLabel: string;
+    disabled?: boolean;
+    iconVariant: UndoIconVariant;
 }
 
 /**
@@ -50,113 +62,57 @@ const UndoControls: React.FC<UndoControlsProps> = ({
     if (isSpectator) return null;
 
     const quickState = snapshotData?.quickSnapshotAvailable ?? QuickUndoAvailableState.NoSnapshotAvailable;
+    const buttonConfig = getUndoButtonConfig(quickState);
 
     const handleUndo = () => {
         sendGameMessage(['rollbackToSnapshot', { type: SnapshotType.Quick, playerId }]);
     };
 
     const renderFullButton = () => {
-        switch (quickState) {
-            case QuickUndoAvailableState.FreeUndoAvailable:
-                return (
-                    <Tooltip title="Undo your last action">
-                        <Button
-                            size="small"
-                            variant="outlined"
-                            startIcon={<UndoIcon fontSize="small" />}
-                            onClick={handleUndo}
-                            sx={buttonSx}
-                            aria-label="Undo"
-                        >
-                            Undo
-                        </Button>
-                    </Tooltip>
-                );
-            case QuickUndoAvailableState.RequestUndoAvailable:
-                return (
-                    <Tooltip title="Request undo (opponent must confirm)">
-                        <Button
-                            size="small"
-                            variant="outlined"
-                            startIcon={<UndoIcon fontSize="small" />}
-                            onClick={handleUndo}
-                            sx={buttonSx}
-                            aria-label="Request Undo"
-                        >
-                            Request Undo
-                        </Button>
-                    </Tooltip>
-                );
-            case QuickUndoAvailableState.WaitingForConfirmation:
-                return (
-                    <Tooltip title="Waiting for opponent to respond">
-                        <span>
-                            <Button
-                                size="small"
-                                variant="outlined"
-                                startIcon={<UndoIcon fontSize="small" />}
-                                disabled
-                                sx={{ ...buttonSx, opacity: 0.5 }}
-                                aria-label="Waiting for opponent"
-                            >
-                                Waiting…
-                            </Button>
-                        </span>
-                    </Tooltip>
-                );
-            case QuickUndoAvailableState.NoSnapshotAvailable:
-            case QuickUndoAvailableState.UndoRequestsBlocked:
-            default:
-                return null;
-        }
+        if (!buttonConfig) return null;
+
+        const { tooltip, label, ariaLabel, disabled } = buttonConfig;
+
+        return (
+            <BlackTooltip title={tooltip} placement="top">
+                <span className={fullButtonTooltipWrapperClassName}>
+                    <AppButton
+                        variant="secondary"
+                        size="sm"
+                        hideShortcut
+                        disabled={disabled}
+                        onClick={disabled ? undefined : handleUndo}
+                        className={undoButtonClassName}
+                        aria-label={ariaLabel}
+                    >
+                        <UndoIconContent variant={buttonConfig.iconVariant} />
+                        {label}
+                    </AppButton>
+                </span>
+            </BlackTooltip>
+        );
     };
 
     const renderIconButton = () => {
-        switch (quickState) {
-            case QuickUndoAvailableState.FreeUndoAvailable:
-                return (
-                    <Tooltip title="Undo your last action">
-                        <IconButton size="small" onClick={handleUndo} sx={controlButtonSx} aria-label="Undo">
-                            <UndoIcon fontSize="small" />
-                        </IconButton>
-                    </Tooltip>
-                );
-            case QuickUndoAvailableState.RequestUndoAvailable:
-                return (
-                    <Tooltip title="Request undo (opponent must confirm)">
-                        <IconButton size="small" onClick={handleUndo} sx={controlButtonSx} aria-label="Request Undo">
-                            <Badge
-                                badgeContent="?"
-                                color="warning"
-                                overlap="circular"
-                                anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
-                                sx={iconBadgeSx}
-                            >
-                                <UndoIcon fontSize="small" />
-                            </Badge>
-                        </IconButton>
-                    </Tooltip>
-                );
-            case QuickUndoAvailableState.WaitingForConfirmation:
-                return (
-                    <Tooltip title="Waiting for opponent to respond">
-                        <span>
-                            <IconButton
-                                size="small"
-                                disabled
-                                sx={{ ...controlButtonSx, opacity: 0.5 }}
-                                aria-label="Waiting for opponent"
-                            >
-                                <HourglassEmptyIcon fontSize="small" />
-                            </IconButton>
-                        </span>
-                    </Tooltip>
-                );
-            case QuickUndoAvailableState.NoSnapshotAvailable:
-            case QuickUndoAvailableState.UndoRequestsBlocked:
-            default:
-                return null;
-        }
+        if (!buttonConfig) return null;
+
+        const { tooltip, ariaLabel, disabled } = buttonConfig;
+
+        return (
+            <BlackTooltip title={tooltip} placement="top">
+                <span className={iconButtonTooltipWrapperClassName}>
+                    <IconButton
+                        size="small"
+                        disabled={disabled}
+                        onClick={disabled ? undefined : handleUndo}
+                        sx={controlButtonSx}
+                        aria-label={ariaLabel}
+                    >
+                        <UndoIconContent variant={buttonConfig.iconVariant} />
+                    </IconButton>
+                </span>
+            </BlackTooltip>
+        );
     };
 
     if (variant === 'icon') {
@@ -168,6 +124,59 @@ const UndoControls: React.FC<UndoControlsProps> = ({
 
     return <Box sx={containerSx}>{undoButton}</Box>;
 };
+
+function UndoIconContent({ variant }: { variant: UndoIconVariant }) {
+    switch (variant) {
+        case 'undoWithBadge':
+            return (
+                <Badge
+                    badgeContent="?"
+                    color="warning"
+                    overlap="circular"
+                    anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
+                    sx={iconBadgeSx}
+                >
+                    <UndoIcon fontSize="small" />
+                </Badge>
+            );
+        case 'waiting':
+            return <HourglassEmptyIcon fontSize="small" />;
+        case 'undo':
+        default:
+            return <UndoIcon fontSize="small" />;
+    }
+}
+
+function getUndoButtonConfig(quickState: QuickUndoAvailableState): IUndoButtonConfig | null {
+    switch (quickState) {
+        case QuickUndoAvailableState.FreeUndoAvailable:
+            return {
+                tooltip: 'Undo your last action',
+                label: 'Undo',
+                ariaLabel: 'Undo',
+                iconVariant: 'undo',
+            };
+        case QuickUndoAvailableState.RequestUndoAvailable:
+            return {
+                tooltip: 'Request undo (opponent must confirm)',
+                label: 'Request Undo',
+                ariaLabel: 'Request Undo',
+                iconVariant: 'undoWithBadge',
+            };
+        case QuickUndoAvailableState.WaitingForConfirmation:
+            return {
+                tooltip: 'Waiting for opponent to respond',
+                label: 'Waiting…',
+                ariaLabel: 'Waiting for opponent',
+                disabled: true,
+                iconVariant: 'waiting',
+            };
+        case QuickUndoAvailableState.NoSnapshotAvailable:
+        case QuickUndoAvailableState.UndoRequestsBlocked:
+        default:
+            return null;
+    }
+}
 
 const containerSx = {
     display: 'flex',
@@ -189,15 +198,13 @@ const iconBadgeSx = {
     },
 };
 
-const buttonSx = {
-    color: 'rgba(255, 255, 255, 0.85)',
-    borderColor: 'rgba(255, 255, 255, 0.3)',
-    fontSize: '0.75rem',
-    textTransform: 'none' as const,
-    '&:hover': {
-        borderColor: 'rgba(255, 255, 255, 0.6)',
-        backgroundColor: 'rgba(255, 255, 255, 0.05)',
-    },
-};
+const undoButtonClassName =
+    'w-full normal-case text-white/85 border-white/30 bg-transparent hover:border-white/60 hover:bg-white/5';
+
+/** Same wrapper for every full-button state (tooltip on disabled controls + consistent width). */
+const fullButtonTooltipWrapperClassName = 'block w-full';
+
+/** Same wrapper for every icon-button state (tooltip on disabled controls + consistent layout). */
+const iconButtonTooltipWrapperClassName = 'inline-flex';
 
 export default UndoControls;
