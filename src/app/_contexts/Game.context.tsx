@@ -26,6 +26,7 @@ import { useSoundHandler } from '../_hooks/useSoundHandler';
 import type { IRankingUpdateSnapshot } from '@/app/_constants/rankingTypes';
 import { RANKING_QUERY_KEYS, WALLET_QUERY_KEYS } from '@/app/_hooks/queries/queryKeys';
 import { DEFAULT_CARDBACK_STORAGE_KEY } from '@/app/_constants/defaultCardback';
+import type { ISnapshotData } from '@/app/_constants/undoTypes';
 
 /** Application-level RTT probe (paired with GameServer `clientLatencyPing` ack). */
 const CLIENT_LATENCY_PING_EVENT = 'clientLatencyPing';
@@ -59,6 +60,10 @@ interface IGameContextType {
     rankingUpdate: IRankingUpdateSnapshot | null;
     connectionStatus: ConnectionStatus;
     latencyMs: number | null;
+    /** Whether the game server has undo enabled for this game. */
+    undoEnabled: boolean;
+    /** Snapshot availability data for the connected player; null when undo is disabled. */
+    snapshotData: ISnapshotData | null;
 }
 
 export const GameContext = createContext<IGameContextType | undefined>(undefined);
@@ -314,7 +319,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
                         source: PopupSource.PromptState
                     });
                 }
-                else if (promptType === 'chooseModal') {
+                else if (promptType === 'chooseModal' || promptType === 'UndoConfirmation') {
                     return openPopup('chooseModal', {
                         uuid: promptUuid,
                         title: menuTitle,
@@ -572,6 +577,10 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
 
     const freeChatEnabled = lobbyState?.freeChatEnabled ?? false;
 
+    const undoEnabled: boolean = gameState?.undoEnabled ?? false;
+    const snapshotData: ISnapshotData | null =
+        gameState?.players?.[connectedPlayer]?.snapshotData ?? null;
+
     return (
         <GameContext.Provider
             value={{
@@ -598,6 +607,8 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
                 rankingUpdate,
                 connectionStatus,
                 latencyMs,
+                undoEnabled,
+                snapshotData,
             }}
         >
             {children}

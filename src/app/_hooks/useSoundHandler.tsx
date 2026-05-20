@@ -11,6 +11,7 @@ export type SoundAction =
     | 'cardClicked'
     | 'menuButton'
     | 'perCardMenuButton'
+    | 'rollbackToSnapshot'
     | 'yourTurn'
     | 'win'
     | 'gameOver';
@@ -70,11 +71,11 @@ export const useSoundHandler = (options: SoundHandlerOptions = {}) => {
     const soundConfigs = useMemo<Record<SoundAction, string | null>>(() => ({
         foundOpponent: '/audio/blip.wav',
         incomingMessage: '/audio/chat.wav',
-        chat: null,
         statefulPromptResults: '/audio/click1.mp3',
         cardClicked: '/audio/click1.mp3',
         menuButton: '/audio/click1.mp3',
         perCardMenuButton: '/audio/click1.mp3',
+        rollbackToSnapshot: '/audio/click1.mp3',
         yourTurn: '/audio/click2.mp3',
         win: '/audio/win.wav',
         gameOver: '/audio/game-over.mp3',
@@ -120,6 +121,7 @@ export const useSoundHandler = (options: SoundHandlerOptions = {}) => {
             menuButton: preferences?.muteCardAndButtonClickSound,
             yourTurn: preferences?.muteYourTurn,
             perCardMenuButton: preferences?.muteCardAndButtonClickSound,
+            rollbackToSnapshot: preferences?.muteCardAndButtonClickSound,
             statefulPromptResults: preferences?.muteCardAndButtonClickSound,
             incomingMessage: preferences?.muteChatSound,
             foundOpponent: preferences?.muteOpponentFoundSound,

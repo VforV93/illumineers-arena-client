@@ -5,6 +5,7 @@ import { Box, Typography, IconButton, keyframes } from '@mui/material';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import { SettingsOutlined, Flag, BugReport, ExitToApp, ChatBubbleOutline, Fullscreen, FullscreenExit } from '@mui/icons-material';
 import { useOpponentChatNotification } from '@/app/_hooks/useOpponentChatNotification';
+import UndoControls from '@/app/_components/Gameboard/_subcomponents/UndoControls';
 
 const pulseChat = keyframes`
   0%   { background: transparent; color: rgba(255,255,255,0.7); }
@@ -62,7 +63,7 @@ export default function GameSidebarDesktop({
     const [chatMessage, setChatMessage] = useState('');
     const { shouldAnimate: chatShouldAnimate } = useOpponentChatNotification(!compact);
 
-    const { sendGameMessage, isSpectator } = useGame();
+    const { sendGameMessage, isSpectator, undoEnabled, snapshotData, connectedPlayer } = useGame();
     const { isFullscreen, toggleFullscreen } = useFullscreen();
     const {
         playerName,
@@ -115,7 +116,7 @@ export default function GameSidebarDesktop({
             ...(compact && { position: 'relative' as const, zIndex: 10 }),
         },
         sidebarHeader: {
-            padding: compact ? '0.5rem' : '1rem',
+            padding: '0.5rem',
             borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
             display: 'flex',
             alignItems: 'center',
@@ -132,7 +133,7 @@ export default function GameSidebarDesktop({
             display: 'flex',
             alignItems: 'center',
             gap: '0.5rem',
-            padding: '0.5rem',
+            padding: '0 0.5rem',
             marginBottom: '0.5rem',
             backgroundColor: 'rgba(255, 255, 255, 0.05)',
             transition: 'all 0.2s',
@@ -141,7 +142,7 @@ export default function GameSidebarDesktop({
             display: 'flex',
             alignItems: 'center',
             gap: '0.5rem',
-            padding: '0.5rem',
+            padding: '0 0.5rem',
             marginBottom: '0.5rem',
             backgroundColor: 'rgba(255, 255, 255, 0.05)',
             transition: 'all 0.2s',
@@ -309,6 +310,15 @@ export default function GameSidebarDesktop({
                             </Box>
                             <Box sx={styles.controlsColumn}>
                                 {controlsButtons}
+                                <UndoControls
+                                    undoEnabled={undoEnabled}
+                                    snapshotData={snapshotData}
+                                    winners={gameState?.winners ?? []}
+                                    sendGameMessage={sendGameMessage}
+                                    isSpectator={isSpectator}
+                                    playerId={connectedPlayer}
+                                    variant="icon"
+                                />
                             </Box>
                         </Box>
                         <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
@@ -361,6 +371,14 @@ export default function GameSidebarDesktop({
             {!compact && (
                 <>
                     <Box>{playersCardsContent}</Box>
+                    <UndoControls
+                        undoEnabled={undoEnabled}
+                        snapshotData={snapshotData}
+                        winners={gameState?.winners ?? []}
+                        sendGameMessage={sendGameMessage}
+                        isSpectator={isSpectator}
+                        playerId={connectedPlayer}
+                    />
                     {chatSectionContent}
                 </>
             )}

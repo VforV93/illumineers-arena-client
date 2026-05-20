@@ -47,6 +47,26 @@ export const roleBenefits: Record<string, IRoleBenefits> = {
 
 export const articles: IArticle[] = [
     {
+        title: "Introducing Quick Undo: Undo Your Last Move!",
+   
+        content: `
+            <p style="color: #B4DCEB;">Made a misclick? <strong>Quick undo</strong> lets you roll back your last action during a match. Here is how it works in Illumineers Arena:</p>
+
+            <ul style="padding-left: 16px; margin-top: 4px; color: #B4DCEB;">
+                <li style="margin-bottom: 6px;"><strong>🔄 One free undo per match</strong> – Every player gets <strong>one free undo</strong> each match. Use it anytime — no approval needed.</li>
+                <li style="margin-bottom: 6px;"><strong>🤝 Further undos need approval</strong> – After your free undo, any additional undo must be <strong>accepted by your opponent</strong>. They will see a prompt to allow or deny the request.</li>
+                <li style="margin-bottom: 6px;"><strong>🚫 Blocking undo for the match</strong> – If undo requests are denied or abused, your opponent can <strong>block undo for the rest of the match</strong> to prevent spamming.</li>
+                <li style="margin-bottom: 0;"><strong>❓ The orange ? badge</strong> – In the game sidebar, an undo button with an orange <span style="display: inline-flex; align-items: center; justify-content: center; margin: 0 0.15rem; height: 0.9rem; min-width: 0.9rem; padding: 0 0.2rem; border-radius: 9999px; background-color: #f36a06; font-size: 0.55rem; font-weight: 700; line-height: 1; color: #fff;" aria-hidden="true">?</span> badge means your opponent must <strong>confirm</strong> before the undo happens.</li>
+            </ul>
+            <img
+                src="/lorcana/ui/undo.webp"
+                alt="Quick undo button in the game sidebar"
+                style="display: block; width: 100%; max-height: 6rem; object-fit: contain; border-radius: 0.5rem; margin: 0 0 1rem;"
+            />
+        `,
+        date: '20/05/2026',
+    },
+    {
         title: 'Wilds Unknown is here!',
         content: `
             <p>Pack your bags and prepare for an extraordinary expedition! We're thrilled to announce that <strong>Wilds Unknown</strong>, the 12th set of Disney Lorcana, is now <strong>fully implemented and playable</strong> on Illumineers Arena!</p>
