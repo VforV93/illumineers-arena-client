@@ -126,7 +126,7 @@ export function PlayerAvatarWithName({
                         pointerEvents: 'none' as const,
                     }}
                 >
-                    <Typography sx={{ color: 'white', fontSize: '0.75rem', fontWeight: 'bold', paddingRight: '0.25rem' }}>
+                    <Typography sx={{ color: 'white', fontSize: '0.75rem', fontWeight: 'bold', paddingRight: '0.25rem', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                         {name}
                     </Typography>
                 </Box>
@@ -164,7 +164,7 @@ export function PlayerAvatarWithName({
         flexShrink: 0,
     };
     const containerSx = isExtended
-        ? { ...containerBase, width: 'auto', paddingRight: '0.75rem' }
+        ? { ...containerBase, width: 'auto', paddingRight: '0.75rem', flexShrink: 1, minWidth: 0 }
         : {
               ...containerBase,
               width: pillSize,
@@ -189,6 +189,9 @@ export function PlayerAvatarWithName({
             fontSize: isCompact ? '0.75rem' : '0.9rem',
             fontWeight: 'bold',
             paddingLeft: '0.5rem',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
         },
     };
     return (

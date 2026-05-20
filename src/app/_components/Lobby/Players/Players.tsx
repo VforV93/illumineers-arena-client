@@ -36,7 +36,7 @@ const Players: React.FC<IPlayersProps> = ({ isLobbyView }) => {
         >
             <div className="flex w-full items-center justify-between gap-3">
                 {/* Connected player */}
-                <div className="flex flex-1 items-center gap-2 justify-start">
+                <div className="flex flex-1 items-center gap-2 justify-start min-w-0">
                     <PlayerAvatar
                         avatar={connectedUser?.avatar}
                         size={64}
@@ -44,8 +44,9 @@ const Players: React.FC<IPlayersProps> = ({ isLobbyView }) => {
                         displayName={connectedUser?.username}
                     />
                     <p
+                        title={connectedUser?.username}
                         className={cn(
-                            'text-center font-barlow text-base font-semibold sm:text-left sm:text-lg md:text-xl',
+                            'truncate text-center font-barlow text-base font-semibold sm:text-left sm:text-lg md:text-xl',
                             connectedUser?.ready ? 'text-green-400' : 'text-foreground',
                         )}
                     >
@@ -57,7 +58,7 @@ const Players: React.FC<IPlayersProps> = ({ isLobbyView }) => {
                 <p className="text-center text-xl font-bold text-foreground/90 md:text-2xl">vs</p>
 
                 {/* Opponent */}
-                <div className="flex flex-1 items-center gap-2 justify-end">
+                <div className="flex flex-1 items-center gap-2 justify-end min-w-0">
                     <PlayerAvatar
                         avatar={opponentUser?.avatar}
                         size={64}
@@ -65,7 +66,8 @@ const Players: React.FC<IPlayersProps> = ({ isLobbyView }) => {
                         displayName={opponentUser?.username}
                     />
                     <p
-                        className={cn('text-center font-barlow text-base font-semibold sm:text-right sm:text-lg md:text-xl',
+                        title={opponentUser?.username}
+                        className={cn('truncate text-center font-barlow text-base font-semibold sm:text-right sm:text-lg md:text-xl',
                             opponentUser?.ready ? 'text-green-400' : 'text-foreground'
                         )}
                     >
