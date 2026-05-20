@@ -151,7 +151,7 @@ function getUndoButtonConfig(quickState: QuickUndoAvailableState): IUndoButtonCo
     switch (quickState) {
         case QuickUndoAvailableState.FreeUndoAvailable:
             return {
-                tooltip: 'Undo your last action',
+                tooltip: 'Undo your last action (only 1 free undo per match)',
                 label: 'Undo',
                 ariaLabel: 'Undo',
                 iconVariant: 'undo',
