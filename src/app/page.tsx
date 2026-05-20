@@ -10,26 +10,40 @@ import { useOngoingGamesQuery } from './_hooks/queries/useOngoingGamesQuery';
 import { TITLE, SUBTITLE } from './_utils/commonStrings';
 import BetaTag from './_components/_sharedcomponents/BetaTag/BetaTag';
 
+const LiveCountLabel: React.FC<{
+    count: number;
+    label: string;
+    pingColorClass: string;
+}> = ({ count, label, pingColorClass }) => (
+    <>
+        <span className="relative inline-flex">
+            {count >= 1 && (
+                <span
+                    className={`absolute inset-0.5 rounded-md border bg-transparent animate-ping ${pingColorClass}`}
+                    aria-hidden
+                />
+            )}
+            <span className="relative rounded-md bg-black/50 px-2 py-0.5 font-bold tabular-nums text-white">
+                {count}
+            </span>
+        </span>{' '}
+        {label}
+    </>
+);
+
 const GamesInProgressLabel: React.FC = () => {
     const { data } = useOngoingGamesQuery();
     const n = (data?.ongoingGames?.numberOfOngoingGames ?? 0) + (data?.ongoingGames?.numberOfOngoingBotGames ?? 0);
     return (
-        <>
-            <span className="relative inline-flex">
-                {n >= 1 && (
-                    <span
-                        className="absolute inset-0.5 rounded-md border border-green-400 bg-transparent animate-ping"
-                        aria-hidden
-                    />
-                )}
-                <span
-                    className={'relative rounded-md bg-black/50 px-2 py-0.5 font-bold tabular-nums text-white'}
-                >
-                    {n}
-                </span>
-            </span>{' '}
-            Games in progress
-        </>
+        <LiveCountLabel count={n} label="Games in progress" pingColorClass="border-green-400" />
+    );
+};
+
+const InQueueLabel: React.FC = () => {
+    const { data } = useOngoingGamesQuery();
+    const n = data?.queueLengths?.reduce((sum, { length }) => sum + length, 0) ?? 0;
+    return (
+        <LiveCountLabel count={n} label="In queue" pingColorClass="border-amber-400" />
     );
 };
 
@@ -54,18 +68,21 @@ const Home: React.FC = () => (
                 {SUBTITLE}
             </p>
         </div>
-        {/* Latest News: sezione full width in alto */}
-        <div className="w-full pb-4 md:pb-6">
+        {/* Latest News on top, live counts below */}
+        <div className="w-full">
             <LatestNewsSection />
         </div>
         <div className="mx-auto w-full max-w-6xl px-4 pb-12 pt-2 md:px-6 md:pb-16 md:pt-4">
-            <div className="flex flex-col items-center gap-4 mb-4">
+            <div className="mb-4 flex flex-row flex-wrap items-center justify-center gap-x-4 gap-y-2">
                 <p className="text-center text-white" aria-label="Public games count">
                     <GamesInProgressLabel />
                 </p>
+                <p className="text-center text-white" aria-label="Players in queue count">
+                    <InQueueLabel />
+                </p>
             </div>
             <section
-                className="flex flex-1 flex-col-reverse gap-4 md:flex-row min-w-0"
+                className="flex flex-1 flex-col gap-4 md:flex-row min-w-0"
                 aria-label="Play mode and stats"
             >
                 <div className="flex-1 min-w-0">

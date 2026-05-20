@@ -14,14 +14,19 @@ function excerptFromHtml(html: string, maxLength = 120): string {
     return text.length <= maxLength ? text : `${text.slice(0, maxLength).trim()}…`;
 }
 
-const LatestNewsSection: React.FC = () => {
+interface LatestNewsSectionProps {
+    /** When true, omits outer padding and max-width so the section fits in a parent row. */
+    embedded?: boolean;
+}
+
+const LatestNewsSection: React.FC<LatestNewsSectionProps> = ({ embedded = false }) => {
     const tickerArticles = articles.slice(0, PREVIEW_COUNT);
 
     return (
-        <section className="w-full px-4 md:px-6" aria-label="Latest news">
-            <Card className="w-full max-w-6xl mx-auto rounded-lg bg-black/60 backdrop-blur-[20px] border border-border text-card-foreground overflow-hidden">
-                <CardContent className="p-4 md:p-6">
-                    <div className="flex items-center justify-between gap-4 mb-4">
+        <section className={embedded ? 'w-full' : 'w-full px-4 md:px-6'} aria-label="Latest news">
+            <Card className={`w-full rounded-lg bg-black/60 backdrop-blur-[20px] border border-border text-card-foreground overflow-hidden${embedded ? '' : ' max-w-6xl mx-auto'}`}>
+            <CardContent className="p-3">
+            <div className="flex items-center justify-between gap-4 mb-4">
                         <h2 className="text-lg font-semibold text-foreground flex items-center gap-2">
                             <Newspaper className="w-5 h-5 text-muted-foreground shrink-0" aria-hidden />
                             Latest News
