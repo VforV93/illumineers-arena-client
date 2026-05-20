@@ -52,13 +52,6 @@ const BOT_OPPONENTS: IBotOpponent[] = [
     },
 
     {
-        value: 'The Queen',
-        name: 'The Queen',
-        colors: ['amethyst', 'sapphire'],
-        description: 'Amethyst–sapphire midrange. Boost and heal synergies with Cheshire Cat, Alma, and Luisa.',
-    },
-
-    {
         value: 'Morph',
         name: 'Morph',
         colors: [],
