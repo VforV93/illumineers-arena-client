@@ -55,6 +55,25 @@ export const WithDecks: Story = {
     },
 };
 
+export const BotVariant: Story = {
+    render: function BotVariantRenderer() {
+        const [favouriteDeck, setFavouriteDeck] = useState('deck-2');
+        return (
+            <div className="w-full max-w-md space-y-2 p-4">
+                <FavoriteDeckSelector
+                    savedDecks={mockDecks}
+                    favouriteDeck={favouriteDeck}
+                    setFavouriteDeck={setFavouriteDeck}
+                    label={"Morph's deck"}
+                    placeholder="Select a deck"
+                    variant="bot"
+                    description="Use any saved deck."
+                />
+            </div>
+        );
+    },
+};
+
 export const Empty: Story = {
     args: {
         savedDecks: [],

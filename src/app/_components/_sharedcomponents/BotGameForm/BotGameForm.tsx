@@ -4,18 +4,20 @@ import { useRouter } from 'next/navigation';
 import { ChevronDown } from 'lucide-react';
 import { AppButton } from '@/app/_components/ui/AppButton/AppButton';
 import { useUser } from '@/app/_contexts/User.context';
-import {
-    DeckValidationFailureReason,
-    IDeckValidationFailures
-} from '@/app/_validators/DeckValidation/DeckValidationTypes';
+import { IDeckValidationFailures } from '@/app/_validators/DeckValidation/DeckValidationTypes';
 import { ErrorModal } from '@/app/_components/_sharedcomponents/Error/ErrorModal';
-import { DeckJSON, parseInputAsDeckData } from '@/app/_utils/checkJson';
 import { StoredDeck } from '@/app/_components/_sharedcomponents/Cards/CardTypes';
+import { parseDeckFromSelection } from '@/app/_components/_sharedcomponents/BotGameForm/botGameDeckUtils';
 import { getUserPayload } from '@/app/_utils/DeckStorageUtils';
 import { TITLE_LOWER } from '@/app/_utils/commonStrings';
 import { Role, roles_colors } from '@/app/_utils/roleUtils';
 import FavoriteDeckSelector from '../FavoriteDeckSelector';
+import { MorphMatchupPanel } from '@/app/_components/_sharedcomponents/BotGameForm/MorphMatchupPanel';
 import { useFavouriteDeckState } from '@/app/_hooks/useFavouriteDeckState';
+import {
+    useFavouriteDeck,
+    LAST_SELECTED_BOT_MORPH_DECK_STORAGE_KEY,
+} from '@/app/_hooks/queries';
 import { useCreateBotGameMutation } from '@/app/_hooks/queries/useCreateBotGameMutation';
 import { BotGameApiError } from '@/app/_hooks/data/games';
 import { useActiveGameQuery } from '@/app/_hooks/queries/useActiveGameQuery';
@@ -30,6 +32,8 @@ interface IBotOpponent {
     name: string;
     colors: string[];
     description: string;
+    /** When true, the player picks one of their decks for the bot to play. */
+    usesPlayerDeck?: boolean;
 }
 
 const BOT_OPPONENTS: IBotOpponent[] = [
@@ -50,8 +54,16 @@ const BOT_OPPONENTS: IBotOpponent[] = [
     {
         value: 'The Queen',
         name: 'The Queen',
-        colors: ['amber', 'emerald'],
-        description: 'Amber–emerald midrange. Lady and Tramp curve into Webby and The Queen for lore pressure.',
+        colors: ['amethyst', 'sapphire'],
+        description: 'Amethyst–sapphire midrange. Boost and heal synergies with Cheshire Cat, Alma, and Luisa.',
+    },
+
+    {
+        value: 'Morph',
+        name: 'Morph',
+        colors: [],
+        usesPlayerDeck: true,
+        description: 'Practice custom matchups. Choose any of your decks for Morph to play.',
     },
 ];
 
@@ -82,7 +94,13 @@ const BotGameForm: React.FC<IBotGameFormProps> = ({
         externalSetFavouriteDeck,
     });
 
+    const { favouriteDeck: botFavouriteDeck, setFavouriteDeck: setBotFavouriteDeck } = useFavouriteDeck(
+        savedDecks as { deckID: string }[],
+        LAST_SELECTED_BOT_MORPH_DECK_STORAGE_KEY
+    );
+
     const [botOpponent, setBotOpponent] = useState('Ursula');
+    const morphCustomMatchupSelected = botOpponent === 'Morph';
     const opponentListRef = useRef<HTMLDivElement>(null);
     const [opponentListScroll, setOpponentListScroll] = useState({
         canScrollUp: false,
@@ -138,52 +156,53 @@ const BotGameForm: React.FC<IBotGameFormProps> = ({
     const handleStartBotGame = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
 
-        let userDeck;
-        if (favouriteDeck) {
-            const selectedDeck = savedDecks.find(deck => deck.deckID === favouriteDeck);
-            if (selectedDeck?.deckJSON) {
-                userDeck = selectedDeck.deckJSON as unknown as DeckJSON;
-            }
-        }
-
-        if (!userDeck) {
-            showError('No Deck Selected', 'Please select a deck.');
+        const playerDeckResult = parseDeckFromSelection(
+            favouriteDeck,
+            savedDecks,
+            'Please select your deck.'
+        );
+        if (!playerDeckResult.ok) {
+            showError(
+                playerDeckResult.message === 'Deck Validation Error' ? 'Deck Validation Error' : 'No Deck Selected',
+                playerDeckResult.details ?? playerDeckResult.message
+            );
             return;
         }
 
-        let deckData = null;
-        try {
-            const parsedInput = parseInputAsDeckData(userDeck);
-            if (parsedInput.type === 'json') {
-                deckData = parsedInput.data;
-            } else {
-                showError('Deck Validation Error', 'Incorrect deck format.');
+        let botDeckPayload: { deck: unknown; deckID?: string } | undefined;
+        if (morphCustomMatchupSelected) {
+            const botDeckResult = parseDeckFromSelection(
+                botFavouriteDeck,
+                savedDecks,
+                `Please select a deck for Morph.`
+            );
+            if (!botDeckResult.ok) {
+                showError(
+                    botDeckResult.message === 'Deck Validation Error' ? 'Deck Validation Error' : 'No Bot Deck Selected',
+                    botDeckResult.details ?? botDeckResult.message
+                );
                 return;
             }
-        } catch (error) {
-            const details = (error instanceof Error && error.message.includes('403'))
-                ? { [DeckValidationFailureReason.DeckSetToPrivate]: true }
-                : 'Couldn\'t parse deck. Deck is invalid.';
-            showError('Deck Validation Error', details);
-            return;
+            botDeckPayload = {
+                deck: botDeckResult.deck,
+                ...(botDeckResult.deckID != null && { deckID: botDeckResult.deckID }),
+            };
         }
-
-        const selectedDeck = favouriteDeck ? savedDecks.find(deck => deck.deckID === favouriteDeck) : undefined;
-        const deckID = selectedDeck?.deckID;
 
         setSubmitting(true);
         createBotGame(
             {
                 user: getUserPayload(user),
                 deck: {
-                    deck: deckData?.deck,
-                    ...(deckID != null && { deckID }),
+                    deck: playerDeckResult.deck,
+                    ...(playerDeckResult.deckID != null && { deckID: playerDeckResult.deckID }),
                 },
+                ...(botDeckPayload != null && { botDeck: botDeckPayload }),
                 botOpponent,
             },
             {
                 onSuccess: () => router.push('/GameBoard'),
-                onError: (error) => {
+                onError: (error: unknown) => {
                     setSubmitting(false);
                     if (error instanceof BotGameApiError) {
                         showError(error.title, error.errors as IDeckValidationFailures | string);
@@ -204,22 +223,6 @@ const BotGameForm: React.FC<IBotGameFormProps> = ({
                 Practice against an AI opponent. Bot games are <b>casual only</b> and do not affect your stats.
             </p>
             <form onSubmit={handleStartBotGame} className="space-y-4">
-                <FavoriteDeckSelector
-                    savedDecks={savedDecks}
-                    favouriteDeck={favouriteDeck}
-                    setFavouriteDeck={setFavouriteDeck}
-                />
-                <div className="flex justify-start w-full">
-                    <AppButton
-                        type="button"
-                        variant="secondary"
-                        onClick={handleDeckManagement}
-                    >
-                        <IoLayersOutline className="mr-1 h-4 w-4 shrink-0" />
-                        Manage Decks
-                    </AppButton>
-                </div>
-
                 {/* Opponent selector — scrollable list with peek + fade when more are below */}
                 <div className="space-y-2">
                     <div className="flex items-baseline justify-between gap-2">
@@ -246,13 +249,28 @@ const BotGameForm: React.FC<IBotGameFormProps> = ({
                                 const selected = botOpponent === opp.value;
                                 const avatarSrc =
                                     getBotLocalAvatarPublicHref(opp.value) ?? '/lorcana/avatar/profile-empty.webp';
+                                const botDeckForDisplay =
+                                    opp.usesPlayerDeck && botFavouriteDeck
+                                        ? savedDecks.find((d) => d.deckID === botFavouriteDeck)
+                                        : undefined;
+                                const displayColors =
+                                    botDeckForDisplay?.ink_colors?.length
+                                        ? botDeckForDisplay.ink_colors
+                                        : opp.colors;
+                                const playerDeckForSubtitle =
+                                    selected &&
+                                    opp.usesPlayerDeck &&
+                                    favouriteDeck &&
+                                    botFavouriteDeck
+                                        ? savedDecks.find((d) => d.deckID === favouriteDeck)
+                                        : undefined;
                                 return (
                                     <button
                                         key={opp.value}
                                         type="button"
                                         onClick={() => setBotOpponent(opp.value)}
                                         className={[
-                                            'flex w-full shrink-0 items-start gap-3 rounded-md border px-3 py-2 text-left transition-colors',
+                                            'flex w-full shrink-0 cursor-pointer items-start gap-3 rounded-md border px-3 py-2 text-left transition-colors',
                                             selected
                                                 ? 'border-primary bg-primary/10'
                                                 : 'border-border bg-background/30 hover:bg-background/50',
@@ -272,19 +290,26 @@ const BotGameForm: React.FC<IBotGameFormProps> = ({
                                         </div>
                                         <div className="min-w-0 flex-1">
                                             <div className="flex flex-wrap items-center gap-2">
-                                                <div className="flex items-center gap-0.5">
-                                                    {opp.colors.map((color) => (
-                                                        <Image
-                                                            key={color}
-                                                            src={INK_ICON_URL(color)}
-                                                            alt={color}
-                                                            title={color.charAt(0).toUpperCase() + color.slice(1)}
-                                                            width={20}
-                                                            height={20}
-                                                        />
-                                                    ))}
-                                                </div>
+                                                {displayColors.length > 0 ? (
+                                                    <div className="flex items-center gap-0.5">
+                                                        {displayColors.map((color) => (
+                                                            <Image
+                                                                key={color}
+                                                                src={INK_ICON_URL(color)}
+                                                                alt={color}
+                                                                title={color.charAt(0).toUpperCase() + color.slice(1)}
+                                                                width={20}
+                                                                height={20}
+                                                            />
+                                                        ))}
+                                                    </div>
+                                                ) : null}
                                                 <span className="text-sm font-semibold text-foreground">{opp.name}</span>
+                                                {opp.usesPlayerDeck ? (
+                                                    <span className="rounded-md bg-muted px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                                                        Custom
+                                                    </span>
+                                                ) : null}
                                             </div>
                                             <p className="mt-0.5 text-xs leading-snug text-muted-foreground">
                                                 {opp.description}
@@ -310,6 +335,35 @@ const BotGameForm: React.FC<IBotGameFormProps> = ({
                             </>
                         )}
                     </div>
+                </div>
+
+                {morphCustomMatchupSelected ? (
+                    <MorphMatchupPanel
+                        savedDecks={savedDecks}
+                        favouriteDeck={favouriteDeck}
+                        setFavouriteDeck={setFavouriteDeck}
+                        botFavouriteDeck={botFavouriteDeck}
+                        setBotFavouriteDeck={setBotFavouriteDeck}
+                    />
+                ) : (
+                    <FavoriteDeckSelector
+                        savedDecks={savedDecks}
+                        favouriteDeck={favouriteDeck}
+                        setFavouriteDeck={setFavouriteDeck}
+                        label="Your deck"
+                        placeholder="Select your deck"
+                    />
+                )}
+
+                <div className="flex justify-start w-full">
+                    <AppButton
+                        type="button"
+                        variant="secondary"
+                        onClick={handleDeckManagement}
+                    >
+                        <IoLayersOutline className="mr-1 h-4 w-4 shrink-0" />
+                        Manage Decks
+                    </AppButton>
                 </div>
 
                 <AppButton type="submit" disabled={hasActiveGame || isInBackgroundQueue || submitting} className="block mx-auto">

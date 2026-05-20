@@ -6,6 +6,7 @@ export const BOT_LOCAL_AVATAR_PATH_BY_USERNAME: Record<string, string> = {
     Ursula: 'bot/ursula.webp',
     Scar: 'bot/scar.webp',
     'The Queen': 'bot/the-queen.webp',
+    Morph: 'bot/morph.webp',
 };
 
 /** Absolute app path suitable for `<img src>` — not catalog CDN. */

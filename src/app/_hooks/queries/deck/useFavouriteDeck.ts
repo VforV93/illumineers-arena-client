@@ -4,6 +4,8 @@ import { useState, useCallback, useEffect } from 'react';
 export const LAST_SELECTED_DECK_STORAGE_KEY = 'last_selected_deck';
 /** Separate localStorage key for Ranked queue */
 export const LAST_SELECTED_DECK_RANKED_STORAGE_KEY = 'last_selected_deck_ranked';
+/** Bot (Morph) custom deck — Play vs Bot tab */
+export const LAST_SELECTED_BOT_MORPH_DECK_STORAGE_KEY = 'last_selected_bot_morph_deck';
 
 /**
  * Hook to manage favourite deck selection using localStorage.

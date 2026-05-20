@@ -52,7 +52,12 @@ export {
 
 /* Deck-related queries */
 export { useDeckQuery } from './deck/useDeckQuery';
-export { useFavouriteDeck } from './deck/useFavouriteDeck';
+export {
+    useFavouriteDeck,
+    LAST_SELECTED_DECK_STORAGE_KEY,
+    LAST_SELECTED_DECK_RANKED_STORAGE_KEY,
+    LAST_SELECTED_BOT_MORPH_DECK_STORAGE_KEY,
+} from './deck/useFavouriteDeck';
 export { useDecksQuery, useRestoreDeckMutation } from './deck/useDecksQuery';
 export { useDeckStatsQuery, useDeckStatsBatchQuery, useDeckStatIdsQuery } from './deck/useDeckStatsQuery';
 
