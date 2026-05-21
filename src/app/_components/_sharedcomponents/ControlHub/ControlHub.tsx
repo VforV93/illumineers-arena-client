@@ -457,7 +457,7 @@ const ControlHub: React.FC<IControlHubProps> = ({
                                                         borderSize={2}
                                                     />
                                                 )}
-                                                {user.username}
+                                                <span className="max-w-[8rem] truncate">{user.username}</span>
                                             </DropdownMenuLabel>
                                             <DropdownMenuItem asChild>
                                                 <NextLink href="/History">

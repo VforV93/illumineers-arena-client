@@ -43,11 +43,17 @@ function groupBuiltInDecksBySetCode(decks: StoredDeck[]): { setCode: string; set
     return ordered;
 }
 
-interface IFavoriteDeckSelectorProps {
+export interface IFavoriteDeckSelectorProps {
     savedDecks: StoredDeck[];
     favouriteDeck: string;
     setFavouriteDeck: (deckId: string) => void;
     className?: string;
+    label?: string;
+    placeholder?: string;
+    /** Muted helper under the label (e.g. bot-side hint). */
+    description?: string;
+    /** Stronger trigger styling for opponent / bot deck choice. */
+    variant?: 'default' | 'bot';
 }
 
 function DeckOptionContent({ deck }: { deck: StoredDeck }) {
@@ -87,11 +93,38 @@ function DeckOptionContent({ deck }: { deck: StoredDeck }) {
     );
 }
 
+/** Overlapping ink icons — same visuals as dropdown rows; for summaries outside the menu. */
+export function DeckInkOverlap({ colors, idPrefix }: { colors: string[]; idPrefix: string }) {
+    if (!colors.length) return null;
+    return (
+        <span className="flex shrink-0 items-center gap-0.5">
+            {colors.map((color, index) => (
+                <span
+                    key={`${idPrefix}-${color}-${index}`}
+                    className={cn(
+                        'h-5 w-5 shrink-0 rounded-sm bg-cover bg-center bg-no-repeat',
+                        index > 0 && '-ml-1.5'
+                    )}
+                    style={{
+                        backgroundImage: `url(/lorcana/inks/${color}.svg)`,
+                        zIndex: colors.length - index,
+                    }}
+                    title={color.charAt(0).toUpperCase() + color.slice(1)}
+                />
+            ))}
+        </span>
+    );
+}
+
 const FavoriteDeckSelector: React.FC<IFavoriteDeckSelectorProps> = ({
     savedDecks,
     favouriteDeck,
     setFavouriteDeck,
     className,
+    label,
+    placeholder = 'Favorite Decks',
+    description,
+    variant = 'default',
 }) => {
     const selectedDeck = savedDecks.find((d) => d.deckID === favouriteDeck);
 
@@ -127,7 +160,15 @@ const FavoriteDeckSelector: React.FC<IFavoriteDeckSelectorProps> = ({
     const hasCustom = customDecks.length > 0;
 
     return (
-        <div className={cn('w-full mb-4', className)}>
+        <div className={cn('w-full space-y-2', className)}>
+            {label ? (
+                <div className="space-y-0.5">
+                    <label className="text-sm font-medium text-foreground">{label}</label>
+                    {description ? (
+                        <p className="text-xs leading-snug text-muted-foreground">{description}</p>
+                    ) : null}
+                </div>
+            ) : null}
             <DropdownMenu
                 open={deckMenuOpen}
                 onOpenChange={(open) => {
@@ -139,8 +180,13 @@ const FavoriteDeckSelector: React.FC<IFavoriteDeckSelectorProps> = ({
                     <button
                         type="button"
                         disabled={savedDecks.length === 0}
-                        aria-label="Choose favorite deck"
-                        className="flex h-9 w-full items-center justify-between rounded-md border border-white/50 bg-background px-3 py-2 text-sm text-foreground shadow-sm placeholder:text-muted-foreground focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 [&>span]:flex [&>span]:w-full [&>span]:items-center [&>span]:line-clamp-1"
+                        aria-label={label ?? 'Choose favorite deck'}
+                        className={cn(
+                            'flex min-h-11 w-full items-center justify-between rounded-md border bg-background px-3 py-2 text-sm text-foreground shadow-sm placeholder:text-muted-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 [&>span]:flex [&>span]:w-full [&>span]:items-center [&>span]:line-clamp-1',
+                            variant === 'bot'
+                                ? 'border-primary/45 focus-visible:ring-primary/35'
+                                : 'border-white/50'
+                        )}
                         onPointerDown={(event) => {
                             const target = event.currentTarget;
                             if (target.hasPointerCapture(event.pointerId)) {
@@ -190,7 +236,7 @@ const FavoriteDeckSelector: React.FC<IFavoriteDeckSelectorProps> = ({
                             {selectedDeck ? (
                                 <DeckOptionContent deck={selectedDeck} />
                             ) : (
-                                <span className="text-muted-foreground">Favorite Decks</span>
+                                <span className="text-muted-foreground">{placeholder}</span>
                             )}
                         </span>
                         <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />

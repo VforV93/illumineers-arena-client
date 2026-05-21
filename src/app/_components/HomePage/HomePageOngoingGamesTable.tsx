@@ -167,7 +167,13 @@ function PlayerAvatarNamePopover({
                     aria-label={`Player: ${username}`}
                     className="flex cursor-pointer items-center justify-center rounded-full bg-transparent border-0 p-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 >
-                    <PlayerAvatar avatar={avatar} role={role} size={32} borderSize={2} />
+                    <PlayerAvatar
+                        avatar={avatar}
+                        displayName={username}
+                        role={role}
+                        size={32}
+                        borderSize={2}
+                    />
                 </button>
             </PopoverTrigger>
             <PopoverContent

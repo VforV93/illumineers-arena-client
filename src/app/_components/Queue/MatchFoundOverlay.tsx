@@ -93,7 +93,7 @@ const MatchFoundOverlay: React.FC<MatchFoundOverlayProps> = ({
                             </div>
                         )}
                     </div>
-                    <span className="font-barlow font-semibold text-lg text-foreground">
+                    <span title={opponentUser?.username ?? 'Opponent'} className="font-barlow font-semibold text-lg text-foreground max-w-[12rem] truncate block">
                         {opponentUser?.username ?? 'Opponent'}
                     </span>
                 </div>
@@ -107,7 +107,7 @@ const MatchFoundOverlay: React.FC<MatchFoundOverlayProps> = ({
                             role={connectedUser.role ?? Role.Common}
                             borderSize={2}
                         />
-                        <span className="font-barlow text-sm text-foreground">
+                        <span title={connectedUser.username} className="font-barlow text-sm text-foreground max-w-[10rem] truncate inline-block align-bottom">
                             {connectedUser.username}
                             <span className="ml-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-amber-300">
                                 You

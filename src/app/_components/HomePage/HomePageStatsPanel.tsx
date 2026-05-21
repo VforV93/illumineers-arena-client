@@ -228,6 +228,9 @@ const HomePageStatsPanel: React.FC = () => {
         }
     };
 
+    const isRankedActive = tierConfig?.isActive === true;
+    const isRankedInactive = Boolean(tierConfig) && !isRankedActive && !rankingLoading;
+
     return (
         <AppCard className="h-full bg-black/60 backdrop-blur-[20px] p-0 border-border text-card-foreground">
             <CardContent className="p-6 space-y-4">
@@ -293,25 +296,36 @@ const HomePageStatsPanel: React.FC = () => {
                                     <p className="font-semibold text-foreground">
                                         {seasonSetName ? `${seasonSetName} Season` : 'Ranked Season'}
                                     </p>
-                                    <p className="text-muted-foreground mt-1">
-                                        {seasonFrom && seasonTo
-                                            ? `${seasonFrom} → ${seasonTo}`
-                                            : 'Season dates not configured.'}
-                                    </p>
+                                    {isRankedInactive ? (
+                                        <p className="text-muted-foreground mt-1">
+                                            Ranked matchmaking is not running this season. We plan to bring it back for the next season.
+                                        </p>
+                                    ) : (
+                                        <p className="text-muted-foreground mt-1">
+                                            {seasonFrom && seasonTo
+                                                ? `${seasonFrom} → ${seasonTo}`
+                                                : 'Season dates not configured.'}
+                                        </p>
+                                    )}
                                 </PopoverContent>
                             </Popover>
                         </div>
                     )}
-                    {!tierConfig?.isActive && !rankingLoading && (
+                    {isRankedInactive && (
                         <div className="flex w-full basis-full justify-center">
                             <span className="inline-flex items-center justify-center text-[10px] font-semibold tracking-wide text-amber-200/90 border border-amber-400/35 rounded-md px-2 py-0.5 shrink-0">
-                                starting soon
+                                Not available this season
                             </span>
                         </div>
                     )}
                 </div>
+                {isRankedInactive && (
+                    <p className="text-sm text-center text-amber-200/90 leading-snug">
+                        Ranked is paused for now and is expected to return next season. Your rank below is shown for reference only.
+                    </p>
+                )}
                 {/* Body — grayed out when inactive */}
-                <div className={!tierConfig?.isActive && !rankingLoading ? 'opacity-50' : undefined}>
+                <div className={isRankedInactive ? 'opacity-50' : undefined}>
 
                 {/* Ranking summary */}
                 {rankingLoading || !tierConfig ? (
@@ -337,11 +351,18 @@ const HomePageStatsPanel: React.FC = () => {
 
                 {/* Ranked rules note */}
                 <p className="text-xs text-muted-foreground leading-snug mt-4">
-                    Ranked match against a random opponent of similar skill. Results{' '}
-                    <b>affect your ranking</b> and season standings.
+                    {isRankedInactive ? (
+                        'Matchmaking and rank updates are disabled until the next ranked season begins.'
+                    ) : (
+                        <>
+                            Ranked match against a random opponent of similar skill. Results{' '}
+                            <b>affect your ranking</b> and season standings.
+                        </>
+                    )}
                 </p>
 
                 {/* Queue form */}
+               {!isRankedInactive && (
                 <form onSubmit={handleJoinRankedQueue} className="space-y-4 mt-4">
                     <FavoriteDeckSelector
                         savedDecks={savedDecks}
@@ -363,7 +384,7 @@ const HomePageStatsPanel: React.FC = () => {
                         type="submit"
                         disabled={
                             queueState ||
-                            !tierConfig?.isActive ||
+                            !isRankedActive ||
                             isInBackgroundQueue ||
                             hasActiveGame ||
                             declineCooldownRemaining > 0
@@ -379,6 +400,7 @@ const HomePageStatsPanel: React.FC = () => {
                         />
                     </div>
                 </form>
+                )}
                 </div>
             </CardContent>
 

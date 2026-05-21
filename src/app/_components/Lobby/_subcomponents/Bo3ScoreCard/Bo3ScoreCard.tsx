@@ -93,8 +93,8 @@ const Bo3ScoreCard: React.FC<IBo3ScoreCardProps> = ({
                                     const displayName = getPlayerName(playerId);
                                     return (
                                         <tr key={playerId} className="border-b border-border/40 last:border-b-0">
-                                            <td className="px-3 py-2 text-sm font-semibold text-foreground">
-                                                {displayName}
+                                            <td className="px-3 py-2 text-sm font-semibold text-foreground max-w-[8rem]">
+                                                <span className="truncate block" title={displayName}>{displayName}</span>
                                                 {isCurrentPlayer && ' (You)'}
                                             </td>
                                             <td className="px-3 py-2 text-center text-sm text-foreground">

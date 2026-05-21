@@ -12,12 +12,14 @@ export interface DeckJSON {
     }[]
 }
 
+type DeckCardInput = DeckJSON['deck'][number];
 
 // const ALLOWED_ROOT_KEYS = ['metadata', 'deck', 'deckID', 'deckSource', 'deckList'];
 // const ALLOWED_METADATA_KEYS = ['name', 'author'];
 const ALLOWED_CARD_KEYS = ['id', 'count', 'internal_name', 'ink_colors', 'type', 'variant_card_id'];
 const CARD_ID_REGEX = /^\d{1,3}[a-z]?_[A-Z]{3}$/;
-const MAX_JSON_SIZE = 5000;
+/** Pasted JSON only — saved deck arrays are validated in memory without this cap. */
+const MAX_JSON_STRING_SIZE = 128_000;
 
 /**
  * Validates if a card ID follows the expected format (CCC_###)
@@ -59,12 +61,36 @@ const hasOnlyAllowedKeys = <T extends Record<string, unknown>>(
     return { isValid: true, normalizedObj };
 };
 
+const normalizeDeckCardArray = (deckData: unknown): DeckJSON | null => {
+    if (!Array.isArray(deckData) || deckData.length === 0) {
+        return null;
+    }
+
+    const normalizedDeck: DeckCardInput[] = [];
+    for (const card of deckData) {
+        const cardCheck = hasOnlyAllowedKeys(card as Record<string, unknown>, ALLOWED_CARD_KEYS);
+        if (!cardCheck.isValid) {
+            return null;
+        }
+        const deckCard = cardCheck.normalizedObj;
+
+        if (!deckCard.id || typeof deckCard.id !== 'string' ||
+            deckCard.count === undefined || typeof deckCard.count !== 'number' ||
+            !isValidCardId(deckCard.id as string)) {
+            return null;
+        }
+        normalizedDeck.push(deckCard as DeckCardInput);
+    }
+
+    return { deck: normalizedDeck };
+};
+
 export const validateDeckJSON = (jsonString: string): DeckJSON | null => {
     // remove unnecessary whitespace
     jsonString = jsonString.replace(/\s+/g, ' ').trim();
 
-    // Limit string length
-    if (jsonString.length > MAX_JSON_SIZE) {
+    // Limit string length for pasted JSON payloads
+    if (jsonString.length > MAX_JSON_STRING_SIZE) {
         return null;
     }
 
@@ -73,64 +99,27 @@ export const validateDeckJSON = (jsonString: string): DeckJSON | null => {
     jsonString = jsonString.replace(/[^\x20-\x7E]|[^\w\s\{\}\[\]:"',\.\-_]/g, '');
 
     try {
-        // Try to parse as JSON with a size limit
-        let deckData = JSON.parse(jsonString);
-        // Verify the object only contains allowed keys at the root level and normalize it
-        // const rootCheck = hasOnlyAllowedKeys(deckData, ALLOWED_ROOT_KEYS);
-        // if (!rootCheck.isValid) {
-        //     return null;
-        // }
-        // deckData = rootCheck.normalizedObj;
+        let deckData: unknown = JSON.parse(jsonString);
 
-        // Check if metadata contains required fields and only allowed keys
-        // const metadataCheck = hasOnlyAllowedKeys(deckData.metadata as Record<string, unknown>, ALLOWED_METADATA_KEYS);
-        // if (!metadataCheck.isValid) {
-        //     return null;
-        // }
-        // const metadata = metadataCheck.normalizedObj;
-
-        // if (!metadata.name || typeof metadata.name !== 'string') {
-        //     return null;
-        // }
-        // deckData.metadata = metadata as typeof deckData.metadata;
-
-
-        // Validate deck array
-        if (!Array.isArray(deckData) || deckData.length === 0) {
-            return null;
+        if (!Array.isArray(deckData) && deckData && typeof deckData === 'object' && Array.isArray((deckData as DeckJSON).deck)) {
+            deckData = (deckData as DeckJSON).deck;
         }
-        // Ensure all deck entries have id and count, and follow the format
-        const normalizedDeck = [];
-        for (const card of deckData) {
-            const cardCheck = hasOnlyAllowedKeys(card as Record<string, unknown>, ALLOWED_CARD_KEYS);
-            if (!cardCheck.isValid) {
-                return null;
-            }
-            const deckCard = cardCheck.normalizedObj;
 
-            if (!deckCard.id || typeof deckCard.id !== 'string' ||
-                deckCard.count === undefined || typeof deckCard.count !== 'number' ||
-                !isValidCardId(deckCard.id as string)) {
-                return null;
-            }
-            normalizedDeck.push(deckCard as typeof card);
-        }
-        deckData = normalizedDeck;
-
-        // If we got here, the JSON structure is valid with normalized keys
-        return { deck: deckData } as DeckJSON;
-    } catch (error) {
+        return normalizeDeckCardArray(deckData);
+    } catch {
         // JSON parsing failed
         return null;
     }
 };
 
+export type ParseDeckInput = string | DeckJSON | DeckJSON['deck'];
+
 /**
  * Attempts to parse input as either a deck URL or deck JSON
- * @param input - String containing either a URL or JSON
+ * @param input - Saved deck card list, wrapped deck JSON, or raw JSON string
  * @returns Object with the input type and the parsed deck if valid
  */
-export const parseInputAsDeckData = (input: string | DeckJSON): {
+export const parseInputAsDeckData = (input: ParseDeckInput | null | undefined): {
     type: 'url' | 'json' | 'invalid',
     data: DeckJSON | null
 } => {
@@ -140,11 +129,24 @@ export const parseInputAsDeckData = (input: string | DeckJSON): {
     //     }
     // }
 
-    const json = JSON.stringify(input);
-    const jsonData = validateDeckJSON(json);
-    if (jsonData) {
-        return { type: 'json', data: jsonData };
+    if (input == null || input === '') {
+        return { type: 'invalid', data: null };
     }
-   
-    return { type: 'invalid', data:null }
+
+    if (Array.isArray(input)) {
+        const jsonData = normalizeDeckCardArray(input);
+        return jsonData ? { type: 'json', data: jsonData } : { type: 'invalid', data: null };
+    }
+
+    if (typeof input === 'object' && Array.isArray(input.deck)) {
+        const jsonData = normalizeDeckCardArray(input.deck);
+        return jsonData ? { type: 'json', data: jsonData } : { type: 'invalid', data: null };
+    }
+
+    if (typeof input === 'string') {
+        const jsonData = validateDeckJSON(input);
+        return jsonData ? { type: 'json', data: jsonData } : { type: 'invalid', data: null };
+    }
+
+    return { type: 'invalid', data: null };
 };

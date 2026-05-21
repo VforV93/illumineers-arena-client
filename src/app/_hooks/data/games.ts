@@ -1,11 +1,15 @@
 // Game-related API helpers
 
+export interface CreateBotGameDeckPayload {
+    deck: unknown;
+    deckID?: string;
+}
+
 export interface CreateBotGamePayload {
     user: object;
-    deck: {
-        deck: unknown;
-        deckID?: string;
-    };
+    deck: CreateBotGameDeckPayload;
+    /** Required when the bot opponent uses a player-selected deck (e.g. Morph). */
+    botDeck?: CreateBotGameDeckPayload;
     botOpponent: string;
 }
 
@@ -41,9 +45,9 @@ export const createBotGame = async (payload: CreateBotGamePayload): Promise<void
             );
         } else if (response.status === 400) {
             throw new BotGameApiError(
-                'Deck Validation Error',
-                'Deck Validation Error',
-                result.errors || {},
+                result.message || 'Deck Validation Error',
+                result.title || 'Deck Validation Error',
+                result.errors ?? result.message ?? {},
                 response.status,
             );
         } else {

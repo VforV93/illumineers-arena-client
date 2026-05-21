@@ -47,13 +47,16 @@ const MOCK_TIER_CONFIG: IRankingTierConfig = {
 // Helpers
 // ---------------------------------------------------------------------------
 
-function makeQueryClient(rankingData: Record<string, unknown> | null = null) {
+function makeQueryClient(
+    rankingData: Record<string, unknown> | null = null,
+    tierConfig: IRankingTierConfig = MOCK_TIER_CONFIG,
+) {
     const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 
     // Pre-populate the ranking query cache so the component renders without
     // firing a real network request. Always include tierConfig so the panel
     // renders fully instead of showing the loading skeleton.
-    qc.setQueryData(['ranking'], { success: true, ranking: rankingData, tierConfig: MOCK_TIER_CONFIG });
+    qc.setQueryData(['ranking'], { success: true, ranking: rankingData, tierConfig });
 
     // Pre-populate the decks query cache with an empty list.
     qc.setQueryData(['decks', 'list', undefined], []);
@@ -105,6 +108,31 @@ type Story = StoryObj<typeof HomePageStatsPanel>;
  */
 export const NoRankingData: Story = {
     decorators: [withProviders(makeQueryClient(null))],
+    render: () => <HomePageStatsPanel />,
+};
+
+/**
+ * Ranked season is inactive — queue disabled, next-season messaging shown.
+ */
+export const InactiveSeason: Story = {
+    decorators: [
+        withProviders(
+            makeQueryClient(
+                {
+                    'Ranked:core:bestOfOne': {
+                        tier: RankTier.GlimmerCaller,
+                        subTier: 2,
+                        points: 220,
+                        winStreak: 1,
+                        wins: 12,
+                        losses: 8,
+                        draws: 0,
+                    },
+                },
+                { ...MOCK_TIER_CONFIG, isActive: false },
+            )
+        ),
+    ],
     render: () => <HomePageStatsPanel />,
 };
 
