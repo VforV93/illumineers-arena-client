@@ -528,10 +528,19 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     // play state (or lack thereof), not the game they're watching. Mutating
     // the cache based on a spectated match would falsely hide the pill for
     // a player who is also spectating in another tab on the same account.
+    //
+    // Require lobbyState to be present: on reconnect mid-Bo3, the gamestate
+    // event (with winners on the just-finished game) can arrive before the
+    // lobbystate event. Without lobbyState, isBo3 would default to false and
+    // we'd prematurely flip the cache to hasActiveGame=false even though the
+    // set is still in progress. Waiting for lobbyState ensures the Bo3
+    // discriminator is reliable.
     const hasWinners = !!gameState?.winners?.length;
+    const hasLobbyState = !!lobbyState?.winHistory;
     const isBo3 = lobbyState?.winHistory?.gamesToWinMode === GamesToWinMode.BestOfThree;
     const bo3SetComplete = !!lobbyState?.winHistory?.setEndResult;
-    const matchFinished = !isSpectator && hasWinners && (!isBo3 || bo3SetComplete);
+    const matchFinished =
+        !isSpectator && hasLobbyState && hasWinners && (!isBo3 || bo3SetComplete);
     useEffect(() => {
         if (matchFinished) {
             queryClient.setQueryData(GAME_QUERY_KEYS.ACTIVE_GAME, { hasActiveGame: false });
