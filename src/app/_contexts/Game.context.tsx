@@ -26,6 +26,7 @@ import { useSoundHandler } from '../_hooks/useSoundHandler';
 import type { IRankingUpdateSnapshot } from '@/app/_constants/rankingTypes';
 import { GAME_QUERY_KEYS, RANKING_QUERY_KEYS, WALLET_QUERY_KEYS } from '@/app/_hooks/queries/queryKeys';
 import { DEFAULT_CARDBACK_STORAGE_KEY } from '@/app/_constants/defaultCardback';
+import { GamesToWinMode } from '@/app/_constants/constants';
 import type { ISnapshotData } from '@/app/_constants/undoTypes';
 
 /** Application-level RTT probe (paired with GameServer `clientLatencyPing` ack). */
@@ -516,15 +517,21 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         // eslint-disable-next-line react-hooks/exhaustive-deps -- socket setup mirrors prior pattern; listing createNewSocket would reconnect every render
     }, [user?.id, status, session?.jwtToken, lobbyId, spectatorGameId]);
 
-    // When the game ends (winners declared), invalidate the active-game query
-    // so the homepage "Continue Game" pill clears immediately instead of
-    // lingering until the 30s poll / 15s stale window expires.
+    // When the match ends, write hasActiveGame=false directly into the React
+    // Query cache so the homepage "Continue Game" pill clears immediately —
+    // even if the user clicks Return Home before the next /active-game poll
+    // or invalidation refetch resolves. For Bo3 the match isn't finished
+    // until the set is decided (setEndResult is set); a Bo3 game ending
+    // mid-set is NOT a match end and must keep the pill visible.
     const hasWinners = !!gameState?.winners?.length;
+    const isBo3 = lobbyState?.winHistory?.gamesToWinMode === GamesToWinMode.BestOfThree;
+    const bo3SetComplete = !!lobbyState?.winHistory?.setEndResult;
+    const matchFinished = hasWinners && (!isBo3 || bo3SetComplete);
     useEffect(() => {
-        if (hasWinners) {
-            void queryClient.invalidateQueries({ queryKey: GAME_QUERY_KEYS.ACTIVE_GAME });
+        if (matchFinished) {
+            queryClient.setQueryData(GAME_QUERY_KEYS.ACTIVE_GAME, { hasActiveGame: false });
         }
-    }, [hasWinners, queryClient]);
+    }, [matchFinished, queryClient]);
 
     const sendMessage = (message: string, args: any[] = []) => {
         socket?.emit(message, ...args);
