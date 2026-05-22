@@ -523,10 +523,15 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     // or invalidation refetch resolves. For Bo3 the match isn't finished
     // until the set is decided (setEndResult is set); a Bo3 game ending
     // mid-set is NOT a match end and must keep the pill visible.
+    //
+    // Skip for spectators: their /active-game status is tied to their own
+    // play state (or lack thereof), not the game they're watching. Mutating
+    // the cache based on a spectated match would falsely hide the pill for
+    // a player who is also spectating in another tab on the same account.
     const hasWinners = !!gameState?.winners?.length;
     const isBo3 = lobbyState?.winHistory?.gamesToWinMode === GamesToWinMode.BestOfThree;
     const bo3SetComplete = !!lobbyState?.winHistory?.setEndResult;
-    const matchFinished = hasWinners && (!isBo3 || bo3SetComplete);
+    const matchFinished = !isSpectator && hasWinners && (!isBo3 || bo3SetComplete);
     useEffect(() => {
         if (matchFinished) {
             queryClient.setQueryData(GAME_QUERY_KEYS.ACTIVE_GAME, { hasActiveGame: false });
