@@ -24,7 +24,7 @@ import { useDistributionPrompt, IDistributionPromptData } from '@/app/_hooks/use
 import { useSpectateGameMutation } from '@/app/_hooks/queries/useSpectateGameMutation';
 import { useSoundHandler } from '../_hooks/useSoundHandler';
 import type { IRankingUpdateSnapshot } from '@/app/_constants/rankingTypes';
-import { RANKING_QUERY_KEYS, WALLET_QUERY_KEYS } from '@/app/_hooks/queries/queryKeys';
+import { GAME_QUERY_KEYS, RANKING_QUERY_KEYS, WALLET_QUERY_KEYS } from '@/app/_hooks/queries/queryKeys';
 import { DEFAULT_CARDBACK_STORAGE_KEY } from '@/app/_constants/defaultCardback';
 import type { ISnapshotData } from '@/app/_constants/undoTypes';
 
@@ -515,6 +515,16 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         // require socket recreation when they change
         // eslint-disable-next-line react-hooks/exhaustive-deps -- socket setup mirrors prior pattern; listing createNewSocket would reconnect every render
     }, [user?.id, status, session?.jwtToken, lobbyId, spectatorGameId]);
+
+    // When the game ends (winners declared), invalidate the active-game query
+    // so the homepage "Continue Game" pill clears immediately instead of
+    // lingering until the 30s poll / 15s stale window expires.
+    const hasWinners = !!gameState?.winners?.length;
+    useEffect(() => {
+        if (hasWinners) {
+            void queryClient.invalidateQueries({ queryKey: GAME_QUERY_KEYS.ACTIVE_GAME });
+        }
+    }, [hasWinners, queryClient]);
 
     const sendMessage = (message: string, args: any[] = []) => {
         socket?.emit(message, ...args);
