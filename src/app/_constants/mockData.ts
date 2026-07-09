@@ -47,6 +47,34 @@ export const roleBenefits: Record<string, IRoleBenefits> = {
 
 export const articles: IArticle[] = [
     {
+        title: 'Attack of the Vine! is coming to Illumineers Arena!',
+        content: `
+            <p style="color: #B4DCEB;">A dangerous, invasive vine is spreading across the Inklands — and it's up to you to stop it! <strong>Attack of the Vine!</strong>, the 13th set of Disney Lorcana, is launching soon and will be coming to Illumineers Arena!</p>
+
+            <p style="font-size: 1.2rem; color: #fff; margin-top: 1rem; margin-bottom: 0.5rem;"><strong>🌿 What's Attack of the Vine?</strong></p>
+            <ul style="padding-left: 16px; margin-top: 4px; color: #B4DCEB;">
+                <li style="margin-bottom: 6px;"><strong>A botanical menace</strong> – An invasive vine is sprouting threats of all kinds, trapping glimmers and creating leafy plant-based duplicates called <strong>Vinelings</strong>.</li>
+                <li style="margin-bottom: 6px;"><strong>New Vineling cards</strong> – The vine has replicated your favourite characters as plant versions, each with special abilities when played alongside Floodborn glimmers.</li>
+                <li style="margin-bottom: 6px;"><strong>Teamwork mechanics</strong> – New <strong>Shift abilities</strong> let you combine two character glimmers in battle, rewarding cooperative strategies to take down the vine threat.</li>
+                <li style="margin-bottom: 6px;"><strong>Pulp poster Enchanted cards</strong> – Enchanted cards feature stunning dynamic artwork styled after classic <strong>1950s–1970s pulp movie posters</strong>.</li>
+            </ul>
+
+            <p style="font-size: 1.2rem; color: #fff; margin-top: 1rem; margin-bottom: 0.5rem;"><strong>🎬 Featured Disney Characters</strong></p>
+            <p style="color: #B4DCEB;">The set brings together characters from <strong>Monsters, Inc.</strong>, <strong>Turning Red</strong>, <strong>Up</strong>, <strong>Winnie the Pooh</strong>, and <strong>Lilo & Stitch</strong> — all united to fight back against the vine!</p>
+
+            <p style="font-size: 1.2rem; color: #fff; margin-top: 1rem; margin-bottom: 0.5rem;"><strong>📅 Release Dates</strong></p>
+            <ul style="padding-left: 16px; margin-top: 4px; color: #B4DCEB;">
+                <li style="margin-bottom: 6px;"><strong>Prerelease:</strong> July 17, 2026</li>
+                <li style="margin-bottom: 0;"><strong>Official Release:</strong> July 24, 2026</li>
+            </ul>
+
+            <p style="color: #B4DCEB; margin-top: 1rem;">Stay tuned — we'll keep you updated as we work on implementing Attack of the Vine! cards. As always, use the <strong>"Report Bug"</strong> button in-match if you spot anything unexpected, and check the <a target="_blank" href="${DISCORD_LINK}" style="color:lightblue;">Discord</a> for the latest news!</p>
+        `,
+        date: '09/07/2026',
+        image: s3ImageURL('lorcana/ui/attack_vine.webp'),
+        imageAlt: 'Attack of the Vine! - The 13th Set of Disney Lorcana',
+    },
+    {
         title: "Introducing Quick Undo: Undo Your Last Move!",
    
         content: `

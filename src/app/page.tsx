@@ -48,7 +48,7 @@ const InQueueLabel: React.FC = () => {
 };
 
 /**
- * Homepage layout inspired by Duels.ink: header/banner at top, main content in a
+ * Homepage layout: header/banner at top, main content in a
  * centered container with max-width, three columns on desktop, scrollable page.
  */
 const Home: React.FC = () => (
@@ -58,11 +58,18 @@ const Home: React.FC = () => (
         <div className="h-14 flex-shrink-0" aria-hidden />
         {/* Hero title — stile shadcn/ui charts */}
         <div className="flex flex-col items-center justify-center px-4 py-8 md:py-12 text-center">
-            <div className="flex flex-wrap items-center justify-center gap-2">
+            <div className="relative flex flex-wrap items-center justify-center gap-2">
                 <h1 className="text-4xl font-extrabold tracking-tight text-foreground md:text-5xl lg:text-6xl mix-blend-hard-light opacity-80 [filter:drop-shadow(0_2px_4px_rgba(0,0,0,0.8))]">
                     {TITLE}
                 </h1>
                 <BetaTag />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                    src="/lorcana/ui/mini_logo_set.png"
+                    alt="Attack of the Vine!"
+                    className="set-logo-pulse absolute -bottom-8 right-0"
+                    style={{ height: '48px', width: 'auto', filter: 'drop-shadow(0 0 18px rgba(80,220,60,0.85))' }}
+                />
             </div>
             <p className="mt-4 max-w-[600px] text-lg text-white leading-7 [filter:drop-shadow(2px_4px_6px_black)]">
                 {SUBTITLE}

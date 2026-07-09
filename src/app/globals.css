@@ -291,6 +291,15 @@ body {
   z-index: 2;
 }
 
+@keyframes set-logo-zoom {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.12); }
+}
+
+.set-logo-pulse {
+  animation: set-logo-zoom 2s ease-in-out infinite;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
