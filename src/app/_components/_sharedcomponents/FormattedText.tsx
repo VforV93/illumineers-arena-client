@@ -39,7 +39,7 @@ function mapInlineToNodes(text: string, style: CSSProperties | undefined, keyPre
     const parts = text.split(SPLIT_PATTERN);
     return parts.map((part, index) => {
         if (part.startsWith('[') && part.endsWith(']')) {
-            return <strong key={`${keyPrefix}-${index}`}>{part.slice(1, -1)}</strong>;
+            return <strong key={`${keyPrefix}-${index}`} className="uppercase">{part.slice(1, -1)}</strong>;
         }
         const glyph = SYMBOL_GLYPHS[part];
         if (glyph) {
