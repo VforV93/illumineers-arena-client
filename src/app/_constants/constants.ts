@@ -185,6 +185,11 @@ export const SetCodeMap: Record<string, ISetCodeMap> = {
         name: 'Wilds Unknown',
         label: 'WIL',
     },
+    ATV: {
+        number: '13',
+        name: 'Attack of the Vine',
+        label: 'ATV',
+    },
 }
 
 /** localStorage key for user preference: which game board layout to use */
