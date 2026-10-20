@@ -32,7 +32,7 @@ interface UserData {
  * Hook to fetch user data from the server
  */
 export const useUserQuery = () => {
-    const { data: session, status, update } = useSession();
+    const { data: session, status } = useSession();
     /** Local full user while optimistically ahead of the last React Query payload */
     const [localOverride, setLocalOverride] =
         useState<IUserContextType['user']>(null);
@@ -43,8 +43,6 @@ export const useUserQuery = () => {
             const result = await getUserFromServer();
             return result;
         },
-        // Run whenever the user is authenticated; we will sync userId into the
-        // session once we have data, so we can't depend on it being present yet.
         enabled: status === 'authenticated',
         staleTime: 60 * 1000, // 1 minute - user data doesn't change often
         // Prevent tab-switching from triggering a re-fetch that could cause
@@ -151,16 +149,12 @@ export const useUserQuery = () => {
             }
         }
 
-        if (session?.user && query.data && session.user.userId !== query.data.id) {
-            update({ userId: query.data.id });
-        }
-
         if (needsLogout) {
             // Use NextAuth signOut directly here so callers don't need to
             // replicate auth error handling logic.
             signOut({ callbackUrl: '/', redirect: true });
         }
-    }, [status, session, query.data, query.error, update]);
+    }, [status, query.data, query.error]);
 
     return {
         ...query,

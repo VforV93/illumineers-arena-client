@@ -188,8 +188,8 @@ export const QueueProvider = ({ children }: { children: ReactNode }) => {
 
         const newSocket = io(`${process.env.NEXT_PUBLIC_ROOT_URL}`, {
             path: '/ws',
+            // No user object here: the server derives identity from the JWT in `auth` only.
             query: {
-                user: JSON.stringify(user),
                 lobby: JSON.stringify({ lobbyId: null }),
                 spectator: 'false',
             },
