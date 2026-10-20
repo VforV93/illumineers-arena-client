@@ -71,6 +71,7 @@ const HomePagePlayMode: React.FC = () => {
                     headers: {
                         'Content-Type': 'application/json',
                     },
+                    credentials: 'include',
                     body: JSON.stringify({ filename: filename }),
                 }
             );
@@ -102,6 +103,7 @@ const HomePagePlayMode: React.FC = () => {
                         headers: {
                             'Content-Type': 'application/json',
                         },
+                        credentials: 'include',
                     }
                 );
     
